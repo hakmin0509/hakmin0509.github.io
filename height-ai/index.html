@@ -1,0 +1,2020 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F4F6">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0F1115">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="A4 기준자와 MediaPipe AI 자세 인식으로 키를 재고, 기울기 보정·음성 안내·성장 기록장·또래 표준 신장 비교까지 해 주는 키 측정 앱.">
+<meta name="app-version" content="v1.0">
+<title>키재기 AI</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="키재기">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231B64DA'/%3E%3Cpath d='M11 8v16M8 8h6M8 24h6M17 10h7M17 16h5M17 22h7' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme: light dark;
+  --sans: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ground: #F2F4F6; --card: #FFFFFF; --fill: #EAEDF0; --fill-2: #DDE1E6;
+  --text: #191F28; --quiet: #4E5968; --faint: #5F6B7A;
+  --line: rgba(25, 31, 40, .10);
+  --accent: #1B64DA; --accent-strong: #1554B8; --accent-ink: #FFFFFF; --accent-soft: #E6F0FC;
+  --ok: #0B7A4B; --ok-soft: #E1F4EA; --warn: #8F5500; --warn-soft: #FFF1D6; --bad: #B3261E; --bad-soft: #FBEAE8;
+  --stage: #0E1116;
+  --r-card: 20px; --r-inner: 12px; --r-btn: 14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ground: #0F1115; --card: #191C22; --fill: #252A32; --fill-2: #323843;
+    --text: #F2F4F6; --quiet: #C3C9D3; --faint: #9AA3B0;
+    --line: rgba(255, 255, 255, .12);
+    --accent: #6FA8FF; --accent-strong: #8DBBFF; --accent-ink: #0B1220; --accent-soft: rgba(111, 168, 255, .16);
+    --ok: #57D19B; --ok-soft: rgba(87, 209, 155, .14); --warn: #F0B657; --warn-soft: rgba(240, 182, 87, .14); --bad: #FF8A7A; --bad-soft: rgba(255, 138, 122, .14);
+  }
+}
+*{ box-sizing: border-box; }
+html{ -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+body{
+  margin: 0; background: var(--ground); color: var(--text);
+  font-family: var(--sans); font-size: 16px; line-height: 1.55;
+  word-break: keep-all; overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+}
+button, input, select{ font: inherit; color: inherit; }
+button{ cursor: pointer; touch-action: manipulation; }
+button, .chip, .seg-btn, .tab-btn, .handle, .btn{ user-select: none; -webkit-user-select: none; }
+:focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden]{ display: none !important; }
+.sr-only{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+a{ color: var(--accent); text-underline-offset: 2px; }
+em{ font-style: italic; }
+svg.glyph{ width: 22px; height: 22px; flex: none; }
+
+.app{ max-width: 1040px; margin: 0 auto; padding: 0 16px calc(84px + env(safe-area-inset-bottom)); }
+.topbar{ display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 4px 12px; }
+.brand{ display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-logo{ width: 32px; height: 32px; color: var(--accent); flex: none; }
+.brand h1{ font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin: 0; line-height: 1.2; }
+.voice-toggle{
+  display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px;
+  border: 0; border-radius: 999px; background: var(--fill); color: var(--quiet);
+  font-size: 14px; font-weight: 700; flex: none;
+  transition: background 150ms var(--ease-out), color 150ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.voice-toggle[aria-pressed="true"]{ background: var(--accent-soft); color: var(--accent); }
+.voice-toggle:active{ transform: scale(.97); }
+.voice-toggle .ic-on{ display: none; }
+.voice-toggle[aria-pressed="true"] .ic-on{ display: inline-block; }
+.voice-toggle[aria-pressed="true"] .ic-off{ display: none; }
+
+/* ── segmented control ─────────────────────────── */
+.seg{ display: inline-flex; padding: 4px; gap: 4px; background: var(--fill); border-radius: 14px; margin: 0 0 10px; max-width: 100%; }
+.seg.small{ margin: 0; }
+.seg-btn{
+  height: 44px; padding: 0 18px; border: 0; border-radius: 11px; background: transparent;
+  color: var(--quiet); font-size: 15px; font-weight: 700; white-space: nowrap;
+  transition: background 150ms var(--ease-out), color 150ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.seg-btn[aria-pressed="true"]{ background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgb(0 0 0 / .14); }
+.seg-btn:active{ transform: scale(.97); }
+.seg.small .seg-btn{ height: 44px; padding: 0 20px; font-size: 15px; }
+.mode-desc{ margin: 0 4px 14px; font-size: 15px; color: var(--quiet); max-width: 62ch; }
+
+/* ── measure layout ────────────────────────────── */
+.measure-grid{ display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.stage-col{ min-width: 0; }
+.stage{
+  position: relative; width: 100%; aspect-ratio: var(--ar, 3 / 4); background: var(--stage);
+  border-radius: var(--r-card); overflow: hidden; isolation: isolate;
+}
+.stage video, .stage > img{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--stage); }
+.stage #photo{ pointer-events: none; -webkit-user-drag: none; user-select: none; }
+.overlay{ position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+.stage-idle{
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 24px; text-align: center; color: #E8ECF2;
+}
+.stage-idle svg{ width: 44px; height: 44px; opacity: .9; }
+.stage-idle p{ margin: 0; font-size: 15px; font-weight: 600; line-height: 1.5; max-width: 26ch; }
+.stage-idle small{ font-size: 13px; color: #AEB7C4; font-weight: 500; }
+
+.guide-box{ position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.guide-frame{
+  position: absolute; left: 26%; right: 26%; top: 9%; bottom: 4%;
+  border: 2px dashed rgba(255, 255, 255, .9); border-radius: 16px;
+}
+.guide-paper{
+  position: absolute; right: 5%; top: 50%; width: 15%; aspect-ratio: 210 / 297;
+  border: 2px dashed rgba(255, 255, 255, .95); border-radius: 4px;
+  display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px;
+  font-size: 13px; font-weight: 800; color: #fff;
+}
+.guide-label{
+  position: absolute; left: 50%; top: 10px; transform: translateX(-50%);
+  width: max-content; max-width: 88%; text-align: center;
+  background: rgba(15, 17, 22, .74); color: #fff; font-size: 13px; font-weight: 700;
+  padding: 6px 12px; border-radius: 12px; line-height: 1.4;
+}
+.stage-badges{ position: absolute; top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 8px; z-index: 6; pointer-events: none; }
+.stage[data-view="live"] .guide-label{ top: 54px; }
+.badge{
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 4px 12px;
+  border: 0; border-radius: 999px; background: rgba(15, 17, 22, .78); color: #fff;
+  font-size: 13px; font-weight: 700; line-height: 1.3; pointer-events: auto; text-align: left;
+}
+.badge .dot{ width: 8px; height: 8px; border-radius: 50%; background: #9AA3B0; flex: none; }
+button.badge{ min-height: 44px; padding: 0 14px; }
+.badge[data-state="ok"] .dot{ background: #4ADE80; }
+.badge[data-state="warn"] .dot{ background: #FBBF24; }
+.badge[data-state="bad"] .dot{ background: #F87171; }
+.badge[data-state="ok"]{ background: rgba(8, 60, 38, .86); }
+.badge[data-state="warn"]{ background: rgba(84, 48, 4, .88); }
+.stage[data-view="adjust"] .stage-badges{ display: none; }
+
+.countdown{
+  position: absolute; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center;
+  font-size: 96px; font-weight: 800; color: #fff; text-shadow: 0 4px 24px rgb(0 0 0 / .55); pointer-events: none;
+}
+.countdown.pop{ animation: countPop 520ms var(--ease-out); }
+@keyframes countPop{ 0%{ opacity: 0; transform: scale(.82); } 30%{ opacity: 1; transform: scale(1.04); } 100%{ opacity: .92; transform: scale(1); } }
+.flash{ position: absolute; inset: 0; z-index: 11; background: #fff; opacity: 0; pointer-events: none; }
+.flash.go{ animation: flashGo 340ms ease-out; }
+@keyframes flashGo{ 0%{ opacity: 0; } 25%{ opacity: .9; } 100%{ opacity: 0; } }
+
+#handles{ position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+.handle{
+  position: absolute; width: 44px; height: 44px; padding: 0; border: 0; background: transparent;
+  transform: translate(-50%, -50%); pointer-events: auto; touch-action: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.handle-knob{
+  width: 22px; height: 22px; border-radius: 50%; background: #fff; border: 3px solid #4C9AFF;
+  box-shadow: 0 1px 5px rgb(0 0 0 / .5); transition: transform 120ms var(--ease-out);
+}
+.handle[data-kind="ref"] .handle-knob{ border-color: #F5A524; }
+.handle.dragging .handle-knob{ transform: scale(1.3); }
+.handle-tag{
+  position: absolute; top: 50%; left: 30px; transform: translateY(-50%);
+  background: rgba(15, 17, 22, .84); color: #fff; font-size: 13px; font-weight: 700;
+  padding: 4px 8px; border-radius: 8px; white-space: nowrap; pointer-events: none; line-height: 1.3;
+}
+.handle[data-side="left"] .handle-tag{ left: auto; right: 30px; }
+.loupe{
+  position: absolute; width: 132px; height: 132px; z-index: 12; border-radius: 50%; overflow: hidden;
+  border: 3px solid #fff; box-shadow: 0 6px 20px rgb(0 0 0 / .5); transform: translate(-50%, -50%);
+  pointer-events: none; background: var(--stage);
+}
+.loupe canvas{ width: 100%; height: 100%; display: block; }
+
+.stage-actions{ display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.sub-actions{ display: flex; gap: 10px; }
+.sub-actions .btn{ flex: 1; }
+.stage-caption{ margin: 10px 4px 0; font-size: 13px; color: var(--quiet); }
+
+/* ── panel ─────────────────────────────────────── */
+.panel{ display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.block{ background: var(--card); border-radius: var(--r-card); padding: 18px; min-width: 0; }
+.block h2{ font-size: 17px; font-weight: 800; letter-spacing: -0.01em; margin: 0 0 12px; line-height: 1.35; }
+.tips{ margin: 0 0 14px; padding-left: 18px; font-size: 15px; color: var(--quiet); display: flex; flex-direction: column; gap: 6px; }
+.tips li{ line-height: 1.5; }
+.result-block{ background: var(--card); border-radius: var(--r-card); padding: 20px 18px 18px; }
+.label{ font-size: 14px; font-weight: 700; color: var(--quiet); margin: 0; }
+.result{ font-size: 54px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; margin: 4px 0 8px; }
+.result span{ font-size: 22px; font-weight: 700; color: var(--quiet); margin-left: 6px; letter-spacing: 0; }
+.delta{ font-size: 15px; font-weight: 700; margin: 0 0 6px; line-height: 1.45; }
+.delta[data-tone="ok"]{ color: var(--ok); }
+.delta[data-tone="warn"]{ color: var(--warn); }
+.delta[data-tone="bad"]{ color: var(--bad); }
+.result-note{ margin: 0; font-size: 13px; color: var(--quiet); line-height: 1.45; }
+
+.chips{ display: flex; flex-wrap: wrap; gap: 8px; }
+.chip{
+  height: 44px; max-width: 100%; padding: 0 16px; border: 0; border-radius: 999px;
+  background: var(--fill); color: var(--text); font-size: 14px; font-weight: 700;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  transition: background 150ms var(--ease-out), color 150ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.chip[aria-pressed="true"]{ background: var(--accent); color: var(--accent-ink); }
+.chip:active{ transform: scale(.97); }
+.custom-ref{ display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.custom-ref label{ font-size: 14px; font-weight: 700; color: var(--quiet); }
+.custom-ref input{ width: 120px; }
+.ai-note{ margin: 12px 0 0; font-size: 14px; color: var(--quiet); line-height: 1.5; }
+
+.dist-row{ display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.dist-row output{ flex: 1; text-align: center; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+.step{ width: 48px; height: 48px; border: 0; border-radius: var(--r-inner); background: var(--fill); font-size: 22px; font-weight: 700; line-height: 1; transition: transform 120ms var(--ease-out), background 150ms var(--ease-out); }
+.step:active{ transform: scale(.95); }
+input[type="range"]{ width: 100%; height: 44px; accent-color: var(--accent); margin: 0; }
+
+.tilt-row{ display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 2px; }
+.tilt-row output{ font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+.tilt-factor{ font-size: 14px; font-weight: 700; color: var(--quiet); }
+
+.field-label{ display: block; font-size: 14px; font-weight: 700; color: var(--quiet); margin-bottom: 6px; }
+input[type="text"], input[type="number"], input[type="date"], .select{
+  height: 48px; width: 100%; border: 0; border-radius: var(--r-inner); background: var(--fill);
+  padding: 0 14px; font-size: 16px; color: var(--text); appearance: none; -webkit-appearance: none;
+}
+.select{
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7684' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 20px;
+}
+input:focus-visible, .select:focus-visible{ outline: 2px solid var(--accent); outline-offset: 0; }
+input::placeholder{ color: var(--faint); opacity: 1; }
+.inline-error{ margin: 10px 0 0; padding: 10px 12px; border-radius: var(--r-inner); background: var(--bad-soft); color: var(--bad); font-size: 14px; font-weight: 600; line-height: 1.45; }
+
+.btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 52px; padding: 0 20px; border: 0; border-radius: var(--r-btn);
+  font-size: 16px; font-weight: 800; text-decoration: none; cursor: pointer; text-align: center;
+  transition: transform 120ms var(--ease-out), background 150ms var(--ease-out), opacity 150ms var(--ease-out);
+}
+.btn:active{ transform: scale(.97); }
+.btn.primary{ background: var(--accent); color: var(--accent-ink); }
+.btn.secondary{ background: var(--fill); color: var(--text); }
+.btn.ghost-link{ background: transparent; color: var(--accent); height: 44px; padding: 0 8px; }
+.btn.small{ height: 44px; padding: 0 16px; font-size: 14px; border-radius: var(--r-inner); }
+.btn:disabled{ opacity: .45; cursor: not-allowed; }
+.btn:disabled:active{ transform: none; }
+@media (hover: hover) and (pointer: fine){
+  .btn.primary:hover:not(:disabled){ background: var(--accent-strong); }
+  .btn.secondary:hover{ background: var(--fill-2); }
+  .seg-btn:hover, .chip:hover, .step:hover{ filter: brightness(.97); }
+}
+.btn-row{ display: flex; gap: 10px; margin-top: 12px; }
+.btn-row .btn{ flex: 1; }
+.save-block .btn-row{ margin-top: 14px; }
+#btnGoRecords{ margin-top: 6px; width: 100%; }
+
+/* ── records tab ───────────────────────────────── */
+.profile-bar{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.inline-form{ background: var(--card); border-radius: var(--r-card); padding: 16px; margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.inline-form .btn-row{ margin-top: 2px; }
+.card{ background: var(--card); border-radius: var(--r-card); padding: 20px 18px; margin-top: 14px; min-width: 0; }
+.card h2{ font-size: 18px; font-weight: 800; letter-spacing: -0.01em; margin: 0 0 12px; line-height: 1.35; }
+.card-note{ margin: 0 0 12px; font-size: 14px; color: var(--quiet); line-height: 1.5; }
+.card > .card-note:last-child{ margin-bottom: 0; }
+.summary-card .label{ font-size: 15px; }
+.summary-cm{ font-size: 48px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; margin: 2px 0 4px; }
+.summary-cm small{ font-size: 20px; font-weight: 700; color: var(--quiet); margin-left: 4px; letter-spacing: 0; }
+.summary-meta{ margin: 0 0 8px; font-size: 14px; color: var(--quiet); }
+.summary-delta{ margin: 0; font-size: 14px; color: var(--quiet); line-height: 1.5; }
+.delta-tag{ display: inline-block; padding: 2px 8px; border-radius: 8px; font-weight: 800; font-size: 14px; background: var(--fill); color: var(--text); }
+.delta-tag[data-tone="ok"]{ background: var(--ok-soft); color: var(--ok); }
+.delta-tag[data-tone="warn"]{ background: var(--warn-soft); color: var(--warn); }
+.empty-title{ font-size: 17px; font-weight: 800; margin: 2px 0 6px; }
+.empty-note{ margin: 0; font-size: 14px; color: var(--quiet); line-height: 1.5; padding: 4px 0; }
+.summary-card .btn{ margin-top: 12px; }
+.chart-wrap{ width: 100%; min-width: 0; overflow: hidden; }
+.chart{ display: block; max-width: 100%; }
+.chart text{ font-family: var(--sans); }
+.chart text.ax{ font-size: 13px; fill: var(--quiet); }
+.chart text.val{ font-size: 14px; font-weight: 800; fill: var(--text); }
+.chart-note{ margin: 8px 0 0; font-size: 13px; color: var(--quiet); line-height: 1.45; }
+
+.standard-controls{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+.standard-controls .select{ width: auto; min-width: 126px; flex: 0 1 150px; }
+.std-badge{ display: inline-block; margin: 0 0 8px; padding: 6px 12px; border-radius: 999px; font-size: 15px; font-weight: 800; line-height: 1.35; }
+.std-badge[data-tone="ok"]{ background: var(--ok-soft); color: var(--ok); }
+.std-badge[data-tone="warn"]{ background: var(--warn-soft); color: var(--warn); }
+.std-badge[data-tone="bad"]{ background: var(--bad-soft); color: var(--bad); }
+.std-line{ margin: 0 0 6px; font-size: 15px; color: var(--quiet); line-height: 1.5; }
+.std-line strong{ color: var(--text); }
+#standardChartWrap{ margin-top: 10px; }
+
+.rec-list{ list-style: none; margin: 0; padding: 0; }
+.rec-row{ display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 4px 0; }
+.rec-left{ min-width: 86px; flex: none; }
+.rec-cm{ font-size: 18px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap; }
+.rec-cm small{ font-size: 13px; font-weight: 700; color: var(--quiet); margin-left: 2px; }
+.rec-mid{ flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.rec-date{ font-size: 13px; color: var(--quiet); }
+.tag{ font-size: 13px; font-weight: 700; color: var(--quiet); background: var(--fill); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.rec-delta{ font-size: 14px; font-weight: 800; white-space: nowrap; }
+.rec-delta[data-tone="ok"]{ color: var(--ok); }
+.rec-delta[data-tone="warn"]{ color: var(--warn); }
+.rec-delta[data-tone="plain"]{ color: var(--quiet); font-weight: 600; }
+.icon-btn{
+  width: 44px; height: 44px; flex: none; border: 0; border-radius: var(--r-inner); background: transparent;
+  color: var(--quiet); display: inline-flex; align-items: center; justify-content: center;
+  transition: background 150ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.icon-btn:active{ transform: scale(.94); }
+@media (hover: hover) and (pointer: fine){ .icon-btn:hover{ background: var(--fill); } }
+#btnManualAdd{ margin-top: 10px; }
+#manualForm .field{ display: flex; flex-direction: column; }
+#manualForm{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#manualForm .btn-row{ grid-column: 1 / -1; }
+.confirm-box{ margin-top: 12px; padding: 14px; border-radius: var(--r-inner); background: var(--fill); }
+.confirm-box p{ margin: 0; font-size: 15px; font-weight: 600; line-height: 1.5; }
+@media (max-width: 420px){
+  #manualForm{ grid-template-columns: 1fr; }
+}
+
+/* ── research tab ──────────────────────────────── */
+#tab-records, #tab-research{ max-width: 720px; margin-left: auto; margin-right: auto; width: 100%; }
+.recent-line{ margin: 0; font-size: 16px; font-weight: 700; line-height: 1.5; }
+.recent-line small{ display: block; font-size: 13px; font-weight: 600; color: var(--quiet); margin-top: 2px; }
+.research-card .card-note{ max-width: 68ch; }
+.paper{ margin-top: 20px; }
+.paper:first-of-type{ margin-top: 8px; }
+.paper h3{ font-size: 16px; font-weight: 800; margin: 0 0 6px; line-height: 1.45; letter-spacing: -0.005em; }
+.paper-meta{ margin: 0 0 8px; font-size: 13px; color: var(--quiet); line-height: 1.5; }
+.paper-body{ margin: 0 0 6px; font-size: 15px; line-height: 1.6; color: var(--text); max-width: 70ch; }
+.paper-key{ font-weight: 800; }
+.paper-body strong{ color: var(--text); }
+.disclaimer{ margin: 22px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; color: var(--quiet); line-height: 1.55; }
+
+/* ── tabbar / toast ────────────────────────────── */
+.tabbar{
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  background: var(--card); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar-inner{ max-width: 1040px; margin: 0 auto; display: flex; justify-content: center; }
+.tab-btn{
+  flex: 1; max-width: 260px; height: 58px; border: 0; background: transparent; color: var(--quiet);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: 13px; font-weight: 700; transition: color 150ms var(--ease-out);
+}
+.tab-btn[aria-current="page"]{ color: var(--accent); }
+.tab-btn:active{ transform: scale(.97); }
+.toast{
+  position: fixed; left: 50%; bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 40;
+  transform: translate(-50%, 10px); max-width: min(92vw, 480px);
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; border-radius: 14px; background: #191F28; color: #F2F4F6;
+  font-size: 14px; font-weight: 600; line-height: 1.4; box-shadow: 0 8px 28px rgb(0 0 0 / .24);
+  opacity: 0; pointer-events: none; transition: opacity 300ms ease, transform 300ms var(--ease-out);
+}
+.toast.show{ opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.toast-btn{ border: 0; background: transparent; color: #8DBBFF; font-weight: 800; font-size: 14px; padding: 0 4px; min-height: 44px; min-width: 44px; flex: none; }
+@media (prefers-color-scheme: dark){
+  .toast{ background: #F2F4F6; color: #191F28; }
+  .toast-btn{ color: #1554B8; }
+}
+
+/* ── responsive ────────────────────────────────── */
+@media (max-width: 860px){
+  .measure-grid{ grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .panel{ gap: 12px; }
+}
+@media (max-width: 420px){
+  .app{ padding-left: 14px; padding-right: 14px; }
+  .stage-actions .btn{ width: 100%; }
+  .seg{ display: flex; }
+  .seg-btn{ flex: 1; padding: 0 8px; }
+  .result{ font-size: 46px; }
+  .summary-cm{ font-size: 42px; }
+  .countdown{ font-size: 80px; }
+  .btn-row .btn{ padding: 0 10px; }
+  .block{ padding: 16px 14px; }
+  .card{ padding: 18px 14px; }
+  .result-block{ padding: 18px 14px 16px; }
+}
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{ animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .countdown.pop{ animation: none; }
+  .flash.go{ animation: none; }
+  .btn:active, .chip:active, .seg-btn:active, .step:active, .icon-btn:active, .tab-btn:active, .voice-toggle:active{ transform: none; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-logo" viewBox="0 0 32 32">
+      <rect x="2" y="2" width="28" height="28" rx="8" fill="currentColor"/>
+      <path d="M11 8.5v15M8 8.5h6M8 23.5h6M17 10.5h7M17 16h5M17 21.5h7" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3l4.5-4v13l-4.5-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5h3l4.5-4v13l-4.5-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M3.5 16.5 16.5 3.5l4 4L7.5 20.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7.3 12.7l2 2M10.3 9.7l2 2M13.3 6.7l2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19h16M6.5 15.5l4-4.5 3 2.5 4.5-6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="7" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 5.5A2 2 0 0 1 7 3.5h12v17H7a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 17.5a2 2 0 0 1 2-1.5h12" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8.5 7 10 4.5h4L15.5 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13.5" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-logo" aria-hidden="true"><use href="#i-logo"></use></svg>
+      <h1>키재기 AI</h1>
+    </div>
+    <button id="voiceToggle" class="voice-toggle" type="button" aria-pressed="true" aria-label="음성 안내">
+      <svg class="glyph ic-on" aria-hidden="true"><use href="#i-sound"></use></svg>
+      <svg class="glyph ic-off" aria-hidden="true"><use href="#i-mute"></use></svg>
+      <span id="voiceToggleText">음성 켜짐</span>
+    </button>
+  </header>
+
+  <main>
+    <!-- ═══════════ 측정 ═══════════ -->
+    <section id="tab-measure" class="tab-panel" aria-label="측정">
+      <div class="seg" id="modeSeg" role="group" aria-label="측정 방식">
+        <button type="button" class="seg-btn" data-mode="a4" aria-pressed="true">A4 기준 보정</button>
+        <button type="button" class="seg-btn" data-mode="ai" aria-pressed="false">AI 거리 보정</button>
+      </div>
+      <p class="mode-desc" id="modeDesc"></p>
+
+      <div class="measure-grid">
+        <div class="stage-col">
+          <div class="stage" id="stage" data-view="idle" data-mode="a4">
+            <video id="video" playsinline muted autoplay hidden></video>
+            <img id="photo" alt="측정할 사진" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" hidden>
+            <svg id="liveSvg" class="overlay" hidden aria-hidden="true"></svg>
+            <svg id="adjustSvg" class="overlay" hidden aria-hidden="true">
+              <g id="adjSkel"></g>
+              <g id="adjLines"></g>
+            </svg>
+            <div class="stage-idle" id="idleBox">
+              <svg aria-hidden="true"><use href="#i-camera"></use></svg>
+              <p>카메라를 켜거나 사진을 올려서 키를 재 보세요</p>
+              <small>기록은 이 기기에만 저장돼요</small>
+            </div>
+            <div class="guide-box" id="guideBox" hidden>
+              <div class="guide-frame"></div>
+              <div class="guide-paper" id="guidePaper">A4</div>
+              <p class="guide-label" id="guideLabel"></p>
+            </div>
+            <div class="stage-badges">
+              <button type="button" id="levelBadge" class="badge" data-state="off" aria-live="polite"><span class="dot" aria-hidden="true"></span><span>수평 센서 없음</span></button>
+              <span id="distBadge" class="badge" hidden>거리 2.5m</span>
+            </div>
+            <div id="countdown" class="countdown" hidden aria-hidden="true"></div>
+            <div id="flash" class="flash" hidden></div>
+            <div id="handles" hidden>
+              <button type="button" class="handle" data-h="refTop" data-kind="ref" aria-label="기준자 위쪽 핸들, 방향키로 미세 조정"><span class="handle-knob"></span><span class="handle-tag">A4 위</span></button>
+              <button type="button" class="handle" data-h="refBottom" data-kind="ref" aria-label="기준자 아래쪽 핸들, 방향키로 미세 조정"><span class="handle-knob"></span><span class="handle-tag">A4 아래</span></button>
+              <button type="button" class="handle" data-h="head" data-kind="height" aria-label="머리끝 핸들, 방향키로 미세 조정"><span class="handle-knob"></span><span class="handle-tag">머리끝</span></button>
+              <button type="button" class="handle" data-h="heel" data-kind="height" aria-label="발뒤꿈치 핸들, 방향키로 미세 조정"><span class="handle-knob"></span><span class="handle-tag">발뒤꿈치</span></button>
+            </div>
+            <div id="loupe" class="loupe" hidden><canvas id="loupeCanvas" width="264" height="264"></canvas></div>
+          </div>
+
+          <div class="stage-actions" id="idleActions">
+            <button id="btnCamera" class="btn primary" type="button">카메라 켜기</button>
+            <div class="sub-actions">
+              <label class="btn secondary" for="fileInput">사진 올리기</label>
+              <button id="btnSample" class="btn secondary" type="button">예시 사진</button>
+            </div>
+            <p class="stage-caption">라이브 카메라가 안 되면 사진으로도 그대로 측정할 수 있어요.</p>
+          </div>
+          <div class="stage-actions" id="liveActions" hidden>
+            <button id="btnShutter" class="btn primary" type="button"><svg class="glyph" aria-hidden="true"><use href="#i-camera"></use></svg>촬영</button>
+            <div class="sub-actions">
+              <label class="btn secondary" for="fileInput">사진 올리기</label>
+              <button id="btnCameraOff" class="btn secondary" type="button">카메라 끄기</button>
+            </div>
+          </div>
+          <input id="fileInput" type="file" accept="image/*" hidden>
+        </div>
+
+        <div class="panel">
+          <!-- live / idle panel -->
+          <div id="livePanel">
+            <section class="block" id="camBlock">
+              <h2>이렇게 재세요</h2>
+              <ul class="tips" id="tipList"></ul>
+              <div class="btn-row" style="margin-top:0">
+                <button id="btnLevelCal" class="btn secondary small" type="button">수평 기준 잡기</button>
+              </div>
+              <p id="camError" class="inline-error" role="alert" hidden></p>
+            </section>
+            <section class="block" id="recentBlock" hidden>
+              <h2>최근 기록</h2>
+              <p class="recent-line" id="recentLine"></p>
+            </section>
+          </div>
+
+          <!-- adjust panel -->
+          <div id="adjustPanel" hidden>
+            <section class="result-block">
+              <p class="label">측정한 키</p>
+              <p class="result" id="resultCm" aria-live="polite">—</p>
+              <p class="delta" id="resultDelta"></p>
+              <p class="result-note" id="resultNote"></p>
+            </section>
+
+            <section class="block" id="a4Controls" hidden>
+              <h2>기준자</h2>
+              <div class="chips" id="refChips" role="group" aria-label="기준 물체">
+                <button type="button" class="chip" data-ref="29.7" aria-pressed="true">A4 세로 29.7cm</button>
+                <button type="button" class="chip" data-ref="21.0" aria-pressed="false">A4 가로 21.0cm</button>
+                <button type="button" class="chip" data-ref="8.56" aria-pressed="false">신용카드 8.56cm</button>
+                <button type="button" class="chip" data-ref="custom" aria-pressed="false">직접 입력</button>
+              </div>
+              <div class="custom-ref" id="customRefRow" hidden>
+                <label for="customRef">기준 길이 (cm)</label>
+                <input id="customRef" type="number" inputmode="decimal" min="1" max="60" step="0.1" value="29.7">
+              </div>
+              <p class="ai-note" id="a4AiNote" aria-live="polite"></p>
+            </section>
+
+            <section class="block" id="aiControls" hidden>
+              <h2>거리 보정</h2>
+              <div class="dist-row">
+                <button class="step" id="distMinus" type="button" aria-label="거리 0.1미터 줄이기">−</button>
+                <output id="distOut" for="distRange">2.5 m</output>
+                <button class="step" id="distPlus" type="button" aria-label="거리 0.1미터 늘리기">+</button>
+              </div>
+              <input id="distRange" type="range" min="1" max="4" step="0.1" value="2.5" aria-label="카메라와 사람 사이 거리">
+              <p class="ai-note" id="aiStatus" aria-live="polite"></p>
+            </section>
+
+            <section class="block">
+              <h2>기울기 보정</h2>
+              <div class="tilt-row">
+                <output id="tiltOut" for="tiltRange">0°</output>
+                <span class="tilt-factor" id="tiltFactor">cos 보정 ×1.000</span>
+              </div>
+              <input id="tiltRange" type="range" min="-30" max="30" step="1" value="0" aria-label="폰 앞뒤 기울기 각도">
+              <p class="ai-note" id="tiltNote"></p>
+            </section>
+
+            <section class="block save-block">
+              <label class="field-label" for="profileSelect">저장할 이름</label>
+              <select id="profileSelect" class="select"></select>
+              <p id="saveError" class="inline-error" role="alert" hidden></p>
+              <div class="btn-row">
+                <button id="btnRetake" class="btn secondary" type="button">다시 찍기</button>
+                <button id="btnSave" class="btn primary" type="button">기록 저장</button>
+              </div>
+              <button id="btnGoRecords" class="btn ghost-link" type="button" hidden>기록장에서 보기</button>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════ 기록장 ═══════════ -->
+    <section id="tab-records" class="tab-panel" aria-label="기록장" hidden>
+      <div class="profile-bar">
+        <div class="chips" id="profileChips" role="group" aria-label="이름 선택"></div>
+        <button id="btnAddProfile" class="btn secondary small" type="button">+ 이름 추가</button>
+      </div>
+      <form id="addProfileForm" class="inline-form" hidden>
+        <label class="field-label" for="newProfileName">이름</label>
+        <input id="newProfileName" type="text" maxlength="20" placeholder="예: 지우" autocomplete="off">
+        <div class="btn-row">
+          <button type="button" id="btnAddCancel" class="btn secondary">취소</button>
+          <button type="submit" class="btn primary">추가</button>
+        </div>
+      </form>
+
+      <div class="card summary-card" id="summaryCard"></div>
+
+      <div class="card">
+        <h2>성장 그래프</h2>
+        <div id="growthChartWrap" class="chart-wrap"></div>
+      </div>
+
+      <div class="card">
+        <h2>또래 표준 신장 비교</h2>
+        <div class="standard-controls">
+          <div class="seg small" id="sexSeg" role="group" aria-label="성별">
+            <button type="button" class="seg-btn" data-sex="m" aria-pressed="false">남</button>
+            <button type="button" class="seg-btn" data-sex="f" aria-pressed="false">여</button>
+          </div>
+          <label class="sr-only" for="ageSelect">만 나이</label>
+          <select id="ageSelect" class="select"></select>
+        </div>
+        <div id="standardResult"></div>
+        <div id="standardChartWrap" class="chart-wrap"></div>
+      </div>
+
+      <div class="card">
+        <h2>측정 기록</h2>
+        <div id="recordList"></div>
+        <button id="btnManualAdd" class="btn secondary small" type="button">직접 입력으로 추가</button>
+        <form id="manualForm" class="inline-form" hidden>
+          <div class="field">
+            <label class="field-label" for="manualDate">날짜</label>
+            <input id="manualDate" type="date">
+          </div>
+          <div class="field">
+            <label class="field-label" for="manualCm">키 (cm)</label>
+            <input id="manualCm" type="number" inputmode="decimal" step="0.1" min="40" max="230" placeholder="135.0">
+          </div>
+          <div class="btn-row">
+            <button type="button" id="manualCancel" class="btn secondary">취소</button>
+            <button type="submit" class="btn primary">추가</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>백업</h2>
+        <p class="card-note">기록은 이 기기의 브라우저에만 저장돼요. JSON 파일로 내보내거나 불러올 수 있어요.</p>
+        <div class="btn-row" style="margin-top:0">
+          <button id="btnExport" class="btn secondary" type="button">JSON 내보내기</button>
+          <label class="btn secondary" for="importInput">JSON 불러오기</label>
+          <input id="importInput" type="file" accept="application/json,.json" hidden>
+        </div>
+        <div id="importConfirm" class="confirm-box" hidden></div>
+      </div>
+    </section>
+
+    <!-- ═══════════ 연구 근거 ═══════════ -->
+    <section id="tab-research" class="tab-panel" aria-label="연구 근거" hidden>
+      <div class="card research-card">
+        <h2>연구 근거</h2>
+        <p class="card-note">키재기 AI의 자동 자세 인식, 기울기 보정, 또래 표준 신장 비교는 아래 논문과 국가 성장도표를 참고했습니다. 사진과 기록은 기기 밖으로 나가지 않습니다.</p>
+
+        <article class="paper">
+          <h3>A Non-Contacted Height Measurement Method in Two-Dimensional Space</h3>
+          <p class="paper-meta">Phu Nguyen Trung, Nghien Ba Nguyen, Kien Nguyen Phan 외 · <em>Sensors</em> 24(21):6796 · 2024 · <a href="https://doi.org/10.3390/s24216796" target="_blank" rel="noopener">doi.org/10.3390/s24216796</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11548123/" target="_blank" rel="noopener">PMC11548123</a></p>
+          <p class="paper-body"><strong>핵심 결과</strong> 스마트폰으로 찍은 2차원 사진에서 MediaPipe로 인체 관절점을 찾고, 관절점 사이 거리의 비율로 키를 추정했습니다. 자세가 다른 166명을 대상으로 평균 오차 약 1.2% 수준의 정확도를 보였습니다.</p>
+          <p class="paper-body"><strong>이 앱에 적용</strong> MediaPipe Pose Landmarker(@mediapipe/tasks-vision)로 33개 관절 스켈레톤을 자동 검출합니다. 코·눈 랜드마크로 정수리 높이를 보정한 뒤 발뒤꿈치(heel)·발목(ankle)까지의 픽셀 길이를 자동으로 재고, A4 기준자의 cm/픽셀 비율을 곱해 키를 계산합니다. 인터넷이 막히면 손 핸들로 대신 맞춥니다.</p>
+        </article>
+
+        <article class="paper">
+          <h3>키 추정 알고리즘과 카메라 캘리브레이션을 이용한 아이 성장 발육 기록 관리 앱 구현</h3>
+          <p class="paper-meta">조용민, 박시영, 김성진 (명지전문대학) · 한국컴퓨터정보학회 2025년 하계학술대회 논문집 33권 2호, 61~64쪽 · 2025.07 · <a href="https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE12337697" target="_blank" rel="noopener">DBpia NODE12337697</a></p>
+          <p class="paper-body"><strong>핵심 결과</strong> 카메라 캘리브레이션으로 렌즈 왜곡을 보정하고, YOLOv8로 사람을 찾은 뒤 측량학의 닮음 비례 원리로 키를 추정했습니다. 촬영 각도에 따른 오차를 줄이기 위한 기울기 보정 알고리즘을 적용했습니다.</p>
+          <p class="paper-body"><strong>이 앱에 적용</strong> A4 기준자와 사람 키의 픽셀 비(닮음 비례)로 키를 계산합니다. 폰의 앞뒤 기울기 θ를 센서(DeviceOrientationEvent)나 슬라이더로 받아 cos(θ) 보정을 곱합니다. 기울기가 ±3° 안이면 초록색 '수직 정면'으로 표시합니다.</p>
+        </article>
+
+        <article class="paper">
+          <h3>컴퓨터 비전을 이용한 이미지 기반 아이 키 측정 애플리케이션 개발</h3>
+          <p class="paper-meta">윤다영, 문미경 (동서대학교) · 한국전자통신학회 논문지 16권 1호, 117~124쪽 · 2021.02 · <a href="https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART002692429" target="_blank" rel="noopener">KCI ART002692429</a></p>
+          <p class="paper-body"><strong>핵심 결과</strong> 사진 속 기준 물체와 사람의 픽셀 비율로 키를 측정하고, 성별·나이별 표준 신장과의 비교 그래프와 날짜별 리스트로 아이의 성장 과정을 보여 줬습니다. 발 모양 때문에 생기는 오차를 줄이려고 기준 물체를 발뒤꿈치 옆에 두는 조건을 제시했습니다.</p>
+          <p class="paper-body"><strong>이 앱에 적용</strong> 기록장에서 성별과 만 나이를 고르면 질병관리청 2017 소아청소년 성장도표의 3·25·50·75·97백분위와 비교한 배지, 표준 신장 곡선 위의 내 위치 그래프를 보여 줍니다. A4 종이는 사람과 같은 벽면에 붙이거나 발뒤꿈치 옆에 두도록 안내합니다.</p>
+        </article>
+
+        <article class="paper">
+          <h3>2017 소아청소년 성장도표 (표준 신장 데이터)</h3>
+          <p class="paper-meta">질병관리청·대한소아청소년과학회 · 2017 · <a href="https://knhanes.kdca.go.kr/knhanes/grtcht/main.do" target="_blank" rel="noopener">knhanes.kdca.go.kr/knhanes/grtcht</a></p>
+          <p class="paper-body">만 3~18세 남아·여아의 연령별 신장 백분위수를 앱 안에 저장해 또래 비교에 씁니다. 성인은 18세 기준값을 씁니다.</p>
+        </article>
+
+        <p class="disclaimer">키재기 AI의 결과는 카메라 사진으로 계산한 추정치이며 병원의 신장계 측정을 대신하지 않습니다. 성장이 걱정되면 소아청소년과 전문의와 상담하세요.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="화면 이동">
+    <div class="tabbar-inner">
+      <button type="button" class="tab-btn" data-tab="measure" aria-current="page"><svg class="glyph" aria-hidden="true"><use href="#i-ruler"></use></svg><span>측정</span></button>
+      <button type="button" class="tab-btn" data-tab="records"><svg class="glyph" aria-hidden="true"><use href="#i-chart"></use></svg><span>기록장</span></button>
+      <button type="button" class="tab-btn" data-tab="research"><svg class="glyph" aria-hidden="true"><use href="#i-book"></use></svg><span>연구 근거</span></button>
+    </div>
+  </nav>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ═══════════════ 상수 ═══════════════ */
+  const KEYS = { profiles: 'hai_v1_profiles', records: 'hai_v1_records', settings: 'hai_v1_settings' };
+  const FOV_DEG = 60;
+  const PINHOLE_CM_PER_M = 2 * Math.tan((FOV_DEG * Math.PI) / 360) * 100; // 115.47 cm per (frame fraction × meter)
+  const CROWN_EYE_RATIO = 0.0684; // 정수리 = 눈높이 − 0.0684 × (발목 높이 − 눈높이), 눈높이 ≈ 키의 93.6%
+  const REF_TYPES = {
+    '29.7': { label: 'A4 세로', cm: 29.7 },
+    '21.0': { label: 'A4 가로', cm: 21.0 },
+    '8.56': { label: '신용카드', cm: 8.56 },
+    'custom': { label: '직접 입력', cm: null }
+  };
+  const POSE = {
+    version: '0.10.14',
+    vision: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs',
+    wasm: 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm',
+    model: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task'
+  };
+  const POSE_CONNECTIONS = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28], [27, 29], [29, 31], [28, 30], [30, 32], [0, 2], [2, 5], [0, 7], [7, 8], [2, 7], [5, 8]];
+  const VOICE_GUIDE = '벽에 등을 대고 발끝부터 머리끝까지 화면에 맞춰 주세요';
+  const VOICE_COUNT = '움직이지 마세요. 셋, 둘, 하나, 찰칵!';
+  const TRASH_SVG = '<svg class="glyph" aria-hidden="true"><use href="#i-trash"></use></svg>';
+
+  /* 2017 소아청소년 성장도표(질병관리청·대한소아청소년과학회) 연령별 신장(cm) [3, 25, 50, 75, 97백분위], 만 3~18세 */
+  const STD = {
+    m: [
+      [89.7, 93.9, 96.5, 99.2, 104.4],
+      [95.6, 100.3, 103.1, 105.9, 111.2],
+      [101.6, 106.7, 109.6, 112.6, 118.0],
+      [107.4, 112.8, 115.9, 119.1, 125.0],
+      [113.1, 118.8, 122.1, 125.4, 131.7],
+      [118.5, 124.4, 127.9, 131.4, 137.9],
+      [123.6, 129.8, 133.4, 137.1, 143.9],
+      [128.4, 135.0, 138.8, 142.8, 150.2],
+      [133.2, 140.5, 144.7, 149.0, 157.1],
+      [138.2, 146.7, 151.4, 156.2, 164.7],
+      [144.2, 153.6, 158.6, 163.5, 171.9],
+      [150.6, 160.2, 165.0, 169.5, 176.9],
+      [156.5, 164.9, 169.2, 173.2, 179.9],
+      [160.3, 167.5, 171.4, 175.2, 181.7],
+      [162.2, 168.9, 172.6, 176.4, 183.1],
+      [163.3, 169.9, 173.6, 177.4, 184.3]
+    ],
+    f: [
+      [88.1, 92.8, 95.4, 98.1, 103.0],
+      [94.5, 99.2, 101.9, 104.7, 109.8],
+      [100.7, 105.6, 108.4, 111.3, 116.7],
+      [106.6, 111.8, 114.7, 117.8, 123.3],
+      [112.2, 117.6, 120.8, 124.1, 130.2],
+      [117.5, 123.2, 126.7, 130.2, 137.1],
+      [122.8, 129.0, 132.6, 136.5, 144.1],
+      [128.2, 135.1, 139.1, 143.3, 151.2],
+      [133.8, 141.5, 145.8, 150.0, 157.6],
+      [139.5, 147.5, 151.7, 155.7, 162.6],
+      [144.7, 152.0, 155.9, 159.7, 166.0],
+      [147.9, 154.6, 158.3, 161.9, 168.1],
+      [149.3, 155.9, 159.5, 163.0, 169.2],
+      [150.3, 156.5, 160.0, 163.5, 169.8],
+      [151.0, 156.9, 160.2, 163.7, 170.1],
+      [151.6, 157.3, 160.6, 164.1, 170.4]
+    ]
+  };
+  const STD_LABEL = '질병관리청·대한소아청소년과학회 2017 소아청소년 성장도표';
+
+  /* ═══════════════ 유틸 ═══════════════ */
+  const $ = (id) => document.getElementById(id);
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const round1 = (v) => Math.round(v * 10) / 10;
+  const pad2 = (n) => (n < 10 ? '0' + n : '' + n);
+  function todayISO() { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function fmtDateKo(iso) { const p = iso.split('-'); return p[0] + '년 ' + Number(p[1]) + '월 ' + Number(p[2]) + '일'; }
+  function fmtDateDot(iso) { const p = iso.split('-'); return p[0] + '.' + pad2(Number(p[1])) + '.' + pad2(Number(p[2])); }
+  function fmtDateMd(iso) { const p = iso.split('-'); return Number(p[1]) + '월 ' + Number(p[2]) + '일'; }
+  function uid(prefix) { return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  function methodShort(m) { return m === 'a4' ? 'A4 보정' : m === 'ai' ? 'AI 거리' : '직접 입력'; }
+  function methodLabel(m) { return m === 'a4' ? 'A4 기준 보정' : m === 'ai' ? 'AI 거리 보정' : '직접 입력'; }
+
+  /* ═══════════════ 저장소 ═══════════════ */
+  function lsGet(k, fb) { try { const v = localStorage.getItem(k); if (v == null) return fb; return JSON.parse(v); } catch (e) { return fb; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  let S = { voice: true, profileId: 'p_me', mode: 'a4', refType: '29.7', refCm: 29.7, dist: 2.5 };
+  let profiles = [];
+  let records = [];
+
+  function loadSettings() {
+    const o = lsGet(KEYS.settings, null);
+    if (o && typeof o === 'object') S = Object.assign(S, o);
+    if (typeof S.voice !== 'boolean') S.voice = true;
+  }
+  function saveSettings() { lsSet(KEYS.settings, S); }
+  function saveProfiles() { lsSet(KEYS.profiles, profiles); }
+  function saveRecords() { lsSet(KEYS.records, records); }
+
+  function loadData() {
+    profiles = lsGet(KEYS.profiles, null);
+    records = lsGet(KEYS.records, null);
+    if (!Array.isArray(profiles) || !Array.isArray(records) || !profiles.length) {
+      profiles = [
+        { id: 'p_me', name: '내 기록', sex: null, age: null },
+        { id: 'p_sample', name: '예시 (지우)', sex: 'm', age: 9, sample: true }
+      ];
+      records = [
+        { id: 'r_s1', pid: 'p_sample', date: '2026-10-12', cm: 132.4, method: 'a4', at: 1760227200000 },
+        { id: 'r_s2', pid: 'p_sample', date: '2026-11-09', cm: 133.8, method: 'a4', at: 1762646400000 },
+        { id: 'r_s3', pid: 'p_sample', date: '2026-12-07', cm: 135.1, method: 'ai', at: 1765065600000 }
+      ];
+      saveProfiles(); saveRecords();
+    }
+  }
+  function cmpRec(a, b) { return (a.date < b.date ? -1 : a.date > b.date ? 1 : 0) || ((a.at || 0) - (b.at || 0)); }
+  function recsOf(pid) { return records.filter((r) => r.pid === pid).sort(cmpRec); }
+  function latestOf(pid) { const l = recsOf(pid); return l.length ? l[l.length - 1] : null; }
+  function currentProfile() { return profiles.find((p) => p.id === S.profileId) || profiles[0]; }
+
+  /* ═══════════════ 상태 ═══════════════ */
+  const state = {
+    tab: 'measure',
+    mode: 'a4',
+    view: 'idle',
+    cameraOn: false,
+    stream: null,
+    photo: { w: 0, h: 0, isSample: false },
+    handles: { refTop: { x: 0.1, y: 0.46 }, refBottom: { x: 0.1, y: 0.6 }, head: { x: 0.5, y: 0.1 }, heel: { x: 0.5, y: 0.94 } },
+    refType: '29.7',
+    refCm: 29.7,
+    dist: 2.5,
+    tilt: 0,
+    tiltManual: false,
+    hasSensor: false,
+    needOrientationPerm: false,
+    sensorBeta: null,
+    sensorGamma: null,
+    refBeta: null,
+    refGamma: null,
+    busy: false,
+    saved: false,
+    announced: false,
+    resultCm: null,
+    resultValid: false,
+    resultError: '',
+    aiData: null,
+    worldCm: null,
+    liveDetected: false
+  };
+
+  let el = {};
+  function cacheEls() {
+    const ids = ['voiceToggle', 'voiceToggleText', 'tab-measure', 'tab-records', 'tab-research',
+      'modeSeg', 'modeDesc', 'stage', 'video', 'photo', 'liveSvg', 'adjustSvg', 'adjSkel', 'adjLines', 'idleBox', 'guideBox', 'guidePaper', 'guideLabel',
+      'levelBadge', 'distBadge', 'countdown', 'flash', 'handles', 'loupe', 'loupeCanvas', 'idleActions', 'liveActions', 'btnCamera', 'btnSample', 'btnShutter', 'btnCameraOff', 'fileInput',
+      'livePanel', 'camBlock', 'tipList', 'btnLevelCal', 'camError', 'recentBlock', 'recentLine', 'adjustPanel', 'resultCm', 'resultDelta', 'resultNote', 'a4Controls', 'aiControls', 'refChips', 'customRefRow', 'customRef', 'a4AiNote',
+      'distMinus', 'distPlus', 'distOut', 'distRange', 'aiStatus', 'tiltOut', 'tiltFactor', 'tiltRange', 'tiltNote', 'profileSelect', 'saveError', 'btnRetake', 'btnSave', 'btnGoRecords',
+      'profileChips', 'btnAddProfile', 'addProfileForm', 'newProfileName', 'btnAddCancel', 'summaryCard', 'growthChartWrap', 'sexSeg', 'ageSelect', 'standardResult', 'standardChartWrap',
+      'recordList', 'btnManualAdd', 'manualForm', 'manualDate', 'manualCm', 'manualCancel', 'btnExport', 'importInput', 'importConfirm', 'toast'];
+    ids.forEach((id) => { el[id] = $(id); });
+    el.handleBtns = {};
+    document.querySelectorAll('#handles .handle').forEach((b) => { el.handleBtns[b.dataset.h] = b; });
+  }
+
+  /* ═══════════════ 음성 (speechSynthesis) ═══════════════ */
+  const spokenLog = [];
+  let voices = [];
+  function loadVoices() {
+    try {
+      if ('speechSynthesis' in window && window.speechSynthesis) {
+        voices = window.speechSynthesis.getVoices() || [];
+        window.speechSynthesis.onvoiceschanged = function () { voices = window.speechSynthesis.getVoices() || []; };
+      }
+    } catch (e) {}
+  }
+  function pickKoVoice() { return voices.find((v) => /^ko/i.test(v.lang || '')) || null; }
+  function speak(text) {
+    if (!S.voice) return;
+    spokenLog.push(text);
+    try {
+      if (!('speechSynthesis' in window) || !window.speechSynthesis) return;
+      if (window.speechSynthesis.cancel) window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR'; u.rate = 1; u.pitch = 1;
+      const v = pickKoVoice(); if (v) u.voice = v;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function stopSpeak() { try { if ('speechSynthesis' in window && window.speechSynthesis && window.speechSynthesis.cancel) window.speechSynthesis.cancel(); } catch (e) {} }
+  function spokenParts(v) { const s = Math.abs(v).toFixed(1).split('.'); return s[0] + ' 점 ' + s[1]; }
+  function buildSentence(cm, prev) {
+    let s = '측정 완료! 현재 키는 ' + spokenParts(cm) + ' 센티미터입니다.';
+    if (prev) {
+      const d = round1(cm - prev.cm);
+      if (d > 0) s += ' 지난번보다 ' + spokenParts(d) + ' 센티미터 컸어요!';
+      else if (d < 0) s += ' 지난번보다 ' + spokenParts(d) + ' 센티미터 작게 나왔어요.';
+      else s += ' 지난번과 같아요.';
+    } else s += ' 첫 기록이에요!';
+    return s;
+  }
+  function renderVoiceToggle() {
+    el.voiceToggle.setAttribute('aria-pressed', S.voice ? 'true' : 'false');
+    el.voiceToggleText.textContent = S.voice ? '음성 켜짐' : '음성 꺼짐';
+  }
+
+  /* ═══════════════ 예시 사진 (A4 29.7cm + 135.0cm 아이) ═══════════════ */
+  function sampleDataUrl() {
+    const c = document.createElement('canvas'); c.width = 600; c.height = 800;
+    const x = c.getContext('2d');
+    const rr = (rx, ry, rw, rh, r) => { x.beginPath(); if (x.roundRect) x.roundRect(rx, ry, rw, rh, r); else x.rect(rx, ry, rw, rh); x.closePath(); };
+    x.fillStyle = '#EEF1F4'; x.fillRect(0, 0, 600, 800);
+    x.fillStyle = '#C9D0D8'; x.fillRect(0, 760, 600, 40);
+    x.fillStyle = '#D8DDE3'; x.fillRect(0, 744, 600, 16);
+    x.fillStyle = '#FFFFFF'; x.fillRect(470, 300, 80, 113.1);
+    x.strokeStyle = '#AEB7C0'; x.lineWidth = 1.5; x.strokeRect(470.75, 300.75, 78.5, 111.6);
+    x.fillStyle = '#D3D9DF'; rr(481, 314, 58, 6, 2); x.fill();
+    x.fillStyle = '#DDE2E7';
+    rr(481, 328, 46, 5, 2); x.fill();
+    rr(481, 340, 54, 5, 2); x.fill();
+    rr(481, 352, 38, 5, 2); x.fill();
+    rr(481, 364, 50, 5, 2); x.fill();
+    x.fillStyle = '#7C8794'; x.font = '12px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    x.fillText('A4', 510, 399);
+    x.fillStyle = '#5C6B7A';
+    x.beginPath(); x.arc(210, 280, 34, 0, Math.PI * 2); x.fill();
+    x.fillRect(201, 310, 18, 16);
+    rr(176, 320, 68, 150, 22); x.fill();
+    rr(164, 330, 16, 118, 8); x.fill();
+    rr(240, 330, 16, 118, 8); x.fill();
+    rr(186, 458, 20, 286, 9); x.fill();
+    rr(214, 458, 20, 286, 9); x.fill();
+    x.beginPath(); x.ellipse(192, 752, 24, 8, 0, 0, Math.PI * 2); x.fill();
+    x.beginPath(); x.ellipse(228, 752, 24, 8, 0, 0, Math.PI * 2); x.fill();
+    return c.toDataURL('image/png');
+  }
+  const SAMPLE_HANDLES = {
+    refTop: { x: 510 / 600, y: 300 / 800 },
+    refBottom: { x: 510 / 600, y: 413.1 / 800 },
+    head: { x: 210 / 600, y: 246 / 800 },
+    heel: { x: 210 / 600, y: 760 / 800 }
+  };
+
+  /* ═══════════════ 수평기 (DeviceOrientationEvent) ═══════════════ */
+  function pitchRoll() {
+    const refB = state.refBeta == null ? 90 : state.refBeta;
+    const refG = state.refGamma == null ? 0 : state.refGamma;
+    return { pitch: (state.sensorBeta == null ? refB : state.sensorBeta) - refB, roll: (state.sensorGamma == null ? refG : state.sensorGamma) - refG };
+  }
+  function tiltFactor(t) { return 1 / Math.max(0.5, Math.cos(clamp(t, -60, 60) * Math.PI / 180)); }
+  function levelInfo() {
+    if (state.needOrientationPerm && !state.hasSensor) return { state: 'off', text: '수평 센서 켜기' };
+    if (!state.hasSensor) return { state: 'off', text: '수평 센서 없음' };
+    const pr = pitchRoll();
+    const maxv = Math.max(Math.abs(pr.pitch), Math.abs(pr.roll));
+    if (maxv <= 3) return { state: 'ok', text: '수직 정면 · ' + Math.round(Math.abs(pr.pitch)) + '°' };
+    const dir = Math.abs(pr.pitch) >= Math.abs(pr.roll) ? (pr.pitch > 0 ? '뒤로' : '앞으로') : (pr.roll > 0 ? '한쪽으로' : '반대쪽으로');
+    return { state: 'warn', text: dir + ' ' + Math.round(maxv) + '° 기울어짐 · cos 보정 ×' + tiltFactor(pr.pitch).toFixed(3) };
+  }
+  function updateLevel() {
+    const info = levelInfo();
+    el.levelBadge.dataset.state = info.state;
+    el.levelBadge.innerHTML = '<span class="dot" aria-hidden="true"></span><span>' + esc(info.text) + '</span>';
+  }
+  function onOrient(e) {
+    if (e.beta == null && e.gamma == null) return;
+    state.hasSensor = true;
+    state.sensorBeta = e.beta;
+    state.sensorGamma = e.gamma;
+    updateLevel();
+    if (state.view === 'adjust' && !state.tiltManual) {
+      state.tilt = clamp(Math.round(pitchRoll().pitch), -30, 30);
+      syncTiltUI(); computeResult();
+    }
+  }
+  function initOrientation() {
+    updateLevel();
+    if (typeof window.DeviceOrientationEvent === 'undefined') return;
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIOS && typeof window.DeviceOrientationEvent.requestPermission === 'function') {
+      state.needOrientationPerm = true; updateLevel(); return;
+    }
+    window.addEventListener('deviceorientation', onOrient);
+    setTimeout(() => { updateLevel(); }, 1500);
+  }
+  function requestOrientation() {
+    try {
+      const p = window.DeviceOrientationEvent.requestPermission();
+      Promise.resolve(p).then((res) => {
+        if (res === 'granted') {
+          state.needOrientationPerm = false;
+          window.addEventListener('deviceorientation', onOrient);
+          updateLevel();
+        } else toast('수평 센서 권한이 꺼져 있어요. 기울기 슬라이더로 보정할 수 있어요.');
+      }).catch(() => toast('수평 센서를 켤 수 없어요. 기울기 슬라이더로 보정하세요.'));
+    } catch (e) { toast('수평 센서를 켤 수 없어요. 기울기 슬라이더로 보정하세요.'); }
+  }
+
+  /* ═══════════════ MediaPipe Pose ═══════════════ */
+  let poseState = 'idle'; // idle | loading | ok | fail
+  let posePromise = null;
+  let landmarker = null;
+  let visionLib = null;
+  let poseMode = '';
+  let poseError = '';
+  async function ensurePose() {
+    if (poseState === 'ok') return true;
+    if (poseState === 'fail') return false;
+    if (posePromise) return posePromise;
+    poseState = 'loading';
+    posePromise = (async () => {
+      try {
+        if (!visionLib) visionLib = await import(POSE.vision);
+        const fileset = await visionLib.FilesetResolver.forVisionTasks(POSE.wasm);
+        landmarker = await visionLib.PoseLandmarker.createFromOptions(fileset, {
+          baseOptions: { modelAssetPath: POSE.model, delegate: 'CPU' },
+          runningMode: 'IMAGE', numPoses: 1,
+          minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5
+        });
+        poseState = 'ok'; poseMode = 'IMAGE';
+        return true;
+      } catch (e) {
+        poseError = (e && e.message) || String(e);
+        poseState = 'fail';
+        return false;
+      }
+    })();
+    return posePromise;
+  }
+  function landmarksToPoints(lm) {
+    if (!lm || lm.length < 33) return null;
+    const vis = (i) => (lm[i] && lm[i].visibility == null ? 1 : (lm[i] ? lm[i].visibility : 0));
+    if (!lm[2] || !lm[5] || !lm[27] || !lm[28]) return null;
+    if (vis(27) < 0.45 || vis(28) < 0.45) return null;
+    const eyeX = (lm[2].x + lm[5].x) / 2;
+    const eyeY = (lm[2].y + lm[5].y) / 2;
+    const ankY = (lm[27].y + lm[28].y) / 2;
+    const crownY = eyeY - CROWN_EYE_RATIO * (ankY - eyeY);
+    let bottom = null;
+    [27, 28, 29, 30, 31, 32].forEach((i) => { if (lm[i] && (bottom == null || lm[i].y > bottom.y)) bottom = lm[i]; });
+    if (!bottom) return null;
+    if (!(bottom.y - crownY > 0.05) || crownY < -0.05 || bottom.y > 1.05) return null;
+    const heelX = (lm[29] && lm[30]) ? (lm[29].x + lm[30].x) / 2 : bottom.x;
+    return { crown: { x: eyeX, y: crownY }, bottom: { x: heelX, y: bottom.y } };
+  }
+  function worldHeight(world) {
+    if (!world || world.length < 33) return null;
+    try {
+      const eyeY = (world[2].y + world[5].y) / 2;
+      const ankY = (world[27].y + world[28].y) / 2;
+      const crownY = eyeY - CROWN_EYE_RATIO * (ankY - eyeY);
+      let foot = null;
+      [27, 28, 29, 30, 31, 32].forEach((i) => { if (world[i] && (foot == null || Math.abs(world[i].y) > Math.abs(foot.y))) foot = world[i]; });
+      if (!foot) return null;
+      const cm = Math.abs(foot.y - crownY) * 100;
+      return (cm >= 100 && cm <= 220) ? cm : null;
+    } catch (e) { return null; }
+  }
+  function drawSkeleton(container, lm, w, h) {
+    if (!container) return;
+    container.innerHTML = '';
+    if (!lm || !w || !h) return;
+    const vis = (i) => (lm[i] && (lm[i].visibility == null || lm[i].visibility > 0.3));
+    let out = '';
+    POSE_CONNECTIONS.forEach((c) => {
+      const a = c[0], b = c[1];
+      if (!vis(a) || !vis(b)) return;
+      out += '<line x1="' + (lm[a].x * w).toFixed(1) + '" y1="' + (lm[a].y * h).toFixed(1) + '" x2="' + (lm[b].x * w).toFixed(1) + '" y2="' + (lm[b].y * h).toFixed(1) + '" stroke="#4C9AFF" stroke-width="2.5" stroke-linecap="round" opacity="0.92" vector-effect="non-scaling-stroke"/>';
+    });
+    const r = Math.max(2.5, Math.min(w, h) * 0.012);
+    for (let i = 0; i < Math.min(33, lm.length); i++) {
+      if (!vis(i)) continue;
+      out += '<circle cx="' + (lm[i].x * w).toFixed(1) + '" cy="' + (lm[i].y * h).toFixed(1) + '" r="' + r.toFixed(1) + '" fill="#FFFFFF" stroke="#4C9AFF" stroke-width="2" vector-effect="non-scaling-stroke"/>';
+    }
+    container.innerHTML = out;
+  }
+
+  /* ═══════════════ 화면 전환 / 모드 ═══════════════ */
+  const MODE_DESC = {
+    a4: '벽에 A4 용지를 사람과 같은 벽면에 붙이고 함께 찍으면 종이 크기를 기준으로 키를 계산해요. AI가 머리끝과 발뒤꿈치를 자동으로 잡아 줘요.',
+    ai: 'A4 없이 빠르게 잴 때 쓰는 방식이에요. 가이드 박스에 전신을 맞추고 카메라와의 거리를 넣으면 화각(60°)으로 키를 추정해요.'
+  };
+  const TIPS = {
+    a4: ['벽에 등을 대고 발뒤꿈치를 붙여 서세요.', 'A4 용지를 벽에 세로로 붙여 사람 옆에 함께 나오게 하세요.', '카메라를 사람 배꼽 높이에 두고 수평으로 맞춰 촬영하세요.'],
+    ai: ['벽에 등을 대고 발뒤꿈치를 붙여 서세요.', '전신이 가이드 박스 안에 다 들어오게 서세요.', '카메라를 사람 배꼽 높이에 두고 수평으로 맞춰 촬영하세요.']
+  };
+  function renderModeUI() {
+    el.modeSeg.querySelectorAll('.seg-btn').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === state.mode ? 'true' : 'false'));
+    el.modeDesc.textContent = MODE_DESC[state.mode];
+    el.stage.dataset.mode = state.mode;
+    el.tipList.innerHTML = TIPS[state.mode].map((t) => '<li>' + esc(t) + '</li>').join('');
+    el.guidePaper.hidden = state.mode !== 'a4';
+    el.guideLabel.textContent = state.liveDetected && state.mode === 'ai' ? '전신이 잡혔어요. 그대로 촬영하세요' : (state.mode === 'a4' ? 'A4 용지를 벽에 세로로 붙이고, 전신이 가이드 안에 들어오게 서세요' : '벽에 등을 대고, 전신이 가이드 안에 들어오게 서세요');
+    el.distBadge.hidden = state.mode !== 'ai';
+    el.a4Controls.hidden = !(state.view === 'adjust' && state.mode === 'a4');
+    el.aiControls.hidden = !(state.view === 'adjust' && state.mode === 'ai');
+  }
+  function setMode(m) {
+    if (m !== 'a4' && m !== 'ai') return;
+    if (state.mode === m) return;
+    state.mode = m; S.mode = m; saveSettings();
+    renderModeUI();
+    if (state.view === 'live') {
+      if (m === 'ai') { drawSkeleton(el.liveSvg, null, 1, 1); ensurePose().then((ok) => { if (ok && state.view === 'live' && state.mode === 'ai') startLiveLoop(); }); }
+      else { stopLiveLoop(); el.liveSvg.innerHTML = ''; state.liveDetected = false; }
+    } else if (state.view === 'adjust') {
+      setupHandlesForPhoto(); enterAdjust();
+    }
+  }
+  function setView(v) {
+    state.view = v;
+    el.stage.dataset.view = v;
+    el.video.hidden = v !== 'live';
+    el.photo.hidden = v !== 'adjust';
+    el.idleBox.hidden = v !== 'idle';
+    el.guideBox.hidden = v !== 'live';
+    if (v === 'live') { el.liveSvg.removeAttribute('hidden'); } else { el.liveSvg.setAttribute('hidden', ''); }
+    if (v === 'adjust') { el.adjustSvg.removeAttribute('hidden'); } else { el.adjustSvg.setAttribute('hidden', ''); }
+    el.handles.hidden = v !== 'adjust';
+    el.countdown.hidden = true;
+    el.flash.hidden = true; el.flash.classList.remove('go');
+    el.loupe.hidden = true;
+    el.idleActions.hidden = v !== 'idle';
+    el.liveActions.hidden = v !== 'live';
+    el.livePanel.hidden = v === 'adjust';
+    el.adjustPanel.hidden = v !== 'adjust';
+    el.a4Controls.hidden = !(v === 'adjust' && state.mode === 'a4');
+    el.aiControls.hidden = !(v === 'adjust' && state.mode === 'ai');
+    el.levelBadge.style.visibility = v === 'adjust' ? 'hidden' : 'visible';
+    el.distBadge.style.visibility = v === 'adjust' ? 'hidden' : 'visible';
+    if (v !== 'adjust') { el.loupe.hidden = true; }
+  }
+  function setTab(t) {
+    state.tab = t;
+    document.querySelectorAll('.tab-btn').forEach((b) => { if (b.dataset.tab === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    el['tab-measure'].hidden = t !== 'measure';
+    el['tab-records'].hidden = t !== 'records';
+    el['tab-research'].hidden = t !== 'research';
+    if (t !== 'measure' && state.view === 'live') { stopCamera(); setView('idle'); }
+    if (t === 'records') renderRecordsTab();
+    try { window.scrollTo({ top: 0 }); } catch (e) {}
+  }
+
+  /* ═══════════════ 카메라 & 촬영 ═══════════════ */
+  let liveTimer = null, liveBusy = false;
+  function showCamError(msg) { el.camError.textContent = msg; el.camError.hidden = false; }
+  async function startCamera() {
+    el.camError.hidden = true;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showCamError('이 브라우저에서는 카메라를 바로 켤 수 없어요. "사진 올리기"로 사진을 골라 주세요.');
+      return;
+    }
+    let stream;
+    try {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1080 }, height: { ideal: 1440 } }, audio: false });
+      } catch (e1) {
+        if (e1 && (e1.name === 'OverconstrainedError' || e1.name === 'NotFoundError' || e1.name === 'NotReadableError')) stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        else throw e1;
+      }
+    } catch (err) {
+      const name = err && err.name;
+      let msg;
+      if (name === 'NotAllowedError' || name === 'SecurityError') msg = '카메라 권한이 꺼져 있어요. 주소창의 카메라 권한을 허용하거나 "사진 올리기"로 계속해 주세요. 피클 앱 안에서는 사진 선택만 돼요.';
+      else if (name === 'NotFoundError') msg = '카메라를 찾지 못했어요. "사진 올리기"로 사진을 골라 주세요.';
+      else msg = '카메라를 켤 수 없어요. 피클 앱 안에서는 "사진 올리기"로 사진을 골라 측정할 수 있어요. 라이브 카메라는 hakmin0509.github.io/height-ai/ 에서 켜집니다.';
+      showCamError(msg);
+      return;
+    }
+    state.stream = stream;
+    state.cameraOn = true;
+    el.video.srcObject = stream;
+    try { await el.video.play(); } catch (e) {}
+    const onMeta = () => {
+      const vw = el.video.videoWidth, vh = el.video.videoHeight;
+      if (!vw || !vh) return;
+      el.stage.style.setProperty('--ar', vw + ' / ' + vh);
+      el.liveSvg.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
+      el.liveSvg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    };
+    if (el.video.videoWidth) onMeta(); else el.video.addEventListener('loadedmetadata', onMeta, { once: true });
+    el.video.addEventListener('resize', onMeta);
+    setView('live');
+    state.liveDetected = false; renderModeUI();
+    if (state.mode === 'ai') {
+      ensurePose().then((ok) => { if (ok && state.view === 'live' && state.mode === 'ai') startLiveLoop(); });
+    }
+  }
+  function stopCamera() {
+    stopLiveLoop();
+    try { if (state.stream) state.stream.getTracks().forEach((t) => t.stop()); } catch (e) {}
+    state.stream = null; state.cameraOn = false;
+    try { el.video.srcObject = null; } catch (e) {}
+    el.camError.hidden = true;
+  }
+  function stopLiveLoop() { if (liveTimer) { clearInterval(liveTimer); liveTimer = null; } }
+  function startLiveLoop() {
+    stopLiveLoop();
+    if (state.mode !== 'ai' || !state.cameraOn || poseState !== 'ok') return;
+    liveTimer = setInterval(liveDetect, 220);
+  }
+  async function liveDetect() {
+    if (liveBusy || state.view !== 'live' || !state.cameraOn || poseState !== 'ok' || state.mode !== 'ai') return;
+    if (!el.video.videoWidth || el.video.readyState < 2) return;
+    liveBusy = true;
+    try {
+      if (poseMode !== 'VIDEO') { await landmarker.setOptions({ runningMode: 'VIDEO' }); poseMode = 'VIDEO'; }
+      if (state.view !== 'live' || state.mode !== 'ai') { liveBusy = false; return; }
+      const res = landmarker.detectForVideo(el.video, performance.now());
+      const lm = res && res.landmarks && res.landmarks[0];
+      const pts = lm ? landmarksToPoints(lm) : null;
+      drawSkeleton(el.liveSvg, pts ? lm : null, el.video.videoWidth, el.video.videoHeight);
+      const det = !!pts;
+      if (det !== state.liveDetected) { state.liveDetected = det; renderModeUI(); }
+    } catch (e) {}
+    liveBusy = false;
+  }
+
+  function showCount(n) {
+    el.countdown.hidden = false;
+    el.countdown.textContent = String(n);
+    el.countdown.classList.remove('pop');
+    void el.countdown.offsetWidth;
+    el.countdown.classList.add('pop');
+  }
+  function flashNow() {
+    el.flash.hidden = false;
+    el.flash.classList.remove('go');
+    void el.flash.offsetWidth;
+    el.flash.classList.add('go');
+    setTimeout(() => { el.flash.hidden = true; el.flash.classList.remove('go'); }, 360);
+  }
+  async function shutter() {
+    if (state.busy || !state.cameraOn || state.view !== 'live') return;
+    if (!el.video.videoWidth) { showCamError('카메라 화면이 아직 준비 중이에요. 잠시 뒤 다시 눌러 주세요.'); return; }
+    state.busy = true;
+    el.btnShutter.disabled = true;
+    el.camError.hidden = true;
+    const voiceOn = !!S.voice;
+    const step = voiceOn ? 600 : 260;
+    const lead = voiceOn ? 1900 : 300;
+    speak(VOICE_GUIDE);
+    await sleep(lead);
+    if (S.voice) speak(VOICE_COUNT);
+    showCount(3); await sleep(step);
+    if (!state.cameraOn || state.view !== 'live') { endShutter(); return; }
+    showCount(2); await sleep(step);
+    if (!state.cameraOn || state.view !== 'live') { endShutter(); return; }
+    showCount(1); await sleep(step);
+    if (!state.cameraOn || state.view !== 'live') { endShutter(); return; }
+    flashNow();
+    await sleep(120);
+    try { await captureFrame(); } catch (e) {}
+    endShutter();
+  }
+  function endShutter() {
+    state.busy = false;
+    el.btnShutter.disabled = false;
+    el.countdown.hidden = true;
+  }
+  async function captureFrame() {
+    const vw = el.video.videoWidth, vh = el.video.videoHeight;
+    if (!vw || !vh) return;
+    const scale = Math.min(1, 1600 / Math.max(vw, vh));
+    const cw = Math.round(vw * scale), ch = Math.round(vh * scale);
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    c.getContext('2d').drawImage(el.video, 0, 0, cw, ch);
+    const url = c.toDataURL('image/jpeg', 0.9);
+    if (state.hasSensor) { state.tilt = clamp(Math.round(pitchRoll().pitch), -30, 30); state.tiltManual = false; }
+    await loadPhoto(url, { w: cw, h: ch, isSample: false });
+  }
+
+  /* ═══════════════ 사진 불러오기 & 보정 화면 ═══════════════ */
+  function loadPhoto(url, opts) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        el.photo.src = url;
+        state.photo.w = img.naturalWidth || (opts && opts.w) || 600;
+        state.photo.h = img.naturalHeight || (opts && opts.h) || 800;
+        state.photo.isSample = !!(opts && opts.isSample);
+        el.stage.style.setProperty('--ar', state.photo.w + ' / ' + state.photo.h);
+        el.adjustSvg.setAttribute('viewBox', '0 0 ' + state.photo.w + ' ' + state.photo.h);
+        el.adjustSvg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        try { if (el.video.pause) el.video.pause(); } catch (e) {}
+        setupHandlesForPhoto();
+        setView('adjust');
+        enterAdjust();
+        resolve();
+      };
+      img.onerror = () => { toast('사진을 열 수 없어요. 다른 사진을 골라 주세요.'); resolve(); };
+      img.src = url;
+    });
+  }
+  function setupHandlesForPhoto() {
+    if (state.photo.isSample) {
+      state.handles = { refTop: Object.assign({}, SAMPLE_HANDLES.refTop), refBottom: Object.assign({}, SAMPLE_HANDLES.refBottom), head: Object.assign({}, SAMPLE_HANDLES.head), heel: Object.assign({}, SAMPLE_HANDLES.heel) };
+    } else if (state.mode === 'a4') {
+      state.handles = { refTop: { x: 0.10, y: 0.46 }, refBottom: { x: 0.10, y: 0.60 }, head: { x: 0.52, y: 0.10 }, heel: { x: 0.52, y: 0.94 } };
+    } else {
+      state.handles = { refTop: { x: 0.10, y: 0.46 }, refBottom: { x: 0.10, y: 0.60 }, head: { x: 0.5, y: 0.12 }, heel: { x: 0.5, y: 0.93 } };
+    }
+  }
+  function enterAdjust() {
+    state.saved = false; state.announced = false; state.worldCm = null; state.aiData = null;
+    if (el.adjSkel) el.adjSkel.innerHTML = '';
+    el.btnGoRecords.hidden = true;
+    el.saveError.hidden = true;
+    el.resultDelta.dataset.tone = '';
+    state.tiltManual = false;
+    if (state.hasSensor) state.tilt = clamp(Math.round(pitchRoll().pitch), -30, 30);
+    syncTiltUI();
+    el.resultCm.textContent = '—';
+    el.resultDelta.textContent = '';
+    el.resultNote.textContent = '';
+    positionAllHandles(); drawLines(); computeResult();
+    analyzePhoto(state.mode === 'ai');
+  }
+  function positionAllHandles() {
+    ['refTop', 'refBottom', 'head', 'heel'].forEach((k) => positionHandle(k));
+  }
+  function positionHandle(key) {
+    const b = el.handleBtns[key]; if (!b) return;
+    const h = state.handles[key];
+    b.style.left = (h.x * 100).toFixed(2) + '%';
+    b.style.top = (h.y * 100).toFixed(2) + '%';
+    b.dataset.side = h.x > 0.62 ? 'left' : 'right';
+    const isRef = key === 'refTop' || key === 'refBottom';
+    b.hidden = state.mode !== 'a4' && isRef;
+  }
+  function drawLines() {
+    const g = el.adjLines; if (!g) return;
+    const w = state.photo.w, h = state.photo.h;
+    if (!w || !h) { g.innerHTML = ''; return; }
+    const H = state.handles;
+    let out = '';
+    const bar = w * 0.032;
+    if (state.mode === 'a4') {
+      const x1 = H.refTop.x * w, y1 = H.refTop.y * h, x2 = H.refBottom.x * w, y2 = H.refBottom.y * h;
+      out += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#F5A524" stroke-width="2" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"/>';
+      out += '<line x1="' + (x1 - bar).toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + (x1 + bar).toFixed(1) + '" y2="' + y1.toFixed(1) + '" stroke="#F5A524" stroke-width="3.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+      out += '<line x1="' + (x2 - bar).toFixed(1) + '" y1="' + y2.toFixed(1) + '" x2="' + (x2 + bar).toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="#F5A524" stroke-width="3.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+    }
+    const hx = H.head.x * w, hy = H.head.y * h, fx = H.heel.x * w, fy = H.heel.y * h;
+    out += '<line x1="' + hx.toFixed(1) + '" y1="' + hy.toFixed(1) + '" x2="' + fx.toFixed(1) + '" y2="' + fy.toFixed(1) + '" stroke="#4C9AFF" stroke-width="2.5" vector-effect="non-scaling-stroke"/>';
+    out += '<line x1="' + (hx - bar).toFixed(1) + '" y1="' + hy.toFixed(1) + '" x2="' + (hx + bar).toFixed(1) + '" y2="' + hy.toFixed(1) + '" stroke="#4C9AFF" stroke-width="3.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+    out += '<line x1="' + (fx - bar).toFixed(1) + '" y1="' + fy.toFixed(1) + '" x2="' + (fx + bar).toFixed(1) + '" y2="' + fy.toFixed(1) + '" stroke="#4C9AFF" stroke-width="3.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+    g.innerHTML = out;
+  }
+
+  /* ── 핸들 드래그 + 루페 ── */
+  let drag = null;
+  function moveHandleTo(key, cx, cy, withLoupe) {
+    const r = el.stage.getBoundingClientRect(); if (!r.width || !r.height) return;
+    state.handles[key].x = clamp((cx - r.left) / r.width, 0, 1);
+    state.handles[key].y = clamp((cy - r.top) / r.height, 0, 1);
+    positionHandle(key); drawLines(); computeResult();
+    if (withLoupe) showLoupe(key);
+  }
+  function onHandleDown(e) {
+    if (state.saved || state.view !== 'adjust') return;
+    const btn = e.currentTarget; const key = btn.dataset.h;
+    e.preventDefault();
+    try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+    drag = { key: key, btn: btn, pid: e.pointerId };
+    btn.classList.add('dragging');
+    moveHandleTo(key, e.clientX, e.clientY, true);
+    btn.addEventListener('pointermove', onHandleMove);
+    btn.addEventListener('pointerup', onHandleEnd);
+    btn.addEventListener('pointercancel', onHandleEnd);
+  }
+  function onHandleMove(e) { if (!drag || e.pointerId !== drag.pid) return; moveHandleTo(drag.key, e.clientX, e.clientY, true); }
+  function onHandleEnd() {
+    if (!drag) return;
+    const btn = drag.btn;
+    btn.classList.remove('dragging');
+    btn.removeEventListener('pointermove', onHandleMove);
+    btn.removeEventListener('pointerup', onHandleEnd);
+    btn.removeEventListener('pointercancel', onHandleEnd);
+    drag = null; el.loupe.hidden = true;
+  }
+  function onHandleKey(e) {
+    const map = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (!map[e.key] || state.saved || state.view !== 'adjust') return;
+    e.preventDefault();
+    const key = e.currentTarget.dataset.h;
+    const step = e.shiftKey ? 0.02 : 0.003;
+    state.handles[key].x = clamp(state.handles[key].x + map[e.key][0] * step, 0, 1);
+    state.handles[key].y = clamp(state.handles[key].y + map[e.key][1] * step, 0, 1);
+    positionHandle(key); drawLines(); computeResult();
+  }
+  function showLoupe(key) {
+    const r = el.stage.getBoundingClientRect(); if (!r.width) return;
+    const hpt = state.handles[key];
+    const px = hpt.x * r.width, py = hpt.y * r.height;
+    const half = 66;
+    const left = clamp(px, half + 4, Math.max(half + 4, r.width - half - 4));
+    let top = py - 108; if (top < half + 4) top = py + 108;
+    top = clamp(top, half + 4, Math.max(half + 4, r.height - half - 4));
+    el.loupe.style.left = left + 'px'; el.loupe.style.top = top + 'px';
+    el.loupe.hidden = false;
+    drawLoupe(key);
+  }
+  function drawLoupe(key) {
+    const c = el.loupeCanvas; if (!c) return;
+    const ctx = c.getContext('2d'); if (!ctx) return;
+    const size = c.width;
+    const img = el.photo; const iw = state.photo.w, ih = state.photo.h;
+    const r = el.stage.getBoundingClientRect();
+    if (!r.width || !iw || !ih) return;
+    const cssPerPx = r.width / iw;
+    const zoom = 2.5;
+    const viewCss = 132 / zoom;
+    const srcW = viewCss / cssPerPx;
+    const hpt = state.handles[key];
+    let sx = hpt.x * iw - srcW / 2, sy = hpt.y * ih - srcW / 2;
+    sx = clamp(sx, 0, Math.max(0, iw - srcW)); sy = clamp(sy, 0, Math.max(0, ih - srcW));
+    ctx.fillStyle = '#0E1116'; ctx.fillRect(0, 0, size, size);
+    try { ctx.drawImage(img, sx, sy, srcW, srcW, 0, 0, size, size); } catch (e) {}
+    ctx.strokeStyle = '#4C9AFF'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(size / 2, 0); ctx.lineTo(size / 2, size / 2 - 20);
+    ctx.moveTo(size / 2, size / 2 + 20); ctx.lineTo(size / 2, size);
+    ctx.moveTo(0, size / 2); ctx.lineTo(size / 2 - 20, size / 2);
+    ctx.moveTo(size / 2 + 20, size / 2); ctx.lineTo(size, size / 2);
+    ctx.stroke();
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(size / 2, size / 2, 6, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  /* ═══════════════ AI 자세 분석 ═══════════════ */
+  function setAiNote(kind, wcm) {
+    const map = {
+      loading: 'AI가 머리끝과 발뒤꿈치를 찾는 중이에요…',
+      ok: 'AI가 정수리와 발뒤꿈치를 자동으로 맞췄어요. 기준자 핸들(노란 점)을 A4 종이 위·아래에 맞추세요.' + (wcm ? ' 관절 비례 추정 ' + wcm.toFixed(1) + 'cm.' : ''),
+      fail: 'AI 자세 분석을 쓸 수 없어요(오프라인 또는 차단). 머리끝·발뒤꿈치 핸들을 직접 맞춰 주세요.',
+      nodetect: 'AI가 사람을 찾지 못했어요. 머리끝·발뒤꿈치 핸들을 직접 맞춰 주세요.',
+      sample: '예시 사진이에요. 미리 맞춰 둔 핸들로 135.0cm가 나와요. 핸들을 끌어 직접 바꿔 볼 수 있어요.'
+    };
+    if (el.a4AiNote) el.a4AiNote.textContent = map[kind] || '';
+  }
+  function setAiStatus(kind, wcm) {
+    const map = {
+      loading: 'AI가 관절 33개를 분석하는 중이에요…',
+      ok: 'AI가 정수리와 발뒤꿈치를 자동으로 맞췄어요. 핸들이나 거리를 끌어 미세 조정할 수 있어요.' + (wcm ? ' 관절 비례 추정 ' + wcm.toFixed(1) + 'cm.' : ''),
+      fail: 'AI 자세 분석을 불러올 수 없어요(오프라인 또는 차단). 아래 핸들로 머리끝과 발뒤꿈치를 직접 맞춰 주세요.',
+      nodetect: 'AI가 전신을 찾지 못했어요. 머리끝과 발뒤꿈치 핸들을 직접 맞춰 주세요.',
+      sample: '예시 사진이에요. 거리 슬라이더로 보정값이 어떻게 바뀌는지 볼 수 있어요.'
+    };
+    if (el.aiStatus) el.aiStatus.textContent = map[kind] || '';
+  }
+  async function analyzePhoto(withVoice) {
+    if (state.photo.isSample) {
+      if (state.mode === 'a4') setAiNote('sample'); else setAiStatus('sample');
+      computeResult();
+      return;
+    }
+    if (state.mode === 'a4') setAiNote('loading'); else setAiStatus('loading');
+    const ok = await ensurePose();
+    if (state.view !== 'adjust') return;
+    if (!ok) {
+      if (state.mode === 'a4') setAiNote('fail'); else setAiStatus('fail');
+      computeResult();
+      return;
+    }
+    try {
+      if (poseMode !== 'IMAGE') { await landmarker.setOptions({ runningMode: 'IMAGE' }); poseMode = 'IMAGE'; }
+      if (state.view !== 'adjust') return;
+      const res = landmarker.detect(el.photo);
+      const lm = res && res.landmarks && res.landmarks[0];
+      const pts = lm ? landmarksToPoints(lm) : null;
+      if (!pts) {
+        drawSkeleton(el.adjSkel, null, state.photo.w, state.photo.h);
+        if (state.mode === 'a4') setAiNote('nodetect'); else setAiStatus('nodetect');
+        computeResult();
+        return;
+      }
+      state.aiData = { landmarks: lm, world: res.worldLandmarks && res.worldLandmarks[0] ? res.worldLandmarks[0] : null };
+      drawSkeleton(el.adjSkel, lm, state.photo.w, state.photo.h);
+      state.handles.head = { x: clamp(pts.crown.x, 0, 1), y: clamp(pts.crown.y, 0, 1) };
+      state.handles.heel = { x: clamp(pts.bottom.x, 0, 1), y: clamp(pts.bottom.y, 0, 1) };
+      positionHandle('head'); positionHandle('heel');
+      drawLines();
+      const wcm = worldHeight(state.aiData.world);
+      state.worldCm = wcm;
+      if (state.mode === 'a4') setAiNote('ok', wcm); else setAiStatus('ok', wcm);
+      computeResult();
+      if (withVoice) announceCurrent();
+    } catch (e) {
+      if (state.mode === 'a4') setAiNote('fail'); else setAiStatus('fail');
+      computeResult();
+    }
+  }
+  function announceCurrent() {
+    if (!state.resultValid || state.announced) return;
+    const prev = latestOf(S.profileId);
+    speak(buildSentence(state.resultCm, prev));
+    state.announced = true;
+  }
+
+  /* ═══════════════ 계산 & 결과 UI ═══════════════ */
+  function refLabel() {
+    if (state.refType === 'custom') return '직접 입력 ' + state.refCm + 'cm';
+    const t = REF_TYPES[state.refType]; return t.label + ' ' + state.refCm + 'cm';
+  }
+  function computeResult() {
+    if (state.view !== 'adjust') return;
+    const H = state.handles;
+    const heightFrac = H.heel.y - H.head.y;
+    let cm = null, detail = '', err = '';
+    if (heightFrac <= 0.02) {
+      err = '머리끝 핸들이 발뒤꿈치 핸들보다 위에 있어야 해요.';
+    } else if (state.mode === 'a4') {
+      const refFrac = H.refBottom.y - H.refTop.y;
+      if (refFrac <= 0.005) err = '기준자 핸들을 위·아래 순서로 맞춰 주세요.';
+      else if (!(state.refCm >= 1 && state.refCm <= 60)) err = '기준 길이를 1~60cm 사이로 넣어 주세요.';
+      else { cm = (heightFrac / refFrac) * state.refCm; detail = refLabel() + ' 기준 · 키가 기준자의 ' + (heightFrac / refFrac).toFixed(2) + '배'; }
+    } else {
+      cm = heightFrac * state.dist * PINHOLE_CM_PER_M;
+      detail = '거리 ' + state.dist.toFixed(1) + 'm · 화각 ' + FOV_DEG + '° 기준';
+    }
+    let tiltNote = '';
+    if (cm != null) {
+      if (Math.abs(state.tilt) >= 0.5) {
+        cm = cm * tiltFactor(state.tilt);
+        tiltNote = '기울기 ' + (state.tilt > 0 ? '+' : '') + state.tilt + '° 보정 ×' + tiltFactor(state.tilt).toFixed(3);
+      }
+      cm = round1(cm);
+      if (cm < 40 || cm > 230) err = '40~230cm 밖이에요. 핸들이나 기준 길이를 확인해 주세요.';
+    }
+    state.resultCm = cm;
+    state.resultValid = cm != null && !err;
+    state.resultError = err;
+    el.resultCm.innerHTML = cm == null ? '—' : cm.toFixed(1) + '<span>cm</span>';
+    el.resultNote.textContent = [detail, tiltNote].filter(Boolean).join(' · ');
+    if (err) {
+      el.resultDelta.textContent = err;
+      el.resultDelta.dataset.tone = 'bad';
+    } else if (cm != null) {
+      const prev = latestOf(S.profileId);
+      if (prev) {
+        const d = round1(cm - prev.cm);
+        el.resultDelta.textContent = '지난 기록(' + prev.cm.toFixed(1) + 'cm · ' + fmtDateMd(prev.date) + ')보다 ' + (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d).toFixed(1) + 'cm';
+        el.resultDelta.dataset.tone = d > 0 ? 'ok' : d < 0 ? 'warn' : '';
+      } else {
+        el.resultDelta.textContent = '첫 기록이에요.';
+        el.resultDelta.dataset.tone = '';
+      }
+    }
+    updateSaveButton();
+  }
+  function updateSaveButton() {
+    if (state.saved) { el.btnSave.disabled = true; el.btnSave.textContent = '저장했어요'; return; }
+    el.btnSave.textContent = '기록 저장';
+    el.btnSave.disabled = !state.resultValid;
+  }
+  function saveRecord() {
+    if (state.saved || !state.resultValid) {
+      if (!state.resultValid) { el.saveError.textContent = state.resultError || '값을 확인해 주세요.'; el.saveError.hidden = false; }
+      return;
+    }
+    const prev = latestOf(S.profileId);
+    const rec = { id: uid('r'), pid: S.profileId, date: todayISO(), cm: state.resultCm, method: state.mode === 'a4' ? 'a4' : 'ai', at: Date.now() };
+    records.push(rec); saveRecords();
+    state.saved = true;
+    if (!state.announced) { speak(buildSentence(rec.cm, prev)); state.announced = true; }
+    updateSaveButton(); el.btnGoRecords.hidden = false; el.saveError.hidden = true;
+    renderRecent();
+    toast('기록장에 저장했어요');
+    if (state.tab === 'records') renderRecordsTab();
+  }
+
+  /* ═══════════════ 기울기 슬라이더 UI ═══════════════ */
+  function syncTiltUI() {
+    el.tiltRange.value = String(state.tilt);
+    el.tiltOut.textContent = (state.tilt > 0 ? '+' : '') + state.tilt + '°';
+    el.tiltFactor.textContent = 'cos 보정 ×' + tiltFactor(state.tilt).toFixed(3);
+    let note;
+    if (state.hasSensor && !state.tiltManual) note = '센서가 읽은 폰 앞뒤 기울기예요. 슬라이더로 직접 바꿀 수도 있어요.';
+    else if (!state.hasSensor) note = '수평 센서가 없으면 슬라이더로 폰 앞뒤 기울기를 넣으세요. 0°면 보정 없음이에요.';
+    else note = '직접 넣은 기울기예요.';
+    if (Math.abs(state.tilt) > 25) note += ' 25°를 넘으면 오차가 커질 수 있어요.';
+    el.tiltNote.textContent = note;
+  }
+
+  /* ═══════════════ 거리 / 기준자 / 프로필 선택 ═══════════════ */
+  function updateDistUI() {
+    el.distOut.textContent = state.dist.toFixed(1) + ' m';
+    el.distRange.value = String(state.dist);
+    el.distBadge.textContent = '거리 ' + state.dist.toFixed(1) + 'm';
+  }
+  function setDist(v) {
+    state.dist = clamp(round1(v), 1, 4); S.dist = state.dist; saveSettings();
+    updateDistUI(); computeResult();
+  }
+  function updateRefUI() {
+    el.refChips.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', b.dataset.ref === state.refType ? 'true' : 'false'));
+    el.customRefRow.hidden = state.refType !== 'custom';
+    if (state.refType === 'custom') el.customRef.value = String(state.refCm);
+  }
+  function setRef(type) {
+    if (!REF_TYPES[type]) return;
+    state.refType = type;
+    if (type !== 'custom') state.refCm = REF_TYPES[type].cm;
+    else state.refCm = clamp(parseFloat(el.customRef.value) || 0, 0, 999);
+    S.refType = type; S.refCm = state.refCm; saveSettings();
+    updateRefUI(); computeResult();
+  }
+  function renderProfileSelect() {
+    el.profileSelect.innerHTML = profiles.map((p) => '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>').join('');
+    el.profileSelect.value = S.profileId;
+  }
+  function renderRecent() {
+    if (!el.recentBlock) return;
+    const p = currentProfile(); const last = p ? latestOf(p.id) : null;
+    if (!last) { el.recentBlock.hidden = true; return; }
+    el.recentBlock.hidden = false;
+    el.recentLine.innerHTML = esc(p.name) + ' · ' + last.cm.toFixed(1) + 'cm<small>' + fmtDateKo(last.date) + ' · ' + methodLabel(last.method) + '</small>';
+  }
+
+  /* ═══════════════ 기록장 렌더 ═══════════════ */
+  function badgeFor(cm, arr) {
+    const p3 = arr[0], p25 = arr[1], p50 = arr[2], p75 = arr[3], p97 = arr[4];
+    if (cm < p3) return { tone: 'bad', text: '또래 하위 3% 미만 · 성장 상담을 권해요' };
+    if (cm < p25) return { tone: 'warn', text: '또래 하위권 (3~25백분위)' };
+    if (cm <= p75) return { tone: 'ok', text: '또래 평균 범위 (25~75백분위)' };
+    if (cm <= p97) return { tone: 'ok', text: '또래 상위권 (75~97백분위)' };
+    return { tone: 'warn', text: '또래 상위 3% 이상 (97백분위 초과)' };
+  }
+  function ageRow(profile) {
+    if (!profile || !profile.sex || profile.age == null) return null;
+    const adult = profile.age === 'adult';
+    const age = adult ? 18 : Number(profile.age);
+    if (!(age >= 3 && age <= 18)) return null;
+    return { arr: STD[profile.sex][age - 3], age: age, ageLabel: adult ? '성인(18세 기준)' : '만 ' + age + '세', sexLabel: profile.sex === 'm' ? '남아' : '여아' };
+  }
+  function renderProfileChips() {
+    el.profileChips.innerHTML = profiles.map((p) => '<button type="button" class="chip" data-pid="' + esc(p.id) + '" aria-pressed="' + (p.id === S.profileId ? 'true' : 'false') + '">' + esc(p.name) + '</button>').join('');
+    el.profileChips.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => {
+      S.profileId = b.dataset.pid; saveSettings(); renderProfileSelect(); renderRecordsTab();
+    }));
+  }
+  function renderSummary(profile) {
+    const recs = recsOf(profile.id);
+    if (!recs.length) {
+      let extra = '';
+      if (profiles.some((p) => p.sample) && profile.id !== 'p_sample') extra = '<button type="button" class="btn secondary small" id="btnViewSample">예시 기록 보기</button>';
+      el.summaryCard.innerHTML = '<p class="label">' + esc(profile.name) + '</p><p class="empty-title">아직 기록이 없어요</p><p class="card-note">\'측정\' 탭에서 첫 키를 재거나, 아래 \'직접 입력으로 추가\'로 넣어 보세요.</p>' + extra;
+      const b = $('btnViewSample');
+      if (b) b.addEventListener('click', () => { S.profileId = 'p_sample'; saveSettings(); renderProfileSelect(); renderRecordsTab(); });
+      return;
+    }
+    const last = recs[recs.length - 1];
+    const prev = recs.length > 1 ? recs[recs.length - 2] : null;
+    const d = prev ? round1(last.cm - prev.cm) : null;
+    el.summaryCard.innerHTML = '<p class="label">' + esc(profile.name) + '</p>' +
+      '<p class="summary-cm">' + last.cm.toFixed(1) + '<small>cm</small></p>' +
+      '<p class="summary-meta">' + fmtDateKo(last.date) + ' · ' + methodLabel(last.method) + '</p>' +
+      (prev
+        ? '<p class="summary-delta"><span class="delta-tag" data-tone="' + (d > 0 ? 'ok' : d < 0 ? 'warn' : 'plain') + '">' + (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(1) + 'cm</span> 지난 기록 ' + prev.cm.toFixed(1) + 'cm(' + fmtDateMd(prev.date) + ')보다</p>'
+        : '<p class="summary-delta">첫 기록이에요.</p>');
+  }
+  function renderGrowthChart(recs) {
+    const wrap = el.growthChartWrap;
+    const W = Math.max(280, Math.floor(wrap.clientWidth || 320));
+    const H = 240;
+    if (!recs.length) { wrap.innerHTML = '<p class="empty-note">키를 기록하면 날짜별 성장 그래프가 그려져요.</p>'; return; }
+    const sorted = recs.slice().sort(cmpRec);
+    const padL = 46, padR = 22, padT = 28, padB = 34;
+    const times = sorted.map((r) => new Date(r.date + 'T00:00:00').getTime());
+    let tMin = Math.min.apply(null, times), tMax = Math.max.apply(null, times);
+    const single = tMin === tMax;
+    if (single) { tMin -= 86400000 * 14; tMax += 86400000 * 14; }
+    const cms = sorted.map((r) => r.cm);
+    let cMin = Math.min.apply(null, cms), cMax = Math.max.apply(null, cms);
+    const span = Math.max(cMax - cMin, 2);
+    cMin = Math.floor((cMin - span * 0.3) * 10) / 10;
+    cMax = Math.ceil((cMax + span * 0.3) * 10) / 10;
+    const X = (t) => padL + ((t - tMin) / (tMax - tMin)) * (W - padL - padR);
+    const Y = (c) => padT + (1 - (c - cMin) / (cMax - cMin)) * (H - padT - padB);
+    let s = '<svg class="chart" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="날짜별 키 성장 그래프">';
+    [0, 0.5, 1].forEach((f) => {
+      const v = cMin + (cMax - cMin) * f; const y = Y(v);
+      s += '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="var(--line)" stroke-width="1"/>';
+      s += '<text x="' + (padL - 8) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" class="ax">' + v.toFixed(1) + '</text>';
+    });
+    const pts = sorted.map((r, i) => [X(times[i]), Y(r.cm), r, times[i]]);
+    if (pts.length > 1) {
+      s += '<polyline points="' + pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') + '" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+    }
+    pts.forEach((p, i) => {
+      const last = i === pts.length - 1;
+      if (last) s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="7" fill="var(--accent)" stroke="var(--card)" stroke-width="2.5"/>';
+      else s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="5" fill="var(--card)" stroke="var(--accent)" stroke-width="2.5"/>';
+    });
+    const lp = pts[pts.length - 1];
+    const lx = clamp(lp[0], padL + 30, W - padR - 30);
+    s += '<text x="' + lx.toFixed(1) + '" y="' + Math.max(16, lp[1] - 14).toFixed(1) + '" text-anchor="middle" class="val">' + lp[2].cm.toFixed(1) + '</text>';
+    const idxs = pts.length >= 3 ? [0, Math.floor((pts.length - 1) / 2), pts.length - 1] : (pts.length === 2 ? [0, 1] : [0]);
+    idxs.forEach((i, k) => {
+      const p = pts[i];
+      const iso = p[2].date;
+      const text = fmtDateMd(iso);
+      let anchor = 'middle';
+      if (idxs.length > 1) anchor = k === 0 ? 'start' : (k === idxs.length - 1 ? 'end' : 'middle');
+      const tx = clamp(p[0], padL, W - padR);
+      s += '<text x="' + tx.toFixed(1) + '" y="' + (H - 10) + '" text-anchor="' + anchor + '" class="ax">' + text + '</text>';
+    });
+    s += '</svg>';
+    if (single) s += '<p class="chart-note">기록이 2개 이상 모이면 성장 선이 이어져요.</p>';
+    wrap.innerHTML = s;
+  }
+  function renderStandardChart(profile, latest, row) {
+    const wrap = el.standardChartWrap;
+    if (!row) { wrap.innerHTML = ''; return; }
+    const W = Math.max(280, Math.floor(wrap.clientWidth || 320));
+    const H = 250, padL = 42, padR = 18, padT = 22, padB = 34;
+    const yMin = 80, yMax = 190;
+    const X = (a) => padL + ((a - 3) / 15) * (W - padL - padR);
+    const Y = (c) => padT + (1 - (c - yMin) / (yMax - yMin)) * (H - padT - padB);
+    const arr = STD[profile.sex];
+    let s = '<svg class="chart" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="또래 표준 신장 곡선과 내 키 비교">';
+    [90, 110, 130, 150, 170, 190].forEach((v) => {
+      s += '<line x1="' + padL + '" y1="' + Y(v).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + Y(v).toFixed(1) + '" stroke="var(--line)" stroke-width="1"/>';
+      s += '<text x="' + (padL - 8) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end" class="ax">' + v + '</text>';
+    });
+    [3, 6, 9, 12, 15, 18].forEach((a) => {
+      s += '<text x="' + X(a).toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" class="ax">' + a + '세</text>';
+    });
+    let up = '', down = '', mid = '';
+    for (let a = 3; a <= 18; a++) {
+      const v97 = arr[a - 3][4], v3 = arr[a - 3][0], v50 = arr[a - 3][2];
+      up += (a === 3 ? 'M' : 'L') + X(a).toFixed(1) + ',' + Y(v97).toFixed(1) + ' ';
+      down = 'L' + X(a).toFixed(1) + ',' + Y(v3).toFixed(1) + ' ' + down;
+      mid += (a === 3 ? 'M' : 'L') + X(a).toFixed(1) + ',' + Y(v50).toFixed(1) + ' ';
+    }
+    s += '<path d="' + up + down + 'Z" fill="var(--accent-soft)" stroke="none"/>';
+    s += '<path d="' + mid + '" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+    if (latest) {
+      const age = row.age;
+      const cx = X(age);
+      const cy = Y(clamp(latest.cm, yMin, yMax));
+      const yMean = Y(row.arr[2]);
+      s += '<line x1="' + cx.toFixed(1) + '" y1="' + yMean.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + cy.toFixed(1) + '" stroke="var(--quiet)" stroke-width="1.5" stroke-dasharray="4 4"/>';
+      s += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="7" fill="var(--accent)" stroke="var(--card)" stroke-width="2.5"/>';
+      const anchor = age >= 15 ? 'end' : (age <= 5 ? 'start' : 'middle');
+      const tx = age >= 15 ? cx + 10 : (age <= 5 ? cx - 10 : cx);
+      s += '<text x="' + tx.toFixed(1) + '" y="' + Math.max(16, cy - 14).toFixed(1) + '" text-anchor="' + anchor + '" class="val">' + latest.cm.toFixed(1) + '</text>';
+    }
+    s += '</svg>';
+    s += '<p class="chart-note">파란 선은 또래 평균(50백분위), 옅은 띠는 3~97백분위예요. 기준: ' + esc(STD_LABEL) + '(만 3~18세).</p>';
+    wrap.innerHTML = s;
+  }
+  function renderStandardSection(profile) {
+    el.sexSeg.querySelectorAll('.seg-btn').forEach((b) => b.setAttribute('aria-pressed', profile && profile.sex === b.dataset.sex ? 'true' : 'false'));
+    el.ageSelect.value = profile && profile.age != null ? String(profile.age) : '';
+    const row = ageRow(profile);
+    if (!row) {
+      el.standardResult.innerHTML = '<p class="card-note">성별과 만 나이를 고르면 질병관리청 2017 소아청소년 성장도표와 비교해 드려요.</p>';
+      el.standardChartWrap.innerHTML = '';
+      return;
+    }
+    const latest = latestOf(profile.id);
+    let html = '';
+    if (latest) {
+      const b = badgeFor(latest.cm, row.arr);
+      const diff = round1(latest.cm - row.arr[2]);
+      html += '<p class="std-badge" data-tone="' + b.tone + '">' + esc(b.text) + '</p>';
+      html += '<p class="std-line">' + row.ageLabel + ' ' + row.sexLabel + ' 표준은 평균 <strong>' + row.arr[2].toFixed(1) + 'cm</strong>, 3~97백분위는 ' + row.arr[0].toFixed(1) + '~' + row.arr[4].toFixed(1) + 'cm예요.</p>';
+      html += '<p class="std-line">최근 키 <strong>' + latest.cm.toFixed(1) + 'cm</strong>는 평균보다 ' + (diff === 0 ? '똑같아요.' : '<strong>' + (diff > 0 ? '+' : '−') + Math.abs(diff).toFixed(1) + 'cm ' + (diff > 0 ? '커요' : '작아요') + '</strong>.') + '</p>';
+    } else {
+      html += '<p class="card-note">' + row.ageLabel + ' ' + row.sexLabel + ' 표준 곡선이에요. 키를 기록하면 표준 곡선 위에 내 위치를 표시해 드려요.</p>';
+    }
+    el.standardResult.innerHTML = html;
+    renderStandardChart(profile, latest, row);
+  }
+  function renderRecordList(profile) {
+    const recs = recsOf(profile.id);
+    if (!recs.length) { el.recordList.innerHTML = '<p class="empty-note">측정하거나 직접 입력한 키가 여기에 날짜순으로 쌓여요.</p>'; return; }
+    const desc = recs.slice().reverse();
+    let html = '<ul class="rec-list">';
+    desc.forEach((r) => {
+      const idx = recs.indexOf(r);
+      const prev = idx > 0 ? recs[idx - 1] : null;
+      const d = prev ? round1(r.cm - prev.cm) : null;
+      html += '<li class="rec-row">' +
+        '<span class="rec-left"><span class="rec-cm">' + r.cm.toFixed(1) + '<small>cm</small></span></span>' +
+        '<span class="rec-mid"><span class="rec-date">' + fmtDateDot(r.date) + '</span><span class="tag">' + methodShort(r.method) + '</span></span>' +
+        (d != null ? '<span class="rec-delta" data-tone="' + (d >= 0 ? 'ok' : 'warn') + '">' + (d >= 0 ? '+' : '−') + Math.abs(d).toFixed(1) + '</span>' : '<span class="rec-delta" data-tone="plain">첫 기록</span>') +
+        '<button type="button" class="icon-btn del-btn" data-del="' + esc(r.id) + '" aria-label="' + fmtDateKo(r.date) + ' ' + r.cm.toFixed(1) + 'cm 기록 삭제">' + TRASH_SVG + '</button>' +
+        '</li>';
+    });
+    html += '</ul>';
+    el.recordList.innerHTML = html;
+    el.recordList.querySelectorAll('.del-btn').forEach((b) => b.addEventListener('click', () => deleteRecord(b.dataset.del)));
+  }
+  function deleteRecord(id) {
+    const i = records.findIndex((r) => r.id === id);
+    if (i < 0) return;
+    const removed = records.splice(i, 1)[0];
+    saveRecords(); renderRecordsTab();
+    toast('기록을 삭제했어요', { actionLabel: '되돌리기', duration: 6000, onAction: () => { records.push(removed); saveRecords(); renderRecordsTab(); } });
+  }
+  function renderRecordsTab() {
+    if (!profiles.length) return;
+    const p = currentProfile();
+    renderProfileChips();
+    renderSummary(p);
+    renderGrowthChart(recsOf(p.id));
+    renderStandardSection(p);
+    renderRecordList(p);
+    renderRecent();
+  }
+
+  /* ═══════════════ 백업 (JSON) ═══════════════ */
+  function exportJSON() {
+    const data = { app: 'height-ai', version: 1, exportedAt: new Date().toISOString(), profiles: profiles, records: records };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = '키재기AI_백업_' + todayISO() + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 2000);
+    toast('백업 파일을 내보냈어요');
+  }
+  function handleImportFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      let obj = null;
+      try { obj = JSON.parse(String(reader.result || '')); } catch (e) { obj = null; }
+      const ok = obj && Array.isArray(obj.profiles) && Array.isArray(obj.records) &&
+        obj.profiles.every((p) => p && typeof p.id === 'string' && typeof p.name === 'string') &&
+        obj.records.every((r) => r && typeof r.pid === 'string' && typeof r.date === 'string' && typeof r.cm === 'number' && isFinite(r.cm));
+      if (!ok) { toast('백업 파일을 읽을 수 없어요. 키재기 AI에서 내보낸 JSON인지 확인해 주세요.'); return; }
+      const box = el.importConfirm;
+      box.innerHTML = '<p>백업에서 이름 ' + obj.profiles.length + '개, 기록 ' + obj.records.length + '개를 찾았어요. 지금 기록을 이 내용으로 바꿀까요?</p>' +
+        '<div class="btn-row"><button type="button" class="btn secondary" id="btnImportCancel">취소</button><button type="button" class="btn primary" id="btnImportApply">바꾸기</button></div>';
+      box.hidden = false;
+      $('btnImportCancel').addEventListener('click', () => { box.hidden = true; el.importInput.value = ''; });
+      $('btnImportApply').addEventListener('click', () => {
+        profiles = obj.profiles.map((p) => ({ id: String(p.id), name: String(p.name).slice(0, 20), sex: p.sex === 'm' || p.sex === 'f' ? p.sex : null, age: (p.age === 'adult' || (p.age >= 3 && p.age <= 18)) ? p.age : null, sample: !!p.sample }));
+        records = obj.records.map((r) => ({ id: String(r.id || uid('r')), pid: String(r.pid), date: String(r.date).slice(0, 10), cm: round1(r.cm), method: (r.method === 'a4' || r.method === 'ai' || r.method === 'manual') ? r.method : 'manual', at: Number(r.at) || Date.now() }));
+        if (!profiles.some((p) => p.id === S.profileId)) S.profileId = profiles[0].id;
+        saveProfiles(); saveRecords(); saveSettings();
+        box.hidden = true; el.importInput.value = '';
+        renderProfileSelect(); renderRecordsTab();
+        toast('백업을 불러왔어요');
+      });
+    };
+    reader.onerror = () => toast('파일을 읽지 못했어요.');
+    reader.readAsText(file);
+  }
+
+  /* ═══════════════ 토스트 ═══════════════ */
+  let toastTimer = null;
+  function hideToast() { el.toast.classList.remove('show'); }
+  function toast(msg, opts) {
+    opts = opts || {};
+    el.toast.innerHTML = '';
+    const span = document.createElement('span');
+    span.textContent = msg;
+    el.toast.appendChild(span);
+    if (opts.actionLabel) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'toast-btn'; b.textContent = opts.actionLabel;
+      b.addEventListener('click', () => { hideToast(); if (opts.onAction) opts.onAction(); });
+      el.toast.appendChild(b);
+    }
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, opts.duration || 3200);
+  }
+
+  /* ═══════════════ 이벤트 바인딩 ═══════════════ */
+  function buildAgeOptions() {
+    let h = '<option value="">나이 선택</option>';
+    for (let a = 3; a <= 18; a++) h += '<option value="' + a + '">만 ' + a + '세</option>';
+    h += '<option value="adult">성인 (18세 기준)</option>';
+    el.ageSelect.innerHTML = h;
+  }
+  function bindEvents() {
+    el.voiceToggle.addEventListener('click', () => {
+      S.voice = !S.voice; saveSettings(); renderVoiceToggle();
+      if (!S.voice) stopSpeak();
+      toast(S.voice ? '음성 안내를 켰어요' : '음성 안내를 껐어요');
+    });
+    document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+    el.modeSeg.querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+    el.btnCamera.addEventListener('click', startCamera);
+    el.btnCameraOff.addEventListener('click', () => { stopCamera(); setView('idle'); });
+    el.btnShutter.addEventListener('click', shutter);
+    el.levelBadge.addEventListener('click', () => {
+      if (state.needOrientationPerm && !state.hasSensor) requestOrientation();
+      else if (!state.hasSensor) toast('이 기기에서는 수평 센서를 쓸 수 없어요. 기울기 슬라이더로 보정할 수 있어요.');
+    });
+    el.btnLevelCal.addEventListener('click', () => {
+      if (!state.hasSensor) { toast('수평 센서가 없어 기준을 잡을 수 없어요.'); return; }
+      state.refBeta = state.sensorBeta; state.refGamma = state.sensorGamma;
+      updateLevel(); toast('지금 자세를 수평 기준(0°)으로 잡았어요');
+    });
+    el.btnSample.addEventListener('click', () => { loadPhoto(sampleDataUrl(), { w: 600, h: 800, isSample: true }); });
+    el.fileInput.addEventListener('change', () => {
+      const f = el.fileInput.files && el.fileInput.files[0];
+      if (!f) return;
+      if (!/^image\//.test(f.type || '')) { toast('이미지 파일만 고를 수 있어요.'); el.fileInput.value = ''; return; }
+      const fr = new FileReader();
+      fr.onload = () => { loadPhoto(String(fr.result), { isSample: false }); el.fileInput.value = ''; };
+      fr.onerror = () => { toast('사진을 읽지 못했어요.'); el.fileInput.value = ''; };
+      fr.readAsDataURL(f);
+    });
+
+    el.refChips.querySelectorAll('.chip').forEach((b) => b.addEventListener('click', () => setRef(b.dataset.ref)));
+    el.customRef.addEventListener('input', () => {
+      state.refCm = parseFloat(el.customRef.value);
+      S.refCm = state.refCm; saveSettings(); computeResult();
+    });
+    el.distMinus.addEventListener('click', () => setDist(state.dist - 0.1));
+    el.distPlus.addEventListener('click', () => setDist(state.dist + 0.1));
+    el.distRange.addEventListener('input', () => setDist(parseFloat(el.distRange.value)));
+    el.tiltRange.addEventListener('input', () => { state.tiltManual = true; state.tilt = clamp(parseInt(el.tiltRange.value, 10) || 0, -30, 30); syncTiltUI(); computeResult(); });
+    el.profileSelect.addEventListener('change', () => { S.profileId = el.profileSelect.value; saveSettings(); computeResult(); });
+    el.btnRetake.addEventListener('click', () => {
+      stopSpeak();
+      if (state.cameraOn) { setView('live'); try { el.video.play(); } catch (e) {} if (state.mode === 'ai' && poseState === 'ok') startLiveLoop(); }
+      else setView('idle');
+    });
+    el.btnSave.addEventListener('click', saveRecord);
+    el.btnGoRecords.addEventListener('click', () => setTab('records'));
+
+    Object.keys(el.handleBtns).forEach((k) => {
+      const b = el.handleBtns[k];
+      b.addEventListener('pointerdown', onHandleDown);
+      b.addEventListener('keydown', onHandleKey);
+    });
+
+    el.btnAddProfile.addEventListener('click', () => { el.addProfileForm.hidden = false; el.newProfileName.focus(); });
+    el.btnAddCancel.addEventListener('click', () => { el.addProfileForm.hidden = true; el.newProfileName.value = ''; });
+    el.addProfileForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = el.newProfileName.value.trim();
+      if (!name) { el.newProfileName.focus(); return; }
+      const p = { id: uid('p'), name: name.slice(0, 20), sex: null, age: null };
+      profiles.push(p); saveProfiles(); S.profileId = p.id; saveSettings();
+      el.addProfileForm.hidden = true; el.newProfileName.value = '';
+      renderProfileSelect(); renderRecordsTab();
+      toast("'" + p.name + "' 이름을 추가했어요");
+    });
+    el.sexSeg.querySelectorAll('.seg-btn').forEach((b) => b.addEventListener('click', () => {
+      const p = currentProfile(); if (!p) return;
+      p.sex = b.dataset.sex; saveProfiles(); renderStandardSection(p);
+    }));
+    el.ageSelect.addEventListener('change', () => {
+      const p = currentProfile(); if (!p) return;
+      const v = el.ageSelect.value;
+      p.age = v === '' ? null : (v === 'adult' ? 'adult' : parseInt(v, 10));
+      saveProfiles(); renderStandardSection(p);
+    });
+    el.btnManualAdd.addEventListener('click', () => { el.manualForm.hidden = false; el.manualDate.value = todayISO(); el.manualCm.focus(); });
+    el.manualCancel.addEventListener('click', () => { el.manualForm.hidden = true; el.manualCm.value = ''; });
+    el.manualForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const date = el.manualDate.value;
+      const cm = parseFloat(el.manualCm.value);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast('날짜를 골라 주세요.'); return; }
+      if (!(cm >= 40 && cm <= 230)) { toast('키를 40~230cm 사이로 넣어 주세요.'); return; }
+      records.push({ id: uid('r'), pid: S.profileId, date: date, cm: round1(cm), method: 'manual', at: Date.now() });
+      saveRecords(); el.manualForm.hidden = true; el.manualCm.value = '';
+      renderRecordsTab(); toast('기록을 추가했어요');
+    });
+    el.btnExport.addEventListener('click', exportJSON);
+    el.importInput.addEventListener('change', () => {
+      const f = el.importInput.files && el.importInput.files[0];
+      if (f) handleImportFile(f);
+    });
+
+    let rzT = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(rzT);
+      rzT = setTimeout(() => {
+        if (state.tab === 'records') {
+          const p = currentProfile(); if (!p) return;
+          renderGrowthChart(recsOf(p.id));
+          renderStandardSection(p);
+        }
+      }, 160);
+    });
+  }
+
+  /* ═══════════════ 초기화 ═══════════════ */
+  function renderAll() {
+    el.voiceToggle.setAttribute('aria-pressed', S.voice ? 'true' : 'false');
+    renderVoiceToggle();
+    renderModeUI();
+    updateDistUI();
+    updateRefUI();
+    renderProfileSelect();
+    renderRecent();
+    if (state.tab === 'records') renderRecordsTab();
+  }
+  function registerSW() {
+    try {
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    } catch (e) {}
+  }
+  function init() {
+    cacheEls();
+    loadSettings();
+    loadData();
+    if (!profiles.some((p) => p.id === S.profileId)) S.profileId = profiles[0].id;
+    state.mode = S.mode === 'ai' ? 'ai' : 'a4';
+    state.refType = REF_TYPES[S.refType] ? S.refType : '29.7';
+    state.refCm = state.refType === 'custom' ? (Number(S.refCm) || 29.7) : REF_TYPES[state.refType].cm;
+    state.dist = clamp(Number(S.dist) || 2.5, 1, 4);
+    buildAgeOptions();
+    bindEvents();
+    renderAll();
+    initOrientation();
+    loadVoices();
+    el.manualDate.value = todayISO(); el.manualDate.max = todayISO();
+    registerSW();
+    setView('idle');
+    setTab('measure');
+    window.__hai = {
+      get state() { return state; },
+      get spoken() { return spokenLog; },
+      get poseState() { return poseState; },
+      get records() { return records; },
+      get profiles() { return profiles; },
+      ensurePose: ensurePose,
+      sampleDataUrl: sampleDataUrl
+    };
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+</body>
+</html>
