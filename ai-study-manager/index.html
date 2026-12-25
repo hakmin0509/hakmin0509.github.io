@@ -7,7 +7,7 @@
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0E1318">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="시험 일정·오늘 할 공부·약점 복습·학부모님 카톡 리포트까지 한 화면에서 챙기는 AI 공부 매니저. 순서대로 공부할 분량을 자동 배분하고, 약점은 FSRS 망각곡선으로 복습 시점을 잡습니다.">
-<meta name="app-version" content="v1.0">
+<meta name="app-version" content="v1.1">
 <title>AI 공부 매니저</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231F55D6'/%3E%3Cpath d='M8 10.5c2.6 0 5.2.5 8 2 2.8-1.5 5.4-2 8-2v11c-2.6 0-5.2.5-8 2-2.8-1.5-5.4-2-8-2z' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M16 12.5v11' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
 <!-- PWA: 홈 화면 설치. theme-color는 트리 순서상 먼저 매칭되는 값이 쓰이므로(라이트/다크) 아래 블루 값은 media를 못 읽는 구형 브라우저용. 설치 앱 스플래시·테마색은 manifest.json의 theme_color(#1B56D8) -->
@@ -344,7 +344,7 @@ h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.
 .weak-tag { display: inline-block; font-size: 12px; font-weight: 700; color: var(--ink-2); background: var(--surface-2); border-radius: 6px; padding: 1px 7px; margin-right: 6px; }
 .weak-status { font-weight: 700; color: var(--accent-ink); }
 .weak-status.is-late { color: var(--danger); }
-.weak-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; margin-left: auto; }
+.weak-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; flex-shrink: 0; margin-left: auto; }
 
 /* ── forms ──────────────────────────────── */
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -399,6 +399,22 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .report-src { display: inline-block; font-size: 12px; font-weight: 700; color: var(--accent-ink); background: var(--accent-tint); border-radius: 6px; padding: 1px 7px; margin-right: 6px; }
 @media (max-width: 520px) { .report-actions .btn { width: 100%; } }
 
+/* ── voice: 읽어 주기 · 말로 기록 ───────── */
+.voice-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 0; }
+.voice-hint { margin-top: 6px; font-size: 13px; color: var(--ink-3); line-height: 1.5; text-wrap: pretty; }
+.voice-status { margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--accent-ink); line-height: 1.5; text-wrap: pretty; }
+.btn.is-speaking { background: var(--accent-tint); border-color: var(--accent-tint-2); color: var(--accent-ink); }
+.btn.is-listening { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--accent-fill-ink); }
+.voice-lang-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 18px; }
+.voice-lang-select { width: auto; min-width: 128px; height: 44px; padding: 0 14px; font-size: 16px; }
+@media (max-width: 520px) {
+  .voice-tools .btn { flex: 1 1 100%; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn.is-speaking:hover { background: var(--accent-tint-2); }
+  .btn.is-listening:hover { background: var(--accent-fill-hover); }
+}
+
 /* ── overlay / modal ────────────────────── */
 .overlay {
   position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center;
@@ -433,6 +449,10 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 
 .quiz-loading { font-size: 15px; color: var(--ink-2); padding: 18px 0 8px; line-height: 1.5; }
 .quiz-progress { font-size: 13px; font-weight: 700; color: var(--accent-ink); font-variant-numeric: tabular-nums; margin: 0 0 6px; }
+.quiz-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 10px; }
+.quiz-top .quiz-progress { margin: 0; }
+.quiz-voice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.quiz-voice .voice-lang-select { min-width: 108px; }
 .quiz-prompt { font-size: 17px; font-weight: 700; line-height: 1.55; color: var(--ink); margin: 0 0 14px; text-wrap: pretty; }
 .quiz-choices { display: flex; flex-direction: column; gap: 8px; }
 .quiz-choice {
@@ -480,8 +500,11 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 @media (min-width: 900px) { .toast { bottom: 32px; } }
 
 /* ── 원장님 1분 체험 모드 ───────────────── */
-.demo-toggle { flex-shrink: 0; white-space: nowrap; }
+.demo-toggle { white-space: nowrap; }
 .demo-toggle[aria-pressed="true"] { background: var(--accent-fill); color: var(--accent-fill-ink); }
+@media (max-width: 520px) {
+  .demo-entry .demo-toggle { width: 100%; padding: 0 12px; font-size: 14px; }
+}
 .demo-bar { background: var(--accent-tint); border-bottom: 1px solid var(--line); }
 .demo-bar-inner { max-width: 1080px; margin: 0 auto; padding: 12px 20px 14px; display: flex; flex-direction: column; gap: 10px; }
 .demo-note { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
@@ -514,15 +537,11 @@ input[aria-invalid="true"] { border-color: var(--danger); }
   .student-tab[aria-pressed="true"]:hover { border-color: var(--accent-fill); }
 }
 @media (max-width: 560px) {
-  .demo-toggle { padding: 0 12px; font-size: 13px; }
   .demo-bar-inner { padding: 10px 16px 12px; }
   .st-sep { display: none; }
   .st-meta, .st-stat { column-gap: 4px; }
 }
 @media (max-width: 380px) {
-  .demo-toggle { padding: 0 10px; font-size: 13px; }
-  .appbar-inner { flex-wrap: wrap; row-gap: 4px; }
-  .demo-toggle { flex: 1 1 100%; }
   .student-tab { padding: 8px 10px; }
   .st-name { font-size: 15px; }
 }
@@ -536,7 +555,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
   .toast.is-show { transform: translateX(-50%); }
 }
 @media print {
-  .appbar, .tabs, .toast, .report-actions, .demo-bar { display: none !important; }
+  .appbar, .tabs, .toast, .report-actions, .demo-bar, .voice-tools, .voice-hint, .voice-status, .voice-lang-row { display: none !important; }
   .wrap { padding: 0; }
 }
 </style>
@@ -558,6 +577,9 @@ input[aria-invalid="true"] { border-color: var(--danger); }
   <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></symbol>
+  <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol>
 </svg>
 
 <header class="appbar">
@@ -569,7 +591,6 @@ input[aria-invalid="true"] { border-color: var(--danger); }
         <p class="brand-sub" id="brandSub">김민수 학생 · 겨울방학 1차 완성</p>
       </div>
     </div>
-    <button type="button" class="btn btn-soft btn-sm demo-toggle" id="btnDemoToggle" aria-pressed="false" title="샘플 원생 3명으로 1분 체험을 켭니다"><span id="btnDemoToggleLabel">원장님 체험 모드</span></button>
   </div>
   <nav class="tabs" role="tablist" aria-label="화면 전환">
     <button type="button" class="tab" role="tab" id="tab-today" aria-controls="panel-today" aria-selected="true" tabindex="0" data-tab="today">
@@ -618,6 +639,16 @@ input[aria-invalid="true"] { border-color: var(--danger); }
           <h2 id="planTitle">오늘 할 공부</h2>
           <span class="plan-date" id="planDate"></span>
         </div>
+        <div class="voice-tools" role="group" aria-label="음성 기능">
+          <button type="button" class="btn btn-ghost btn-sm" id="btnSpeakToday" data-voice-key="today" aria-pressed="false" data-idle="오늘 할 일 읽어 주기" data-busy="읽는 중 · 멈추기">
+            <svg class="ic" aria-hidden="true"><use href="#i-speaker"></use></svg><span class="voice-label">오늘 할 일 읽어 주기</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnVoiceLog" aria-pressed="false">
+            <svg class="ic" aria-hidden="true"><use href="#i-mic"></use></svg><span id="btnVoiceLogLabel">말로 기록</span>
+          </button>
+        </div>
+        <p class="voice-hint" id="voiceHint">말로 기록 예: “국어 완료”, “영어 3쪽”</p>
+        <p class="voice-status" id="voiceStatus" role="status" aria-live="polite" hidden></p>
         <div class="review-banner" id="reviewBanner" hidden>
           <p id="reviewBannerText"></p>
           <button type="button" class="link-btn" id="btnGoReview">복습하러 가기</button>
@@ -666,6 +697,15 @@ input[aria-invalid="true"] { border-color: var(--danger); }
       <h2>약점 · 복습</h2>
       <p class="panel-sub" id="reviewSummary"></p>
     </div>
+    <div class="voice-lang-row">
+      <label class="field-label" for="voiceLang">읽어 주기 언어</label>
+      <select id="voiceLang" class="voice-lang-select">
+        <option value="auto">자동 감지</option>
+        <option value="ko-KR">한국어</option>
+        <option value="en-US">English</option>
+        <option value="ja-JP">日本語</option>
+      </select>
+    </div>
     <div class="sec sec-first">
       <h3 class="sec-h">오늘 복습 <span class="sec-count" id="dueCount"></span></h3>
       <ul class="weak-list" id="dueList"></ul>
@@ -711,6 +751,9 @@ input[aria-invalid="true"] { border-color: var(--danger); }
     <div class="report-actions btn-stack">
       <button type="button" class="btn btn-primary" id="btnCopyReport" disabled>
         <svg class="ic" aria-hidden="true"><use href="#i-copy"></use></svg><span>카톡 문구 복사</span>
+      </button>
+      <button type="button" class="btn btn-ghost" id="btnSpeakReport" data-voice-key="report" aria-pressed="false" data-idle="리포트 읽어 주기" data-busy="읽는 중 · 멈추기" disabled>
+        <svg class="ic" aria-hidden="true"><use href="#i-speaker"></use></svg><span class="voice-label">리포트 읽어 주기</span>
       </button>
       <button type="button" class="btn btn-ghost" id="btnRegenReport">
         <svg class="ic" aria-hidden="true"><use href="#i-sparkle"></use></svg><span id="btnRegenLabel">다시 만들기</span>
@@ -820,7 +863,13 @@ input[aria-invalid="true"] { border-color: var(--danger); }
       <button type="button" class="btn btn-ghost btn-danger" id="btnReset">기본 프리셋으로 되돌리기</button>
     </div>
 
-    <p class="version-line">AI 공부 매니저 v1.0 · 김민수 학생 겨울방학 프리셋 · 서버 없이 동작</p>
+    <p class="version-line">AI 공부 매니저 v1.1 · 김민수 학생 겨울방학 프리셋 · 서버 없이 동작</p>
+    </div>
+
+    <div class="settings-block demo-entry" id="demoEntry">
+      <h2>원장님 1분 체험 모드</h2>
+      <p class="settings-desc">샘플 원생 3명(김민수·이서연·박준호)을 골라 오늘 할 일·약점 복습·리포트를 미리 볼 수 있어요. 체험 중에는 내 기록을 읽지도 쓰지도 않고, [체험 종료]를 누르면 원래 기록으로 돌아옵니다.</p>
+      <button type="button" class="btn btn-ghost demo-toggle" id="btnDemoToggle" aria-pressed="false" title="샘플 원생 3명으로 1분 체험을 켭니다"><span id="btnDemoToggleLabel">원장님 1분 체험 모드 켜기</span></button>
     </div>
   </section>
 </main>
@@ -853,10 +902,12 @@ input[aria-invalid="true"] { border-color: var(--danger); }
     subjPrefix: 'asm_subject_',
     anchorPrefix: 'asm_anchor_',
     checkPrefix: 'asm_check_',
+    partialPrefix: 'asm_partial_',
     dayPrefix: 'asm_day_',
     weakIndex: 'asm_weak_index_v1',
     weakPrefix: 'asm_weak_',
     key: 'asm_key_v1',
+    voiceLang: 'asm_voice_lang_v1',
     tab: 'asm_tab'
   };
   var LADDER = [0, 1, 3, 7, 14, 30, 60];
@@ -938,6 +989,18 @@ input[aria-invalid="true"] { border-color: var(--danger); }
     if (!a || !a.date) return { date: todayISO(), done: 0 };
     a.done = +a.done || 0;
     return a;
+  }
+
+  /* ================= 저장소: 오늘 부분 기록(말로 기록) =================
+     예: "영어 3쪽"처럼 오늘 몫에 못 미치는 수량을 말하면 그 날의 기록으로 남겨 두고, 오늘 몫에 닿으면 완료 체크한다. */
+  function partialKeyFor(date, sid) { return K.partialPrefix + date + '_' + sid; }
+  function getPartial(date, sid) {
+    var n = parseInt(lsGet(partialKeyFor(date, sid), '0'), 10);
+    return (isFinite(n) && n > 0) ? n : 0;
+  }
+  function setPartial(date, sid, n) {
+    if (n > 0) lsSet(partialKeyFor(date, sid), String(n));
+    else lsDel(partialKeyFor(date, sid));
   }
 
   /* ================= 저장소: 약점·복습 ================= */
@@ -1133,7 +1196,8 @@ input[aria-invalid="true"] { border-color: var(--danger); }
       return {
         s: s,
         q: quotaFor(s, ancs[s.id], goal.date, today),
-        checked: lsGet(checkKeyFor(today, s.id), '0') === '1'
+        checked: lsGet(checkKeyFor(today, s.id), '0') === '1',
+        partial: getPartial(today, s.id)
       };
     });
     var shown = rows.filter(function (r) { return r.q > 0 || r.checked; });
@@ -1145,9 +1209,10 @@ input[aria-invalid="true"] { border-color: var(--danger); }
     $('#todayList').innerHTML = shown.map(function (r) {
       var s = r.s;
       var remaining = Math.max(0, (+s.total || 0) - (+s.done || 0));
+      var partialNote = (!r.checked && r.partial > 0) ? ' · 오늘 ' + fmtNum(r.partial) + esc(s.unit) + ' 기록' : '';
       var meta = r.checked
         ? '누적 ' + fmtNum(s.done) + '/' + fmtNum(s.total) + esc(s.unit) + ' 완료'
-        : '지금까지 ' + fmtNum(s.done) + '/' + fmtNum(s.total) + esc(s.unit) + ' · 남은 ' + fmtNum(remaining) + esc(s.unit);
+        : '지금까지 ' + fmtNum(s.done) + '/' + fmtNum(s.total) + esc(s.unit) + ' · 남은 ' + fmtNum(remaining) + esc(s.unit) + partialNote;
       return '<li><label class="check-row">'
         + '<input type="checkbox" class="check-input" data-sid="' + esc(s.id) + '"' + (r.checked ? ' checked' : '') + '>'
         + '<span class="check-box" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><use href="#i-check"></use></svg></span>'
@@ -1237,6 +1302,8 @@ input[aria-invalid="true"] { border-color: var(--danger); }
     $('#streakSub').textContent = st.current > 0
       ? '최장 ' + st.longest + '일 · 최근 28일 중 ' + activeDays + '일 학습'
       : '오늘 계획을 하나 체크하면 연속 학습이 시작돼요 · 최근 28일 중 ' + activeDays + '일';
+
+    syncVoiceButtons();
   }
 
   /* ================= 약점·복습 탭 ================= */
@@ -1261,6 +1328,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
       + '<div class="weak-main"><p class="weak-title">' + esc(w.title) + '</p><p class="weak-meta">' + meta + '</p></div>'
       + '<div class="weak-actions">'
       + '<button type="button" class="' + btnCls + '" data-quiz="' + esc(w.id) + '">' + label + '</button>'
+      + '<button type="button" class="btn btn-ghost btn-sm" data-voice-key="weak:' + esc(w.id) + '" aria-pressed="false" data-idle="읽어 주기" data-busy="멈추기"><svg class="ic" aria-hidden="true"><use href="#i-speaker"></use></svg><span class="voice-label">읽어 주기</span></button>'
       + '<button type="button" class="icon-btn" data-delweak="' + esc(w.id) + '" aria-label="' + esc(w.title) + ' 약점 삭제"><svg class="ic" aria-hidden="true"><use href="#i-trash"></use></svg></button>'
       + '</div></li>';
   }
@@ -1293,6 +1361,8 @@ input[aria-invalid="true"] { border-color: var(--danger); }
     ws.forEach(function (w) { if (w.subject && names.indexOf(w.subject) < 0) names.push(w.subject); });
     state.subjects.forEach(function (s) { if (s.name && names.indexOf(s.name) < 0) names.push(s.name); });
     $('#subjectOptions').innerHTML = names.map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('');
+    syncVoiceLangUI();
+    syncVoiceButtons();
   }
 
   function onWeakListClick(e) {
@@ -1359,10 +1429,12 @@ input[aria-invalid="true"] { border-color: var(--danger); }
     if (t.checked) {
       s.done = (+s.done || 0) + q;
       lsSet(key, '1');
+      setPartial(today, sid, 0);
       bumpDay(today, function (d) { d.tasks += 1; d.units += q; });
     } else {
       s.done = Math.max(0, (+s.done || 0) - q);
       lsDel(key);
+      setPartial(today, sid, 0);
       bumpDay(today, function (d) { d.tasks -= 1; d.units -= q; });
     }
     saveSubject(s);
@@ -1422,6 +1494,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 
   function closeOverlay() {
     if (!modalOpen) return;
+    stopSpeech();
     modalOpen = false;
     var ov = $('#overlay');
     ov.classList.remove('is-open');
@@ -1627,6 +1700,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
   function openQuiz(weakId) {
     var w = findWeak(weakId);
     if (!w) return;
+    stopSpeech();
     quiz = { w: w, questions: [], idx: 0, answers: [], source: 'demo', note: '', loading: true };
     openOverlay('복습 퀴즈', '<p class="modal-sub">' + esc(w.title) + '</p><p class="quiz-loading" role="status">복습 문제를 준비하고 있어요…</p>', {
       onClose: function () { quiz = null; }
@@ -1654,7 +1728,12 @@ input[aria-invalid="true"] { border-color: var(--danger); }
     var q = quiz.questions[quiz.idx];
     var isLast = quiz.idx === quiz.questions.length - 1;
     body.innerHTML = '<p class="modal-sub">' + esc(quiz.w.title) + (quiz.w.subject ? ' · ' + esc(quiz.w.subject) : '') + '</p>'
+      + '<div class="quiz-top">'
       + '<p class="quiz-progress">문제 ' + (quiz.idx + 1) + ' / ' + quiz.questions.length + '</p>'
+      + '<div class="quiz-voice">'
+      + voiceLangSelectHtml('quizVoiceLang')
+      + '<button type="button" class="btn btn-ghost btn-sm" id="quizSpeak" data-voice-key="quiz" aria-pressed="false" data-idle="읽어 주기" data-busy="멈추기"><svg class="ic" aria-hidden="true"><use href="#i-speaker"></use></svg><span class="voice-label">읽어 주기</span></button>'
+      + '</div></div>'
       + '<p class="quiz-prompt" id="quizPrompt">' + esc(q.prompt) + '</p>'
       + '<div class="quiz-choices" role="group" aria-labelledby="quizPrompt">'
       + q.choices.map(function (c, i) {
@@ -1675,6 +1754,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
     var next = $('#quizNext', body);
     if (next) next.addEventListener('click', function () {
       if (quiz.answers[quiz.idx] == null) return;
+      stopSpeech();
       if (quiz.idx < quiz.questions.length - 1) {
         quiz.idx++; renderQuizQuestion();
         var f = $('.quiz-choice', body); if (f) f.focus({ preventScroll: true });
@@ -1682,9 +1762,14 @@ input[aria-invalid="true"] { border-color: var(--danger); }
         renderQuizResult();
       }
     });
+    var qlang = $('#quizVoiceLang', body);
+    if (qlang) qlang.addEventListener('change', function () { setVoiceLang(qlang.value); });
+    syncVoiceLangUI();
+    syncVoiceButtons();
   }
 
   function renderQuizResult() {
+    stopSpeech();
     var body = $('#modalBody');
     var qs = quiz.questions;
     var correct = 0;
@@ -1832,12 +1917,16 @@ input[aria-invalid="true"] { border-color: var(--danger); }
     meta += '근거: 오늘 ' + d.checkedCount + '/' + d.plannedCount + '과목 · 달성률 ' + d.overallPct + ' · 복습 완료 ' + d.reviewedToday + '건 · 연속 ' + d.streakNow + '일';
     $('#reportMeta').innerHTML = meta;
     $('#reportNote').textContent = reportState.note || '';
+    var spBtn = $('#btnSpeakReport');
+    if (spBtn) spBtn.disabled = (!reportState.text || reportState.busy);
+    syncVoiceButtons();
   }
 
   function generateReport(force) {
     var d = collectReportData();
     var key = reportDataKey(d);
     if (!force && reportState.forKey === key && (reportState.text || reportState.busy)) return;
+    stopSpeech();
     reportState.forKey = key;
     reportState.note = '';
     var tpl = templateReport(d);
@@ -1860,7 +1949,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
     }
   }
 
-  function invalidateReport() { reportState.forKey = null; }
+  function invalidateReport() { reportState.forKey = null; stopSpeech(); }
 
   function renderReportTab() {
     $('#btnRegenLabel').textContent = state.key ? 'AI로 다시 만들기' : '다시 만들기';
@@ -2097,7 +2186,9 @@ input[aria-invalid="true"] { border-color: var(--danger); }
     keys.forEach(function (k) { lsDel(k); });
     try { sessionStorage.removeItem(K.tab); } catch (e) {}
     seedAll(); loadState();
-    reportState = { text: '', source: '', busy: false, forKey: '', note: '' };
+    stopSpeech(); stopVoiceLog();
+    resetReportState();
+    syncVoiceLangUI();
     renderSettings(); showTab('today');
     showToast('기본 프리셋으로 되돌렸어요.');
   }
@@ -2230,6 +2321,8 @@ input[aria-invalid="true"] { border-color: var(--danger); }
     var tg = $('#btnDemoToggle');
     tg.setAttribute('aria-pressed', demo.on ? 'true' : 'false');
     tg.title = demo.on ? '다시 누르면 체험을 끝내고 내 기록으로 돌아갑니다' : '샘플 원생 3명으로 1분 체험을 켭니다';
+    var tgl = $('#btnDemoToggleLabel');
+    if (tgl) tgl.textContent = demo.on ? '원장님 1분 체험 모드 끄기' : '원장님 1분 체험 모드 켜기';
     $('#studentTabs').innerHTML = demo.on ? DEMO_CFGS.map(function (c, i) {
       return '<button type="button" class="student-tab" data-demo-student="' + i + '" aria-pressed="' + (i === demo.current ? 'true' : 'false') + '">'
         + '<span class="st-name">' + esc(c.name) + '</span>'
@@ -2240,6 +2333,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 
   function enterDemo(idx) {
     if (!demo.on) demo.prevTab = state.tab || 'today';
+    stopSpeech(); stopVoiceLog();
     if (!demo.stores.length) {
       var today = todayISO();
       demo.stores = DEMO_CFGS.map(function (cfg) { return demoStoreFor(cfg, today); });
@@ -2256,6 +2350,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 
   function exitDemo() {
     if (!demo.on) return;
+    stopSpeech(); stopVoiceLog();
     var back = demo.prevTab || 'today';
     demo.on = false; demo.current = 0; demo.stores = [];
     clearDemoQuery();
@@ -2268,6 +2363,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 
   function selectDemoStudent(i) {
     if (!demo.on || i === demo.current || !DEMO_CFGS[i]) return;
+    stopSpeech(); stopVoiceLog();
     demo.current = i;
     loadState();
     resetReportState();
@@ -2292,10 +2388,473 @@ input[aria-invalid="true"] { border-color: var(--danger); }
     } catch (e) {}
   }
 
+  /* ================= 음성 모드: 읽어 주기(TTS) · 말로 기록(STT) =================
+     서버비 0원 — 브라우저 내장 speechSynthesis / SpeechRecognition만 씁니다.
+     · 읽어 주기: 오늘 할 일(today) · 약점 카드(weak:<id>) · 복습 퀴즈(quiz) · 카톡 리포트(report)
+     · 언어: 자동 감지(문장마다 한국어·영어·일본어) 또는 직접 선택(ko-KR · en-US · ja-JP)
+     · 말로 기록: "국어 완료", "영어 3쪽", "수학 5문제 했어" → 오늘 할 일 완료 체크·수량 반영 */
+  var VOICE_LANG_OPTIONS = [['auto', '자동 감지'], ['ko-KR', '한국어'], ['en-US', 'English'], ['ja-JP', '日本語']];
+  var ttsState = { key: null, speaking: false, chunks: [], idx: 0, gen: 0, lastCancel: 0 };
+  var voiceRec = { active: false, rec: null, handled: false };
+  var KO_NUM = {
+    '하나': 1, '한': 1, '둘': 2, '두': 2, '셋': 3, '세': 3, '넷': 4, '네': 4,
+    '다섯': 5, '여섯': 6, '일곱': 7, '여덟': 8, '아홉': 9, '열': 10,
+    '일': 1, '이': 2, '삼': 3, '사': 4, '오': 5, '육': 6, '칠': 7, '팔': 8, '구': 9, '십': 10
+  };
+
+  function getVoiceLang() {
+    var v = lsGet(K.voiceLang, 'auto');
+    for (var i = 0; i < VOICE_LANG_OPTIONS.length; i++) if (VOICE_LANG_OPTIONS[i][0] === v) return v;
+    return 'auto';
+  }
+  function setVoiceLang(v) {
+    var ok = false;
+    for (var i = 0; i < VOICE_LANG_OPTIONS.length; i++) if (VOICE_LANG_OPTIONS[i][0] === v) ok = true;
+    if (!ok) v = 'auto';
+    lsSet(K.voiceLang, v);
+    syncVoiceLangUI();
+  }
+  function voiceLangSelectHtml(id) {
+    var cur = getVoiceLang();
+    return '<select id="' + id + '" class="voice-lang-select" aria-label="읽어 주기 언어">'
+      + VOICE_LANG_OPTIONS.map(function (o) {
+          return '<option value="' + o[0] + '"' + (o[0] === cur ? ' selected' : '') + '>' + o[1] + '</option>';
+        }).join('')
+      + '</select>';
+  }
+  function syncVoiceLangUI() {
+    var cur = getVoiceLang();
+    ['#voiceLang', '#quizVoiceLang'].forEach(function (sel) {
+      var el = $(sel);
+      if (el && el.value !== cur) el.value = cur;
+    });
+  }
+
+  /* ── 문장·줄 하나의 읽기 언어 고르기: 가나→일본어, 한글→한국어, 라틴 문자→영어 ── */
+  function detectVoiceLang(text) {
+    var s = String(text || '');
+    var kana = (s.match(/[\u3040-\u30ff]/g) || []).length;
+    var hangul = (s.match(/[\uac00-\ud7af\u1100-\u11ff]/g) || []).length;
+    var latin = (s.match(/[A-Za-z]/g) || []).length;
+    // 한국어 문장에 영어 단어가 섞여 있으면 한국어로 읽는다(영어로 읽히려면 언어를 직접 고른다).
+    if (kana > 0 && hangul === 0) return 'ja-JP';
+    if (hangul > 0) return 'ko-KR';
+    if (latin > 0) return 'en-US';
+    return 'ko-KR';
+  }
+  function splitVoiceChunks(text, fixedLang) {
+    var raw = String(text || '').replace(/\r/g, '');
+    var sents = [], buf = '';
+    for (var i = 0; i < raw.length; i++) {
+      var ch = raw.charAt(i);
+      buf += ch;
+      if (ch === '\n') { sents.push(buf); buf = ''; }
+      else if ((ch === '.' || ch === '!' || ch === '?' || ch === '。' || ch === '！' || ch === '？')
+        && (i + 1 >= raw.length || /[\s\n]/.test(raw.charAt(i + 1)))) { sents.push(buf); buf = ''; }
+    }
+    if (buf) sents.push(buf);
+    var chunks = [];
+    sents.forEach(function (sentence) {
+      var t = sentence.replace(/\s+/g, ' ').trim();
+      if (!t) return;
+      chunks.push({ text: t, lang: fixedLang || detectVoiceLang(t) });
+    });
+    return chunks;
+  }
+
+  function ttsSupported() {
+    return typeof window !== 'undefined' && ('speechSynthesis' in window) && !!window.speechSynthesis
+      && typeof window.SpeechSynthesisUtterance === 'function';
+  }
+  function ttsPickVoice(lang) {
+    try {
+      var synth = window.speechSynthesis;
+      var vs = (synth && synth.getVoices) ? (synth.getVoices() || []) : [];
+      var want = String(lang || '').replace('_', '-').toLowerCase();
+      var base = want.split('-')[0];
+      var prefixHit = null;
+      for (var i = 0; i < vs.length; i++) {
+        var vl = String(vs[i].lang || '').replace('_', '-').toLowerCase();
+        if (vl === want) return vs[i];
+        if (!prefixHit && vl.indexOf(base) === 0) prefixHit = vs[i];
+      }
+      return prefixHit;
+    } catch (e) { return null; }
+  }
+
+  function syncVoiceButtons() {
+    $$('[data-voice-key]').forEach(function (b) {
+      var on = ttsState.speaking && b.getAttribute('data-voice-key') === ttsState.key;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (on) b.classList.add('is-speaking'); else b.classList.remove('is-speaking');
+      var lab = $('.voice-label', b);
+      if (lab) lab.textContent = on ? (b.getAttribute('data-busy') || '멈추기') : (b.getAttribute('data-idle') || '읽어 주기');
+      var use = $('use', b);
+      if (use) use.setAttribute('href', on ? '#i-stop' : '#i-speaker');
+    });
+  }
+
+  function stopSpeech() {
+    ttsState.gen++;
+    var was = ttsState.speaking;
+    ttsState.speaking = false; ttsState.key = null; ttsState.chunks = []; ttsState.idx = 0;
+    if (was) {
+      try {
+        if (ttsSupported() && window.speechSynthesis.cancel) {
+          window.speechSynthesis.cancel();
+          ttsState.lastCancel = Date.now();
+        }
+      } catch (e) {}
+    }
+    syncVoiceButtons();
+  }
+
+  function finishSpeech(gen) {
+    if (gen !== ttsState.gen) return;
+    ttsState.speaking = false; ttsState.key = null; ttsState.chunks = []; ttsState.idx = 0;
+    syncVoiceButtons();
+  }
+
+  function speakNextChunk(gen) {
+    if (gen !== ttsState.gen || !ttsState.speaking) return;
+    if (ttsState.idx >= ttsState.chunks.length) { finishSpeech(gen); return; }
+    var chunk = ttsState.chunks[ttsState.idx++];
+    var u;
+    try { u = new window.SpeechSynthesisUtterance(chunk.text); } catch (e) { finishSpeech(gen); return; }
+    u.lang = chunk.lang;
+    var v = ttsPickVoice(chunk.lang);
+    if (v) { try { u.voice = v; } catch (e) {} }
+    u.rate = 1; u.pitch = 1; u.volume = 1;
+    var moved = false;
+    var next = function () {
+      if (moved) return;
+      moved = true;
+      if (gen === ttsState.gen && ttsState.speaking) speakNextChunk(gen);
+    };
+    u.onend = next;
+    u.onerror = next;
+    try { window.speechSynthesis.speak(u); } catch (e) { finishSpeech(gen); }
+  }
+
+  function startSpeak(key, text) {
+    var clean = String(text || '').trim();
+    if (!clean) { showToast('읽어 줄 내용이 없어요.'); return; }
+    if (!ttsSupported()) { showToast('이 브라우저에서는 읽어 주기를 쓸 수 없어요. 크롬이나 사파리에서 열어 주세요.'); return; }
+    if (voiceRec.active) stopVoiceLog();
+    stopSpeech();
+    var fixed = getVoiceLang();
+    var chunks = splitVoiceChunks(clean, fixed === 'auto' ? '' : fixed);
+    if (!chunks.length) { showToast('읽어 줄 내용이 없어요.'); return; }
+    ttsState.gen++;
+    var gen = ttsState.gen;
+    ttsState.key = key; ttsState.speaking = true; ttsState.chunks = chunks; ttsState.idx = 0;
+    syncVoiceButtons();
+    // cancel() 직후 같은 틱에 speak()를 부르면 무시되는 크롬 버그가 있어, 막 멈춘 직후에만 아주 짧게 늦춘다.
+    if (Date.now() - ttsState.lastCancel < 150) {
+      setTimeout(function () { if (gen === ttsState.gen && ttsState.speaking) speakNextChunk(gen); }, 60);
+    } else {
+      speakNextChunk(gen);
+    }
+  }
+
+  function toggleSpeakFor(key) {
+    if (ttsState.speaking && ttsState.key === key) { stopSpeech(); return; }
+    startSpeak(key, buildSpeechFor(key));
+  }
+
+  function buildSpeechFor(key) {
+    if (key === 'today') return buildTodaySpeech();
+    if (key === 'report') return reportState.text || '';
+    if (key === 'quiz') return buildQuizSpeech();
+    if (key && key.indexOf('weak:') === 0) {
+      var w = findWeak(key.slice(5));
+      return w ? buildWeakSpeech(w) : '';
+    }
+    return '';
+  }
+
+  function speechTodayRows() {
+    var today = todayISO();
+    return state.subjects.map(function (s) {
+      var anc = getAnchor(s.id);
+      return {
+        s: s,
+        q: quotaFor(s, anc, state.goal.date, today),
+        checked: lsGet(checkKeyFor(today, s.id), '0') === '1',
+        partial: getPartial(today, s.id)
+      };
+    });
+  }
+
+  function buildTodaySpeech() {
+    var today = todayISO();
+    var goal = state.goal;
+    var rows = speechTodayRows();
+    var planned = rows.filter(function (r) { return r.q > 0; });
+    var pending = planned.filter(function (r) { return !r.checked; });
+    var finished = planned.filter(function (r) { return r.checked; });
+    var parts = [];
+    parts.push((state.student || '학생') + ' 학생, ' + fmtLong(today) + ' 공부입니다.');
+    if (pending.length) {
+      parts.push('오늘 남은 공부는 ' + pending.map(function (r) {
+        var left = r.q - Math.min(r.partial || 0, r.q);
+        if (left < 1) left = r.q;
+        return r.s.name + ' ' + left + r.s.unit;
+      }).join(', ') + '입니다.');
+    } else if (planned.length) {
+      parts.push('오늘 할 공부를 모두 마쳤어요. 수고했어요.');
+    } else {
+      parts.push('오늘은 배정된 공부가 없어요.');
+    }
+    if (finished.length && pending.length) {
+      parts.push('이미 마친 과목은 ' + finished.map(function (r) { return r.s.name; }).join(', ') + '입니다.');
+    }
+    var dl = diffDays(today, goal.date);
+    parts.push('목표 ' + goal.title + '까지 ' + (dl > 0 ? dl + '일 남았어요.' : (dl === 0 ? '오늘이에요.' : Math.abs(dl) + '일 지났어요.')));
+    var totalAll = 0, doneAll = 0;
+    state.subjects.forEach(function (s) { totalAll += (+s.total || 0); doneAll += Math.min(+s.done || 0, +s.total || 0); });
+    var pct = totalAll > 0 ? Math.round(doneAll / totalAll * 100) : 0;
+    parts.push('지금까지 ' + pct + '퍼센트 마쳤어요.');
+    var dueCount = state.weaknesses.filter(function (w) { return w.due <= today; }).length;
+    if (dueCount > 0) parts.push('오늘 복습할 약점이 ' + dueCount + '개 있어요.');
+    return parts.join('\n');
+  }
+
+  function buildWeakSpeech(w) {
+    var today = todayISO();
+    var ret = Math.round(retentionOf(w, today) * 100);
+    var when;
+    if (w.due < today) when = '복습일이 ' + diffDays(w.due, today) + '일 지났어요.';
+    else if (w.due === today) when = '오늘 복습할 차례예요.';
+    else when = '다음 복습은 ' + diffDays(today, w.due) + '일 뒤예요.';
+    return (w.subject ? w.subject + ' 약점, ' : '약점, ') + w.title + '\n' + when + ' 지금 예상 기억률은 ' + ret + '퍼센트예요.';
+  }
+
+  function buildQuizSpeech() {
+    if (!quiz || quiz.loading || !quiz.questions || !quiz.questions[quiz.idx]) return '';
+    var q = quiz.questions[quiz.idx];
+    var lines = ['문제 ' + (quiz.idx + 1) + '번, ' + q.prompt];
+    q.choices.forEach(function (c, i) {
+      var t = String(c).trim();
+      if (!/[.!?。！？]$/.test(t)) t += '.';
+      // 번호는 한국어로(1번), 보기 내용은 문장마다 언어를 따로 감지해 읽는다.
+      lines.push((i + 1) + '번.');
+      lines.push(t);
+    });
+    return lines.join('\n');
+  }
+
+  /* ── 말로 기록 (SpeechRecognition / webkitSpeechRecognition) ── */
+  function getSpeechRecognition() {
+    try { return window.SpeechRecognition || window.webkitSpeechRecognition || null; } catch (e) { return null; }
+  }
+  function voiceRecognizerSupported() { return typeof getSpeechRecognition() === 'function'; }
+
+  function setVoiceLogUI(active) {
+    var btn = $('#btnVoiceLog');
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    if (active) btn.classList.add('is-listening'); else btn.classList.remove('is-listening');
+    var lab = $('#btnVoiceLogLabel');
+    if (lab) lab.textContent = active ? '듣는 중 · 멈추기' : '말로 기록';
+    var use = $('use', btn);
+    if (use) use.setAttribute('href', active ? '#i-stop' : '#i-mic');
+  }
+  function setVoiceStatus(text) {
+    var st = $('#voiceStatus');
+    if (!st) return;
+    st.textContent = text || '';
+    st.hidden = !text;
+  }
+
+  function stopVoiceLog(quiet) {
+    var rec = voiceRec.rec;
+    voiceRec.active = false; voiceRec.rec = null;
+    setVoiceLogUI(false);
+    if (rec) { try { if (rec.abort) rec.abort(); else if (rec.stop) rec.stop(); } catch (e) {} }
+    if (!quiet && !voiceRec.handled) setVoiceStatus('');
+  }
+
+  function startVoiceLog() {
+    if (voiceRec.active) { stopVoiceLog(); return; }
+    var SR = getSpeechRecognition();
+    if (!SR) {
+      setVoiceStatus('');
+      showToast('크롬/사파리 웹앱에서 마이크 기록을 쓸 수 있어요.');
+      return;
+    }
+    if (ttsState.speaking) stopSpeech();
+    var rec = null;
+    try { rec = new SR(); } catch (e) { rec = null; }
+    if (!rec) {
+      setVoiceStatus('');
+      showToast('크롬/사파리 웹앱에서 마이크 기록을 쓸 수 있어요.');
+      return;
+    }
+    voiceRec.rec = rec; voiceRec.active = true; voiceRec.handled = false;
+    setVoiceLogUI(true);
+    setVoiceStatus('듣고 있어요… 예: "국어 완료", "영어 3쪽"');
+    try {
+      rec.lang = 'ko-KR';
+      rec.interimResults = false;
+      rec.continuous = false;
+      rec.maxAlternatives = 1;
+    } catch (e) {}
+    rec.onresult = function (ev) {
+      var text = '';
+      try {
+        var list = ev.results;
+        var res = (ev.resultIndex != null && list && list[ev.resultIndex]) ? list[ev.resultIndex] : (list && list[0]);
+        text = res && res[0] ? String(res[0].transcript || '') : '';
+      } catch (e) { text = ''; }
+      voiceRec.active = false; voiceRec.handled = true; voiceRec.rec = null;
+      setVoiceLogUI(false);
+      handleVoiceTranscript(text);
+    };
+    rec.onerror = function (ev) {
+      var code = (ev && ev.error) || '';
+      var wasHandled = voiceRec.handled;
+      voiceRec.active = false; voiceRec.rec = null;
+      setVoiceLogUI(false);
+      if (code === 'aborted' || wasHandled) return;
+      setVoiceStatus('');
+      if (code === 'not-allowed' || code === 'service-not-allowed') showToast('마이크 권한이 막혀 있어요. 브라우저 주소창 옆 자물쇠에서 마이크를 허용해 주세요.');
+      else if (code === 'no-speech') showToast('잘 안 들렸어요. 버튼을 누르고 다시 말해 주세요.');
+      else if (code === 'network') showToast('음성 인식 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.');
+      else if (code === 'language-not-supported') showToast('이 기기에서는 한국어 음성 인식을 쓸 수 없어요.');
+      else showToast('음성 인식을 하지 못했어요. 다시 시도해 주세요.');
+    };
+    rec.onend = function () {
+      var wasHandled = voiceRec.handled;
+      voiceRec.active = false; voiceRec.rec = null;
+      setVoiceLogUI(false);
+      if (!wasHandled) setVoiceStatus('');
+    };
+    try { rec.start(); }
+    catch (e) {
+      voiceRec.active = false; voiceRec.rec = null;
+      setVoiceLogUI(false); setVoiceStatus('');
+      showToast('마이크를 시작하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+    }
+  }
+
+  function handleVoiceTranscript(raw) {
+    var text = String(raw || '').trim();
+    if (!text) { setVoiceStatus(''); showToast('잘 안 들렸어요. 버튼을 누르고 다시 말해 주세요.'); return; }
+    var res = applyVoiceCommand(text);
+    setVoiceStatus('들은 말: “' + text + '” · ' + res.message);
+    showToast(res.message);
+  }
+
+  function koParticle(name, withB, withoutB) {
+    var s = String(name || '');
+    if (!s) return s;
+    var code = s.charCodeAt(s.length - 1);
+    var batchim = (code >= 0xAC00 && code <= 0xD7A3) ? ((code - 0xAC00) % 28 !== 0) : false;
+    return s + (batchim ? withB : withoutB);
+  }
+
+  function parseSpokenCount(s) {
+    var str = String(s || '');
+    var m = str.match(/(\d+)/);
+    if (m) { var n = parseInt(m[1], 10); return isFinite(n) ? n : null; }
+    var wm = str.match(/(하나|둘|셋|넷|다섯|여섯|일곱|여덟|아홉|열|한|두|세|네|일|이|삼|사|오|육|칠|팔|구|십)(쪽|페이지|문제|단원|강|편|회|개)/);
+    if (wm) return KO_NUM[wm[1]] || null;
+    return null;
+  }
+
+  function completeByVoice(row) {
+    var today = todayISO();
+    var s = row.s, q = row.q;
+    s.done = (+s.done || 0) + q;
+    lsSet(checkKeyFor(today, s.id), '1');
+    setPartial(today, s.id, 0);
+    bumpDay(today, function (d) { d.tasks += 1; d.units += q; });
+    saveSubject(s);
+    renderToday();
+    invalidateReport();
+  }
+
+  function applyVoiceCommand(raw) {
+    var text = String(raw || '').trim();
+    var norm = text.replace(/[.,!?~‥…"'“”‘’]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!norm) return { ok: false, message: '잘 안 들렸어요. 버튼을 누르고 다시 말해 주세요.' };
+    var compact = norm.replace(/\s+/g, '');
+    var today = todayISO();
+    var rows = speechTodayRows();
+    var best = null;
+    rows.forEach(function (r) {
+      var nm = String(r.s.name || '').replace(/\s+/g, '');
+      if (!nm) return;
+      var pos = compact.indexOf(nm);
+      if (pos < 0) return;
+      if (!best || nm.length > best.len || (nm.length === best.len && pos < best.pos)) best = { r: r, pos: pos, len: nm.length };
+    });
+    if (!best) {
+      var names = rows.map(function (r) { return r.s.name; }).filter(Boolean);
+      return { ok: false, message: '오늘 과목에서 못 찾았어요. ' + (names.length ? names.join(', ') + ' 중 하나로 ' : '') + '말해 보세요. 예: "국어 완료"' };
+    }
+    var row = best.r, s = row.s, name = s.name, q = row.q;
+    var rest = compact.slice(0, best.pos) + compact.slice(best.pos + best.len);
+    var cancelCue = /취소|해제|빼|지워|안했|안함|미완|풀어|아니/.test(rest);
+    var strongCue = /완료|다했|다함|끝|체크|마쳤|전부|모두/.test(rest);
+    var softCue = /했어|했음|했당|했지|함/.test(rest);
+    var count = parseSpokenCount(rest);
+
+    if (cancelCue) {
+      var had = row.checked || (row.partial || 0) > 0;
+      if (row.checked) {
+        s.done = Math.max(0, (+s.done || 0) - q);
+        lsDel(checkKeyFor(today, s.id));
+        bumpDay(today, function (d) { d.tasks -= 1; d.units -= q; });
+        saveSubject(s);
+      }
+      setPartial(today, s.id, 0);
+      renderToday(); invalidateReport();
+      return { ok: had, message: had ? koParticle(name, '은', '는') + ' 오늘 기록을 취소했어요.' : koParticle(name, '은', '는') + ' 아직 기록이 없어요.' };
+    }
+    if (row.checked) return { ok: true, message: koParticle(name, '은', '는') + ' 이미 완료했어요.' };
+    if (q <= 0) return { ok: false, message: koParticle(name, '은', '는') + ' 오늘 배정된 분량이 없어요.' };
+    if (strongCue) {
+      completeByVoice(row);
+      return { ok: true, message: koParticle(name, '은', '는') + ' 완료로 체크했어요. 오늘 몫 ' + q + s.unit + '.' };
+    }
+    if (count != null) {
+      if (count < 1) return { ok: false, message: '몇 ' + s.unit + ' 했는지 1 이상으로 말해 주세요.' };
+      var already = row.partial || 0;
+      var total = Math.max(already, count);
+      if (total >= q) {
+        completeByVoice(row);
+        return { ok: true, message: koParticle(name, '은', '는') + ' ' + count + s.unit + ' 기록 · 오늘 몫 ' + koParticle(q + s.unit, '을', '를') + ' 끝냈어요.' };
+      }
+      setPartial(today, s.id, total);
+      renderToday(); invalidateReport();
+      return { ok: true, message: koParticle(name, '은', '는') + ' 오늘 ' + total + s.unit + ' 기록했어요. ' + q + s.unit + '까지 ' + (q - total) + s.unit + ' 남았어요.' };
+    }
+    if (softCue) {
+      completeByVoice(row);
+      return { ok: true, message: koParticle(name, '은', '는') + ' 완료로 체크했어요.' };
+    }
+    return { ok: false, message: name + '요? "완료" 또는 "' + q + s.unit + '"처럼 말해 보세요.' };
+  }
+
+  function initVoiceUi() {
+    var hint = $('#voiceHint');
+    if (hint) {
+      hint.textContent = voiceRecognizerSupported()
+        ? '말로 기록 예: “국어 완료”, “영어 3쪽”'
+        : '말로 기록은 마이크를 지원하는 크롬·사파리 웹앱에서 쓸 수 있어요.';
+    }
+    syncVoiceLangUI();
+    syncVoiceButtons();
+  }
+
   /* ================= 탭 전환·초기화 ================= */
   function showTab(name) {
     if (TAB_IDS.indexOf(name) < 0) name = 'today';
+    stopSpeech(); stopVoiceLog();
     state.tab = name; ssSet(K.tab, name);
+    updateBrandSub();
     $$('.tab').forEach(function (b) {
       var on = b.getAttribute('data-tab') === name;
       b.setAttribute('aria-selected', on ? 'true' : 'false');
@@ -2347,6 +2906,14 @@ input[aria-invalid="true"] { border-color: var(--danger); }
     $('#btnCopyReport').addEventListener('click', copyReport);
     $('#btnRegenReport').addEventListener('click', function () { if (!reportState.busy) generateReport(true); });
 
+    // 음성 모드: [data-voice-key] 버튼은 다시 그려져도 동작하도록 문서 하나에 위임한다.
+    document.addEventListener('click', function (e) {
+      var vb = e.target && e.target.closest ? e.target.closest('[data-voice-key]') : null;
+      if (vb && !vb.disabled) toggleSpeakFor(vb.getAttribute('data-voice-key'));
+    });
+    $('#btnVoiceLog').addEventListener('click', startVoiceLog);
+    $('#voiceLang').addEventListener('change', function () { setVoiceLang(this.value); });
+
     $('#setStudent').addEventListener('change', function () {
       var v = this.value.trim();
       if (!v) { this.value = state.student; return; }
@@ -2393,6 +2960,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
     loadState();
     bind();
     renderDemoBar();
+    initVoiceUi();
     if (demoFromQuery()) { enterDemo(0); return; }
     var t = ssGet(K.tab, 'today');
     showTab(TAB_IDS.indexOf(t) >= 0 ? t : 'today');

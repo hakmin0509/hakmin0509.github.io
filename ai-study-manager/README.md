@@ -8,9 +8,15 @@
   - 다시: 오늘 다시 (간격 0일) · 어려움: 한 단계 짧게(1일…) · 보통: 다음 단계(3 → 7 → 14 → 30일…) · 쉬움: 두 단계 건너뛰기(14일…)
   - 간격 사다리: 0, 1, 3, 7, 14, 30, 60일, 그 뒤로는 ×2.2
 - **카톡 리포트**: 오늘 완료한 공부, 목표 달성률, 약점 복습 현황, 연속 학습일을 학부모님께 보낼 4~5줄 문구로 만들고 [카톡 문구 복사] 한 번으로 복사합니다. 학생 호칭은 ‘김민수 학생’처럼 이름 뒤에 학생을 붙입니다.
+- **음성 모드 (서버비 0원)**: 브라우저 내장 `speechSynthesis`(읽어 주기)와 `SpeechRecognition`/`webkitSpeechRecognition`(말로 기록)만 씁니다.
+  - 오늘 탭 **[오늘 할 일 읽어 주기]**: 오늘 남은 과목·분량, 목표까지 남은 날, 달성률, 오늘 복습 개수를 자연스러운 한국어 목소리로 읽어 줍니다. 읽는 중에 다시 누르면 멈춥니다.
+  - 약점·복습 탭: 약점 카드마다 **[읽어 주기]**, 복습 퀴즈 문제에 **[읽어 주기]** 버튼(문제와 보기). 읽어 주기 언어는 자동 감지(문장마다 한국어·영어·일본어) 또는 직접 선택(`ko-KR`·`en-US`·`ja-JP`)입니다.
+  - 리포트 탭 **[리포트 읽어 주기]**: 학부모님 카톡 5줄 문구를 그대로 읽어 줍니다.
+  - 오늘 탭 **[말로 기록]**: "국어 완료", "영어 3쪽", "수학 5문제 했어"처럼 말하면 오늘 할 일 과목과 매칭해 완료 체크하거나 오늘 수량(`asm_partial_날짜_과목`)을 기록합니다. 오늘 몫에 닿으면 완료로 바뀌고, "국어 취소"처럼 말하면 되돌립니다. 마이크를 지원하지 않는 브라우저·인앱 브라우저에서는 버튼을 누르면 크롬·사파리 웹앱에서 쓰라는 안내가 뜹니다.
+  - 원장님 체험 모드에서도 샘플 원생 3명의 오늘 할 일·약점·퀴즈·리포트 읽어 주기와 말로 기록이 그대로 동작합니다(체험 데이터에만 반영).
 - **설정**: 학생 이름, 목표 이름·목표일, 과목 추가/삭제/편집(이름·단위·총 분량·완료), Gemini API 키, 연계 앱(순공코치·AI 영어 코치), 기본 프리셋 되돌리기.
 - **Gemini API 키(선택)**: 넣으면 복습 퀴즈와 리포트를 Gemini(`gemini-2.5-flash` → `gemini-2.0-flash` 폴백)가 만들고, 실패하거나 키가 없으면 내장 데모 퀴즈(과목별 3문제)와 기본 템플릿으로 똑같이 동작합니다. 키는 이 브라우저의 `localStorage`에만 저장됩니다.
-- **원장님 1분 체험 모드**: 헤더의 [원장님 체험 모드] 버튼을 누르거나 `?demo=director`로 열면 샘플 원생 3명(김민수·이서연·박준호)을 골라 오늘·약점·복습·리포트·원생 정보 미리보기를 눌러 볼 수 있습니다. 체험 중에는 실제 `localStorage` 기록을 읽지도 쓰지도 않으며(메모리 저장소만 사용), [체험 종료]를 누르면 원래 기록으로 돌아가고 주소의 `demo` 쿼리도 지워집니다. 소개 페이지 `intro.html`의 히어로·마무리·FAQ 버튼도 `?demo=director`로 연결됩니다.
+- **원장님 1분 체험 모드**: 설정 탭 맨 아래 [원장님 1분 체험 모드 켜기] 버튼을 누르거나 `?demo=director`로 열면 샘플 원생 3명(김민수·이서연·박준호)을 골라 오늘·약점·복습·리포트·원생 정보 미리보기를 눌러 볼 수 있습니다(체험 중에는 같은 버튼이 [원장님 1분 체험 모드 끄기]로 바뀝니다). 체험 중에는 실제 `localStorage` 기록을 읽지도 쓰지도 않으며(메모리 저장소만 사용), [체험 종료]를 누르면 원래 기록으로 돌아가고 주소의 `demo` 쿼리도 지워집니다. 소개 페이지 `intro.html`의 히어로·마무리·FAQ 버튼도 `?demo=director`로 연결됩니다.
 
 ## 복습 알고리즘 메모
 
@@ -22,15 +28,16 @@
 ## 저장소 키 (`localStorage`)
 
 - `asm_student_v1`, `asm_goal_v1`, `asm_seeded_v1`, `asm_first_v1`, `asm_key_v1`
-- `asm_subject_index_v1`, `asm_subject_<id>`, `asm_anchor_<id>`, `asm_check_<날짜>_<id>`, `asm_day_<날짜>`
+- `asm_subject_index_v1`, `asm_subject_<id>`, `asm_anchor_<id>`, `asm_check_<날짜>_<id>`, `asm_partial_<날짜>_<id>`(말로 기록한 오늘 부분 수량), `asm_day_<날짜>`
+- `asm_voice_lang_v1`(읽어 주기 언어: `auto`·`ko-KR`·`en-US`·`ja-JP`)
 - `asm_weak_index_v1`, `asm_weak_<id>`
 - 탭 위치만 `sessionStorage`의 `asm_tab`
 - 원장님 체험 모드 중에는 위 키와 같은 모양의 체험용 데이터를 메모리(`demo.stores`)에만 두며, `localStorage`의 실제 키는 건드리지 않는다.
 
 ## 파일
 
-- `index.html`: 앱 전체 (HTML + CSS + JS 한 파일, 외부 의존성 없음)
+- `index.html`: 앱 전체 (HTML + CSS + JS 한 파일, 외부 의존성 없음 · v1.1 음성 모드)
 - `manifest.json`, `icon-192.png`, `icon-512.png`(원본 `icon.svg`), `sw.js`: PWA 홈 화면 설치용 매니페스트·아이콘·서비스워커. 앱은 http(s)에서만 `./sw.js`를 등록하고, 서비스워커는 같은 출처 GET 요청을 네트워크 우선으로 처리합니다(오프라인 시 캐시).
 - `intro.html` + `assets/intro/`: 공식 소개·홍보 페이지와 실제 앱 스크린샷 (라이브: https://hakmin0509.github.io/ai-study-manager/intro.html)
-- 로컬 Playwright 테스트와 검증 스크린샷: `work/ai-study-manager/tests/`, `work/ai-study-manager/screenshots/`
+- 로컬 Playwright 테스트와 검증 스크린샷: `work/ai-study-manager/tests/`(음성 모드 `test_voice_local.py`·라이브 `test_voice_live.py` 포함), `work/ai-study-manager/screenshots/`
 - 소개 페이지용 화면 캡처 스크립트: `work/ai-study-manager/tests/capture_intro.py`

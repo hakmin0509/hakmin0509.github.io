@@ -1,9 +1,9 @@
-/* AI 공부 매니저 PWA 서비스워커 — ai-study-manager-v1
+/* AI 공부 매니저 PWA 서비스워커 — ai-study-manager-v2
    같은 출처(이 사이트)의 GET 요청을 네트워크 우선으로 처리하고, 성공한 응답을 캐시에 저장해
    오프라인에서도 앱 껍데기(HTML·매니페스트·아이콘)가 열리게 합니다.
    Gemini API(generativelanguage.googleapis.com) 등 다른 출처 요청은 가로채지 않고 그대로 네트워크로 보냅니다.
    (사용자 API 키와 요청이 캐시에 남지 않음) */
-const CACHE_NAME = "ai-study-manager-v1";
+const CACHE_NAME = "ai-study-manager-v2";
 const CACHE_PREFIX = "ai-study-manager-";
 const PRECACHE = [
   "./",
