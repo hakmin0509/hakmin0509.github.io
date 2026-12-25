@@ -1,8 +1,8 @@
-/* MOMENT — 필름 현상 엔진 (순수 클라이언트 Canvas 픽셀 파이프라인, 외부 의존성 0) */
+/* 담다 (DAMDA) — 필름 현상 엔진 (순수 클라이언트 Canvas 픽셀 파이프라인, 외부 의존성 0) */
 (function (global) {
   'use strict';
 
-  var M = global.MOMENT;
+  var M = global.DAMDA;
 
   function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
 
@@ -335,7 +335,7 @@
     return pipe;
   }
 
-  global.MOMENT_ENGINE = {
+  global.DAMDA_ENGINE = {
     toneCurveFn: toneCurveFn,
     buildPipeline: buildPipeline,
     transformImageData: transformImageData,

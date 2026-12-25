@@ -1,4 +1,4 @@
-/* MOMENT — 오리지널 필름 프리셋 정의 (100% 자체 제작, 외부 의존성 없음) */
+/* 담다 (DAMDA) — 오리지널 필름 프리셋 정의 (100% 자체 제작, 외부 의존성 없음) */
 (function (global) {
   'use strict';
 
@@ -130,7 +130,7 @@
     timer: 0
   };
 
-  global.MOMENT = {
+  global.DAMDA = {
     PRESETS: PRESETS,
     BY_ID: BY_ID,
     ASPECTS: ASPECTS,

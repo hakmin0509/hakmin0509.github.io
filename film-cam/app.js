@@ -1,14 +1,23 @@
-/* MOMENT — 앱 UI 로직 (촬영 · 보정 · 일괄 · 즐겨찾기 · 자동 저장 · PWA) */
+/* 담다 (DAMDA) — 앱 UI 로직 v2.0 (촬영 · 보정 · 일괄 · 즐겨찾기 · 자동 저장 · PWA) */
 (function () {
   'use strict';
 
-  var M = window.MOMENT;
-  var E = window.MOMENT_ENGINE;
-  var STORE_KEY = 'moment.recipe.v1';
-  var FAV_KEY = 'moment.favorites.v1';
-  var COUNTER_KEY = 'moment.dayCounter.v1';
+  var M = window.DAMDA;
+  var E = window.DAMDA_ENGINE;
+  var STORE_KEY = 'damda.recipe.v2';
+  var FAV_KEY = 'damda.favorites.v2';
+  var COUNTER_KEY = 'damda.dayCounter.v2';
+  var LEGACY_KEYS = [
+    ['moment.recipe.v1', STORE_KEY],
+    ['moment.favorites.v1', FAV_KEY],
+    ['moment.dayCounter.v1', COUNTER_KEY]
+  ];
+  var SAVE_PREFIX = 'DAMDA_';
   var MAX_BATCH = 20;
   var PREVIEW_MAX = 1200;
+  var THUMB_W = 128;
+  var THUMB_H = 160;
+  var TOAST_MS = 1200;
 
   function $(id) { return document.getElementById(id); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -18,6 +27,22 @@
     if (!isFinite(v)) return fallback;
     return v < min ? min : v > max ? max : v;
   }
+
+  /* ══════════════ v1(moment.*) 저장값 자동 마이그레이션 ══════════════ */
+  var migratedFromLegacy = false;
+  (function migrateLegacy() {
+    LEGACY_KEYS.forEach(function (pair) {
+      try {
+        var oldVal = localStorage.getItem(pair[0]);
+        if (oldVal == null) return;
+        if (localStorage.getItem(pair[1]) == null) {
+          localStorage.setItem(pair[1], oldVal);
+          migratedFromLegacy = true;
+        }
+        localStorage.removeItem(pair[0]);
+      } catch (e) { /* 저장소 접근 불가 시 무시 */ }
+    });
+  })();
 
   /* ══════════════ 상태 ══════════════ */
   var hadSavedRecipe = false;
@@ -82,19 +107,22 @@
 
   function flashAutosave(label) {
     var pill = $('autoSavePill');
-    $('autoSaveText').textContent = label || '레시피 자동 저장됨';
+    $('autoSaveText').textContent = label || '저장됨';
     pill.classList.add('flash');
     clearTimeout(flashAutosave._t);
-    flashAutosave._t = setTimeout(function () { pill.classList.remove('flash'); }, 900);
+    flashAutosave._t = setTimeout(function () {
+      pill.classList.remove('flash');
+      $('autoSaveText').textContent = '자동 저장';
+    }, 900);
   }
 
-  /* ══════════════ 토스트 ══════════════ */
+  /* ══════════════ 토스트 (헤더 아래 1줄 pill · 1.2초) ══════════════ */
   function toast(msg) {
     var el = $('toast');
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, TOAST_MS);
   }
 
   /* ══════════════ 레시피 변경 ══════════════ */
@@ -103,8 +131,9 @@
     recipe = sanitizeRecipe(Object.assign({}, recipe, patch));
     persistRecipe();
     syncUI();
-    if (opts.autosave !== false) flashAutosave();
+    if (opts.autosave !== false) flashAutosave('저장됨');
     schedulePreview();
+    scheduleThumbs();
   }
 
   function recipeSnapshot() {
@@ -121,7 +150,7 @@
     return p.name + ' ' + r.strength + '%';
   }
 
-  /* ══════════════ 프리셋 ══════════════ */
+  /* ══════════════ 프리셋 (실제 사진 엔진 썸네일) ══════════════ */
   function renderPresets() {
     var box = $('presetScroller');
     box.innerHTML = '';
@@ -135,19 +164,182 @@
       b.setAttribute('aria-label', p.name + ' · ' + p.desc);
       var sw = document.createElement('span');
       sw.className = 'swatch';
-      sw.style.background = 'linear-gradient(160deg, ' + p.swatch[0] + ' 0%, ' + p.swatch[1] + ' 48%, ' + p.swatch[2] + ' 100%)';
+      var cv = document.createElement('canvas');
+      cv.className = 'p-thumb';
+      cv.width = THUMB_W; cv.height = THUMB_H;
+      cv.setAttribute('aria-hidden', 'true');
       var nm = document.createElement('span');
       nm.className = 'p-name'; nm.textContent = p.name;
       var ds = document.createElement('small');
       ds.textContent = p.desc;
+      sw.appendChild(cv);
       b.appendChild(sw); b.appendChild(nm); b.appendChild(ds);
       b.addEventListener('click', function () {
         setRecipe({ presetId: p.id });
-        var pl = $('presetLabel');
         if (p.id !== 'none') toast(p.name + ' · 강도 ' + recipe.strength + '%');
       });
       box.appendChild(b);
     });
+  }
+
+  /* 내장 샘플 풍경 사진 (사진을 불러오기 전 필름 썸네일용, 480×600) */
+  var samplePhoto = null;
+  function buildSamplePhoto() {
+    var w = 480, h = 600;
+    var c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    var x = c.getContext('2d');
+    var horizon = h * 0.62;
+
+    /* 하늘: 깊은 남색 → 청회색 → 노을빛 */
+    var sky = x.createLinearGradient(0, 0, 0, horizon);
+    sky.addColorStop(0, '#243A5E');
+    sky.addColorStop(0.42, '#5F7CA3');
+    sky.addColorStop(0.74, '#D9A478');
+    sky.addColorStop(1, '#F6D8A6');
+    x.fillStyle = sky; x.fillRect(0, 0, w, horizon);
+
+    /* 해 */
+    var sx = 316, sy = 256, sr = 30;
+    var glow = x.createRadialGradient(sx, sy, 0, sx, sy, 210);
+    glow.addColorStop(0, 'rgba(255,246,220,0.95)');
+    glow.addColorStop(0.22, 'rgba(255,214,150,0.55)');
+    glow.addColorStop(1, 'rgba(255,180,110,0)');
+    x.fillStyle = glow; x.fillRect(0, 0, w, horizon);
+    x.fillStyle = '#FFF7E0'; x.beginPath(); x.arc(sx, sy, sr, 0, Math.PI * 2); x.fill();
+
+    /* 구름 */
+    function cloud(cx, cy, rw, rh, a) {
+      var g = x.createRadialGradient(cx, cy, 0, cx, cy, rw);
+      g.addColorStop(0, 'rgba(255,236,214,' + a + ')');
+      g.addColorStop(0.6, 'rgba(250,214,190,' + (a * 0.5) + ')');
+      g.addColorStop(1, 'rgba(240,200,180,0)');
+      x.save(); x.translate(cx, cy); x.scale(1, rh / rw); x.translate(-cx, -cy);
+      x.fillStyle = g; x.beginPath(); x.arc(cx, cy, rw, 0, Math.PI * 2); x.fill(); x.restore();
+    }
+    cloud(110, 120, 95, 30, 0.5);
+    cloud(210, 92, 70, 22, 0.35);
+    cloud(390, 150, 86, 26, 0.42);
+    cloud(60, 210, 70, 20, 0.3);
+
+    /* 먼 산 능선 2겹 */
+    function ridge(baseY, amp, color, ph) {
+      x.fillStyle = color; x.beginPath(); x.moveTo(0, horizon);
+      for (var px = 0; px <= w; px += 4) {
+        var yv = baseY
+          - amp * (0.55 * Math.sin(px * 0.013 + ph) + 0.3 * Math.sin(px * 0.031 + ph * 2.1) + 0.15 * Math.sin(px * 0.062 + ph));
+        x.lineTo(px, yv);
+      }
+      x.lineTo(w, horizon); x.closePath(); x.fill();
+    }
+    ridge(horizon - 26, 34, 'rgba(86,104,138,0.85)', 0.6);
+    ridge(horizon - 6, 26, 'rgba(42,56,78,0.95)', 2.4);
+
+    /* 호수: 하늘 반영 → 깊은 남색 */
+    var lake = x.createLinearGradient(0, horizon, 0, h * 0.9);
+    lake.addColorStop(0, '#E2AE7C');
+    lake.addColorStop(0.18, '#B8825F');
+    lake.addColorStop(0.5, '#45536F');
+    lake.addColorStop(1, '#18202E');
+    x.fillStyle = lake; x.fillRect(0, horizon, w, h - horizon);
+
+    /* 해 반영 기둥 + 수면 반짝임 */
+    var col = x.createLinearGradient(0, horizon, 0, h * 0.86);
+    col.addColorStop(0, 'rgba(255,224,168,0.75)');
+    col.addColorStop(0.6, 'rgba(255,196,130,0.28)');
+    col.addColorStop(1, 'rgba(255,180,110,0)');
+    x.fillStyle = col; x.beginPath();
+    x.moveTo(sx - 26, horizon); x.lineTo(sx + 26, horizon);
+    x.lineTo(sx + 96, h * 0.86); x.lineTo(sx - 84, h * 0.86); x.closePath(); x.fill();
+    for (var k = 0; k < 26; k++) {
+      var ly = horizon + 8 + k * 8.2;
+      var lw = (30 + 70 * (k / 26)) * (0.55 + 0.45 * Math.sin(k * 1.7));
+      x.strokeStyle = 'rgba(255,230,190,' + (0.42 * (1 - k / 30)).toFixed(3) + ')';
+      x.lineWidth = 2;
+      x.beginPath(); x.moveTo(sx - lw / 2 + 12 * Math.sin(k * 0.9), ly); x.lineTo(sx + lw / 2 + 12 * Math.sin(k * 0.9), ly); x.stroke();
+    }
+
+    /* 앞쪽 언덕 실루엣 */
+    x.fillStyle = '#0E1418'; x.beginPath(); x.moveTo(0, h);
+    x.lineTo(0, h * 0.835);
+    x.bezierCurveTo(w * 0.18, h * 0.80, w * 0.34, h * 0.855, w * 0.52, h * 0.875);
+    x.bezierCurveTo(w * 0.72, h * 0.90, w * 0.86, h * 0.845, w, h * 0.86);
+    x.lineTo(w, h); x.closePath(); x.fill();
+
+    /* 작은 오두막 + 따뜻한 창 */
+    var hx = 336, hy = 470, hw = 74, hh = 46;
+    x.fillStyle = '#12181C';
+    x.beginPath(); x.moveTo(hx - 8, hy + hh); x.lineTo(hx - 8, hy + 14); x.lineTo(hx + hw / 2, hy - 14); x.lineTo(hx + hw + 8, hy + 14); x.lineTo(hx + hw + 8, hy + hh); x.closePath(); x.fill();
+    var wg = x.createRadialGradient(hx + hw / 2, hy + 28, 0, hx + hw / 2, hy + 28, 34);
+    wg.addColorStop(0, 'rgba(255,205,120,0.6)'); wg.addColorStop(1, 'rgba(255,190,110,0)');
+    x.fillStyle = wg; x.fillRect(hx - 20, hy - 6, hw + 40, hh + 20);
+    x.fillStyle = '#FFCE7E'; x.fillRect(hx + 14, hy + 16, 14, 16);
+    x.fillStyle = '#FFB85C'; x.fillRect(hx + 46, hy + 16, 14, 16);
+
+    /* 왼쪽 소나무 실루엣 */
+    x.fillStyle = '#0C1114';
+    x.fillRect(92, 470, 5, 82);
+    [[-1, 430, 34], [1, 444, 30], [-1, 462, 26], [1, 478, 22]].forEach(function (t) {
+      x.beginPath();
+      x.moveTo(94, t[1] - 26); x.lineTo(94 + t[0] * t[2], t[1] + 6); x.lineTo(94 - t[0] * 4 - (t[0] < 0 ? 0 : 0), t[1] + 6);
+      x.closePath(); x.fill();
+    });
+    x.beginPath(); x.moveTo(94, 400); x.lineTo(128, 440); x.lineTo(60, 440); x.closePath(); x.fill();
+    x.beginPath(); x.moveTo(94, 432); x.lineTo(134, 480); x.lineTo(54, 480); x.closePath(); x.fill();
+    x.beginPath(); x.moveTo(94, 470); x.lineTo(140, 520); x.lineTo(50, 520); x.closePath(); x.fill();
+    return c;
+  }
+
+  var thumbTimer = 0;
+  var thumbSeq = 0;
+  var thumbsBusy = false;
+
+  function getThumbBase() {
+    var c = document.createElement('canvas');
+    c.width = THUMB_W; c.height = THUMB_H;
+    var x = c.getContext('2d', { willReadFrequently: true });
+    if (source && source.img) {
+      var sw = source.w, sh = source.h;
+      var tr = THUMB_W / THUMB_H;
+      var cw, ch, sx, sy;
+      if (sw / sh > tr) { ch = sh; cw = sh * tr; sx = (sw - cw) / 2; sy = 0; }
+      else { cw = sw; ch = sw / tr; sx = 0; sy = (sh - ch) / 2; }
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      x.drawImage(source.img, sx, sy, cw, ch, 0, 0, THUMB_W, THUMB_H);
+    } else {
+      if (!samplePhoto) samplePhoto = buildSamplePhoto();
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      x.drawImage(samplePhoto, 0, 0, 480, 600, 0, 0, THUMB_W, THUMB_H);
+    }
+    return c;
+  }
+
+  function scheduleThumbs() {
+    clearTimeout(thumbTimer);
+    thumbTimer = setTimeout(renderThumbs, 70);
+  }
+
+  function renderThumbs() {
+    var seq = ++thumbSeq;
+    thumbsBusy = true;
+    var base = getThumbBase();
+    var cards = $$('.preset');
+    cards.forEach(function (b) {
+      var cv = b.querySelector('canvas.p-thumb');
+      if (cv) cv.getContext('2d').drawImage(base, 0, 0);
+    });
+    var i = 0;
+    (function step() {
+      if (seq !== thumbSeq) return;   /* 더 새 렌더가 시작되면 중단 */
+      if (i >= cards.length) { thumbsBusy = false; return; }
+      var b = cards[i++];
+      var cv = b.querySelector('canvas.p-thumb');
+      if (cv) {
+        var rec = Object.assign({}, recipe, { presetId: b.dataset.preset });
+        try { E.processCanvas(cv, rec, {}); } catch (err) { /* 썸네일 실패는 무시 */ }
+      }
+      setTimeout(step, 0);
+    })();
   }
 
   /* ══════════════ UI 동기화 ══════════════ */
@@ -173,6 +365,22 @@
     var p = M.ASPECTS[a] || M.ASPECTS['3:4'];
     return p[0] + ' / ' + p[1];
   }
+
+  function layoutCamera() {
+    var wrap = $('camWrap'), stage = $('camStage');
+    if (!wrap || !stage) return;
+    var W = wrap.clientWidth, H = wrap.clientHeight;
+    if (!W || !H) return;
+    var a = M.ASPECTS[recipe.aspect] || M.ASPECTS['3:4'];
+    var ar = a[0] / a[1];
+    var w = Math.min(W, H * ar);
+    var h = w / ar;
+    stage.style.width = Math.max(1, Math.floor(w)) + 'px';
+    stage.style.height = Math.max(1, Math.floor(h)) + 'px';
+    stage.style.aspectRatio = a[0] + ' / ' + a[1];
+  }
+
+  function timerText(t) { return t ? (t + '초') : '끄기'; }
 
   function syncUI() {
     /* 프리셋 */
@@ -201,21 +409,24 @@
 
     /* 카메라 */
     $$('#ratioSeg button').forEach(function (b) { b.classList.toggle('active', b.dataset.aspect === recipe.aspect); });
-    $$('#timerSeg button').forEach(function (b) { b.classList.toggle('active', String(recipe.timer) === b.dataset.timer); });
     $('btnGrid').setAttribute('aria-pressed', String(!!recipe.grid));
     $('camGrid').classList.toggle('on', !!recipe.grid);
     $('btnSilent').setAttribute('aria-pressed', String(!!recipe.silent));
+    $('btnSilent').querySelector('.ic-slash').style.opacity = recipe.silent ? '1' : '0';
+    $('btnSilent').querySelector('.ic-vol').style.opacity = recipe.silent ? '0' : '1';
+    $('btnSilent').setAttribute('aria-label', recipe.silent ? '무음 셔터 켜짐' : '셔터음 켜짐');
+    var timerBtn = $('btnTimer');
+    timerBtn.dataset.timer = String(recipe.timer);
+    timerBtn.setAttribute('aria-pressed', String(recipe.timer > 0));
+    timerBtn.setAttribute('aria-label', '타이머 ' + timerText(recipe.timer) + (recipe.timer === 0 ? ' (누르면 3초)' : recipe.timer === 3 ? ' (누르면 10초)' : ' (누르면 끄기)'));
+    $('timerLabel').textContent = timerText(recipe.timer);
+
     var stage = $('camStage');
-    var arPair = M.ASPECTS[recipe.aspect] || M.ASPECTS['3:4'];
     stage.style.aspectRatio = aspectCss(recipe.aspect);
-    stage.style.setProperty('--ar', String(arPair[0] / arPair[1]));
     stage.dataset.ratio = recipe.aspect;
-    $('camRatioChip').textContent = recipe.aspect;
-    $('camTimerChip').textContent = recipe.timer ? ('타이머 ' + recipe.timer + '초') : '타이머 끄기';
-    $$('#zoomSeg button').forEach(function (b) { b.classList.toggle('active', Number(b.dataset.zoom) === cam.zoom); });
+   $$('#zoomSeg button').forEach(function (b) { b.classList.toggle('active', Number(b.dataset.zoom) === cam.zoom); });
 
     /* 요약 */
-    $('camRecipeLabel').textContent = recipeSummary(recipe);
     $('batchRecipeSummary').innerHTML = '';
     $('batchRecipeSummary').append('현재 레시피 · ');
     var strong = document.createElement('b');
@@ -223,6 +434,7 @@
     $('batchRecipeSummary').append(strong);
 
     updateMeta();
+    layoutCamera();
   }
 
   function updateMeta() {
@@ -288,7 +500,6 @@
     stage.addEventListener('pointercancel', endHold);
     stage.addEventListener('lostpointercapture', endHold);
     stage.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    /* 키보드 접근성: Space/Enter 누르는 동안 원본 */
     stage.addEventListener('keydown', function (e) {
       if (!source) return;
       if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!holdActive) { holdActive = true; showOriginalLayer(true); } }
@@ -337,6 +548,7 @@
     switchView('edit', { keepCamera: false });
     updateMeta();
     renderEditPreview();
+    scheduleThumbs();
   }
 
   function loadSourceFromFile(file) {
@@ -372,7 +584,7 @@
     if (dayCounter.date !== t) dayCounter = { date: t, n: 0 };
     dayCounter.n++;
     try { localStorage.setItem(COUNTER_KEY, JSON.stringify(dayCounter)); } catch (e) { /* 무시 */ }
-    return 'MOMENT_' + t + '_' + pad3(dayCounter.n) + '.jpg';
+    return SAVE_PREFIX + t + '_' + pad3(dayCounter.n) + '.jpg';
   }
 
   function downloadBlob(blob, name) {
@@ -383,7 +595,7 @@
     document.body.appendChild(a);
     a.click();
     setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 15000);
-    window.__moment.lastDownload = name;
+    window.__damda.lastDownload = name;
   }
 
   var exporting = false;
@@ -404,7 +616,7 @@
           if (!blob) { toast('저장에 실패했어요. 화질을 낮춰 다시 시도해 주세요.'); return; }
           var name = allocDayName();
           downloadBlob(blob, name);
-          window.__moment.lastExport = { name: name, w: ts.w, h: ts.h, bytes: blob.size };
+          window.__damda.lastExport = { name: name, w: ts.w, h: ts.h, bytes: blob.size };
           toast('저장했어요 · ' + name + ' (' + ts.w + '×' + ts.h + ')');
           if (out.width) { out.width = 0; out.height = 0; }
         }, 'image/jpeg', rec.jpgQuality);
@@ -658,24 +870,25 @@
   var cam = {
     stream: null, track: null, video: null, active: false, starting: false,
     facing: 'environment', zoom: 1, digitalZoom: 1, hwZoom: null, zoomUnit: 1,
-    rafId: 0, lastDraw: 0, counting: false, frames: 0
+    rafId: 0, lastDraw: 0, counting: false, frames: 0, running: false
   };
 
   function buildZoomButtons() {
     var seg = $('zoomSeg');
     seg.innerHTML = '';
     var opts = [];
-    if (cam.active) {
-      var wide = cam.hwZoom && cam.hwZoom.min <= cam.zoomUnit * 0.5 + 1e-6;
-      opts.push({ v: 0.5, disabled: !wide, title: wide ? '광각 0.5×' : '이 카메라는 광각(0.5×)을 지원하지 않아요' });
+    if (cam.active && cam.hwZoom && cam.zoomUnit && cam.hwZoom.min <= cam.zoomUnit * 0.5 + 1e-6) {
+      opts.push({ v: 0.5, title: '광각 0.5×' });
     }
-    opts.push({ v: 1 }); opts.push({ v: 2 });
+    opts.push({ v: 1, title: '1×' });
+    opts.push({ v: 2, title: '디지털 2×' });
     opts.forEach(function (o) {
       var b = document.createElement('button');
       b.type = 'button';
       b.dataset.zoom = String(o.v);
       b.textContent = o.v + '×';
-      if (o.disabled) { b.disabled = true; b.title = o.title || ''; }
+      b.title = o.title || '';
+      b.setAttribute('aria-label', '배율 ' + o.v + '배');
       if (o.v === cam.zoom) b.classList.add('active');
       b.addEventListener('click', function () { setZoom(o.v); });
       seg.appendChild(b);
@@ -885,6 +1098,7 @@
       var tb = document.createElement('canvas');
       E.renderToCanvas(raw, outW, outH, tb, recipe, { maxSide: 180 });
       $('lastThumbImg').src = tb.toDataURL('image/jpeg', 0.82);
+      $('btnLastShot').hidden = false;
     } catch (e) { /* 썸네일 실패는 무시 */ }
     raw.toBlob(function (blob) {
       if (!blob) { toast('촬영 이미지를 만들지 못했어요'); return; }
@@ -911,12 +1125,18 @@
     toast(cam.facing === 'user' ? '전면 카메라' : '후면 카메라');
   }
 
+  function cycleTimer() {
+    var next = recipe.timer === 0 ? 3 : recipe.timer === 3 ? 10 : 0;
+    setRecipe({ timer: next });
+    toast(next ? ('타이머 ' + next + '초') : '타이머 끄기');
+  }
+
   /* ══════════════ 화면 전환 ══════════════ */
   function switchView(name, opts) {
     opts = opts || {};
     if (name === currentView && !opts.force) {
-      /* 같은 화면이어도 카메라 진입은 보장 */
       if (name === 'camera' && !cam.active && !cam.starting) startCamera();
+      layoutCamera();
       return;
     }
     var prev = currentView;
@@ -930,6 +1150,7 @@
     if (prev === 'camera' && name !== 'camera') stopCamera();
     if (name === 'camera') {
       buildZoomButtons();
+      requestAnimationFrame(layoutCamera);
       if (!cam.active && !cam.starting) startCamera();
     }
   }
@@ -940,6 +1161,7 @@
     $$('.tabbar button').forEach(function (b) {
       b.addEventListener('click', function () { switchView(b.dataset.view); });
     });
+    $('btnHeaderEdit').addEventListener('click', function () { switchView('edit'); });
 
     /* 슬라이더 */
     SLIDERS.forEach(function (s) {
@@ -970,12 +1192,7 @@
     $$('#ratioSeg button').forEach(function (b) {
       b.addEventListener('click', function () { setRecipe({ aspect: b.dataset.aspect }); });
     });
-    $$('#timerSeg button').forEach(function (b) {
-      b.addEventListener('click', function () {
-        setRecipe({ timer: Number(b.dataset.timer) });
-        toast(Number(b.dataset.timer) ? ('타이머 ' + b.dataset.timer + '초') : '타이머 끄기');
-      });
-    });
+    $('btnTimer').addEventListener('click', cycleTimer);
     $('btnGrid').addEventListener('click', function () { setRecipe({ grid: !recipe.grid }); });
     $('btnSilent').addEventListener('click', function () {
       setRecipe({ silent: !recipe.silent });
@@ -1026,6 +1243,10 @@
     });
     $('btnBatchApply').addEventListener('click', applyBatch);
     $('btnBatchSaveAll').addEventListener('click', saveAllBatch);
+
+    /* 레이아웃 */
+    window.addEventListener('resize', layoutCamera);
+    window.addEventListener('orientationchange', function () { setTimeout(layoutCamera, 60); });
   }
 
   /* ══════════════ PWA ══════════════ */
@@ -1033,9 +1254,9 @@
     if (!('serviceWorker' in navigator)) return;
     if (location.protocol === 'file:') return;
     navigator.serviceWorker.register('./sw.js').then(function () {
-      window.__moment.sw = 'registered';
+      window.__damda.sw = 'registered';
     }).catch(function (err) {
-      window.__moment.sw = 'failed';
+      window.__damda.sw = 'failed';
       console.warn('SW registration failed', err);
     });
   }
@@ -1047,24 +1268,32 @@
     bindEvents();
     syncUI();
     buildZoomButtons();
-    $('autoSaveText').textContent = hadSavedRecipe ? '저장된 레시피 복원됨' : '레시피 자동 저장';
+    renderThumbs();
+    $('autoSaveText').textContent = hadSavedRecipe ? '복원됨' : '자동 저장';
     if (hadSavedRecipe) {
       $('autoSavePill').classList.add('flash');
-      setTimeout(function () { $('autoSavePill').classList.remove('flash'); }, 1200);
+      setTimeout(function () {
+        $('autoSavePill').classList.remove('flash');
+        $('autoSaveText').textContent = '자동 저장';
+      }, 1200);
     }
-    window.__moment = {
+    window.__damda = {
       get recipe() { return JSON.parse(JSON.stringify(recipe)); },
       get source() { return source ? { w: source.w, h: source.h, name: source.name } : null; },
       get favorites() { return JSON.parse(JSON.stringify(favorites)); },
       get batch() { return batchItems.map(function (i) { return { name: i.outName, orig: i.name, status: i.status, w: i.w, h: i.h, bytes: i.blob ? i.blob.size : 0 }; }); },
       get previewVersion() { return previewVersion; },
       get restoredFromSave() { return hadSavedRecipe; },
+      get migratedFromLegacy() { return migratedFromLegacy; },
       get showingOriginal() { return $('photoStage').classList.contains('showing-original'); },
       get camFrames() { return cam.frames; },
       get camActive() { return cam.active; },
       get view() { return currentView; },
+      get thumbs() { return { seq: thumbSeq, busy: thumbsBusy }; },
+      get timer() { return recipe.timer; },
       lastExport: null,
-      lastDownload: null
+      lastDownload: null,
+      sw: null
     };
     var startView = 'camera';
     try {
@@ -1072,8 +1301,9 @@
       if (qv === 'camera' || qv === 'edit' || qv === 'batch') startView = qv;
     } catch (e) { /* 무시 */ }
     switchView(startView, { force: true });
+    requestAnimationFrame(layoutCamera);
     registerSW();
-    window.__momentReady = true;
+    window.__damdaReady = true;
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

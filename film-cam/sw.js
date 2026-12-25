@@ -1,7 +1,7 @@
-/* MOMENT — 오프라인 지원 Service Worker (상대 경로, /film-cam/ 하위 호스팅 대응) */
+/* 담다 (DAMDA) — 오프라인 지원 Service Worker v2.0 (상대 경로, /film-cam/ 하위 호스팅 대응) */
 'use strict';
 
-var VERSION = 'moment-v1.0.1';
+var VERSION = 'damda-v2.0.0';
 var SHELL = [
   './',
   './index.html',
@@ -28,7 +28,7 @@ self.addEventListener('install', function (event) {
 self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== VERSION && k.indexOf('moment-') === 0; })
+      return Promise.all(keys.filter(function (k) { return k !== VERSION; })
         .map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
   );
