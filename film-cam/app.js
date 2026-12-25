@@ -1,4 +1,4 @@
-/* 담다 (DAMDA) — 앱 UI 로직 v2.0 (촬영 · 보정 · 일괄 · 즐겨찾기 · 자동 저장 · PWA) */
+/* 담다 (DAMDA) — 앱 UI 로직 v3.0 (아날로그 카메라 바디: 필름 다이얼 · 물리 버튼 · 기계식 셔터 · 보정 · 일괄 · 즐겨찾기 · 자동 저장 · PWA) */
 (function () {
   'use strict';
 
@@ -18,6 +18,8 @@
   var THUMB_W = 128;
   var THUMB_H = 160;
   var TOAST_MS = 1200;
+  var ASPECT_ORDER = ['3:4', '4:3', '1:1', '9:16'];
+  var FOCAL_MM = { '0.5': '15mm', '1': '28mm', '2': '50mm' };
 
   function $(id) { return document.getElementById(id); }
   function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -180,6 +182,107 @@
       });
       box.appendChild(b);
     });
+  }
+
+  /* ══════════════ 물리 필름 스톡 다이얼 (가로 스크롤 스냅) ══════════════ */
+  var rollerItems = [];
+  var rollerSyncing = false;
+  var rollerDriven = false;
+  var rollerRaf = 0;
+
+  function isoLabel(p) {
+    if (!p.iso) return 'RAW';
+    return String(p.iso).replace(/^ISO\s*/i, 'ASA ');
+  }
+
+  function renderFilmRoller() {
+    var track = $('filmTrack');
+    if (!track) return;
+    track.innerHTML = '';
+    rollerItems = [];
+    M.PRESETS.forEach(function (p) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'roller-item';
+      b.dataset.preset = p.id;
+      b.setAttribute('role', 'option');
+      b.setAttribute('aria-selected', p.id === recipe.presetId ? 'true' : 'false');
+      b.setAttribute('aria-label', p.name + ' · ' + isoLabel(p));
+      var band = document.createElement('span');
+      band.className = 'ri-band';
+      band.style.setProperty('--sw1', p.swatch[0]);
+      band.style.setProperty('--sw2', p.swatch[1]);
+      band.style.setProperty('--sw3', p.swatch[2]);
+      var nm = document.createElement('span');
+      nm.className = 'ri-name'; nm.textContent = p.name;
+      var iso = document.createElement('span');
+      iso.className = 'ri-iso'; iso.textContent = isoLabel(p);
+      b.appendChild(band); b.appendChild(nm); b.appendChild(iso);
+      b.addEventListener('click', function () {
+        if (recipe.presetId !== p.id) {
+          setRecipe({ presetId: p.id });
+          if (p.id !== 'none') toast(p.name + ' · 강도 ' + recipe.strength + '%');
+        }
+        scrollRollerTo(p.id, true);
+      });
+      track.appendChild(b);
+      rollerItems.push(b);
+    });
+  }
+
+  function rollerCenterIndex() {
+    var track = $('filmTrack');
+    if (!track || !rollerItems.length) return 0;
+    var tr = track.getBoundingClientRect();
+    var mid = tr.left + tr.width / 2;
+    var best = 0, bestD = Infinity;
+    rollerItems.forEach(function (it, i) {
+      var r = it.getBoundingClientRect();
+      var d = Math.abs((r.left + r.width / 2) - mid);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    return best;
+  }
+
+  function scrollRollerTo(presetId, smooth) {
+    var track = $('filmTrack');
+    if (!track || !track.clientWidth) return;
+    var idx = -1;
+    for (var i = 0; i < rollerItems.length; i++) if (rollerItems[i].dataset.preset === presetId) idx = i;
+    if (idx < 0) return;
+    var it = rollerItems[idx];
+    var target = it.offsetLeft + it.offsetWidth / 2 - track.clientWidth / 2;
+    var max = track.scrollWidth - track.clientWidth;
+    if (target < 0) target = 0;
+    if (target > max) target = max;
+    if (Math.abs(track.scrollLeft - target) < 2) return;
+    rollerSyncing = true;
+    clearTimeout(scrollRollerTo._t);
+    scrollRollerTo._t = setTimeout(function () { rollerSyncing = false; }, smooth ? 420 : 80);
+    if (smooth && track.scrollTo) track.scrollTo({ left: target, behavior: 'smooth' });
+    else track.scrollLeft = target;
+  }
+
+  function handleRollerScroll() {
+    if (rollerSyncing) return;
+    if (rollerRaf) return;
+    rollerRaf = requestAnimationFrame(function () {
+      rollerRaf = 0;
+      if (rollerSyncing) return;
+      var p = M.PRESETS[rollerCenterIndex()];
+      if (p && p.id !== recipe.presetId) {
+        rollerDriven = true;
+        setRecipe({ presetId: p.id });
+        rollerDriven = false;
+      }
+    });
+  }
+
+  function cycleAspect() {
+    var cur = ASPECT_ORDER.indexOf(recipe.aspect);
+    var next = ASPECT_ORDER[(cur + 1) % ASPECT_ORDER.length];
+    setRecipe({ aspect: next });
+    toast('화면 비율 ' + next);
   }
 
   /* 내장 샘플 풍경 사진 (사진을 불러오기 전 필름 썸네일용, 480×600) */
@@ -367,10 +470,15 @@
   }
 
   function layoutCamera() {
-    var wrap = $('camWrap'), stage = $('camStage');
+    var wrap = $('camWrap'), stage = $('camStage'), bezel = $('vfBezel');
     if (!wrap || !stage) return;
     var W = wrap.clientWidth, H = wrap.clientHeight;
-    if (!W || !H) return;
+    if (bezel) {
+      var cs = getComputedStyle(bezel);
+      W -= (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) + (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0);
+      H -= (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) + (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+    }
+    if (W <= 0 || H <= 0) return;
     var a = M.ASPECTS[recipe.aspect] || M.ASPECTS['3:4'];
     var ar = a[0] / a[1];
     var w = Math.min(W, H * ar);
@@ -380,7 +488,7 @@
     stage.style.aspectRatio = a[0] + ' / ' + a[1];
   }
 
-  function timerText(t) { return t ? (t + '초') : '끄기'; }
+  function timerText(t) { return t ? (t + 's') : 'OFF'; }
 
   function syncUI() {
     /* 프리셋 */
@@ -407,8 +515,15 @@
     setSliderValue(jpgEl, Math.round(recipe.jpgQuality * 100));
     $('valJpg').textContent = recipe.jpgQuality.toFixed(2);
 
-    /* 카메라 */
-    $$('#ratioSeg button').forEach(function (b) { b.classList.toggle('active', b.dataset.aspect === recipe.aspect); });
+    /* 카메라 (아날로그 물리 컨트롤) */
+    var ratioBtn = $('btnRatio');
+    if (ratioBtn) {
+      $('ratioLabel').textContent = recipe.aspect;
+      var nextAspect = ASPECT_ORDER[(ASPECT_ORDER.indexOf(recipe.aspect) + 1) % ASPECT_ORDER.length];
+      ratioBtn.setAttribute('aria-label', '화면 비율 ' + recipe.aspect + ', 누르면 ' + nextAspect);
+    }
+    $$('.roller-item').forEach(function (b) { b.setAttribute('aria-selected', b.dataset.preset === recipe.presetId ? 'true' : 'false'); });
+    if (!rollerDriven && currentView === 'camera') scrollRollerTo(recipe.presetId, true);
     $('btnGrid').setAttribute('aria-pressed', String(!!recipe.grid));
     $('camGrid').classList.toggle('on', !!recipe.grid);
     $('btnSilent').setAttribute('aria-pressed', String(!!recipe.silent));
@@ -584,7 +699,25 @@
     if (dayCounter.date !== t) dayCounter = { date: t, n: 0 };
     dayCounter.n++;
     try { localStorage.setItem(COUNTER_KEY, JSON.stringify(dayCounter)); } catch (e) { /* 무시 */ }
+    updateFrameCounter(true);
     return SAVE_PREFIX + t + '_' + pad3(dayCounter.n) + '.jpg';
+  }
+
+  /* 상판 미니 오렌지 LED 필름 컷 카운터 (001~999 · 오늘의 다음 컷 번호) */
+  function frameNumber() {
+    var t = todayStamp();
+    var n = (dayCounter && dayCounter.date === t) ? dayCounter.n : 0;
+    return Math.min(999, Math.max(1, n + 1));
+  }
+  function updateFrameCounter(bump) {
+    var el = $('frameCounter');
+    if (!el) return;
+    el.textContent = pad3(frameNumber());
+    if (bump) {
+      el.classList.remove('bump');
+      void el.offsetWidth;
+      el.classList.add('bump');
+    }
   }
 
   function downloadBlob(blob, name) {
@@ -886,9 +1019,12 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.dataset.zoom = String(o.v);
-      b.textContent = o.v + '×';
-      b.title = o.title || '';
-      b.setAttribute('aria-label', '배율 ' + o.v + '배');
+      var mm = FOCAL_MM[String(o.v)] || '';
+      var mainTxt = document.createElement('b'); mainTxt.textContent = o.v + '×';
+      var subTxt = document.createElement('small'); subTxt.textContent = mm;
+      b.appendChild(mainTxt); b.appendChild(subTxt);
+      b.title = (o.title || (o.v + '×')) + (mm ? ' · ' + mm : '');
+      b.setAttribute('aria-label', '배율 ' + o.v + '배' + (mm ? ' · ' + mm : ''));
       if (o.v === cam.zoom) b.classList.add('active');
       b.addEventListener('click', function () { setZoom(o.v); });
       seg.appendChild(b);
@@ -1137,6 +1273,7 @@
     if (name === currentView && !opts.force) {
       if (name === 'camera' && !cam.active && !cam.starting) startCamera();
       layoutCamera();
+      if (name === 'camera') scrollRollerTo(recipe.presetId, false);
       return;
     }
     var prev = currentView;
@@ -1150,7 +1287,7 @@
     if (prev === 'camera' && name !== 'camera') stopCamera();
     if (name === 'camera') {
       buildZoomButtons();
-      requestAnimationFrame(layoutCamera);
+      requestAnimationFrame(function () { layoutCamera(); scrollRollerTo(recipe.presetId, false); });
       if (!cam.active && !cam.starting) startCamera();
     }
   }
@@ -1188,10 +1325,9 @@
       });
     });
 
-    /* 카메라 컨트롤 */
-    $$('#ratioSeg button').forEach(function (b) {
-      b.addEventListener('click', function () { setRecipe({ aspect: b.dataset.aspect }); });
-    });
+    /* 카메라 컨트롤 (상판 물리 버튼 · 필름 다이얼) */
+    $('btnRatio').addEventListener('click', cycleAspect);
+    $('filmTrack').addEventListener('scroll', handleRollerScroll, { passive: true });
     $('btnTimer').addEventListener('click', cycleTimer);
     $('btnGrid').addEventListener('click', function () { setRecipe({ grid: !recipe.grid }); });
     $('btnSilent').addEventListener('click', function () {
@@ -1245,8 +1381,8 @@
     $('btnBatchSaveAll').addEventListener('click', saveAllBatch);
 
     /* 레이아웃 */
-    window.addEventListener('resize', layoutCamera);
-    window.addEventListener('orientationchange', function () { setTimeout(layoutCamera, 60); });
+    window.addEventListener('resize', function () { layoutCamera(); scrollRollerTo(recipe.presetId, false); });
+    window.addEventListener('orientationchange', function () { setTimeout(function () { layoutCamera(); scrollRollerTo(recipe.presetId, false); }, 60); });
   }
 
   /* ══════════════ PWA ══════════════ */
@@ -1264,8 +1400,10 @@
   /* ══════════════ 초기화 ══════════════ */
   function init() {
     renderPresets();
+    renderFilmRoller();
     renderFavorites();
     bindEvents();
+    updateFrameCounter(false);
     syncUI();
     buildZoomButtons();
     renderThumbs();
@@ -1291,6 +1429,8 @@
       get view() { return currentView; },
       get thumbs() { return { seq: thumbSeq, busy: thumbsBusy }; },
       get timer() { return recipe.timer; },
+      get frameCounter() { return $('frameCounter') ? $('frameCounter').textContent : ''; },
+      get rollerIndex() { return rollerCenterIndex(); },
       lastExport: null,
       lastDownload: null,
       sw: null
