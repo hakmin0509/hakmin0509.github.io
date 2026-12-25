@@ -1,0 +1,739 @@
+<!doctype html>
+<!-- © 2026 입시 마인드코치 (AI 공부 매니저) · 무단 복제 및 상업적 재배포 금지 -->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI 공부 매니저 · 오늘 할 공부를 자동으로 나눠 주는 학습 매니저</title>
+<meta name="description" content="시험 날짜와 교재 쪽수만 넣으면 오늘 할 분량을 자동으로 나눠 줍니다. 하루 밀리면 버튼 한 번으로 다시 짜고, 약점은 FSRS 망각곡선으로 복습하고, 부모님께 보낼 카톡 리포트는 1초 만에 복사합니다. 회원가입 없이 무료로 쓰는 AI 공부 매니저.">
+<meta name="theme-color" content="#ffffff">
+<meta name="color-scheme" content="light">
+<meta property="og:title" content="AI 공부 매니저 · 오늘 할 공부를 자동으로 나눠 주는 학습 매니저">
+<meta property="og:description" content="시험 날짜와 교재 쪽수만 넣으면 오늘 할 분량을 자동으로 나눠 줍니다. 하루 밀리면 버튼 한 번으로 다시 짜고, 약점은 망각곡선에 맞춰 복습하고, 부모님께 보낼 카톡 리포트는 복사 한 번이면 끝납니다.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231F55D6'/%3E%3Cpath d='M8 10.5c2.6 0 5.2.5 8 2 2.8-1.5 5.4-2 8-2v11c-2.6 0-5.2.5-8 2-2.8-1.5-5.4-2-8-2z' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M16 12.5v11' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{
+  /* motion */
+  --ease-out:cubic-bezier(0.23,1,0.32,1);
+  --ease-in-out:cubic-bezier(0.77,0,0.175,1);
+  --dur-press:140ms;
+  --dur-fast:160ms;
+  --dur-ui:200ms;
+  /* color: 90%+ neutral, one cobalt accent (app palette) */
+  --ink:#131A21;
+  --ink-2:#3A4652;
+  --muted:#596673;
+  --line:rgba(19,26,33,.12);
+  --line-strong:rgba(19,26,33,.24);
+  --bg:#FFFFFF;
+  --surface:#F2F5F9;
+  --accent:#1F55D6;
+  --accent-hover:#1947B8;
+  --accent-soft:#E3EBFF;
+  --accent-ink:#1A47BA;
+  --heat-0:#E1E6EE;
+  --heat-1:#B9CCFF;
+  --heat-2:#6E93EE;
+  --heat-3:#1F55D6;
+  --dark:#0F1622;
+  --dark-2:#16202E;
+  --dark-3:#1D2A3C;
+  --on-dark:#EDF2F8;
+  --on-dark-2:#B9C6D6;
+  --on-dark-3:#93A3B5;
+  --accent-on-dark:#9DBCFF;
+  /* shape & space */
+  --r-sm:6px;
+  --r-md:10px;
+  --r-lg:16px;
+  --container:1200px;
+  --pad-x:24px;
+  --header-h:68px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{
+  -webkit-text-size-adjust:100%;
+  -webkit-tap-highlight-color:transparent;
+  scroll-behavior:smooth;
+  scroll-padding-top:calc(var(--header-h) + 16px);
+}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:17px;
+  line-height:1.62;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;display:block}
+a{color:inherit;touch-action:manipulation}
+button,summary{font:inherit;color:inherit;touch-action:manipulation}
+h1,h2,h3,h4{margin:0;font-weight:700;line-height:1.24;letter-spacing:-0.025em;text-wrap:balance}
+h1{font-size:clamp(30px,3.6vw,50px);line-height:1.16;letter-spacing:-0.03em}
+h2{font-size:clamp(26px,3vw,40px);line-height:1.26}
+h3{font-size:20px;line-height:1.36}
+p{margin:0;text-wrap:pretty}
+ul,ol{margin:0;padding:0;list-style:none}
+::selection{background:var(--accent);color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+.safety :focus-visible,.final-cta :focus-visible{outline-color:var(--accent-on-dark)}
+
+.container{width:100%;max-width:var(--container);margin:0 auto;padding:0 var(--pad-x)}
+.skip-link{position:absolute;left:-9999px;top:0;z-index:100;background:#fff;color:var(--ink);padding:12px 18px;font-weight:700;border-radius:0 0 var(--r-sm) 0}
+.skip-link:focus{left:0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+/* ───────────── 헤더 ───────────── */
+.site-header{position:sticky;top:0;z-index:60;background:#fff;border-bottom:1px solid var(--line)}
+.header-inner{height:var(--header-h);display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;color:var(--ink);flex:none}
+.brand-mark{width:34px;height:34px;border-radius:8px;flex:none}
+.brand-name{font-size:19px;font-weight:700;letter-spacing:-0.02em;white-space:nowrap}
+.nav{display:flex;align-items:center;gap:2px;margin-left:auto}
+.nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;font-size:15px;font-weight:500;color:var(--ink-2);text-decoration:none;border-radius:var(--r-sm);transition:color var(--dur-fast) ease,background-color var(--dur-fast) ease}
+.header-cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:var(--r-sm);background:var(--accent);color:#fff;font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap;flex:none;transition:background-color var(--dur-fast) ease,transform var(--dur-press) var(--ease-out)}
+.header-cta:active{transform:scale(0.97)}
+
+/* ───────────── 버튼 ───────────── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 24px;border-radius:var(--r-sm);font-size:16px;font-weight:700;text-decoration:none;line-height:1.3;transition:background-color var(--dur-fast) ease,color var(--dur-fast) ease,border-color var(--dur-fast) ease,transform var(--dur-press) var(--ease-out)}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-ghost{background:transparent;color:var(--ink);border:1px solid var(--line-strong)}
+.btn svg{width:20px;height:20px;flex:none}
+.btn-on-dark{background:var(--accent-on-dark);color:#0A1A3A;min-height:54px;font-size:17px}
+
+/* ───────────── 히어로 ───────────── */
+.hero{padding:64px 0 88px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:center}
+.hero-copy > *{animation:rise 480ms var(--ease-out) both}
+.hero-copy > *:nth-child(2){animation-delay:60ms}
+.hero-copy > *:nth-child(3){animation-delay:120ms}
+.hero-copy > *:nth-child(4){animation-delay:180ms}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hero h1{margin:0 0 20px}
+.hl{color:var(--accent)}
+.lead{font-size:clamp(17px,1.5vw,19px);line-height:1.62;color:var(--ink-2);max-width:30em;margin:0 0 28px}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px}
+.trust{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:26px;font-size:15px;font-weight:600;color:var(--muted)}
+.trust li{display:inline-flex;align-items:center;gap:7px}
+.trust svg{width:16px;height:16px;color:var(--accent);flex:none}
+.hero-visual{background:var(--surface);border-radius:24px;padding:36px 24px 26px;display:flex;flex-direction:column;align-items:center;gap:18px;animation:rise 560ms var(--ease-out) 120ms both}
+.app-phone{width:min(272px,100%);border-radius:38px;padding:8px;background:#1B1F22;box-shadow:0 26px 54px rgba(14,24,20,.16);flex:none}
+.app-phone img{width:100%;height:auto;border-radius:30px}
+.hero-visual figcaption{font-size:13px;color:var(--muted);text-align:center;line-height:1.5}
+.hero-visual figcaption strong{display:block;font-size:15px;color:var(--ink);letter-spacing:-0.01em}
+
+/* ───────────── 섹션 공통 ───────────── */
+.section{padding:104px 0}
+.section--surface{background:var(--surface)}
+.section--dark{background:var(--dark);color:var(--on-dark)}
+.sec-head{max-width:760px;margin-bottom:48px}
+.sec-head--center{margin-left:auto;margin-right:auto;text-align:center}
+.sec-sub{margin-top:14px;font-size:17px;color:var(--muted);line-height:1.6}
+.section--dark .sec-sub{color:var(--on-dark-2)}
+.only-mobile{display:none}
+
+/* ───────────── 핵심 기능 ───────────── */
+.features-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.feat{background:var(--surface);border-radius:var(--r-lg);padding:28px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.feat-head{display:flex;align-items:center;gap:10px}
+.feat-head svg{width:22px;height:22px;color:var(--accent);flex:none}
+.feat-head h3{font-size:20px}
+.feat p{font-size:16px;line-height:1.62;color:var(--ink-2)}
+.f-7{grid-column:span 7}.f-5{grid-column:span 5}.f-4{grid-column:span 4}.f-3{grid-column:span 3}
+.demo{background:#fff;border-radius:var(--r-md);padding:16px;margin-top:auto}
+.demo p{font-size:14px}
+.mini-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px}
+.mini-head strong{font-size:15px;letter-spacing:-0.01em}
+.mini-head span{font-size:13px;color:var(--muted);font-weight:600}
+.plan-mini{display:flex;flex-direction:column}
+.plan-mini li{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:15px;font-weight:600;color:var(--ink-2)}
+.plan-mini li + li{border-top:1px solid var(--line)}
+.pm-box{display:grid;place-items:center;width:22px;height:22px;border-radius:6px;border:1.5px solid var(--line-strong);color:#fff;font-size:13px;font-weight:700;flex:none;line-height:1}
+.pm-box.on{background:var(--accent);border-color:var(--accent)}
+.pm-name{flex:1;min-width:0}
+.pm-q{font-style:normal;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.resched-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.55}
+.resched-pill{display:inline-flex;align-items:center;min-height:28px;padding:3px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);font-weight:700;font-size:13px;line-height:1.4}
+.fsrs-top{display:flex;align-items:baseline;gap:10px}
+.fsrs-label{font-size:13px;color:var(--muted);font-weight:600}
+.fsrs-val{font-size:30px;font-weight:700;letter-spacing:-0.02em;line-height:1;font-variant-numeric:tabular-nums}
+.fsrs-chip{margin-left:auto;font-size:13px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border-radius:999px;padding:4px 11px;line-height:1.4}
+.fsrs-bar{height:8px;border-radius:999px;background:var(--surface);margin:12px 0 12px;overflow:hidden}
+.fsrs-bar span{display:block;height:100%;width:90%;border-radius:999px;background:var(--accent)}
+.rate-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.rate-mini li{padding:8px 0 0;border-top:2px solid var(--line)}
+.rate-mini li b{display:block;font-size:14px;font-weight:700;color:var(--ink-2);line-height:1.35}
+.rate-mini li span{display:block;font-size:13px;color:var(--muted);font-weight:600;line-height:1.4}
+.rate-mini li.on{border-top-color:var(--accent)}
+.rate-mini li.on b{color:var(--accent-ink)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;color:var(--accent-ink);background:var(--accent-soft);line-height:1.5}
+.tag--plain{color:var(--ink-2);background:var(--surface)}
+.feat .tag--plain{background:#fff}
+.kakao-top{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:10px}
+.talk{display:inline-grid;place-items:center;font-size:12px;font-weight:700;background:#FEE500;color:#1B1800;border-radius:5px;padding:3px 6px;line-height:1}
+.kk-bubble{background:#FEE500;color:#1B1800;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:15px;line-height:1.6;font-weight:500}
+.kk-bubble b{font-weight:700}
+.kk-copy{display:inline-flex;align-items:center;min-height:34px;margin-top:12px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:700;color:#fff;background:var(--accent)}
+.mini-box{margin-top:auto;background:#fff;border-radius:var(--r-md);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.mini-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:600;color:var(--ink-2)}
+.mini-row em{font-style:normal;color:var(--accent-ink);font-weight:700}
+.heat-mini{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.heat-mini span{aspect-ratio:1;border-radius:4px;background:var(--heat-0)}
+.heat-mini span.h1{background:var(--heat-1)}
+.heat-mini span.h2{background:var(--heat-2)}
+.heat-mini span.h3{background:var(--heat-3)}
+.quiz-mini{display:flex;flex-direction:column;gap:8px}
+.quiz-mini li{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:500;color:var(--ink-2);line-height:1.45}
+.quiz-mini i{font-style:normal;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--surface);font-size:12px;font-weight:700;color:var(--ink-2);flex:none;line-height:1}
+.quiz-mini li.on{color:var(--accent-ink);font-weight:700}
+.quiz-mini li.on i{background:var(--accent);color:#fff}
+.subj-mini{display:flex;flex-direction:column}
+.subj-mini li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;font-size:14px;font-weight:600;color:var(--ink-2)}
+.subj-mini li + li{border-top:1px solid var(--line)}
+.subj-mini em{font-style:normal;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* ───────────── 안심 설계 (다크) ───────────── */
+.safety{padding:104px 0;background:var(--dark);color:var(--on-dark)}
+.safety-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:56px;align-items:center}
+.safety-copy h2{color:var(--on-dark)}
+.safety-copy > p{margin-top:16px;font-size:17px;color:var(--on-dark-2);max-width:34em}
+.safety-list{margin-top:28px}
+.safety-list li{display:flex;gap:14px;align-items:flex-start;padding:18px 0;border-top:1px solid rgba(255,255,255,.12)}
+.safety-list li:last-child{border-bottom:1px solid rgba(255,255,255,.12)}
+.safety-list .s-ico{flex:none;width:24px;height:24px;margin-top:2px;color:var(--accent-on-dark)}
+.safety-list .s-ico svg{width:24px;height:24px}
+.safety-list strong{display:block;font-size:17px;letter-spacing:-0.015em;line-height:1.4;color:var(--on-dark)}
+.safety-list span{display:block;margin-top:4px;font-size:15px;color:var(--on-dark-2);line-height:1.6}
+.flow-card{background:var(--dark-2);border-radius:var(--r-lg);padding:24px}
+.flow{display:flex;align-items:stretch;gap:8px}
+.fnode{flex:1;min-width:0;border-radius:var(--r-md);padding:18px 8px;text-align:center;background:var(--dark-3)}
+.fnode svg{width:26px;height:26px;color:var(--accent-on-dark);margin:0 auto 8px}
+.fnode strong{display:block;font-size:15px;letter-spacing:-0.01em;line-height:1.3;color:var(--on-dark)}
+.fnode small{display:block;font-size:13px;color:var(--on-dark-2);margin-top:3px;line-height:1.4}
+.farrow{flex:none;align-self:center;width:20px;height:20px;color:var(--on-dark-3)}
+.flow-stop{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;border-radius:var(--r-md);background:#17305C}
+.flow-stop span{font-size:15px;color:var(--accent-on-dark);font-weight:600}
+.flow-stop strong{font-size:28px;font-weight:700;letter-spacing:-0.02em;color:var(--accent-on-dark);font-variant-numeric:tabular-nums;line-height:1}
+
+/* ───────────── FAQ ───────────── */
+.faq-section{padding:88px 0 96px}
+.faq-list{max-width:880px;margin:0 auto}
+.qa{border-top:1px solid var(--line)}
+.qa:last-child{border-bottom:1px solid var(--line)}
+.qa summary{display:flex;align-items:center;gap:14px;min-height:60px;padding:20px 4px;cursor:pointer;list-style:none;font-size:19px;font-weight:700;letter-spacing:-0.02em;line-height:1.45;color:var(--ink)}
+.qa summary::-webkit-details-marker{display:none}
+.qa-mark{flex:none;width:22px;font-size:16px;font-weight:700;color:var(--accent);line-height:1.45}
+.qa-mark--a{color:var(--muted)}
+.qa summary span.q{flex:1;min-width:0}
+.qa-chev{flex:none;width:20px;height:20px;color:var(--muted);transition:transform var(--dur-ui) var(--ease-out)}
+.qa[open] .qa-chev{transform:rotate(180deg)}
+.qa-a{display:flex;gap:14px;align-items:flex-start;padding:0 4px 24px}
+.qa:not([open]) .qa-a{display:none}
+.qa-a p{flex:1;min-width:0;font-size:16px;line-height:1.65;color:var(--ink-2)}
+.qa-a a{color:var(--accent-ink);font-weight:600;text-underline-offset:3px}
+
+/* ───────────── 실제 화면 미리보기 ───────────── */
+.preview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;align-items:start}
+.preview-item{margin:0;display:flex;flex-direction:column;align-items:center}
+.preview-item .app-phone{width:min(256px,100%);box-shadow:0 20px 40px rgba(14,24,20,.12)}
+.preview-item .app-phone img{width:100%;height:auto;aspect-ratio:390/844;object-fit:cover;object-position:top center;border-radius:30px}
+.preview-item figcaption{margin-top:18px;text-align:center}
+.preview-item figcaption strong{display:block;font-size:18px;letter-spacing:-0.02em}
+.preview-item figcaption span{display:block;color:var(--muted);font-size:15px;margin-top:4px}
+.wide-shot{margin:52px 0 0}
+.wide-frame{border-radius:var(--r-lg);overflow:hidden;border:1px solid var(--line);background:#fff}
+.wide-frame img{width:100%;height:auto}
+.wide-shot figcaption{margin-top:14px;text-align:center}
+.wide-shot figcaption strong{display:block;font-size:18px;letter-spacing:-0.02em}
+.wide-shot figcaption span{display:block;color:var(--muted);font-size:15px;margin-top:4px}
+
+/* ───────────── 1분 사용법 ───────────── */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.step h3{font-size:21px;margin-bottom:10px}
+.step-no{display:inline-block;margin-right:10px;color:var(--accent);font-variant-numeric:tabular-nums}
+.step p{color:var(--ink-2);font-size:16px;line-height:1.65}
+.step strong{color:var(--ink)}
+.step-link{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;font-weight:700;font-size:16px;color:var(--accent);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.tip{margin-top:44px;background:var(--accent-soft);border-radius:var(--r-md);padding:20px 24px}
+.tip p{font-size:15px;color:var(--accent-ink);font-weight:500;line-height:1.65;max-width:64ch}
+.tip strong{font-weight:700}
+
+/* ───────────── 마무리 행동 (다크) ───────────── */
+.final-cta{padding:96px 0;background:var(--dark);color:var(--on-dark);text-align:center}
+.final-cta h2{color:var(--on-dark)}
+.final-cta p{margin:16px auto 28px;font-size:17px;color:var(--on-dark-2);max-width:32em}
+.final-cta .cta-note{margin:16px auto 0;font-size:14px;color:var(--on-dark-3);font-weight:500}
+
+/* ───────────── 푸터 ───────────── */
+.site-footer{padding:36px 0 48px;text-align:center}
+.footer-brand{display:inline-flex;align-items:center;gap:9px;font-weight:700;letter-spacing:-0.02em}
+.footer-brand .brand-mark{width:26px;height:26px;border-radius:6px}
+.footer-brand span{font-size:14px;font-weight:500;color:var(--muted)}
+.copyright{margin-top:10px;font-size:13px;color:var(--muted);font-weight:500}
+
+/* ───────────── hover (pointer:fine only) ───────────── */
+@media (hover:hover) and (pointer:fine){
+  .nav a:hover{color:var(--ink);background:var(--surface)}
+  .header-cta:hover{background:var(--accent-hover)}
+  .btn-primary:hover{background:var(--accent-hover)}
+  .btn-ghost:hover{border-color:var(--ink);background:var(--surface)}
+  .btn-on-dark:hover{background:#B8D0FF}
+  .step-link:hover{text-decoration-thickness:2px}
+  .qa summary:hover{color:var(--accent)}
+}
+
+/* ───────────── 반응형 ───────────── */
+@media (max-width:1024px){
+  .hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:40px}
+  .f-7,.f-5{grid-column:span 12}
+  .f-4,.f-3{grid-column:span 6}
+  .safety-grid{grid-template-columns:1fr;gap:40px}
+}
+@media (max-width:900px){
+  .nav{display:none}
+  .hero{padding:48px 0 72px}
+  .hero-grid{grid-template-columns:1fr;gap:40px}
+  .hero-copy{text-align:center}
+  .hero-visual{width:100%;max-width:520px;margin:0 auto}
+  .lead{margin-left:auto;margin-right:auto}
+  .cta-row{justify-content:center}
+  .trust{justify-content:center}
+}
+@media (max-width:820px){
+  .section{padding:80px 0}
+  .safety,.final-cta{padding:80px 0}
+  .steps{grid-template-columns:1fr;gap:32px}
+  .only-mobile{display:inline}
+  .preview-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;margin:0 calc(var(--pad-x) * -1);padding:4px var(--pad-x) 16px;scroll-padding:0 var(--pad-x);-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .preview-grid::-webkit-scrollbar{display:none}
+  .preview-item{flex:0 0 78%;max-width:300px;scroll-snap-align:center}
+}
+@media (max-width:640px){
+  :root{--pad-x:20px}
+  body{font-size:16px}
+  .section{padding:68px 0}
+  .hero{padding:36px 0 60px}
+  .safety,.final-cta{padding:68px 0}
+  .sec-head{margin-bottom:36px}
+  .features-grid{grid-template-columns:1fr}
+  .f-7,.f-5,.f-4,.f-3{grid-column:auto}
+  .feat{padding:24px 20px}
+  .cta-row .btn{flex:1 1 100%}
+  .btn{width:100%}
+  .cta-row{width:100%}
+  .qa summary{font-size:17px}
+  .flow{flex-direction:column}
+  .farrow{transform:rotate(90deg);align-self:center}
+  .final-cta .btn{width:100%;padding:0 16px;font-size:16px}
+  .brand-name{font-size:18px}
+  .header-cta{padding:0 14px;font-size:14px}
+  .tip{padding:18px 18px}
+  .rate-mini{grid-template-columns:repeat(2,1fr);gap:8px 10px}
+}
+@media (max-width:380px){
+  h1{font-size:28px}
+  .header-cta{padding:0 11px;font-size:13px}
+  .brand-mark{width:30px;height:30px}
+  .brand-name{font-size:17px}
+  .feat{padding:22px 16px}
+  .demo{padding:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .hero-copy > *,.hero-visual{animation:none}
+  .btn:active,.header-cta:active{transform:none}
+  .qa-chev{transition:none}
+}
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="#top" aria-label="AI 공부 매니저 처음으로">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1F55D6"/><path d="M8 10.5c2.6 0 5.2.5 8 2 2.8-1.5 5.4-2 8-2v11c-2.6 0-5.2.5-8 2-2.8-1.5-5.4-2-8-2z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M16 12.5v11" stroke="#fff" stroke-width="2"/></svg>
+      <span class="brand-name">AI 공부 매니저</span>
+    </a>
+    <nav class="nav" aria-label="주요 섹션">
+      <a href="#features">핵심 기능</a>
+      <a href="#preview">화면</a>
+      <a href="#howto">사용법</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="header-cta" href="https://hakmin0509.github.io/ai-study-manager/">무료로 시작하기</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- 히어로 -->
+  <section class="hero" id="top">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <h1>오늘 할 공부,<br><span class="hl">앱이 나눠 둡니다</span></h1>
+        <p class="lead">시험 날짜와 교재 쪽수만 넣으면 남은 날짜로 오늘 할 몫을 고르게 나눠 줍니다. 하루 밀리면 버튼 한 번으로 다시 짜고, 약점은 망각곡선에 맞춰 복습하고, 부모님께 보낼 카톡 리포트는 복사 버튼 한 번이면 끝납니다.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://hakmin0509.github.io/ai-study-manager/">지금 바로 무료로 시작하기</a>
+          <a class="btn btn-ghost" href="#howto">1분 사용법 보기</a>
+        </div>
+        <ul class="trust">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>회원가입 없이 바로</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>설치 없이 브라우저에서</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>기록은 내 기기에만</li>
+        </ul>
+      </div>
+      <figure class="hero-visual">
+        <div class="app-phone">
+          <img src="assets/intro/app-today.png" alt="AI 공부 매니저 오늘 화면: 목표 달성률 20%, 오늘 할 공부 국어 4쪽·영어 3쪽·통합사회 2쪽·논술 1편" width="780" height="1688" fetchpriority="high">
+        </div>
+        <figcaption><strong>오늘 · 목표 진행률</strong>남은 날짜로 나눈 오늘 몫과 과목별 진행률</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 핵심 기능 -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="sec-head">
+        <h2>계획·복습·리포트,<br>매일 반복하는 세 가지를 맡깁니다</h2>
+        <p class="sec-sub">학생이 정할 것은 시험 날짜와 교재 분량뿐입니다. 나머지는 날짜에 맞춰 앱이 다시 계산합니다.</p>
+      </div>
+      <div class="features-grid">
+
+        <article class="feat f-7">
+          <div class="feat-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5h3M8.5 17.5h7"/></svg>
+            <h3>계획 자동 배분 · 밀림 재조정</h3>
+          </div>
+          <p>목표일과 과목별 총 분량을 넣으면 남은 날짜로 오늘 몫을 고르게 나눠 줍니다. 못 한 분량이 남으면 [오늘 못 한 분량 내일부터 다시 짜기] 한 번으로 내일부터 다시 배분합니다. 시작이 늦거나 중간에 밀려도 계획이 무너지지 않습니다.</p>
+          <div class="demo" aria-hidden="true">
+            <div class="mini-head"><strong>오늘 할 공부</strong><span>12월 25일 금요일</span></div>
+            <ul class="plan-mini">
+              <li><span class="pm-box on">✓</span><span class="pm-name">국어</span><em class="pm-q">5쪽</em></li>
+              <li><span class="pm-box"></span><span class="pm-name">영어</span><em class="pm-q">4쪽</em></li>
+              <li><span class="pm-box"></span><span class="pm-name">통합사회</span><em class="pm-q">3쪽</em></li>
+              <li><span class="pm-box"></span><span class="pm-name">논술</span><em class="pm-q">1편</em></li>
+            </ul>
+            <p class="resched-line"><span class="resched-pill">오늘 못 한 분량 내일부터 다시 짜기</span> 내일: 영어 4쪽 · 통합사회 3쪽 · 논술 1편</p>
+          </div>
+          <div class="tags">
+            <span class="tag">국어 330쪽·영어 264쪽·통합사회 198쪽·논술 33편 → 65일이면 5쪽·4쪽·3쪽·1편</span>
+          </div>
+        </article>
+
+        <article class="feat f-5">
+          <div class="feat-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 20v-4h-4"/></svg>
+            <h3>FSRS 망각곡선 · 4단계 약점 복습</h3>
+          </div>
+          <p>틀리거나 헷갈린 단원을 약점으로 적으면 3일 뒤 첫 복습이 잡힙니다. 복습 때 3문제 확인 퀴즈를 풀고 다시·어려움·보통·쉬움 중 하나를 고르면 다음 복습 날짜가 정해집니다. 예상 기억률은 FSRS 망각곡선으로 계산합니다.</p>
+          <div class="demo" aria-hidden="true">
+            <div class="fsrs-top"><span class="fsrs-label">예상 기억률</span><strong class="fsrs-val">90%</strong><span class="fsrs-chip">오늘 복습</span></div>
+            <div class="fsrs-bar"><span></span></div>
+            <ul class="rate-mini">
+              <li><b>다시</b><span>오늘 다시</span></li>
+              <li><b>어려움</b><span>1일 뒤</span></li>
+              <li class="on"><b>보통</b><span>7일 뒤</span></li>
+              <li><b>쉬움</b><span>14일 뒤</span></li>
+            </ul>
+          </div>
+          <div class="tags">
+            <span class="tag">검증된 망각곡선(FSRS) 알고리즘 적용</span>
+            <span class="tag tag--plain">간격 0·1·3·7·14·30·60일</span>
+          </div>
+        </article>
+
+        <article class="feat f-5">
+          <div class="feat-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h4v3l5-3h7a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="M8 9.5h8M8 13h5"/></svg>
+            <h3>부모님 카톡 리포트</h3>
+          </div>
+          <p>오늘 끝낸 공부, 목표 달성률, 약점 복습 현황, 연속 학습일을 학부모님께 보낼 4~5줄 문구로 정리합니다. [카톡 문구 복사]를 누르고 카톡에 붙이면 끝입니다. 복사가 막히는 기기에서는 문구를 길게 눌러 직접 복사합니다.</p>
+          <div class="demo" aria-hidden="true">
+            <div class="kakao-top"><span class="talk">TALK</span>카톡 리포트 미리보기</div>
+            <div class="kk-bubble">학부모님, 김민수 학생 오늘 학습 현황입니다.<br>오늘 완료: 국어 4쪽 · 영어 3쪽 · 통합사회 2쪽 · 논술 1편<br>목표 「겨울방학 1차 완성」 달성률 <b>20%</b> · 연속 학습 <b>5일째</b></div>
+            <span class="kk-copy">카톡 문구 복사</span>
+          </div>
+          <div class="tags">
+            <span class="tag">4~5줄 자동 정리</span>
+            <span class="tag tag--plain">복사 버튼 한 번</span>
+          </div>
+        </article>
+
+        <article class="feat f-4">
+          <div class="feat-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1.5 3 4.5 4.5 4.5 9a4.5 4.5 0 0 1-9 0c0-2 1-3.5 2-4.5.5 1.5 1.5 2 1.5 2S13 7 12 3z"/></svg>
+            <h3>28일 스트릭 히트맵</h3>
+          </div>
+          <p>오늘까지 며칠 이어서 공부했는지, 최근 28일 중 며칠 했는지 히트맵으로 보여 줍니다. 하루 계획을 하나라도 체크하면 그날 칸이 켜집니다.</p>
+          <div class="mini-box" aria-hidden="true">
+            <div class="mini-row"><span>연속 학습</span><em>5일</em></div>
+            <div class="heat-mini">
+              <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              <span></span><span class="h1"></span><span class="h2"></span><span class="h3"></span><span class="h2"></span><span></span><span class="h3"></span>
+              <span class="h2"></span><span class="h3"></span><span class="h1"></span><span class="h2"></span><span class="h3"></span><span></span><span class="h2"></span>
+              <span class="h3"></span><span class="h2"></span><span class="h3"></span><span class="h3"></span><span></span><span></span><span></span>
+            </div>
+            <div class="mini-row"><span>최장 6일</span><span>최근 28일 중 15일</span></div>
+          </div>
+        </article>
+
+        <article class="feat f-3">
+          <div class="feat-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12l2.3 2.3L15.5 9.5"/></svg>
+            <h3>3문제 확인 퀴즈</h3>
+          </div>
+          <p>복습할 약점마다 2~4지선다 3문제가 나옵니다. 틀린 문제는 해설로 바로 짚습니다.</p>
+          <div class="mini-box" aria-hidden="true">
+            <ul class="quiz-mini">
+              <li><i>1</i>빈칸 문장만 반복해서 읽는다</li>
+              <li class="on"><i>2</i>반복되는 핵심어와 논리 방향을 찾는다</li>
+              <li><i>3</i>선지 중 가장 길어 보이는 것을 고른다</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="feat f-4">
+          <div class="feat-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><path d="M19.5 16.5v4M17.5 18.5h4"/></svg>
+            <h3>과목은 자유롭게</h3>
+          </div>
+          <p>과목 이름·단위·총 분량·완료 분량을 넣고 추가하거나 지웁니다. 쪽, 편, 문제처럼 단위도 직접 정합니다.</p>
+          <div class="mini-box" aria-hidden="true">
+            <ul class="subj-mini">
+              <li><span>국어</span><em>330쪽</em></li>
+              <li><span>영어</span><em>264쪽</em></li>
+              <li><span>통합사회</span><em>198쪽</em></li>
+              <li><span>논술</span><em>33편</em></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="feat f-4">
+          <div class="feat-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>
+            <h3>Gemini 키는 선택</h3>
+          </div>
+          <p>키를 넣으면 복습 문제와 카톡 문구를 Gemini가 약점과 오늘 기록에 맞춰 씁니다. 키가 없어도 내장 데모 문제와 기본 템플릿으로 똑같이 동작합니다.</p>
+          <div class="mini-box" aria-hidden="true">
+            <div class="mini-row"><span>키 없이</span><em>내장 데모 문제</em></div>
+            <div class="mini-row"><span>키를 넣으면</span><em>맞춤 문제·문구</em></div>
+          </div>
+        </article>
+
+        <article class="feat f-4">
+          <div class="feat-head">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-2.9 8.3-7 9.6-4.1-1.3-7-5.2-7-9.6V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+            <h3>내 기기에만 저장</h3>
+          </div>
+          <p>계정도 서버도 없습니다. 기록은 이 브라우저 저장소에만 남고 어디로도 보내지 않습니다.</p>
+          <div class="mini-box" aria-hidden="true">
+            <div class="mini-row"><span>계정·회원가입</span><em>없음</em></div>
+            <div class="mini-row"><span>서버로 보내는 기록</span><em>0건</em></div>
+            <div class="mini-row"><span>저장 위치</span><em>이 브라우저</em></div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 실제 앱 화면 미리보기 -->
+  <section class="section section--surface" id="preview">
+    <div class="container">
+      <div class="sec-head sec-head--center">
+        <h2>앱 화면 미리 보기</h2>
+        <p class="sec-sub">링크만 열면 설치 없이 바로 시작합니다.<span class="only-mobile"> (좌우로 넘겨 보세요)</span></p>
+      </div>
+      <div class="preview-grid">
+        <figure class="preview-item">
+          <div class="app-phone">
+            <img src="assets/intro/app-review.png" alt="AI 공부 매니저 약점·복습 화면: 오늘 복습할 약점 2개와 예상 기억률" width="780" height="1688">
+          </div>
+          <figcaption>
+            <strong>약점 · 복습</strong>
+            <span>오늘 복습할 약점과 지금 예상 기억률</span>
+          </figcaption>
+        </figure>
+        <figure class="preview-item">
+          <div class="app-phone">
+            <img src="assets/intro/app-quiz-result.png" alt="AI 공부 매니저 복습 퀴즈 결과 화면: 3문제 정답 해설과 다시·어려움·보통·쉬움 4단계 평가" width="780" height="1688">
+          </div>
+          <figcaption>
+            <strong>4단계 자기평가</strong>
+            <span>고른 대로 다음 복습 날짜가 정해집니다</span>
+          </figcaption>
+        </figure>
+        <figure class="preview-item">
+          <div class="app-phone">
+            <img src="assets/intro/app-report.png" alt="AI 공부 매니저 카톡 리포트 화면: 김민수 학생 오늘 학습 현황 5줄 문구와 카톡 문구 복사 버튼" width="780" height="1688">
+          </div>
+          <figcaption>
+            <strong>카톡 리포트</strong>
+            <span>4~5줄 문구를 만들고 복사 버튼 한 번</span>
+          </figcaption>
+        </figure>
+      </div>
+      <figure class="wide-shot">
+        <div class="wide-frame">
+          <img src="assets/intro/app-desktop.png" alt="AI 공부 매니저 PC 화면: 왼쪽 오늘 할 공부 목록, 오른쪽 목표 진행률 20%와 연속 학습 5일 히트맵" width="1440" height="900">
+        </div>
+        <figcaption>
+          <strong>PC 화면</strong>
+          <span>오늘 할 공부와 목표 진행률, 28일 히트맵을 나란히 봅니다</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 1분 사용법 -->
+  <section class="section" id="howto">
+    <div class="container">
+      <div class="sec-head">
+        <h2>세 번 누르면 시작합니다</h2>
+        <p class="sec-sub">목표와 분량을 넣고, 매일 오늘 몫을 체크하고, 밀린 날은 다시 짜면 됩니다.</p>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <h3><span class="step-no">1</span>설정에서 목표일과 과목 분량 넣기</h3>
+          <p>학생 이름, 목표 이름과 날짜, 과목별 총 분량을 넣습니다. <strong>기본 예시(김민수 학생·예비 고2)</strong>가 채워져 있으니 내 이름과 분량으로 바꾸면 됩니다.</p>
+          <a class="step-link" href="https://hakmin0509.github.io/ai-study-manager/">AI 공부 매니저 바로 열기 →</a>
+        </li>
+        <li class="step">
+          <h3><span class="step-no">2</span>오늘 할 공부를 하나씩 체크</h3>
+          <p>오늘 몫만큼 체크하면 누적 진행률과 연속 학습·히트맵이 바로 갱신됩니다. 하루를 마치면 <strong>리포트 탭</strong>에서 카톡 문구를 복사합니다.</p>
+        </li>
+        <li class="step">
+          <h3><span class="step-no">3</span>밀린 날은 다시 짜기 한 번</h3>
+          <p>못 한 과목이 남으면 <strong>[오늘 못 한 분량 내일부터 다시 짜기]</strong>를 누릅니다. 내일부터 남은 날짜로 남은 분량을 다시 나누고, 이미 끝낸 과목은 건드리지 않습니다.</p>
+        </li>
+      </ol>
+      <div class="tip">
+        <p><strong>참고:</strong> 복습 간격은 FSRS 망각곡선을 따릅니다. '다시'는 오늘 한 번 더, '어려움'은 한 단계 짧게, '보통'은 다음 단계, '쉬움'은 두 단계 건너뜁니다. 간격은 1일, 3일, 7일, 14일, 30일, 60일 순이고 그 뒤로는 2.2배씩 늘어납니다. 예상 기억률은 R = (1 + 19/81 × t/S)^-0.5 로 계산합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 안심 설계 -->
+  <section class="safety" id="safety">
+    <div class="container safety-grid">
+      <div class="safety-copy">
+        <h2>가입 없이, 서버 없이,<br>이 브라우저에만 남습니다</h2>
+        <p>계정을 만들지 않아도 됩니다. 적은 이름·목표·체크 기록은 그 기기의 브라우저 저장소에만 저장되고, 다른 곳으로 보내지 않습니다.</p>
+        <ul class="safety-list">
+          <li>
+            <span class="s-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5"/><path d="M3 3l18 18"/></svg></span>
+            <div><strong>계정·회원가입 없음</strong><span>링크를 열면 바로 시작합니다. 이메일, 전화번호, 비밀번호를 받지 않습니다.</span></div>
+          </li>
+          <li>
+            <span class="s-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span>
+            <div><strong>기록은 이 기기의 브라우저에만</strong><span>목표·과목·체크·약점·리포트 기록은 모두 브라우저 저장소(localStorage)에 남습니다. 서버로 보내지 않아요.</span></div>
+          </li>
+          <li>
+            <span class="s-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.5M17 6l2.5 2.5M14.5 8.5L17 11"/></svg></span>
+            <div><strong>Gemini 키는 선택, 키도 이 브라우저에만</strong><span>키를 넣지 않아도 내장 데모 문제와 기본 템플릿으로 모든 기능이 동작합니다. 키를 넣으면 그 기기에서 Gemini API로만 요청이 나갑니다.</span></div>
+          </li>
+          <li>
+            <span class="s-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9l-6-6z"/><path d="M13 3v6h6"/></svg></span>
+            <div><strong>파일 하나, 외부 라이브러리 없음</strong><span>앱은 HTML 파일 하나로 동작합니다. 광고와 추적 스크립트, 외부 폰트를 불러오지 않습니다.</span></div>
+          </li>
+        </ul>
+      </div>
+      <div class="safety-visual">
+        <div class="flow-card" aria-hidden="true">
+          <div class="flow">
+            <div class="fnode">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12a1.5 1.5 0 0 1 1.5 1.5V19L16 16.5 12 19l-4-2.5L5.5 19V5.5A1.5 1.5 0 0 1 6 4z"/><path d="M9 9h6M9 12.5h4"/></svg>
+              <strong>목표·분량</strong><small>날짜 · 쪽수 · 편</small>
+            </div>
+            <svg class="farrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+            <div class="fnode">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg>
+              <strong>이 기기 안 계산</strong><small>브라우저에서 실행</small>
+            </div>
+            <svg class="farrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+            <div class="fnode">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M21 20H3"/></svg>
+              <strong>오늘 몫·복습</strong><small>카톡 문구</small>
+            </div>
+          </div>
+          <div class="flow-stop"><span>기기 밖으로 나가는 기록</span><strong>0건</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="faq-section" id="faq">
+    <div class="container">
+      <div class="sec-head sec-head--center">
+        <h2>자주 묻는 질문</h2>
+      </div>
+      <div class="faq-list">
+        <details class="qa">
+          <summary><span class="qa-mark" aria-hidden="true">Q</span><span class="q">정말 무료인가요?</span><svg class="qa-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="qa-a"><span class="qa-mark qa-mark--a" aria-hidden="true">A</span><p>네. 앱의 모든 기능을 무료로 씁니다. 회원가입과 결제가 없고, 유료 전환 안내도 없습니다.</p></div>
+        </details>
+        <details class="qa">
+          <summary><span class="qa-mark" aria-hidden="true">Q</span><span class="q">어디에 기록이 저장되나요?</span><svg class="qa-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="qa-a"><span class="qa-mark qa-mark--a" aria-hidden="true">A</span><p>이 기기의 브라우저 저장소에만 저장됩니다. 서버로 보내지 않아요. 브라우저 데이터를 지우면 기록도 함께 지워지고, 다른 기기와 저절로 옮겨지지 않습니다. 같은 기기·같은 브라우저에서 이어서 씁니다.</p></div>
+        </details>
+        <details class="qa">
+          <summary><span class="qa-mark" aria-hidden="true">Q</span><span class="q">Gemini API 키를 꼭 넣어야 하나요?</span><svg class="qa-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="qa-a"><span class="qa-mark qa-mark--a" aria-hidden="true">A</span><p>아니요. 키 없이도 내장 데모 문제 3개와 기본 템플릿으로 퀴즈와 리포트가 똑같이 동작합니다. 키를 넣으면 약점과 오늘 기록에 맞춘 문제와 문구를 Gemini가 만듭니다. 키는 이 브라우저에만 저장되고, 무료 키는 Google AI Studio에서 발급받습니다.</p></div>
+        </details>
+        <details class="qa">
+          <summary><span class="qa-mark" aria-hidden="true">Q</span><span class="q">아이폰·안드로이드·PC에서 모두 되나요?</span><svg class="qa-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="qa-a"><span class="qa-mark qa-mark--a" aria-hidden="true">A</span><p>브라우저가 있으면 다 됩니다. 폰에서는 세로 화면으로 오늘 할 공부를 보고, PC에서는 오늘 할 공부와 목표 진행률·히트맵을 나란히 봅니다.</p></div>
+        </details>
+        <details class="qa">
+          <summary><span class="qa-mark" aria-hidden="true">Q</span><span class="q">하루를 통째로 못 했어요. 계획이 밀렸는데요?</span><svg class="qa-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="qa-a"><span class="qa-mark qa-mark--a" aria-hidden="true">A</span><p>[오늘 못 한 분량 내일부터 다시 짜기]를 누르면 못 한 분량이 내일부터 남은 날짜에 다시 나뉩니다. 이미 끝낸 과목은 그대로 두고 남은 과목만 다시 계산합니다.</p></div>
+        </details>
+        <details class="qa">
+          <summary><span class="qa-mark" aria-hidden="true">Q</span><span class="q">과목은 어떻게 넣나요?</span><svg class="qa-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="qa-a"><span class="qa-mark qa-mark--a" aria-hidden="true">A</span><p>설정에서 과목 이름·단위·총 분량·완료 분량을 넣고, 과목을 추가하거나 지웁니다. 처음 열면 국어 330쪽·영어 264쪽·통합사회 198쪽·논술 33편이 들어 있는 예시(김민수 학생·예비 고2)가 채워져 있으니 내 과목으로 바꿔 쓰면 됩니다.</p></div>
+        </details>
+        <details class="qa">
+          <summary><span class="qa-mark" aria-hidden="true">Q</span><span class="q">순공코치와는 뭐가 다른가요?</span><svg class="qa-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="qa-a"><span class="qa-mark qa-mark--a" aria-hidden="true">A</span><p>순공코치는 공부 자세와 순공 시간을 재는 앱이고, AI 공부 매니저는 오늘 무엇을 몇 쪽 할지 짜고 약점 복습과 부모님 리포트를 챙기는 앱입니다. 설정의 연계 앱에서 <a href="https://hakmin0509.github.io/sungong-coach/">순공코치</a>와 <a href="https://hakmin0509.github.io/ai-english-coach/">AI 영어 코치</a>로 바로 넘어갑니다.</p></div>
+        </details>
+        <details class="qa">
+          <summary><span class="qa-mark" aria-hidden="true">Q</span><span class="q">누가 만들었나요?</span><svg class="qa-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+          <div class="qa-a"><span class="qa-mark qa-mark--a" aria-hidden="true">A</span><p>입시 마인드코치 김학민이 학생 코칭에 쓰려고 만들었습니다. 같은 곳에서 순공코치와 AI 영어 코치도 운영합니다.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 마무리 행동 -->
+  <section class="final-cta" id="start">
+    <div class="container">
+      <h2>오늘 몫부터 계산해 두세요</h2>
+      <p>시험 날짜와 교재 쪽수만 있으면 됩니다. 링크를 열고 설정에서 분량을 바꾸면 오늘 할 공부가 바로 나옵니다.</p>
+      <a class="btn btn-on-dark" href="https://hakmin0509.github.io/ai-study-manager/">지금 바로 무료로 시작하기</a>
+      <p class="cta-note">회원가입 없음 · 결제 없음 · 기록은 이 기기에만</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1F55D6"/><path d="M8 10.5c2.6 0 5.2.5 8 2 2.8-1.5 5.4-2 8-2v11c-2.6 0-5.2.5-8 2-2.8-1.5-5.4-2-8-2z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M16 12.5v11" stroke="#fff" stroke-width="2"/></svg>
+      AI 공부 매니저 <span>· 입시 마인드코치</span>
+    </div>
+    <p class="copyright">© 입시 마인드코치 (AI 공부 매니저) · 무단 복제 및 상업적 재배포 금지</p>
+  </div>
+</footer>
+
+</body>
+</html>
