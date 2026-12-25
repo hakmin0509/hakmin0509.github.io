@@ -20,14 +20,14 @@
     --sab: env(safe-area-inset-bottom, 0px);
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-  html,body{margin:0;height:100%;background:#031620;overflow:hidden;overscroll-behavior:none;}
+  html,body{margin:0;height:100%;background:#031620;overflow:hidden;overscroll-behavior:none;touch-action:none;}
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",Roboto,sans-serif;
     color:#e9f6f4; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
-    touch-action:none;
+    touch-action:none; overscroll-behavior:none;
   }
-  #app{position:fixed; inset:0; overflow:hidden;}
-  canvas#game{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:crosshair;}
+  #app{position:fixed; inset:0; overflow:hidden; touch-action:none; overscroll-behavior:none;}
+  canvas#game{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; overscroll-behavior:none; cursor:crosshair;}
   #fx{
     position:absolute; inset:0; pointer-events:none; z-index:2;
     background:
@@ -74,7 +74,7 @@
 
   /* ── Controls (bottom) ─────────────────────── */
   #controls{
-    position:absolute; left:0; right:0; bottom:0; z-index:5;
+    position:absolute; left:0; right:0; bottom:0; z-index:20;
     padding: 0 12px calc(10px + var(--sab));
     display:flex; flex-direction:column; align-items:center; gap:7px;
     pointer-events:none; transition: opacity .25s ease;
@@ -101,7 +101,8 @@
   #spreadLabel{font-family:ui-monospace,monospace; font-size:10.5px; color:var(--gold); width:24px; text-align:left;}
   #actionBtn{
     pointer-events:auto; position:relative; overflow:hidden;
-    width:min(92vw, 360px); height:58px; border-radius:16px;
+    width:min(92vw, 360px); min-height:52px; height:58px; border-radius:16px;
+    touch-action:manipulation; -webkit-user-select:none;
     border:1px solid rgba(255,179,71,.32);
     background:linear-gradient(180deg, rgba(34,50,58,.86), rgba(10,28,38,.92));
     color:#ffe7c2; font-size:20px; font-weight:800; letter-spacing:-.01em; cursor:default;
@@ -133,7 +134,7 @@
 
   /* ── Title screen ──────────────────────────── */
   #titleScreen{
-    position:absolute; inset:0; z-index:10;
+    position:absolute; inset:0; z-index:30;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
     text-align:center; padding:24px 18px;
     background: radial-gradient(ellipse at 50% 44%, rgba(3,22,32,.10) 0%, rgba(3,18,26,.62) 52%, rgba(2,12,18,.93) 100%);
@@ -151,7 +152,8 @@
   }
   .t-en{font-family:ui-monospace,monospace; font-size:10.5px; letter-spacing:.3em; color:rgba(200,235,235,.58); padding-left:.3em;}
   #startBtn{
-    margin-top:26px; padding:0 56px; height:62px; border-radius:18px; border:none;
+    margin-top:26px; padding:0 56px; min-height:56px; height:62px; border-radius:18px; border:none;
+    touch-action:manipulation;
     font-size:22px; font-weight:900; color:#241402; letter-spacing:.02em; cursor:pointer; font-family:inherit;
     background:linear-gradient(180deg,#ffd27a,#f09a2a);
     box-shadow:0 0 36px rgba(255,170,60,.5), 0 10px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.5);
@@ -162,7 +164,7 @@
 
   /* ── Result screen ─────────────────────────── */
   #resultScreen{
-    position:absolute; inset:0; z-index:12; display:grid; place-items:center; padding:18px;
+    position:absolute; inset:0; z-index:40; display:grid; place-items:center; padding:18px;
     background:rgba(2,12,18,.66); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
     animation: fadeIn .3s ease;
   }
@@ -198,12 +200,29 @@
     color:var(--teal); margin-right:6px;
   }
   #retryBtn{
-    margin-top:14px; width:100%; height:52px; border:none; border-radius:15px;
+    margin-top:14px; width:100%; min-height:52px; height:52px; border:none; border-radius:15px;
+    touch-action:manipulation;
     font-size:18px; font-weight:900; color:#241402; cursor:pointer; font-family:inherit;
     background:linear-gradient(180deg,#ffd27a,#f09a2a);
     box-shadow:0 8px 22px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.5);
   }
   #retryBtn:active{transform:scale(.98);}
+
+  /* ── Lure guide banner (Phase 1) ───────────── */
+  #lureGuide{
+    position:absolute; left:50%; top:calc(var(--sat) + 64px); transform:translateX(-50%);
+    z-index:25; pointer-events:none; width:max-content; max-width:92vw;
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    padding:8px 14px; border-radius:14px; text-align:center;
+    background:rgba(5,24,34,.90); border:1.5px solid rgba(255,179,71,.72);
+    box-shadow:0 8px 24px rgba(0,0,0,.5), 0 0 24px rgba(255,170,60,.22);
+    transition: opacity .25s ease, background .25s ease, border-color .25s ease;
+  }
+  #lureGuide[hidden]{display:none;}
+  #lureGuide .lg-main{font-size:15px; font-weight:900; color:#ffe7b8; line-height:1.3; letter-spacing:-.01em; word-break:keep-all;}
+  #lureGuide .lg-count{font-family:ui-monospace,"Apple SD Gothic Neo",monospace; font-size:13.5px; font-weight:800; color:#ffd27a; letter-spacing:.02em; font-variant-numeric:tabular-nums;}
+  #lureGuide.ready{background:linear-gradient(180deg, rgba(255,205,120,.97), rgba(236,145,38,.97)); border-color:#fff0c8;}
+  #lureGuide.ready .lg-main, #lureGuide.ready .lg-count{color:#231302;}
 
   @keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
   @keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
@@ -220,10 +239,15 @@
     .pchip{font-size:8px; padding:1px 4px;}
     #phaseRow{font-size:11.5px; gap:6px;}
     #spread{width:96px;}
+    #lureGuide{top:calc(var(--sat) + 60px); padding:7px 12px;}
+    #lureGuide .lg-main{font-size:13.5px;}
+    #lureGuide .lg-count{font-size:12.5px;}
   }
   @media (max-height: 620px){
-    #actionBtn{height:50px; font-size:18px;}
+    #actionBtn{min-height:52px; height:52px; font-size:18px;}
     #controls{gap:4px;}
+    #lureGuide{top:calc(var(--sat) + 54px); padding:6px 10px;}
+    #lureGuide .lg-main{font-size:13px;}
   }
 </style>
 </head>
@@ -265,6 +289,11 @@
       <span class="btnSub" id="btnSub">유인 중…</span>
     </button>
   </footer>
+
+  <div id="lureGuide" hidden>
+    <div class="lg-main" id="lgMain">바다를 탭해 유인선을 점선 원으로 끌어오세요!</div>
+    <div class="lg-count" id="lgCount">왜선 0 / 10 유인</div>
+  </div>
 
   <section id="titleScreen">
     <div class="t-kicker">1592 · 한산도 대첩</div>
@@ -331,6 +360,7 @@ var D = {
   titleScreen:$('titleScreen'), startBtn:$('startBtn'),
   resultScreen:$('resultScreen'), resTitle:$('resTitle'), resGrade:$('resGrade'),
   resSunk:$('resSunk'), resAlive:$('resAlive'), resTime:$('resTime'), retryBtn:$('retryBtn'),
+  lureGuide:$('lureGuide'), lgMain:$('lgMain'), lgCount:$('lgCount'),
   chips: Array.prototype.slice.call(document.querySelectorAll('.pchip'))
 };
 
@@ -620,7 +650,7 @@ var G = {
   ships: [], joseon: [], japan: [], lures: [], mains: [],
   shots: [], parts: [], wrecks: [], toasts: [],
   volleyCd: 0, volleyMax: 2.7, volleyLock: 0, volleyCount: 0, _sfxBudget: 0,
-  lureReady: false, _inZone: 0,
+  lureReady: false, _inZone: 0, lureT: 0, _autoReady: false, _lureTarget: null,
   luTimer: 2.6, jpTimer: 2.2,
   spreadIdx: 1,
   drag: null, selected: null,
@@ -628,7 +658,9 @@ var G = {
   guideUntil: 0
 };
 var HP_JP = 6, HP_JO = 3, N_JP = 24, N_LURE = 3, N_MAIN = 9;
-var READY_NEED = 18;
+var READY_NEED = 10;      // 왜선 10척 이상 매복 구역 진입 시 즉시 활성화
+var READY_FALLBACK_T = 8; // 안전장치: 8초 지나면 자동으로 전개 가능
+var LURE_HIT = 48;        // 유인선 터치 히트박스 최소 반경(px)
 var JP_START = [], LURE_START = [[0.35,0.290],[0.50,0.265],[0.65,0.290]];
 
 function fx(ux){ return ux*L.W; }
@@ -782,8 +814,8 @@ function fireVolley(focus){
     }
   }
   addShake(4.5);
-  Sfx.volley();
   addPart({ type:'ring', x:L.cx, y:L.cy, r0:L.ambushR*0.4, r1:L.ambushR*1.45, life:0.5, col:'255,205,120', lw:2 });
+  try{ Sfx.volley(); }catch(_e){}
   return true;
 }
 
@@ -865,19 +897,63 @@ function constrainField(list){
   }
 }
 
+function lureFormOffsets(){
+  var gap = L.shipLen*1.75, dip = L.shipLen*0.45;
+  return [[-gap, 0], [0, -dip], [gap, 0]];
+}
+function nearestLure(x, y){
+  var best = null, bd = Infinity;
+  for(var i=0;i<G.lures.length;i++){
+    var s = G.lures[i]; if(!s.alive) continue;
+    var d = dist(x, y, s.x, s.y);
+    if(d < bd){ bd = d; best = s; }
+  }
+  return best;
+}
+// 유인선 3척 편대를 (x,y)를 중심으로 이동 — 매복 점선 원 근처를 탭하면 원 안쪽으로 스냅
+function setLureTargets(lead, x, y){
+  var offs = lureFormOffsets(), gap = offs[2][0];
+  var dx = x - L.cx, dy = y - L.cy, dc = Math.hypot(dx, dy);
+  if(dc > L.ambushR*0.70 && dc < L.ambushR*1.35){
+    var a = Math.atan2(dy, dx);
+    x = L.cx + Math.cos(a)*L.ambushR*0.50;
+    y = L.cy + Math.sin(a)*L.ambushR*0.50;
+  }
+  var bx = clamp(x, 14+gap, Math.max(14+gap, L.W-14-gap));
+  var by = clamp(y, L.top+16, L.bottom-16);
+  for(var i=0;i<G.lures.length;i++){
+    var s = G.lures[i]; if(!s.alive) continue;
+    s.nav = {
+      x: clamp(bx + offs[i][0], 12, L.W-12),
+      y: clamp(by + offs[i][1], L.top+8, L.bottom-8)
+    };
+  }
+  G._lureTarget = { x:bx, y:by };
+  return G._lureTarget;
+}
+
 function updateLure(sdt, dt){
-  // 드래그 스프링
+  G.lureT += dt;
+  // 드래그 스프링 — 유인선 3척 편대 전체가 손끝을 따라온다
   if(G.drag){
-    var s = G.drag.ship;
-    if(s && s.alive){
-      var tx = clamp(G.drag.tx, 16, L.W-16), ty = clamp(G.drag.ty, L.top+14, L.bottom-14);
+    var lead = G.drag.ship;
+    if(lead && lead.alive){
+      var offs = lureFormOffsets(), gap = offs[2][0];
+      var ltx = clamp(G.drag.ax, 14+gap, Math.max(14+gap, L.W-14-gap));
+      var lty = clamp(G.drag.ay, L.top+16, L.bottom-16);
       var k = Math.min(1, sdt*16);
-      var px = s.x, py = s.y;
-      s.x += (tx - s.x)*k; s.y += (ty - s.y)*k;
-      var mvx = (s.x-px)/Math.max(sdt,1e-4), mvy = (s.y-py)/Math.max(sdt,1e-4);
-      var sp = Math.hypot(mvx, mvy);
-      if(sp > 20) s.ang = angLerp(s.ang, Math.atan2(mvy, mvx), Math.min(1, sdt*12));
-      s._speed = sp;
+      for(var di=0;di<G.lures.length;di++){
+        var ds = G.lures[di]; if(!ds.alive) continue;
+        var dtx = clamp(ltx + offs[di][0], 12, L.W-12);
+        var dty = clamp(lty + offs[di][1], L.top+8, L.bottom-8);
+        var px = ds.x, py = ds.y;
+        ds.x += (dtx - ds.x)*k; ds.y += (dty - ds.y)*k;
+        var mvx = (ds.x-px)/Math.max(sdt,1e-4), mvy = (ds.y-py)/Math.max(sdt,1e-4);
+        var sp = Math.hypot(mvx, mvy);
+        if(sp > 20) ds.ang = angLerp(ds.ang, Math.atan2(mvy, mvx), Math.min(1, sdt*12));
+        ds._speed = sp;
+        ds.nav = null;
+      }
     } else G.drag = null;
   }
   // 탭 이동 내비게이션
@@ -931,7 +1007,7 @@ function updateLure(sdt, dt){
       }
     }
   }
-  // 유인 성공 판정
+  // 유인 성공 판정 — 왜선 10척 이상 + 유인선 1척 이상, 8초 안전장치
   var inZone = 0;
   for(var z=0;z<G.japan.length;z++){
     var js = G.japan[z];
@@ -940,12 +1016,22 @@ function updateLure(sdt, dt){
   G._inZone = inZone;
   var luresIn = 0;
   for(var w=0;w<lures.length;w++){ if(dist(lures[w].x, lures[w].y, L.cx, L.cy) < L.ambushR*1.02) luresIn++; }
-  if(!G.lureReady && inZone >= READY_NEED && luresIn >= 1){
-    G.lureReady = true;
-    G.selected = null;
-    addToast('유인 성공!', '아래 [학익진 전개!]를 누르세요', 2.1);
-    addShake(2.5);
-    Sfx.readyCue();
+  if(!G.lureReady){
+    var byZone = (inZone >= READY_NEED && luresIn >= 1);
+    var byTime = G.lureT >= READY_FALLBACK_T;
+    if(byTime && luresIn < 1 && !G.drag){
+      // 안전장치: 8초가 지나면 유인선을 매복 구역으로 자동 이동
+      setLureTargets(nearestLure(L.cx, L.cy), L.cx, L.cy);
+    }
+    if(byZone || byTime){
+      G.lureReady = true;
+      G._autoReady = !byZone;
+      G.drag = null;
+      G.selected = null;
+      addToast(byZone ? '유인 성공!' : '학익진 전개 준비 완료!', '아래 [학익진 전개!]를 누르세요', 2.1);
+      addShake(2.5);
+      try{ Sfx.readyCue(); }catch(_e){}
+    }
   }
 }
 
@@ -1000,7 +1086,7 @@ function startForming(){
   }
   addToast('학익진 전개!', '숨겨둔 주력 함대가 좌우 날개로 펼쳐진다', 1.9);
   addShake(5);
-  Sfx.formRoll();
+  try{ Sfx.formRoll(); }catch(_e){}
 }
 
 function updateForming(sdt){
@@ -1492,13 +1578,14 @@ function drawShip(s, size){
   // 유인선 선택/드래그 링
   if(s.role === 'lure' && s.alive && G.phase === 'lure'){
     var active = (G.drag && G.drag.ship === s) || G.selected === s;
-    var hint = G.animT < G.guideUntil;
+    var hint = !G.lureReady;
     if(active || hint){
       ctx.save();
       ctx.translate(s.x, s.y); ctx.rotate(G.animT*0.8);
-      var rr = len*0.74 + Math.sin(G.animT*4)*2;
-      ctx.strokeStyle = active ? 'rgba(255,205,120,0.95)' : 'rgba(255,205,120,0.55)';
-      ctx.lineWidth = 1.8; ctx.setLineDash([5,5]);
+      var rr = len*0.80 + Math.sin(G.animT*4)*2;
+      ctx.strokeStyle = active ? 'rgba(255,215,140,1)' : 'rgba(255,205,120,0.82)';
+      ctx.lineWidth = active ? 2.4 : 2;
+      ctx.setLineDash([6,5]);
       ctx.beginPath(); ctx.arc(0, 0, rr, 0, TAU); ctx.stroke();
       ctx.restore();
       ctx.setLineDash([]);
@@ -1775,6 +1862,21 @@ function syncUI(){
   var showSpread = (G.phase === 'forming' || G.phase === 'volley');
   if(D.spreadRow.hidden === showSpread) D.spreadRow.hidden = !showSpread;
 
+  // 상단 유인 안내 배너 (Phase 1)
+  var showGuide = (G.phase === 'lure');
+  if(D.lureGuide && D.lureGuide.hidden === showGuide) D.lureGuide.hidden = !showGuide;
+  if(showGuide && D.lureGuide){
+    var gReady = !!G.lureReady;
+    if(uiCache.guideReady !== gReady){
+      uiCache.guideReady = gReady;
+      D.lureGuide.classList.toggle('ready', gReady);
+    }
+    setText(D.lgMain, gReady
+      ? (G._autoReady ? '학익진 전개 준비 완료! 아래 버튼을 누르세요' : '유인 성공! 아래 [학익진 전개!]를 누르세요')
+      : '바다를 탭해 유인선을 점선 원으로 끌어오세요!');
+    setText(D.lgCount, '왜선 ' + (G._inZone||0) + ' / ' + READY_NEED + ' 유인');
+  }
+
   // 액션 버튼
   var state = 'idle', label = '', sub = '', fill = 0, tag = '', hint = '';
   if(G.phase === 'lure'){
@@ -1784,7 +1886,7 @@ function syncUI(){
       hint = '유인 성공! 버튼을 눌러 학익진을 펼치세요';
     } else {
       label = '학익진 전개!'; sub = '유인 중… (' + (G._inZone||0) + '/' + READY_NEED + ')';
-      hint = (G.selected ? '바다를 탭하면 선택한 유인선이 이동합니다' : '유인선을 매복 구역으로 끌어오세요');
+      hint = '바다를 탭하거나 드래그해 유인선을 점선 원으로!';
     }
   } else if(G.phase === 'forming'){
     tag = 'PHASE 2 · 학익진'; label = '학익진 전개 중…'; sub = '좌우 날개가 펼쳐지는 중';
@@ -1828,6 +1930,7 @@ function startBattle(){
   G.battleT = 0; G.formT = 0; G.victoryT = -1; G.result = null;
   G.volleyCd = 0; G.volleyLock = 0; G.volleyCount = 0; G._sfxBudget = 0;
   G.lureReady = false; G._inZone = 0;
+  G.lureT = 0; G._autoReady = false; G._lureTarget = null;
   G.luTimer = rand(2.6, 3.4); G.jpTimer = 2.2;
   G.spreadIdx = 1; G.drag = null; G.selected = null;
   G.shots.length = 0; G.parts.length = 0; G.wrecks.length = 0; G.toasts.length = 0;
@@ -1836,9 +1939,8 @@ function startBattle(){
   D.spread.value = '1';
   setText(D.spreadLabel, SPREAD[1].name);
   D.resultScreen.hidden = true;
-  uiCache = { ph: -1, btnState: '', showCtrl: null, fill: -1, jpAl: 24 };
+  uiCache = { ph: -1, btnState: '', showCtrl: null, fill: -1, jpAl: 24, guideReady: null };
   D.controls.classList.remove('off');
-  Sfx.startCue();
 }
 
 function showResult(){
@@ -1925,38 +2027,42 @@ function pe(e){
 
 cv.addEventListener('pointerdown', function(e){
   e.preventDefault();
-  Sfx.ensure();
   if(G.phase === 'lure'){
     var p = pe(e);
-    var reach = Math.max(L.shipLen*1.35, 42);
-    var best = null, bd = reach, i;
-    for(i=0;i<G.lures.length;i++){
-      var s = G.lures[i]; if(!s.alive) continue;
-      var d = dist(p.x, p.y, s.x, s.y);
-      if(d < bd){ bd = d; best = s; }
-    }
-    if(best){
+    var lead = nearestLure(p.x, p.y);
+    if(lead){
+      var direct = dist(p.x, p.y, lead.x, lead.y) <= Math.max(L.shipLen*1.4, LURE_HIT);
+      var ox = direct ? (lead.x - p.x) : 0, oy = direct ? (lead.y - p.y) : 0;
+      var offs0 = lureFormOffsets(), li0 = G.lures.indexOf(lead); if(li0 < 0) li0 = 0;
       G.selected = null;
-      G.drag = { id:e.pointerId, ship:best, ox:best.x - p.x, oy:best.y - p.y, tx:best.x, ty:best.y, downX:p.x, downY:p.y, maxMove:0, downT:performance.now() };
-      best.nav = null;
+      G.drag = { id:e.pointerId, ship:lead, ox:ox, oy:oy,
+                 ax: lead.x - offs0[li0][0], ay: lead.y - offs0[li0][1],
+                 downX:p.x, downY:p.y, maxMove:0, downT:performance.now(), direct:direct };
+      if(!direct){
+        // 바다 아무 곳이나 한 번 탭 → 유인선 편대가 그 지점을 중심으로 즉시 출발
+        setLureTargets(lead, p.x, p.y);
+        G.drag.ax = G._lureTarget.x; G.drag.ay = G._lureTarget.y;
+        try{ Sfx.click(); }catch(_e){}
+      }
       try{ cv.setPointerCapture(e.pointerId); }catch(_e){}
-    } else if(G.selected){
-      G.selected.nav = { x:clamp(p.x, 16, L.W-16), y:clamp(p.y, L.top+14, L.bottom-14) };
-      G.selected._speed = L.lureSpeed;
-      G.selected = null;
-      Sfx.click();
     }
   } else if(G.phase === 'volley'){
     var q = pe(e);
     G._tap = { x:q.x, y:q.y, t:performance.now(), id:e.pointerId, ok:true };
   }
+  try{ Sfx.ensure(); }catch(_e){}
 }, { passive:false });
 
 cv.addEventListener('pointermove', function(e){
   if(G.drag && e.pointerId === G.drag.id){
     var p = pe(e);
-    G.drag.tx = p.x + G.drag.ox;
-    G.drag.ty = p.y + G.drag.oy;
+    if(G.drag.direct){
+      var offs = lureFormOffsets(), li = G.lures.indexOf(G.drag.ship); if(li < 0) li = 0;
+      G.drag.ax = p.x + G.drag.ox - offs[li][0];
+      G.drag.ay = p.y + G.drag.oy - offs[li][1];
+    } else {
+      G.drag.ax = p.x; G.drag.ay = p.y;
+    }
     var dd = dist(p.x, p.y, G.drag.downX, G.drag.downY);
     if(dd > G.drag.maxMove) G.drag.maxMove = dd;
   } else if(G._tap && e.pointerId === G._tap.id){
@@ -1973,10 +2079,14 @@ function endPointer(e){
       if(dd2 > d.maxMove) d.maxMove = dd2;
     }
     G.drag = null;
-    if(e.type === 'pointerup' && performance.now() - d.downT < 380 && d.maxMove < 9 && d.ship.alive){ 
-      // 탭 → 선택 (다음 탭 지점으로 이동)
-      G.selected = d.ship;
-      Sfx.click();
+    if(d.ship && d.ship.alive && G.phase === 'lure'){
+      if(e.type === 'pointerup' && d.maxMove < 12 && d.direct && performance.now() - d.downT < 520){
+        // 유인선 자체를 한 번 탭 → 매복 구역(점선 원)으로 출발
+        setLureTargets(d.ship, L.cx, L.cy);
+      } else {
+        // 드래그 종료 지점(또는 마지막 탭 지점)으로 마무리
+        setLureTargets(d.ship, d.ax, d.ay);
+      }
     }
     try{ cv.releasePointerCapture(e.pointerId); }catch(_e){}
   }
@@ -1997,7 +2107,10 @@ function endPointer(e){
 }
 cv.addEventListener('pointerup', endPointer);
 cv.addEventListener('pointercancel', function(e){
-  if(G.drag && e.pointerId === G.drag.id) G.drag = null;
+  if(G.drag && e.pointerId === G.drag.id){
+    var d = G.drag; G.drag = null;
+    if(d.ship && d.ship.alive && G.phase === 'lure') setLureTargets(d.ship, d.ax, d.ay);
+  }
   if(G._tap && e.pointerId === G._tap.id) G._tap = null;
 });
 
@@ -2005,36 +2118,48 @@ cv.addEventListener('pointercancel', function(e){
    버튼 · 슬라이더 · 리사이즈
 ══════════════════════════════════════════════════════════ */
 D.actionBtn.addEventListener('click', function(){
-  Sfx.ensure();
-  if(G.phase === 'lure'){
-    if(G.lureReady) startForming();
-  } else if(G.phase === 'volley'){
-    if(fireVolley(null)) Sfx.click();
-  }
+  // 1) 상태 전환을 동기적으로 최우선 실행
+  var acted = false;
+  try{
+    if(G.phase === 'lure'){
+      if(G.lureReady){ startForming(); acted = true; }
+    } else if(G.phase === 'volley'){
+      acted = fireVolley(null);
+    }
+  }catch(err){ try{ console.warn('actionBtn', err); }catch(_e){} }
+  // 2) 오디오 초기화는 맨 뒤에 안전하게
+  try{ Sfx.ensure(); if(acted) Sfx.click(); }catch(_e){}
 });
 
 D.spread.addEventListener('input', function(){
   G.spreadIdx = clamp(parseInt(D.spread.value, 10) || 0, 0, 2);
   setText(D.spreadLabel, SPREAD[G.spreadIdx].name);
-  Sfx.click();
+  try{ Sfx.click(); }catch(_e){}
 });
 
 D.muteBtn.addEventListener('click', function(){
-  Sfx.ensure();
-  Sfx.setMuted(!Sfx.isMuted());
-  D.muteBtn.textContent = Sfx.isMuted() ? '🔇' : '🔊';
+  try{
+    Sfx.ensure();
+    Sfx.setMuted(!Sfx.isMuted());
+    D.muteBtn.textContent = Sfx.isMuted() ? '🔇' : '🔊';
+  }catch(_e){}
 });
 
 D.startBtn.addEventListener('click', function(){
-  Sfx.ensure();
-  D.titleScreen.classList.add('hide');
-  setTimeout(function(){ D.titleScreen.style.display = 'none'; }, 480);
-  startBattle();
+  // 1) 화면 전환·게임 시작을 동기적으로 먼저 (오디오가 실패해도 절대 막히지 않게)
+  try{
+    D.titleScreen.classList.add('hide');
+    D.titleScreen.style.pointerEvents = 'none';
+    setTimeout(function(){ D.titleScreen.style.display = 'none'; }, 480);
+    startBattle();
+  }catch(err){ try{ console.warn('startBtn', err); }catch(_e){} }
+  // 2) 오디오 초기화·시작음은 맨 뒤에
+  try{ Sfx.ensure(); Sfx.startCue(); }catch(_e){}
 });
 
 D.retryBtn.addEventListener('click', function(){
-  Sfx.ensure();
-  startBattle();
+  try{ startBattle(); }catch(err){ try{ console.warn('retryBtn', err); }catch(_e){} }
+  try{ Sfx.ensure(); Sfx.startCue(); }catch(_e){}
 });
 
 window.addEventListener('resize', function(){ onResize(); });
@@ -2071,7 +2196,7 @@ function boot(){
   window.__hansando = {
     G: G, L: L, SPREAD: SPREAD,
     startBattle: startBattle, startForming: startForming, fireVolley: fireVolley,
-    slotPos: slotPos
+    slotPos: slotPos, setLureTargets: setLureTargets, nearestLure: nearestLure
   };
   window.__hansandoReady = true;
   requestAnimationFrame(frame);
