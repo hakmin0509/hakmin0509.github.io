@@ -28,5 +28,4 @@
 ## 파일
 
 - `index.html`: 앱 전체 (HTML + CSS + JS 한 파일, 외부 의존성 없음)
-- `tests/test_local.py`: 로컬 Playwright 테스트 (1440×900, 390×844 라이트/다크, 320×640)
-- `screenshots/`: 로컬 검증 스크린샷
+- 로컬 Playwright 테스트와 검증 스크린샷: `work/pr-coach/tests/`, `work/pr-coach/screenshots/`
