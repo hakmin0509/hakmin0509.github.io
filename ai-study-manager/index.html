@@ -10,6 +10,14 @@
 <meta name="app-version" content="v1.0">
 <title>AI 공부 매니저</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231F55D6'/%3E%3Cpath d='M8 10.5c2.6 0 5.2.5 8 2 2.8-1.5 5.4-2 8-2v11c-2.6 0-5.2.5-8 2-2.8-1.5-5.4-2-8-2z' fill='none' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M16 12.5v11' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<!-- PWA: 홈 화면 설치. theme-color는 트리 순서상 먼저 매칭되는 값이 쓰이므로(라이트/다크) 아래 블루 값은 media를 못 읽는 구형 브라우저용. 설치 앱 스플래시·테마색은 manifest.json의 theme_color(#1B56D8) -->
+<meta name="theme-color" content="#1B56D8">
+<link rel="manifest" href="./manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="공부매니저">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <style>
 :root {
   color-scheme: light dark;
@@ -2390,6 +2398,16 @@ input[aria-invalid="true"] { border-color: var(--danger); }
     showTab(TAB_IDS.indexOf(t) >= 0 ? t : 'today');
   }
   init();
+
+  /* ================= PWA 서비스워커 ================= */
+  // http(s) 배포에서만 등록한다. 로컬 file://로 연 HTML이나 서비스워커를 못 쓰는 환경(임베드 등)에서는 조용히 넘어간다.
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', function () {
+      try {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      } catch (e) {}
+    });
+  }
 })();
 </script>
 </body>
