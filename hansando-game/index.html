@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>한산도 대첩: 학익진 (HANSANDO 1592)</title>
-<meta name="description" content="1592년 한산도 대첩 — 유인선으로 왜선을 매복 구역으로 끌어들여 학익진으로 포위하고 일제 사격으로 격침하는 미니 전략 게임.">
+<title>이순신 3대 해전 — 한산도 · 명량 · 노량</title>
+<meta name="description" content="이순신 3대 해전 미니 전략 게임 — ① 한산도 대첩 1592 (학익진) · ② 명량해전 1597 (울돌목 조류 반전·일자진) · ③ 노량해전 1598 (야간 화공).">
 <meta name="theme-color" content="#041c28">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta property="og:title" content="한산도 대첩: 학익진 (HANSANDO 1592)">
-<meta property="og:description" content="유인 → 학익진 → 일제 사격. 45~75초 미니 전략 게임.">
+<meta property="og:title" content="이순신 3대 해전 — 한산도 · 명량 · 노량">
+<meta property="og:description" content="한산도 학익진 → 명량 조류 반전·일자진 → 노량 야간 화공. 이순신 3대 해전 미니 전략 게임.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23061f2b'/%3E%3Cpath d='M8 42c9 8 40 8 48-5l-7-13-8 7H21l-8-7z' fill='%23ffc24a'/%3E%3Cpath d='M30 12h4v18h-4z' fill='%23ffc24a'/%3E%3Cpath d='M34 12l14 5-14 5z' fill='%23f5e6c8'/%3E%3C/svg%3E">
 <style>
   :root{
@@ -38,9 +38,21 @@
   /* ── HUD (top) ─────────────────────────────── */
   #hud{
     position:absolute; left:0; right:0; top:0; z-index:5;
-    padding: calc(7px + var(--sat)) 8px 0;
+    padding: calc(7px + var(--sat)) 8px 0 68px;
     display:flex; justify-content:center; pointer-events:none;
   }
+  @media (min-width: 561px){ #hud{ padding-right:70px; } }
+  #stageBtn{
+    position:absolute; left:4px; top:calc(var(--sat) + 9px); z-index:24;
+    height:32px; padding:0 5px; border-radius:10px;
+    border:1px solid rgba(255,179,71,.5); background:rgba(8,26,36,.84);
+    color:#ffe0b0; font-size:10px; font-weight:800; letter-spacing:-.03em; cursor:pointer;
+    font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+    display:flex; align-items:center; gap:3px; touch-action:manipulation; white-space:nowrap;
+    box-shadow:0 4px 14px rgba(0,0,0,.35);
+  }
+  #stageBtn[hidden]{display:none;}
+  #stageBtn:active{transform:scale(.95);}
   .hud-bar{
     width:100%; max-width:740px; display:flex; align-items:center; gap:10px;
     padding:6px 10px; border-radius:13px;
@@ -143,9 +155,48 @@
   #titleScreen.hide{opacity:0; pointer-events:none;}
   .t-kicker{font-family:ui-monospace,monospace; font-size:11.5px; letter-spacing:.34em; color:var(--teal); opacity:.92; padding-left:.34em;}
   h1.t-title{
-    margin:0; font-size:clamp(42px, 14vw, 86px); line-height:1; letter-spacing:-.02em; font-weight:900;
-    color:#fff4e0; text-shadow: 0 0 40px rgba(255,170,70,.38), 0 5px 0 rgba(0,0,0,.35);
+    margin:0; font-size:clamp(30px, 9.6vw, 74px); line-height:1.04; letter-spacing:-.02em; font-weight:900;
+    color:#fff4e0; text-shadow: 0 0 40px rgba(255,170,70,.38), 0 5px 0 rgba(0,0,0,.35); white-space:nowrap;
   }
+  .t-cards{display:flex; flex-direction:column; gap:8px; width:min(88vw, 372px); margin-top:16px;}
+  .scard{
+    display:flex; align-items:center; gap:10px; width:100%; min-height:54px; padding:8px 12px;
+    border-radius:14px; border:1px solid rgba(140,220,220,.22);
+    background:linear-gradient(180deg, rgba(8,32,44,.86), rgba(4,20,30,.9));
+    color:#dff0ee; cursor:pointer; text-align:left; font-family:inherit;
+    transition: border-color .18s ease, box-shadow .18s ease, background .18s ease, transform .08s ease;
+    touch-action:manipulation;
+  }
+  .scard:active{transform:scale(.98);}
+  .scard.sel{
+    border-color:var(--amber);
+    background:linear-gradient(180deg, rgba(74,52,18,.88), rgba(28,22,10,.92));
+    box-shadow:0 0 0 1px rgba(255,210,140,.35), 0 0 26px rgba(255,170,60,.32);
+  }
+  .scard-num{font-size:22px; line-height:1; color:var(--amber); width:24px; text-align:center; flex:0 0 24px;}
+  .scard-txt{display:flex; flex-direction:column; gap:2px; flex:1; min-width:0;}
+  .scard-txt b{font-size:16px; font-weight:900; color:#fff1d8; letter-spacing:-.01em; white-space:nowrap;}
+  .scard-txt i{font-style:normal; font-size:11px; color:rgba(200,232,232,.65); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .scard-best{
+    flex:0 0 30px; width:30px; height:30px; border-radius:50%; display:grid; place-items:center;
+    font-family:ui-monospace, monospace; font-size:13px; font-weight:900;
+    color:rgba(200,232,232,.35); border:1px solid rgba(140,220,220,.25); background:rgba(255,255,255,.03);
+  }
+  .scard-best.g-S{color:#241402; background:radial-gradient(circle at 35% 30%, #ffe9b5, #f3a63a 62%, #c9741c); border-color:rgba(255,220,150,.6); box-shadow:0 0 14px rgba(255,170,60,.55);}
+  .scard-best.g-A{color:#062028; background:linear-gradient(180deg,#9be8dd,#3fb3a6); border-color:rgba(150,240,225,.6);}
+  .scard-best.g-B{color:#0a1a24; background:linear-gradient(180deg,#b9cbd6,#7f99a8); border-color:rgba(200,220,230,.5);}
+  #stageSelect{position:absolute; inset:0; z-index:50; display:grid; place-items:center; padding:18px; background:rgba(2,10,16,.72); backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);}
+  #stageSelect[hidden]{display:none;}
+  .ss-card{width:min(92vw, 400px); border-radius:20px; padding:18px 16px 16px; background:linear-gradient(180deg, rgba(9,34,46,.98), rgba(4,18,26,.99)); border:1px solid rgba(255,190,100,.35); box-shadow:0 24px 60px rgba(0,0,0,.6);}
+  .ss-title{font-size:16px; font-weight:900; color:#ffe6b8; text-align:center; letter-spacing:.06em; margin-bottom:12px;}
+  .ss-card .t-cards{width:100%; margin-top:0;}
+  #ssClose{margin-top:12px; width:100%; min-height:48px; border-radius:14px; border:1px solid var(--line); background:rgba(255,255,255,.05); color:#cfe; font-size:15px; font-weight:800; cursor:pointer; font-family:inherit;}
+  .res-btns{display:flex; gap:8px; margin-top:14px;}
+  .res-btns button{flex:1; min-height:52px; height:52px; border:none; border-radius:15px; touch-action:manipulation; font-size:17px; font-weight:900; cursor:pointer; font-family:inherit;}
+  .res-btns #retryBtn{margin-top:0; width:auto; background:linear-gradient(180deg,#ffd27a,#f09a2a); color:#241402; box-shadow:0 8px 22px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.5);}
+  #nextBtn{background:linear-gradient(180deg, rgba(30,74,84,.95), rgba(12,40,52,.98)); color:#d8f5ef; border:1px solid rgba(79,209,197,.55); box-shadow:0 8px 22px rgba(0,0,0,.35);}
+  #nextBtn:active, .res-btns #retryBtn:active{transform:scale(.98);}
+  .res-best{margin-top:8px; font-size:11px; color:rgba(200,232,232,.72); letter-spacing:.02em;}
   .t-sub{
     font-size:clamp(22px, 7vw, 40px); font-weight:800; letter-spacing:.55em; padding-left:.55em;
     color:var(--amber); text-shadow:0 0 26px rgba(255,170,60,.5);
@@ -232,16 +283,26 @@
 
   @media (max-width: 560px){
     .rec{display:none;}
-    .hud-bar{gap:6px; padding:5px 8px;}
-    .team{font-size:10px; gap:4px;}
-    .team b{font-size:15px;}
-    #hudMid{font-size:9px; letter-spacing:.16em;}
-    .pchip{font-size:8px; padding:1px 4px;}
+    .hud-bar{gap:3px; padding:5px 4px;}
+    .team{font-size:9px; gap:2px;}
+    .team b{font-size:13.5px;}
+    #hudMid{font-size:8.5px; letter-spacing:.10em;}
+    .pchip{font-size:7px; padding:1px 2px;}
+    #phaseChips{gap:3px;}
+    #muteBtn{width:26px;height:26px;flex:0 0 26px;font-size:12px;border-radius:8px;}
     #phaseRow{font-size:11.5px; gap:6px;}
     #spread{width:96px;}
     #lureGuide{top:calc(var(--sat) + 60px); padding:7px 12px;}
     #lureGuide .lg-main{font-size:13.5px;}
     #lureGuide .lg-count{font-size:12.5px;}
+    .scard-txt b{font-size:15px;}
+    #hudMid{display:none;}
+  }
+  @media (max-width: 380px){
+    #hud{padding-left:64px;}
+    .team{font-size:8.5px;}
+    .team b{font-size:13px;}
+    .pchip{font-size:6.5px; padding:1px 2px;}
   }
   @media (max-height: 620px){
     #actionBtn{min-height:52px; height:52px; font-size:18px;}
@@ -253,13 +314,15 @@
 </head>
 <body>
 <div id="app">
-  <canvas id="game" aria-label="한산도 대첩 학익진 전장"></canvas>
+  <canvas id="game" aria-label="이순신 3대 해전 전장"></canvas>
   <div id="fx"></div>
+
+  <button id="stageBtn" aria-label="해전 선택" hidden>해전 선택</button>
 
   <header id="hud">
     <div class="hud-bar">
       <span class="rec"><i></i>REC</span>
-      <span class="team joseon"><span class="chip"></span>JOSEON <b id="cJoseon">12</b></span>
+      <span class="team joseon"><span class="chip"></span><span id="lblJoseon">JOSEON</span> <b id="cJoseon">12</b></span>
       <div class="hud-mid">
         <div id="hudMid">HANSANDO · 1592</div>
         <div id="phaseChips">
@@ -268,7 +331,7 @@
           <span class="pchip" data-ph="2">03 사격</span>
         </div>
       </div>
-      <span class="team japan"><span class="chip"></span>JAPAN <b id="cJapan">24</b></span>
+      <span class="team japan"><span class="chip"></span><span id="lblJapan">JAPAN</span> <b id="cJapan">24</b></span>
       <button id="muteBtn" aria-label="소리 켜기/끄기" title="소리">🔊</button>
     </div>
   </header>
@@ -279,7 +342,7 @@
       <span id="hintText">유인선을 매복 구역으로 끌어오세요</span>
     </div>
     <div id="spreadRow" hidden>
-      <label for="spread">학익진 폭</label>
+      <label for="spread" id="spreadLbl">학익진 폭</label>
       <input id="spread" type="range" min="0" max="2" step="1" value="1" aria-label="학익진 폭 조절">
       <span id="spreadLabel">표준</span>
     </div>
@@ -296,28 +359,40 @@
   </div>
 
   <section id="titleScreen">
-    <div class="t-kicker">1592 · 한산도 대첩</div>
-    <h1 class="t-title">한산도 1592</h1>
-    <div class="t-sub">학익진</div>
-    <div class="t-en">HANSANDO · CRANE WING</div>
+    <div class="t-kicker">1592 · 1597 · 1598 — 임진왜란 3대 해전</div>
+    <h1 class="t-title">이순신 3대 해전</h1>
+    <div class="t-en">HANSANDO · MYEONGNYANG · NORYANG</div>
+    <div class="t-cards" id="stageCards"></div>
     <button id="startBtn">출진하기</button>
-    <div class="t-foot">유인 → 학익진 → 일제 사격</div>
+    <div class="t-foot" id="tFoot">유인 → 학익진 → 일제 사격</div>
+  </section>
+
+  <section id="stageSelect" hidden>
+    <div class="ss-card">
+      <div class="ss-title">해전 선택</div>
+      <div class="t-cards" id="ssCards"></div>
+      <button id="ssClose">돌아가기</button>
+    </div>
   </section>
 
   <section id="resultScreen" hidden>
     <div class="res-card">
-      <div class="res-kicker">HANSANDO 1592 · 전투 결과</div>
+      <div class="res-kicker" id="resKicker">HANSANDO 1592 · 전투 결과</div>
       <div class="res-win" id="resTitle">대승!</div>
       <div class="res-grade" id="resGrade">S</div>
       <div class="res-stats">
         <div><b id="resSunk">24</b><span>왜선 격침</span></div>
-        <div><b id="resAlive">12</b><span>조선 함선 생존</span></div>
+        <div><b id="resAlive">12</b><span id="resAliveLbl">조선 함선 생존</span></div>
         <div><b id="resTime">0:00</b><span>소요 시간</span></div>
       </div>
       <div class="res-history">
-        <span class="tag">역사 기록</span>조선 0척 침몰 · 왜선 59척 손실 (47척 격침 · 12척 나포)
+        <span class="tag">역사 기록</span><span id="resHistory">조선 0척 침몰 · 왜선 59척 손실 (47척 격침 · 12척 나포)</span>
       </div>
-      <button id="retryBtn">다시 하기</button>
+      <div class="res-best" id="resBest"></div>
+      <div class="res-btns">
+        <button id="retryBtn">다시 하기</button>
+        <button id="nextBtn">다음 해전 →</button>
+      </div>
     </div>
   </section>
 </div>
@@ -354,15 +429,124 @@ function $(id){ return document.getElementById(id); }
 var cv = $('game'), ctx = cv.getContext('2d');
 var D = {
   cJoseon:$('cJoseon'), cJapan:$('cJapan'), muteBtn:$('muteBtn'),
+  lblJoseon:$('lblJoseon'), lblJapan:$('lblJapan'), hudMid:$('hudMid'),
   controls:$('controls'), phaseTag:$('phaseTag'), hintText:$('hintText'),
-  spreadRow:$('spreadRow'), spread:$('spread'), spreadLabel:$('spreadLabel'),
+  spreadRow:$('spreadRow'), spread:$('spread'), spreadLabel:$('spreadLabel'), spreadLbl:$('spreadLbl'),
   actionBtn:$('actionBtn'), btnLabel:$('btnLabel'), btnSub:$('btnSub'), btnFill:$('btnFill'),
-  titleScreen:$('titleScreen'), startBtn:$('startBtn'),
+  titleScreen:$('titleScreen'), startBtn:$('startBtn'), tFoot:$('tFoot'),
+  stageBtn:$('stageBtn'), stageSelect:$('stageSelect'), ssClose:$('ssClose'),
+  stageCards:$('stageCards'), ssCards:$('ssCards'),
   resultScreen:$('resultScreen'), resTitle:$('resTitle'), resGrade:$('resGrade'),
-  resSunk:$('resSunk'), resAlive:$('resAlive'), resTime:$('resTime'), retryBtn:$('retryBtn'),
+  resKicker:$('resKicker'), resHistory:$('resHistory'), resBest:$('resBest'), resAliveLbl:$('resAliveLbl'),
+  resSunk:$('resSunk'), resAlive:$('resAlive'), resTime:$('resTime'), retryBtn:$('retryBtn'), nextBtn:$('nextBtn'),
   lureGuide:$('lureGuide'), lgMain:$('lgMain'), lgCount:$('lgCount'),
   chips: Array.prototype.slice.call(document.querySelectorAll('.pchip'))
 };
+
+/* ══════════════════════════════════════════════════════════
+   스테이지 정의 (이순신 3대 해전)
+══════════════════════════════════════════════════════════ */
+var STAGES = [
+  {
+    id:'hansando', num:'①', year:'1592', cardTitle:'한산도 1592', cardSub:'학익진 유인 작전',
+    hudMid:'HANSANDO · 1592', resKicker:'HANSANDO 1592 · 전투 결과',
+    teamJo:'JOSEON', teamJp:'JAPAN', joWord:'조선 함선 생존',
+    nJapan:24, hpJp:6, nLure:3, nMain:9, mainHidden:true, readyNeed:10,
+    phases:['01 유인','02 학익진','03 사격'],
+    volleyMax:2.7, hitP:0.52, gimmick:null, night:false, cyFrac:0.58, zoneMul:1.1,
+    zoneLabel:'매복 구역 · AMBUSH', formTag:'학익진 · CRANE WING', spreadLabel:'학익진 폭',
+    hudCoord:'ALT 1420M · CAM 01 · 34.78N 128.42E',
+    landLabels:[{x:0.045,y:0.885,text:'한산도',sub:'HANSANDO'},{x:0.955,y:0.028,text:'견내량 · GYEONNAERYANG',align:'right'}],
+    readyLabel:'학익진 전개!', readySub:'탭해서 전개',
+    readyIdleSub:function(){ return '유인 중… (' + (G._inZone||0) + '/' + this.readyNeed + ')'; },
+    guideMain:'바다를 탭해 유인선을 점선 원으로 끌어오세요!',
+    guideReady:'유인 성공! 아래 [학익진 전개!]를 누르세요',
+    guideReadyAuto:'학익진 전개 준비 완료! 아래 버튼을 누르세요',
+    guideCount:function(){ return '왜선 ' + (G._inZone||0) + ' / ' + this.readyNeed + ' 유인'; },
+    readyToast:'유인 성공!', readyAutoToast:'학익진 전개 준비 완료!', readyToastSub:'아래 [학익진 전개!]를 누르세요',
+    hintLure:'바다를 탭하거나 드래그해 유인선을 점선 원으로!',
+    hintReady:'유인 성공! 버튼을 눌러 학익진을 펼치세요',
+    tagLure:'PHASE 1 · 유인', tagForm:'PHASE 2 · 학익진', tagVolley:'PHASE 3 · 일제 사격',
+    formBtn:'학익진 전개 중…', formBtnSub:'좌우 날개가 펼쳐지는 중', formHint:'주력 함대가 학익진으로 포위합니다',
+    formToast:'학익진 전개!', formToastSub:'숨겨둔 주력 함대가 좌우 날개로 펼쳐진다',
+    volleyToast:'포위 완료!', volleyToastSub:'일제 사격을 퍼부으세요',
+    winToast:'대첩!', winToastSub:'왜선 함대 궤멸',
+    history:'조선 0척 침몰 · 왜선 59척 손실 (47척 격침 · 12척 나포)',
+    foot:'유인 → 학익진 → 일제 사격'
+  },
+  {
+    id:'myeongnyang', num:'②', year:'1597', cardTitle:'명량 1597', cardSub:'울돌목 급류 · 조류 반전',
+    hudMid:'MYEONGNYANG · 1597', resKicker:'MYEONGNYANG 1597 · 전투 결과',
+    teamJo:'JOSEON', teamJp:'JAPAN', joWord:'조선 함선 생존',
+    nJapan:33, hpJp:5, nLure:3, nMain:10, mainHidden:false, readyNeed:12,
+    phases:['01 버티기','02 일자진','03 사격'],
+    volleyMax:2.1, hitP:0.60, gimmick:'reversal', night:false, cyFrac:0.45, zoneMul:0.85,
+    zoneLabel:'울돌목 · ULDOLMOK', formTag:'일자진 · LINE ABREAST', spreadLabel:'대열 폭',
+    hudCoord:'ALT 12M · 울돌목 · 34.52N 126.25E',
+    landLabels:[{x:0.045,y:0.40,text:'진도',sub:'JINDO'},{x:0.955,y:0.40,text:'해남',sub:'HAENAM',align:'right'}],
+    readyLabel:'조류 반전 · 일자진!', readySub:'탭해서 반전',
+    readyIdleSub:function(){ return '버티는 중… (' + (G._inZone||0) + '/' + this.readyNeed + ')'; },
+    guideMain:'대장선을 탭/드래그해 좁은 해협을 버티세요!',
+    guideReady:'조류 반전 준비 완료! 아래 [조류 반전 · 일자진!]을 누르세요',
+    guideReadyAuto:'조류가 뒤집힐 때가 됐다! 아래 버튼을 누르세요',
+    guideCount:function(){ return '왜선 ' + (G._inZone||0) + ' / ' + this.readyNeed + ' 유인'; },
+    readyToast:'왜선 유인 성공!', readyAutoToast:'조류 반전 준비 완료!', readyToastSub:'아래 [조류 반전 · 일자진!]을 누르세요',
+    hintLure:'대장선을 탭하거나 드래그해 해협 중앙으로!',
+    hintReady:'버텨냈다! 버튼을 눌러 조류를 뒤집어라',
+    tagLure:'PHASE 1 · 버티기', tagForm:'PHASE 2 · 일자진', tagVolley:'PHASE 3 · 일제 사격',
+    formBtn:'일자진 전개 중…', formBtnSub:'함대가 한 줄로 늘어선다', formHint:'물살을 타고 일자진이 적함대를 가른다',
+    formToast:'일자진 전개!', formToastSub:'물살을 타고 열세 척이 한 줄로 늘어선다',
+    volleyToast:'일자진 완성!', volleyToastSub:'일제 사격을 퍼부으세요',
+    winToast:'대첩!', winToastSub:'울돌목에서 왜선 33척 궤멸',
+    gimmickBtn:'조류 반전!', gimmickBtnSub:'물살이 뒤집힌다…',
+    gimmickToast:'조류 반전!', gimmickToastSub:'울돌목 물살이 뒤집힌다 — 왜선 혼란!', gimmickTag:'GIMMICK · 조류 반전',
+    history:'조선 13척 침몰 0척 · 왜선 31척 이상 격침 (133척 회군)',
+    foot:'버티기 → 조류 반전 · 일자진 → 일제 사격'
+  },
+  {
+    id:'noryang', num:'③', year:'1598', cardTitle:'노량 1598', cardSub:'최후의 야간 결전 · 화공',
+    hudMid:'NORYANG · 1598', resKicker:'NORYANG 1598 · 전투 결과',
+    teamJo:'JOSEON·MING', teamJp:'JAPAN', joWord:'조선·명 함선 생존',
+    nJapan:30, hpJp:6, nLure:0, nMain:15, nFire:3, mainHidden:false, readyNeed:3,
+    phases:['01 매복','02 화공','03 사격'],
+    volleyMax:2.2, hitP:0.56, gimmick:'fire', night:true, cyFrac:0.44, zoneMul:1.1,
+    zoneLabel:'노량 해협 · NORYANG', formTag:'학익진 · CRANE WING', spreadLabel:'학익진 폭',
+    hudCoord:'ALT 18M · 노량 · 34.87N 127.93E',
+    landLabels:[{x:0.045,y:0.77,text:'남해',sub:'NAMHAE'},{x:0.045,y:0.845,text:'관음포',sub:'GWANEUM-PO'},{x:0.22,y:0.675,text:'노량 해협',sub:'NORYANG',align:'center'}],
+    readyLabel:'화공 개시!', readySub:'탭해서 화공',
+    readyIdleSub:function(){ return '매복 중… (' + (G._sealed||0) + '/' + this.readyNeed + ')'; },
+    guideMain:'빛나는 매복선을 탭해 조명탄을 터뜨리세요!',
+    guideReady:'퇴각로 봉쇄 완료! 아래 [화공 개시!]를 누르세요',
+    guideReadyAuto:'매복 봉쇄 완료! 아래 [화공 개시!]를 누르세요',
+    guideCount:function(){ return '매복선 ' + (G._sealed||0) + ' / ' + this.readyNeed + ' 봉쇄'; },
+    readyToast:'퇴각로 봉쇄 완료!', readyAutoToast:'매복 봉쇄 완료!', readyToastSub:'아래 [화공 개시!]를 누르세요',
+    hintLure:'빛나는 매복선을 탭해 조명탄을 터뜨려라',
+    hintReady:'퇴각로 봉쇄 완료! 버튼을 눌러 화공을 개시하라',
+    tagLure:'PHASE 1 · 매복', tagForm:'PHASE 2 · 화공', tagVolley:'PHASE 3 · 일제 사격',
+    formBtn:'학익진 전개 중…', formBtnSub:'조선·명 연합 함대가 펼쳐진다', formHint:'학익진이 불탄 적함대를 포위합니다',
+    formToast:'학익진 전개!', formToastSub:'조선·명 연합 함대가 좌우 날개로 펼쳐진다',
+    volleyToast:'포위 완료!', volleyToastSub:'일제 사격을 퍼부으세요',
+    winToast:'대첩!', winToastSub:'노량 밤바다가 불길에 물들었다',
+    gimmickBtn:'화공 개시!', gimmickBtnSub:'화공선 돌격!',
+    gimmickToast:'화공 개시!', gimmickToastSub:'불타는 화공선이 적함대를 덮친다', gimmickTag:'GIMMICK · 화공',
+    history:'왜선 200여 척 격침·나포 · 임진왜란 7년 전쟁 종결',
+    foot:'조명탄 → 매복 봉쇄 → 화공 → 일제 사격'
+  }
+];
+var stageIdx = 0;
+function ST(){ return STAGES[stageIdx]; }
+
+var GRADE_RANK = { 'S':3, 'A':2, 'B':1 };
+function bestKey(id){ return 'hansando3_best_' + id; }
+function getBest(id){ try{ return localStorage.getItem(bestKey(id)) || ''; }catch(e){ return ''; } }
+function saveBest(id, grade){
+  var prev = getBest(id);
+  if((GRADE_RANK[grade]||0) > (GRADE_RANK[prev]||0)){
+    try{ localStorage.setItem(bestKey(id), grade); }catch(e){}
+    return true;
+  }
+  return false;
+}
 
 /* ══════════════════════════════════════════════════════════
    오디오 (Web Audio 합성 — 외부 에셋 없음)
@@ -484,6 +668,31 @@ var Sfx = (function(){
       var a=ensure(); if(!a) return; var t=a.currentTime;
       if(grade==='S'){ drumAt(t,0.9); drumAt(t+0.14,0.8); tone(t+0.28, 523, 784, 0.6, 0.16, 'triangle'); }
       else { drumAt(t,0.8); tone(t+0.1, 440, 523, 0.45, 0.13, 'triangle'); }
+    },
+    waveCue: function(){
+      var a=ensure(); if(!a) return; var t=a.currentTime;
+      try{
+        nburst(t, 1.25, 0.55, 'bandpass', 240, 1500, 0.7);
+        tone(t, 190, 58, 1.05, 0.42, 'sine');
+        tone(t+0.22, 560, 300, 0.55, 0.10, 'triangle');
+        drumAt(t+0.5, 0.7);
+      }catch(_e){}
+    },
+    flareCue: function(){
+      var a=ensure(); if(!a) return; var t=a.currentTime;
+      try{
+        tone(t, 1500, 640, 0.34, 0.14, 'triangle');
+        nburst(t+0.28, 0.5, 0.45, 'lowpass', 1500, 220);
+        drumAt(t+0.30, 0.5);
+      }catch(_e){}
+    },
+    fireCue: function(){
+      var a=ensure(); if(!a) return; var t=a.currentTime;
+      try{
+        nburst(t, 1.5, 0.7, 'lowpass', 420, 1900);
+        tone(t, 64, 30, 1.25, 0.5, 'sine');
+        for(var i=0;i<4;i++) cannonAt(t+0.15+i*0.14, 0.4);
+      }catch(_e){}
     }
   };
 })();
@@ -498,7 +707,7 @@ var SPREAD = [
 ];
 var L = { W:0, H:0, top:0, bottom:0, fieldH:0, cx:0, cy:0, minDim:0, shipLen:34, R0:120, ambushR:96, lureSpeed:180, chaseSpeed:120, compact:true, dpr:1 };
 
-var seaTex = null, seaPat = null, landCv = null, seaGrad = null, smokeSprite = null;
+var seaTex = null, seaPat = null, landCv = null, seaGrad = null, smokeSprite = null, nightStars = null;
 
 function computeLayout(){
   var W = window.innerWidth, H = window.innerHeight;
@@ -514,7 +723,7 @@ function computeLayout(){
   L.fieldH = Math.max(220, L.bottom - L.top);
   L.minDim = Math.min(W, L.fieldH);
   L.cx = W*0.5;
-  L.cy = L.top + L.fieldH*0.58;
+  L.cy = L.top + L.fieldH*ST().cyFrac;
   L.shipLen = clamp(L.minDim*0.088, 26, 46);
   L.R0 = clamp(L.minDim*0.32, 96, 205);
   L.ambushR = clamp(L.minDim*0.26, 76, 160);
@@ -522,11 +731,28 @@ function computeLayout(){
   L.chaseSpeed = L.minDim*0.205;
 
   seaGrad = ctx.createLinearGradient(0,0,0,H);
-  seaGrad.addColorStop(0,'#051e2a');
-  seaGrad.addColorStop(0.42,'#0a3a4b');
-  seaGrad.addColorStop(1,'#041a25');
+  if(ST().night){
+    seaGrad.addColorStop(0,'#030818');
+    seaGrad.addColorStop(0.42,'#0a1a3e');
+    seaGrad.addColorStop(1,'#040a1e');
+  } else {
+    seaGrad.addColorStop(0,'#051e2a');
+    seaGrad.addColorStop(0.42,'#0a3a4b');
+    seaGrad.addColorStop(1,'#041a25');
+  }
 
   buildLand();
+}
+
+/* 울돌목 해협 반폭(px) — field 비율 f(0..1)에서의 중심선으로부터의 반폭 */
+function chanHalf(f){
+  var neck = Math.exp(-Math.pow((f - 0.42)/0.17, 2));
+  return L.W*(0.42 - 0.13*neck);
+}
+function constrainChannel(s){
+  var f = clamp((s.y - L.top)/L.fieldH, 0, 1);
+  var hw = chanHalf(f) - L.shipLen*0.32;
+  s.x = clamp(s.x, L.cx - hw, L.cx + hw);
 }
 
 function buildSprite(){
@@ -568,7 +794,47 @@ function buildLand(){
   c.width = Math.round(W*dpr); c.height = Math.round(fH*dpr);
   var g = c.getContext('2d');
   g.setTransform(dpr,0,0,dpr,0,0);
+  var s = ST();
+  if(s.id === 'hansando') landHansando(g, W, fH);
+  else if(s.id === 'myeongnyang') landMyeongnyang(g, W, fH, s);
+  else landNoryang(g, W, fH, s);
+  landCv = c;
+}
 
+/* 공통 지형 페인터 (스테이지 2·3) */
+function paintLand(g, path, x0, x1, y0, y1, night, trees){
+  g.save();
+  g.shadowColor = night ? 'rgba(110,170,255,0.45)' : 'rgba(120,235,215,0.55)'; g.shadowBlur = 16;
+  g.fillStyle = night ? 'rgba(10,26,44,1)' : 'rgba(18,62,64,1)';
+  g.fill(path);
+  g.restore();
+  var lg = g.createLinearGradient(0, 0, 0, L.fieldH);
+  if(night){ lg.addColorStop(0,'#122a3c'); lg.addColorStop(0.5,'#0b1e2e'); lg.addColorStop(1,'#071522'); }
+  else { lg.addColorStop(0,'#1a433c'); lg.addColorStop(0.5,'#123432'); lg.addColorStop(1,'#0c2729'); }
+  g.fillStyle = lg; g.fill(path);
+  g.save(); g.clip(path);
+  var cx = (x0+x1)/2, cy = (y0+y1)/2;
+  for(var k=0;k<3;k++){
+    var sc = 1 - (k+1)*0.17;
+    g.save(); g.translate(cx, cy); g.scale(sc, sc); g.translate(-cx, -cy);
+    g.strokeStyle = night ? 'rgba(110,170,230,'+(0.13-k*0.03)+')' : 'rgba(120,215,170,'+(0.16-k*0.04)+')';
+    g.lineWidth = 1.1;
+    g.stroke(path);
+    g.restore();
+  }
+  g.restore();
+  g.strokeStyle = night ? 'rgba(150,205,255,0.42)' : 'rgba(150,236,214,0.5)';
+  g.lineWidth = 2; g.stroke(path);
+  for(var t=0;t<trees;t++){
+    var px = x0 + Math.random()*(x1-x0), py = y0 + Math.random()*(y1-y0);
+    if(!g.isPointInPath(path, px, py)) continue;
+    g.fillStyle = Math.random()<0.5 ? (night ? 'rgba(4,14,24,0.7)' : 'rgba(10,36,30,0.65)') : (night ? 'rgba(24,52,70,0.55)' : 'rgba(38,86,60,0.55)');
+    g.beginPath(); g.arc(px, py, 0.8+Math.random()*1.6, 0, TAU); g.fill();
+  }
+}
+
+/* STAGE 1 · 한산도 — 견내량 해협 */
+function landHansando(g, W, fH){
   // 1) 견내량 서쪽(거제도 남단)  2) 견내량 동쪽  3) 한산도(남서쪽)
   var lands = [
     { trees: 44, pts: [[0,0],[W*0.275,0],[W*0.250,fH*0.040],[W*0.300,fH*0.082],[W*0.245,fH*0.118],[W*0.272,fH*0.158],[W*0.190,fH*0.190],[W*0.098,fH*0.172],[0,fH*0.182]] },
@@ -636,32 +902,84 @@ function buildLand(){
   g.strokeStyle = 'rgba(255,170,110,0.35)'; g.setLineDash([3,5]); g.lineWidth = 1.2;
   g.beginPath(); g.ellipse(W*0.872, fH*0.932, W*0.092, fH*0.060, -0.25, 0, TAU); g.stroke();
   g.setLineDash([]);
+}
 
-  landCv = c;
+/* STAGE 2 · 명량 — 울돌목: 진도·해남 절벽이 중앙 목을 조이는 좁은 해협 */
+function landMyeongnyang(g, W, fH, s){
+  var left = new Path2D();
+  var lp = [[0,0],[W*0.105,0],[W*0.128,fH*0.10],[W*0.092,fH*0.20],[W*0.160,fH*0.32],[W*0.212,fH*0.42],[W*0.168,fH*0.53],[W*0.10,fH*0.63],[W*0.130,fH*0.76],[W*0.085,fH*0.89],[W*0.10,fH],[0,fH]];
+  lp.forEach(function(p,i){ if(i===0) left.moveTo(p[0],p[1]); else left.lineTo(p[0],p[1]); });
+  left.closePath();
+  paintLand(g, left, 0, W*0.215, 0, fH, false, 46);
+
+  var right = new Path2D();
+  var rp = [[W,0],[W*0.895,0],[W*0.872,fH*0.10],[W*0.908,fH*0.21],[W*0.838,fH*0.33],[W*0.788,fH*0.42],[W*0.836,fH*0.54],[W*0.90,fH*0.64],[W*0.868,fH*0.77],[W*0.915,fH*0.90],[W*0.90,fH],[W,fH]];
+  rp.forEach(function(p,i){ if(i===0) right.moveTo(p[0],p[1]); else right.lineTo(p[0],p[1]); });
+  right.closePath();
+  paintLand(g, right, W*0.785, W, 0, fH, false, 46);
+
+  // 해협 가장자리 작은 암초
+  [[0.175,0.295,0.034,0.024],[0.826,0.565,0.036,0.026]].forEach(function(r){
+    var p = new Path2D(); p.ellipse(W*r[0], fH*r[1], W*r[2], fH*r[3], 0.25, 0, TAU);
+    paintLand(g, p, W*(r[0]-r[2]), W*(r[0]+r[2]), fH*(r[1]-r[3]), fH*(r[1]+r[3]), false, 5);
+  });
+}
+
+/* STAGE 3 · 노량 — 깊은 밤바다: 남해 관음포·북서 곶·북동 왜성 언덕 */
+function landNoryang(g, W, fH, s){
+  var night = true;
+  var isl = new Path2D();
+  var a = [[0,fH*0.70],[W*0.085,fH*0.665],[W*0.165,fH*0.72],[W*0.228,fH*0.83],[W*0.258,fH*0.93],[W*0.262,fH],[0,fH]];
+  a.forEach(function(p,i){ if(i===0) isl.moveTo(p[0],p[1]); else isl.lineTo(p[0],p[1]); });
+  isl.closePath();
+  paintLand(g, isl, 0, W*0.262, fH*0.66, fH, night, 38);
+
+  var cape = new Path2D();
+  var b = [[0,0],[W*0.165,0],[W*0.138,fH*0.07],[W*0.075,fH*0.125],[0,fH*0.14]];
+  b.forEach(function(p,i){ if(i===0) cape.moveTo(p[0],p[1]); else cape.lineTo(p[0],p[1]); });
+  cape.closePath();
+  paintLand(g, cape, 0, W*0.165, 0, fH*0.145, night, 22);
+
+  var hill = new Path2D();
+  var c2 = [[W,0],[W*0.735,0],[W*0.778,fH*0.06],[W*0.845,fH*0.135],[W*0.93,fH*0.165],[W,fH*0.175]];
+  c2.forEach(function(p,i){ if(i===0) hill.moveTo(p[0],p[1]); else hill.lineTo(p[0],p[1]); });
+  hill.closePath();
+  paintLand(g, hill, W*0.735, W, 0, fH*0.178, night, 26);
+
+  var reef = new Path2D(); reef.ellipse(W*0.90, fH*0.935, W*0.068, fH*0.042, -0.2, 0, TAU);
+  paintLand(g, reef, W*0.83, W, fH*0.885, fH*0.985, night, 6);
+
+  nightStars = [];
+  for(var i=0;i<72;i++){
+    nightStars.push({ x: Math.random()*W, y: fH*(0.02+Math.random()*0.92), r: 0.5+Math.random()*1.3, ph: Math.random()*TAU });
+  }
 }
 
 /* ══════════════════════════════════════════════════════════
    게임 상태
 ══════════════════════════════════════════════════════════ */
 var G = {
-  phase: 'title',            // title | lure | forming | volley | result
+  phase: 'title',            // title | lure | gimmick | forming | volley | result
   animT: 0, battleT: 0,
   slowT: 0, shake: 0,
-  ships: [], joseon: [], japan: [], lures: [], mains: [],
-  shots: [], parts: [], wrecks: [], toasts: [],
+  ships: [], joseon: [], japan: [], lures: [], mains: [], fires: [],
+  shots: [], parts: [], wrecks: [], toasts: [], flares: [], waves: [],
   volleyCd: 0, volleyMax: 2.7, volleyLock: 0, volleyCount: 0, _sfxBudget: 0,
-  lureReady: false, _inZone: 0, lureT: 0, _autoReady: false, _lureTarget: null,
+  hitP: 0.52,
+  lureReady: false, _inZone: 0, lureT: 0, _autoReady: false, _lureTarget: null, _sealed: 0,
+  curDir: -1, curFlipT: -1, confuseT: 0, gimmickT: 0, fireT: 0, fireGlow: 0,
   luTimer: 2.6, jpTimer: 2.2,
   spreadIdx: 1,
   drag: null, selected: null,
   formT: 0, victoryT: -1, result: null,
+  slotCount: 12,
   guideUntil: 0
 };
-var HP_JP = 6, HP_JO = 3, N_JP = 24, N_LURE = 3, N_MAIN = 9;
-var READY_NEED = 10;      // 왜선 10척 이상 매복 구역 진입 시 즉시 활성화
-var READY_FALLBACK_T = 8; // 안전장치: 8초 지나면 자동으로 전개 가능
+var HP_JO = 3;
+var READY_FALLBACK_T = 8; // 안전장치: 8초 지나면 자동으로 고유 기믹 사용 가능
 var LURE_HIT = 48;        // 유인선 터치 히트박스 최소 반경(px)
-var JP_START = [], LURE_START = [[0.35,0.290],[0.50,0.265],[0.65,0.290]];
+var LURE_START = [[0.35,0.290],[0.50,0.265],[0.65,0.290]];
+var NORYANG_SITES = [[0.155,0.56],[0.855,0.50],[0.12,0.335]];
 
 function fx(ux){ return ux*L.W; }
 function fy(uy){ return L.top + uy*L.fieldH; }
@@ -675,40 +993,124 @@ function mkShip(team, role, x, y, ang, hp, idx){
     trail:[], _tx:x, _ty:y, _trailT:0, _speed:0,
     slot:-1, ft:1, fx0:x, fy0:y, fa0:ang, fdelay:0, fdur:0.9, fcx:0, fcy:0,
     nav:null, ox:Math.cos(a), oy:Math.sin(a), orr:0.55+(idx%5)*0.34,
-    wander:rand(TAU), fireKick:0
+    wander:rand(TAU), fireKick:0,
+    burn:0, burnT:0, confuse:0, sealed:false, rush:null, lane:0, site:0,
+    ming:false, flagShip:false
   };
 }
 
 function buildWorld(){
-  G.ships = []; G.joseon = []; G.japan = []; G.lures = []; G.mains = [];
-  // 일본 수군 — 견내량 해협에 대기
+  G.ships = []; G.joseon = []; G.japan = []; G.lures = []; G.mains = []; G.fires = [];
+  G.curDir = -1; G.curFlipT = -1; G.confuseT = 0; G.gimmickT = 0; G.fireT = 0; G.fireGlow = 0;
+  G._sealed = 0; G._inZone = 0; G.flares = []; G.waves = [];
+  var s = ST();
+  if(s.id === 'hansando') buildWorldHansando(s);
+  else if(s.id === 'myeongnyang') buildWorldMyeongnyang(s);
+  else buildWorldNoryang(s);
+  G.slotCount = s.nLure + s.nMain;
+}
+
+/* STAGE 1 · 한산도 — 왜선 24 · 유인선 3 · 숨겨둔 주력 9 (학익진) */
+function buildWorldHansando(s){
   var idx = 0;
   for(var r=0;r<6;r++){
     for(var c=0;c<4;c++){
       var ux = 0.5 + (c-1.5)*0.070 + (r%2 ? 0.017 : -0.017) + rand(-0.008,0.008);
       var uy = 0.045 + r*0.034 + rand(-0.004,0.004);
-      var jp = mkShip('japan','enemy', fx(ux), fy(uy), Math.PI/2 + rand(-0.1,0.1), HP_JP, idx);
+      var jp = mkShip('japan','enemy', fx(ux), fy(uy), Math.PI/2 + rand(-0.1,0.1), s.hpJp, idx);
       jp.slot = idx;
       G.japan.push(jp); G.ships.push(jp);
       idx++;
     }
   }
-  // 유인선 3척
   LURE_START.forEach(function(p, i){
-    var s = mkShip('joseon','lure', fx(p[0]), fy(p[1]), Math.PI/2 + (i-1)*0.1, HP_JO, 30+i);
-    s.homeX = p[0]; s.homeY = p[1];
-    G.lures.push(s); G.joseon.push(s); G.ships.push(s);
+    var ls = mkShip('joseon','lure', fx(p[0]), fy(p[1]), Math.PI/2 + (i-1)*0.1, HP_JO, 30+i);
+    ls.homeX = p[0]; ls.homeY = p[1];
+    G.lures.push(ls); G.joseon.push(ls); G.ships.push(ls);
   });
-  // 숨겨둔 주력 9척
-  for(var m=0;m<N_MAIN;m++){
+  for(var m=0;m<s.nMain;m++){
     var ms = mkShip('joseon','main', -100, -100, -Math.PI/2, HP_JO, 50+m);
     ms.visible = false;
     G.mains.push(ms); G.joseon.push(ms); G.ships.push(ms);
   }
 }
 
+/* STAGE 2 · 명량 — 좁은 울돌목: 왜선 33 · 대장선 편대 3 · 주력 10 (일자진) */
+function buildWorldMyeongnyang(s){
+  var idx = 0, r, c;
+  for(r=0;r<7;r++){
+    for(c=0;c<5;c++){
+      if(r === 6 && (c === 0 || c === 4)) continue; // 33척 (5×6 + 3)
+      var uy = 0.030 + r*0.031;
+      var hw = chanHalf(uy);
+      var x = L.cx + ((c-2)/2) * hw*0.74 + (r%2 ? hw*0.10 : -hw*0.10) + rand(-3,3);
+      var y = fy(uy) + rand(-3,3);
+      var jp = mkShip('japan','enemy', x, y, Math.PI/2 + rand(-0.1,0.1), s.hpJp, idx);
+      jp.slot = idx;
+      G.japan.push(jp); G.ships.push(jp);
+      idx++;
+    }
+  }
+  // 대장선 편대 (중앙이 대장선)
+  var gapL = L.shipLen*1.75;
+  var baseF = 0.715;
+  var lp = [[L.cx - gapL, fy(baseF + 0.03)], [L.cx, fy(baseF)], [L.cx + gapL, fy(baseF + 0.03)]];
+  for(var i=0;i<3;i++){
+    var ls = mkShip('joseon','lure', lp[i][0], lp[i][1], -Math.PI/2, HP_JO, 40+i);
+    if(i === 1) ls.flagShip = true;
+    G.lures.push(ls); G.joseon.push(ls); G.ships.push(ls);
+  }
+  // 주력 10척 — 해협 하류 대기
+  for(var m=0;m<s.nMain;m++){
+    var row = Math.floor(m/5), col = m%5;
+    var uy2 = 0.855 + row*0.066;
+    var hwB = chanHalf(uy2);
+    var x2 = L.cx + (col-2)*hwB*0.34;
+    var ms = mkShip('joseon','main', x2, fy(uy2), -Math.PI/2, HP_JO, 50+m);
+    G.mains.push(ms); G.joseon.push(ms); G.ships.push(ms);
+  }
+}
+
+/* STAGE 3 · 노량 — 야간 해협: 왜선 30 · 조선·명 15 · 매복 화공선 3 */
+function buildWorldNoryang(s){
+  var idx = 0, r, c;
+  for(r=0;r<6;r++){
+    for(c=0;c<5;c++){
+      var uy = 0.105 + r*0.040 + rand(-0.004,0.004);
+      var ux = 0.5 + (c-2)*0.090 + (r%2 ? 0.020 : -0.020) + rand(-0.006,0.006);
+      var jp = mkShip('japan','enemy', fx(ux), fy(uy), Math.PI/2 + rand(-0.1,0.1), s.hpJp, idx);
+      jp.slot = idx;
+      jp.lane = idx % 3;
+      G.japan.push(jp); G.ships.push(jp);
+      idx++;
+    }
+  }
+  // 조선·명 전투선 15척 (9척 조선 + 6척 명)
+  for(var m=0;m<s.nMain;m++){
+    var row = Math.floor(m/5), col = m%5;
+    var uy2 = 0.775 + row*0.062;
+    var ux2 = 0.575 + (col-2)*0.105 + (row%2 ? 0.028 : -0.028);
+    var ms = mkShip('joseon','main', fx(ux2), fy(uy2), -Math.PI/2, HP_JO, 50+m);
+    ms.ming = (m >= 9);
+    G.mains.push(ms); G.joseon.push(ms); G.ships.push(ms);
+  }
+  // 매복 화공선 3척 — 퇴각로 3곳에 은둔
+  NORYANG_SITES.forEach(function(p, i){
+    var fs = mkShip('joseon','fireship', fx(p[0]), fy(p[1]), -Math.PI/2, HP_JO, 70+i);
+    fs.site = i; fs.sealed = false;
+    G.fires.push(fs); G.joseon.push(fs); G.ships.push(fs);
+  });
+}
+
 function slotPos(i){
-  var th = (-25 + i*(230/11)) * DEG;
+  var s = ST(), n = G.slotCount || (s.nLure + s.nMain);
+  if(s.id === 'myeongnyang'){
+    // 일자진 — 울돌목을 가로지르는 한 줄
+    var hw = chanHalf(s.cyFrac) - L.shipLen*0.32;
+    var gap = Math.min((hw*2)/(Math.max(1, n-1)), L.shipLen*1.10);
+    return { x: L.cx + (i - (n-1)/2)*gap, y: L.cy + Math.sin(i*1.7)*2.2 };
+  }
+  var th = (-25 + i*(230/Math.max(1, n-1))) * DEG;
   var R = L.R0 * SPREAD[G.spreadIdx].mul;
   return { x: L.cx + Math.cos(th)*R, y: L.cy + Math.sin(th)*R };
 }
@@ -794,7 +1196,7 @@ function fireVolley(focus){
 
   var sp = SPREAD[G.spreadIdx];
   var isFirst = G.volleyCount === 0;
-  var hitP = 0.52 * sp.acc + (isFirst ? 0.16 : 0);
+  var hitP = G.hitP * sp.acc + (isFirst ? 0.16 : 0);
   G.volleyCount++;
   G.volleyCd = G.volleyMax;
   G.volleyLock = 0.85;
@@ -910,7 +1312,7 @@ function nearestLure(x, y){
   }
   return best;
 }
-// 유인선 3척 편대를 (x,y)를 중심으로 이동 — 매복 점선 원 근처를 탭하면 원 안쪽으로 스냅
+// 유인선 3척 편대(또는 대장선 편대)를 (x,y)를 중심으로 이동 — 매복 점선 원 근처를 탭하면 원 안쪽으로 스냅
 function setLureTargets(lead, x, y){
   var offs = lureFormOffsets(), gap = offs[2][0];
   var dx = x - L.cx, dy = y - L.cy, dc = Math.hypot(dx, dy);
@@ -921,20 +1323,38 @@ function setLureTargets(lead, x, y){
   }
   var bx = clamp(x, 14+gap, Math.max(14+gap, L.W-14-gap));
   var by = clamp(y, L.top+16, L.bottom-16);
+  var st = ST();
   for(var i=0;i<G.lures.length;i++){
     var s = G.lures[i]; if(!s.alive) continue;
-    s.nav = {
-      x: clamp(bx + offs[i][0], 12, L.W-12),
-      y: clamp(by + offs[i][1], L.top+8, L.bottom-8)
-    };
+    var nx = clamp(bx + offs[i][0], 12, L.W-12);
+    var ny = clamp(by + offs[i][1], L.top+8, L.bottom-8);
+    if(st.id === 'myeongnyang'){
+      var f = clamp((ny - L.top)/L.fieldH, 0, 1);
+      var hw = chanHalf(f) - L.shipLen*0.32;
+      nx = clamp(nx, L.cx - hw, L.cx + hw);
+    }
+    s.nav = { x:nx, y:ny };
   }
   G._lureTarget = { x:bx, y:by };
   return G._lureTarget;
 }
 
+function spawnCurrentStreak(fast){
+  if(ST().id !== 'myeongnyang') return;
+  var rev = G.curDir > 0;
+  var f = rand(0.06, 0.96);
+  var hw = Math.max(8, chanHalf(f) - L.shipLen*0.4);
+  var x = L.cx + rand(-hw, hw);
+  var y = fy(f);
+  addPart({ type:'streak', x:x, y:y, vx:rand(-6,6),
+    vy:(rev ? 1 : -1) * (rev ? rand(175, 330) : rand(55, 110)),
+    life: rand(0.35, 0.8), col: rev ? '190,240,255' : '150,215,235', lw: rev ? 2.2 : 1.4 });
+}
+
 function updateLure(sdt, dt){
   G.lureT += dt;
-  // 드래그 스프링 — 유인선 3척 편대 전체가 손끝을 따라온다
+  var st = ST();
+  // 드래그 스프링 — 유인선 편대 전체가 손끝을 따라온다
   if(G.drag){
     var lead = G.drag.ship;
     if(lead && lead.alive){
@@ -948,6 +1368,7 @@ function updateLure(sdt, dt){
         var dty = clamp(lty + offs[di][1], L.top+8, L.bottom-8);
         var px = ds.x, py = ds.y;
         ds.x += (dtx - ds.x)*k; ds.y += (dty - ds.y)*k;
+        if(st.id === 'myeongnyang') constrainChannel(ds);
         var mvx = (ds.x-px)/Math.max(sdt,1e-4), mvy = (ds.y-py)/Math.max(sdt,1e-4);
         var sp = Math.hypot(mvx, mvy);
         if(sp > 20) ds.ang = angLerp(ds.ang, Math.atan2(mvy, mvx), Math.min(1, sdt*12));
@@ -965,6 +1386,7 @@ function updateLure(sdt, dt){
       if(d < 4){ ls.nav = null; ls._speed = 0; continue; }
       var step = Math.min(d, L.lureSpeed*sdt);
       ls.x += dx/d*step; ls.y += dy/d*step;
+      if(st.id === 'myeongnyang') constrainChannel(ls);
       ls.ang = angLerp(ls.ang, Math.atan2(dy, dx), Math.min(1, sdt*10));
       ls._speed = L.lureSpeed;
       if(d < L.shipLen*0.45) ls.nav = null;
@@ -992,6 +1414,9 @@ function updateLure(sdt, dt){
       jp._speed = spd;
     }
     separate(G.japan, sdt, L.shipLen*0.86);
+    if(st.id === 'myeongnyang'){
+      for(var cc=0;cc<G.japan.length;cc++) if(G.japan[cc].alive) constrainChannel(G.japan[cc]);
+    }
     constrainField(G.japan);
   }
   // 왜선 저격 (약한 반격)
@@ -1007,17 +1432,21 @@ function updateLure(sdt, dt){
       }
     }
   }
-  // 유인 성공 판정 — 왜선 10척 이상 + 유인선 1척 이상, 8초 안전장치
+  // 명량: 조류 물보라
+  if(st.id === 'myeongnyang' && Math.random() < dt*14) spawnCurrentStreak();
+  // 유인 성공 판정 — 왜선 readyNeed척 이상 + 유인선 1척 이상, 8초 안전장치
+  var need = st.readyNeed;
+  var zoneR = L.ambushR*(st.zoneMul || 1.1);
   var inZone = 0;
   for(var z=0;z<G.japan.length;z++){
     var js = G.japan[z];
-    if(js.alive && dist(js.x, js.y, L.cx, L.cy) < L.ambushR*1.1) inZone++;
+    if(js.alive && dist(js.x, js.y, L.cx, L.cy) < zoneR) inZone++;
   }
   G._inZone = inZone;
   var luresIn = 0;
   for(var w=0;w<lures.length;w++){ if(dist(lures[w].x, lures[w].y, L.cx, L.cy) < L.ambushR*1.02) luresIn++; }
   if(!G.lureReady){
-    var byZone = (inZone >= READY_NEED && luresIn >= 1);
+    var byZone = (inZone >= need && luresIn >= 1);
     var byTime = G.lureT >= READY_FALLBACK_T;
     if(byTime && luresIn < 1 && !G.drag){
       // 안전장치: 8초가 지나면 유인선을 매복 구역으로 자동 이동
@@ -1028,96 +1457,346 @@ function updateLure(sdt, dt){
       G._autoReady = !byZone;
       G.drag = null;
       G.selected = null;
-      addToast(byZone ? '유인 성공!' : '학익진 전개 준비 완료!', '아래 [학익진 전개!]를 누르세요', 2.1);
+      addToast(byZone ? st.readyToast : st.readyAutoToast, st.readyToastSub, 2.1);
       addShake(2.5);
       try{ Sfx.readyCue(); }catch(_e){}
     }
   }
 }
 
+/* ══════════════════════════════════════════════════════════
+   고유 기믹 — 명량: 조류 반전 / 노량: 화공(火攻)
+══════════════════════════════════════════════════════════ */
+function startGimmick(){
+  var s = ST();
+  if(G.phase !== 'lure' || !G.lureReady || !s.gimmick) return;
+  G.phase = 'gimmick'; G.gimmickT = 0; G.drag = null; G.selected = null; G.toasts.length = 0;
+  if(s.gimmick === 'reversal'){
+    G.curDir = 1; G.curFlipT = 0; G.confuseT = 3.4;
+    for(var i=0;i<G.japan.length;i++){
+      var jp = G.japan[i]; if(!jp.alive) continue;
+      if(dist(jp.x, jp.y, L.cx, L.cy) < L.ambushR*2.8) jp.confuse = 3.4;
+    }
+    G.waves.push({ t:0 });
+    addToast(s.gimmickToast, s.gimmickToastSub, 2.3, '#9ceaff');
+    addShake(10);
+    try{ Sfx.waveCue(); }catch(_e){}
+  } else if(s.gimmick === 'fire'){
+    G.fireT = 0; G.fireGlow = 0.5;
+    for(var f=0;f<G.fires.length;f++){
+      var fs = G.fires[f]; if(!fs.alive) continue;
+      fs.sealed = true;
+      var tgt = pickFireTarget(fs);
+      fs.rush = { x0:fs.x, y0:fs.y, tx: tgt ? tgt.x : L.cx, ty: tgt ? tgt.y : L.cy - L.fieldH*0.1, t:0, dur:0.60 + f*0.17 };
+    }
+    addToast(s.gimmickToast, s.gimmickToastSub, 2.4, '#ffb347');
+    addShake(8);
+    try{ Sfx.fireCue(); }catch(_e){}
+  }
+}
+
+function pickFireTarget(fs){
+  var alive = G.japan.filter(function(s){ return s.alive; });
+  if(!alive.length) return null;
+  var px = lerp(fs.x, L.cx, 0.80) + (fs.site - 1)*L.W*0.11;
+  var py = L.cy - L.fieldH*0.10;
+  var best = alive[0], bd = Infinity;
+  for(var i=0;i<alive.length;i++){
+    var d = dist(px, py, alive[i].x, alive[i].y);
+    if(d < bd){ bd = d; best = alive[i]; }
+  }
+  return best;
+}
+
+function updateGimmick(sdt, dt){
+  var s = ST();
+  G.gimmickT += dt;
+  if(s.gimmick === 'reversal'){
+    G.curFlipT = G.gimmickT;
+    for(var i=0;i<G.japan.length;i++){
+      var jp = G.japan[i]; if(!jp.alive) continue;
+      if(jp.confuse > 0){
+        jp.confuse -= sdt;
+        jp.x += Math.sin(G.animT*42 + jp.ph)*1.5;
+        jp.y += Math.cos(G.animT*37 + jp.ph)*1.5 - L.chaseSpeed*0.22*sdt;
+      }
+      constrainChannel(jp);
+    }
+    if(Math.random() < dt*50) spawnCurrentStreak(true);
+    if(G.gimmickT >= 1.7) startForming();
+  } else if(s.gimmick === 'fire'){
+    G.fireT += dt;
+    G.fireGlow = Math.min(1, G.fireGlow + dt*2.4);
+    for(var f=0;f<G.fires.length;f++){
+      var fs = G.fires[f]; if(!fs.alive) continue;
+      var r = fs.rush; if(!r) continue;
+      r.t += dt / r.dur;
+      var k = easeOutCubic(clamp(r.t, 0, 1));
+      var nx = lerp(r.x0, r.tx, k) + Math.sin(r.t*9 + f*2)*L.shipLen*0.28*(1-k);
+      var ny = lerp(r.y0, r.ty, k);
+      fs.ang = angLerp(fs.ang, Math.atan2(ny - fs.y, nx - fs.x), 0.35);
+      fs.x = nx; fs.y = ny; fs._speed = 320;
+      for(var q=0;q<2;q++){
+        addPart({ type:'flame', x:fs.x+rand(-7,7), y:fs.y+rand(-5,5), vx:rand(-16,16), vy:rand(-44,-12), r0:L.shipLen*0.26, r1:L.shipLen*0.60, life:rand(0.32,0.65) });
+      }
+      if(r.t >= 1) fireExplode(fs);
+    }
+    if(G.gimmickT >= 2.7) startForming();
+  }
+}
+
+function fireExplode(fs){
+  fs.rush = null;
+  fs.alive = false; fs.hp = 0; fs.sinkT = 0.35; fs.trail.length = 0;
+  var x = fs.x, y = fs.y, h = L.shipLen, i;
+  G.fireGlow = 1;
+  addPart({ type:'flash', x:x, y:y, r:h*2.8, life:0.32 });
+  addPart({ type:'firewave', x:x, y:y, r0:h*0.6, r1:h*3.8, life:0.75 });
+  addPart({ type:'firewave', x:x, y:y, r0:h*0.3, r1:h*2.3, life:0.55 });
+  for(var k=0;k<26;k++){
+    var a = rand(TAU), sp = rand(40,240);
+    addPart({ type:'flame', x:x+Math.cos(a)*h*0.3, y:y+Math.sin(a)*h*0.3, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 30, r0:h*0.24, r1:h*rand(0.7,1.3), life:rand(0.4,0.95) });
+  }
+  for(var m=0;m<5;m++) addPart({ type:'smoke', x:x+rand(-h,h)*0.5, y:y+rand(-h,h)*0.5, vx:rand(-20,20), vy:rand(-50,-14), r0:h*0.3, r1:h*1.4, life:rand(1.0,1.9), a:0.5 });
+  waterColumn(x, y, h*1.2);
+  addShake(13);
+  try{ Sfx.boom(0.95); }catch(_e){}
+  // 주 표적 + 주변 연쇄 폭발
+  var alive = G.japan.filter(function(s){ return s.alive; });
+  var target = null, bd = Infinity;
+  for(i=0;i<alive.length;i++){
+    var d = dist(x, y, alive[i].x, alive[i].y);
+    if(d < bd){ bd = d; target = alive[i]; }
+  }
+  if(target){
+    target.flash = 1;
+    G.slowT = Math.max(G.slowT, 0.24);
+    sinkShip(target);
+  }
+  alive = G.japan.filter(function(s){ return s.alive; });
+  alive.sort(function(a,b){ return dist(x,y,a.x,a.y) - dist(x,y,b.x,b.y); });
+  for(var n=0;n<Math.min(3, alive.length);n++){
+    var nb = alive[n];
+    if(dist(x, y, nb.x, nb.y) > L.shipLen*3.4) break;
+    nb.hp = Math.max(1, nb.hp - 2); nb.burn = 2.6; nb.burnT = 0; nb.flash = 1; nb.confuse = 2.6;
+    addPart({ type:'flash', x:nb.x, y:nb.y, r:L.shipLen*0.9, life:0.2 });
+    addPart({ type:'firewave', x:nb.x, y:nb.y, r0:L.shipLen*0.3, r1:L.shipLen*1.8, life:0.5 });
+  }
+}
+
+function updateBurns(dt){
+  for(var i=0;i<G.japan.length;i++){
+    var jp = G.japan[i];
+    if(!jp.alive || !(jp.burn > 0)) continue;
+    jp.burn -= dt; jp.burnT += dt;
+    if(Math.random() < dt*14){
+      addPart({ type:'flame', x:jp.x+rand(-8,8), y:jp.y+rand(-6,6), vx:rand(-10,10), vy:rand(-40,-10), r0:L.shipLen*0.18, r1:L.shipLen*0.5, life:rand(0.3,0.55) });
+    }
+    if(jp.burnT >= 0.55){
+      jp.burnT -= 0.55; jp.hp -= 1; jp.flash = 0.8;
+      if(jp.hp <= 0) sinkShip(jp);
+    }
+  }
+}
+
+/* STAGE 3 · 노량: 매복선(조명탄) 탭 → 퇴각로 봉쇄 */
+function sealAmbushSite(fs, quiet){
+  if(!fs || fs.sealed) return;
+  fs.sealed = true; G._sealed++;
+  var x = fs.x, y = fs.y;
+  G.flares.push({ x:x, y:y, t:0, life:1.5 });
+  addPart({ type:'flare', x:x, y:y, r:L.shipLen*4.2, life:0.7 });
+  addPart({ type:'ring', x:x, y:y, r0:L.shipLen*0.3, r1:L.shipLen*2.4, life:0.7, col:'255,232,170', lw:2.4 });
+  for(var k=0;k<14;k++){
+    var a = rand(TAU), sp = rand(30,140);
+    addPart({ type:'spark', x:x, y:y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp, life:rand(0.3,0.6), col:'#ffe9b0' });
+  }
+  addShake(4);
+  try{ Sfx.flareCue(); }catch(_e){}
+  if(!quiet){
+    for(var i=0;i<G.japan.length;i++){
+      if(G.japan[i].lane % 3 === fs.site) G.japan[i].confuse = 1.8;
+    }
+    if(G._sealed >= ST().readyNeed) setReadyAmbush(false);
+    else addToast('조명탄 발사!', '퇴각로 ' + G._sealed + ' / ' + ST().readyNeed + ' 봉쇄', 1.5, '#ffd98a');
+  }
+}
+function setReadyAmbush(auto){
+  if(G.lureReady) return;
+  var s = ST();
+  G.lureReady = true; G._autoReady = !!auto;
+  addToast(auto ? s.readyAutoToast : s.readyToast, s.readyToastSub, 2.1);
+  addShake(2.5);
+  try{ Sfx.readyCue(); }catch(_e){}
+}
+function updateAmbush(sdt, dt){
+  G.lureT += dt;
+  var sites = G.fires;
+  var i;
+  for(i=0;i<G.japan.length;i++){
+    var jp = G.japan[i]; if(!jp.alive) continue;
+    var fs = sites[jp.lane % sites.length];
+    var tx, ty;
+    if(fs && !fs.sealed){
+      tx = lerp(fs.x, L.cx, 0.12) + jp.ox*L.shipLen*0.9;
+      ty = fs.y + jp.oy*L.shipLen*0.9;
+    } else {
+      tx = L.cx + Math.cos(jp.ph)*L.ambushR*0.55 + jp.ox*L.shipLen*0.8;
+      ty = L.cy - L.fieldH*0.04 + Math.sin(jp.ph)*L.ambushR*0.42;
+    }
+    var dx = tx - jp.x, dy = ty - jp.y, d = Math.hypot(dx, dy) || 1;
+    var sp = L.chaseSpeed * (fs && !fs.sealed ? 0.34 : 0.22) * (jp.confuse > 0 ? 0.3 : 1);
+    jp.x += dx/d*sp*sdt; jp.y += dy/d*sp*sdt;
+    if(sp > 0) jp.ang = angLerp(jp.ang, Math.atan2(dy, dx), Math.min(1, sdt*3.5));
+    jp._speed = sp;
+    if(jp.confuse > 0){
+      jp.confuse -= sdt;
+      jp.x += Math.sin(G.animT*31 + jp.ph)*0.8;
+      jp.y += Math.cos(G.animT*27 + jp.ph)*0.8;
+    }
+  }
+  separate(G.japan, sdt, L.shipLen*0.86);
+  var yMax = L.cy + L.ambushR*1.05;
+  for(i=0;i<G.japan.length;i++){
+    var js = G.japan[i]; if(!js.alive) continue;
+    js.x = clamp(js.x, L.shipLen*0.5, L.W - L.shipLen*0.5);
+    js.y = clamp(js.y, L.top + L.shipLen*0.5, yMax);
+  }
+  // 왜선 저격 (약한 반격)
+  G.luTimer -= sdt;
+  if(G.luTimer <= 0){
+    G.luTimer = rand(3.0, 4.2);
+    var shooters = G.japan.filter(function(s){ return s.alive; });
+    var fleet = G.mains.filter(function(s){ return s.alive; });
+    if(shooters.length && fleet.length){
+      for(var q=0;q<2;q++){
+        var sh = shooters[randInt(0, shooters.length-1)];
+        var tg = fleet[randInt(0, fleet.length-1)];
+        scheduleShot('jp', sh, tg, rand(0, 0.25), Math.random() < 0.12*SPREAD[G.spreadIdx].inc);
+      }
+    }
+  }
+  var near = 0;
+  for(i=0;i<G.japan.length;i++){ if(G.japan[i].alive && dist(G.japan[i].x, G.japan[i].y, L.cx, L.cy) < L.ambushR*2.0) near++; }
+  G._inZone = near;
+  if(!G.lureReady){
+    if(G._sealed >= ST().readyNeed){ setReadyAmbush(false); }
+    else if(G.lureT >= READY_FALLBACK_T){
+      for(var f=0;f<G.fires.length;f++){ if(!G.fires[f].sealed) sealAmbushSite(G.fires[f], true); }
+      setReadyAmbush(true);
+    }
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   진형 전개 → 일제 사격
+══════════════════════════════════════════════════════════ */
 function startForming(){
-  if(G.phase !== 'lure' || !G.lureReady) return;
+  if((G.phase !== 'lure' && G.phase !== 'gimmick') || !G.lureReady) return;
+  var s = ST();
   G.phase = 'forming'; G.formT = 0;
   G.drag = null; G.selected = null;
   G.toasts.length = 0;
 
   var used = {};
-  var lures = G.lures.filter(function(s){ return s.alive; });
-  var i, bestI, bestD, j;
-  for(i=0;i<lures.length;i++){
-    var ls = lures[i];
-    var sa = Math.atan2(ls.y - L.cy, ls.x - L.cx);
-    bestI = -1; bestD = Infinity;
-    for(j=0;j<12;j++){
-      if(used[j]) continue;
-      var p = slotPos(j);
-      var a = Math.atan2(p.y - L.cy, p.x - L.cx);
-      var df = Math.abs(((a - sa + Math.PI*3) % TAU) - Math.PI);
-      if(df < bestD){ bestD = df; bestI = j; }
+  var lures = G.lures.filter(function(s2){ return s2.alive; });
+  var i, j, bestI, bestD, p, a;
+  if(s.id === 'myeongnyang'){
+    // 일자진 — 대장선 편대는 x좌표가 가까운 슬롯으로
+    for(i=0;i<lures.length;i++){
+      bestI = -1; bestD = Infinity;
+      for(j=0;j<G.slotCount;j++){
+        if(used[j]) continue;
+        p = slotPos(j);
+        var dxx = Math.abs(p.x - lures[i].x);
+        if(dxx < bestD){ bestD = dxx; bestI = j; }
+      }
+      if(bestI >= 0){ used[bestI] = true; lures[i].slot = bestI; }
     }
-    used[bestI] = true; ls.slot = bestI;
+  } else {
+    // 학익진 — 매복 구역 기준 각도가 가까운 슬롯으로
+    for(i=0;i<lures.length;i++){
+      var ls = lures[i];
+      var sa = Math.atan2(ls.y - L.cy, ls.x - L.cx);
+      bestI = -1; bestD = Infinity;
+      for(j=0;j<G.slotCount;j++){
+        if(used[j]) continue;
+        p = slotPos(j);
+        a = Math.atan2(p.y - L.cy, p.x - L.cx);
+        var df = Math.abs(((a - sa + Math.PI*3) % TAU) - Math.PI);
+        if(df < bestD){ bestD = df; bestI = j; }
+      }
+      if(bestI >= 0){ used[bestI] = true; ls.slot = bestI; }
+    }
   }
   var mi = 0;
   for(i=0;i<G.mains.length;i++){
+    var mn = G.mains[i]; if(!mn.alive) continue;
     while(used[mi]) mi++;
-    used[mi] = true; G.mains[i].slot = mi; mi++;
+    if(mi >= G.slotCount) break;
+    used[mi] = true; mn.slot = mi; mi++;
   }
 
   for(i=0;i<G.joseon.length;i++){
-    var s = G.joseon[i]; if(!s.alive) continue;
-    var tp = slotPos(s.slot);
-    s.ft = 0;
-    s.fx0 = s.x; s.fy0 = s.y; s.fa0 = s.ang;
-    if(s.role === 'lure'){
-      s.fdelay = rand(0, 0.05); s.fdur = 0.72;
-      s.fcx = (s.x + tp.x)/2; s.fcy = (s.y + tp.y)/2 - L.shipLen*0.5;
-      s.nav = null;
-    } else {
+    var sh = G.joseon[i]; if(!sh.alive) continue;
+    if(sh.role === 'fireship' || sh.slot < 0) continue;
+    var tp = slotPos(sh.slot);
+    sh.ft = 0;
+    sh.fx0 = sh.x; sh.fy0 = sh.y; sh.fa0 = sh.ang;
+    if(sh.role === 'lure'){
+      sh.fdelay = rand(0, 0.05); sh.fdur = 0.72;
+      sh.fcx = (sh.x + tp.x)/2; sh.fcy = (sh.y + tp.y)/2 - L.shipLen*0.5;
+      sh.nav = null;
+    } else if(s.mainHidden){
       var sideRight = tp.x > L.cx;
       var kk = rand(0,1);
       var sx0 = sideRight ? L.W*(0.70 + kk*0.24) : L.W*(0.06 + kk*0.24);
       var sy0 = L.bottom + L.shipLen*(0.5 + rand(0,0.9));
-      s.x = sx0; s.y = sy0; s.ang = -Math.PI/2;
-      s.fx0 = sx0; s.fy0 = sy0; s.fa0 = s.ang;
-      s.fdelay = rand(0, 0.16); s.fdur = 0.95;
-      s.fcx = (sx0 + tp.x)/2; s.fcy = L.bottom - L.fieldH*0.15;
-      s.visible = true; s.alpha = 0; s.scale = 0.72;
+      sh.x = sx0; sh.y = sy0; sh.ang = -Math.PI/2;
+      sh.fx0 = sx0; sh.fy0 = sy0; sh.fa0 = sh.ang;
+      sh.fdelay = rand(0, 0.16); sh.fdur = 0.95;
+      sh.fcx = (sx0 + tp.x)/2; sh.fcy = L.bottom - L.fieldH*0.15;
+      sh.visible = true; sh.alpha = 0; sh.scale = 0.72;
+    } else {
+      sh.fdelay = rand(0, 0.18); sh.fdur = 0.85;
+      sh.fcx = (sh.x + tp.x)/2; sh.fcy = (sh.y + tp.y)/2 + L.shipLen*0.35;
     }
   }
-  addToast('학익진 전개!', '숨겨둔 주력 함대가 좌우 날개로 펼쳐진다', 1.9);
+  addToast(s.formToast, s.formToastSub, 1.9);
   addShake(5);
   try{ Sfx.formRoll(); }catch(_e){}
 }
 
 function updateForming(sdt){
   G.formT += sdt;
-  var allDone = true, anyShot = false;
+  var allDone = true, s = ST();
   for(var i=0;i<G.joseon.length;i++){
-    var s = G.joseon[i]; if(!s.alive) continue;
-    var ft = clamp((G.formT - s.fdelay)/s.fdur, 0, 1);
-    s.ft = ft;
+    var sh = G.joseon[i]; if(!sh.alive || sh.role === 'fireship' || sh.slot < 0) continue;
+    var ft = clamp((G.formT - sh.fdelay)/sh.fdur, 0, 1);
+    sh.ft = ft;
     if(ft < 1) allDone = false;
     var et = easeOutCubic(ft);
-    var tp = slotPos(s.slot);
-    if(s.role === 'main'){
-      s.visible = ft > 0 || s.fdelay <= G.formT;
-      s.alpha = Math.min(1, ft*5);
-      s.scale = 0.72 + 0.28*easeOutCubic(ft);
+    var tp = slotPos(sh.slot);
+    if(sh.role === 'main' && s.mainHidden){
+      sh.visible = ft > 0 || sh.fdelay <= G.formT;
+      sh.alpha = Math.min(1, ft*5);
+      sh.scale = 0.72 + 0.28*easeOutCubic(ft);
     }
     var u = 1 - et;
-    var nx = u*u*s.fx0 + 2*u*et*s.fcx + et*et*tp.x;
-    var ny = u*u*s.fy0 + 2*u*et*s.fcy + et*et*tp.y;
-    var dx = nx - s.x, dy = ny - s.y;
+    var nx = u*u*sh.fx0 + 2*u*et*sh.fcx + et*et*tp.x;
+    var ny = u*u*sh.fy0 + 2*u*et*sh.fcy + et*et*tp.y;
+    var dx = nx - sh.x, dy = ny - sh.y;
     var mv = Math.hypot(dx, dy);
-    if(mv > 0.4) s.ang = angLerp(s.ang, Math.atan2(dy, dx), Math.min(1, sdt*12));
-    s.x = nx; s.y = ny;
-    s._speed = mv/Math.max(sdt, 1e-4);
+    if(mv > 0.4) sh.ang = angLerp(sh.ang, Math.atan2(dy, dx), Math.min(1, sdt*12));
+    else if(s.id === 'myeongnyang') sh.ang = angLerp(sh.ang, -Math.PI/2, Math.min(1, sdt*8));
+    sh.x = nx; sh.y = ny;
+    sh._speed = mv/Math.max(sdt, 1e-4);
   }
   if(allDone){
     G.phase = 'volley';
     G.volleyCd = 0; G.volleyLock = 0; G.jpTimer = 1.5; G.volleyCount = 0;
     for(var k=0;k<G.joseon.length;k++){ var js = G.joseon[k]; js.scale = 1; js.alpha = 1; js.ft = 1; js._speed = 0; }
-    addToast('포위 완료!', '일제 사격을 퍼부으세요', 1.6);
+    addToast(s.volleyToast, s.volleyToastSub, 1.6);
   }
 }
 
@@ -1134,38 +1813,50 @@ function updateTrappedJapan(sdt){
       ty -= dyc/dc * (dc - R*0.72) * 2.4;
     }
     var dx = tx - jp.x, dy = ty - jp.y, d = Math.hypot(dx, dy) || 1;
-    var sp = L.chaseSpeed*0.20;
+    var sp = L.chaseSpeed*0.20 * (jp.confuse > 0 ? 0.28 : 1);
     jp.x += dx/d*sp*sdt; jp.y += dy/d*sp*sdt;
     jp.ang = angLerp(jp.ang, Math.atan2(dy, dx), Math.min(1, sdt*2.2));
     jp._speed = sp;
+    if(jp.confuse > 0){
+      jp.confuse -= sdt;
+      jp.x += Math.sin(G.animT*33 + jp.ph)*1.2;
+      jp.y += Math.cos(G.animT*29 + jp.ph)*1.2;
+    }
   }
   separate(G.japan, sdt, L.shipLen*0.88);
   for(i=0;i<G.japan.length;i++){
     var j = G.japan[i]; if(!j.alive) continue;
     var dx2 = j.x - L.cx, dy2 = j.y - L.cy, d2 = Math.hypot(dx2, dy2);
-    if(d2 > R*1.03){ j.x = L.cx + dx2/d2*R*1.03; j.y = L.cy + dy2/d2*R*1.03; }
+    if(d2 > R*1.03){
+      var pull = Math.min(d2 - R*1.03, 92*sdt);
+      j.x = L.cx + dx2/d2*(d2 - pull);
+      j.y = L.cy + dy2/d2*(d2 - pull);
+    }
   }
 }
 
 function updateVolley(sdt){
-  var k = Math.min(1, sdt*5), i;
+  var k = Math.min(1, sdt*5), i, s = ST();
   for(i=0;i<G.joseon.length;i++){
-    var s = G.joseon[i]; if(!s.alive) continue;
-    var tp = slotPos(s.slot);
-    s.x += (tp.x - s.x)*k; s.y += (tp.y - s.y)*k;
-    s.ang = angLerp(s.ang, Math.atan2(L.cy - s.y, L.cx - s.x), Math.min(1, sdt*6));
-    s._speed = 0;
+    var js = G.joseon[i]; if(!js.alive || js.slot < 0) continue;
+    var tp = slotPos(js.slot);
+    js.x += (tp.x - js.x)*k; js.y += (tp.y - js.y)*k;
+    var aim = (s.id === 'myeongnyang') ? -Math.PI/2 : Math.atan2(L.cy - js.y, L.cx - js.x);
+    js.ang = angLerp(js.ang, aim, Math.min(1, sdt*6));
+    js._speed = 0;
   }
   G.volleyCd = Math.max(0, G.volleyCd - sdt);
   G.volleyLock = Math.max(0, G.volleyLock - sdt);
+  if(s.id === 'myeongnyang' && Math.random() < sdt*30) spawnCurrentStreak(true);
 
-  // 왜선 반격
+  // 왜선 반격 (조류 반전 직후엔 혼란으로 반격 지연)
+  if(G.confuseT > 0){ G.confuseT -= sdt; G.jpTimer = Math.max(G.jpTimer, 0.8); }
   G.jpTimer -= sdt;
   if(G.jpTimer <= 0){
     var aliveJp = G.japan.filter(function(x){ return x.alive; });
     if(aliveJp.length){
       G.jpTimer = rand(2.15, 2.8);
-      var aliveJo = G.joseon.filter(function(x){ return x.alive; });
+      var aliveJo = G.joseon.filter(function(x){ return x.alive && x.role !== 'fireship'; });
       if(aliveJo.length){
         var tot = 0, ws = [];
         for(i=0;i<aliveJo.length;i++){
@@ -1190,8 +1881,8 @@ function updateVolley(sdt){
     for(i=0;i<G.japan.length;i++){ if(G.japan[i].alive){ anyAlive = true; break; } }
     if(!anyAlive){
       G.victoryT = 0.95;
-      addToast('대첩!', '왜선 함대 궤멸', 1.9);
-      Sfx.winCue();
+      addToast(s.winToast, s.winToastSub, 1.9);
+      try{ Sfx.winCue(); }catch(_e){}
     }
   }
   if(G.victoryT >= 0){
@@ -1257,26 +1948,30 @@ function updateTrails(dt){
    렌더
 ══════════════════════════════════════════════════════════ */
 function drawSea(){
-  var W = L.W, H = L.H, t = G.animT;
+  var W = L.W, H = L.H, t = G.animT, night = !!ST().night;
   ctx.fillStyle = seaGrad;
   ctx.fillRect(-20,-20, W+40, H+40);
 
   // 깊이감 글로우
   var rg = ctx.createRadialGradient(L.cx, L.cy, L.ambushR*0.2, L.cx, L.cy, Math.max(W, L.fieldH)*0.75);
-  rg.addColorStop(0,'rgba(40,140,160,0.16)'); rg.addColorStop(0.55,'rgba(10,70,90,0.05)'); rg.addColorStop(1,'rgba(0,0,0,0.18)');
+  if(night){
+    rg.addColorStop(0,'rgba(50,96,180,0.20)'); rg.addColorStop(0.55,'rgba(14,34,86,0.06)'); rg.addColorStop(1,'rgba(0,0,10,0.34)');
+  } else {
+    rg.addColorStop(0,'rgba(40,140,160,0.16)'); rg.addColorStop(0.55,'rgba(10,70,90,0.05)'); rg.addColorStop(1,'rgba(0,0,0,0.18)');
+  }
   ctx.fillStyle = rg; ctx.fillRect(-20,-20, W+40, H+40);
 
   // 파도 텍스처 (2레이어 패럴랙스)
   if(seaPat){
     ctx.save();
     ctx.translate(-((t*7)%256), -((t*2.6)%256));
-    ctx.globalAlpha = 0.85;
+    ctx.globalAlpha = night ? 0.40 : 0.85;
     ctx.fillStyle = seaPat;
     ctx.fillRect(0,0, W+300, H+300);
     ctx.restore();
     ctx.save();
     ctx.translate(((t*4)%256) - 256, -((t*3.4)%256));
-    ctx.globalAlpha = 0.5;
+    ctx.globalAlpha = night ? 0.24 : 0.5;
     ctx.scale(1.35, 1.35);
     ctx.fillStyle = seaPat;
     ctx.fillRect(0,0, (W+600)/1.35, (H+600)/1.35);
@@ -1291,7 +1986,7 @@ function drawSea(){
       var y = y0 + Math.sin(x*0.011 + t*0.7 + i*1.3)*9;
       if(x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
     }
-    ctx.strokeStyle = 'rgba(140,230,230,0.05)';
+    ctx.strokeStyle = night ? 'rgba(120,160,240,0.06)' : 'rgba(140,230,230,0.05)';
     ctx.stroke();
   }
 }
@@ -1300,24 +1995,236 @@ function drawLand(){
   if(!landCv) return;
   ctx.drawImage(landCv, 0, L.top, L.W, L.fieldH);
   // 지명 라벨
+  var s = ST(), labels = s.landLabels || [];
   ctx.save();
-  ctx.textAlign='left';
-  ctx.font = '700 12px -apple-system, "Apple SD Gothic Neo", sans-serif';
-  ctx.fillStyle = 'rgba(190,236,220,0.55)';
-  ctx.fillText('한산도', L.W*0.045, L.top + L.fieldH*0.885);
-  ctx.font = '9px ui-monospace, monospace';
-  ctx.fillStyle = 'rgba(170,225,215,0.42)';
-  ctx.fillText('HANSANDO', L.W*0.045, L.top + L.fieldH*0.885 + 12);
-  ctx.textAlign='right';
-  ctx.fillStyle = 'rgba(170,225,215,0.4)';
-  ctx.fillText('견내량 · GYEONNAERYANG', L.W*0.955, L.top + L.fieldH*0.028);
+  for(var i=0;i<labels.length;i++){
+    var lb = labels[i];
+    ctx.textAlign = lb.align || 'left';
+    ctx.font = '700 12px -apple-system, "Apple SD Gothic Neo", sans-serif';
+    ctx.fillStyle = s.night ? 'rgba(170,210,240,0.55)' : 'rgba(190,236,220,0.55)';
+    ctx.fillText(lb.text, lb.x*L.W, L.top + lb.y*L.fieldH);
+    if(lb.sub){
+      ctx.font = '9px ui-monospace, monospace';
+      ctx.fillStyle = s.night ? 'rgba(150,195,230,0.42)' : 'rgba(170,225,215,0.42)';
+      ctx.fillText(lb.sub, lb.x*L.W, L.top + lb.y*L.fieldH + 12);
+    }
+  }
+  ctx.restore();
+}
+
+/* ══════════════════════════════════════════════════════════
+   환경 연출 — 명량 급류·소용돌이 / 노량 밤바다·달빛·퇴각로·불빛
+══════════════════════════════════════════════════════════ */
+function drawEnvironment(){
+  var s = ST();
+  if(s.id === 'myeongnyang') drawCurrent();
+  if(s.night) drawNightSky();
+  if(s.id === 'noryang') drawLanes();
+  if(s.night && G.fireGlow > 0){
+    var t = G.animT;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    var flick = 0.86 + 0.14*Math.sin(t*11) * Math.sin(t*6.3);
+    var a = G.fireGlow * 0.42 * flick;
+    var fx0 = L.cx, fy0 = L.cy + L.fieldH*0.02;
+    var fr = L.fieldH*0.72;
+    var fg = ctx.createRadialGradient(fx0, fy0, 0, fx0, fy0, fr);
+    fg.addColorStop(0,'rgba(255,120,30,'+a+')');
+    fg.addColorStop(0.5,'rgba(255,80,20,'+(a*0.45)+')');
+    fg.addColorStop(1,'rgba(255,60,10,0)');
+    ctx.fillStyle = fg;
+    ctx.fillRect(0, L.top, L.W, L.fieldH + 40);
+    ctx.restore();
+  }
+}
+
+function drawCurrent(){
+  var t = G.animT, W = L.W, top = L.top, fH = L.fieldH;
+  var rev = G.curDir > 0;
+  var flip = (G.phase === 'gimmick') ? clamp(G.gimmickT/1.5, 0, 1) : (rev ? 1 : 0);
+  ctx.save();
+  // 흐름 화살표 — 채널 안에서 흐름 방향으로 흘러간다
+  var bands = 8;
+  for(var b=0;b<bands;b++){
+    var f0 = 0.055 + b*0.115;
+    var hw = chanHalf(f0) - L.shipLen*0.5;
+    for(var k=0;k<4;k++){
+      var ox = (-0.66 + k*0.44) * hw;
+      var seed = (b*0.137 + k*0.291) % 1;
+      var ph = ((t * (rev ? 0.95 : 0.42) + seed) % 1);
+      var ff = f0 + (rev ? 1 : -1) * (ph - 0.5) * 0.078;
+      if(ff < 0.03 || ff > 0.975) continue;
+      var x = L.cx + ox;
+      var hw2 = chanHalf(ff) - 4;
+      x = clamp(x, L.cx - hw2, L.cx + hw2);
+      var y = top + ff*fH;
+      var fade = Math.sin(Math.PI*ph);
+      var len = (rev ? 17 : 11) * (0.75 + 0.35*fade);
+      var ang = rev ? Math.PI/2 : -Math.PI/2;
+      ctx.save();
+      ctx.translate(x, y); ctx.rotate(ang);
+      var al = (rev ? 0.78 : 0.42) * fade;
+      ctx.strokeStyle = rev ? 'rgba(170,238,255,'+al+')' : 'rgba(140,205,225,'+al+')';
+      ctx.lineWidth = rev ? 2.4 : 1.6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-len*0.5, 0); ctx.lineTo(len*0.5, 0);
+      ctx.moveTo(len*0.5 - len*0.42, -len*0.32); ctx.lineTo(len*0.5, 0); ctx.lineTo(len*0.5 - len*0.42, len*0.32);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+  // 소용돌이 3개
+  var swirls = [[-0.50,0.285],[0.46,0.50],[0.16,0.665]];
+  for(var w=0;w<swirls.length;w++){
+    var f = swirls[w][1];
+    var hw3 = chanHalf(f) - L.shipLen*0.55;
+    var sx = L.cx + swirls[w][0]*hw3;
+    var sy = top + f*fH;
+    var sp = (rev ? 2.3 : -0.9);
+    for(var a2=0;a2<3;a2++){
+      var rr = L.shipLen*(0.42 + a2*0.24);
+      ctx.strokeStyle = rev ? 'rgba(175,240,255,'+(0.42 - a2*0.09)+')' : 'rgba(140,210,230,'+(0.30 - a2*0.07)+')';
+      ctx.lineWidth = rev ? 1.9 : 1.4;
+      ctx.beginPath();
+      ctx.arc(sx, sy, rr, t*sp + a2*1.3, t*sp + a2*1.3 + 3.7);
+      ctx.stroke();
+    }
+  }
+  // 조류 표시 라벨
+  ctx.textAlign = 'center';
+  ctx.font = '700 11px ui-monospace, "Apple SD Gothic Neo", monospace';
+  var la = rev ? 'rgba(180,240,255,0.92)' : 'rgba(255,190,150,0.78)';
+  ctx.fillStyle = la;
+  ctx.fillText(rev ? '순조 · 順潮 ▼' : '역조 · 逆潮 ▲', L.cx, top + fH*0.012 + 12);
+  // 반전 파도 스윕
+  if(G.phase === 'gimmick' && G.curFlipT >= 0){
+    var k = clamp(G.curFlipT/1.5, 0, 1);
+    var wy = top + k*fH;
+    var wg = ctx.createLinearGradient(0, wy-42, 0, wy+10);
+    wg.addColorStop(0, 'rgba(190,245,255,0)');
+    wg.addColorStop(0.8, 'rgba(190,245,255,'+(0.42*(1-k*0.5))+')');
+    wg.addColorStop(1, 'rgba(230,250,255,0)');
+    ctx.fillStyle = wg;
+    ctx.fillRect(0, wy-42, W, 54);
+  }
+  ctx.restore();
+}
+
+function drawNightSky(){
+  var W = L.W, top = L.top, fH = L.fieldH, t = G.animT, minD = L.minDim;
+  ctx.save();
+  // 별
+  if(nightStars){
+    for(var i=0;i<nightStars.length;i++){
+      var st = nightStars[i];
+      var a = 0.28 + 0.30*Math.sin(t*1.7 + st.ph);
+      if(a <= 0.02) continue;
+      ctx.fillStyle = 'rgba(210,228,255,'+a.toFixed(3)+')';
+      ctx.beginPath(); ctx.arc(st.x, top + st.y, st.r, 0, TAU); ctx.fill();
+    }
+  }
+  // 달
+  var mx = W*0.60, my = top + fH*0.105;
+  var mr = clamp(minD*0.050, 14, 30);
+  var mg = ctx.createRadialGradient(mx, my, mr*0.4, mx, my, mr*6);
+  mg.addColorStop(0, 'rgba(200,220,255,0.30)');
+  mg.addColorStop(0.4, 'rgba(160,190,255,0.10)');
+  mg.addColorStop(1, 'rgba(140,170,255,0)');
+  ctx.fillStyle = mg;
+  ctx.beginPath(); ctx.arc(mx, my, mr*6, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(236,242,255,0.95)';
+  ctx.beginPath(); ctx.arc(mx, my, mr, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(200,214,240,0.5)';
+  ctx.beginPath(); ctx.arc(mx - mr*0.3, my - mr*0.2, mr*0.22, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(mx + mr*0.28, my + mr*0.3, mr*0.16, 0, TAU); ctx.fill();
+  // 달빛 반사 물길
+  ctx.globalCompositeOperation = 'lighter';
+  for(var r2=0;r2<15;r2++){
+    var ry = top + fH*(0.135 + r2*0.030);
+    var rw = clamp(minD*0.035 + r2*minD*0.011, 10, W*0.24);
+    var ra = (0.10 + 0.09*Math.sin(t*2.6 + r2*1.9)) * (1 - r2/19);
+    if(ra <= 0.01) continue;
+    ctx.fillStyle = 'rgba(190,214,255,'+ra.toFixed(3)+')';
+    ctx.beginPath();
+    ctx.ellipse(mx + Math.sin(t*1.1 + r2*0.8)*rw*0.18, ry, rw, 1.6 + r2*0.10, 0, 0, TAU);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawLanes(){
+  var t = G.animT;
+  if(G.phase !== 'lure' && G.phase !== 'gimmick') return;
+  var cxE = 0, cyE = 0, nE = 0, i;
+  for(i=0;i<G.japan.length;i++){ if(G.japan[i].alive){ cxE += G.japan[i].x; cyE += G.japan[i].y; nE++; } }
+  if(nE) { cxE /= nE; cyE /= nE; }
+  for(i=0;i<G.fires.length;i++){
+    var fs = G.fires[i]; if(!fs.alive && !fs.sealed) continue;
+    var dx = fs.x - cxE, dy = fs.y - cyE, d = Math.hypot(dx, dy) || 1;
+    var ux = dx/d, uy = dy/d;
+    ctx.save();
+    if(!fs.sealed){
+      // 퇴각로 (붉은 점선 화살표)
+      var sx = cxE + ux*(d*0.62), sy = cyE + uy*(d*0.62);
+      var ex = fs.x + ux*L.shipLen*1.3, ey = fs.y + uy*L.shipLen*1.3;
+      ctx.strokeStyle = 'rgba(255,110,92,0.62)';
+      ctx.lineWidth = 2; ctx.lineCap = 'round';
+      ctx.setLineDash([7,6]); ctx.lineDashOffset = -((t*30) % 13);
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(fs.x, fs.y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.translate(ex, ey); ctx.rotate(Math.atan2(uy, ux));
+      ctx.fillStyle = 'rgba(255,120,100,0.8)';
+      ctx.beginPath(); ctx.moveTo(10,0); ctx.lineTo(-8,-6); ctx.lineTo(-4,0); ctx.lineTo(-8,6); ctx.closePath(); ctx.fill();
+    } else {
+      // 봉쇄된 퇴각로 — 황금빛 차단선
+      var px = -uy, py = ux;
+      var half = L.shipLen*1.5;
+      ctx.strokeStyle = 'rgba(255,210,120,'+(0.75 + 0.2*Math.sin(t*5 + i))+')';
+      ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.shadowColor = 'rgba(255,180,70,0.9)'; ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(fs.x - px*half, fs.y - py*half);
+      ctx.lineTo(fs.x + px*half, fs.y + py*half);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = 2;
+      for(var c2=-1;c2<=1;c2++){
+        ctx.beginPath();
+        ctx.moveTo(fs.x + px*c2*half*0.5, fs.y + py*c2*half*0.5);
+        ctx.lineTo(fs.x + px*c2*half*0.5 - ux*7, fs.y + py*c2*half*0.5 - uy*7);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+}
+
+function drawFlares(){
+  if(!G.flares.length) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for(var i=0;i<G.flares.length;i++){
+    var f = G.flares[i];
+    var k = clamp(f.t/f.life, 0, 1);
+    var rr = L.shipLen*(2.2 + k*2.4);
+    var a = (1-k) * (0.75 + 0.25*Math.sin(G.animT*30 + i));
+    var g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, rr);
+    g.addColorStop(0, 'rgba(255,250,232,'+(a*0.95)+')');
+    g.addColorStop(0.35, 'rgba(190,225,255,'+(a*0.45)+')');
+    g.addColorStop(1, 'rgba(140,190,255,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(f.x, f.y, rr, 0, TAU); ctx.fill();
+  }
   ctx.restore();
 }
 
 function drawAmbush(){
   var cx = L.cx, cy = L.cy, r = L.ambushR, t = G.animT;
+  var s = ST();
   var inVolley = (G.phase === 'volley' || G.phase === 'forming' || G.phase === 'result');
   var col = inVolley ? '79,209,197' : '255,179,71';
+  if(G.phase === 'gimmick') col = (s.gimmick === 'reversal') ? '150,230,255' : '255,150,70';
 
   var g = ctx.createRadialGradient(cx, cy, r*0.05, cx, cy, r);
   g.addColorStop(0, 'rgba('+col+',0.015)');
@@ -1336,8 +2243,19 @@ function drawAmbush(){
   ctx.restore();
   ctx.setLineDash([]);
 
-  // 학익진 아크 가이드
-  if(G.phase === 'title' || G.phase === 'lure' || inVolley){
+  if(s.id === 'myeongnyang'){
+    // 일자진 대열 가이드 — 해협을 가로지르는 한 줄
+    if(G.phase === 'title' || G.phase === 'lure' || inVolley){
+      var hw = chanHalf(s.cyFrac) - L.shipLen*0.32;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,205,130,'+(G.phase==='title' ? 0.22 : 0.16)+')';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 9]); ctx.lineDashOffset = -t*10;
+      ctx.beginPath(); ctx.moveTo(cx - hw, cy); ctx.lineTo(cx + hw, cy); ctx.stroke();
+      ctx.restore();
+    }
+  } else if(G.phase === 'title' || G.phase === 'lure' || inVolley){
+    // 학익진 아크 가이드
     var R = L.R0 * SPREAD[G.spreadIdx].mul;
     ctx.save();
     ctx.strokeStyle = 'rgba(255,205,130,'+(G.phase==='title' ? 0.22 : 0.13)+')';
@@ -1352,7 +2270,7 @@ function drawAmbush(){
     ctx.textAlign = 'center';
     ctx.font = '600 10px ui-monospace, "Apple SD Gothic Neo", monospace';
     ctx.fillStyle = G.lureReady && !inVolley ? 'rgba(255,225,170,0.95)' : 'rgba(255,220,160,0.62)';
-    ctx.fillText('매복 구역 · AMBUSH', cx, cy - r - 9);
+    ctx.fillText(s.zoneLabel, cx, cy - r - 9);
     ctx.restore();
   }
 }
@@ -1451,6 +2369,7 @@ function drawShip(s, size){
   var len = size * (s.team === 'japan' ? 0.94 : 1.0);
   var w = len*0.42;
   var t = G.animT;
+  var isMing = !!s.ming, isFire = s.role === 'fireship', isFlag = !!s.flagShip;
   var alpha = s.alpha, sc = s.scale;
   var ang = s.ang + Math.sin(t*1.25 + s.bob)*0.02;
   var lift = 0;
@@ -1483,7 +2402,7 @@ function drawShip(s, size){
   ctx.save();
   ctx.translate(0, w*0.26);
   hullPath(ctx, len, w);
-  ctx.fillStyle = s.team === 'japan' ? '#4a1014' : '#3c2510';
+  ctx.fillStyle = s.team === 'japan' ? '#4a1014' : (isMing ? '#183240' : (isFire ? '#4a1f12' : '#3c2510'));
   ctx.fill();
   ctx.restore();
 
@@ -1492,13 +2411,17 @@ function drawShip(s, size){
   var dg = ctx.createLinearGradient(0, -w/2, 0, w/2);
   if(s.team === 'japan'){
     dg.addColorStop(0,'#7c1c22'); dg.addColorStop(0.5,'#d6494a'); dg.addColorStop(1,'#7c1c22');
+  } else if(isMing){
+    dg.addColorStop(0,'#2d5566'); dg.addColorStop(0.5,'#6fa3b4'); dg.addColorStop(1,'#2d5566');
+  } else if(isFire){
+    dg.addColorStop(0,'#5a2418'); dg.addColorStop(0.5,'#c2472a'); dg.addColorStop(1,'#5a2418');
   } else {
     dg.addColorStop(0,'#7a4a22'); dg.addColorStop(0.5,'#c48b45'); dg.addColorStop(1,'#7a4a22');
   }
   ctx.fillStyle = dg; ctx.fill();
 
   // 갑판 널판
-  ctx.strokeStyle = s.team === 'japan' ? 'rgba(60,10,14,0.45)' : 'rgba(50,28,10,0.42)';
+  ctx.strokeStyle = s.team === 'japan' ? 'rgba(60,10,14,0.45)' : (isMing ? 'rgba(10,34,46,0.45)' : 'rgba(50,28,10,0.42)');
   ctx.lineWidth = Math.max(0.6, len*0.018);
   var fs = [-0.22, 0, 0.22];
   for(var fi=0; fi<fs.length; fi++){
@@ -1507,7 +2430,7 @@ function drawShip(s, size){
     ctx.stroke();
   }
   // 현측 (금색 테)
-  ctx.strokeStyle = s.team === 'japan' ? 'rgba(255,210,200,0.45)' : 'rgba(255,208,120,0.78)';
+  ctx.strokeStyle = s.team === 'japan' ? 'rgba(255,210,200,0.45)' : (isMing ? 'rgba(170,225,255,0.78)' : 'rgba(255,208,120,0.78)');
   ctx.lineWidth = Math.max(1, len*0.03);
   hullPath(ctx, len, w); ctx.stroke();
 
@@ -1534,9 +2457,9 @@ function drawShip(s, size){
     // 판옥선 선실 지붕
     var cw = len*0.34, ch = w*0.62;
     roundRect(ctx, -len*0.20, -ch/2, cw, ch, Math.min(3, ch*0.22));
-    ctx.fillStyle = s.role === 'lure' ? '#27525a' : '#5a2e1c';
+    ctx.fillStyle = s.role === 'lure' ? '#27525a' : (isMing ? '#1f3d52' : (isFire ? '#3a1c12' : '#5a2e1c'));
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,205,110,0.8)'; ctx.lineWidth = Math.max(0.8, len*0.022); ctx.stroke();
+    ctx.strokeStyle = isMing ? 'rgba(180,225,255,0.8)' : 'rgba(255,205,110,0.8)'; ctx.lineWidth = Math.max(0.8, len*0.022); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(-len*0.15, 0); ctx.lineTo(len*0.10, 0);
     ctx.strokeStyle = 'rgba(255,220,150,0.35)'; ctx.stroke();
     // 돛대
@@ -1549,7 +2472,7 @@ function drawShip(s, size){
     ctx.lineTo(-len*0.46 - len*0.20, -len*0.075 + wave*0.4);
     ctx.lineTo(-len*0.46 - len*0.18, len*0.02 + wave*0.3);
     ctx.closePath();
-    ctx.fillStyle = s.role === 'lure' ? '#57e0d0' : '#ffc24a';
+    ctx.fillStyle = isFlag ? '#ffe066' : (s.role === 'lure' ? '#57e0d0' : (isMing ? '#8fd3ff' : (isFire ? '#ff7a3a' : '#ffc24a')));
     ctx.fill();
     // 선수 포문
     ctx.beginPath(); ctx.arc(len*0.44, 0, Math.max(1.2, len*0.04), 0, TAU);
@@ -1564,6 +2487,65 @@ function drawShip(s, size){
     ctx.globalAlpha = alpha;
   }
   ctx.restore();
+
+  // 노량: 야간 등불 글로우
+  if(ST().night && s.alive){
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    var fl = 0.75 + 0.25*Math.sin(t*7 + s.bob*3);
+    var lg = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, len*1.3);
+    if(s.team === 'japan'){ lg.addColorStop(0,'rgba(255,120,90,'+(0.20*fl)+')'); lg.addColorStop(1,'rgba(255,80,60,0)'); }
+    else { lg.addColorStop(0,'rgba(255,196,110,'+(0.25*fl)+')'); lg.addColorStop(1,'rgba(255,160,60,0)'); }
+    ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(s.x, s.y, len*1.3, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  // 화공으로 불타는 왜선
+  if(s.burn > 0 && s.alive){
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for(var bf=0; bf<3; bf++){
+      var fx2 = s.x + Math.sin(t*9 + bf*2.1 + s.ph)*len*0.35;
+      var fy2 = s.y + Math.cos(t*7 + bf*1.7)*len*0.25;
+      var rr2 = len*(0.36 + 0.12*Math.sin(t*13 + bf));
+      var fg2 = ctx.createRadialGradient(fx2, fy2, 0, fx2, fy2, rr2);
+      fg2.addColorStop(0,'rgba(255,240,190,0.85)'); fg2.addColorStop(0.45,'rgba(255,140,40,0.6)'); fg2.addColorStop(1,'rgba(255,80,20,0)');
+      ctx.fillStyle = fg2; ctx.beginPath(); ctx.arc(fx2, fy2, rr2, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+  // 노량: 매복 화공선 마커 (조명탄 탭 대상)
+  if(s.role === 'fireship' && G.phase === 'lure'){
+    var rr3 = Math.max(len*1.05, 24) + Math.sin(t*4 + s.site)*3;
+    ctx.save(); ctx.translate(s.x, s.y);
+    ctx.strokeStyle = s.sealed ? 'rgba(255,196,90,0.95)' : 'rgba(255,236,170,0.92)';
+    ctx.lineWidth = s.sealed ? 2.4 : 2.4;
+    ctx.setLineDash(s.sealed ? [] : [6,5]);
+    ctx.beginPath(); ctx.arc(0, 0, rr3, 0, TAU); ctx.stroke();
+    ctx.setLineDash([]);
+    if(!s.sealed){
+      ctx.globalCompositeOperation = 'lighter';
+      var pg = ctx.createRadialGradient(0,0,0,0,0,rr3*1.6);
+      var pa = 0.22 + 0.18*Math.sin(t*5 + s.site);
+      pg.addColorStop(0,'rgba(255,220,140,'+pa+')'); pg.addColorStop(1,'rgba(255,180,80,0)');
+      ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(0,0,rr3*1.6,0,TAU); ctx.fill();
+    }
+    ctx.restore();
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.font = '800 11px -apple-system, "Apple SD Gothic Neo", sans-serif';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(2,12,20,0.8)';
+    var lbl = s.sealed ? '봉쇄 ✓' : '조명탄';
+    ctx.strokeText(lbl, s.x, s.y - rr3 - 7);
+    ctx.fillStyle = s.sealed ? '#ffcf7a' : '#fff0c8';
+    ctx.fillText(lbl, s.x, s.y - rr3 - 7);
+    ctx.restore();
+  }
+  // 명량: 대장선 라벨
+  if(s.flagShip && s.alive && G.phase === 'lure'){
+    ctx.save(); ctx.textAlign = 'center'; ctx.font = '800 11px -apple-system, "Apple SD Gothic Neo", sans-serif';
+    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(2,14,20,0.8)';
+    ctx.strokeText('대장선', s.x, s.y + len*0.98);
+    ctx.fillStyle = '#ffe7a8'; ctx.fillText('대장선', s.x, s.y + len*0.98);
+    ctx.restore();
+  }
 
   // 월드 좌표 UI — 체력 핍
   if(s.alive && s.hp < s.maxHp){
@@ -1681,6 +2663,36 @@ function drawParts(){
       ctx.lineWidth = 1.7; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx*0.035, p.y - p.vy*0.035); ctx.stroke();
       ctx.globalAlpha = 1;
+    } else if(p.type === 'streak'){
+      ctx.strokeStyle = 'rgba('+p.col+','+((1-k)*0.55)+')';
+      ctx.lineWidth = p.lw || 1.6; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx*0.05, p.y - p.vy*0.05); ctx.stroke();
+    } else if(p.type === 'flame'){
+      var flr = lerp(p.r0, p.r1, easeOutCubic(k));
+      var fa = (1-k);
+      var flg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, flr);
+      flg.addColorStop(0,'rgba(255,246,200,'+(fa*0.9)+')');
+      flg.addColorStop(0.35,'rgba(255,170,50,'+(fa*0.72)+')');
+      flg.addColorStop(0.75,'rgba(255,90,20,'+(fa*0.36)+')');
+      flg.addColorStop(1,'rgba(255,60,10,0)');
+      ctx.fillStyle = flg;
+      ctx.beginPath(); ctx.arc(p.x, p.y, flr, 0, TAU); ctx.fill();
+    } else if(p.type === 'firewave'){
+      var wr = lerp(p.r0, p.r1, easeOutCubic(k));
+      ctx.strokeStyle = 'rgba(255,150,50,'+((1-k)*0.75)+')';
+      ctx.lineWidth = 2.6*(1-k*0.5);
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, wr, wr*0.72, 0, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,225,150,'+((1-k)*0.45)+')';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, wr*0.72, wr*0.52, 0, 0, TAU); ctx.stroke();
+    } else if(p.type === 'flare'){
+      var far = p.r*(0.45 + k*0.75);
+      var fag = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, far);
+      fag.addColorStop(0,'rgba(255,252,238,'+((1-k)*0.98)+')');
+      fag.addColorStop(0.3,'rgba(210,235,255,'+((1-k)*0.55)+')');
+      fag.addColorStop(1,'rgba(150,200,255,0)');
+      ctx.fillStyle = fag;
+      ctx.beginPath(); ctx.arc(p.x, p.y, far, 0, TAU); ctx.fill();
     }
   }
   ctx.restore();
@@ -1735,12 +2747,12 @@ function drawHudOverlay(){
   ctx.font = '10px ui-monospace, monospace';
   ctx.textAlign = 'left';
   ctx.fillStyle = 'rgba(160,225,225,0.36)';
-  ctx.fillText('ALT 1420M · CAM 01 · 34.78N 128.42E', 18, bot - 14);
+  ctx.fillText(ST().hudCoord, 18, bot - 14);
   ctx.textAlign = 'right';
   ctx.fillText('T+ ' + fmtTime(G.battleT), W - 18, bot - 14);
 
   // 적군 추적 박스
-  if(G.phase === 'volley' || G.phase === 'forming'){
+  if(G.phase === 'volley' || G.phase === 'forming' || G.phase === 'gimmick'){
     var es = G.japan.filter(function(s){ return s.alive; });
     if(es.length){
       var x0=Infinity, y0=Infinity, x1=-Infinity, y1=-Infinity;
@@ -1765,7 +2777,7 @@ function drawHudOverlay(){
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(255,210,140,0.55)';
       ctx.font = '600 10px ui-monospace, "Apple SD Gothic Neo", monospace';
-      ctx.fillText('학익진 · CRANE WING', L.cx, L.cy + L.R0*SPREAD[G.spreadIdx].mul + 42);
+      ctx.fillText(ST().formTag, L.cx, L.cy + L.R0*SPREAD[G.spreadIdx].mul + 42);
     }
   }
 }
@@ -1804,6 +2816,7 @@ function render(){
   ctx.translate(sx, sy);
   drawSea();
   drawLand();
+  drawEnvironment();
   drawAmbush();
   drawGuide();
   drawTrails();
@@ -1819,6 +2832,7 @@ function render(){
   for(var j=0;j<list.length;j++) drawShip(list[j], L.shipLen);
   drawShots();
   drawParts();
+  drawFlares();
   ctx.restore();
   drawHudOverlay();
   drawToasts();
@@ -1843,8 +2857,9 @@ function syncUI(){
   }
   uiCache.jpAl = jpAl;
 
+  var s = ST();
   // 페이즈 칩
-  var ph = (G.phase === 'lure' || G.phase === 'title') ? 0 : (G.phase === 'forming' ? 1 : 2);
+  var ph = (G.phase === 'lure' || G.phase === 'title') ? 0 : ((G.phase === 'gimmick' || G.phase === 'forming') ? 1 : 2);
   if(uiCache.ph !== ph){
     uiCache.ph = ph;
     for(i=0;i<D.chips.length;i++){
@@ -1853,8 +2868,12 @@ function syncUI(){
     }
   }
 
+  // 좌측 상단 [해전 선택] 버튼 — 타이틀에서는 숨김
+  if(G.phase === 'title'){ if(!D.stageBtn.hidden) D.stageBtn.hidden = true; }
+  else if(D.stageBtn.hidden) D.stageBtn.hidden = false;
+
   // 컨트롤 표시
-  var showCtrl = (G.phase === 'lure' || G.phase === 'forming' || G.phase === 'volley');
+  var showCtrl = (G.phase === 'lure' || G.phase === 'gimmick' || G.phase === 'forming' || G.phase === 'volley');
   if(uiCache.showCtrl !== showCtrl){
     uiCache.showCtrl = showCtrl;
     D.controls.classList.toggle('off', !showCtrl);
@@ -1871,28 +2890,29 @@ function syncUI(){
       uiCache.guideReady = gReady;
       D.lureGuide.classList.toggle('ready', gReady);
     }
-    setText(D.lgMain, gReady
-      ? (G._autoReady ? '학익진 전개 준비 완료! 아래 버튼을 누르세요' : '유인 성공! 아래 [학익진 전개!]를 누르세요')
-      : '바다를 탭해 유인선을 점선 원으로 끌어오세요!');
-    setText(D.lgCount, '왜선 ' + (G._inZone||0) + ' / ' + READY_NEED + ' 유인');
+    setText(D.lgMain, gReady ? (G._autoReady ? s.guideReadyAuto : s.guideReady) : s.guideMain);
+    setText(D.lgCount, s.guideCount());
   }
 
   // 액션 버튼
   var state = 'idle', label = '', sub = '', fill = 0, tag = '', hint = '';
   if(G.phase === 'lure'){
-    tag = 'PHASE 1 · 유인';
+    tag = s.tagLure;
     if(G.lureReady){
-      state = 'ready'; label = '학익진 전개!'; sub = '탭해서 전개';
-      hint = '유인 성공! 버튼을 눌러 학익진을 펼치세요';
+      state = 'ready'; label = s.readyLabel; sub = s.readySub;
+      hint = s.hintReady;
     } else {
-      label = '학익진 전개!'; sub = '유인 중… (' + (G._inZone||0) + '/' + READY_NEED + ')';
-      hint = '바다를 탭하거나 드래그해 유인선을 점선 원으로!';
+      label = s.readyLabel; sub = s.readyIdleSub();
+      hint = s.hintLure;
     }
+  } else if(G.phase === 'gimmick'){
+    tag = s.gimmickTag || s.tagForm; label = s.gimmickBtn || ''; sub = s.gimmickBtnSub || '';
+    hint = s.gimmickToastSub || '';
   } else if(G.phase === 'forming'){
-    tag = 'PHASE 2 · 학익진'; label = '학익진 전개 중…'; sub = '좌우 날개가 펼쳐지는 중';
-    hint = '주력 함대가 학익진으로 포위합니다';
+    tag = s.tagForm; label = s.formBtn; sub = s.formBtnSub;
+    hint = s.formHint;
   } else if(G.phase === 'volley'){
-    tag = 'PHASE 3 · 일제 사격';
+    tag = s.tagVolley;
     if(G.volleyCd <= 0 && G.volleyLock <= 0){
       state = 'ready'; label = '일제 사격!'; sub = '탭해서 사격';
       hint = '버튼 또는 왜선을 탭해 일제 사격';
@@ -1902,7 +2922,7 @@ function syncUI(){
       hint = '장전 중… 왜선이 반격합니다';
     }
   } else if(G.phase === 'title'){
-    label = '학익진 전개!'; sub = '출진 후 사용';
+    label = s.readyLabel; sub = '출진 후 사용';
   } else {
     label = '전투 종료'; sub = '';
   }
@@ -1922,43 +2942,152 @@ function syncUI(){
 }
 
 /* ══════════════════════════════════════════════════════════
+   스테이지 선택 · 타이틀 카드
+══════════════════════════════════════════════════════════ */
+function buildCards(){
+  var html = STAGES.map(function(s, i){
+    return '<button class="scard" data-stage="'+i+'" type="button">' +
+      '<span class="scard-num">'+s.num+'</span>' +
+      '<span class="scard-txt"><b>'+s.cardTitle+'</b><i>'+s.cardSub+'</i></span>' +
+      '<span class="scard-best">—</span></button>';
+  }).join('');
+  if(D.stageCards) D.stageCards.innerHTML = html;
+  if(D.ssCards) D.ssCards.innerHTML = html;
+}
+function refreshCards(){
+  var lists = [D.stageCards, D.ssCards];
+  for(var l=0;l<lists.length;l++){
+    var el = lists[l]; if(!el) continue;
+    var cards = el.querySelectorAll('.scard');
+    for(var i=0;i<cards.length;i++){
+      var c = cards[i], idx = parseInt(c.getAttribute('data-stage'), 10);
+      c.classList.toggle('sel', idx === stageIdx);
+      var b = c.querySelector('.scard-best');
+      var g = getBest(STAGES[idx].id);
+      b.textContent = g || '—';
+      b.className = 'scard-best' + (g ? (' g-' + g) : '');
+    }
+  }
+  setText(D.tFoot, ST().foot);
+}
+function applyStageHud(){
+  var s = ST();
+  setText(D.hudMid, s.hudMid);
+  setText(D.lblJoseon, s.teamJo);
+  setText(D.lblJapan, s.teamJp);
+  for(var i=0;i<D.chips.length;i++) D.chips[i].textContent = s.phases[i] || '';
+  if(D.spreadLbl) setText(D.spreadLbl, s.spreadLabel);
+  uiCache.ph = -1;
+  uiCache.jpAl = s.nJapan;
+}
+function openStageSelect(){
+  if(G.phase === 'title') return;
+  refreshCards();
+  D.stageSelect.hidden = false;
+  G.paused = true;
+}
+function closeStageSelect(){
+  D.stageSelect.hidden = true;
+  G.paused = false;
+}
+function selectTitleStage(i){
+  stageIdx = clamp(i|0, 0, STAGES.length - 1);
+  refreshCards();
+  applyStageHud();
+  computeLayout();
+  buildWorld();
+  G.phase = 'title';
+  G.shots.length = 0; G.parts.length = 0; G.wrecks.length = 0; G.toasts.length = 0; G.flares.length = 0;
+  uiCache = {};
+  syncUI();
+}
+function startStage(i){
+  stageIdx = clamp(i|0, 0, STAGES.length - 1);
+  closeStageSelect();
+  D.titleScreen.classList.add('hide');
+  D.titleScreen.style.pointerEvents = 'none';
+  G.phase = 'starting';
+  setTimeout(function(){ if(G.phase !== 'title') D.titleScreen.style.display = 'none'; }, 480);
+  startBattle();
+}
+function showTitle(){
+  closeStageSelect();
+  G.phase = 'title';
+  G.drag = null; G.selected = null; G.paused = false;
+  D.resultScreen.hidden = true;
+  D.controls.classList.add('off');
+  D.lureGuide.hidden = true;
+  D.stageBtn.hidden = true;
+  D.titleScreen.style.display = '';
+  D.titleScreen.style.pointerEvents = '';
+  D.titleScreen.classList.remove('hide');
+  refreshCards();
+  applyStageHud();
+  computeLayout();
+  buildWorld();
+  G.phase = 'title';
+  G.battleT = 0;
+  G.shots.length = 0; G.parts.length = 0; G.wrecks.length = 0; G.toasts.length = 0; G.flares.length = 0;
+  G.slowT = 0; G.shake = 0; G.fireGlow = 0;
+  uiCache = {};
+  syncUI();
+}
+
+/* ══════════════════════════════════════════════════════════
    게임 시작/리셋/결과
 ══════════════════════════════════════════════════════════ */
 function startBattle(){
+  computeLayout();
   buildWorld();
+  var s = ST();
   G.phase = 'lure';
-  G.battleT = 0; G.formT = 0; G.victoryT = -1; G.result = null;
+  G.battleT = 0; G.formT = 0; G.victoryT = -1; G.result = null; G.gimmickT = 0; G.paused = false;
   G.volleyCd = 0; G.volleyLock = 0; G.volleyCount = 0; G._sfxBudget = 0;
-  G.lureReady = false; G._inZone = 0;
+  G.volleyMax = s.volleyMax; G.hitP = s.hitP;
+  G.lureReady = false; G._inZone = 0; G._sealed = 0;
   G.lureT = 0; G._autoReady = false; G._lureTarget = null;
   G.luTimer = rand(2.6, 3.4); G.jpTimer = 2.2;
   G.spreadIdx = 1; G.drag = null; G.selected = null;
-  G.shots.length = 0; G.parts.length = 0; G.wrecks.length = 0; G.toasts.length = 0;
-  G.slowT = 0; G.shake = 0;
+  G.shots.length = 0; G.parts.length = 0; G.wrecks.length = 0; G.toasts.length = 0; G.flares.length = 0; G.waves.length = 0;
+  G.slowT = 0; G.shake = 0; G.fireGlow = 0; G.confuseT = 0;
   G.guideUntil = G.animT + 6;
   D.spread.value = '1';
   setText(D.spreadLabel, SPREAD[1].name);
   D.resultScreen.hidden = true;
-  uiCache = { ph: -1, btnState: '', showCtrl: null, fill: -1, jpAl: 24, guideReady: null };
+  applyStageHud();
+  uiCache = { ph: -1, btnState: '', showCtrl: null, fill: -1, jpAl: s.nJapan, guideReady: null };
   D.controls.classList.remove('off');
 }
 
 function showResult(){
   G.phase = 'result';
   G.drag = null; G.selected = null;
-  var joAlive = 0, sunk = 0, i;
-  for(i=0;i<G.joseon.length;i++) if(G.joseon[i].alive) joAlive++;
+  var s = ST();
+  var joAlive = 0, sunk = 0, i, combatAlive = 0;
+  for(i=0;i<G.joseon.length;i++){
+    var js = G.joseon[i];
+    if(js.alive){ joAlive++; if(js.role !== 'fireship') combatAlive++; }
+  }
   for(i=0;i<G.japan.length;i++) if(!G.japan[i].alive) sunk++;
-  var lost = G.joseon.length - joAlive;
+  var combatTotal = s.nLure + s.nMain;
+  var lost = Math.max(0, combatTotal - combatAlive);
   var grade = lost === 0 ? 'S' : (lost === 1 ? 'A' : 'B');
+  var newBest = saveBest(s.id, grade);
+  var best = getBest(s.id);
+  D.resKicker.textContent = s.resKicker;
   D.resGrade.textContent = grade;
   D.resTitle.textContent = lost === 0 ? '완승!' : (lost <= 2 ? '대승!' : '승리!');
   D.resSunk.textContent = String(sunk);
   D.resAlive.textContent = String(joAlive);
   D.resTime.textContent = fmtTime(G.battleT);
-  G.result = { grade:grade, sunk:sunk, joAlive:joAlive, lost:lost, time:G.battleT };
+  D.resHistory.textContent = s.history;
+  setText(D.resAliveLbl, s.joWord);
+  D.resBest.textContent = newBest ? ('★ 새 최고 등급 ' + grade + ' 기록!') : ('최고 등급 ' + (best || grade));
+  D.nextBtn.textContent = stageIdx < STAGES.length - 1 ? '다음 해전 →' : '해전 선택';
+  G.result = { grade:grade, sunk:sunk, joAlive:joAlive, lost:lost, time:G.battleT, stage:s.id, best:best, newBest:newBest };
   D.resultScreen.hidden = false;
-  Sfx.resultCue(grade);
+  refreshCards();
+  try{ Sfx.resultCue(grade); }catch(_e){}
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -1966,6 +3095,7 @@ function showResult(){
 ══════════════════════════════════════════════════════════ */
 var lastNow = 0;
 function update(dt){
+  if(G.paused){ syncUI(); return; }
   G.animT += dt;
   var ts = 1;
   if(G.slowT > 0){ G.slowT -= dt; ts = 0.34; }
@@ -1978,6 +3108,8 @@ function update(dt){
     if(s.flash > 0) s.flash = Math.max(0, s.flash - dt*4);
     if(s.kick > 0) s.kick = Math.max(0, s.kick - dt*5);
   }
+  for(i=G.flares.length-1;i>=0;i--){ G.flares[i].t += dt; if(G.flares[i].t >= G.flares[i].life) G.flares.splice(i,1); }
+  if(G.phase !== 'gimmick' && G.fireGlow > 0) G.fireGlow = Math.max(0, G.fireGlow - dt*0.28);
 
   if(G.phase === 'title'){
     updateParts(dt); updateToasts(dt); updateTrails(dt);
@@ -1986,20 +3118,23 @@ function update(dt){
   }
   if(G.phase !== 'result') G.battleT += dt;
 
-  if(G.phase === 'lure') updateLure(sdt, dt);
+  if(G.phase === 'lure'){ if(ST().gimmick === 'fire') updateAmbush(sdt, dt); else updateLure(sdt, dt); }
+  else if(G.phase === 'gimmick') updateGimmick(sdt, dt);
   else if(G.phase === 'forming') updateForming(sdt);
   else if(G.phase === 'volley'){ updateVolley(sdt); updateTrappedJapan(sdt); }
   else if(G.phase === 'result'){
     // 결과 화면에서도 함대는 제자리 유지
     var k = Math.min(1, dt*4);
     for(var j=0;j<G.joseon.length;j++){
-      var js = G.joseon[j]; if(!js.alive) continue;
+      var js = G.joseon[j]; if(!js.alive || js.slot < 0) continue;
       var tp = slotPos(js.slot);
       js.x += (tp.x - js.x)*k; js.y += (tp.y - js.y)*k;
-      js.ang = angLerp(js.ang, Math.atan2(L.cy - js.y, L.cx - js.x), Math.min(1, dt*6));
+      var aim = (ST().id === 'myeongnyang') ? -Math.PI/2 : Math.atan2(L.cy - js.y, L.cx - js.x);
+      js.ang = angLerp(js.ang, aim, Math.min(1, dt*6));
     }
   }
 
+  updateBurns(dt);
   updateShots(sdt);
   updateParts(sdt);
   updateWrecks(sdt);
@@ -2029,22 +3164,27 @@ cv.addEventListener('pointerdown', function(e){
   e.preventDefault();
   if(G.phase === 'lure'){
     var p = pe(e);
-    var lead = nearestLure(p.x, p.y);
-    if(lead){
-      var direct = dist(p.x, p.y, lead.x, lead.y) <= Math.max(L.shipLen*1.4, LURE_HIT);
-      var ox = direct ? (lead.x - p.x) : 0, oy = direct ? (lead.y - p.y) : 0;
-      var offs0 = lureFormOffsets(), li0 = G.lures.indexOf(lead); if(li0 < 0) li0 = 0;
-      G.selected = null;
-      G.drag = { id:e.pointerId, ship:lead, ox:ox, oy:oy,
-                 ax: lead.x - offs0[li0][0], ay: lead.y - offs0[li0][1],
-                 downX:p.x, downY:p.y, maxMove:0, downT:performance.now(), direct:direct };
-      if(!direct){
-        // 바다 아무 곳이나 한 번 탭 → 유인선 편대가 그 지점을 중심으로 즉시 출발
-        setLureTargets(lead, p.x, p.y);
-        G.drag.ax = G._lureTarget.x; G.drag.ay = G._lureTarget.y;
-        try{ Sfx.click(); }catch(_e){}
+    if(ST().gimmick === 'fire'){
+      // 노량: 빛나는 매복선(조명탄)을 탭해 퇴각로를 봉쇄
+      handleAmbushTap(p);
+    } else {
+      var lead = nearestLure(p.x, p.y);
+      if(lead){
+        var direct = dist(p.x, p.y, lead.x, lead.y) <= Math.max(L.shipLen*1.4, LURE_HIT);
+        var ox = direct ? (lead.x - p.x) : 0, oy = direct ? (lead.y - p.y) : 0;
+        var offs0 = lureFormOffsets(), li0 = G.lures.indexOf(lead); if(li0 < 0) li0 = 0;
+        G.selected = null;
+        G.drag = { id:e.pointerId, ship:lead, ox:ox, oy:oy,
+                   ax: lead.x - offs0[li0][0], ay: lead.y - offs0[li0][1],
+                   downX:p.x, downY:p.y, maxMove:0, downT:performance.now(), direct:direct };
+        if(!direct){
+          // 바다 아무 곳이나 한 번 탭 → 유인선 편대가 그 지점을 중심으로 즉시 출발
+          setLureTargets(lead, p.x, p.y);
+          G.drag.ax = G._lureTarget.x; G.drag.ay = G._lureTarget.y;
+          try{ Sfx.click(); }catch(_e){}
+        }
+        try{ cv.setPointerCapture(e.pointerId); }catch(_e){}
       }
-      try{ cv.setPointerCapture(e.pointerId); }catch(_e){}
     }
   } else if(G.phase === 'volley'){
     var q = pe(e);
@@ -2052,6 +3192,20 @@ cv.addEventListener('pointerdown', function(e){
   }
   try{ Sfx.ensure(); }catch(_e){}
 }, { passive:false });
+
+function handleAmbushTap(p){
+  if(G.phase !== 'lure' || G.lureReady) return;
+  var best = null, bd = Infinity;
+  for(var i=0;i<G.fires.length;i++){
+    var fs = G.fires[i]; if(!fs || fs.sealed) continue;
+    var d = dist(p.x, p.y, fs.x, fs.y);
+    if(d < bd){ bd = d; best = fs; }
+  }
+  if(best && bd <= Math.max(L.shipLen*1.9, 60)){
+    sealAmbushSite(best, false);
+    try{ Sfx.click(); }catch(_e){}
+  }
+}
 
 cv.addEventListener('pointermove', function(e){
   if(G.drag && e.pointerId === G.drag.id){
@@ -2122,7 +3276,10 @@ D.actionBtn.addEventListener('click', function(){
   var acted = false;
   try{
     if(G.phase === 'lure'){
-      if(G.lureReady){ startForming(); acted = true; }
+      if(G.lureReady){
+        if(ST().gimmick) startGimmick(); else startForming();
+        acted = true;
+      }
     } else if(G.phase === 'volley'){
       acted = fireVolley(null);
     }
@@ -2148,10 +3305,7 @@ D.muteBtn.addEventListener('click', function(){
 D.startBtn.addEventListener('click', function(){
   // 1) 화면 전환·게임 시작을 동기적으로 먼저 (오디오가 실패해도 절대 막히지 않게)
   try{
-    D.titleScreen.classList.add('hide');
-    D.titleScreen.style.pointerEvents = 'none';
-    setTimeout(function(){ D.titleScreen.style.display = 'none'; }, 480);
-    startBattle();
+    startStage(stageIdx);
   }catch(err){ try{ console.warn('startBtn', err); }catch(_e){} }
   // 2) 오디오 초기화·시작음은 맨 뒤에
   try{ Sfx.ensure(); Sfx.startCue(); }catch(_e){}
@@ -2161,6 +3315,42 @@ D.retryBtn.addEventListener('click', function(){
   try{ startBattle(); }catch(err){ try{ console.warn('retryBtn', err); }catch(_e){} }
   try{ Sfx.ensure(); Sfx.startCue(); }catch(_e){}
 });
+
+D.nextBtn.addEventListener('click', function(){
+  try{
+    if(stageIdx < STAGES.length - 1) startStage(stageIdx + 1);
+    else showTitle();
+  }catch(err){ try{ console.warn('nextBtn', err); }catch(_e){} }
+  try{ Sfx.ensure(); Sfx.click(); }catch(_e){}
+});
+
+D.stageBtn.addEventListener('click', function(){
+  try{ openStageSelect(); }catch(err){ try{ console.warn('stageBtn', err); }catch(_e){} }
+  try{ Sfx.ensure(); Sfx.click(); }catch(_e){}
+});
+
+D.ssClose.addEventListener('click', function(){
+  try{ closeStageSelect(); }catch(_e){}
+  try{ Sfx.ensure(); Sfx.click(); }catch(_e){}
+});
+
+D.stageSelect.addEventListener('click', function(e){
+  if(e.target === D.stageSelect){ closeStageSelect(); }
+});
+
+function onCardClick(e){
+  var c = e.target && e.target.closest ? e.target.closest('.scard') : null;
+  if(!c) return;
+  var idx = parseInt(c.getAttribute('data-stage'), 10);
+  if(isNaN(idx)) return;
+  try{
+    if(G.phase === 'title') selectTitleStage(idx);
+    else { startStage(idx); try{ Sfx.startCue(); }catch(_e){} }
+  }catch(err){ try{ console.warn('card', err); }catch(_e){} }
+  try{ Sfx.ensure(); Sfx.click(); }catch(_e){}
+}
+D.stageCards.addEventListener('click', onCardClick);
+D.ssCards.addEventListener('click', onCardClick);
 
 window.addEventListener('resize', function(){ onResize(); });
 window.addEventListener('orientationchange', function(){ setTimeout(onResize, 120); });
@@ -2186,17 +3376,27 @@ function onResize(){
    부트
 ══════════════════════════════════════════════════════════ */
 function boot(){
+  stageIdx = 0;
   computeLayout();
   buildSprite();
   buildSeaTex();
   buildWorld();
   G.phase = 'title';
+  buildCards();
+  refreshCards();
+  applyStageHud();
+  D.stageBtn.hidden = true;
   D.muteBtn.textContent = Sfx.isMuted() ? '🔇' : '🔊';
+  uiCache = {};
   syncUI();
   window.__hansando = {
-    G: G, L: L, SPREAD: SPREAD,
-    startBattle: startBattle, startForming: startForming, fireVolley: fireVolley,
-    slotPos: slotPos, setLureTargets: setLureTargets, nearestLure: nearestLure
+    G: G, L: L, SPREAD: SPREAD, STAGES: STAGES, ST: ST,
+    startBattle: startBattle, startStage: startStage, showTitle: showTitle,
+    startForming: startForming, startGimmick: startGimmick, fireVolley: fireVolley,
+    sealAmbushSite: sealAmbushSite, handleAmbushTap: handleAmbushTap,
+    slotPos: slotPos, setLureTargets: setLureTargets, nearestLure: nearestLure,
+    getBest: getBest, saveBest: saveBest, showResult: showResult,
+    openStageSelect: openStageSelect, closeStageSelect: closeStageSelect
   };
   window.__hansandoReady = true;
   requestAnimationFrame(frame);
@@ -2205,6 +3405,6 @@ boot();
 
 })();
 </script>
-<noscript><p style="position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#fff;background:#041c28;">한산도 1592 · 학익진 게임을 하려면 JavaScript를 켜 주세요.</p></noscript>
+<noscript><p style="position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#fff;background:#041c28;">이순신 3대 해전 게임을 하려면 JavaScript를 켜 주세요.</p></noscript>
 </body>
 </html>
