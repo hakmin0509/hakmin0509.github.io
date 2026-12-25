@@ -684,6 +684,7 @@ input::placeholder{ color: var(--faint); opacity: 1; }
   const FOV_DEG = 60;
   const PINHOLE_CM_PER_M = 2 * Math.tan((FOV_DEG * Math.PI) / 360) * 100; // 115.47 cm per (frame fraction × meter)
   const CROWN_EYE_RATIO = 0.0684; // 정수리 = 눈높이 − 0.0684 × (발목 높이 − 눈높이), 눈높이 ≈ 키의 93.6%
+  const CROWN_NOSE_RATIO = 0.149; // 눈이 안 보일 때 코를 기준으로: 정수리 = 코높이 − 0.149 × (발목 − 코), 코높이 ≈ 키의 87%
   const REF_TYPES = {
     '29.7': { label: 'A4 세로', cm: 29.7 },
     '21.0': { label: 'A4 가로', cm: 21.0 },
@@ -1006,15 +1007,25 @@ input::placeholder{ color: var(--faint); opacity: 1; }
     })();
     return posePromise;
   }
+  function crownOf(lm, ankY) {
+    const v = (i) => (lm[i] && lm[i].visibility == null ? 1 : (lm[i] ? lm[i].visibility : 0));
+    let ex = null, ey = null;
+    if (lm[2] && lm[5] && v(2) >= 0.3 && v(5) >= 0.3) { ex = (lm[2].x + lm[5].x) / 2; ey = (lm[2].y + lm[5].y) / 2; }
+    else if (lm[2] && v(2) >= 0.3) { ex = lm[2].x; ey = lm[2].y; }
+    else if (lm[5] && v(5) >= 0.3) { ex = lm[5].x; ey = lm[5].y; }
+    if (ey != null) return { x: ex, y: ey - CROWN_EYE_RATIO * (ankY - ey) };
+    if (lm[0] && v(0) >= 0.3) return { x: lm[0].x, y: lm[0].y - CROWN_NOSE_RATIO * (ankY - lm[0].y) };
+    return null;
+  }
   function landmarksToPoints(lm) {
     if (!lm || lm.length < 33) return null;
     const vis = (i) => (lm[i] && lm[i].visibility == null ? 1 : (lm[i] ? lm[i].visibility : 0));
-    if (!lm[2] || !lm[5] || !lm[27] || !lm[28]) return null;
+    if (!lm[27] || !lm[28]) return null;
     if (vis(27) < 0.45 || vis(28) < 0.45) return null;
-    const eyeX = (lm[2].x + lm[5].x) / 2;
-    const eyeY = (lm[2].y + lm[5].y) / 2;
     const ankY = (lm[27].y + lm[28].y) / 2;
-    const crownY = eyeY - CROWN_EYE_RATIO * (ankY - eyeY);
+    const crown = crownOf(lm, ankY);
+    if (!crown) return null;
+    const eyeX = crown.x, crownY = crown.y;
     let bottom = null;
     [27, 28, 29, 30, 31, 32].forEach((i) => { if (lm[i] && (bottom == null || lm[i].y > bottom.y)) bottom = lm[i]; });
     if (!bottom) return null;
@@ -1025,13 +1036,15 @@ input::placeholder{ color: var(--faint); opacity: 1; }
   function worldHeight(world) {
     if (!world || world.length < 33) return null;
     try {
-      const eyeY = (world[2].y + world[5].y) / 2;
       const ankY = (world[27].y + world[28].y) / 2;
-      const crownY = eyeY - CROWN_EYE_RATIO * (ankY - eyeY);
+      let crown = null;
+      if (world[2] && world[5]) { const ey = (world[2].y + world[5].y) / 2; crown = { y: ey - CROWN_EYE_RATIO * (ankY - ey) }; }
+      else if (world[0]) crown = { y: world[0].y - CROWN_NOSE_RATIO * (ankY - world[0].y) };
+      if (!crown) return null;
       let foot = null;
       [27, 28, 29, 30, 31, 32].forEach((i) => { if (world[i] && (foot == null || Math.abs(world[i].y) > Math.abs(foot.y))) foot = world[i]; });
       if (!foot) return null;
-      const cm = Math.abs(foot.y - crownY) * 100;
+      const cm = Math.abs(foot.y - crown.y) * 100;
       return (cm >= 100 && cm <= 220) ? cm : null;
     } catch (e) { return null; }
   }
