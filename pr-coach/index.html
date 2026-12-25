@@ -6,9 +6,16 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F6">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0F1513">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="한·영(kg/lbs) 겸용 운동 PR 코치. 세트 기록, 이중 보정 1RM, 휴식 타이머, 바벨 원판 계산, PR 인증 카드.">
-<meta name="app-version" content="v1.0">
+<meta name="description" content="한·영(kg/lbs) 겸용 운동 PR 코치. 세트 기록, 이중 보정 1RM, 휴식 타이머, 바벨 원판 계산, 프로그램 프리셋, e1RM 성장 그래프, JSON/CSV 백업, PR 인증 카드.">
+<meta name="app-version" content="v2.0">
 <title>PR 코치</title>
+<!-- PWA: 홈 화면 설치·오프라인 지원. 경로는 /pr-coach/ 기준 상대 경로(manifest.json·sw.js·icons/) -->
+<link rel="manifest" href="./manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="PR 코치">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E6B52'/%3E%3Cpath d='M6 12.5v7M10 9.5v13M22 9.5v13M26 12.5v7M10 16h12' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 :root {
@@ -519,8 +526,104 @@ dialog.dialog::backdrop { background: rgba(10, 14, 16, 0.58); }
 .toast-title { font-size: 15px; font-weight: 800; line-height: 1.35; }
 .toast-sub { font-size: 13px; font-weight: 500; line-height: 1.4; }
 
+/* ── program presets ─────────────────────── */
+.program-block { padding: 0 0 20px; margin: 0 0 22px; border-bottom: 1px solid var(--line); }
+@media (min-width: 900px) { .program-block { max-width: 820px; } }
+.program-head { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.prog-row {
+  display: flex; gap: 8px; overflow-x: auto; padding: 4px 20px 8px; margin: 0 -20px;
+  scroll-padding-inline: 20px; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.prog-row::-webkit-scrollbar { display: none; }
+@media (min-width: 900px) { .prog-row { flex-wrap: wrap; overflow: visible; margin: 0; padding: 4px 0 8px; } }
+.prog-chip {
+  flex: 0 0 auto; min-height: 52px; padding: 6px 16px; border-radius: 14px;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  display: inline-flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px;
+  text-align: left; line-height: 1.25;
+  transition: background-color var(--dur-ui) ease, color var(--dur-ui) ease, border-color var(--dur-ui) ease, transform var(--dur-press) var(--ease-out);
+}
+.prog-chip strong { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+.prog-chip span { font-size: 12px; font-weight: 600; color: var(--ink-3); white-space: nowrap; }
+.prog-chip:active { transform: scale(0.97); }
+.prog-chip[aria-pressed="true"] { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--accent-fill-ink); }
+.prog-chip[aria-pressed="true"] span { color: var(--accent-fill-ink); opacity: 0.86; }
+.prog-desc { font-size: 14px; color: var(--ink-2); line-height: 1.55; margin: 4px 0 10px; text-wrap: pretty; max-width: 68ch; }
+.prog-days { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 6px; scrollbar-width: none; }
+.prog-days::-webkit-scrollbar { display: none; }
+.prog-day {
+  flex: 0 0 auto; min-height: 40px; padding: 0 14px; border-radius: 10px;
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  font-size: 13.5px; font-weight: 700; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+  transition: background-color var(--dur-ui) ease, border-color var(--dur-ui) ease, color var(--dur-ui) ease, transform var(--dur-press) var(--ease-out);
+}
+.prog-day:active { transform: scale(0.97); }
+.prog-day[aria-selected="true"] { border-color: var(--accent-fill); background: var(--accent-tint); color: var(--accent-ink); }
+.prog-today {
+  font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 999px;
+  background: var(--accent-fill); color: var(--accent-fill-ink);
+}
+.prog-subhead { font-size: 14px; font-weight: 700; color: var(--ink); margin: 8px 0 0; line-height: 1.4; }
+.prog-note { font-size: 13px; color: var(--ink-3); line-height: 1.5; margin: 2px 0 2px; text-wrap: pretty; }
+.prog-list { display: flex; flex-direction: column; margin-top: 4px; }
+.prog-list li { border-bottom: 1px solid var(--line); }
+.prog-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+  min-height: 54px; padding: 10px 0; border: 0; background: transparent; color: var(--ink); text-align: left;
+  transition: transform var(--dur-press) var(--ease-out);
+}
+.prog-item:active { transform: scale(0.99); }
+.prog-item-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.prog-ex { font-size: 16px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.prog-tag {
+  display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.02em;
+  padding: 1px 6px; border-radius: 6px; background: var(--surface-2); color: var(--ink-2);
+  vertical-align: 1px; margin-right: 2px;
+}
+.prog-scheme { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.prog-fill {
+  flex-shrink: 0; display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px;
+  border-radius: 999px; background: var(--accent-tint); color: var(--accent-ink);
+  font-size: 12.5px; font-weight: 800; white-space: nowrap;
+}
+
+/* ── e1RM growth graph ───────────────────── */
+.graph-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 12px 0 4px; }
+.graph-controls .field { flex: 0 1 300px; min-width: 180px; }
+.graph-stats { display: flex; flex-wrap: wrap; gap: 10px 26px; margin: 8px 0 2px; }
+.graph-stat { display: flex; flex-direction: column; gap: 1px; }
+.graph-stat dt { font-size: 12px; color: var(--ink-3); font-weight: 600; line-height: 1.35; }
+.graph-stat dd { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.35; margin: 0; white-space: nowrap; }
+.graph-delta-up { color: var(--accent-ink); }
+.graph-box {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 16px;
+  padding: 10px 10px 6px; margin-top: 10px; overflow: hidden;
+}
+#growthSvg { width: 100%; height: auto; display: block; }
+#growthTitle, #exRow, #dataSection, #graphEx { scroll-margin-top: 84px; }
+.graph-empty { font-size: 14px; color: var(--ink-3); padding: 26px 12px; text-align: center; text-wrap: pretty; line-height: 1.5; }
+
+/* ── data protection ─────────────────────── */
+.data-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.data-actions .btn { flex: 1 1 170px; }
+.restore-panel {
+  margin-top: 14px; padding: 16px; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.restore-summary { font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.5; }
+.restore-err { font-size: 14px; font-weight: 600; color: var(--danger); line-height: 1.5; }
+.restore-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.restore-actions .btn { flex: 1 1 auto; }
+.data-note { margin-top: 12px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .prog-item:hover .prog-ex { color: var(--accent-ink); }
+  .prog-day:hover { border-color: var(--ink); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .btn:active, .icon-btn:active, .ex-chip:active, .rpe-btn:active, .preset:active { transform: none; }
+  .btn:active, .icon-btn:active, .ex-chip:active, .rpe-btn:active, .preset:active, .prog-chip:active, .prog-day:active, .prog-item:active { transform: none; }
   .toast, .toast.is-in, .toast.is-out { transform: none; }
   dialog.dialog[open] { transform: none; }
   .gauge-marker { transition: none; }
@@ -577,6 +680,22 @@ dialog.dialog::backdrop { background: rgba(10, 14, 16, 0.58); }
       <h2 data-i18n="logTitle">오늘 기록</h2>
       <p class="panel-sub" data-i18n="logSub">세트를 기록하면 이중 보정 e1RM과 PR을 바로 계산하고, 휴식 타이머를 시작해요.</p>
     </div>
+
+    <section class="program-block" aria-labelledby="programTitle">
+      <div class="program-head">
+        <h3 class="section-h" id="programTitle" data-i18n="programTitle">프로그램 프리셋</h3>
+        <p class="note" data-i18n="programSub">PPL · 5/3/1 · GZCLP · nSuns 중 하나를 고르면 오늘의 추천 루틴을 보여줘요. 종목을 누르면 기록 입력창에 바로 채워져요.</p>
+      </div>
+      <div class="prog-row" id="progRow" role="group" aria-label="프로그램 프리셋" data-i18n-aria="programAria"></div>
+      <p class="empty" id="progEmpty" data-i18n="programEmpty">프로그램을 고르면 오늘의 루틴이 여기에 표시돼요.</p>
+      <div id="progDetail" hidden>
+        <p class="prog-desc" id="progDesc"></p>
+        <div class="prog-days" id="progDays" role="tablist" aria-label="루틴 데이 선택" data-i18n-aria="programDaysAria"></div>
+        <p class="prog-subhead" id="progSubhead"></p>
+        <p class="prog-note" id="progNote"></p>
+        <ul class="prog-list" id="progList"></ul>
+      </div>
+    </section>
 
     <div class="grid-log">
       <div class="col-main">
@@ -662,6 +781,7 @@ dialog.dialog::backdrop { background: rgba(10, 14, 16, 0.58); }
         <section class="block" aria-labelledby="nextTitle">
           <h3 class="section-h" id="nextTitle" data-i18n="nextTitle">다음 목표</h3>
           <div class="next-box" id="nextTarget" style="margin-top:12px"></div>
+          <p class="note next-rule" style="margin-top:10px" data-i18n="nextRule"></p>
         </section>
       </div>
     </div>
@@ -722,6 +842,59 @@ dialog.dialog::backdrop { background: rgba(10, 14, 16, 0.58); }
     </div>
     <div class="pr-list" id="prList"></div>
     <p class="empty" id="prEmpty" hidden data-i18n="prEmpty">아직 PR이 없어요. 세트를 기록하거나 샘플 데이터를 불러와 보세요.</p>
+
+    <section class="block" aria-labelledby="growthTitle">
+      <h3 class="section-h" id="growthTitle" data-i18n="growthTitle">e1RM 성장 그래프</h3>
+      <p class="note" data-i18n="growthSub">종목별 최근 12회 e1RM 추이예요. 최고점을 강조해서 보여줘요.</p>
+      <div class="graph-controls">
+        <label class="field" for="graphEx">
+          <span class="field-label" data-i18n="growthEx">종목</span>
+          <span class="select-wrap">
+            <select id="graphEx"></select>
+            <svg class="select-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </span>
+        </label>
+      </div>
+      <dl class="graph-stats" id="graphStats"></dl>
+      <div class="graph-box" id="graphBox">
+        <svg id="growthSvg" role="img" aria-label="e1RM 성장 그래프" data-i18n-aria="growthAria" hidden></svg>
+        <p class="graph-empty" id="graphEmpty"></p>
+      </div>
+    </section>
+
+    <section class="block" id="dataSection" aria-labelledby="dataTitle">
+      <h3 class="section-h" id="dataTitle" data-i18n="dataTitle">기록 보호 · 백업</h3>
+      <p class="note" data-i18n="dataSub">기록은 이 브라우저에만 저장돼요. 폰을 바꾸거나 캐시를 지우기 전에 백업해 두세요.</p>
+      <div class="data-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="btnBackup">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>
+          <span data-i18n="backupBtn">기록 백업 (.json)</span>
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnRestore">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14"/></svg>
+          <span data-i18n="restoreBtn">기록 복원 (.json)</span>
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnCsv">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M4 10h16M4 15h16M10 4v16"/></svg>
+          <span data-i18n="csvBtn">엑셀용 내보내기 (.csv)</span>
+        </button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnInstall" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M11 17.5h2"/></svg>
+          <span data-i18n="installBtn">홈 화면에 설치</span>
+        </button>
+      </div>
+      <input type="file" id="inRestore" accept="application/json,.json" hidden>
+      <div class="restore-panel" id="restorePanel" hidden>
+        <p class="restore-summary" id="restoreSummary"></p>
+        <p class="restore-err" id="restoreErr" role="alert" hidden></p>
+        <div class="restore-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btnRestoreMerge" data-i18n="restoreMerge">병합 (기존 기록 유지)</button>
+          <button type="button" class="btn btn-ghost btn-sm btn-danger" id="btnRestoreOverwrite" data-i18n="restoreOverwrite">덮어쓰기 (기존 기록 교체)</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnRestoreCancel" data-i18n="cancel">취소</button>
+        </div>
+      </div>
+      <p class="note data-note" data-i18n="installNote">브라우저 메뉴의 "홈 화면에 추가"로도 앱처럼 설치할 수 있어요. 서버 없이 오프라인에서도 열려요.</p>
+    </section>
   </section>
 
   <!-- ── 1RM · 원판 계산기 ─────────────────────── -->
@@ -886,8 +1059,220 @@ dialog.dialog::backdrop { background: rgba(10, 14, 16, 0.58); }
     sets: 'prcoach.sets.v1',
     custom: 'prcoach.custom.v1',
     settings: 'prcoach.settings.v1',
-    preset: 'prcoach.preset.v1'
+    preset: 'prcoach.preset.v1',
+    program: 'prcoach.program.v1'
   };
+
+  /* 4대 정통 프로그램 프리셋 (자체 작성 데이터, 외부 코드 복사 없음)
+     ex: 내장 종목 id 또는 프로그램 전용 종목 id(없으면 커스텀 종목으로 자동 등록)
+     scheme: 화면에 보여줄 세트×횟수, fillReps: 입력창에 채울 횟수 */
+  var PROGRAMS = [
+    {
+      id: 'ppl', label: 'PPL', full: { ko: 'Push · Pull · Legs', en: 'Push · Pull · Legs' },
+      desc: {
+        ko: '밀기(Push) · 당기기(Pull) · 하체(Legs) 3일 순환. 6~10회 근비대 중심으로 주 3~6회 돌려요.',
+        en: 'Push · Pull · Legs rotation. Hypertrophy-focused 6–10 rep sets, run 3–6 days a week.'
+      },
+      note: {
+        ko: '팁: 세트마다 RPE 7~9를 남기고, 지난 기록보다 무게나 횟수를 하나씩 올려요.',
+        en: 'Tip: leave RPE 7–9 in reserve and beat your last session by a little weight or one more rep.'
+      },
+      days: [
+        {
+          name: { ko: 'Day 1 · Push', en: 'Day 1 · Push' },
+          items: [
+            { ex: 'bench', ko: '벤치프레스', en: 'Bench Press', scheme: { ko: '4세트 × 6–10회', en: '4 sets × 6–10 reps' }, fillReps: 8 },
+            { ex: 'ohp', ko: '오버헤드프레스', en: 'Overhead Press', scheme: { ko: '3세트 × 8–10회', en: '3 sets × 8–10 reps' }, fillReps: 8 },
+            { ex: 'incline_db_press', ko: '인클라인 덤벨프레스', en: 'Incline DB Press', scheme: { ko: '3세트 × 10–12회', en: '3 sets × 10–12 reps' }, fillReps: 10 },
+            { ex: 'lateral_raise', ko: '사이드 레터럴 레이즈', en: 'Lateral Raise', scheme: { ko: '3세트 × 12–15회', en: '3 sets × 12–15 reps' }, fillReps: 12 },
+            { ex: 'triceps_pushdown', ko: '트라이셉스 푸시다운', en: 'Triceps Pushdown', scheme: { ko: '3세트 × 10–12회', en: '3 sets × 10–12 reps' }, fillReps: 10 }
+          ]
+        },
+        {
+          name: { ko: 'Day 2 · Pull', en: 'Day 2 · Pull' },
+          items: [
+            { ex: 'deadlift', ko: '데드리프트', en: 'Deadlift', scheme: { ko: '3세트 × 5회', en: '3 sets × 5 reps' }, fillReps: 5 },
+            { ex: 'row', ko: '바벨로우', en: 'Barbell Row', scheme: { ko: '4세트 × 6–10회', en: '4 sets × 6–10 reps' }, fillReps: 8 },
+            { ex: 'pullup', ko: '풀업', en: 'Pull-up', scheme: { ko: '3세트 × 8–12회', en: '3 sets × 8–12 reps' }, fillReps: 8 },
+            { ex: 'lat_pulldown', ko: '랫풀다운', en: 'Lat Pulldown', scheme: { ko: '3세트 × 10–12회', en: '3 sets × 10–12 reps' }, fillReps: 10 },
+            { ex: 'face_pull', ko: '페이스 풀', en: 'Face Pull', scheme: { ko: '3세트 × 12–15회', en: '3 sets × 12–15 reps' }, fillReps: 12 },
+            { ex: 'barbell_curl', ko: '바벨 컬', en: 'Barbell Curl', scheme: { ko: '3세트 × 8–12회', en: '3 sets × 8–12 reps' }, fillReps: 10 }
+          ]
+        },
+        {
+          name: { ko: 'Day 3 · Legs', en: 'Day 3 · Legs' },
+          items: [
+            { ex: 'squat', ko: '스쿼트', en: 'Squat', scheme: { ko: '4세트 × 6–10회', en: '4 sets × 6–10 reps' }, fillReps: 8 },
+            { ex: 'rdl', ko: '루마니안 데드리프트', en: 'Romanian Deadlift', scheme: { ko: '3세트 × 8–10회', en: '3 sets × 8–10 reps' }, fillReps: 8 },
+            { ex: 'leg_press', ko: '레그 프레스', en: 'Leg Press', scheme: { ko: '3세트 × 10–12회', en: '3 sets × 10–12 reps' }, fillReps: 10 },
+            { ex: 'leg_curl', ko: '레그 컬', en: 'Leg Curl', scheme: { ko: '3세트 × 12–15회', en: '3 sets × 12–15 reps' }, fillReps: 12 },
+            { ex: 'calf_raise', ko: '카프 레이즈', en: 'Calf Raise', scheme: { ko: '4세트 × 12–15회', en: '4 sets × 12–15 reps' }, fillReps: 12 }
+          ]
+        }
+      ]
+    },
+    {
+      id: '531', label: '5/3/1', full: { ko: '짐 웬들러 5/3/1', en: "Jim Wendler's 5/3/1" },
+      desc: {
+        ko: '4일 스트렝스 프로그램. 트레이닝 맥스(TM = 1RM × 90%) 기준으로 메인 리프트를 5/3/1+로 돌리고 5×10 보조(Boring But Big)를 붙여요.',
+        en: 'Four-day strength program. Run the main lift as 5/3/1+ off a Training Max (TM = 90% of 1RM) and add 5×10 Boring But Big volume work.'
+      },
+      note: {
+        ko: '1주차 65/75/85% × 5 · 2주차 70/80/90% × 3 · 3주차 75/85/95% × 5/3/1+ · 4주차 디로드. 메인 마지막 세트는 AMRAP.',
+        en: 'Week 1 65/75/85% × 5 · Week 2 70/80/90% × 3 · Week 3 75/85/95% × 5/3/1+ · Week 4 deload. The last main set is AMRAP.'
+      },
+      days: [
+        {
+          name: { ko: 'Day 1 · 스쿼트', en: 'Day 1 · Squat' },
+          items: [
+            { ex: 'squat', tag: '5/3/1', ko: '스쿼트', en: 'Squat', scheme: { ko: '3세트 × 5/3/1+ (65–95% TM)', en: '3 sets × 5/3/1+ (65–95% TM)' }, fillReps: 5 },
+            { ex: 'squat', tag: 'BBB', ko: '스쿼트 · 보조', en: 'Squat · volume', scheme: { ko: '5세트 × 10회 (50–60% TM)', en: '5 sets × 10 reps (50–60% TM)' }, fillReps: 10 },
+            { ex: 'leg_curl', ko: '레그 컬', en: 'Leg Curl', scheme: { ko: '3세트 × 10–15회', en: '3 sets × 10–15 reps' }, fillReps: 12 },
+            { ex: 'calf_raise', ko: '카프 레이즈', en: 'Calf Raise', scheme: { ko: '3세트 × 15회', en: '3 sets × 15 reps' }, fillReps: 15 }
+          ]
+        },
+        {
+          name: { ko: 'Day 2 · 벤치프레스', en: 'Day 2 · Bench Press' },
+          items: [
+            { ex: 'bench', tag: '5/3/1', ko: '벤치프레스', en: 'Bench Press', scheme: { ko: '3세트 × 5/3/1+ (65–95% TM)', en: '3 sets × 5/3/1+ (65–95% TM)' }, fillReps: 5 },
+            { ex: 'bench', tag: 'BBB', ko: '벤치프레스 · 보조', en: 'Bench Press · volume', scheme: { ko: '5세트 × 10회 (50–60% TM)', en: '5 sets × 10 reps (50–60% TM)' }, fillReps: 10 },
+            { ex: 'row', tag: 'BBB', ko: '바벨로우', en: 'Barbell Row', scheme: { ko: '5세트 × 10회', en: '5 sets × 10 reps' }, fillReps: 10 },
+            { ex: 'triceps_pushdown', ko: '트라이셉스 푸시다운', en: 'Triceps Pushdown', scheme: { ko: '3세트 × 10–15회', en: '3 sets × 10–15 reps' }, fillReps: 12 }
+          ]
+        },
+        {
+          name: { ko: 'Day 3 · 데드리프트', en: 'Day 3 · Deadlift' },
+          items: [
+            { ex: 'deadlift', tag: '5/3/1', ko: '데드리프트', en: 'Deadlift', scheme: { ko: '3세트 × 5/3/1+ (65–95% TM)', en: '3 sets × 5/3/1+ (65–95% TM)' }, fillReps: 5 },
+            { ex: 'deadlift', tag: 'BBB', ko: '데드리프트 · 보조', en: 'Deadlift · volume', scheme: { ko: '5세트 × 10회 (50–60% TM)', en: '5 sets × 10 reps (50–60% TM)' }, fillReps: 10 },
+            { ex: 'pullup', ko: '풀업', en: 'Pull-up', scheme: { ko: '5세트 × 10회', en: '5 sets × 10 reps' }, fillReps: 10 },
+            { ex: 'row', ko: '바벨로우', en: 'Barbell Row', scheme: { ko: '5세트 × 10회', en: '5 sets × 10 reps' }, fillReps: 10 }
+          ]
+        },
+        {
+          name: { ko: 'Day 4 · 오버헤드프레스', en: 'Day 4 · Overhead Press' },
+          items: [
+            { ex: 'ohp', tag: '5/3/1', ko: '오버헤드프레스', en: 'Overhead Press', scheme: { ko: '3세트 × 5/3/1+ (65–95% TM)', en: '3 sets × 5/3/1+ (65–95% TM)' }, fillReps: 5 },
+            { ex: 'ohp', tag: 'BBB', ko: '오버헤드프레스 · 보조', en: 'Overhead Press · volume', scheme: { ko: '5세트 × 10회 (50–60% TM)', en: '5 sets × 10 reps (50–60% TM)' }, fillReps: 10 },
+            { ex: 'pullup', ko: '풀업', en: 'Pull-up', scheme: { ko: '5세트 × 10회', en: '5 sets × 10 reps' }, fillReps: 10 },
+            { ex: 'barbell_curl', ko: '바벨 컬', en: 'Barbell Curl', scheme: { ko: '3세트 × 10–12회', en: '3 sets × 10–12 reps' }, fillReps: 10 }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'gzclp', label: 'GZCLP', full: { ko: 'GZCLP 선형 증량', en: 'GZCLP linear progression' },
+      desc: {
+        ko: '코디 르페버의 GZCL을 초보용 선형 증량으로 바꾼 4일(A1·B1·A2·B2) 프로그램. T1은 5×3+, T2는 3×10, T3는 3×15예요.',
+        en: "Cody Lefever's GZCL adapted as a novice linear progression (A1·B1·A2·B2). T1 is 5×3+, T2 is 3×10, T3 is 3×15."
+      },
+      note: {
+        ko: 'T1 마지막 세트는 AMRAP(3회 이상). 5세트 모두 성공하면 다음에 무게를 올려요(하체 +5 kg, 상체 +2.5 kg). 실패하면 T2로 바꿔 같은 무게에 다시 도전.',
+        en: 'The last T1 set is AMRAP (3+). When all 5 sets succeed, add weight next time (+5 kg lower body, +2.5 kg upper). On a miss, switch to T2 and repeat the weight.'
+      },
+      days: [
+        {
+          name: { ko: 'A1', en: 'A1' },
+          items: [
+            { ex: 'squat', tag: 'T1', ko: '스쿼트', en: 'Squat', scheme: { ko: '5세트 × 3+회', en: '5 sets × 3+ reps' }, fillReps: 3 },
+            { ex: 'bench', tag: 'T2', ko: '벤치프레스', en: 'Bench Press', scheme: { ko: '3세트 × 10회', en: '3 sets × 10 reps' }, fillReps: 10 },
+            { ex: 'lat_pulldown', tag: 'T3', ko: '랫풀다운', en: 'Lat Pulldown', scheme: { ko: '3세트 × 15회', en: '3 sets × 15 reps' }, fillReps: 15 },
+            { ex: 'barbell_curl', tag: 'T3', ko: '바벨 컬', en: 'Barbell Curl', scheme: { ko: '3세트 × 15회', en: '3 sets × 15 reps' }, fillReps: 15 }
+          ]
+        },
+        {
+          name: { ko: 'B1', en: 'B1' },
+          items: [
+            { ex: 'ohp', tag: 'T1', ko: '오버헤드프레스', en: 'Overhead Press', scheme: { ko: '5세트 × 3+회', en: '5 sets × 3+ reps' }, fillReps: 3 },
+            { ex: 'deadlift', tag: 'T2', ko: '데드리프트', en: 'Deadlift', scheme: { ko: '3세트 × 10회', en: '3 sets × 10 reps' }, fillReps: 10 },
+            { ex: 'pullup', tag: 'T3', ko: '풀업', en: 'Pull-up', scheme: { ko: '3세트 × 15회', en: '3 sets × 15 reps' }, fillReps: 15 },
+            { ex: 'face_pull', tag: 'T3', ko: '페이스 풀', en: 'Face Pull', scheme: { ko: '3세트 × 15회', en: '3 sets × 15 reps' }, fillReps: 15 }
+          ]
+        },
+        {
+          name: { ko: 'A2', en: 'A2' },
+          items: [
+            { ex: 'bench', tag: 'T1', ko: '벤치프레스', en: 'Bench Press', scheme: { ko: '5세트 × 3+회', en: '5 sets × 3+ reps' }, fillReps: 3 },
+            { ex: 'squat', tag: 'T2', ko: '스쿼트', en: 'Squat', scheme: { ko: '3세트 × 10회', en: '3 sets × 10 reps' }, fillReps: 10 },
+            { ex: 'lat_pulldown', tag: 'T3', ko: '랫풀다운', en: 'Lat Pulldown', scheme: { ko: '3세트 × 15회', en: '3 sets × 15 reps' }, fillReps: 15 },
+            { ex: 'triceps_pushdown', tag: 'T3', ko: '트라이셉스 푸시다운', en: 'Triceps Pushdown', scheme: { ko: '3세트 × 15회', en: '3 sets × 15 reps' }, fillReps: 15 }
+          ]
+        },
+        {
+          name: { ko: 'B2', en: 'B2' },
+          items: [
+            { ex: 'deadlift', tag: 'T1', ko: '데드리프트', en: 'Deadlift', scheme: { ko: '5세트 × 3+회', en: '5 sets × 3+ reps' }, fillReps: 3 },
+            { ex: 'ohp', tag: 'T2', ko: '오버헤드프레스', en: 'Overhead Press', scheme: { ko: '3세트 × 10회', en: '3 sets × 10 reps' }, fillReps: 10 },
+            { ex: 'row', tag: 'T3', ko: '바벨로우', en: 'Barbell Row', scheme: { ko: '3세트 × 15회', en: '3 sets × 15 reps' }, fillReps: 15 },
+            { ex: 'rdl', tag: 'T3', ko: '루마니안 데드리프트', en: 'Romanian Deadlift', scheme: { ko: '3세트 × 15회', en: '3 sets × 15 reps' }, fillReps: 15 }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'nsuns', label: 'nSuns', full: { ko: 'nSuns 5/3/1 LP · 5일', en: 'nSuns 5/3/1 LP · 5-day' },
+      desc: {
+        ko: 'r/nsuns에서 퍼진 5일 고볼륨 프로그램. 메인 T1(5/3/1+) 뒤에 보조 T2 리프트를 이어서 하고, 마지막에 액세서리로 마무리해요.',
+        en: 'The 5-day high-volume program from r/nsuns. After the T1 main lift (5/3/1+), hit a T2 backup lift, then finish with accessories.'
+      },
+      note: {
+        ko: 'T1은 9세트 램프업(75% → 95%+ AMRAP), T2는 8세트 5/3/1 구조예요. 보조 무게는 T1의 약 50~60%에서 시작해요.',
+        en: 'T1 is a 9-set ramp (75% → 95%+ AMRAP); T2 uses an 8-set 5/3/1 structure. Start T2 around 50–60% of T1.'
+      },
+      days: [
+        {
+          name: { ko: 'Day 1 · 벤치 + 오버헤드프레스', en: 'Day 1 · Bench + OHP' },
+          items: [
+            { ex: 'bench', tag: 'T1', ko: '벤치프레스', en: 'Bench Press', scheme: { ko: '9세트 × 5/3/1+ (75–95%+ AMRAP)', en: '9 sets × 5/3/1+ (75–95%+ AMRAP)' }, fillReps: 5 },
+            { ex: 'ohp', tag: 'T2', ko: '오버헤드프레스', en: 'Overhead Press', scheme: { ko: '8세트 × 5/3/1', en: '8 sets × 5/3/1' }, fillReps: 5 },
+            { ex: 'pullup', ko: '풀업', en: 'Pull-up', scheme: { ko: '3세트 × 8–12회', en: '3 sets × 8–12 reps' }, fillReps: 8 },
+            { ex: 'row', ko: '바벨로우', en: 'Barbell Row', scheme: { ko: '3세트 × 8–12회', en: '3 sets × 8–12 reps' }, fillReps: 8 },
+            { ex: 'barbell_curl', ko: '바벨 컬', en: 'Barbell Curl', scheme: { ko: '3세트 × 10–12회', en: '3 sets × 10–12 reps' }, fillReps: 10 }
+          ]
+        },
+        {
+          name: { ko: 'Day 2 · 스쿼트 + 스모 데드리프트', en: 'Day 2 · Squat + Sumo Deadlift' },
+          items: [
+            { ex: 'squat', tag: 'T1', ko: '스쿼트', en: 'Squat', scheme: { ko: '9세트 × 5/3/1+ (75–95%+ AMRAP)', en: '9 sets × 5/3/1+ (75–95%+ AMRAP)' }, fillReps: 5 },
+            { ex: 'sumo_deadlift', tag: 'T2', ko: '스모 데드리프트', en: 'Sumo Deadlift', scheme: { ko: '8세트 × 5/3/1', en: '8 sets × 5/3/1' }, fillReps: 5 },
+            { ex: 'leg_press', ko: '레그 프레스', en: 'Leg Press', scheme: { ko: '3세트 × 10–12회', en: '3 sets × 10–12 reps' }, fillReps: 10 },
+            { ex: 'leg_curl', ko: '레그 컬', en: 'Leg Curl', scheme: { ko: '3세트 × 10–12회', en: '3 sets × 10–12 reps' }, fillReps: 10 },
+            { ex: 'calf_raise', ko: '카프 레이즈', en: 'Calf Raise', scheme: { ko: '3세트 × 12–15회', en: '3 sets × 12–15 reps' }, fillReps: 12 }
+          ]
+        },
+        {
+          name: { ko: 'Day 3 · 오버헤드프레스 + 인클라인 벤치', en: 'Day 3 · OHP + Incline Bench' },
+          items: [
+            { ex: 'ohp', tag: 'T1', ko: '오버헤드프레스', en: 'Overhead Press', scheme: { ko: '9세트 × 5/3/1+ (75–95%+ AMRAP)', en: '9 sets × 5/3/1+ (75–95%+ AMRAP)' }, fillReps: 5 },
+            { ex: 'incline_bench', tag: 'T2', ko: '인클라인 벤치프레스', en: 'Incline Bench Press', scheme: { ko: '5세트 × 5+회', en: '5 sets × 5+ reps' }, fillReps: 5 },
+            { ex: 'lat_pulldown', ko: '랫풀다운', en: 'Lat Pulldown', scheme: { ko: '3세트 × 10–12회', en: '3 sets × 10–12 reps' }, fillReps: 10 },
+            { ex: 'lateral_raise', ko: '사이드 레터럴 레이즈', en: 'Lateral Raise', scheme: { ko: '3세트 × 12–15회', en: '3 sets × 12–15 reps' }, fillReps: 12 },
+            { ex: 'triceps_pushdown', ko: '트라이셉스 푸시다운', en: 'Triceps Pushdown', scheme: { ko: '3세트 × 10–12회', en: '3 sets × 10–12 reps' }, fillReps: 10 }
+          ]
+        },
+        {
+          name: { ko: 'Day 4 · 데드리프트 + 프론트 스쿼트', en: 'Day 4 · Deadlift + Front Squat' },
+          items: [
+            { ex: 'deadlift', tag: 'T1', ko: '데드리프트', en: 'Deadlift', scheme: { ko: '9세트 × 5/3/1+ (75–95%+ AMRAP)', en: '9 sets × 5/3/1+ (75–95%+ AMRAP)' }, fillReps: 5 },
+            { ex: 'front_squat', tag: 'T2', ko: '프론트 스쿼트', en: 'Front Squat', scheme: { ko: '3세트 × 5+회', en: '3 sets × 5+ reps' }, fillReps: 5 },
+            { ex: 'leg_press', ko: '레그 프레스', en: 'Leg Press', scheme: { ko: '3세트 × 10–12회', en: '3 sets × 10–12 reps' }, fillReps: 10 },
+            { ex: 'leg_curl', ko: '레그 컬', en: 'Leg Curl', scheme: { ko: '3세트 × 10–12회', en: '3 sets × 10–12 reps' }, fillReps: 10 },
+            { ex: 'calf_raise', ko: '카프 레이즈', en: 'Calf Raise', scheme: { ko: '3세트 × 12–15회', en: '3 sets × 12–15 reps' }, fillReps: 12 }
+          ]
+        },
+        {
+          name: { ko: 'Day 5 · 벤치 + 클로즈그립 벤치', en: 'Day 5 · Bench + Close-Grip Bench' },
+          items: [
+            { ex: 'bench', tag: 'T1', ko: '벤치프레스', en: 'Bench Press', scheme: { ko: '9세트 × 5/3/1+ (75–95%+ AMRAP)', en: '9 sets × 5/3/1+ (75–95%+ AMRAP)' }, fillReps: 5 },
+            { ex: 'close_grip_bench', tag: 'T2', ko: '클로즈그립 벤치프레스', en: 'Close-Grip Bench Press', scheme: { ko: '5세트 × 5+회', en: '5 sets × 5+ reps' }, fillReps: 5 },
+            { ex: 'row', ko: '바벨로우', en: 'Barbell Row', scheme: { ko: '3세트 × 8–12회', en: '3 sets × 8–12 reps' }, fillReps: 8 },
+            { ex: 'pullup', ko: '풀업', en: 'Pull-up', scheme: { ko: '3세트 × 8–12회', en: '3 sets × 8–12 reps' }, fillReps: 8 },
+            { ex: 'lateral_raise', ko: '사이드 레터럴 레이즈', en: 'Lateral Raise', scheme: { ko: '3세트 × 12–15회', en: '3 sets × 12–15 reps' }, fillReps: 12 }
+          ]
+        }
+      ]
+    }
+  ];
 
   var TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.9 12.5h9.2L17.5 7M10 11v5.5M14 11v5.5"/></svg>';
   var TROPHY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 2.5M17 6h2.5A2.5 2.5 0 0 1 17 8.5"/><path d="M12 14v3M8.5 20h7M10 17h4v3h-4z"/></svg>';
@@ -907,10 +1292,10 @@ dialog.dialog::backdrop { background: rgba(10, 14, 16, 0.58); }
       logTitle: '오늘 기록', logSub: '세트를 기록하면 이중 보정 e1RM과 PR을 바로 계산하고, 휴식 타이머를 시작해요.',
       exPick: '종목', exAdd: '종목 추가', exAddLabel: '새 종목 이름', exAddPlaceholder: '예: 인클라인 덤벨프레스', exSave: '추가', cancel: '취소', exAdded: '종목을 추가했어요',
       weight: '무게', reps: '횟수', rpe: 'RPE', rpeHint: '6 쉬움 · 10 한계',
-      prevBtn: '이전 기록 불러오기', logBtn: '세트 완료',
+      prevBtn: '지난 기록 채우기', logBtn: '세트 완료',
       prevHintLast: '최근 기록: {load} ({d})', prevHintNone: '이 종목의 기록이 아직 없어요.',
       errWeightEmpty: '무게를 입력하세요.', errWeightRange: '무게는 0~999 사이로 입력하세요.', errRepsEmpty: '횟수를 입력하세요.', errRepsRange: '횟수는 1~50 사이 정수로 입력하세요.',
-      prevLoaded: '이전 기록을 불러왔어요',
+      prevLoaded: '지난 기록을 채웠어요',
 
       timerTitle: '휴식 타이머', timerIdle: '대기', timerRunning: '휴식 중', timerPaused: '일시정지', timerDone: '휴식 끝',
       preset60: '60초', preset60Name: '대사', preset90: '90초', preset90Name: '근비대', preset150: '150초', preset150Name: '스트렝스',
@@ -919,10 +1304,12 @@ dialog.dialog::backdrop { background: rgba(10, 14, 16, 0.58); }
       start: '시작', pause: '일시정지', resume: '계속', restart: '다시 시작', skip: '건너뛰기',
       timerDoneToast: '휴식 끝! 다음 세트 가자',
 
-      nextTitle: '다음 목표', nextNone: '이 종목을 기록하면 다음 목표를 제안해요.', nextFirstMore: '이 종목의 첫 세션이에요. 같은 무게로 {r}회에 도전해 보세요.',
+      nextTitle: '다음 목표', nextNone: '기록이 아직 없어요. 첫 세션은 3세트 × 8~10회, RPE 8을 목표로 해보세요.',
       nextLabel: '다음 목표', nextApply: '입력에 넣기', nextApplied: '입력에 넣었어요',
-      nextUp: '지난 세션보다 e1RM {d}, 볼륨 {dv}. 같은 횟수로 무게를 올려요.',
-      nextHold: '지난 세션과 e1RM이 같거나 낮아요. 같은 무게로 {r}회에 도전해요.',
+      nextLastMeta: '지난 세트: {load} · RPE {rpe} · {d}',
+      nextUpReason: '지난 세트 RPE {rpe} · 여유가 있었어요. 같은 횟수로 무게를 {d} 올려요.',
+      nextHoldReason: '지난 세트 RPE {rpe} · 한계에 가까웠어요. 같은 무게로 {r}회에 도전해요.',
+      nextRule: '규칙: 지난 세트 RPE 8 이하 → 무게 +2.5 kg · RPE 9~10 → 무게 유지 +1회',
 
       todaySetsTitle: '오늘의 세트', todayTotal: '{sets} · 총 볼륨 {v}', todayEmpty: '오늘 기록이 아직 없어요. 위에서 첫 세트를 기록해 보세요.',
       deleteAria: '세트 삭제', setDeleted: '세트를 지웠어요', prBadge: 'PR',
@@ -957,6 +1344,25 @@ dialog.dialog::backdrop { background: rgba(10, 14, 16, 0.58); }
       shareCardHeadline: '오운완 PR 달성!', shareCardSub: '오늘 운동 완료 · 개인 최고 기록', shareCardEmpty: '아직 기록이 없어요',
       shareCardE1rm: '최고 e1RM', shareCardE1rmSub: '이 세트 기준', shareCardWeight: '최고 중량', shareCardVol: '세션 볼륨',
 
+      programTitle: '프로그램 프리셋', programSub: 'PPL · 5/3/1 · GZCLP · nSuns 중 하나를 고르면 오늘의 추천 루틴을 보여줘요. 종목을 누르면 기록 입력창에 바로 채워져요.',
+      programAria: '프로그램 프리셋', programEmpty: '프로그램을 고르면 오늘의 루틴이 여기에 표시돼요.', programDaysAria: '루틴 데이 선택',
+      programTodayBadge: '오늘', programTodayHead: '오늘의 추천 루틴', programPickDay: '선택한 루틴', programFill: '입력에 넣기',
+      programFilled: '{ex} · {load} 입력을 채웠어요', programFilledEx: '{ex} 종목을 선택했어요. 무게를 입력하세요.',
+
+      growthTitle: 'e1RM 성장 그래프', growthSub: '종목별 최근 12회 e1RM 추이예요. 최고점을 강조해서 보여줘요.', growthEx: '종목', growthAria: 'e1RM 성장 그래프',
+      growthEmptyNone: '아직 기록이 없어요. 세트를 2번 이상 기록하면 성장 그래프가 그려져요.', growthEmptyOne: '기록이 1회뿐이에요. 2회 이상 쌓이면 성장 그래프를 볼 수 있어요.',
+      growthStatLatest: '최근 e1RM', growthStatPeak: '최고 e1RM', growthStatChange: '변화', growthStatSessions: '기록', growthStatSessionsVal: '{n}회', growthPeakLabel: '최고',
+
+      dataTitle: '기록 보호 · 백업', dataSub: '기록은 이 브라우저에만 저장돼요. 폰을 바꾸거나 캐시를 지우기 전에 백업해 두세요.',
+      backupBtn: '기록 백업 (.json)', restoreBtn: '기록 복원 (.json)', csvBtn: '엑셀용 내보내기 (.csv)', installBtn: '홈 화면에 설치',
+      installNote: '브라우저 메뉴의 "홈 화면에 추가"로도 앱처럼 설치할 수 있어요. 서버 없이 오프라인에서도 열려요.',
+      backupDone: 'JSON 백업 파일을 저장했어요', csvDone: 'CSV 파일을 저장했어요 (UTF-8 BOM)', csvEmpty: '내보낼 세트 기록이 없어요.',
+      restoreReadErr: '파일을 읽지 못했어요. JSON 백업 파일인지 확인해 주세요.',
+      restoreInvalid: 'PR 코치 백업 파일이 아니에요. 이 앱에서 내보낸 .json 파일을 선택해 주세요.',
+      restoreSummary: '가져올 세트 {sets}개 · 새 종목 {custom}개 · 마지막 기록 {date}',
+      restoreMerge: '병합 (기존 기록 유지)', restoreOverwrite: '덮어쓰기 (기존 기록 교체)',
+      restoreMerged: '백업을 병합했어요 · {added} 추가 · 전체 {total}', restoreOverwritten: '백업으로 덮어썼어요 · {n}',
+
       scienceFoot: '1RM 수치는 추정값이에요. 실제 1RM은 안전 요원과 함께 측정하세요. 기록은 이 브라우저(localStorage)에만 저장돼요.'
     },
     en: {
@@ -968,10 +1374,10 @@ dialog.dialog::backdrop { background: rgba(10, 14, 16, 0.58); }
       logTitle: "Today's Log", logSub: 'Log a set to get your dual-corrected e1RM, PR checks, and an automatic rest timer.',
       exPick: 'Exercise', exAdd: 'Add exercise', exAddLabel: 'New exercise name', exAddPlaceholder: 'e.g. Incline DB Press', exSave: 'Add', cancel: 'Cancel', exAdded: 'Exercise added',
       weight: 'Weight', reps: 'Reps', rpe: 'RPE', rpeHint: '6 easy · 10 max',
-      prevBtn: 'Load last set', logBtn: 'Log set',
+      prevBtn: 'Fill last set', logBtn: 'Log set',
       prevHintLast: 'Last: {load} ({d})', prevHintNone: 'No sets logged for this exercise yet.',
       errWeightEmpty: 'Enter a weight.', errWeightRange: 'Enter a weight from 0 to 999.', errRepsEmpty: 'Enter reps.', errRepsRange: 'Enter whole-number reps from 1 to 50.',
-      prevLoaded: 'Last set loaded',
+      prevLoaded: 'Last set filled',
 
       timerTitle: 'Rest timer', timerIdle: 'Idle', timerRunning: 'Resting', timerPaused: 'Paused', timerDone: 'Rest done',
       preset60: '60s', preset60Name: 'Metabolic', preset90: '90s', preset90Name: 'Hypertrophy', preset150: '150s', preset150Name: 'Strength',
@@ -980,10 +1386,12 @@ dialog.dialog::backdrop { background: rgba(10, 14, 16, 0.58); }
       start: 'Start', pause: 'Pause', resume: 'Resume', restart: 'Restart', skip: 'Skip',
       timerDoneToast: 'Rest done. Next set!',
 
-      nextTitle: 'Next target', nextNone: 'Log this exercise to get a next target.', nextFirstMore: 'First session for this exercise. Try {r} reps at the same weight.',
+      nextTitle: 'Next target', nextNone: 'No sets yet. In your first session, aim for 3 sets × 8–10 reps at RPE 8.',
       nextLabel: 'Next target', nextApply: 'Use this', nextApplied: 'Filled in the form',
-      nextUp: 'e1RM {d} and volume {dv} vs the last session. Add weight at the same reps.',
-      nextHold: 'e1RM matches or trails the last session. Aim for {r} reps at the same weight.',
+      nextLastMeta: 'Last set: {load} · RPE {rpe} · {d}',
+      nextUpReason: 'Last set RPE {rpe} — you had room. Add {d} at the same reps.',
+      nextHoldReason: 'Last set RPE {rpe} — close to max. Same weight, go for {r} reps.',
+      nextRule: 'Rule: last set RPE ≤ 8 → +5 lbs · RPE 9–10 → same weight, +1 rep',
 
       todaySetsTitle: "Today's sets", todayTotal: '{sets} · volume {v}', todayEmpty: 'Nothing logged today yet. Log your first set above.',
       deleteAria: 'Delete set', setDeleted: 'Set deleted', prBadge: 'PR',
@@ -1017,6 +1425,25 @@ dialog.dialog::backdrop { background: rgba(10, 14, 16, 0.58); }
       shareSaved: 'PNG saved.', shareNotSupported: 'File sharing is not available here, so the PNG was saved instead.', shareErr: 'Could not make the card. Try again.',
       shareCardHeadline: 'NEW PR UNLOCKED', shareCardSub: 'Workout done · Personal record', shareCardEmpty: 'No records yet',
       shareCardE1rm: 'Best e1RM', shareCardE1rmSub: 'from this set', shareCardWeight: 'Top weight', shareCardVol: 'Session volume',
+
+      programTitle: 'Program presets', programSub: "Pick PPL, 5/3/1, GZCLP, or nSuns to see today's recommended routine. Tap an exercise to fill the log form.",
+      programAria: 'Program presets', programEmpty: "Pick a program to see today's routine here.", programDaysAria: 'Routine day',
+      programTodayBadge: 'Today', programTodayHead: "Today's recommended routine", programPickDay: 'Selected routine', programFill: 'Fill',
+      programFilled: '{ex} · {load} filled into the form', programFilledEx: '{ex} selected. Enter the weight.',
+
+      growthTitle: 'e1RM growth graph', growthSub: 'Your last 12 sessions of e1RM by exercise, with the peak highlighted.', growthEx: 'Exercise', growthAria: 'e1RM growth graph',
+      growthEmptyNone: 'No records yet. Log sets on 2 or more days to draw the growth graph.', growthEmptyOne: 'Only 1 session so far. The graph appears once you have 2 or more.',
+      growthStatLatest: 'Latest e1RM', growthStatPeak: 'Peak e1RM', growthStatChange: 'Change', growthStatSessions: 'Sessions', growthStatSessionsVal: '{n} sessions', growthPeakLabel: 'Peak',
+
+      dataTitle: 'Data protection & backup', dataSub: 'Records live only in this browser. Back them up before changing phones or clearing site data.',
+      backupBtn: 'Back up (.json)', restoreBtn: 'Restore (.json)', csvBtn: 'Export for Excel (.csv)', installBtn: 'Install app',
+      installNote: 'You can also install from your browser menu ("Add to Home Screen"). It opens offline too.',
+      backupDone: 'JSON backup saved', csvDone: 'CSV saved (UTF-8 BOM)', csvEmpty: 'No sets to export.',
+      restoreReadErr: "Couldn't read the file. Check that it's a PR Coach JSON backup.",
+      restoreInvalid: 'Not a PR Coach backup file. Choose a .json exported from this app.',
+      restoreSummary: 'Import: {sets} sets · {custom} new exercises · last {date}',
+      restoreMerge: 'Merge (keep current)', restoreOverwrite: 'Overwrite (replace current)',
+      restoreMerged: 'Backup merged · {added} added · {total}', restoreOverwritten: 'Restored from backup · {n}',
 
       scienceFoot: "1RM values are estimates. Test a true 1RM only with a spotter. Records stay in this browser's localStorage."
     }
@@ -1064,6 +1491,10 @@ dialog.dialog::backdrop { background: rgba(10, 14, 16, 0.58); }
 
   /* ── state ────────────────────────────────── */
   var state = { lang: 'ko', ex: 'bench', sets: [], custom: [], presetSec: 90, rpe: 8 };
+  var progState = { id: null, day: 0 };
+  var graphExId = null;
+  var pendingRestore = null;
+  var installPrompt = null;
   var calc = { wKg: 100, reps: 5 };
   var plate = { targetKg: 100 };
   var timer = { state: 'idle', total: 90, endsAt: 0, remaining: 90000, interval: null };
@@ -1184,6 +1615,16 @@ dialog.dialog::backdrop { background: rgba(10, 14, 16, 0.58); }
     state.custom = Array.isArray(custom) ? custom.filter(function (c) { return c && c.id && c.ko; }) : [];
     var ps = storeGet(KEYS.preset, 90);
     state.presetSec = [60, 90, 150].indexOf(ps) >= 0 ? ps : 90;
+    var pr = storeGet(KEYS.program, null);
+    if (pr && typeof pr === 'object' && pr.id) {
+      for (var pi = 0; pi < PROGRAMS.length; pi++) {
+        if (PROGRAMS[pi].id === pr.id) {
+          var pday = Math.floor(Number(pr.day));
+          progState = { id: pr.id, day: (pday >= 0 && pday < PROGRAMS[pi].days.length) ? pday : 0 };
+          break;
+        }
+      }
+    }
     calc.wKg = state.lang === 'en' ? 225 / KG2LB : 100;
     calc.reps = 5;
     plate.targetKg = state.lang === 'en' ? 225 / KG2LB : 100;
@@ -1347,7 +1788,7 @@ dialog.dialog::backdrop { background: rgba(10, 14, 16, 0.58); }
     storeSet(KEYS.sets, state.sets);
 
     if (prs.e1rm || prs.weight || prs.volume) toastPR(set, prs);
-    renderToday(); renderPrevHint(); renderNextTarget(); renderPRBoard(); renderShare();
+    renderToday(); renderPrevHint(); renderNextTarget(); renderPRBoard(); renderShare(); renderGraph();
     startTimer(state.presetSec);
   }
 
@@ -1402,74 +1843,420 @@ dialog.dialog::backdrop { background: rgba(10, 14, 16, 0.58); }
   function deleteSet(id) {
     state.sets = state.sets.filter(function (s) { return s.id !== id; });
     storeSet(KEYS.sets, state.sets);
-    renderToday(); renderPrevHint(); renderNextTarget(); renderPRBoard(); renderShare();
+    renderToday(); renderPrevHint(); renderNextTarget(); renderPRBoard(); renderShare(); renderGraph();
     toast({ title: t('setDeleted') });
   }
 
-  /* ── next target ──────────────────────────── */
-  function sessionSummary(exId) {
-    var list = state.sets.filter(function (s) { return s.ex === exId; });
-    if (!list.length) return null;
-    var byDay = {};
-    list.forEach(function (s) { var k = dayKey(s.ts); if (!byDay[k]) byDay[k] = []; byDay[k].push(s); });
-    var days = Object.keys(byDay).sort();
-    function summarize(arr) {
-      var top = arr[0];
-      arr.forEach(function (s) { if (s.w > top.w || (s.w === top.w && s.reps > top.reps)) top = s; });
-      return {
-        vol: arr.reduce(function (a, s) { return a + s.w * s.reps; }, 0),
-        bestE: arr.reduce(function (a, s) { return Math.max(a, e1rmCalc(s.w, s.reps)); }, 0),
-        count: arr.length, top: top
-      };
+  /* ── next target: smart progressive overload ── */
+  function smartTargetFor(exId) {
+    var last = lastSetFor(exId);
+    if (!last) return { hasData: false, last: null, targetWKg: 0, targetReps: 0, type: 'none', deltaKg: 0 };
+    if (!(last.w > 0)) {
+      // bodyweight exercise: keep bodyweight and add a rep
+      return { hasData: true, last: last, targetWKg: 0, targetReps: last.reps + 1, type: 'hold', deltaKg: 0 };
     }
-    return {
-      cur: summarize(byDay[days[days.length - 1]]),
-      prev: days.length > 1 ? summarize(byDay[days[days.length - 2]]) : null
-    };
+    if (last.rpe <= 8) {
+      var step = incWeightKg();
+      return { hasData: true, last: last, targetWKg: last.w + step, targetReps: last.reps, type: 'up', deltaKg: step };
+    }
+    return { hasData: true, last: last, targetWKg: last.w, targetReps: last.reps + 1, type: 'hold', deltaKg: 0 };
   }
   function renderNextTarget() {
     var box = $('#nextTarget');
     box.innerHTML = '';
-    var info = sessionSummary(state.ex);
-    if (!info) {
+    var ta = smartTargetFor(state.ex);
+    if (!ta.hasData) {
       var p0 = document.createElement('p'); p0.className = 'next-empty'; p0.textContent = t('nextNone');
       box.appendChild(p0); return;
     }
-    var diffE = 0, diffV = 0;
-    var targetWKg, targetReps, reason;
-    if (!info.prev) {
-      // first session for this exercise: build from the latest set of the session
-      var latest = info.cur.top;
-      state.sets.forEach(function (s) { if (s.ex === state.ex && s.ts >= latest.ts) latest = s; });
-      targetWKg = latest.w;
-      targetReps = latest.reps + 1;
-      reason = tf('nextFirstMore', { r: targetReps });
-    } else {
-      diffE = info.cur.bestE - info.prev.bestE;
-      diffV = info.cur.vol - info.prev.vol;
-      if (diffE > 1e-6) {
-        targetWKg = info.cur.top.w + incWeightKg();
-        targetReps = info.cur.top.reps;
-        reason = tf('nextUp', { d: fmtSigned(diffE), dv: fmtSigned(diffV) });
-      } else {
-        targetWKg = info.cur.top.w;
-        targetReps = info.cur.top.reps + 1;
-        reason = tf('nextHold', { r: targetReps });
-      }
-    }
+    var last = ta.last;
     var line = document.createElement('p'); line.className = 'next-line';
-    line.innerHTML = esc(t('nextLabel')) + ' <strong>' + esc(fmtSetLoad(targetWKg, targetReps)) + '</strong>';
-    var rs = document.createElement('p'); rs.className = 'next-reason'; rs.textContent = reason;
+    line.innerHTML = esc(t('nextLabel')) + ' <strong>' + esc(fmtSetLoad(ta.targetWKg, ta.targetReps)) + '</strong>';
+    var meta = document.createElement('p'); meta.className = 'note next-last';
+    meta.textContent = tf('nextLastMeta', { load: fmtSetLoad(last.w, last.reps), rpe: last.rpe, d: fmtDateShort(last.ts) });
+    var rs = document.createElement('p'); rs.className = 'next-reason';
+    rs.textContent = ta.type === 'up'
+      ? tf('nextUpReason', { rpe: last.rpe, d: fmtSigned(ta.deltaKg) })
+      : tf('nextHoldReason', { rpe: last.rpe, r: ta.targetReps });
     var btn = document.createElement('button');
     btn.type = 'button'; btn.className = 'btn btn-ghost btn-sm'; btn.id = 'btnApplyTarget';
     btn.textContent = t('nextApply');
     btn.addEventListener('click', function () {
-      $('#inWeight').value = String(toInputFromKg(targetWKg));
-      $('#inReps').value = String(targetReps);
+      $('#inWeight').value = String(toInputFromKg(ta.targetWKg));
+      $('#inReps').value = String(ta.targetReps);
       clearErrors();
-      toast({ title: t('nextApplied'), sub: fmtSetLoad(targetWKg, targetReps) });
+      toast({ title: t('nextApplied'), sub: fmtSetLoad(ta.targetWKg, ta.targetReps) });
     });
-    box.appendChild(line); box.appendChild(rs); box.appendChild(btn);
+    box.appendChild(line); box.appendChild(meta); box.appendChild(rs); box.appendChild(btn);
+  }
+
+  /* ── program presets ─────────────────────── */
+  function currentProgram() {
+    for (var i = 0; i < PROGRAMS.length; i++) if (PROGRAMS[i].id === progState.id) return PROGRAMS[i];
+    return null;
+  }
+  function recommendedDayIndex(prog) {
+    var mon = (new Date().getDay() + 6) % 7; // Mon = 0
+    return mon % prog.days.length;
+  }
+  function ensureProgramExercise(item) {
+    for (var i = 0; i < BUILTIN.length; i++) if (BUILTIN[i].id === item.ex) return item.ex;
+    for (var j = 0; j < state.custom.length; j++) {
+      if (state.custom[j].id === item.ex) return item.ex;
+    }
+    for (var k = 0; k < state.custom.length; k++) {
+      if (state.custom[k].ko === item.ko && (state.custom[k].en || state.custom[k].ko) === item.en) return state.custom[k].id;
+    }
+    var entry = { id: item.ex, ko: item.ko, en: item.en };
+    state.custom.push(entry);
+    storeSet(KEYS.custom, state.custom);
+    return entry.id;
+  }
+  function fillFromRoutine(item) {
+    var exId = ensureProgramExercise(item);
+    state.ex = exId; customFormOpen = false; renderCustomForm();
+    var ta = smartTargetFor(exId);
+    var reps = item.fillReps || 8;
+    var wInput = $('#inWeight'), rInput = $('#inReps');
+    var isBodyweight = exId === 'pullup';
+    if (ta.hasData) wInput.value = String(toInputFromKg(ta.targetWKg));
+    else if (isBodyweight) wInput.value = '0';
+    else wInput.value = '';
+    rInput.value = String(reps);
+    clearErrors();
+    renderExercises(); renderPrevHint(); renderNextTarget(); renderGraph();
+    if (ta.hasData || isBodyweight) {
+      toast({ title: tf('programFilled', { ex: exName(exId), load: fmtSetLoad(ta.hasData ? ta.targetWKg : 0, reps) }) });
+    } else {
+      toast({ title: tf('programFilledEx', { ex: exName(exId) }) });
+    }
+  }
+  function renderProgram() {
+    var row = $('#progRow');
+    if (!row) return;
+    row.innerHTML = '';
+    PROGRAMS.forEach(function (p) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'prog-chip';
+      b.setAttribute('aria-pressed', progState.id === p.id ? 'true' : 'false');
+      b.setAttribute('data-prog', p.id);
+      b.innerHTML = '<strong>' + esc(p.label) + '</strong><span>' + esc(p.full[state.lang]) + '</span>';
+      b.addEventListener('click', function () {
+        if (progState.id === p.id) { progState.id = null; progState.day = 0; }
+        else { progState.id = p.id; progState.day = recommendedDayIndex(p); }
+        storeSet(KEYS.program, progState);
+        renderProgram();
+      });
+      row.appendChild(b);
+    });
+    var prog = currentProgram();
+    var empty = $('#progEmpty'), detail = $('#progDetail');
+    if (!prog) { empty.hidden = false; detail.hidden = true; return; }
+    empty.hidden = true; detail.hidden = false;
+    var rec = recommendedDayIndex(prog);
+    if (!(progState.day >= 0 && progState.day < prog.days.length)) progState.day = rec;
+    $('#progDesc').textContent = prog.desc[state.lang];
+    var daysEl = $('#progDays'); daysEl.innerHTML = '';
+    prog.days.forEach(function (day, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'prog-day'; b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', i === progState.day ? 'true' : 'false');
+      b.setAttribute('data-day', String(i));
+      b.innerHTML = esc(day.name[state.lang]) + (i === rec ? ' <span class="prog-today">' + esc(t('programTodayBadge')) + '</span>' : '');
+      b.addEventListener('click', function () { progState.day = i; storeSet(KEYS.program, progState); renderProgram(); });
+      daysEl.appendChild(b);
+    });
+    var day = prog.days[progState.day];
+    $('#progSubhead').textContent = (progState.day === rec ? t('programTodayHead') : t('programPickDay')) + ' · ' + day.name[state.lang];
+    $('#progNote').textContent = prog.note[state.lang];
+    var list = $('#progList'); list.innerHTML = '';
+    day.items.forEach(function (it) {
+      var li = document.createElement('li');
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'prog-item'; btn.setAttribute('data-ex', it.ex);
+      var exId = null;
+      for (var i = 0; i < BUILTIN.length; i++) if (BUILTIN[i].id === it.ex) { exId = it.ex; break; }
+      if (!exId) for (var j = 0; j < state.custom.length; j++) if (state.custom[j].id === it.ex || (state.custom[j].ko === it.ko && (state.custom[j].en || state.custom[j].ko) === it.en)) { exId = state.custom[j].id; break; }
+      var name = exId ? exName(exId) : (state.lang === 'ko' ? it.ko : it.en);
+      btn.innerHTML = '<span class="prog-item-main"><span class="prog-ex">' +
+        (it.tag ? '<span class="prog-tag">' + esc(it.tag) + '</span> ' : '') + esc(name) + '</span>' +
+        '<span class="prog-scheme">' + esc(it.scheme[state.lang]) + '</span></span>' +
+        '<span class="prog-fill">' + esc(t('programFill')) + '</span>';
+      btn.addEventListener('click', function () { fillFromRoutine(it); });
+      li.appendChild(btn); list.appendChild(li);
+    });
+  }
+
+  /* ── e1RM growth graph (pure SVG) ────────── */
+  function e1rmSeriesFor(exId) {
+    var byDay = {};
+    state.sets.forEach(function (s) {
+      if (s.ex !== exId) return;
+      var k = dayKey(s.ts);
+      var e = e1rmCalc(s.w, s.reps);
+      if (e > 0 && (!(k in byDay) || e > byDay[k])) byDay[k] = e;
+    });
+    var keys = Object.keys(byDay).sort();
+    return keys.slice(-12).map(function (k) {
+      var parts = k.split('-');
+      return { key: k, ts: new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 12).getTime(), e: byDay[k] };
+    });
+  }
+  function renderGraph() {
+    var sel = $('#graphEx'), statsEl = $('#graphStats'), svg = $('#growthSvg'), empty = $('#graphEmpty'), box = $('#graphBox');
+    if (!sel) return;
+    var list = shareableExercises();
+    if (!list.length) {
+      graphExId = null;
+      sel.innerHTML = '<option value="">' + esc(t('shareNoEx')) + '</option>';
+      sel.disabled = true;
+      statsEl.innerHTML = '';
+      svg.setAttribute('hidden', ''); svg.innerHTML = '';
+      empty.hidden = false; empty.textContent = t('growthEmptyNone');
+      return;
+    }
+    sel.disabled = false;
+    if (!graphExId || !list.some(function (e) { return e.id === graphExId; })) {
+      graphExId = list.some(function (e) { return e.id === state.ex; }) ? state.ex : list[0].id;
+    }
+    sel.innerHTML = list.map(function (ex) {
+      return '<option value="' + esc(ex.id) + '"' + (ex.id === graphExId ? ' selected' : '') + '>' + esc(exName(ex.id)) + '</option>';
+    }).join('');
+    var series = e1rmSeriesFor(graphExId);
+    if (series.length <= 1) {
+      statsEl.innerHTML = '';
+      svg.setAttribute('hidden', ''); svg.innerHTML = '';
+      empty.hidden = false;
+      empty.textContent = series.length === 1 ? t('growthEmptyOne') : t('growthEmptyNone');
+      return;
+    }
+    empty.hidden = true; svg.removeAttribute('hidden');
+    var W = Math.max(280, Math.round((box.clientWidth || 620) - 20));
+    var H = 240;
+    var pad = { l: 54, r: 18, t: 30, b: 34 };
+    var plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+    var isKg = unit() === 'kg';
+    var vals = series.map(function (p) { return isKg ? p.e : p.e * KG2LB; });
+    var minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals);
+    if (maxV - minV < 1e-9) { maxV += 5; minV = Math.max(0, minV - 5); }
+    var span = maxV - minV;
+    minV = Math.max(0, minV - span * 0.12);
+    maxV = maxV + span * 0.12;
+    var rawStep = (maxV - minV) / 3;
+    var mag = Math.pow(10, Math.floor(Math.log(rawStep) / Math.LN10));
+    var norm = rawStep / mag;
+    var nice = norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10;
+    var step = nice * mag;
+    var yMin = Math.floor(minV / step) * step;
+    var yMax = Math.ceil(maxV / step) * step;
+    if (yMax === yMin) yMax = yMin + step;
+    var n = series.length;
+    function xAt(i) { return pad.l + (i * plotW) / (n - 1); }
+    function yAt(v) { return pad.t + plotH - ((v - yMin) / (yMax - yMin)) * plotH; }
+    var out = '';
+    var tickCount = Math.round((yMax - yMin) / step);
+    for (var ti = 0; ti <= tickCount; ti++) {
+      var tv = yMin + ti * step;
+      var ty = yAt(tv);
+      out += '<line x1="' + pad.l + '" y1="' + ty + '" x2="' + (W - pad.r) + '" y2="' + ty + '" stroke="var(--line)" stroke-width="1"/>';
+      var tlbl = isKg ? fmtNum(Math.round(tv * 10) / 10, 1) : fmtNum(Math.round(tv), 0);
+      out += '<text x="' + (pad.l - 8) + '" y="' + (ty + 4) + '" text-anchor="end" font-size="11" font-weight="600" fill="var(--ink-3)">' + esc(tlbl) + '</text>';
+    }
+    var stepX = Math.max(1, Math.ceil(n / 5));
+    for (var xi = 0; xi < n; xi++) {
+      if (xi === 0 || xi === n - 1 || xi % stepX === 0) {
+        if (xi !== 0 && xi !== n - 1 && n - 1 - xi < stepX / 2) continue;
+        var tx = xAt(xi);
+        var anchor = xi === 0 ? 'start' : (xi === n - 1 ? 'end' : 'middle');
+        out += '<text x="' + tx + '" y="' + (H - 10) + '" text-anchor="' + anchor + '" font-size="11" font-weight="600" fill="var(--ink-3)">' + esc(fmtDateShort(series[xi].ts)) + '</text>';
+      }
+    }
+    var pts = series.map(function (p, i) { return xAt(i) + ',' + yAt(vals[i]); });
+    var areaD = 'M ' + xAt(0) + ' ' + yAt(yMin) + ' ' + series.map(function (p, i) { return 'L ' + xAt(i) + ' ' + yAt(vals[i]); }).join(' ') + ' L ' + xAt(n - 1) + ' ' + yAt(yMin) + ' Z';
+    out += '<path d="' + areaD + '" fill="var(--accent-tint)" opacity="0.65"/>';
+    out += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="var(--accent-fill)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+    series.forEach(function (p, i) {
+      out += '<circle cx="' + xAt(i) + '" cy="' + yAt(vals[i]) + '" r="3.5" fill="var(--surface)" stroke="var(--accent-fill)" stroke-width="2"/>';
+    });
+    var peakIdx = 0;
+    vals.forEach(function (v, i) { if (v > vals[peakIdx]) peakIdx = i; });
+    var px = xAt(peakIdx), py = yAt(vals[peakIdx]);
+    out += '<circle cx="' + px + '" cy="' + py + '" r="7" fill="var(--accent-fill)" stroke="var(--surface)" stroke-width="2.5"/>';
+    var peakTxt = t('growthPeakLabel') + ' ' + fmtWeight(series[peakIdx].e);
+    var pillW = Math.max(64, Math.round(peakTxt.length * 7.2 + 20));
+    var pillX = Math.min(Math.max(pad.l, px - pillW / 2), W - pad.r - pillW);
+    var pillY = Math.max(2, py - 34);
+    out += '<g><rect x="' + pillX + '" y="' + pillY + '" width="' + pillW + '" height="20" rx="10" fill="var(--accent-fill)"/>' +
+      '<text x="' + (pillX + pillW / 2) + '" y="' + (pillY + 14) + '" text-anchor="middle" font-size="11" font-weight="800" fill="var(--accent-fill-ink)">' + esc(peakTxt) + '</text></g>';
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svg.setAttribute('width', String(W));
+    svg.setAttribute('height', String(H));
+    svg.innerHTML = out;
+    var latest = series[n - 1].e, first = series[0].e, peakE = series[peakIdx].e;
+    var diffKg = latest - first;
+    var diffTxt = (diffKg > 1e-9 ? '+' : '') + fmtWeight(diffKg);
+    statsEl.innerHTML =
+      '<div class="graph-stat"><dt>' + esc(t('growthStatLatest')) + '</dt><dd>' + esc(fmtWeight(latest)) + '</dd></div>' +
+      '<div class="graph-stat"><dt>' + esc(t('growthStatPeak')) + '</dt><dd>' + esc(fmtWeight(peakE)) + '</dd></div>' +
+      '<div class="graph-stat"><dt>' + esc(t('growthStatChange')) + '</dt><dd class="' + (diffKg >= -1e-9 ? 'graph-delta-up' : '') + '">' + esc(diffTxt) + '</dd></div>' +
+      '<div class="graph-stat"><dt>' + esc(t('growthStatSessions')) + '</dt><dd>' + esc(tf('growthStatSessionsVal', { n: n })) + '</dd></div>';
+  }
+
+  /* ── data protection: JSON backup / restore / CSV ── */
+  function downloadBlob(blob, name) { saveCanvasBlob(blob, name); }
+  function backupFileName() { return 'pr-coach-backup-' + dayKey(Date.now()) + '.json'; }
+  function csvFileName() { return 'pr-coach-log-' + dayKey(Date.now()) + '.csv'; }
+  function buildBackup() {
+    return {
+      app: 'pr-coach',
+      schemaVersion: 1,
+      appVersion: '2.0',
+      exportedAt: new Date().toISOString(),
+      sets: state.sets,
+      custom: state.custom,
+      settings: { lang: state.lang },
+      preset: state.presetSec,
+      program: { id: progState.id, day: progState.day }
+    };
+  }
+  function handleBackup() {
+    var blob = new Blob([JSON.stringify(buildBackup(), null, 2)], { type: 'application/json;charset=utf-8' });
+    downloadBlob(blob, backupFileName());
+    toast({ title: t('backupDone'), sub: backupFileName() });
+  }
+  function csvCell(v) {
+    var s = v == null ? '' : String(v);
+    if (/["\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function buildCSV() {
+    var headers = state.lang === 'ko'
+      ? ['날짜', '시간', '종목', '무게', '단위', '횟수', 'RPE', 'e1RM', '볼륨', 'PR']
+      : ['Date', 'Time', 'Exercise', 'Weight', 'Unit', 'Reps', 'RPE', 'e1RM', 'Volume', 'PR'];
+    var u = unit();
+    var rows = [headers];
+    state.sets.slice().sort(function (a, b) { return a.ts - b.ts; }).forEach(function (s) {
+      var d = new Date(s.ts);
+      var wDisp = u === 'kg' ? Math.round(s.w * 10) / 10 : Math.round(s.w * KG2LB);
+      var eKg = e1rmCalc(s.w, s.reps);
+      var eDisp = u === 'kg' ? Math.round(eKg * 10) / 10 : Math.round(eKg * KG2LB);
+      var vKg = s.w * s.reps;
+      var vDisp = u === 'kg' ? Math.round(vKg * 10) / 10 : Math.round(vKg * KG2LB);
+      var isPr = s.pr && (s.pr.e1rm || s.pr.weight || s.pr.volume) ? 'PR' : '';
+      rows.push([dayKey(s.ts), pad2(d.getHours()) + ':' + pad2(d.getMinutes()), exName(s.ex), wDisp, u, s.reps, s.rpe, eDisp, vDisp, isPr]);
+    });
+    return '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
+  }
+  function handleCsv() {
+    if (!state.sets.length) { toast({ title: t('csvEmpty') }); return; }
+    var blob = new Blob([buildCSV()], { type: 'text/csv;charset=utf-8' });
+    downloadBlob(blob, csvFileName());
+    toast({ title: t('csvDone'), sub: csvFileName() });
+  }
+  function validSetShape(s) {
+    return s && typeof s.id === 'string' && typeof s.ex === 'string' && isFinite(s.w) && isFinite(s.reps) && isFinite(s.ts);
+  }
+  function normalizeBackup(obj) {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+    if (obj.app !== 'pr-coach' || obj.schemaVersion !== 1 || !Array.isArray(obj.sets)) return null;
+    var sets = obj.sets.filter(validSetShape).map(function (s) {
+      var out = { id: s.id, ex: s.ex, w: Number(s.w), reps: Number(s.reps), rpe: isFinite(s.rpe) ? Number(s.rpe) : 8, ts: Number(s.ts) };
+      if (s.pr && typeof s.pr === 'object') out.pr = s.pr;
+      return out;
+    });
+    var custom = Array.isArray(obj.custom) ? obj.custom.filter(function (c) {
+      return c && typeof c.id === 'string' && typeof c.ko === 'string' && c.ko;
+    }).map(function (c) {
+      return { id: c.id, ko: c.ko, en: typeof c.en === 'string' && c.en ? c.en : c.ko };
+    }) : [];
+    var settings = obj.settings && typeof obj.settings === 'object' && (obj.settings.lang === 'ko' || obj.settings.lang === 'en')
+      ? { lang: obj.settings.lang } : null;
+    var preset = [60, 90, 150].indexOf(obj.preset) >= 0 ? obj.preset : null;
+    var prog = null;
+    if (obj.program && typeof obj.program === 'object' && typeof obj.program.id === 'string') {
+      for (var i = 0; i < PROGRAMS.length; i++) {
+        var p = PROGRAMS[i];
+        if (p.id === obj.program.id) {
+          var pd = Math.floor(Number(obj.program.day));
+          prog = { id: p.id, day: (pd >= 0 && pd < p.days.length) ? pd : 0 };
+          break;
+        }
+      }
+    }
+    var lastTs = sets.reduce(function (m, s) { return Math.max(m, s.ts); }, 0);
+    return { sets: sets, custom: custom, settings: settings, preset: preset, program: prog, lastTs: lastTs };
+  }
+  function showRestorePanel(ok, norm, errMsg) {
+    var panel = $('#restorePanel'), summary = $('#restoreSummary'), err = $('#restoreErr'),
+      merge = $('#btnRestoreMerge'), over = $('#btnRestoreOverwrite'), cancel = $('#btnRestoreCancel');
+    panel.hidden = false;
+    if (!ok) {
+      pendingRestore = null;
+      summary.hidden = true; summary.textContent = '';
+      err.hidden = false; err.textContent = errMsg || t('restoreInvalid');
+      merge.hidden = true; over.hidden = true; cancel.hidden = false;
+      return;
+    }
+    pendingRestore = norm;
+    summary.hidden = false;
+    summary.textContent = tf('restoreSummary', {
+      sets: norm.sets.length, custom: norm.custom.length,
+      date: norm.lastTs ? fmtDateFull(norm.lastTs) : '—'
+    });
+    err.hidden = true; err.textContent = '';
+    merge.hidden = false; over.hidden = false; cancel.hidden = false;
+  }
+  function handleRestoreFile(file) {
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) { showRestorePanel(false, null, t('restoreReadErr')); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var obj;
+      try { obj = JSON.parse(String(reader.result)); } catch (e) { showRestorePanel(false, null, t('restoreInvalid')); return; }
+      var norm = normalizeBackup(obj);
+      if (!norm) { showRestorePanel(false, null, t('restoreInvalid')); return; }
+      showRestorePanel(true, norm);
+    };
+    reader.onerror = function () { showRestorePanel(false, null, t('restoreReadErr')); };
+    reader.readAsText(file);
+  }
+  function applyRestore(mode) {
+    var norm = pendingRestore;
+    if (!norm) return;
+    if (mode === 'overwrite') {
+      state.sets = norm.sets.slice().sort(function (a, b) { return a.ts - b.ts; });
+      state.custom = norm.custom.slice();
+      if (norm.settings) state.lang = norm.settings.lang;
+      if (norm.preset) { state.presetSec = norm.preset; storeSet(KEYS.preset, state.presetSec); }
+      if (norm.program) progState = { id: norm.program.id, day: norm.program.day };
+      storeSet(KEYS.program, progState);
+      storeSet(KEYS.settings, { lang: state.lang });
+      storeSet(KEYS.custom, state.custom);
+      storeSet(KEYS.sets, state.sets);
+      shareExId = null; graphExId = null;
+      if (timer.state === 'idle') { timer.total = state.presetSec; timer.remaining = state.presetSec * 1000; }
+      renderAll();
+      toast({ title: tf('restoreOverwritten', { n: setsWord(state.sets.length) }) });
+    } else {
+      var existingIds = {};
+      state.sets.forEach(function (s) { existingIds[s.id] = true; });
+      var added = 0;
+      norm.sets.forEach(function (s) {
+        if (!existingIds[s.id]) { existingIds[s.id] = true; state.sets.push(s); added++; }
+      });
+      state.sets.sort(function (a, b) { return a.ts - b.ts; });
+      var custIds = {};
+      state.custom.forEach(function (c) { custIds[c.id] = true; });
+      norm.custom.forEach(function (c) { if (!custIds[c.id]) { custIds[c.id] = true; state.custom.push(c); } });
+      storeSet(KEYS.sets, state.sets);
+      storeSet(KEYS.custom, state.custom);
+      renderAll();
+      toast({ title: tf('restoreMerged', { added: setsWord(added), total: setsWord(state.sets.length) }) });
+    }
+    pendingRestore = null;
+    $('#restorePanel').hidden = true;
+    $('#inRestore').value = '';
   }
 
   /* ── rest timer ───────────────────────────── */
@@ -2050,12 +2837,14 @@ dialog.dialog::backdrop { background: rgba(10, 14, 16, 0.58); }
     });
     $$('.panel').forEach(function (p) { p.hidden = p.id !== 'panel-' + name; });
     if (confirmMode) { confirmMode = null; if (confirmTimer) clearTimeout(confirmTimer); renderPrActions(); }
+    if (name === 'prs') renderGraph();
     try { window.scrollTo(0, 0); } catch (e) {}
   }
 
   /* ── master render ────────────────────────── */
   function renderAll() {
     applyStaticLang();
+    renderProgram();
     renderExercises();
     renderCustomForm();
     renderRpe();
@@ -2064,6 +2853,7 @@ dialog.dialog::backdrop { background: rgba(10, 14, 16, 0.58); }
     renderNextTarget();
     renderTimer();
     renderPRBoard();
+    renderGraph();
     renderTools();
     renderShare();
     if (scienceDialog && scienceDialog.open) renderScience();
@@ -2177,6 +2967,60 @@ dialog.dialog::backdrop { background: rgba(10, 14, 16, 0.58); }
     $('#shareEx').addEventListener('change', function () { shareExId = this.value; renderShare(); });
     $('#btnDownload').addEventListener('click', downloadCard);
     $('#btnShare').addEventListener('click', shareCard);
+
+    // growth graph exercise picker
+    $('#graphEx').addEventListener('change', function () { graphExId = this.value; renderGraph(); });
+    var resizeT = null;
+    window.addEventListener('resize', function () {
+      if (resizeT) clearTimeout(resizeT);
+      resizeT = setTimeout(function () {
+        var p = $('#panel-prs');
+        if (p && !p.hidden) renderGraph();
+      }, 120);
+    });
+
+    // data protection: backup / restore / CSV
+    $('#btnBackup').addEventListener('click', handleBackup);
+    $('#btnCsv').addEventListener('click', handleCsv);
+    $('#btnRestore').addEventListener('click', function () { $('#inRestore').click(); });
+    $('#inRestore').addEventListener('change', function () {
+      var f = this.files && this.files[0];
+      if (f) handleRestoreFile(f); else this.value = '';
+    });
+    $('#btnRestoreMerge').addEventListener('click', function () { applyRestore('merge'); });
+    $('#btnRestoreOverwrite').addEventListener('click', function () { applyRestore('overwrite'); });
+    $('#btnRestoreCancel').addEventListener('click', function () {
+      pendingRestore = null; $('#restorePanel').hidden = true; $('#inRestore').value = '';
+    });
+
+    // PWA install prompt
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      installPrompt = e;
+      var b = $('#btnInstall'); if (b) b.hidden = false;
+    });
+    window.addEventListener('appinstalled', function () {
+      installPrompt = null;
+      var b = $('#btnInstall'); if (b) b.hidden = true;
+    });
+    $('#btnInstall').addEventListener('click', function () {
+      if (!installPrompt) return;
+      var p = installPrompt;
+      installPrompt = null;
+      $('#btnInstall').hidden = true;
+      p.prompt();
+      if (p.userChoice && p.userChoice.then) p.userChoice.then(function () {}).catch(function () {});
+    });
+  }
+
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+    var doReg = function () {
+      try { navigator.serviceWorker.register('./sw.js').catch(function () {}); } catch (e) {}
+    };
+    if (document.readyState === 'complete') doReg();
+    else window.addEventListener('load', doReg);
   }
 
   /* ── boot ─────────────────────────────────── */
@@ -2185,6 +3029,7 @@ dialog.dialog::backdrop { background: rgba(10, 14, 16, 0.58); }
     bindEvents();
     renderAll();
     activateTab('log');
+    registerServiceWorker();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
