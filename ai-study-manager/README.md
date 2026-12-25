@@ -28,4 +28,6 @@
 ## 파일
 
 - `index.html`: 앱 전체 (HTML + CSS + JS 한 파일, 외부 의존성 없음)
+- `intro.html` + `assets/intro/`: 공식 소개·홍보 페이지와 실제 앱 스크린샷 (라이브: https://hakmin0509.github.io/ai-study-manager/intro.html)
 - 로컬 Playwright 테스트와 검증 스크린샷: `work/ai-study-manager/tests/`, `work/ai-study-manager/screenshots/`
+- 소개 페이지용 화면 캡처 스크립트: `work/ai-study-manager/tests/capture_intro.py`
