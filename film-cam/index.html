@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MOMENT — 기억하는 필름 카메라</title>
+<meta name="description" content="마지막 레시피를 기억하는 오리지널 필름 카메라. 강도·그레인·비네팅·빛번짐을 즐겨찾기로 고정하고, 20장 일괄 현상과 꾹 눌러 원본 비교까지. 서버 없이 기기 안에서만 동작해요.">
+<meta name="theme-color" content="#0C0C0E">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MOMENT">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="30" height="30"><rect x="2" y="2" width="28" height="28" rx="8" fill="#16161B" stroke="#E8A85A" stroke-width="1.4"/><circle cx="16" cy="16" r="7.2" fill="none" stroke="#E8A85A" stroke-width="1.8"/><circle cx="16" cy="16" r="2.6" fill="#E8A85A"/><circle cx="23.4" cy="8.6" r="1.4" fill="#E8A85A"/></svg>
+    </span>
+    <div class="brand-text">
+      <strong>MOMENT</strong>
+      <small>기억하는 필름 카메라</small>
+    </div>
+  </div>
+  <div class="save-pill" id="autoSavePill" title="설정은 이 기기에 자동 저장돼요">
+    <i class="save-dot" aria-hidden="true"></i><span id="autoSaveText">레시피 자동 저장</span>
+  </div>
+</header>
+
+<main>
+  <!-- ═══════════ 1. 촬영 ═══════════ -->
+  <section id="view-camera" class="view view-camera active" aria-label="촬영">
+    <div class="cam-stage" id="camStage" data-ratio="3:4">
+      <canvas id="camPreview" width="390" height="520" aria-label="카메라 미리보기"></canvas>
+      <div class="cam-grid" id="camGrid" aria-hidden="true"></div>
+      <div class="cam-flash" id="camFlash" aria-hidden="true"></div>
+      <div class="cam-top">
+        <span class="pill" id="camRatioChip">3:4</span>
+        <span class="pill" id="camTimerChip">타이머 끄기</span>
+      </div>
+      <div class="cam-timer" id="camTimer" hidden>3</div>
+      <div class="cam-off" id="camOff">
+        <div class="cam-off-icon" aria-hidden="true">◎</div>
+        <strong id="camOffTitle">카메라를 준비하고 있어요…</strong>
+        <p id="camOffMsg">카메라 권한을 허용하면 바로 찍을 수 있어요. 앨범 사진도 똑같이 보정돼요.</p>
+        <div class="cam-off-actions">
+          <button class="btn primary" id="btnCamOffAlbum" type="button">앨범에서 사진 고르기</button>
+          <button class="btn" id="btnCamRetry" type="button">카메라 다시 연결</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cam-panel">
+      <div class="cam-row">
+        <div class="seg zoom-seg" id="zoomSeg" role="group" aria-label="배율"></div>
+        <div class="seg ratio-seg" id="ratioSeg" role="group" aria-label="화면 비율">
+          <button type="button" data-aspect="3:4">3:4</button>
+          <button type="button" data-aspect="4:3">4:3</button>
+          <button type="button" data-aspect="1:1">1:1</button>
+          <button type="button" data-aspect="9:16">9:16</button>
+        </div>
+      </div>
+      <div class="cam-row">
+        <button class="chip-btn" id="btnGrid" type="button" aria-pressed="false"><i class="dot"></i>그리드 3×3</button>
+        <button class="chip-btn" id="btnSilent" type="button" aria-pressed="true"><i class="dot"></i>무음 셔터</button>
+        <div class="seg timer-seg" id="timerSeg" role="group" aria-label="타이머">
+          <button type="button" data-timer="0">타이머 끄기</button>
+          <button type="button" data-timer="3">3초</button>
+          <button type="button" data-timer="10">10초</button>
+        </div>
+        <button class="chip-btn" id="btnFlip" type="button">전/후면 전환</button>
+      </div>
+      <div class="shutter-row">
+        <button class="round-btn" id="btnAlbum" type="button" aria-label="앨범에서 사진 고르기"><span class="rb-ic" aria-hidden="true">▣</span>앨범</button>
+        <button class="shutter" id="btnShutter" type="button" aria-label="셔터"><span></span></button>
+        <button class="last-thumb" id="btnLastShot" type="button" aria-label="방금 찍은 사진 보기"><img id="lastThumbImg" alt=""></button>
+      </div>
+      <p class="hint">촬영하면 지금 레시피(<b id="camRecipeLabel">포근 400 · 50%</b>)로 바로 현상돼요. 배율·비율·타이머는 아래에서 바로 바꿔요.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════ 2. 보정 ═══════════ -->
+  <section id="view-edit" class="view view-edit" aria-label="보정">
+    <div class="edit-layout">
+      <div class="stage-col">
+        <div class="photo-stage" id="photoStage" tabindex="0" role="application" aria-label="보정 미리보기. 길게 누르는 동안 원본이 보여요.">
+          <canvas id="editCanvas" width="800" height="600"></canvas>
+          <img id="originalImg" class="original-layer" alt="원본 미리보기" hidden draggable="false">
+          <span class="stage-badge" id="stageBadge">보정본</span>
+          <div class="stage-empty" id="editEmpty">
+            <div class="empty-ic" aria-hidden="true">🎞</div>
+            <strong>사진을 불러와 주세요</strong>
+            <p>앨범 사진을 고르거나 카메라로 찍으면<br>지금 레시피로 바로 현상돼요.</p>
+            <div class="empty-actions">
+              <button class="btn primary" id="btnEmptyPick" type="button">앨범에서 고르기</button>
+              <button class="btn" id="btnEmptyCam" type="button">카메라로 찍기</button>
+            </div>
+          </div>
+          <div class="hold-hint" id="holdHint">꾹 누르면 <b>원본</b></div>
+        </div>
+        <div class="stage-actions">
+          <button class="btn" id="btnCompare" type="button" aria-pressed="false">원본 보기</button>
+          <button class="btn" id="btnPickPhoto" type="button">사진 불러오기</button>
+          <button class="btn primary" id="btnSavePhoto" type="button">이 사진 저장</button>
+        </div>
+        <div class="output-meta" id="outputMeta">사진을 불러오면 출력 크기가 표시돼요</div>
+      </div>
+
+      <div class="panel-col">
+        <section class="panel">
+          <div class="panel-head"><h2>필름</h2><span class="panel-note" id="presetLabel">포근 400 · 웜 크림 데일리</span></div>
+          <div class="preset-scroller" id="presetScroller" role="listbox" aria-label="필름 프리셋"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>레시피 조절</h2><span class="panel-note">자동 저장</span></div>
+          <div class="sliders" id="filmSliders">
+            <label class="slider-row" for="rngStrength">
+              <span class="sl-label">강도</span>
+              <input type="range" id="rngStrength" data-key="strength" min="0" max="100" step="1" value="50">
+              <output class="sl-val" id="valStrength" for="rngStrength">50%</output>
+            </label>
+            <label class="slider-row" for="rngGrain">
+              <span class="sl-label">그레인</span>
+              <input type="range" id="rngGrain" data-key="grain" min="0" max="100" step="1" value="20">
+              <output class="sl-val" id="valGrain" for="rngGrain">20</output>
+            </label>
+            <label class="slider-row" for="rngVignette">
+              <span class="sl-label">비네팅</span>
+              <input type="range" id="rngVignette" data-key="vignette" min="0" max="100" step="1" value="15">
+              <output class="sl-val" id="valVignette" for="rngVignette">15</output>
+            </label>
+            <label class="slider-row" for="rngGlow">
+              <span class="sl-label">빛번짐</span>
+              <input type="range" id="rngGlow" data-key="glow" min="0" max="100" step="1" value="15">
+              <output class="sl-val" id="valGlow" for="rngGlow">15</output>
+            </label>
+            <label class="slider-row" for="rngExposure">
+              <span class="sl-label">노출</span>
+              <input type="range" id="rngExposure" data-key="exposure" min="-100" max="100" step="1" value="0">
+              <output class="sl-val" id="valExposure" for="rngExposure">0</output>
+            </label>
+            <label class="slider-row" for="rngTemp">
+              <span class="sl-label">색온도</span>
+              <input type="range" id="rngTemp" data-key="temp" min="-100" max="100" step="1" value="0">
+              <output class="sl-val" id="valTemp" for="rngTemp">0</output>
+            </label>
+          </div>
+          <p class="tiny" id="noneNote" hidden>무필터에서는 필름 효과(강도·그레인·비네팅·빛번짐)가 꺼져요. 노출·색온도만 적용돼요.</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>화질</h2><span class="panel-note" id="qualityNote">최대 해상도 그대로</span></div>
+          <div class="seg quality-seg" id="qualitySeg" role="group" aria-label="저장 화질">
+            <button type="button" data-quality="original">원본 화질</button>
+            <button type="button" data-quality="light">가볍게 2048</button>
+            <button type="button" data-quality="oldphone">올드폰 1280</button>
+          </div>
+          <label class="slider-row sl-row-compact" for="rngJpg">
+            <span class="sl-label">JPG 품질</span>
+            <input type="range" id="rngJpg" min="50" max="100" step="1" value="94">
+            <output class="sl-val" id="valJpg" for="rngJpg">0.94</output>
+          </label>
+          <p class="tiny">원본 화질은 사진 크기를 그대로 지켜요(아주 큰 사진은 기기 메모리 보호를 위해 긴 변 8192px까지).</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head"><h2>즐겨찾기 레시피</h2><span class="panel-note" id="favCount">0개</span></div>
+          <div class="fav-form">
+            <input type="text" id="favName" placeholder="이름 (예: 카페 40%, 야경 70%)" maxlength="24" autocomplete="off" enterkeyhint="done">
+            <button class="btn primary" id="btnFavSave" type="button">저장</button>
+          </div>
+          <ul class="fav-list" id="favList"></ul>
+          <p class="fav-empty" id="favEmpty">아직 저장한 레시피가 없어요. 지금 설정을 이름 붙여 저장해 두면 한 번에 불러올 수 있어요.</p>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ 3. 일괄 ═══════════ -->
+  <section id="view-batch" class="view view-batch" aria-label="일괄 편집">
+    <div class="batch-head">
+      <div>
+        <h2>일괄 편집</h2>
+        <p>같은 레시피로 최대 20장을 한 번에 현상해요.</p>
+      </div>
+      <button class="btn primary" id="btnBatchPick" type="button">사진 여러 장 고르기</button>
+    </div>
+    <div class="batch-bar">
+      <span id="batchRecipeSummary">현재 레시피 · 포근 400 50%</span>
+      <div class="batch-bar-actions">
+        <button class="btn" id="btnBatchApply" type="button" disabled>현재 레시피 일괄 적용</button>
+        <button class="btn primary" id="btnBatchSaveAll" type="button" disabled>전체 저장</button>
+      </div>
+    </div>
+    <div class="batch-empty" id="batchEmpty">
+      <p>사진 여러 장을 고르면 여기에 순서대로 쌓여요.<br>파일명은 <b>MOMENT_오늘날짜_001.jpg</b> 처럼 깔끔한 순번으로 저장돼요.</p>
+      <button class="btn primary" id="btnBatchEmptyPick" type="button">사진 여러 장 고르기</button>
+    </div>
+    <ul class="batch-list" id="batchList"></ul>
+    <p class="hint">한 장씩 저장하거나 <b>전체 저장</b>으로 순서대로 내려받을 수 있어요. 파일명에는 점(.)이나 랜덤 문자가 들어가지 않아요.</p>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="주요 화면">
+  <button type="button" data-view="camera" class="active" aria-current="page">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1-1.6h6.6l1 1.6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg>
+    <span>촬영</span>
+  </button>
+  <button type="button" data-view="edit">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="2" fill="#0C0C0E"/><circle cx="15" cy="12" r="2" fill="#0C0C0E"/><circle cx="8" cy="17" r="2" fill="#0C0C0E"/></svg>
+    <span>보정</span>
+  </button>
+  <button type="button" data-view="batch">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="12" height="12" rx="2.5"/><path d="M8 8V6.5A2.5 2.5 0 0 1 10.5 4h7A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H16"/></svg>
+    <span>일괄</span>
+  </button>
+</nav>
+
+<input type="file" id="fileSingle" accept="image/*" hidden>
+<input type="file" id="fileBatch" accept="image/*" multiple hidden>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="./presets.js"></script>
+<script src="./engine.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
