@@ -36,8 +36,8 @@
 
 ## 파일
 
-- `index.html`: 앱 전체 (HTML + CSS + JS 한 파일, 외부 의존성 없음 · v1.1 음성 모드)
-- `manifest.json`, `icon-192.png`, `icon-512.png`(원본 `icon.svg`), `sw.js`: PWA 홈 화면 설치용 매니페스트·아이콘·서비스워커. 앱은 http(s)에서만 `./sw.js`를 등록하고, 서비스워커는 같은 출처 GET 요청을 네트워크 우선으로 처리합니다(오프라인 시 캐시).
+- `index.html`: 앱 전체 (HTML + CSS + JS 한 파일, 외부 의존성 없음 · v1.2 토스·네이버 스타일 UI: `#F2F4F6` 바탕 + 흰 카드 22px·토스 블루 `#3182F6`/`#1B64DA`, 다크 `#101012`·`#1C1C1F`, 모바일 하단 고정 탭바)
+- `manifest.json`, `icon-192.png`, `icon-512.png`(원본 `icon.svg`), `sw.js`: PWA 홈 화면 설치용 매니페스트·아이콘·서비스워커(캐시 `ai-study-manager-v3`). 앱은 http(s)에서만 `./sw.js`를 등록하고, 서비스워커는 같은 출처 GET 요청을 네트워크 우선으로 처리합니다(오프라인 시 캐시).
 - `intro.html` + `assets/intro/`: 공식 소개·홍보 페이지와 실제 앱 스크린샷 (라이브: https://hakmin0509.github.io/ai-study-manager/intro.html)
 - 로컬 Playwright 테스트와 검증 스크린샷: `work/ai-study-manager/tests/`(음성 모드 `test_voice_local.py`·라이브 `test_voice_live.py` 포함), `work/ai-study-manager/screenshots/`
 - 소개 페이지용 화면 캡처 스크립트: `work/ai-study-manager/tests/capture_intro.py`
