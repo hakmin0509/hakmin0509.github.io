@@ -414,6 +414,14 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .modal-sub { font-size: 13px; color: var(--ink-3); line-height: 1.5; margin: 0 0 14px; overflow-wrap: anywhere; }
 .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
 .confirm-msg { font-size: 15px; line-height: 1.6; color: var(--ink-2); margin: 0 0 18px; text-wrap: pretty; }
+.modal-sub-strong { color: var(--ink-2); font-size: 14px; }
+.copy-area {
+  width: 100%; display: block; resize: vertical; margin: 0; padding: 12px 14px;
+  border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink);
+  font-family: inherit; font-size: 16px; line-height: 1.6;
+  -webkit-user-select: text; user-select: text;
+}
+.copy-area:focus { border-color: var(--focus); }
 @media (max-width: 520px) { .modal-actions .btn { flex: 1; } }
 
 .quiz-loading { font-size: 15px; color: var(--ink-2); padding: 18px 0 8px; line-height: 1.5; }
@@ -631,7 +639,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
   <section id="panel-report" role="tabpanel" aria-labelledby="tab-report" hidden>
     <div class="panel-head">
       <h2>카톡 리포트</h2>
-      <p class="panel-sub">오늘 완료한 공부, 목표 달성률, 약점 복습 현황을 학부모님께 카톡으로 보낼 4~5줄 문구로 정리합니다. 학생은 이름 뒤에 ‘학생’을 붙여 부릅니다.</p>
+      <p class="panel-sub">오늘 완료한 공부, 목표 달성률, 약점 복습 현황을 학부모님께 카톡으로 보낼 4~5줄 문구로 정리합니다. 학생은 이름 뒤에 ‘학생’을 붙여 부릅니다. 복사 버튼이 막히는 기기에서는 문구를 길게 눌러 직접 복사할 수 있어요.</p>
     </div>
     <div class="report-box" id="reportBox" aria-live="polite"></div>
     <div class="report-actions btn-stack">
@@ -1778,13 +1786,31 @@ input[aria-invalid="true"] { border-color: var(--danger); }
     document.body.removeChild(ta);
     return dok;
   }
+  function openCopyFallback(text) {
+    var html = '<p class="modal-sub modal-sub-strong">이 기기에서는 자동 복사가 막혀 있어요. 아래 문구를 길게 눌러 전체 선택한 뒤 복사해 주세요.</p>'
+      + '<textarea id="copyArea" class="copy-area" readonly rows="7" aria-label="카톡 리포트 문구"></textarea>'
+      + '<p class="note" style="margin-top:10px">드래그해서 고른 뒤 복사 메뉴를 누르면 복사됩니다.</p>'
+      + '<div class="modal-actions"><button type="button" class="btn btn-primary" id="copyClose">닫기</button></div>';
+    openOverlay('카톡 문구 직접 복사', html);
+    var ta = $('#copyArea');
+    ta.value = text;
+    try { ta.focus({ preventScroll: true }); ta.select(); } catch (e) {}
+    ta.addEventListener('focus', function () { try { ta.select(); } catch (e) {} });
+    ta.addEventListener('click', function () { try { ta.select(); } catch (e) {} });
+    $('#copyClose').addEventListener('click', closeOverlay);
+  }
+
   function copyReport() {
     var text = reportState.text;
     if (!text) return;
     function ok() { showToast('카톡 문구를 복사했어요. 카카오톡에 붙여넣으세요.'); }
-    function fail() { showToast('복사가 안 되면 문구를 길게 눌러 직접 복사해 주세요.'); }
+    function fail() { openCopyFallback(text); }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(ok, function () { if (legacyCopy(text)) ok(); else fail(); });
+      try {
+        navigator.clipboard.writeText(text).then(ok, function () { if (legacyCopy(text)) ok(); else fail(); });
+      } catch (e) {
+        if (legacyCopy(text)) ok(); else fail();
+      }
     } else if (legacyCopy(text)) ok(); else fail();
   }
 
