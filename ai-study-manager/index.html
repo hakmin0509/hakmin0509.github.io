@@ -365,7 +365,6 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 
 /* ── settings ───────────────────────────── */
 .settings-block { padding: 22px 0 4px; border-top: 1px solid var(--line); }
-.settings-block:first-of-type { border-top: 0; padding-top: 0; }
 .settings-block > h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.3; margin: 0 0 6px; }
 .settings-desc { font-size: 13px; color: var(--ink-3); margin: 0 0 14px; line-height: 1.55; max-width: 62ch; text-wrap: pretty; }
 .subj-edit { padding: 14px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
@@ -472,8 +471,56 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 .toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
 @media (min-width: 900px) { .toast { bottom: 32px; } }
 
+/* ── 원장님 1분 체험 모드 ───────────────── */
+.demo-toggle { flex-shrink: 0; white-space: nowrap; }
+.demo-toggle[aria-pressed="true"] { background: var(--accent-fill); color: var(--accent-fill-ink); }
+.demo-bar { background: var(--accent-tint); border-bottom: 1px solid var(--line); }
+.demo-bar-inner { max-width: 1080px; margin: 0 auto; padding: 12px 20px 14px; display: flex; flex-direction: column; gap: 10px; }
+.demo-note { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; }
+.demo-note-text { font-size: 15px; font-weight: 700; color: var(--accent-ink); line-height: 1.45; text-wrap: pretty; }
+.demo-exit { background: var(--surface); flex-shrink: 0; margin-left: auto; }
+.student-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.student-tab {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 64px; min-width: 0;
+  padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line-strong);
+  background: var(--surface); color: var(--ink); text-align: left;
+  transition: background-color var(--dur-ui) ease, border-color var(--dur-ui) ease, color var(--dur-ui) ease, transform var(--dur-press) var(--ease-out);
+}
+.student-tab:active { transform: scale(0.98); }
+.student-tab[aria-pressed="true"] { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--accent-fill-ink); }
+.st-name { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.3; }
+.st-meta, .st-stat { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 3px; max-width: 100%; }
+.st-meta { font-size: 12px; font-weight: 600; line-height: 1.4; color: var(--ink-2); }
+.st-stat { font-size: 12px; font-weight: 700; line-height: 1.4; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.st-meta > span, .st-stat > span { word-break: keep-all; overflow-wrap: normal; }
+.student-tab[aria-pressed="true"] .st-meta, .student-tab[aria-pressed="true"] .st-stat { color: var(--accent-fill-ink); }
+.dv-list { margin-top: 0; }
+.dv-list .sp-val { white-space: normal; text-align: right; overflow-wrap: anywhere; }
+@media (min-width: 640px) {
+  .st-name { font-size: 17px; }
+  .st-meta, .st-stat { font-size: 13px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .demo-toggle[aria-pressed="true"]:hover { background: var(--accent-fill-hover); }
+  .student-tab:hover { border-color: var(--ink); }
+  .student-tab[aria-pressed="true"]:hover { border-color: var(--accent-fill); }
+}
+@media (max-width: 560px) {
+  .demo-toggle { padding: 0 12px; font-size: 13px; }
+  .demo-bar-inner { padding: 10px 16px 12px; }
+  .st-sep { display: none; }
+  .st-meta, .st-stat { column-gap: 4px; }
+}
+@media (max-width: 380px) {
+  .demo-toggle { padding: 0 10px; font-size: 13px; }
+  .appbar-inner { flex-wrap: wrap; row-gap: 4px; }
+  .demo-toggle { flex: 1 1 100%; }
+  .student-tab { padding: 8px 10px; }
+  .st-name { font-size: 15px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .btn:active, .icon-btn:active, .quiz-choice:active, .rate-btn:active, .check-row:active .check-box { transform: none; }
+  .btn:active, .icon-btn:active, .quiz-choice:active, .rate-btn:active, .student-tab:active, .check-row:active .check-box { transform: none; }
   .modal { transform: none; }
   .overlay { transition: opacity 120ms linear; }
   .bar > span { transition: none; }
@@ -481,7 +528,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
   .toast.is-show { transform: translateX(-50%); }
 }
 @media print {
-  .appbar, .tabs, .toast, .report-actions { display: none !important; }
+  .appbar, .tabs, .toast, .report-actions, .demo-bar { display: none !important; }
   .wrap { padding: 0; }
 }
 </style>
@@ -514,6 +561,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
         <p class="brand-sub" id="brandSub">김민수 학생 · 겨울방학 1차 완성</p>
       </div>
     </div>
+    <button type="button" class="btn btn-soft btn-sm demo-toggle" id="btnDemoToggle" aria-pressed="false" title="샘플 원생 3명으로 1분 체험을 켭니다"><span id="btnDemoToggleLabel">원장님 체험 모드</span></button>
   </div>
   <nav class="tabs" role="tablist" aria-label="화면 전환">
     <button type="button" class="tab" role="tab" id="tab-today" aria-controls="panel-today" aria-selected="true" tabindex="0" data-tab="today">
@@ -530,6 +578,16 @@ input[aria-invalid="true"] { border-color: var(--danger); }
     </button>
   </nav>
 </header>
+
+<section class="demo-bar" id="demoBar" aria-label="원장님 1분 체험 모드" hidden>
+  <div class="demo-bar-inner">
+    <div class="demo-note">
+      <p class="demo-note-text"><strong>원장님 1분 체험 중</strong> · 샘플 원생 3명을 눌러 보세요</p>
+      <button type="button" class="btn btn-ghost btn-sm demo-exit" id="btnDemoExit">체험 종료</button>
+    </div>
+    <div class="student-tabs" id="studentTabs" role="group" aria-label="샘플 원생 선택"></div>
+  </div>
+</section>
 
 <main class="wrap" id="main">
   <!-- ── 오늘 ── -->
@@ -658,8 +716,27 @@ input[aria-invalid="true"] { border-color: var(--danger); }
   <section id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" hidden>
     <div class="panel-head">
       <h2>설정</h2>
-      <p class="panel-sub">학생과 목표, 과목별 분량을 바꾸고 Gemini API 키를 넣을 수 있습니다. 모든 기록은 이 기기에만 저장됩니다.</p>
+      <p class="panel-sub" id="settingsSub">학생과 목표, 과목별 분량을 바꾸고 Gemini API 키를 넣을 수 있습니다. 모든 기록은 이 기기에만 저장됩니다.</p>
     </div>
+
+    <div id="settingsDemo" hidden>
+      <div class="settings-block">
+        <h2 id="dvHead">샘플 원생</h2>
+        <p class="settings-desc" id="dvDesc"></p>
+        <ul class="subj-prog dv-list" id="dvInfo"></ul>
+      </div>
+      <div class="settings-block">
+        <h2>과목과 분량</h2>
+        <ul class="subj-prog dv-list" id="dvSubjects"></ul>
+      </div>
+      <div class="settings-block">
+        <h2>약점 복습</h2>
+        <ul class="subj-prog dv-list" id="dvWeaks"></ul>
+      </div>
+      <p class="note">체험용 샘플 원생이에요. 문제를 체크하거나 복습 퀴즈를 풀어도 실제 기록과 설정은 바뀌지 않고, [체험 종료]를 누르면 내 기록으로 돌아갑니다.</p>
+    </div>
+
+    <div id="settingsReal">
 
     <div class="settings-block">
       <h2>학생과 목표</h2>
@@ -736,6 +813,7 @@ input[aria-invalid="true"] { border-color: var(--danger); }
     </div>
 
     <p class="version-line">AI 공부 매니저 v1.0 · 김민수 학생 겨울방학 프리셋 · 서버 없이 동작</p>
+    </div>
   </section>
 </main>
 
@@ -788,13 +866,20 @@ input[aria-invalid="true"] { border-color: var(--danger); }
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
+  /* 원장님 체험 모드(demo.on) 중에는 실제 localStorage 대신 체험용 메모리 저장소(demo.stores)만 읽고 쓴다.
+     실제 사용자 기록은 읽지도 쓰지도 않으므로 [체험 종료] 시 원래 기록이 그대로 남아 있다. */
   function lsGet(k, fb) {
+    if (demo.on) { var ds = demo.stores[demo.current]; return (ds && Object.prototype.hasOwnProperty.call(ds, k)) ? ds[k] : fb; }
     try { var v = localStorage.getItem(k); return v === null ? fb : v; } catch (e) { return fb; }
   }
   function lsSet(k, v) {
+    if (demo.on) { var ds = demo.stores[demo.current]; if (ds) ds[k] = String(v); return true; }
     try { localStorage.setItem(k, v); return true; } catch (e) { return false; }
   }
-  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function lsDel(k) {
+    if (demo.on) { var ds = demo.stores[demo.current]; if (ds) delete ds[k]; return; }
+    try { localStorage.removeItem(k); } catch (e) {}
+  }
   function ssGet(k, fb) { try { var v = sessionStorage.getItem(k); return v === null ? fb : v; } catch (e) { return fb; } }
   function ssSet(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
 
@@ -1822,6 +1907,13 @@ input[aria-invalid="true"] { border-color: var(--danger); }
 
   function renderSettings() {
     var today = todayISO();
+    var isDemo = demo.on;
+    $('#settingsReal').hidden = isDemo;
+    $('#settingsDemo').hidden = !isDemo;
+    $('#settingsSub').textContent = isDemo
+      ? '원장님 1분 체험 모드에서 샘플 원생의 정보를 미리 봅니다. 체험 중에는 실제 내 설정과 기록이 바뀌지 않아요.'
+      : SETTINGS_SUB_REAL;
+    if (isDemo) { renderDemoSettings(today); return; }
     $('#setStudent').value = state.student;
     $('#setGoalTitle').value = state.goal.title;
     $('#setGoalDate').value = state.goal.date;
@@ -1829,6 +1921,39 @@ input[aria-invalid="true"] { border-color: var(--danger); }
     renderSubjectEdits();
     $('#setKey').value = state.key || '';
     updateKeyUI();
+  }
+
+  function renderDemoSettings(today) {
+    var cfg = DEMO_CFGS[demo.current];
+    var goal = state.goal;
+    var st = calcStreaks(today);
+    var totalAll = 0, doneAll = 0;
+    state.subjects.forEach(function (s) { totalAll += (+s.total || 0); doneAll += Math.min(+s.done || 0, +s.total || 0); });
+    var pct = totalAll > 0 ? Math.round(doneAll / totalAll * 100) : 0;
+    $('#dvHead').textContent = cfg.name + ' 학생';
+    $('#dvDesc').textContent = demoTag(cfg) + ' · 체험용 샘플 원생이에요. 실제 내 설정과 기록은 바뀌지 않습니다.';
+    var info = [
+      ['원생', cfg.name + ' · ' + demoTag(cfg)],
+      ['목표', goal.title],
+      ['목표일', fmtYMD(goal.date) + ' (' + ddayText(today, goal.date) + ')'],
+      ['달성률', pct + '% · ' + fmtNum(doneAll) + ' / ' + fmtNum(totalAll) + ' 분량'],
+      ['연속 학습', st.current + '일 · 최장 ' + st.longest + '일'],
+      ['약점', state.weaknesses.length + '개']
+    ];
+    $('#dvInfo').innerHTML = info.map(function (r) {
+      return '<li><span class="sp-name">' + esc(r[0]) + '</span><span class="sp-val">' + esc(r[1]) + '</span></li>';
+    }).join('');
+    $('#dvSubjects').innerHTML = state.subjects.map(function (s) {
+      var sp = (+s.total > 0) ? Math.round(Math.min(+s.done || 0, +s.total || 0) / +s.total * 100) : 0;
+      return '<li><span class="sp-name">' + esc(s.name) + '</span><span class="sp-val">' + fmtNum(s.done) + ' / ' + fmtNum(s.total) + esc(s.unit) + ' · ' + sp + '%</span></li>';
+    }).join('');
+    $('#dvWeaks').innerHTML = state.weaknesses.map(function (w) {
+      var due;
+      if (w.due < today) due = diffDays(w.due, today) + '일 지남';
+      else if (w.due === today) due = '오늘 복습';
+      else due = diffDays(today, w.due) + '일 뒤';
+      return '<li><span class="sp-name">' + (w.subject ? '<span class="weak-tag">' + esc(w.subject) + '</span>' : '') + esc(w.title) + '</span><span class="sp-val">' + esc(due) + '</span></li>';
+    }).join('');
   }
 
   function updateKeyUI() {
@@ -1969,6 +2094,196 @@ input[aria-invalid="true"] { border-color: var(--danger); }
     showToast('기본 프리셋으로 되돌렸어요.');
   }
 
+  /* ================= 원장님 1분 체험 모드 =================
+     샘플 원생 3명의 데이터를 메모리(demo.stores)에만 만들고, 체험 중에는 localStorage를 읽지도 쓰지도 않습니다.
+     ?demo=director 로 열거나 헤더의 [원장님 체험 모드] 버튼으로 켜고, [체험 종료]로 원래 기록에 그대로 돌아갑니다. */
+  var SETTINGS_SUB_REAL = '학생과 목표, 과목별 분량을 바꾸고 Gemini API 키를 넣을 수 있습니다. 모든 기록은 이 기기에만 저장됩니다.';
+  var demo = { on: false, current: 0, stores: [], prevTab: 'today' };
+
+  function demoRun(fromK, toK, pattern) {
+    var out = [];
+    for (var k = fromK; k >= toK; k--) {
+      var p = pattern[(fromK - k) % pattern.length];
+      out.push([k, p[0], p[1]]);
+    }
+    return out;
+  }
+
+  var DEMO_CFGS = [
+    {
+      name: '김민수', grade: '고1', focus: '기말·내신',
+      goalTitle: '고1 기말·내신 마무리', goalSub: '고1 · 기말·내신 (국어·영어·수학)',
+      goalOffset: 18, firstAgo: 40, streak: 11,
+      subjects: [
+        { id: 'kor', name: '국어', unit: '쪽', total: 150, done: 102, checked: true, q: 3 },
+        { id: 'eng', name: '영어', unit: '쪽', total: 120, done: 82, checked: false, q: 2 },
+        { id: 'math', name: '수학', unit: '문제', total: 200, done: 136, checked: false, q: 3 }
+      ],
+      days: demoRun(25, 13, [[2, 0], [3, 0], [1, 0], [2, 1], [3, 0]])
+        .concat(demoRun(10, 1, [[3, 0], [2, 1], [2, 0], [3, 1], [1, 0], [3, 0], [2, 0], [3, 1], [2, 1], [2, 0]])),
+      weaks: [
+        { id: 'w_d1_eng', subject: '영어', title: '빈칸추론 유형 독해', createdAgo: 3, dueOffset: 0, step: 2, interval: 3, s: 3 },
+        { id: 'w_d1_math', subject: '수학', title: '이차함수 그래프와 최대·최소', createdAgo: 5, dueOffset: -2, step: 2, interval: 3, s: 3 },
+        { id: 'w_d1_kor', subject: '국어', title: '음운 변동(교체·탈락·첨가)', createdAgo: 1, dueOffset: 2, step: 2, interval: 3, s: 3 }
+      ]
+    },
+    {
+      name: '이서연', grade: '중3', focus: '영어·수학 집중',
+      goalTitle: '중3 영어·수학 집중 완성', goalSub: '중3 · 영어·수학 집중 (영어·수학·과학)',
+      goalOffset: 20, firstAgo: 40, streak: 18,
+      subjects: [
+        { id: 'eng', name: '영어', unit: '쪽', total: 160, done: 130, checked: true, q: 1 },
+        { id: 'math', name: '수학', unit: '문제', total: 150, done: 124, checked: true, q: 1 },
+        { id: 'sci', name: '과학', unit: '쪽', total: 100, done: 83, checked: false, q: 1 }
+      ],
+      days: demoRun(24, 19, [[1, 0], [2, 0]])
+        .concat(demoRun(17, 1, [[2, 1], [3, 0], [2, 0], [1, 1], [3, 0]])),
+      weaks: [
+        { id: 'w_d2_eng', subject: '영어', title: '관계대명사 who·which·that', createdAgo: 3, dueOffset: 0, step: 2, interval: 3, s: 3 },
+        { id: 'w_d2_math', subject: '수학', title: '피타고라스 정리와 닮음', createdAgo: 2, dueOffset: 1, step: 2, interval: 3, s: 3 },
+        { id: 'w_d2_sci', subject: '과학', title: '기권과 날씨 단원 정리', createdAgo: 5, dueOffset: -2, step: 2, interval: 3, s: 3 }
+      ]
+    },
+    {
+      name: '박준호', grade: '고2', focus: '모의고사 대비',
+      goalTitle: '고2 3월 모의고사 대비', goalSub: '고2 · 모의고사 대비 (국어·영어·수학)',
+      goalOffset: 66, firstAgo: 30, streak: 4,
+      subjects: [
+        { id: 'kor', name: '국어', unit: '쪽', total: 200, done: 90, checked: true, q: 2 },
+        { id: 'eng', name: '영어', unit: '쪽', total: 160, done: 72, checked: false, q: 1 },
+        { id: 'math', name: '수학', unit: '문제', total: 240, done: 108, checked: false, q: 2 }
+      ],
+      days: demoRun(12, 8, [[2, 0], [3, 0], [1, 0], [2, 0], [2, 1]])
+        .concat(demoRun(3, 1, [[2, 1], [3, 0], [2, 0]]), [[15, 1, 0], [18, 2, 0], [21, 1, 1], [24, 2, 0]]),
+      weaks: [
+        { id: 'w_d3_kor', subject: '국어', title: '비문학 독해 구조 파악', createdAgo: 3, dueOffset: 0, step: 2, interval: 3, s: 3 },
+        { id: 'w_d3_math', subject: '수학', title: '삼각함수 그래프와 주기', createdAgo: 6, dueOffset: -3, step: 2, interval: 3, s: 3 },
+        { id: 'w_d3_eng', subject: '영어', title: '영어 듣기 유형 대화·담화', createdAgo: 14, dueOffset: 2, step: 3, interval: 7, s: 7, reps: 2, lapses: 0, lastReviewAgo: 5, history: [[12, 3], [5, 3]] }
+      ]
+    }
+  ];
+
+  function demoTag(c) { return c.grade + ' · ' + c.focus; }
+
+  function demoPct(cfg) {
+    var t = 0, d = 0;
+    cfg.subjects.forEach(function (s) { t += +s.total || 0; d += Math.min(+s.done || 0, +s.total || 0); });
+    return t ? Math.round(d / t * 100) : 0;
+  }
+
+  function demoStoreFor(cfg, today) {
+    var st = {};
+    function put(k, v) { st[k] = (typeof v === 'string') ? v : JSON.stringify(v); }
+    put(K.seeded, '1');
+    put(K.first, addDaysISO(today, -cfg.firstAgo));
+    put(K.student, cfg.name);
+    put(K.goal, { title: cfg.goalTitle, sub: cfg.goalSub, date: addDaysISO(today, cfg.goalOffset) });
+
+    put(K.subjIndex, cfg.subjects.map(function (s) { return s.id; }));
+    var checkTasks = 0, checkUnits = 0;
+    cfg.subjects.forEach(function (s) {
+      put(K.subjPrefix + s.id, { id: s.id, name: s.name, unit: s.unit, total: s.total, done: s.done });
+      put(K.anchorPrefix + s.id, { date: today, done: s.done - (s.checked ? s.q : 0) });
+      if (s.checked) { put(K.checkPrefix + today + '_' + s.id, '1'); checkTasks++; checkUnits += s.q; }
+    });
+
+    var dayMap = {};
+    cfg.days.forEach(function (d) {
+      dayMap[d[0]] = { tasks: d[1], units: d[1] * 2, reviews: d[2] };
+    });
+    dayMap[0] = { tasks: checkTasks, units: checkUnits, reviews: 0 };
+    Object.keys(dayMap).forEach(function (k) {
+      var rec = dayMap[k];
+      put(K.dayPrefix + addDaysISO(today, -(+k)), { tasks: rec.tasks, units: rec.units, reviews: rec.reviews });
+    });
+
+    put(K.weakIndex, cfg.weaks.map(function (w) { return w.id; }));
+    cfg.weaks.forEach(function (w) {
+      put(K.weakPrefix + w.id, {
+        id: w.id, subject: w.subject, title: w.title,
+        created: addDaysISO(today, -w.createdAgo),
+        due: addDaysISO(today, w.dueOffset),
+        step: w.step, interval: w.interval, s: w.s,
+        reps: w.reps || 0, lapses: w.lapses || 0,
+        lastReview: (w.lastReviewAgo == null) ? null : addDaysISO(today, -w.lastReviewAgo),
+        history: (w.history || []).map(function (h) { return { d: addDaysISO(today, -h[0]), r: h[1] }; })
+      });
+    });
+    return st;
+  }
+
+  function resetReportState() {
+    reportState = { text: '', source: '', busy: false, forKey: '', note: '' };
+  }
+
+  function renderDemoBar() {
+    var bar = $('#demoBar');
+    bar.hidden = !demo.on;
+    var tg = $('#btnDemoToggle');
+    tg.setAttribute('aria-pressed', demo.on ? 'true' : 'false');
+    tg.title = demo.on ? '다시 누르면 체험을 끝내고 내 기록으로 돌아갑니다' : '샘플 원생 3명으로 1분 체험을 켭니다';
+    $('#studentTabs').innerHTML = demo.on ? DEMO_CFGS.map(function (c, i) {
+      return '<button type="button" class="student-tab" data-demo-student="' + i + '" aria-pressed="' + (i === demo.current ? 'true' : 'false') + '">'
+        + '<span class="st-name">' + esc(c.name) + '</span>'
+        + '<span class="st-meta"><span>' + esc(c.grade) + '</span><span class="st-sep" aria-hidden="true"> · </span><span>' + esc(c.focus) + '</span></span>'
+        + '<span class="st-stat"><span>진도 ' + demoPct(c) + '%</span><span class="st-sep" aria-hidden="true"> · </span><span>연속 ' + c.streak + '일</span></span></button>';
+    }).join('') : '';
+  }
+
+  function enterDemo(idx) {
+    if (!demo.on) demo.prevTab = state.tab || 'today';
+    if (!demo.stores.length) {
+      var today = todayISO();
+      demo.stores = DEMO_CFGS.map(function (cfg) { return demoStoreFor(cfg, today); });
+    }
+    demo.on = true;
+    demo.current = Math.max(0, Math.min(DEMO_CFGS.length - 1, idx || 0));
+    loadState();
+    resetReportState();
+    renderDemoBar();
+    showTab('today');
+    window.scrollTo(0, 0);
+    showToast('원장님 1분 체험 모드를 켰어요. 샘플 원생 3명을 눌러 보세요.');
+  }
+
+  function exitDemo() {
+    if (!demo.on) return;
+    var back = demo.prevTab || 'today';
+    demo.on = false; demo.current = 0; demo.stores = [];
+    clearDemoQuery();
+    loadState();
+    resetReportState();
+    renderDemoBar();
+    showTab(TAB_IDS.indexOf(back) >= 0 ? back : 'today');
+    showToast('체험을 끝내고 내 기록으로 돌아왔어요.');
+  }
+
+  function selectDemoStudent(i) {
+    if (!demo.on || i === demo.current || !DEMO_CFGS[i]) return;
+    demo.current = i;
+    loadState();
+    resetReportState();
+    renderDemoBar();
+    showTab(state.tab);
+    showToast(DEMO_CFGS[i].name + ' 학생으로 바꿨어요.');
+  }
+
+  function demoFromQuery() {
+    try { return new URLSearchParams(location.search).get('demo') === 'director'; }
+    catch (e) { return /[?&]demo=director(&|$)/.test(location.search); }
+  }
+
+  function clearDemoQuery() {
+    try {
+      if (!window.history || !history.replaceState) return;
+      var usp = new URLSearchParams(location.search);
+      if (!usp.has('demo')) return;
+      usp.delete('demo');
+      var q = usp.toString();
+      history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+    } catch (e) {}
+  }
+
   /* ================= 탭 전환·초기화 ================= */
   function showTab(name) {
     if (TAB_IDS.indexOf(name) < 0) name = 'today';
@@ -1986,6 +2301,13 @@ input[aria-invalid="true"] { border-color: var(--danger); }
   }
 
   function bind() {
+    $('#btnDemoToggle').addEventListener('click', function () { if (demo.on) exitDemo(); else enterDemo(0); });
+    $('#btnDemoExit').addEventListener('click', exitDemo);
+    $('#studentTabs').addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-demo-student]') : null;
+      if (b) selectDemoStudent(+b.getAttribute('data-demo-student'));
+    });
+
     $$('.tab').forEach(function (b) {
       b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); window.scrollTo(0, 0); });
     });
@@ -2062,6 +2384,8 @@ input[aria-invalid="true"] { border-color: var(--danger); }
     try { if (!lsGet(K.seeded, '')) seedAll(); } catch (e) {}
     loadState();
     bind();
+    renderDemoBar();
+    if (demoFromQuery()) { enterDemo(0); return; }
     var t = ssGet(K.tab, 'today');
     showTab(TAB_IDS.indexOf(t) >= 0 ? t : 'today');
   }
