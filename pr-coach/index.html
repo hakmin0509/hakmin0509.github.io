@@ -1,0 +1,2186 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F6">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0F1513">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="한·영(kg/lbs) 겸용 운동 PR 코치. 세트 기록, 이중 보정 1RM, 휴식 타이머, 바벨 원판 계산, PR 인증 카드.">
+<meta name="app-version" content="v1.0">
+<title>PR 코치</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E6B52'/%3E%3Cpath d='M6 12.5v7M10 9.5v13M22 9.5v13M26 12.5v7M10 16h12' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light dark;
+  /* motion */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 120ms;
+  --dur-ui: 180ms;
+  --dur-modal: 250ms;
+  --dur-toast: 400ms;
+
+  /* color: off-white ground, single deep-green accent */
+  --bg: #F8F8F6;
+  --surface: #FFFFFF;
+  --surface-2: #EFEFE9;
+  --ink: #14191C;
+  --ink-2: #3B454B;
+  --ink-3: #5A666D;
+  --line: rgba(20, 25, 28, 0.13);
+  --line-strong: rgba(20, 25, 28, 0.36);
+  --accent: #0E6B52;
+  --accent-ink: #0B5A45;
+  --accent-fill: #0E6B52;
+  --accent-fill-hover: #0B5C46;
+  --accent-fill-ink: #FFFFFF;
+  --accent-tint: #DFF0E9;
+  --accent-tint-2: #BFE1D3;
+  --danger: #A32B22;
+  --danger-bg: #FAE8E5;
+  --focus: #0E6B52;
+  --shadow: 0 1px 2px rgba(20, 25, 28, 0.06), 0 14px 36px rgba(20, 25, 28, 0.14);
+  --toast-bg: #14191C;
+  --toast-ink: #F8F8F6;
+  --sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans CJK KR", "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0F1513;
+    --surface: #161D1B;
+    --surface-2: #202A27;
+    --ink: #F0F4F2;
+    --ink-2: #C3CEC9;
+    --ink-3: #98A8A2;
+    --line: rgba(240, 244, 242, 0.14);
+    --line-strong: rgba(240, 244, 242, 0.38);
+    --accent: #58CBA4;
+    --accent-ink: #7CDDBB;
+    --accent-fill: #17805F;
+    --accent-fill-hover: #1C8F6B;
+    --accent-fill-ink: #FFFFFF;
+    --accent-tint: #16302A;
+    --accent-tint-2: #1F463C;
+    --danger: #FF9C93;
+    --danger-bg: #3A1D1A;
+    --focus: #7CDDBB;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 36px rgba(0, 0, 0, 0.5);
+    --toast-bg: #F0F4F2;
+    --toast-ink: #14191C;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+  scroll-behavior: auto;
+}
+html, body { margin: 0; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.55;
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, p, dl, dd, dt, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+svg { display: block; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+::selection { background: var(--accent-tint-2); color: var(--ink); }
+
+/* ── app bar ─────────────────────────────── */
+.appbar {
+  position: sticky; top: 0; z-index: 30;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.appbar-inner {
+  max-width: 1080px; margin: 0 auto; min-height: 64px;
+  padding: 10px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-mark {
+  width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0;
+  background: var(--accent-fill); color: #fff;
+  display: grid; place-items: center;
+}
+.brand-mark svg { width: 24px; height: 24px; }
+.brand-text { min-width: 0; }
+h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; white-space: nowrap; }
+.brand-tag { font-size: 12px; color: var(--ink-3); line-height: 1.35; white-space: nowrap; }
+.appbar-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.btn-lang { padding: 0 12px; font-size: 13px; white-space: nowrap; }
+.btn-lang .lang-short { display: none; }
+@media (max-width: 380px) {
+  .btn-lang .lang-full { display: none; }
+  .btn-lang .lang-short { display: inline; }
+}
+.btn-sci span { white-space: nowrap; }
+@media (max-width: 640px) {
+  .brand-tag { display: none; }
+  .btn-sci span { display: none; }
+  .btn-sci { width: 44px; padding: 0; }
+}
+
+/* ── buttons ─────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 18px; border-radius: 12px;
+  border: 1px solid transparent; background: transparent;
+  font-size: 15px; font-weight: 600; line-height: 1.2; color: var(--ink);
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-ui) ease, border-color var(--dur-ui) ease, color var(--dur-ui) ease;
+}
+.btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn:disabled:active { transform: none; }
+.btn-primary { background: var(--accent-fill); color: var(--accent-fill-ink); }
+.btn-primary:disabled { opacity: 1; background: var(--surface-2); color: var(--ink-3); }
+.btn-ghost { background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
+.btn-danger { color: var(--danger); }
+.btn-sm { min-height: 44px; padding: 0 16px; font-size: 14px; }
+@media (hover: hover) and (pointer: fine) {
+  .btn-ghost:hover { background: var(--surface-2); }
+  .btn-primary:hover { background: var(--accent-fill-hover); }
+  .btn-primary:disabled:hover { background: var(--surface-2); }
+  .icon-btn:hover { background: var(--surface-2); color: var(--ink); }
+  .ex-chip:hover { border-color: var(--ink); }
+  .rpe-btn:hover { border-color: var(--ink); }
+  .preset:hover { border-color: var(--ink); }
+  .tab:hover { color: var(--ink); }
+  .link-btn:hover { color: var(--ink); }
+}
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: 10px; border: 0;
+  background: transparent; color: var(--ink-2); flex-shrink: 0;
+  transition: background-color var(--dur-ui) ease, color var(--dur-ui) ease, transform var(--dur-press) var(--ease-out);
+}
+.icon-btn:active { transform: scale(0.94); }
+.icon-btn svg { width: 20px; height: 20px; }
+.link-btn {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0;
+  border: 0; background: none; color: var(--accent-ink);
+  font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; width: fit-content;
+  transition: color var(--dur-ui) ease;
+}
+
+/* ── tabs: bottom bar on phones, inline under app bar on desktop ── */
+.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  display: flex; background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tab {
+  flex: 1; min-width: 0; min-height: 60px; border: 0; background: transparent;
+  color: var(--ink-3); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; font-size: 12px; font-weight: 600; padding: 6px 4px; position: relative;
+}
+.tab svg { width: 22px; height: 22px; }
+.tab[aria-selected="true"] { color: var(--accent-ink); }
+.tab[aria-selected="true"]::before {
+  content: ""; position: absolute; top: 0; left: 24%; right: 24%; height: 3px;
+  border-radius: 0 0 3px 3px; background: var(--accent-fill);
+}
+@media (min-width: 900px) {
+  .tabs {
+    position: sticky; top: 64px; bottom: auto; background: var(--bg);
+    border-top: 0; border-bottom: 1px solid var(--line);
+    justify-content: center; gap: 4px; padding: 0;
+  }
+  .tab { flex: 0 0 auto; flex-direction: row; gap: 8px; font-size: 15px; padding: 0 18px; min-height: 52px; }
+  .tab svg { width: 20px; height: 20px; }
+  .tab[aria-selected="true"]::before { display: none; }
+  .tab[aria-selected="true"]::after {
+    content: ""; position: absolute; bottom: 0; left: 14px; right: 14px; height: 3px;
+    border-radius: 3px 3px 0 0; background: var(--accent-fill);
+  }
+}
+
+/* ── layout ─────────────────────────────── */
+.wrap {
+  max-width: 1080px; margin: 0 auto;
+  padding: 22px 20px calc(96px + env(safe-area-inset-bottom));
+}
+@media (min-width: 900px) { .wrap { padding: 30px 20px 72px; } }
+.panel { padding-top: 4px; }
+.panel-head { display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px; }
+.panel-head h2 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; text-wrap: balance; }
+.panel-sub { font-size: 15px; color: var(--ink-2); max-width: 62ch; text-wrap: pretty; }
+.section-h { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
+.section-h-s { font-size: 15px; font-weight: 700; color: var(--ink-2); line-height: 1.35; }
+.block { border-top: 1px solid var(--line); padding-top: 18px; margin-top: 22px; }
+.block-first { border-top: 0; padding-top: 0; margin-top: 0; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.note { font-size: 13px; color: var(--ink-3); line-height: 1.5; max-width: 62ch; text-wrap: pretty; }
+.empty { padding: 18px 0 6px; color: var(--ink-3); font-size: 15px; text-wrap: pretty; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field-label { font-size: 13px; font-weight: 600; color: var(--ink-2); line-height: 1.35; }
+.field-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.input-wrap { position: relative; display: block; }
+input[type="number"], input[type="text"], select {
+  width: 100%; height: 50px; border: 1px solid var(--line-strong); border-radius: 12px;
+  background: var(--surface); padding: 0 14px;
+  font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums;
+  appearance: none; -webkit-appearance: none; min-width: 0;
+  transition: border-color var(--dur-ui) ease;
+}
+input[type="text"] { font-size: 16px; font-weight: 600; }
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input::placeholder { color: var(--ink-3); opacity: 1; font-weight: 600; }
+input:focus, select:focus { border-color: var(--focus); }
+.input-wrap input { padding-right: 54px; }
+.unit-tag {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  font-size: 14px; font-weight: 700; color: var(--ink-3); pointer-events: none;
+}
+.field-err { font-size: 13px; font-weight: 600; color: var(--danger); line-height: 1.4; }
+input[aria-invalid="true"] { border-color: var(--danger); }
+
+/* ── exercise chips ─────────────────────── */
+.ex-row {
+  display: flex; gap: 8px; overflow-x: auto; padding: 4px 20px 10px; margin: 0 -20px;
+  scroll-padding-inline: 20px; -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+}
+.ex-chip {
+  flex: 0 0 auto; height: 44px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--surface);
+  font-size: 15px; font-weight: 600; white-space: nowrap; color: var(--ink);
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: background-color var(--dur-ui) ease, color var(--dur-ui) ease, border-color var(--dur-ui) ease, transform var(--dur-press) var(--ease-out);
+}
+.ex-chip svg { width: 16px; height: 16px; }
+.ex-chip:active { transform: scale(0.97); }
+.ex-chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.ex-chip-add { color: var(--ink-2); }
+.custom-form {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px;
+  padding: 14px 0 4px;
+}
+.custom-form .field { flex: 1 1 200px; }
+.custom-actions { display: flex; gap: 8px; }
+
+/* ── log form ───────────────────────────── */
+.form-stack { display: flex; flex-direction: column; gap: 16px; margin-top: 6px; }
+.rpe-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.rpe-btn {
+  height: 44px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface);
+  font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums;
+  transition: background-color var(--dur-ui) ease, color var(--dur-ui) ease, border-color var(--dur-ui) ease, transform var(--dur-press) var(--ease-out);
+}
+.rpe-btn:active { transform: scale(0.96); }
+.rpe-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.form-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+@media (min-width: 560px) { .form-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); } }
+.prev-hint { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* ── rest timer ─────────────────────────── */
+.timer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.timer-state {
+  font-size: 13px; font-weight: 700; color: var(--ink-2);
+  padding: 3px 10px; border-radius: 999px; background: var(--surface-2);
+}
+.timer-state[data-state="running"] { background: var(--accent-tint); color: var(--accent-ink); }
+.timer-state[data-state="done"] { background: var(--accent-fill); color: var(--accent-fill-ink); }
+.timer-presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.preset {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-height: 54px; padding: 6px 4px; border-radius: 12px;
+  border: 1px solid var(--line-strong); background: var(--surface); line-height: 1.2; color: var(--ink);
+  transition: background-color var(--dur-ui) ease, border-color var(--dur-ui) ease, color var(--dur-ui) ease, transform var(--dur-press) var(--ease-out);
+}
+.preset:active { transform: scale(0.97); }
+.preset strong { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.preset span { font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
+.preset[aria-pressed="true"] { border-color: var(--accent-fill); background: var(--accent-tint); color: var(--accent-ink); }
+.preset[aria-pressed="true"] span { color: var(--accent-ink); }
+.timer-display { display: flex; flex-direction: column; gap: 10px; }
+.timer-num {
+  font-size: 56px; font-weight: 800; font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em; line-height: 1.05; color: var(--ink);
+}
+.timer-num[data-state="done"] { color: var(--accent-ink); }
+.timer-bar { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.timer-fill {
+  height: 100%; width: 100%; border-radius: 999px; background: var(--accent-fill);
+  transform-origin: left center; transform: scaleX(1);
+}
+.timer-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 2px; }
+.timer-note { margin-top: 10px; }
+
+/* ── next target ────────────────────────── */
+.next-box {
+  display: flex; flex-direction: column; gap: 8px; align-items: flex-start;
+  padding: 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line);
+}
+.next-line { font-size: 15px; font-weight: 600; color: var(--ink-2); }
+.next-line strong { font-size: 22px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; margin-left: 4px; }
+.next-reason { font-size: 14px; color: var(--ink-2); line-height: 1.5; text-wrap: pretty; }
+.next-empty { font-size: 15px; color: var(--ink-3); }
+
+/* ── today's sets ───────────────────────── */
+.today-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.today-total { font-size: 13px; font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.set-list { display: flex; flex-direction: column; }
+.set-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: center; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid var(--line);
+}
+.set-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.set-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.set-ex { font-weight: 700; font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+.set-detail { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.set-e1rm { font-size: 13px; color: var(--ink-2); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pr-pill {
+  flex-shrink: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.02em;
+  padding: 2px 8px; border-radius: 999px; background: var(--accent-tint); color: var(--accent-ink);
+}
+.set-del { margin-right: -10px; color: var(--ink-3); }
+@media (max-width: 420px) {
+  .set-row { grid-template-columns: minmax(0, 1fr) 44px; }
+  .set-e1rm { grid-column: 1; grid-row: 2; text-align: left; }
+  .set-del { grid-column: 2; grid-row: 1 / span 2; }
+}
+
+/* ── log grid ───────────────────────────── */
+.grid-log > *, .grid-tools > *, .grid-share > *, .col-main, .col-side, .tool-col {
+  min-width: 0;
+}
+.grid-log { display: grid; gap: 26px; }
+@media (min-width: 900px) {
+  .grid-log { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 44px; align-items: start; }
+  .grid-log .col-side .block-first { border-top: 1px solid var(--line); padding-top: 18px; }
+}
+
+/* ── PR board ───────────────────────────── */
+.sbd { display: flex; flex-direction: column; gap: 12px; padding-bottom: 22px; }
+.sbd-top { display: flex; align-items: flex-end; gap: 18px; flex-wrap: wrap; }
+.sbd-total { display: flex; align-items: baseline; gap: 6px; }
+.sbd-total .big { font-size: 58px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.02; letter-spacing: -0.02em; }
+.sbd-total .unit { font-size: 20px; font-weight: 700; color: var(--ink-2); }
+.sbd-grade { display: flex; flex-direction: column; gap: 2px; padding-bottom: 6px; }
+.grade-name { font-size: 20px; font-weight: 800; color: var(--accent-ink); line-height: 1.3; }
+.grade-detail { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; line-height: 1.45; }
+.gauge { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.gauge-track { position: relative; display: flex; gap: 4px; height: 14px; }
+.gauge-seg { flex: 1; border-radius: 999px; background: var(--surface-2); transition: background-color 220ms ease; }
+.gauge-seg.is-done { background: var(--accent-tint-2); }
+.gauge-seg.is-on { background: var(--accent-fill); }
+.gauge-marker {
+  position: absolute; top: -6px; width: 4px; height: 26px; border-radius: 2px;
+  background: var(--ink); transform: translateX(-50%); transition: left 260ms var(--ease-out);
+}
+.gauge-labels { display: flex; gap: 4px; }
+.gauge-labels span { flex: 100; text-align: center; font-size: 12px; font-weight: 600; color: var(--ink-3); line-height: 1.3; }
+.gauge-labels span:nth-child(1) { flex: 150; }
+.gauge-labels span.is-on { color: var(--accent-ink); font-weight: 800; }
+
+.pr-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 6px 0 4px; }
+.pr-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pr-list { display: flex; flex-direction: column; margin-top: 4px; }
+.pr-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 24px;
+  padding: 15px 0; border-bottom: 1px solid var(--line);
+}
+.pr-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pr-ex { font-size: 18px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.pr-sub { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.pr-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 0; }
+.pr-stats dt { font-size: 13px; color: var(--ink-3); font-weight: 600; line-height: 1.35; }
+.pr-stats dd { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.4; }
+.pr-stats dd small { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+@media (max-width: 700px) {
+  .pr-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .pr-stats { gap: 10px; }
+  .sbd-total .big { font-size: 48px; }
+}
+
+/* ── tools ──────────────────────────────── */
+.grid-tools { display: grid; gap: 34px; }
+@media (min-width: 900px) { .grid-tools { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; } }
+.tool-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.result-block {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 18px 18px 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line);
+}
+.result-main { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.result-num { font-size: 44px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.result-unit { font-size: 18px; font-weight: 700; color: var(--ink-2); }
+.result-formula { font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.compare { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); margin: 4px 0 0; }
+.compare dt { font-size: 13px; color: var(--ink-3); font-weight: 600; }
+.compare dd { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.compare dd.is-chosen { color: var(--accent-ink); }
+.rm-wrap { overflow-x: auto; margin-top: 2px; }
+.rm-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.rm-table th { font-size: 13px; font-weight: 600; color: var(--ink-3); text-align: right; padding: 8px 6px; border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
+.rm-table td { padding: 8px 6px; border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 600; text-align: right; white-space: nowrap; }
+.rm-table th:first-child, .rm-table td:first-child { text-align: left; padding-left: 0; }
+.rm-table th:last-child, .rm-table td:last-child { padding-right: 0; }
+.rm-table tr.is-primary td { font-weight: 800; color: var(--accent-ink); }
+.rm-you { font-size: 12px; font-weight: 700; color: var(--accent-ink); background: var(--accent-tint); padding: 1px 6px; border-radius: 999px; margin-left: 4px; }
+.bar-wrap { border-radius: 16px; background: var(--surface); border: 1px solid var(--line); padding: 10px 10px 6px; }
+#barSvg { width: 100%; height: auto; }
+.plate-line { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.plate-line strong { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.plate-eq { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; text-wrap: pretty; }
+.plate-warn { font-size: 14px; font-weight: 600; color: var(--danger); text-wrap: pretty; }
+
+/* ── share card ─────────────────────────── */
+.grid-share { display: grid; gap: 24px; }
+@media (min-width: 900px) {
+  .grid-share { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 48px; align-items: start; }
+}
+.share-controls { display: flex; flex-direction: column; gap: 16px; max-width: 440px; }
+.select-wrap { position: relative; display: block; }
+.select-wrap select { padding-right: 44px; font-size: 16px; font-weight: 700; height: 50px; }
+.select-chev { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--ink-3); pointer-events: none; }
+.share-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.share-stats dt { font-size: 13px; color: var(--ink-3); font-weight: 600; }
+.share-stats dd { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.share-actions { display: flex; gap: 10px; }
+.share-actions .btn { flex: 1; min-width: 0; }
+.share-preview canvas {
+  width: 100%; max-width: 420px; height: auto; aspect-ratio: 4 / 5;
+  display: block; border-radius: 16px; box-shadow: var(--shadow); background: #14191C; color: #F1F4F2;
+}
+@media (max-width: 899px) { .share-preview canvas { max-width: 440px; } }
+
+/* ── dialog ─────────────────────────────── */
+dialog.dialog {
+  border: 0; padding: 0; border-radius: 18px; background: var(--surface); color: var(--ink);
+  width: min(640px, calc(100vw - 24px)); max-height: min(86dvh, 900px);
+  box-shadow: var(--shadow); overflow: hidden;
+}
+dialog.dialog[open] {
+  display: flex; flex-direction: column;
+  opacity: 1; transform: scale(1);
+  transition: opacity var(--dur-modal) var(--ease-out), transform var(--dur-modal) var(--ease-out);
+}
+@starting-style {
+  dialog.dialog[open] { opacity: 0; transform: scale(0.96); }
+}
+dialog.dialog::backdrop { background: rgba(10, 14, 16, 0.58); }
+.dialog-inner { display: flex; flex-direction: column; min-height: 0; max-height: inherit; }
+.dialog-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 16px 20px 12px; border-bottom: 1px solid var(--line);
+}
+.dialog-head h2 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+.dialog-body { padding: 16px 20px 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+.paper { display: flex; flex-direction: column; gap: 5px; }
+.paper + .paper { padding-top: 16px; border-top: 1px solid var(--line); }
+.paper-title { font-size: 16px; font-weight: 700; line-height: 1.4; text-wrap: pretty; }
+.paper-meta { font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+.paper-ids { font-size: 13px; font-weight: 600; }
+.paper-ids a { color: var(--accent-ink); font-weight: 700; text-underline-offset: 3px; }
+.paper-extra { font-size: 13px; color: var(--ink-3); line-height: 1.5; text-wrap: pretty; }
+.paper-sum { font-size: 15px; color: var(--ink-2); line-height: 1.6; text-wrap: pretty; }
+
+/* ── toast ──────────────────────────────── */
+.toast-region {
+  position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom));
+  transform: translateX(-50%); z-index: 60;
+  display: flex; flex-direction: column; gap: 8px; align-items: stretch;
+  width: min(420px, calc(100vw - 24px)); pointer-events: none;
+}
+@media (min-width: 900px) { .toast-region { bottom: 24px; } }
+.toast {
+  display: flex; align-items: flex-start; gap: 10px; padding: 12px 16px; border-radius: 14px;
+  background: var(--toast-bg); color: var(--toast-ink);
+  box-shadow: var(--shadow);
+  opacity: 0; transform: translateY(12px);
+  transition: opacity var(--dur-toast) ease, transform var(--dur-toast) ease;
+}
+.toast.is-in { opacity: 1; transform: translateY(0); }
+.toast.is-out { opacity: 0; transform: translateY(12px); }
+.toast--pr { background: var(--accent-fill); color: var(--accent-fill-ink); }
+.toast-ico { flex-shrink: 0; width: 20px; height: 20px; margin-top: 2px; }
+.toast-ico svg { width: 20px; height: 20px; }
+.toast-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.toast-title { font-size: 15px; font-weight: 800; line-height: 1.35; }
+.toast-sub { font-size: 13px; font-weight: 500; line-height: 1.4; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:active, .icon-btn:active, .ex-chip:active, .rpe-btn:active, .preset:active { transform: none; }
+  .toast, .toast.is-in, .toast.is-out { transform: none; }
+  dialog.dialog[open] { transform: none; }
+  .gauge-marker { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <div class="appbar-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3.5 9.5v5M6.5 7.5v9M17.5 7.5v9M20.5 9.5v5M6.5 12h11"/></svg>
+      </span>
+      <div class="brand-text">
+        <h1 id="appTitle">PR 코치</h1>
+        <p class="brand-tag" data-i18n="appTag">한·영 1RM 기록장</p>
+      </div>
+    </div>
+    <div class="appbar-actions">
+      <button type="button" id="btnLang" class="btn btn-ghost btn-lang"><span class="lang-full">🇺🇸 English · lbs</span><span class="lang-short">🇺🇸 lbs</span></button>
+      <button type="button" id="btnScience" class="btn btn-ghost btn-sci" data-i18n-aria="scienceAria" aria-label="과학 근거 보기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h10.5A3.5 3.5 0 0 1 19 8v11.5H8.5A3.5 3.5 0 0 1 5 16V4.5Z"/><path d="M5 16a3.5 3.5 0 0 1 3.5-3.5H19"/></svg>
+        <span data-i18n="scienceBtn">과학 근거</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" id="tablist" role="tablist" aria-label="PR 코치 메뉴" data-i18n-aria="tablistAria">
+  <button type="button" class="tab" role="tab" id="tab-log" aria-controls="panel-log" aria-selected="true" tabindex="0" data-tab="log">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5v5M6.5 7.5v9M17.5 7.5v9M20.5 9.5v5M6.5 12h11"/></svg>
+    <span data-i18n="tabLog">오늘 기록</span>
+  </button>
+  <button type="button" class="tab" role="tab" id="tab-prs" aria-controls="panel-prs" aria-selected="false" tabindex="-1" data-tab="prs">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 2.5M17 6h2.5A2.5 2.5 0 0 1 17 8.5"/><path d="M12 14v3M8.5 20h7M10 17h4v3h-4z"/></svg>
+    <span data-i18n="tabPrs">PR 보드</span>
+  </button>
+  <button type="button" class="tab" role="tab" id="tab-tools" aria-controls="panel-tools" aria-selected="false" tabindex="-1" data-tab="tools">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7.5h8"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01M8.5 18.5h.01M12 18.5h.01M15.5 18.5h.01"/></svg>
+    <span data-i18n="tabTools">1RM · 원판</span>
+  </button>
+  <button type="button" class="tab" role="tab" id="tab-share" aria-controls="panel-share" aria-selected="false" tabindex="-1" data-tab="share">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><circle cx="12" cy="10" r="2.6"/><path d="M7.5 18.2c.8-2 2.5-3.1 4.5-3.1s3.7 1.1 4.5 3.1"/></svg>
+    <span data-i18n="tabShare">인증 카드</span>
+  </button>
+</nav>
+
+<main class="wrap" id="main">
+
+  <!-- ── 오늘 기록 ───────────────────────────── -->
+  <section class="panel" id="panel-log" role="tabpanel" aria-labelledby="tab-log">
+    <div class="panel-head">
+      <h2 data-i18n="logTitle">오늘 기록</h2>
+      <p class="panel-sub" data-i18n="logSub">세트를 기록하면 이중 보정 e1RM과 PR을 바로 계산하고, 휴식 타이머를 시작해요.</p>
+    </div>
+
+    <div class="grid-log">
+      <div class="col-main">
+        <h3 class="section-h-s" data-i18n="exPick">종목</h3>
+        <div class="ex-row" id="exRow" role="group" aria-label="종목" data-i18n-aria="exPick"></div>
+        <form id="customForm" class="custom-form" hidden novalidate>
+          <label class="field" for="inExName">
+            <span class="field-label" data-i18n="exAddLabel">새 종목 이름</span>
+            <input id="inExName" type="text" maxlength="24" autocomplete="off" placeholder="예: 인클라인 덤벨프레스" data-i18n-ph="exAddPlaceholder">
+          </label>
+          <div class="custom-actions">
+            <button type="submit" class="btn btn-primary btn-sm" id="btnExSave" data-i18n="exSave">추가</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnExCancel" data-i18n="cancel">취소</button>
+          </div>
+        </form>
+
+        <form id="setForm" class="form-stack" novalidate>
+          <div class="field-row">
+            <label class="field" for="inWeight">
+              <span class="field-label" data-i18n="weight">무게</span>
+              <span class="input-wrap">
+                <input id="inWeight" type="number" inputmode="decimal" step="2.5" min="0" max="999" placeholder="0" autocomplete="off" aria-describedby="errWeight">
+                <span class="unit-tag" id="unitTagW">kg</span>
+              </span>
+              <span class="field-err" id="errWeight" role="alert" hidden></span>
+            </label>
+            <label class="field" for="inReps">
+              <span class="field-label" data-i18n="reps">횟수</span>
+              <input id="inReps" type="number" inputmode="numeric" step="1" min="1" max="50" placeholder="0" autocomplete="off" aria-describedby="errReps">
+              <span class="field-err" id="errReps" role="alert" hidden></span>
+            </label>
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="rpeLabel"><span data-i18n="rpe">RPE</span> · <span class="rpe-hint" data-i18n="rpeHint">6 쉬움 · 10 한계</span></span>
+            <div class="rpe-row" id="rpeRow" role="group" aria-labelledby="rpeLabel">
+              <button type="button" class="rpe-btn" data-rpe="6" aria-pressed="false">6</button>
+              <button type="button" class="rpe-btn" data-rpe="7" aria-pressed="false">7</button>
+              <button type="button" class="rpe-btn" data-rpe="8" aria-pressed="true">8</button>
+              <button type="button" class="rpe-btn" data-rpe="9" aria-pressed="false">9</button>
+              <button type="button" class="rpe-btn" data-rpe="10" aria-pressed="false">10</button>
+            </div>
+          </div>
+
+          <p class="prev-hint" id="prevHint"></p>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost" id="btnPrev">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4.5V9h4.5"/></svg>
+              <span data-i18n="prevBtn">이전 기록 불러오기</span>
+            </button>
+            <button type="submit" class="btn btn-primary" id="btnLogSet">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+              <span data-i18n="logBtn">세트 완료</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="col-side">
+        <section class="block block-first" aria-labelledby="timerTitle">
+          <div class="timer-head">
+            <h3 class="section-h" id="timerTitle" data-i18n="timerTitle">휴식 타이머</h3>
+            <span class="timer-state" id="timerState" data-state="idle" aria-live="polite">대기</span>
+          </div>
+          <div class="timer-presets" id="presetRow" role="group" aria-label="휴식 프리셋" data-i18n-aria="presetAria">
+            <button type="button" class="preset" data-sec="60" aria-pressed="false"><strong data-i18n="preset60">60초</strong><span data-i18n="preset60Name">대사</span></button>
+            <button type="button" class="preset" data-sec="90" aria-pressed="true"><strong data-i18n="preset90">90초</strong><span data-i18n="preset90Name">근비대</span></button>
+            <button type="button" class="preset" data-sec="150" aria-pressed="false"><strong data-i18n="preset150">150초</strong><span data-i18n="preset150Name">스트렝스</span></button>
+          </div>
+          <div class="timer-display">
+            <span class="timer-num" id="timerNum" data-state="idle">01:30</span>
+            <div class="timer-bar" aria-hidden="true"><div class="timer-fill" id="timerFill"></div></div>
+            <div class="timer-actions">
+              <button type="button" class="btn btn-ghost" id="btnTimerToggle"><span>시작</span></button>
+              <button type="button" class="btn btn-ghost" id="btnTimerSkip" disabled><span data-i18n="skip">건너뛰기</span></button>
+            </div>
+            <p class="note timer-note" data-i18n="timerNote">세트를 기록하면 지금 고른 프리셋으로 자동 시작해요.</p>
+            <button type="button" class="link-btn" data-open-science data-i18n="timerEvidence">왜 90초인가요?</button>
+          </div>
+        </section>
+
+        <section class="block" aria-labelledby="nextTitle">
+          <h3 class="section-h" id="nextTitle" data-i18n="nextTitle">다음 목표</h3>
+          <div class="next-box" id="nextTarget" style="margin-top:12px"></div>
+        </section>
+      </div>
+    </div>
+
+    <section class="block today-block" aria-labelledby="todaySetsTitle">
+      <div class="today-head">
+        <h3 class="section-h" id="todaySetsTitle" data-i18n="todaySetsTitle">오늘의 세트</h3>
+        <span class="today-total" id="todayTotal"></span>
+      </div>
+      <ul class="set-list" id="todaySets"></ul>
+      <p class="empty" id="todayEmpty" hidden data-i18n="todayEmpty">오늘 기록이 아직 없어요. 위에서 첫 세트를 기록해 보세요.</p>
+    </section>
+  </section>
+
+  <!-- ── PR 보드 ─────────────────────────────── -->
+  <section class="panel" id="panel-prs" role="tabpanel" aria-labelledby="tab-prs" hidden>
+    <div class="panel-head">
+      <h2 data-i18n="prsTitle">PR 보드</h2>
+      <p class="panel-sub" data-i18n="prsSub">종목별 최고 기록과 3대 운동 합계를 한눈에 봐요.</p>
+    </div>
+
+    <section class="sbd" aria-labelledby="sbdTitle">
+      <h3 class="section-h" id="sbdTitle" data-i18n="sbdTitle">3대 운동 합계 (SBD)</h3>
+      <div class="sbd-top">
+        <p class="sbd-total"><span class="big" id="sbdTotal">0</span><span class="unit" id="sbdUnit">kg</span></p>
+        <div class="sbd-grade">
+          <span class="grade-name" id="sbdGrade">—</span>
+          <span class="grade-detail" id="sbdDetail"></span>
+        </div>
+      </div>
+      <div class="gauge" id="sbdGauge">
+        <div class="gauge-track" id="gaugeTrack">
+          <span class="gauge-seg" style="flex:150"></span>
+          <span class="gauge-seg" style="flex:100"></span>
+          <span class="gauge-seg" style="flex:100"></span>
+          <span class="gauge-seg" style="flex:100"></span>
+          <span class="gauge-seg" style="flex:100"></span>
+          <span class="gauge-marker" id="gaugeMarker" hidden></span>
+        </div>
+        <div class="gauge-labels" id="gaugeLabels">
+          <span data-i18n="grade1">입문</span>
+          <span data-i18n="grade2">초보</span>
+          <span data-i18n="grade3">중급</span>
+          <span data-i18n="grade4">상급</span>
+          <span data-i18n="grade5">엘리트</span>
+        </div>
+      </div>
+      <p class="note" data-i18n="sbdNote">등급 참고 구간: 입문 &lt;150 · 초보 150~250 · 중급 250~350 · 상급 350~450 · 엘리트 450+ kg. 체중·성별·훈련 기간에 따라 달라져요.</p>
+    </section>
+
+    <div class="pr-head">
+      <h3 class="section-h" data-i18n="prListTitle">종목별 최고 기록</h3>
+      <div class="pr-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="btnSample">샘플 데이터 불러오기</button>
+        <button type="button" class="btn btn-ghost btn-sm btn-danger" id="btnReset">기록 초기화</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnConfirmCancel" hidden data-i18n="cancel">취소</button>
+      </div>
+    </div>
+    <div class="pr-list" id="prList"></div>
+    <p class="empty" id="prEmpty" hidden data-i18n="prEmpty">아직 PR이 없어요. 세트를 기록하거나 샘플 데이터를 불러와 보세요.</p>
+  </section>
+
+  <!-- ── 1RM · 원판 계산기 ─────────────────────── -->
+  <section class="panel" id="panel-tools" role="tabpanel" aria-labelledby="tab-tools" hidden>
+    <div class="panel-head">
+      <h2 data-i18n="toolsTitle">1RM · 원판 계산기</h2>
+      <p class="panel-sub" data-i18n="toolsSub">Brzycki·Epley 공식을 비교하고, 바벨 원판 배치를 바로 확인해요.</p>
+    </div>
+
+    <div class="grid-tools">
+      <section class="tool-col" aria-labelledby="calcTitle">
+        <h3 class="section-h" id="calcTitle" data-i18n="calcTitle">1RM 계산기</h3>
+        <div class="field-row">
+          <label class="field" for="calcWeight">
+            <span class="field-label" data-i18n="calcWeightLbl">무게</span>
+            <span class="input-wrap">
+              <input id="calcWeight" type="number" inputmode="decimal" step="2.5" min="0" max="999" autocomplete="off" value="100">
+              <span class="unit-tag" id="unitTagC">kg</span>
+            </span>
+          </label>
+          <label class="field" for="calcReps">
+            <span class="field-label" data-i18n="calcRepsLbl">횟수</span>
+            <input id="calcReps" type="number" inputmode="numeric" step="1" min="1" max="50" autocomplete="off" value="5">
+          </label>
+        </div>
+
+        <div class="result-block">
+          <span class="field-label" data-i18n="calcResultLabel">보정 1RM</span>
+          <p class="result-main"><span class="result-num" id="calcE1rm">112.5</span><span class="result-unit" id="calcE1rmUnit">kg</span></p>
+          <p class="result-formula" id="calcFormula">Brzycki 공식 · 2~10회 구간</p>
+          <dl class="compare">
+            <div><dt data-i18n="calcBrzycki">Brzycki</dt><dd id="calcB">—</dd></div>
+            <div><dt data-i18n="calcEpley">Epley</dt><dd id="calcE">—</dd></div>
+            <div><dt data-i18n="calcAdjusted">보정값</dt><dd id="calcD">—</dd></div>
+          </dl>
+          <p class="note" id="calcEpleyNote" hidden data-i18n="calcEpleyNote">11회 이상은 Epley 공식을 씁니다. Brzycki는 10회까지의 구간에 맞춰져 있어요.</p>
+          <button type="button" class="link-btn" data-open-science data-i18n="calcEvidence">계산 근거 보기</button>
+        </div>
+        <p class="note" data-i18n="calcNote">1RM은 추정값이에요. 고중량 실측 테스트는 안전 요원과 함께하세요.</p>
+
+        <h3 class="section-h-s rm-title" style="margin-top:10px" data-i18n="rmTableTitle">RM별 훈련 중량</h3>
+        <div class="rm-wrap">
+          <table class="rm-table">
+            <thead>
+              <tr><th data-i18n="rmColRm">RM</th><th data-i18n="rmColPct">%1RM</th><th data-i18n="rmColLoad">훈련 중량</th></tr>
+            </thead>
+            <tbody id="rmBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="tool-col" aria-labelledby="plateTitle">
+        <h3 class="section-h" id="plateTitle" data-i18n="plateTitle">바벨 원판 계산기</h3>
+        <p class="note" data-i18n="plateBar">한국식 · 20 kg 바벨 · 원판 20 / 15 / 10 / 5 / 2.5 / 1.25 kg</p>
+        <label class="field" for="plateTarget">
+          <span class="field-label" data-i18n="plateTarget">목표 무게</span>
+          <span class="input-wrap">
+            <input id="plateTarget" type="number" inputmode="decimal" step="2.5" min="0" max="999" autocomplete="off" value="100">
+            <span class="unit-tag" id="unitTagP">kg</span>
+          </span>
+        </label>
+        <div class="bar-wrap">
+          <svg id="barSvg" viewBox="0 0 640 230" role="img" aria-label="바벨 원판 배치" data-i18n-aria="plateAria"></svg>
+        </div>
+        <p class="plate-line"><span class="field-label" data-i18n="platePerSide">한쪽 원판</span><strong id="platePerVal">—</strong></p>
+        <p class="plate-eq" id="plateEq"></p>
+        <p class="plate-warn" id="plateWarn" role="status"></p>
+        <p class="note" data-i18n="plateNote">원판은 한쪽에 최대 5장까지 그려요. 실제 장수는 위 숫자로 확인하세요.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- ── PR 인증 카드 ──────────────────────────── -->
+  <section class="panel" id="panel-share" role="tabpanel" aria-labelledby="tab-share" hidden>
+    <div class="panel-head">
+      <h2 data-i18n="shareTitle">PR 인증 카드</h2>
+      <p class="panel-sub" data-i18n="shareSub">1080 × 1350(4:5) 카드로 만들어 저장하거나 공유해요.</p>
+    </div>
+
+    <div class="grid-share">
+      <div class="share-controls">
+        <label class="field" for="shareEx">
+          <span class="field-label" data-i18n="shareEx">종목</span>
+          <span class="select-wrap">
+            <select id="shareEx"></select>
+            <svg class="select-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </span>
+        </label>
+        <dl class="share-stats" id="shareSummary"></dl>
+        <div class="share-actions">
+          <button type="button" class="btn btn-primary" id="btnDownload">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>
+            <span data-i18n="shareDownload">PNG 저장</span>
+          </button>
+          <button type="button" class="btn btn-ghost" id="btnShare">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="17.5" cy="6" r="2.5"/><circle cx="17.5" cy="18" r="2.5"/><path d="M8.3 10.8l7-3.6M8.3 13.2l7 3.6"/></svg>
+            <span data-i18n="shareShare">공유하기</span>
+          </button>
+        </div>
+        <p class="note" data-i18n="shareNote">1080 × 1350 px · 4:5</p>
+        <p class="empty" id="shareEmpty" hidden data-i18n="shareEmpty">기록이 있으면 인증 카드를 만들 수 있어요. 먼저 세트를 기록하거나 샘플 데이터를 불러오세요.</p>
+      </div>
+      <div class="share-preview">
+        <canvas id="shareCanvas" width="1080" height="1350" aria-label="PR 인증 카드 미리보기">PR 인증 카드 미리보기</canvas>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<dialog class="dialog" id="scienceDialog" aria-labelledby="sciTitle">
+  <div class="dialog-inner">
+    <div class="dialog-head">
+      <h2 id="sciTitle" data-i18n="scienceTitle">과학 근거</h2>
+      <button type="button" class="icon-btn" id="sciClose" data-i18n-aria="closeLabel" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div id="sciBody"></div>
+      <p class="note" id="sciFoot"></p>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="false"></div>
+
+<noscript><p style="padding:20px">이 앱을 쓰려면 JavaScript를 켜 주세요.</p></noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ════════════════════════════════════════════════════════════
+     PR 코치 (PR Coach), single-file app, no external resources.
+     Science:
+       1) Mayhew et al. 1995 (PMID 7500624) + Wood et al. 1999
+          → dual 1RM: Brzycki for 2–10 reps, Epley for 11+
+       2) Singer, Schoenfeld et al. 2024 (PMC11349676)
+          → rest presets 90s / 150s / 60s
+       3) Mcleod, Currier, Phillips et al. 2023 (PMC10818109)
+          → progressive overload and SBD PR tracking
+     ════════════════════════════════════════════════════════════ */
+
+  var KG2LB = 2.2046226218;
+  var PLATE_SET = {
+    kg: { bar: 20, plates: [20, 15, 10, 5, 2.5, 1.25], label: 'kg' },
+    lbs: { bar: 45, plates: [45, 35, 25, 10, 5, 2.5], label: 'lbs' }
+  };
+  var BUILTIN = [
+    { id: 'squat', ko: '스쿼트', en: 'Squat' },
+    { id: 'bench', ko: '벤치프레스', en: 'Bench Press' },
+    { id: 'deadlift', ko: '데드리프트', en: 'Deadlift' },
+    { id: 'ohp', ko: '오버헤드프레스', en: 'Overhead Press' },
+    { id: 'row', ko: '바벨로우', en: 'Barbell Row' },
+    { id: 'pullup', ko: '풀업', en: 'Pull-up' }
+  ];
+  var SBD_IDS = ['squat', 'bench', 'deadlift'];
+  var TIER_MAX = [150, 250, 350, 450, Infinity]; // kg, reference bands
+  var TIER_KEYS = ['grade1', 'grade2', 'grade3', 'grade4', 'grade5'];
+  var KEYS = {
+    sets: 'prcoach.sets.v1',
+    custom: 'prcoach.custom.v1',
+    settings: 'prcoach.settings.v1',
+    preset: 'prcoach.preset.v1'
+  };
+
+  var TRASH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l.9 12.5h9.2L17.5 7M10 11v5.5M14 11v5.5"/></svg>';
+  var TROPHY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.5 2.5M17 6h2.5A2.5 2.5 0 0 1 17 8.5"/><path d="M12 14v3M8.5 20h7M10 17h4v3h-4z"/></svg>';
+  var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+  var PLAY_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>';
+  var PAUSE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>';
+  var PLUS_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+
+  /* ── i18n ─────────────────────────────────── */
+  var I18N = {
+    ko: {
+      appTitle: 'PR 코치', appTag: '한·영 1RM 기록장',
+      scienceBtn: '과학 근거', scienceAria: '과학 근거 보기', scienceTitle: '과학 근거', closeLabel: '닫기',
+      switchLangAria: 'English (lbs)로 전환', langChanged: 'English · lbs 모드로 바꿨어요',
+      tabLog: '오늘 기록', tabPrs: 'PR 보드', tabTools: '1RM · 원판', tabShare: '인증 카드', tablistAria: 'PR 코치 메뉴',
+
+      logTitle: '오늘 기록', logSub: '세트를 기록하면 이중 보정 e1RM과 PR을 바로 계산하고, 휴식 타이머를 시작해요.',
+      exPick: '종목', exAdd: '종목 추가', exAddLabel: '새 종목 이름', exAddPlaceholder: '예: 인클라인 덤벨프레스', exSave: '추가', cancel: '취소', exAdded: '종목을 추가했어요',
+      weight: '무게', reps: '횟수', rpe: 'RPE', rpeHint: '6 쉬움 · 10 한계',
+      prevBtn: '이전 기록 불러오기', logBtn: '세트 완료',
+      prevHintLast: '최근 기록: {load} ({d})', prevHintNone: '이 종목의 기록이 아직 없어요.',
+      errWeightEmpty: '무게를 입력하세요.', errWeightRange: '무게는 0~999 사이로 입력하세요.', errRepsEmpty: '횟수를 입력하세요.', errRepsRange: '횟수는 1~50 사이 정수로 입력하세요.',
+      prevLoaded: '이전 기록을 불러왔어요',
+
+      timerTitle: '휴식 타이머', timerIdle: '대기', timerRunning: '휴식 중', timerPaused: '일시정지', timerDone: '휴식 끝',
+      preset60: '60초', preset60Name: '대사', preset90: '90초', preset90Name: '근비대', preset150: '150초', preset150Name: '스트렝스',
+      presetAria: '휴식 프리셋', timerNote: '세트를 기록하면 지금 고른 프리셋으로 자동 시작해요.',
+      timerEvidence: '왜 90초인가요?',
+      start: '시작', pause: '일시정지', resume: '계속', restart: '다시 시작', skip: '건너뛰기',
+      timerDoneToast: '휴식 끝! 다음 세트 가자',
+
+      nextTitle: '다음 목표', nextNone: '이 종목을 기록하면 다음 목표를 제안해요.', nextFirstMore: '이 종목의 첫 세션이에요. 같은 무게로 {r}회에 도전해 보세요.',
+      nextLabel: '다음 목표', nextApply: '입력에 넣기', nextApplied: '입력에 넣었어요',
+      nextUp: '지난 세션보다 e1RM {d}, 볼륨 {dv}. 같은 횟수로 무게를 올려요.',
+      nextHold: '지난 세션과 e1RM이 같거나 낮아요. 같은 무게로 {r}회에 도전해요.',
+
+      todaySetsTitle: '오늘의 세트', todayTotal: '{n}세트 · 총 볼륨 {v}', todayEmpty: '오늘 기록이 아직 없어요. 위에서 첫 세트를 기록해 보세요.',
+      deleteAria: '세트 삭제', setDeleted: '세트를 지웠어요', prBadge: 'PR',
+      prToastTitle: '새 PR!', firstRecord: '첫 기록',
+      prToastE1rm: '{ex} e1RM {v} (이전 {prev})', prToastWeight: '{ex} 최고 중량 {load} (이전 {prev})', prToastVol: '{ex} 오늘 볼륨 {v} (이전 {prev})',
+
+      prsTitle: 'PR 보드', prsSub: '종목별 최고 기록과 3대 운동 합계를 한눈에 봐요.',
+      sbdTitle: '3대 운동 합계 (SBD)',
+      sbdDetail: '스쿼트 {s} + 벤치 {b} + 데드리프트 {d}', sbdDetailEmpty: '스쿼트·벤치·데드리프트를 기록하면 합계가 나와요.',
+      sbdNote: '등급 참고 구간: 입문 <150 · 초보 150~250 · 중급 250~350 · 상급 350~450 · 엘리트 450+ kg. 체중·성별·훈련 기간에 따라 달라져요.',
+      grade1: '입문', grade2: '초보', grade3: '중급', grade4: '상급', grade5: '엘리트',
+      prListTitle: '종목별 최고 기록', sampleBtn: '샘플 데이터 불러오기', sampleConfirm: '기존 기록을 샘플로 바꿀까요?', sampleDone: '샘플 기록을 불러왔어요.',
+      resetBtn: '기록 초기화', resetConfirm: '정말 모두 지울까요?', resetDone: '기록을 모두 지웠어요.', resetNothing: '지울 기록이 없어요.',
+      prEmpty: '아직 PR이 없어요. 세트를 기록하거나 샘플 데이터를 불러와 보세요.',
+      prColWeight: '최고 중량', prColE1rm: '최고 e1RM', prColVol: '최고 볼륨', prSessions: '{n}세트 · 최근 {d}', prNoWeight: '—',
+
+      toolsTitle: '1RM · 원판 계산기', toolsSub: 'Brzycki·Epley 공식을 비교하고, 바벨 원판 배치를 바로 확인해요.',
+      calcTitle: '1RM 계산기', calcWeightLbl: '무게', calcRepsLbl: '횟수', calcResultLabel: '보정 1RM',
+      calcFormulaBrzycki: 'Brzycki 공식 · 2~10회 구간', calcFormulaEpley: 'Epley 공식 · 11회 이상 구간', calcFormulaSingle: '1회 기록 · 입력한 무게 그대로', calcFormulaNone: '무게와 횟수를 입력하세요.',
+      calcBrzycki: 'Brzycki', calcEpley: 'Epley', calcAdjusted: '보정값',
+      calcEpleyNote: '11회 이상은 Epley 공식을 씁니다. Brzycki는 10회까지의 구간에 맞춰져 있어요.',
+      calcNote: '1RM은 추정값이에요. 고중량 실측 테스트는 안전 요원과 함께하세요.', calcEvidence: '계산 근거 보기',
+      rmTableTitle: 'RM별 훈련 중량', rmColRm: 'RM', rmColPct: '%1RM', rmColLoad: '훈련 중량', rmCurrent: '입력값',
+      plateTitle: '바벨 원판 계산기', plateBar: '한국식 · 20 kg 바벨 · 원판 20 / 15 / 10 / 5 / 2.5 / 1.25 kg', plateAria: '바벨 원판 배치', plateTarget: '목표 무게',
+      platePerSide: '한쪽 원판', plateNone: '원판 없음 (바벨만)', plateTooLight: '바벨({bar})보다 가벼워요.', plateRemainder: '원판으로 맞출 수 없는 무게 {r}. 맞출 수 있는 가장 무거운 무게는 {near}이에요.', plateEmpty: '목표 무게를 입력하세요.',
+      plateNote: '원판은 한쪽에 최대 5장까지 그려요. 실제 장수는 위 숫자로 확인하세요.',
+
+      shareTitle: 'PR 인증 카드', shareSub: '1080 × 1350(4:5) 카드로 만들어 저장하거나 공유해요.',
+      shareEx: '종목', shareNoEx: '기록 없음', shareDownload: 'PNG 저장', shareShare: '공유하기', shareNote: '1080 × 1350 px · 4:5',
+      shareEmpty: '기록이 있으면 인증 카드를 만들 수 있어요. 먼저 세트를 기록하거나 샘플 데이터를 불러오세요.',
+      shareSaved: 'PNG로 저장했어요.', shareNotSupported: '이 기기는 파일 공유를 지원하지 않아 PNG로 저장했어요.', shareErr: '카드를 만들지 못했어요. 다시 시도해 주세요.',
+      shareCardHeadline: '오운완 PR 달성!', shareCardSub: '오늘 운동 완료 · 개인 최고 기록', shareCardEmpty: '아직 기록이 없어요',
+      shareCardE1rm: '최고 e1RM', shareCardE1rmSub: '이 세트 기준', shareCardWeight: '최고 중량', shareCardVol: '세션 볼륨',
+
+      scienceFoot: '1RM 수치는 추정값이에요. 실제 1RM은 안전 요원과 함께 측정하세요. 기록은 이 브라우저(localStorage)에만 저장돼요.'
+    },
+    en: {
+      appTitle: 'PR Coach', appTag: 'kg & lbs 1RM tracker',
+      scienceBtn: 'Science', scienceAria: 'Read the science', scienceTitle: 'Science', closeLabel: 'Close',
+      switchLangAria: 'Switch to 한국어 (kg)', langChanged: 'Switched to 한국어 · kg mode',
+      tabLog: 'Log', tabPrs: 'PR Board', tabTools: '1RM · Plates', tabShare: 'Share Card', tablistAria: 'PR Coach sections',
+
+      logTitle: "Today's Log", logSub: 'Log a set to get your dual-corrected e1RM, PR checks, and an automatic rest timer.',
+      exPick: 'Exercise', exAdd: 'Add exercise', exAddLabel: 'New exercise name', exAddPlaceholder: 'e.g. Incline DB Press', exSave: 'Add', cancel: 'Cancel', exAdded: 'Exercise added',
+      weight: 'Weight', reps: 'Reps', rpe: 'RPE', rpeHint: '6 easy · 10 max',
+      prevBtn: 'Load last set', logBtn: 'Log set',
+      prevHintLast: 'Last: {load} ({d})', prevHintNone: 'No sets logged for this exercise yet.',
+      errWeightEmpty: 'Enter a weight.', errWeightRange: 'Enter a weight from 0 to 999.', errRepsEmpty: 'Enter reps.', errRepsRange: 'Enter whole-number reps from 1 to 50.',
+      prevLoaded: 'Last set loaded',
+
+      timerTitle: 'Rest timer', timerIdle: 'Idle', timerRunning: 'Resting', timerPaused: 'Paused', timerDone: 'Rest done',
+      preset60: '60s', preset60Name: 'Metabolic', preset90: '90s', preset90Name: 'Hypertrophy', preset150: '150s', preset150Name: 'Strength',
+      presetAria: 'Rest presets', timerNote: 'Logging a set starts the selected preset automatically.',
+      timerEvidence: 'Why 90 seconds?',
+      start: 'Start', pause: 'Pause', resume: 'Resume', restart: 'Restart', skip: 'Skip',
+      timerDoneToast: 'Rest done. Next set!',
+
+      nextTitle: 'Next target', nextNone: 'Log this exercise to get a next target.', nextFirstMore: 'First session for this exercise. Try {r} reps at the same weight.',
+      nextLabel: 'Next target', nextApply: 'Use this', nextApplied: 'Filled in the form',
+      nextUp: 'e1RM {d} and volume {dv} vs the last session. Add weight at the same reps.',
+      nextHold: 'e1RM matches or trails the last session. Aim for {r} reps at the same weight.',
+
+      todaySetsTitle: "Today's sets", todayTotal: '{n} sets · volume {v}', todayEmpty: 'Nothing logged today yet. Log your first set above.',
+      deleteAria: 'Delete set', setDeleted: 'Set deleted', prBadge: 'PR',
+      prToastTitle: 'New PR!', firstRecord: 'first record',
+      prToastE1rm: '{ex} e1RM {v} (was {prev})', prToastWeight: '{ex} top weight {load} (was {prev})', prToastVol: '{ex} volume today {v} (was {prev})',
+
+      prsTitle: 'PR Board', prsSub: 'Your best numbers by exercise and your big-three total.',
+      sbdTitle: 'Big Three Total (SBD)',
+      sbdDetail: 'Squat {s} + Bench {b} + Deadlift {d}', sbdDetailEmpty: 'Log squat, bench, and deadlift to get your total.',
+      sbdNote: 'Reference bands: Novice <330 · Beginner 330–550 · Intermediate 550–770 · Advanced 770–990 · Elite 990+ lbs. They vary with bodyweight, sex, and training age.',
+      grade1: 'Novice', grade2: 'Beginner', grade3: 'Intermediate', grade4: 'Advanced', grade5: 'Elite',
+      prListTitle: 'Records by exercise', sampleBtn: 'Load sample data', sampleConfirm: 'Replace your log with sample data?', sampleDone: 'Sample data loaded.',
+      resetBtn: 'Reset log', resetConfirm: 'Delete everything?', resetDone: 'All records cleared.', resetNothing: 'Nothing to clear.',
+      prEmpty: 'No PRs yet. Log a set or load sample data.',
+      prColWeight: 'Top weight', prColE1rm: 'Best e1RM', prColVol: 'Best volume', prSessions: '{n} sets · last {d}', prNoWeight: '—',
+
+      toolsTitle: '1RM & Plate Calculator', toolsSub: 'Compare Brzycki and Epley and see how plates load the bar.',
+      calcTitle: '1RM calculator', calcWeightLbl: 'Weight', calcRepsLbl: 'Reps', calcResultLabel: 'Adjusted 1RM',
+      calcFormulaBrzycki: 'Brzycki formula · 2–10 rep zone', calcFormulaEpley: 'Epley formula · 11+ rep zone', calcFormulaSingle: '1 rep · actual weight', calcFormulaNone: 'Enter weight and reps.',
+      calcBrzycki: 'Brzycki', calcEpley: 'Epley', calcAdjusted: 'Adjusted',
+      calcEpleyNote: 'Above 10 reps the Epley formula is used. Brzycki is tuned for 10 reps or fewer.',
+      calcNote: '1RM here is an estimate. Attempt a real 1RM only with a spotter.', calcEvidence: 'Why this formula',
+      rmTableTitle: 'Training load by RM', rmColRm: 'RM', rmColPct: '%1RM', rmColLoad: 'Load', rmCurrent: 'your input',
+      plateTitle: 'Barbell plate loader', plateBar: 'US · 45 lb bar · plates 45 / 35 / 25 / 10 / 5 / 2.5 lb', plateAria: 'Barbell plate layout', plateTarget: 'Target weight',
+      platePerSide: 'Per side', plateNone: 'No plates (bar only)', plateTooLight: 'Lighter than the bar ({bar}).', plateRemainder: '{r} cannot be loaded with these plates. The closest loadable weight is {near}.', plateEmpty: 'Enter a target weight.',
+      plateNote: 'Up to 5 plates per side are drawn. Check the numbers above for the real count.',
+
+      shareTitle: 'PR Share Card', shareSub: 'Make a 1080 × 1350 (4:5) card to save or share.',
+      shareEx: 'Exercise', shareNoEx: 'No records', shareDownload: 'Save PNG', shareShare: 'Share', shareNote: '1080 × 1350 px · 4:5',
+      shareEmpty: 'Log a set or load sample data to make a card.',
+      shareSaved: 'PNG saved.', shareNotSupported: 'File sharing is not available here, so the PNG was saved instead.', shareErr: 'Could not make the card. Try again.',
+      shareCardHeadline: 'NEW PR UNLOCKED', shareCardSub: 'Workout done · Personal record', shareCardEmpty: 'No records yet',
+      shareCardE1rm: 'Best e1RM', shareCardE1rmSub: 'from this set', shareCardWeight: 'Top weight', shareCardVol: 'Session volume',
+
+      scienceFoot: "1RM values are estimates. Test a true 1RM only with a spotter. Records stay in this browser's localStorage."
+    }
+  };
+
+  var PAPERS = [
+    {
+      title: 'Muscular endurance repetitions to predict bench press strength in men of different training levels',
+      meta: 'Mayhew JL, Prinster JL, Ware JS, Zimmer DL, Arabas JR, Bemben MG · Journal of Sports Medicine and Physical Fitness 35(2):108–113 · 1995',
+      ids: [{ label: 'PMID 7500624', href: 'https://pubmed.ncbi.nlm.nih.gov/7500624/' }],
+      extra: {
+        ko: '함께 인용 · Wood TM, Maddalozzo GF, Harter RA (1999) Accuracy of seven equations for predicting 1-RM performance of older adults. Med Sci Sports Exerc 31(5 Suppl) · 전체 논문: Meas Phys Educ Exerc Sci 6(2):67–94 (2002)',
+        en: 'Also cited · Wood TM, Maddalozzo GF, Harter RA (1999) Accuracy of seven equations for predicting 1-RM performance of older adults. Med Sci Sports Exerc 31(5 Suppl) · full paper: Meas Phys Educ Exerc Sci 6(2):67–94 (2002)'
+      },
+      sum: {
+        ko: '220명의 벤치프레스 1RM을 6개 공식으로 예측한 연구에서 10회 이하 세트에는 Brzycki 공식이 가장 정확했고, 10회를 넘으면 공식마다 과대·과소 추정이 갈려 두 공식의 평균이 오차를 줄인다고 보고했습니다. Wood 등은 7개 공식을 비교해 10회 이하에서는 공식 간 차이가 작았고, 1~40회 전체 범위에서는 Epley 공식의 오차가 가장 작았습니다. 이 앱은 2~10회는 Brzycki, 11회 이상은 Epley로 계산합니다.',
+        en: 'In 220 men, six equations predicted bench press 1RM from reps to failure. At 10 reps or fewer, the Brzycki equation was the most accurate. Above 10 reps, equations split between over- and under-prediction, and averaging two equations reduced error. Wood et al. compared seven equations: differences were small at 10 reps or fewer, and across the full 1–40 rep range the Epley equation had the lowest error. This app uses Brzycki for 2–10 reps and Epley for 11+ reps.'
+      }
+    },
+    {
+      title: 'Give it a rest: a systematic review with Bayesian meta-analysis on the effect of inter-set rest interval duration on muscle hypertrophy',
+      meta: 'Singer A, Wolf M, Generoso L, Arias E, Delcastillo K, … Schoenfeld BJ · Frontiers in Sports and Active Living 6:1429789 · 2024',
+      ids: [
+        { label: 'PMC11349676', href: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11349676/' },
+        { label: 'PMID 39205815', href: 'https://pubmed.ncbi.nlm.nih.gov/39205815/' }
+      ],
+      sum: {
+        ko: '9개 연구, 19개 측정치를 베이지안 메타분석했습니다. 세트 간 휴식이 60초를 넘으면 근비대에 약간 유리했고, 90초를 넘기면 추가 이득은 뚜렷하지 않았습니다. 그래서 근비대 90초, 고중량 스트렝스 150초(논문이 긴 휴식으로 묶은 120~180초 구간), 짧은 대사 세트 60초를 프리셋으로 뒀습니다.',
+        en: "A Bayesian meta-analysis of 9 studies and 19 measurements found a small hypertrophic benefit from resting more than 60 s between sets, with no clear extra benefit past 90 s. The presets follow that: 90 s hypertrophy, 150 s strength (the 120–180 s 'long' band in the paper), 60 s metabolic."
+      }
+    },
+    {
+      title: 'The influence of resistance exercise training prescription variables on skeletal muscle mass, strength, and physical function in healthy adults: An umbrella review',
+      meta: 'Mcleod JC, Currier BS, Lowisz CV, Phillips SM · Journal of Sport and Health Science 13(1):47–60 · 2023',
+      ids: [
+        { label: 'PMC10818109', href: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10818109/' },
+        { label: 'PMID 37385345', href: 'https://pubmed.ncbi.nlm.nih.gov/37385345/' }
+      ],
+      sum: {
+        ko: '44개 체계적 문헌고찰을 모은 우산 리뷰입니다. 훈련 볼륨(세트 수), 부하, 주간 빈도, 운동 순서가 근력 향상에 영향을 주었고, 세트 간 휴식·주기화·세트 종료 시점의 영향은 근거가 불충분했습니다. 매 세션 볼륨과 e1RM을 기록하고 지난 세션보다 +2.5 kg / +5 lbs 또는 +1회로 올리는 점진적 과부하의 근거입니다.',
+        en: 'An umbrella review of 44 systematic reviews. Training volume (sets), load, weekly frequency, and exercise order influenced strength gains; evidence on rest intervals, periodization, and set end-point was insufficient. This is the basis for tracking session volume and e1RM and nudging load +2.5 kg / +5 lbs or +1 rep over the last session.'
+      }
+    }
+  ];
+
+  /* ── state ────────────────────────────────── */
+  var state = { lang: 'ko', ex: 'bench', sets: [], custom: [], presetSec: 90, rpe: 8 };
+  var calc = { wKg: 100, reps: 5 };
+  var plate = { targetKg: 100 };
+  var timer = { state: 'idle', total: 90, endsAt: 0, remaining: 90000, interval: null };
+  var confirmMode = null, confirmTimer = null;
+  var customFormOpen = false;
+  var shareExId = null;
+  var scienceDialog = null;
+
+  /* ── helpers ──────────────────────────────── */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function t(key) {
+    var d = I18N[state.lang] || I18N.ko;
+    if (d[key] != null) return d[key];
+    if (I18N.ko[key] != null) return I18N.ko[key];
+    return key;
+  }
+  function tf(key, vars) {
+    var s = t(key);
+    for (var k in vars) s = s.split('{' + k + '}').join(String(vars[k]));
+    return s;
+  }
+  function storeGet(k, fb) {
+    try { var v = localStorage.getItem(k); return v == null ? fb : JSON.parse(v); }
+    catch (e) { return fb; }
+  }
+  function storeSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  function unit() { return state.lang === 'ko' ? 'kg' : 'lbs'; }
+  function weightStep() { return unit() === 'kg' ? 2.5 : 5; }
+  function incWeightKg() { return unit() === 'kg' ? 2.5 : 5 / KG2LB; }
+  function toKg(v) { return unit() === 'kg' ? v : v / KG2LB; }
+  function toInputFromKg(kg) {
+    if (!isFinite(kg)) return '';
+    if (unit() === 'kg') return Math.round(kg * 10) / 10;
+    return Math.round(kg * KG2LB);
+  }
+  function fmtNum(n, maxFrac) {
+    var nf = new Intl.NumberFormat(state.lang === 'ko' ? 'ko-KR' : 'en-US', { maximumFractionDigits: maxFrac == null ? 1 : maxFrac });
+    return nf.format(n);
+  }
+  function fmtWeight(kg) {
+    if (!isFinite(kg)) return '—';
+    if (unit() === 'kg') return fmtNum(Math.round(kg * 10) / 10, 1) + ' kg';
+    return fmtNum(Math.round(kg * KG2LB), 0) + ' lbs';
+  }
+  function fmtSetLoad(wKg, reps) {
+    if (wKg <= 0) return (state.lang === 'ko' ? '맨몸' : 'Bodyweight') + ' × ' + reps;
+    return fmtWeight(wKg) + ' × ' + reps;
+  }
+  function fmtSigned(kg) {
+    var sign = kg >= 0 ? '+' : '-';
+    return sign + fmtWeight(Math.abs(kg));
+  }
+  function fmtUnitNum(v) { return String(Math.round(v * 100) / 100); }
+
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function dayKey(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function fmtDateShort(ts) {
+    var d = new Date(ts);
+    return state.lang === 'ko' ? (d.getMonth() + 1) + '.' + d.getDate() : MON[d.getMonth()] + ' ' + d.getDate();
+  }
+  function fmtDateFull(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
+  }
+  function fmtTime(ts) {
+    var d = new Date(ts);
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  /* ── formulas ─────────────────────────────── */
+  function e1rmCalc(w, reps) {
+    if (!(reps > 0) || !(w > 0)) return 0;
+    if (reps === 1) return w;
+    if (reps <= 10) return w / (1.0278 - 0.0278 * reps);
+    return w * (1 + reps / 30);
+  }
+  function brzycki(w, reps) {
+    if (reps === 1) return w;
+    if (reps > 10) return null;
+    return w / (1.0278 - 0.0278 * reps);
+  }
+  function epley(w, reps) { return reps === 1 ? w : w * (1 + reps / 30); }
+
+  /* ── exercises ────────────────────────────── */
+  function allExercises() {
+    return BUILTIN.concat(state.custom.map(function (c) { return { id: c.id, ko: c.ko, en: c.en || c.ko }; }));
+  }
+  function exName(id) {
+    var list = allExercises();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return state.lang === 'ko' ? list[i].ko : list[i].en;
+    return id;
+  }
+
+  /* ── state load ───────────────────────────── */
+  function initState() {
+    var st = storeGet(KEYS.settings, {});
+    if (st && (st.lang === 'en' || st.lang === 'ko')) state.lang = st.lang;
+    var sets = storeGet(KEYS.sets, []);
+    state.sets = Array.isArray(sets) ? sets.filter(function (s) {
+      return s && typeof s.id === 'string' && typeof s.ex === 'string' && isFinite(s.w) && isFinite(s.reps) && isFinite(s.ts);
+    }) : [];
+    var custom = storeGet(KEYS.custom, []);
+    state.custom = Array.isArray(custom) ? custom.filter(function (c) { return c && c.id && c.ko; }) : [];
+    var ps = storeGet(KEYS.preset, 90);
+    state.presetSec = [60, 90, 150].indexOf(ps) >= 0 ? ps : 90;
+    calc.wKg = state.lang === 'en' ? 225 / KG2LB : 100;
+    calc.reps = 5;
+    plate.targetKg = state.lang === 'en' ? 225 / KG2LB : 100;
+  }
+
+  /* ── toast ────────────────────────────────── */
+  function toast(opts) {
+    var region = $('#toastRegion');
+    while (region.children.length >= 2) region.removeChild(region.firstChild);
+    var el = document.createElement('div');
+    el.className = 'toast' + (opts.pr ? ' toast--pr' : '');
+    el.innerHTML = '<span class="toast-ico" aria-hidden="true">' + (opts.pr ? TROPHY_SVG : CHECK_SVG) + '</span>' +
+      '<span class="toast-text"><strong class="toast-title">' + esc(opts.title) + '</strong>' +
+      (opts.sub ? '<span class="toast-sub">' + esc(opts.sub) + '</span>' : '') + '</span>';
+    region.appendChild(el);
+    requestAnimationFrame(function () { el.classList.add('is-in'); });
+    setTimeout(function () {
+      el.classList.remove('is-in'); el.classList.add('is-out');
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 460);
+    }, opts.ms || 3600);
+  }
+
+  /* ── render: static language strings ──────── */
+  function applyStaticLang() {
+    document.documentElement.lang = state.lang;
+    document.title = t('appTitle');
+    $('#appTitle').textContent = t('appTitle');
+    $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
+    $$('[data-i18n-aria]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
+    $$('[data-i18n-ph]').forEach(function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
+    var lb = $('#btnLang');
+    var fullLbl = state.lang === 'ko' ? '🇺🇸 English · lbs' : '🇰🇷 한국어 · kg';
+    var shortLbl = state.lang === 'ko' ? '🇺🇸 lbs' : '🇰🇷 kg';
+    lb.innerHTML = '<span class="lang-full">' + fullLbl + '</span><span class="lang-short">' + shortLbl + '</span>';
+    lb.setAttribute('aria-label', t('switchLangAria'));
+    $$('.unit-tag').forEach(function (el) { el.textContent = unit(); });
+    ['inWeight', 'calcWeight', 'plateTarget'].forEach(function (id) {
+      var el = $('#' + id); if (el) el.step = String(weightStep());
+    });
+  }
+
+  /* ── render: exercises ────────────────────── */
+  function renderExercises() {
+    var row = $('#exRow');
+    row.innerHTML = '';
+    var list = allExercises();
+    if (!list.some(function (e) { return e.id === state.ex; })) state.ex = list[0].id;
+    list.forEach(function (ex) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'ex-chip';
+      b.setAttribute('aria-pressed', ex.id === state.ex ? 'true' : 'false');
+      b.setAttribute('data-ex', ex.id);
+      b.textContent = state.lang === 'ko' ? ex.ko : ex.en;
+      b.addEventListener('click', function () {
+        state.ex = ex.id; customFormOpen = false; renderCustomForm();
+        renderExercises(); renderPrevHint(); renderNextTarget();
+      });
+      row.appendChild(b);
+    });
+    var add = document.createElement('button');
+    add.type = 'button'; add.className = 'ex-chip ex-chip-add'; add.id = 'btnAddEx';
+    add.setAttribute('aria-expanded', customFormOpen ? 'true' : 'false');
+    add.innerHTML = PLUS_SVG + '<span>' + esc(t('exAdd')) + '</span>';
+    add.addEventListener('click', function () {
+      customFormOpen = !customFormOpen; renderCustomForm();
+      if (customFormOpen) { var inp = $('#inExName'); if (inp) inp.focus(); }
+    });
+    row.appendChild(add);
+  }
+  function renderCustomForm() {
+    var form = $('#customForm');
+    form.hidden = !customFormOpen;
+  }
+
+  function lastSetFor(exId) {
+    var list = state.sets.filter(function (s) { return s.ex === exId; });
+    if (!list.length) return null;
+    return list.reduce(function (a, b) { return b.ts >= a.ts ? b : a; });
+  }
+  function renderPrevHint() {
+    var last = lastSetFor(state.ex);
+    var el = $('#prevHint'), btn = $('#btnPrev');
+    if (last) {
+      el.textContent = tf('prevHintLast', { load: fmtSetLoad(last.w, last.reps), d: fmtDateShort(last.ts) });
+      btn.disabled = false;
+    } else {
+      el.textContent = t('prevHintNone');
+      btn.disabled = true;
+    }
+  }
+
+  /* ── PR detection ─────────────────────────── */
+  function detectPRs(exId, w, reps, sets, ts) {
+    var prev = sets.filter(function (s) { return s.ex === exId; });
+    var curE = e1rmCalc(w, reps);
+    var bestW = prev.reduce(function (m, s) { return Math.max(m, s.w); }, 0);
+    var bestE = prev.reduce(function (m, s) { return Math.max(m, e1rmCalc(s.w, s.reps)); }, 0);
+    var day = dayKey(ts), vols = {}, totalToday = 0;
+    prev.forEach(function (s) {
+      var k = dayKey(s.ts);
+      vols[k] = (vols[k] || 0) + s.w * s.reps;
+      if (k === day) totalToday += s.w * s.reps;
+    });
+    var bestDayVol = 0;
+    for (var k in vols) if (vols[k] > bestDayVol) bestDayVol = vols[k];
+    var newDayVol = totalToday + w * reps;
+    return {
+      weight: w > 0 && w > bestW + 1e-9,
+      e1rm: curE > bestE + 1e-9 && curE > 0,
+      volume: bestDayVol > 0 && newDayVol > bestDayVol + 1e-9 && totalToday <= bestDayVol + 1e-9,
+      prevBestW: bestW, prevBestE: bestE, prevBestDayVol: bestDayVol, todayVol: newDayVol
+    };
+  }
+  function toastPR(set, prs) {
+    var name = exName(set.ex), sub;
+    if (prs.e1rm) {
+      sub = tf('prToastE1rm', { ex: name, v: fmtWeight(e1rmCalc(set.w, set.reps)), prev: prs.prevBestE > 0 ? fmtWeight(prs.prevBestE) : t('firstRecord') });
+    } else if (prs.weight) {
+      sub = tf('prToastWeight', { ex: name, load: fmtSetLoad(set.w, set.reps), prev: prs.prevBestW > 0 ? fmtWeight(prs.prevBestW) : t('firstRecord') });
+    } else {
+      sub = tf('prToastVol', { ex: name, v: fmtWeight(prs.todayVol), prev: fmtWeight(prs.prevBestDayVol) });
+    }
+    toast({ title: t('prToastTitle'), sub: sub, pr: true, ms: 4800 });
+  }
+
+  /* ── log form ─────────────────────────────── */
+  function showErr(inputId, errId, msg) {
+    var input = $('#' + inputId), err = $('#' + errId);
+    input.setAttribute('aria-invalid', 'true');
+    err.textContent = msg; err.hidden = false;
+  }
+  function clearErrors() {
+    ['inWeight', 'inReps'].forEach(function (id) { $('#' + id).removeAttribute('aria-invalid'); });
+    ['errWeight', 'errReps'].forEach(function (id) { var e = $('#' + id); e.hidden = true; e.textContent = ''; });
+  }
+
+  function handleLogSubmit(ev) {
+    ev.preventDefault();
+    clearErrors();
+    var wInput = $('#inWeight'), rInput = $('#inReps');
+    var wStr = wInput.value.trim(), rStr = rInput.value.trim();
+    var ok = true, wDisp = NaN, reps = NaN;
+    if (wStr === '') { showErr('inWeight', 'errWeight', t('errWeightEmpty')); ok = false; }
+    else {
+      wDisp = Number(wStr);
+      if (!isFinite(wDisp) || wDisp < 0 || wDisp > 999) { showErr('inWeight', 'errWeight', t('errWeightRange')); ok = false; }
+    }
+    if (rStr === '') { showErr('inReps', 'errReps', t('errRepsEmpty')); ok = false; }
+    else {
+      reps = Number(rStr);
+      if (!isFinite(reps) || reps < 1 || reps > 50 || Math.floor(reps) !== reps) { showErr('inReps', 'errReps', t('errRepsRange')); ok = false; }
+    }
+    if (!ok) return;
+
+    ensureAudio();
+    var wKg = Math.round(toKg(wDisp) * 10000) / 10000;
+    var ts = Date.now();
+    var prs = detectPRs(state.ex, wKg, reps, state.sets, ts);
+    var set = { id: uid(), ex: state.ex, w: wKg, reps: reps, rpe: state.rpe, ts: ts, pr: prs };
+    state.sets.push(set);
+    storeSet(KEYS.sets, state.sets);
+
+    if (prs.e1rm || prs.weight || prs.volume) toastPR(set, prs);
+    renderToday(); renderPrevHint(); renderNextTarget(); renderPRBoard(); renderShare();
+    startTimer(state.presetSec);
+  }
+
+  function handlePrevLoad() {
+    var last = lastSetFor(state.ex);
+    if (!last) return;
+    $('#inWeight').value = String(toInputFromKg(last.w));
+    $('#inReps').value = String(last.reps);
+    state.rpe = last.rpe;
+    renderRpe();
+    clearErrors();
+    toast({ title: t('prevLoaded'), sub: fmtSetLoad(last.w, last.reps) });
+  }
+  function renderRpe() {
+    $$('.rpe-btn').forEach(function (b) { b.setAttribute('aria-pressed', Number(b.getAttribute('data-rpe')) === state.rpe ? 'true' : 'false'); });
+  }
+  function renderToday() {
+    var todayKey = dayKey(Date.now());
+    var list = state.sets.filter(function (s) { return dayKey(s.ts) === todayKey; }).sort(function (a, b) { return a.ts - b.ts; });
+    var ul = $('#todaySets'), empty = $('#todayEmpty');
+    ul.innerHTML = '';
+    if (!list.length) { empty.hidden = false; ul.hidden = true; }
+    else { empty.hidden = true; ul.hidden = false; }
+    var totalVol = 0;
+    list.forEach(function (s) {
+      totalVol += s.w * s.reps;
+      var li = document.createElement('li');
+      li.className = 'set-row'; li.setAttribute('data-id', s.id);
+      var main = document.createElement('div'); main.className = 'set-main';
+      var top = document.createElement('div'); top.className = 'set-top';
+      var ex = document.createElement('span'); ex.className = 'set-ex'; ex.textContent = exName(s.ex);
+      top.appendChild(ex);
+      if (s.pr && (s.pr.e1rm || s.pr.weight || s.pr.volume)) {
+        var pill = document.createElement('span'); pill.className = 'pr-pill'; pill.textContent = t('prBadge'); top.appendChild(pill);
+      }
+      var det = document.createElement('span'); det.className = 'set-detail';
+      det.textContent = fmtSetLoad(s.w, s.reps) + ' · RPE ' + s.rpe + ' · ' + fmtTime(s.ts);
+      main.appendChild(top); main.appendChild(det);
+      var e1 = document.createElement('span'); e1.className = 'set-e1rm';
+      var ev = e1rmCalc(s.w, s.reps);
+      e1.textContent = ev > 0 ? 'e1RM ' + fmtWeight(ev) : 'e1RM —';
+      var del = document.createElement('button');
+      del.type = 'button'; del.className = 'icon-btn set-del';
+      del.setAttribute('aria-label', t('deleteAria') + ' ' + exName(s.ex));
+      del.innerHTML = TRASH_SVG;
+      del.addEventListener('click', function () { deleteSet(s.id); });
+      li.appendChild(main); li.appendChild(e1); li.appendChild(del);
+      ul.appendChild(li);
+    });
+    $('#todayTotal').textContent = list.length ? tf('todayTotal', { n: list.length, v: fmtWeight(totalVol) }) : '';
+  }
+  function deleteSet(id) {
+    state.sets = state.sets.filter(function (s) { return s.id !== id; });
+    storeSet(KEYS.sets, state.sets);
+    renderToday(); renderPrevHint(); renderNextTarget(); renderPRBoard(); renderShare();
+    toast({ title: t('setDeleted') });
+  }
+
+  /* ── next target ──────────────────────────── */
+  function sessionSummary(exId) {
+    var list = state.sets.filter(function (s) { return s.ex === exId; });
+    if (!list.length) return null;
+    var byDay = {};
+    list.forEach(function (s) { var k = dayKey(s.ts); if (!byDay[k]) byDay[k] = []; byDay[k].push(s); });
+    var days = Object.keys(byDay).sort();
+    function summarize(arr) {
+      var top = arr[0];
+      arr.forEach(function (s) { if (s.w > top.w || (s.w === top.w && s.reps > top.reps)) top = s; });
+      return {
+        vol: arr.reduce(function (a, s) { return a + s.w * s.reps; }, 0),
+        bestE: arr.reduce(function (a, s) { return Math.max(a, e1rmCalc(s.w, s.reps)); }, 0),
+        count: arr.length, top: top
+      };
+    }
+    return {
+      cur: summarize(byDay[days[days.length - 1]]),
+      prev: days.length > 1 ? summarize(byDay[days[days.length - 2]]) : null
+    };
+  }
+  function renderNextTarget() {
+    var box = $('#nextTarget');
+    box.innerHTML = '';
+    var info = sessionSummary(state.ex);
+    if (!info) {
+      var p0 = document.createElement('p'); p0.className = 'next-empty'; p0.textContent = t('nextNone');
+      box.appendChild(p0); return;
+    }
+    var diffE = 0, diffV = 0;
+    var targetWKg, targetReps, reason;
+    if (!info.prev) {
+      // first session for this exercise: build from the latest set of the session
+      var latest = info.cur.top;
+      state.sets.forEach(function (s) { if (s.ex === state.ex && s.ts >= latest.ts) latest = s; });
+      targetWKg = latest.w;
+      targetReps = latest.reps + 1;
+      reason = tf('nextFirstMore', { r: targetReps });
+    } else {
+      diffE = info.cur.bestE - info.prev.bestE;
+      diffV = info.cur.vol - info.prev.vol;
+      if (diffE > 1e-6) {
+        targetWKg = info.cur.top.w + incWeightKg();
+        targetReps = info.cur.top.reps;
+        reason = tf('nextUp', { d: fmtSigned(diffE), dv: fmtSigned(diffV) });
+      } else {
+        targetWKg = info.cur.top.w;
+        targetReps = info.cur.top.reps + 1;
+        reason = tf('nextHold', { r: targetReps });
+      }
+    }
+    var line = document.createElement('p'); line.className = 'next-line';
+    line.innerHTML = esc(t('nextLabel')) + ' <strong>' + esc(fmtSetLoad(targetWKg, targetReps)) + '</strong>';
+    var rs = document.createElement('p'); rs.className = 'next-reason'; rs.textContent = reason;
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'btn btn-ghost btn-sm'; btn.id = 'btnApplyTarget';
+    btn.textContent = t('nextApply');
+    btn.addEventListener('click', function () {
+      $('#inWeight').value = String(toInputFromKg(targetWKg));
+      $('#inReps').value = String(targetReps);
+      clearErrors();
+      toast({ title: t('nextApplied'), sub: fmtSetLoad(targetWKg, targetReps) });
+    });
+    box.appendChild(line); box.appendChild(rs); box.appendChild(btn);
+  }
+
+  /* ── rest timer ───────────────────────────── */
+  function fmtClock(sec) {
+    var s = Math.max(0, Math.ceil(sec));
+    return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }
+  function renderTimer() {
+    $$('.preset').forEach(function (b) { b.setAttribute('aria-pressed', Number(b.getAttribute('data-sec')) === state.presetSec ? 'true' : 'false'); });
+    var num = $('#timerNum'), fill = $('#timerFill'), stLabel = $('#timerState');
+    var msLeft;
+    if (timer.state === 'running') msLeft = Math.max(0, timer.endsAt - Date.now());
+    else if (timer.state === 'paused') msLeft = timer.remaining;
+    else if (timer.state === 'done') msLeft = 0;
+    else msLeft = state.presetSec * 1000;
+    num.textContent = fmtClock(msLeft / 1000);
+    num.setAttribute('data-state', timer.state);
+    var denom = timer.state === 'idle' ? state.presetSec * 1000 : timer.total * 1000;
+    var ratio = timer.state === 'idle' ? 1 : Math.max(0, Math.min(1, msLeft / denom));
+    fill.style.transform = 'scaleX(' + ratio + ')';
+    var stateKey = { idle: 'timerIdle', running: 'timerRunning', paused: 'timerPaused', done: 'timerDone' }[timer.state];
+    stLabel.textContent = t(stateKey);
+    stLabel.setAttribute('data-state', timer.state);
+    var toggle = $('#btnTimerToggle'), skip = $('#btnTimerSkip');
+    var iconSvg = timer.state === 'running' ? PAUSE_SVG : PLAY_SVG;
+    var lbl = timer.state === 'running' ? t('pause') : timer.state === 'paused' ? t('resume') : timer.state === 'done' ? t('restart') : t('start');
+    toggle.innerHTML = iconSvg + '<span>' + esc(lbl) + '</span>';
+    skip.disabled = timer.state === 'idle';
+  }
+  function startTimer(sec) {
+    if (timer.interval) clearInterval(timer.interval);
+    timer.total = sec;
+    timer.endsAt = Date.now() + sec * 1000;
+    timer.remaining = sec * 1000;
+    timer.state = 'running';
+    timer.interval = setInterval(tickTimer, 200);
+    renderTimer(); tickTimer();
+  }
+  function tickTimer() {
+    if (timer.state !== 'running') return;
+    var left = timer.endsAt - Date.now();
+    if (left <= 0) { finishTimer(); return; }
+    $('#timerNum').textContent = fmtClock(left / 1000);
+    $('#timerFill').style.transform = 'scaleX(' + Math.max(0, Math.min(1, left / (timer.total * 1000))) + ')';
+  }
+  function finishTimer() {
+    if (timer.interval) clearInterval(timer.interval);
+    timer.interval = null; timer.state = 'done'; timer.remaining = 0;
+    renderTimer(); beep(); vibrate();
+    toast({ title: t('timerDoneToast') });
+  }
+  function toggleTimer() {
+    if (timer.state === 'running') {
+      timer.remaining = Math.max(0, timer.endsAt - Date.now());
+      timer.state = 'paused';
+      if (timer.interval) clearInterval(timer.interval);
+      timer.interval = null; renderTimer();
+    } else if (timer.state === 'paused') {
+      timer.endsAt = Date.now() + timer.remaining;
+      timer.state = 'running';
+      timer.interval = setInterval(tickTimer, 200);
+      renderTimer();
+    } else {
+      ensureAudio(); startTimer(state.presetSec);
+    }
+  }
+  function skipTimer() {
+    if (timer.interval) clearInterval(timer.interval);
+    timer.interval = null; timer.state = 'idle'; timer.total = state.presetSec; timer.remaining = state.presetSec * 1000;
+    renderTimer();
+  }
+  function selectPreset(sec) {
+    state.presetSec = sec; storeSet(KEYS.preset, sec);
+    if (timer.state === 'running' || timer.state === 'paused' || timer.state === 'done') { ensureAudio(); startTimer(sec); }
+    else { timer.total = sec; timer.remaining = sec * 1000; renderTimer(); }
+  }
+
+  var audioCtx = null;
+  function ensureAudio() {
+    try {
+      if (!audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended' && audioCtx.resume) audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  function beep() {
+    var ctx = ensureAudio(); if (!ctx) return;
+    try {
+      var now = ctx.currentTime;
+      [0, 0.22, 0.44].forEach(function (off, i) {
+        var osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = i === 2 ? 1046 : 880;
+        g.gain.setValueAtTime(0.0001, now + off);
+        g.gain.exponentialRampToValueAtTime(0.22, now + off + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + off + 0.18);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now + off); osc.stop(now + off + 0.2);
+      });
+    } catch (e) {}
+  }
+  function vibrate() { try { if (navigator.vibrate) navigator.vibrate([120, 80, 120]); } catch (e) {} }
+
+  /* ── PR board ─────────────────────────────── */
+  function bestE1rmFor(exId) {
+    return state.sets.filter(function (s) { return s.ex === exId; })
+      .reduce(function (m, s) { return Math.max(m, e1rmCalc(s.w, s.reps)); }, 0);
+  }
+  function recordsFor(exId) {
+    var list = state.sets.filter(function (s) { return s.ex === exId; });
+    if (!list.length) return null;
+    var bestW = list[0], bestE = list[0], lastTs = 0;
+    list.forEach(function (s) {
+      if (s.w > bestW.w || (s.w === bestW.w && s.reps > bestW.reps)) bestW = s;
+      if (e1rmCalc(s.w, s.reps) > e1rmCalc(bestE.w, bestE.reps) + 1e-9) bestE = s;
+      if (s.ts > lastTs) lastTs = s.ts;
+    });
+    var byDay = {};
+    list.forEach(function (s) { var k = dayKey(s.ts); byDay[k] = (byDay[k] || 0) + s.w * s.reps; });
+    var bestKey = null, bestVol = 0;
+    Object.keys(byDay).forEach(function (k) { if (bestKey === null || byDay[k] > bestVol + 1e-9) { bestKey = k; bestVol = byDay[k]; } });
+    return { count: list.length, lastTs: lastTs, bestW: bestW, bestE: bestE, bestVol: bestVol, bestKey: bestKey };
+  }
+  function renderPRBoard() {
+    var parts = SBD_IDS.map(bestE1rmFor);
+    var totalKg = parts.reduce(function (a, b) { return a + b; }, 0);
+    var totalDisp = unit() === 'kg' ? Math.round(totalKg * 10) / 10 : Math.round(totalKg * KG2LB);
+    $('#sbdTotal').textContent = totalKg > 0 ? fmtNum(totalDisp, 1) : '0';
+    $('#sbdUnit').textContent = unit();
+    var segs = $$('#gaugeTrack .gauge-seg');
+    var labels = $$('#gaugeLabels span');
+    var marker = $('#gaugeMarker');
+    var gradeEl = $('#sbdGrade'), detailEl = $('#sbdDetail');
+    if (totalKg > 0) {
+      var tier = TIER_KEYS.length - 1;
+      for (var i = 0; i < TIER_MAX.length; i++) { if (totalKg < TIER_MAX[i]) { tier = i; break; } }
+      gradeEl.textContent = t(TIER_KEYS[tier]);
+      detailEl.textContent = tf('sbdDetail', { s: fmtWeight(parts[0]), b: fmtWeight(parts[1]), d: fmtWeight(parts[2]) });
+      segs.forEach(function (s, idx) {
+        s.classList.toggle('is-done', idx < tier);
+        s.classList.toggle('is-on', idx === tier);
+      });
+      labels.forEach(function (l, idx) { l.classList.toggle('is-on', idx === tier); });
+      var pct = Math.max(1.5, Math.min(98.5, (Math.min(totalKg, 550) / 550) * 100));
+      marker.style.left = pct + '%';
+      marker.hidden = false;
+    } else {
+      gradeEl.textContent = '—';
+      detailEl.textContent = t('sbdDetailEmpty');
+      segs.forEach(function (s) { s.classList.remove('is-done', 'is-on'); });
+      labels.forEach(function (l) { l.classList.remove('is-on'); });
+      marker.hidden = true;
+    }
+
+    var listEl = $('#prList'), emptyEl = $('#prEmpty');
+    var exs = allExercises().filter(function (ex) { return state.sets.some(function (s) { return s.ex === ex.id; }); });
+    listEl.innerHTML = '';
+    if (!exs.length) { emptyEl.hidden = false; listEl.hidden = true; }
+    else { emptyEl.hidden = true; listEl.hidden = false; }
+    exs.forEach(function (ex) {
+      var r = recordsFor(ex.id);
+      var art = document.createElement('article');
+      art.className = 'pr-row';
+      art.setAttribute('data-ex', ex.id);
+      var wText = r.bestW.w > 0 ? esc(fmtWeight(r.bestW.w)) + ' <small>× ' + r.bestW.reps + '</small>' : t('prNoWeight');
+      var eText = e1rmCalc(r.bestE.w, r.bestE.reps) > 0 ? esc(fmtWeight(e1rmCalc(r.bestE.w, r.bestE.reps))) + ' <small>× ' + r.bestE.reps + '</small>' : t('prNoWeight');
+      var vText = r.bestVol > 0 ? esc(fmtWeight(r.bestVol)) : t('prNoWeight');
+      art.innerHTML =
+        '<div class="pr-name"><span class="pr-ex">' + esc(exName(ex.id)) + '</span>' +
+        '<span class="pr-sub">' + esc(tf('prSessions', { n: r.count, d: fmtDateShort(r.lastTs) })) + '</span></div>' +
+        '<dl class="pr-stats">' +
+        '<div><dt>' + esc(t('prColWeight')) + '</dt><dd>' + wText + '</dd></div>' +
+        '<div><dt>' + esc(t('prColE1rm')) + '</dt><dd>' + eText + '</dd></div>' +
+        '<div><dt>' + esc(t('prColVol')) + '</dt><dd>' + vText + '</dd></div>' +
+        '</dl>';
+      listEl.appendChild(art);
+    });
+    renderPrActions();
+  }
+  function renderPrActions() {
+    var bS = $('#btnSample'), bR = $('#btnReset'), bC = $('#btnConfirmCancel');
+    if (!bS) return;
+    bC.hidden = !confirmMode;
+    bS.textContent = confirmMode === 'sample' ? t('sampleConfirm') : t('sampleBtn');
+    bR.textContent = confirmMode === 'reset' ? t('resetConfirm') : t('resetBtn');
+  }
+  function setConfirm(mode) {
+    confirmMode = mode;
+    renderPrActions();
+    if (confirmTimer) clearTimeout(confirmTimer);
+    if (mode) confirmTimer = setTimeout(function () { confirmMode = null; renderPrActions(); }, 6000);
+  }
+  function buildSampleSets() {
+    var plan = [
+      { d: 14, sets: [['squat', 100, 5, 8], ['squat', 100, 5, 8], ['squat', 100, 5, 8], ['bench', 80, 5, 8], ['bench', 80, 5, 8], ['bench', 80, 5, 8], ['deadlift', 140, 5, 8], ['deadlift', 140, 5, 8]] },
+      { d: 10, sets: [['squat', 105, 5, 8], ['squat', 105, 5, 8], ['squat', 105, 5, 8], ['bench', 82.5, 5, 8], ['bench', 82.5, 5, 8], ['bench', 82.5, 5, 8], ['deadlift', 145, 5, 8], ['deadlift', 145, 5, 8], ['row', 60, 8, 8], ['row', 60, 8, 8], ['row', 60, 8, 8]] },
+      { d: 7, sets: [['squat', 107.5, 5, 8], ['squat', 107.5, 5, 9], ['squat', 107.5, 5, 9], ['bench', 85, 5, 8], ['bench', 85, 5, 9], ['bench', 85, 3, 9], ['ohp', 50, 8, 8], ['ohp', 50, 8, 8], ['ohp', 50, 7, 9], ['pullup', 0, 8, 8], ['pullup', 0, 8, 8], ['pullup', 0, 7, 9]] },
+      { d: 4, sets: [['squat', 110, 5, 8], ['squat', 110, 5, 9], ['squat', 110, 5, 9], ['bench', 87.5, 5, 8], ['bench', 87.5, 5, 9], ['bench', 87.5, 3, 9], ['deadlift', 150, 5, 8], ['deadlift', 150, 5, 9], ['row', 62.5, 8, 8], ['row', 62.5, 8, 8], ['row', 62.5, 8, 9]] },
+      { d: 1, sets: [['squat', 112.5, 5, 8], ['squat', 112.5, 5, 9], ['squat', 112.5, 5, 9], ['bench', 90, 5, 8], ['bench', 90, 5, 9], ['bench', 90, 4, 9], ['ohp', 52.5, 8, 8], ['ohp', 52.5, 8, 8], ['ohp', 52.5, 8, 9], ['deadlift', 155, 5, 8], ['deadlift', 155, 5, 9]] }
+    ];
+    var out = [];
+    plan.forEach(function (day) {
+      var base = new Date();
+      base.setDate(base.getDate() - day.d);
+      base.setHours(19, 0, 0, 0);
+      var ts = base.getTime();
+      day.sets.forEach(function (row, idx) {
+        ts += (3 * 60 + 20 + ((idx * 37) % 55)) * 1000;
+        var ex = row[0], w = row[1], reps = row[2], rpe = row[3];
+        var prs = detectPRs(ex, w, reps, out, ts);
+        out.push({ id: 'demo_' + day.d + '_' + idx, ex: ex, w: w, reps: reps, rpe: rpe, ts: ts, pr: prs });
+      });
+    });
+    return out;
+  }
+
+  /* ── tools: 1RM + plates ──────────────────── */
+  function updateCalc() {
+    var w = calc.wKg, r = calc.reps;
+    var e1El = $('#calcE1rm'), unitEl = $('#calcE1rmUnit'), formEl = $('#calcFormula'), noteEl = $('#calcEpleyNote');
+    var bEl = $('#calcB'), eEl = $('#calcE'), dEl = $('#calcD'), tb = $('#rmBody');
+    var valid = isFinite(w) && w > 0 && isFinite(r) && r >= 1 && r <= 50 && Math.floor(r) === r;
+    if (!valid) {
+      e1El.textContent = '—'; formEl.textContent = t('calcFormulaNone');
+      bEl.textContent = '—'; eEl.textContent = '—'; dEl.textContent = '—';
+      noteEl.hidden = true; tb.innerHTML = '';
+      return;
+    }
+    var adj, formulaKey, bVal = null, eVal = null;
+    if (r === 1) { adj = w; bVal = w; eVal = w; formulaKey = 'calcFormulaSingle'; }
+    else if (r <= 10) { adj = w / (1.0278 - 0.0278 * r); bVal = adj; eVal = w * (1 + r / 30); formulaKey = 'calcFormulaBrzycki'; }
+    else { adj = w * (1 + r / 30); bVal = null; eVal = adj; formulaKey = 'calcFormulaEpley'; }
+    var adjDisp = unit() === 'kg' ? Math.round(adj * 10) / 10 : Math.round(adj * KG2LB);
+    e1El.textContent = fmtNum(adjDisp, 1);
+    unitEl.textContent = unit();
+    formEl.textContent = t(formulaKey);
+    bEl.textContent = bVal == null ? '—' : fmtWeight(bVal);
+    eEl.textContent = fmtWeight(eVal);
+    dEl.textContent = fmtWeight(adj);
+    bEl.classList.toggle('is-chosen', r <= 10);
+    eEl.classList.toggle('is-chosen', r > 10);
+    dEl.classList.add('is-chosen');
+    noteEl.hidden = !(r > 10);
+    var rows = '';
+    for (var i = 1; i <= 12; i++) {
+      var pct = i <= 10 ? (1.0278 - 0.0278 * i) : 1 / (1 + i / 30);
+      var load = adj * pct;
+      rows += '<tr class="' + (i === r ? 'is-primary' : '') + '"><td>' + i + 'RM' + (i === r ? ' <span class="rm-you">' + esc(t('rmCurrent')) + '</span>' : '') + '</td>' +
+        '<td>' + fmtNum(Math.round(pct * 1000) / 10, 1) + '%</td><td>' + esc(fmtWeight(load)) + '</td></tr>';
+    }
+    tb.innerHTML = rows;
+  }
+
+  function compressPlates(arr) {
+    var out = [], i = 0;
+    while (i < arr.length) {
+      var j = i;
+      while (j < arr.length && arr[j] === arr[i]) j++;
+      var n = j - i;
+      out.push(n > 1 ? arr[i] + ' × ' + n : String(arr[i]));
+      i = j;
+    }
+    return out.join(' + ');
+  }
+  function plateRectSvg(x, y, w, h, fill, txt, label) {
+    var cx = x + w / 2, cy = y + h / 2;
+    var fs = label.length > 2 ? 12 : 13;
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="5" fill="' + fill + '"/>' +
+      '<text x="' + cx + '" y="' + cy + '" transform="rotate(-90 ' + cx + ' ' + cy + ')" text-anchor="middle" dominant-baseline="central" font-size="' + fs + '" font-weight="700" fill="' + txt + '">' + esc(label) + '</text>';
+  }
+  function drawBar(cfg, used) {
+    var midY = 115, s = '';
+    s += '<rect x="26" y="' + (midY - 6) + '" width="588" height="12" rx="6" fill="var(--ink-2)"/>';
+    s += '<rect x="196" y="' + (midY - 17) + '" width="18" height="34" rx="4" fill="var(--ink-3)"/>';
+    s += '<rect x="426" y="' + (midY - 17) + '" width="18" height="34" rx="4" fill="var(--ink-3)"/>';
+    var shown = used.slice(0, 5);
+    var maxPlate = cfg.plates[0];
+    var scale = 184 / maxPlate;
+    shown.forEach(function (p, i) {
+      var h = Math.max(46, p * scale);
+      var y = midY - h / 2;
+      var isHeavy = p >= maxPlate * 0.5;
+      var fill = isHeavy ? 'var(--accent-fill)' : 'var(--ink)';
+      var txt = isHeavy ? '#FFFFFF' : 'var(--bg)';
+      var lx = 196 - (i + 1) * 31;
+      var rx = 444 + i * 31;
+      s += plateRectSvg(lx, y, 26, h, fill, txt, String(p));
+      s += plateRectSvg(rx, y, 26, h, fill, txt, String(p));
+    });
+    $('#barSvg').innerHTML = s;
+  }
+  function updatePlate() {
+    var cfg = PLATE_SET[unit()];
+    var perVal = $('#platePerVal'), eq = $('#plateEq'), warn = $('#plateWarn');
+    var tKg = plate.targetKg;
+    if (!isFinite(tKg) || tKg <= 0) {
+      $('#barSvg').innerHTML = '';
+      perVal.textContent = '—'; eq.textContent = '';
+      warn.textContent = t('plateEmpty'); warn.hidden = false;
+      return;
+    }
+    var target = unit() === 'kg' ? Math.round(tKg * 10) / 10 : Math.round(tKg * KG2LB);
+    var bar = cfg.bar, used = [], rem = 0, loaded = target;
+    if (target >= bar) {
+      var per = (target - bar) / 2;
+      cfg.plates.forEach(function (p) { while (per >= p - 1e-9) { used.push(p); per -= p; } });
+      rem = per;
+      loaded = target - rem * 2;
+    }
+    drawBar(cfg, used);
+    var label = unit();
+    perVal.textContent = used.length ? compressPlates(used) + ' ' + label : t('plateNone');
+    if (target < bar) {
+      eq.textContent = '';
+      warn.textContent = tf('plateTooLight', { bar: bar + ' ' + label });
+      warn.hidden = false;
+      return;
+    }
+    eq.textContent = used.length
+      ? bar + ' ' + label + ' + (' + compressPlates(used) + ') × 2 = ' + fmtUnitNum(loaded) + ' ' + label
+      : bar + ' ' + label;
+    if (rem > 1e-6) {
+      warn.textContent = tf('plateRemainder', { r: fmtUnitNum(rem * 2) + ' ' + label, near: fmtUnitNum(loaded) + ' ' + label });
+      warn.hidden = false;
+    } else {
+      warn.hidden = true; warn.textContent = '';
+    }
+  }
+  function renderTools() {
+    $('#calcWeight').value = isFinite(calc.wKg) ? String(toInputFromKg(calc.wKg)) : '';
+    $('#calcReps').value = isFinite(calc.reps) ? String(calc.reps) : '';
+    $('#plateTarget').value = isFinite(plate.targetKg) ? String(toInputFromKg(plate.targetKg)) : '';
+    updateCalc(); updatePlate();
+  }
+
+  /* ── share card ───────────────────────────── */
+  function shareableExercises() {
+    return allExercises().filter(function (ex) { return state.sets.some(function (s) { return s.ex === ex.id; }); });
+  }
+  function defaultShareEx(list) {
+    var best = null, bestTs = -1;
+    state.sets.forEach(function (s) {
+      if (s.pr && (s.pr.e1rm || s.pr.weight) && s.ts > bestTs) { bestTs = s.ts; best = s.ex; }
+    });
+    if (best && list.some(function (e) { return e.id === best; })) return best;
+    return list[0].id;
+  }
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function fitSize(ctx, text, maxW, weight, startSize, minSize, fontFn) {
+    var size = startSize;
+    ctx.font = fontFn(weight, size);
+    while (ctx.measureText(text).width > maxW && size > minSize) { size -= 4; ctx.font = fontFn(weight, size); }
+    return size;
+  }
+  function drawShareCard(rec) {
+    var c = $('#shareCanvas'), ctx = c.getContext('2d');
+    var W = 1080, H = 1350;
+    var F = '"Pretendard", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Noto Sans KR", "Malgun Gothic", sans-serif';
+    function fontFn(weight, size) { return weight + ' ' + size + 'px ' + F; }
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#14191C'; ctx.fillRect(0, 0, W, H);
+    // plate ring motif
+    ctx.strokeStyle = '#1F2A2D'; ctx.lineWidth = 46;
+    ctx.beginPath(); ctx.arc(915, 735, 250, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 18;
+    ctx.beginPath(); ctx.arc(915, 735, 168, 0, Math.PI * 2); ctx.stroke();
+
+    // brand row
+    ctx.fillStyle = '#0E6B52'; roundRect(ctx, 72, 60, 48, 48, 12); ctx.fill();
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(84, 84); ctx.lineTo(108, 84);
+    ctx.moveTo(87, 75); ctx.lineTo(87, 93);
+    ctx.moveTo(105, 75); ctx.lineTo(105, 93);
+    ctx.stroke();
+    ctx.fillStyle = '#F1F4F2'; ctx.font = fontFn(800, 34); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(state.lang === 'ko' ? 'PR 코치' : 'PR Coach', 136, 98);
+    ctx.fillStyle = '#9DB0AA'; ctx.font = fontFn(600, 28); ctx.textAlign = 'right';
+    ctx.fillText(rec ? fmtDateFull(rec.bestE.ts) : fmtDateFull(Date.now()), 1008, 96);
+
+    if (!rec) {
+      ctx.fillStyle = '#F1F4F2'; ctx.textAlign = 'center'; ctx.font = fontFn(800, 56);
+      ctx.fillText(t('shareCardEmpty'), 540, 660);
+      ctx.textAlign = 'left';
+      drawShareFooter(ctx, fontFn, W);
+      return;
+    }
+
+    // headline
+    ctx.textAlign = 'left';
+    var head = t('shareCardHeadline');
+    fitSize(ctx, head, 936, 900, 94, 56, fontFn);
+    ctx.fillStyle = '#F1F4F2';
+    ctx.fillText(head, 72, 258);
+    ctx.fillStyle = '#7AD8B8'; ctx.font = fontFn(600, 36);
+    ctx.fillText(t('shareCardSub'), 72, 322);
+    ctx.fillStyle = '#2B363A'; ctx.fillRect(72, 368, 936, 2);
+
+    // exercise name
+    ctx.fillStyle = '#C9D6D1';
+    var exTxt = exName(rec.exId);
+    fitSize(ctx, exTxt, 860, 800, 52, 32, fontFn);
+    ctx.fillText(exTxt, 72, 458);
+
+    // big weight
+    var wDisp = unit() === 'kg' ? Math.round(rec.bestE.w * 10) / 10 : Math.round(rec.bestE.w * KG2LB);
+    var wStr = fmtNum(wDisp, 1);
+    var size = 250;
+    ctx.font = fontFn(900, size);
+    while (ctx.measureText(wStr).width > 600 && size > 90) { size -= 10; ctx.font = fontFn(900, size); }
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(wStr, 66, 780);
+    var nw = ctx.measureText(wStr).width;
+    ctx.fillStyle = '#7AD8B8'; ctx.font = fontFn(800, 84);
+    ctx.fillText(unit(), 66 + nw + 20, 780);
+
+    ctx.fillStyle = '#9DB0AA'; ctx.font = fontFn(600, 42);
+    var repTxt = state.lang === 'ko' ? '× ' + rec.bestE.reps + '회' : '× ' + rec.bestE.reps + ' reps';
+    ctx.fillText(repTxt + ' · RPE ' + rec.bestE.rpe, 72, 848);
+
+    // stats panel
+    ctx.fillStyle = '#1C2528'; roundRect(ctx, 72, 908, 936, 250, 32); ctx.fill();
+    var colX = [228, 540, 852];
+    ctx.fillStyle = '#2B363A';
+    ctx.fillRect(384, 948, 2, 170);
+    ctx.fillRect(696, 948, 2, 170);
+    var cols = [
+      { l: t('shareCardE1rm'), v: fmtWeight(e1rmCalc(rec.bestE.w, rec.bestE.reps)), s: t('shareCardE1rmSub') },
+      { l: t('shareCardWeight'), v: fmtWeight(rec.bestW.w), s: '× ' + rec.bestW.reps + (state.lang === 'ko' ? '회' : ' reps') },
+      { l: t('shareCardVol'), v: fmtWeight(rec.bestVol), s: rec.bestKey.replace('-', '.').slice(5) }
+    ];
+    cols.forEach(function (col, i) {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#9DB0AA'; ctx.font = fontFn(600, 27);
+      ctx.fillText(col.l, colX[i], 972);
+      ctx.fillStyle = '#F1F4F2';
+      fitSize(ctx, String(col.v), 280, 800, 52, 30, fontFn);
+      ctx.fillText(String(col.v), colX[i], 1050);
+      ctx.fillStyle = '#9DB0AA'; ctx.font = fontFn(500, 26);
+      ctx.fillText(String(col.s), colX[i], 1102);
+    });
+    ctx.textAlign = 'left';
+    drawShareFooter(ctx, fontFn, W);
+  }
+  function drawShareFooter(ctx, fontFn, W) {
+    ctx.fillStyle = '#85968F'; ctx.font = fontFn(600, 27); ctx.textAlign = 'center';
+    ctx.fillText('PR 코치 · hakmin0509.github.io/pr-coach', W / 2, 1244);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#0E6B52'; ctx.fillRect(0, 1310, W, 40);
+  }
+  function renderShare() {
+    var sel = $('#shareEx'), list = shareableExercises();
+    var empty = $('#shareEmpty'), bD = $('#btnDownload'), bS = $('#btnShare');
+    if (!list.length) {
+      shareExId = null;
+      sel.innerHTML = '<option value="">' + esc(t('shareNoEx')) + '</option>';
+      sel.disabled = true; bD.disabled = true; bS.disabled = true;
+      empty.hidden = false;
+      $('#shareSummary').innerHTML = '';
+      drawShareCard(null);
+      return;
+    }
+    sel.disabled = false; bD.disabled = false; bS.disabled = false;
+    empty.hidden = true;
+    if (!shareExId || !list.some(function (e) { return e.id === shareExId; })) shareExId = defaultShareEx(list);
+    sel.innerHTML = list.map(function (ex) {
+      return '<option value="' + esc(ex.id) + '"' + (ex.id === shareExId ? ' selected' : '') + '>' + esc(exName(ex.id)) + '</option>';
+    }).join('');
+    var rec = recordsFor(shareExId);
+    rec.exId = shareExId;
+    var eVal = e1rmCalc(rec.bestE.w, rec.bestE.reps);
+    $('#shareSummary').innerHTML =
+      '<div><dt>' + esc(t('prColE1rm')) + '</dt><dd>' + (eVal > 0 ? esc(fmtWeight(eVal)) : '—') + '</dd></div>' +
+      '<div><dt>' + esc(t('prColWeight')) + '</dt><dd>' + (rec.bestW.w > 0 ? esc(fmtWeight(rec.bestW.w)) + ' × ' + rec.bestW.reps : '—') + '</dd></div>' +
+      '<div><dt>' + esc(t('prColVol')) + '</dt><dd>' + (rec.bestVol > 0 ? esc(fmtWeight(rec.bestVol)) : '—') + '</dd></div>';
+    drawShareCard(rec);
+  }
+  function cardFileName() {
+    return 'PR_' + (shareExId || 'card') + '_' + fmtDateFull(Date.now()).replace(/\./g, '-') + '.png';
+  }
+  function saveCanvasBlob(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+  function downloadCard() {
+    if (!shareExId) return;
+    var c = $('#shareCanvas');
+    try {
+      c.toBlob(function (blob) {
+        if (!blob) { toast({ title: t('shareErr') }); return; }
+        saveCanvasBlob(blob, cardFileName());
+        toast({ title: t('shareSaved') });
+      }, 'image/png');
+    } catch (e) { toast({ title: t('shareErr') }); }
+  }
+  function shareCard() {
+    if (!shareExId) return;
+    var c = $('#shareCanvas');
+    if (!c.toBlob) { downloadCard(); return; }
+    c.toBlob(function (blob) {
+      if (!blob) { toast({ title: t('shareErr') }); return; }
+      var file = null;
+      try { file = new File([blob], cardFileName(), { type: 'image/png' }); } catch (e) {}
+      if (file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+        navigator.share({ files: [file], title: t('shareTitle') }).catch(function () {});
+      } else {
+        saveCanvasBlob(blob, cardFileName());
+        toast({ title: t('shareNotSupported') });
+      }
+    }, 'image/png');
+  }
+
+  /* ── science dialog ───────────────────────── */
+  function renderScience() {
+    var body = $('#sciBody');
+    body.innerHTML = PAPERS.map(function (p) {
+      return '<article class="paper">' +
+        '<h3 class="paper-title">' + esc(p.title) + '</h3>' +
+        '<p class="paper-meta">' + esc(p.meta) + '</p>' +
+        '<p class="paper-ids">' + p.ids.map(function (i) { return '<a href="' + i.href + '" target="_blank" rel="noopener">' + esc(i.label) + '</a>'; }).join(' · ') + '</p>' +
+        (p.extra ? '<p class="paper-extra">' + esc(p.extra[state.lang]) + '</p>' : '') +
+        '<p class="paper-sum">' + esc(p.sum[state.lang]) + '</p>' +
+        '</article>';
+    }).join('');
+    $('#sciFoot').textContent = t('scienceFoot');
+  }
+  function openScience() {
+    renderScience();
+    if (scienceDialog && typeof scienceDialog.showModal === 'function') {
+      if (!scienceDialog.open) scienceDialog.showModal();
+    } else if (scienceDialog) {
+      scienceDialog.setAttribute('open', '');
+    }
+  }
+
+  /* ── language ─────────────────────────────── */
+  function convertWeightInput(el, from, to) {
+    if (!el || el.value === '') return;
+    var v = parseFloat(el.value);
+    if (!isFinite(v)) return;
+    var kg = from === 'kg' ? v : v / KG2LB;
+    var out = to === 'kg' ? kg : kg * KG2LB;
+    var step = to === 'kg' ? 2.5 : 5;
+    out = Math.round(out / step) * step;
+    el.value = String(out);
+  }
+  function setLang(lang) {
+    if (lang === state.lang) return;
+    var oldUnit = unit();
+    state.lang = lang;
+    var newUnit = unit();
+    if (oldUnit !== newUnit) convertWeightInput($('#inWeight'), oldUnit, newUnit);
+    storeSet(KEYS.settings, { lang: state.lang });
+    renderAll();
+    toast({ title: t('langChanged') });
+  }
+
+  /* ── tabs ─────────────────────────────────── */
+  function activateTab(name) {
+    $$('.tab').forEach(function (btn) {
+      var on = btn.getAttribute('data-tab') === name;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.tabIndex = on ? 0 : -1;
+    });
+    $$('.panel').forEach(function (p) { p.hidden = p.id !== 'panel-' + name; });
+    if (confirmMode) { confirmMode = null; if (confirmTimer) clearTimeout(confirmTimer); renderPrActions(); }
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  /* ── master render ────────────────────────── */
+  function renderAll() {
+    applyStaticLang();
+    renderExercises();
+    renderCustomForm();
+    renderRpe();
+    renderPrevHint();
+    renderToday();
+    renderNextTarget();
+    renderTimer();
+    renderPRBoard();
+    renderTools();
+    renderShare();
+    if (scienceDialog && scienceDialog.open) renderScience();
+  }
+
+  /* ── events ───────────────────────────────── */
+  function bindEvents() {
+    scienceDialog = $('#scienceDialog');
+
+    $('#btnLang').addEventListener('click', function () { setLang(state.lang === 'ko' ? 'en' : 'ko'); });
+    $('#btnScience').addEventListener('click', openScience);
+    $$('[data-open-science]').forEach(function (b) { b.addEventListener('click', openScience); });
+    $('#sciClose').addEventListener('click', function () { if (scienceDialog.close) scienceDialog.close(); else scienceDialog.removeAttribute('open'); });
+    scienceDialog.addEventListener('click', function (e) { if (e.target === scienceDialog) { scienceDialog.close(); } });
+
+    // tabs
+    var tablist = $('#tablist');
+    tablist.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.tab') : null;
+      if (b) activateTab(b.getAttribute('data-tab'));
+    });
+    tablist.addEventListener('keydown', function (e) {
+      var keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
+      if (keys.indexOf(e.key) < 0) return;
+      var tabs = $$('.tab'), i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      e.preventDefault();
+      if (e.key === 'ArrowRight') i = (i + 1) % tabs.length;
+      if (e.key === 'ArrowLeft') i = (i - 1 + tabs.length) % tabs.length;
+      if (e.key === 'Home') i = 0;
+      if (e.key === 'End') i = tabs.length - 1;
+      tabs[i].focus();
+      activateTab(tabs[i].getAttribute('data-tab'));
+    });
+
+    // custom exercise form
+    $('#customForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var inp = $('#inExName'), name = inp.value.trim();
+      if (!name) { inp.focus(); return; }
+      var id = 'c_' + uid();
+      state.custom.push({ id: id, ko: name, en: name });
+      storeSet(KEYS.custom, state.custom);
+      state.ex = id; customFormOpen = false; inp.value = '';
+      renderExercises(); renderCustomForm(); renderPrevHint(); renderNextTarget();
+      toast({ title: t('exAdded'), sub: name });
+    });
+    $('#btnExCancel').addEventListener('click', function () { customFormOpen = false; renderCustomForm(); });
+
+    // rpe
+    $('#rpeRow').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.rpe-btn') : null;
+      if (!b) return;
+      state.rpe = Number(b.getAttribute('data-rpe'));
+      renderRpe();
+    });
+
+    // log form
+    $('#setForm').addEventListener('submit', handleLogSubmit);
+    $('#btnPrev').addEventListener('click', handlePrevLoad);
+
+    // timer
+    $('#presetRow').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.preset') : null;
+      if (!b) return;
+      selectPreset(Number(b.getAttribute('data-sec')));
+    });
+    $('#btnTimerToggle').addEventListener('click', toggleTimer);
+    $('#btnTimerSkip').addEventListener('click', skipTimer);
+
+    // PR board actions
+    $('#btnSample').addEventListener('click', function () {
+      if (confirmMode !== 'sample' && state.sets.length) { setConfirm('sample'); return; }
+      state.sets = buildSampleSets();
+      storeSet(KEYS.sets, state.sets);
+      confirmMode = null; if (confirmTimer) clearTimeout(confirmTimer);
+      renderAll();
+      toast({ title: t('sampleDone') });
+    });
+    $('#btnReset').addEventListener('click', function () {
+      if (!state.sets.length) { toast({ title: t('resetNothing') }); return; }
+      if (confirmMode !== 'reset') { setConfirm('reset'); return; }
+      state.sets = [];
+      storeSet(KEYS.sets, state.sets);
+      confirmMode = null; if (confirmTimer) clearTimeout(confirmTimer);
+      renderAll();
+      toast({ title: t('resetDone') });
+    });
+    $('#btnConfirmCancel').addEventListener('click', function () {
+      confirmMode = null; if (confirmTimer) clearTimeout(confirmTimer); renderPrActions();
+    });
+
+    // tools inputs
+    $('#calcWeight').addEventListener('input', function () {
+      var v = parseFloat(this.value);
+      calc.wKg = isFinite(v) && v >= 0 ? toKg(v) : NaN;
+      updateCalc();
+    });
+    $('#calcReps').addEventListener('input', function () {
+      var v = parseInt(this.value, 10);
+      calc.reps = isFinite(v) ? v : NaN;
+      updateCalc();
+    });
+    $('#plateTarget').addEventListener('input', function () {
+      var v = parseFloat(this.value);
+      plate.targetKg = isFinite(v) && v > 0 ? toKg(v) : NaN;
+      updatePlate();
+    });
+
+    // share
+    $('#shareEx').addEventListener('change', function () { shareExId = this.value; renderShare(); });
+    $('#btnDownload').addEventListener('click', downloadCard);
+    $('#btnShare').addEventListener('click', shareCard);
+  }
+
+  /* ── boot ─────────────────────────────────── */
+  function boot() {
+    initState();
+    bindEvents();
+    renderAll();
+    activateTab('log');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
