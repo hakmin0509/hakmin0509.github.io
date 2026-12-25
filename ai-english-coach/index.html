@@ -5,10 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8F8F6">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12161A">
+<!-- PWA: 홈 화면 설치. theme-color는 트리 순서상 먼저 매칭되는 값이 쓰이므로(라이트/다크) 아래 인디고 값은 media를 못 읽는 구형 브라우저용. 설치 앱 스플래시·테마색은 manifest.json의 theme_color(#1E40AF) -->
+<meta name="theme-color" content="#1E40AF">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="고1·고2 내신 영어 1:1 AI 코치. 지문 분석, 서술형·영작 첨삭, 문법·독해 질문, 변형 문제 3제.">
 <meta name="app-version" content="v1.0">
 <title>AI 영어 코치</title>
+<!-- PWA: 홈 화면 설치·오프라인 지원. 경로는 /ai-english-coach/ 기준 상대 경로(manifest.json·sw.js·icons/) -->
+<link rel="manifest" href="./manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="영어코치">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231E40AF'/%3E%3Cpath d='M16 9c-3-1.6-6-2-10-1.6v14.4c4-.4 7 0 10 1.6 3-1.6 6-2 10-1.6V7.4C22 7 19 7.4 16 9zm0 14.4V9' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 :root {
@@ -1928,8 +1937,19 @@ textarea[aria-invalid="true"], input[aria-invalid="true"] { border-color: var(--
     selectTab(TAB_ORDER.indexOf(savedTab) >= 0 ? savedTab : 'analyze');
   }
 
+  function registerServiceWorker() {
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+    var doReg = function () {
+      try { navigator.serviceWorker.register('./sw.js').catch(function () {}); } catch (e) {}
+    };
+    if (document.readyState === 'complete') doReg();
+    else window.addEventListener('load', doReg);
+  }
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+  registerServiceWorker();
 })();
 </script>
 </body>

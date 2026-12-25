@@ -20,3 +20,4 @@
 ## 파일
 
 - `index.html`: 앱 전체 (HTML + CSS + JS 한 파일, 외부 의존성 없음)
+- `manifest.json`, `icons/icon-192.png`, `icons/icon-512.png`(원본 `icon.svg`), `sw.js`: PWA 홈 화면 설치용 매니페스트·아이콘·서비스워커(캐시 `ai-english-coach-v1`). 앱은 https(또는 localhost)에서만 `./sw.js`를 등록하고, 서비스워커는 `/ai-english-coach/` 안의 같은 출처 GET 요청만 네트워크 우선으로 처리합니다(오프라인 시 캐시). 안드로이드 크롬 주소창 메뉴 → '앱 설치'(또는 '홈 화면에 추가')로 설치합니다.
