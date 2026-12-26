@@ -1,0 +1,2654 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#FAF7F2">
+<meta name="color-scheme" content="light">
+<!-- 배경 #FAF7F2(한지 아이보리)는 작업 브리프가 지정한 따뜻한 한옥·한지 팔레트입니다 -->
+<!-- impeccable-disable cream-palette -->
+<meta name="description" content="여행지나 현재 위치 근처의 오래된 유명 노포와 백년가게 43곳을 거리순으로 찾고, 가게 이야기·대표 메뉴·주문 꿀팁을 한국어·English·日本語·中文으로 보여 주며, 택시 기사님·주문용 보여주기 카드와 방문 스탬프까지 담는 무료 웹앱.">
+<meta name="app-version" content="v1.0">
+<title>백년노포 파인더 — 내 주변 오래된 노포·백년가게 · 4개 국어 · 보여주기 카드</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="백년노포">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231F4E5F'/%3E%3Cpath d='M5 15 L16 8 L27 15' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M8 15 V24 H24 V15' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='19.5' r='3.2' fill='%23B44C2D'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --bg: #FAF7F2;
+  --surface: #FFFFFF;
+  --surface-2: #F1EAE0;
+  --surface-3: #F7F2E9;
+  --line: #E6DDCF;
+  --line-strong: #CFC3B0;
+  --ink: #231F1A;
+  --ink-2: #55493E;
+  --ink-3: #6B5F52;
+  --accent: #1F4E5F;
+  --accent-strong: #1F4E5F;
+  --accent-deep: #163B48;
+  --accent-tint: #E2EEF0;
+  --orange: #B44C2D;
+  --orange-deep: #8A351D;
+  --orange-tint: #FBEAE3;
+  --gold-tint: #FFF3D6;
+  --gold-deep: #6E4200;
+  --ok: #2F6B3B;
+  --ok-tint: #E5F1E6;
+  --bad: #9A2B1B;
+  --bad-tint: #FBE9E5;
+  --focus: #1F4E5F;
+  --r-card: 18px;
+  --r-md: 12px;
+  --r-sm: 8px;
+  --shadow-soft: 0 1px 2px rgba(35, 31, 26, .05), 0 8px 24px rgba(35, 31, 26, .07);
+  --sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
+}
+*, *::before, *::after{ box-sizing: border-box; }
+html{
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+}
+html, body{ margin: 0; }
+body{
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.55;
+  min-height: 100dvh;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+html[lang="ja"] body, html[lang="zh-CN"] body{ word-break: normal; overflow-wrap: anywhere; }
+h1, h2, h3, h4, p, ul, ol, li, dl, dd, dt, figure{ margin: 0; }
+ul, ol{ padding: 0; list-style: none; }
+button, input, select, textarea{ font: inherit; }
+button{ cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+input, select{ font-size: 16px; }
+a{ color: inherit; }
+:focus-visible{ outline: 3px solid var(--focus); outline-offset: 2px; }
+::selection{ background: #CFE3E7; color: var(--ink); }
+[hidden]{ display: none !important; }
+.sr-only{
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip{
+  position: absolute; left: 16px; top: -64px; z-index: 80;
+  padding: 12px 16px; border-radius: 12px; background: var(--ink); color: #fff;
+  font-size: 15px; font-weight: 600; text-decoration: none;
+  transition: top 160ms var(--ease-out);
+}
+.skip:focus{ top: 12px; }
+svg{ flex-shrink: 0; }
+
+/* ── 상단 바 ─────────────────────────────── */
+.appbar{ position: sticky; top: 0; z-index: 30; background: var(--bg); border-bottom: 1px solid var(--line); }
+.appbar-in{
+  max-width: 1080px; margin: 0 auto;
+  padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
+  display: grid; align-items: center; gap: 8px 10px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "brand install" "lang lang";
+}
+.brand{ grid-area: brand; display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; color: var(--ink); text-decoration: none; border-radius: 10px; }
+.brand-mark{ display: grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: #fff; }
+.brand-mark svg{ width: 22px; height: 22px; display: block; }
+.brand-text{ font-size: 16px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.topnav{ display: none; margin-left: 14px; gap: 2px; padding: 4px; border-radius: 999px; background: var(--surface-2); }
+.tab-btn{
+  min-height: 44px; padding: 0 15px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--ink-2);
+  font-size: 15px; font-weight: 700; white-space: nowrap;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.tab-btn[aria-selected="true"]{ background: #fff; color: var(--accent-deep); box-shadow: 0 1px 3px rgba(35, 31, 26, .14); }
+.tab-btn:active{ transform: scale(.97); }
+.appbar-tools{ display: contents; }
+.lang-switch{ grid-area: lang; display: flex; gap: 4px; width: 100%; }
+.lang-btn{
+  flex: 1 1 0; min-height: 44px; padding: 0 4px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--ink-2);
+  font-size: 13px; font-weight: 700; white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.lang-btn[aria-pressed="true"]{ background: var(--accent); border-color: var(--accent); color: #fff; }
+.lang-btn:active{ transform: scale(.97); }
+.install-btn{
+  grid-area: install;
+  display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 12px;
+  border: 0; border-radius: 12px; background: var(--accent); color: #fff;
+  font-size: 13px; font-weight: 700; white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.install-btn:active{ transform: scale(.97); }
+.install-btn[hidden]{ display: none !important; }
+.intro-link{
+  display: none; flex-shrink: 0; align-items: center; min-height: 44px; padding: 0 10px;
+  border-radius: 10px; color: var(--ink-2); font-size: 14px; font-weight: 700; text-decoration: none;
+}
+@media (min-width: 1024px){
+  .appbar-in{ padding-left: 20px; padding-right: 20px; display: flex; flex-wrap: nowrap; align-items: center; gap: 10px; }
+  .topnav{ display: flex; }
+  .intro-link{ display: inline-flex; }
+  .brand-text{ font-size: 17px; }
+  .appbar-tools{ display: flex; align-items: center; gap: 6px; margin-left: auto; }
+  .lang-switch{ width: auto; }
+  .lang-btn{ flex: 0 0 auto; padding: 0 12px; }
+}
+
+/* ── 본문 ────────────────────────────────── */
+main{
+  max-width: 1080px; margin: 0 auto;
+  padding: 8px 16px calc(92px + env(safe-area-inset-bottom));
+}
+@media (min-width: 640px){ main{ padding-left: 20px; padding-right: 20px; } }
+@media (min-width: 1024px){ main{ padding-bottom: 56px; } }
+.panel:not([hidden]){ display: grid; gap: 14px; }
+.panel > *{ min-width: 0; }
+.panel-head{ padding: 6px 2px 0; }
+.panel-title{ font-size: 26px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.25; text-wrap: balance; }
+.panel-lead{ margin-top: 8px; max-width: 62ch; font-size: 15px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
+@media (min-width: 1024px){
+  .panel-title{ font-size: 30px; }
+  .panel-lead{ font-size: 17px; }
+}
+
+/* ── 공통 카드 ───────────────────────────── */
+.card{
+  background: var(--surface); border-radius: var(--r-card); padding: 16px 14px;
+  box-shadow: var(--shadow-soft); min-width: 0;
+}
+@media (min-width: 700px){ .card{ padding: 22px 22px; } }
+.card > * + *{ margin-top: 12px; }
+.card-title{ font-size: 18px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.35; text-wrap: balance; }
+.card-sub{ max-width: 66ch; font-size: 14px; line-height: 1.55; color: var(--ink-3); text-wrap: pretty; }
+.card-sub b{ color: var(--ink-2); font-weight: 700; }
+.row-head{ display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.section-gap{ margin-top: 10px; }
+
+/* ── 위치·정렬 카드 ──────────────────────── */
+.loc-grid{ display: grid; gap: 10px; }
+.loc-actions{ display: grid; gap: 8px; }
+@media (min-width: 640px){ .loc-actions{ grid-template-columns: auto minmax(0, 1fr); align-items: center; } }
+.btn-primary, .btn-quiet, .btn-ghost, .btn-danger-ghost{
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 46px; padding: 0 16px; border: 0; border-radius: 12px;
+  font-size: 15px; font-weight: 700; line-height: 1.2; white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.btn-primary{ background: var(--accent); color: #fff; }
+.btn-quiet{ background: var(--surface-2); color: var(--ink); }
+.btn-ghost{ background: transparent; color: var(--accent-deep); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.btn-danger-ghost{ background: var(--bad-tint); color: var(--bad); }
+.btn-primary:active, .btn-quiet:active, .btn-ghost:active, .btn-danger-ghost:active{ transform: scale(.97); }
+.btn-primary:disabled, .btn-quiet:disabled{ opacity: .55; cursor: default; }
+.btn-sm{ min-height: 44px; padding: 0 12px; font-size: 14px; }
+.btn-wide{ width: 100%; }
+@media (min-width: 640px){ .btn-wide{ width: auto; } }
+.loc-select-row{ display: grid; gap: 4px; min-width: 0; }
+.field-label{ font-size: 13px; font-weight: 600; color: var(--ink-3); line-height: 1.3; }
+select{
+  width: 100%; min-width: 0; min-height: 46px; padding: 0 8px; border-radius: var(--r-md);
+  border: 1.5px solid var(--line-strong); background: #fff; color: var(--ink); font-size: 16px;
+}
+select:focus-visible{ outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(31, 78, 95, .2); }
+.loc-status{
+  display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: var(--r-md);
+  background: var(--surface-3); font-size: 14px; line-height: 1.5; color: var(--ink-2);
+}
+.loc-status svg{ margin-top: 2px; color: var(--accent); }
+.loc-status.err{ background: var(--bad-tint); color: var(--bad); }
+.loc-status.err svg{ color: var(--bad); }
+.sort-row{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.sort-label{ font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.seg{ display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; background: var(--surface-2); }
+.seg-btn{
+  min-height: 44px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent;
+  color: var(--ink-2); font-size: 14px; font-weight: 700; white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.seg-btn[aria-pressed="true"]{ background: #fff; color: var(--accent-deep); box-shadow: 0 1px 3px rgba(35, 31, 26, .14); }
+.seg-btn:disabled{ opacity: .45; cursor: default; }
+.seg-btn:active{ transform: scale(.97); }
+
+/* ── 필터 칩 ─────────────────────────────── */
+.filters{ display: grid; gap: 8px; }
+.chip-group{ display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip{
+  min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--ink-2);
+  font-size: 14px; font-weight: 700; white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.chip[aria-pressed="true"]{ background: var(--accent); border-color: var(--accent); color: #fff; }
+.chip:active{ transform: scale(.97); }
+.chip-label{ font-size: 12px; font-weight: 700; color: var(--ink-3); padding-right: 2px; }
+#result-summary{ padding: 2px 4px; font-size: 14px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+/* ── 노포 카드 목록 ──────────────────────── */
+.list{ display: grid; gap: 14px; }
+@media (min-width: 1024px){ .list{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; } }
+.place-card{
+  background: var(--surface); border-radius: var(--r-card); padding: 16px 14px; box-shadow: var(--shadow-soft);
+  display: grid; gap: 8px; min-width: 0;
+}
+@media (min-width: 700px){ .place-card{ padding: 20px 20px; } }
+.place-top{ display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.place-top > div{ min-width: 0; }
+.place-name{ font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; text-wrap: balance; }
+.place-since{ margin-top: 3px; font-size: 13px; font-weight: 700; color: var(--accent-deep); font-variant-numeric: tabular-nums; }
+.dist{ display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; font-size: 14px; font-weight: 800; color: var(--accent-deep); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.badges{ display: flex; flex-wrap: wrap; gap: 5px; }
+.badge{ display: inline-flex; align-items: center; min-height: 24px; padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; line-height: 1.3; }
+.badge.baeknyeon{ background: var(--orange-tint); color: var(--orange-deep); }
+.badge.michelin{ background: var(--gold-tint); color: var(--gold-deep); }
+.badge.future{ background: var(--accent-tint); color: var(--accent-deep); }
+.badge.cat{ background: var(--surface-2); color: var(--ink-2); }
+.meta-line{ display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+.meta-line .addr{ min-width: 0; overflow-wrap: anywhere; }
+.place-story{ font-size: 15px; line-height: 1.62; color: var(--ink-2); text-wrap: pretty; }
+.place-menu{ font-size: 14px; line-height: 1.5; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.place-menu b{ color: var(--ink-2); font-weight: 700; }
+.actions{ display: flex; flex-wrap: wrap; gap: 6px; padding-top: 2px; }
+.act-btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; border-radius: 11px;
+  background: var(--surface-2); color: var(--ink); font-size: 14px; font-weight: 700; white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.act-btn.accent{ background: var(--accent-tint); color: var(--accent-deep); }
+.act-btn[aria-pressed="true"]{ background: var(--accent); color: #fff; }
+.act-btn:active{ transform: scale(.97); }
+.map-links{ display: flex; flex-wrap: wrap; align-items: center; gap: 0 2px; }
+.map-label{ font-size: 12px; font-weight: 700; color: var(--ink-3); padding-right: 4px; }
+.map-links a{
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 9px;
+  border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--accent-deep);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.empty{
+  display: grid; gap: 8px; justify-items: start; padding: 22px 16px; border-radius: var(--r-card);
+  background: var(--surface); box-shadow: var(--shadow-soft);
+}
+.empty-title{ font-size: 17px; font-weight: 800; }
+.empty-text{ font-size: 15px; color: var(--ink-2); max-width: 56ch; }
+
+/* ── 스탬프 탭 ───────────────────────────── */
+.stat-row{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center; }
+.stat{ padding: 4px 2px; }
+.stat-num{ display: block; font-size: 28px; font-weight: 800; color: var(--accent-deep); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.stat-label{ display: block; margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.stamp-row{ display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); }
+.stamp-row:first-child{ border-top: 0; padding-top: 2px; }
+.stamp-row-head{ display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.stamp-name{ font-size: 16px; font-weight: 800; line-height: 1.35; }
+.stamp-meta{ margin-top: 2px; font-size: 13px; color: var(--ink-3); }
+.stamp-btns{ display: flex; flex-wrap: wrap; gap: 6px; }
+.memo-form{ display: flex; gap: 6px; flex-wrap: wrap; }
+.memo-input{
+  flex: 1 1 180px; min-width: 0; min-height: 44px; padding: 0 10px; border-radius: 10px;
+  border: 1.5px solid var(--line-strong); background: #fff; color: var(--ink); font-size: 16px;
+}
+.memo-input:focus-visible{ outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(31, 78, 95, .2); }
+.memo-saved{ font-size: 13px; color: var(--ok); font-weight: 600; }
+.empty-inline{ padding: 10px 0 2px; font-size: 14px; line-height: 1.6; color: var(--ink-3); }
+.data-btns{ display: flex; flex-wrap: wrap; gap: 8px; }
+.file-btn{ position: relative; overflow: hidden; cursor: pointer; }
+.file-btn input[type="file"]{ position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.file-btn:focus-within{ outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* ── 가이드 탭 ───────────────────────────── */
+.guide-card h3{ font-size: 18px; font-weight: 800; letter-spacing: -0.015em; }
+.guide-card p{ font-size: 15px; line-height: 1.65; color: var(--ink-2); max-width: 66ch; text-wrap: pretty; }
+.guide-card p + p{ margin-top: 8px; }
+.guide-list{ display: grid; gap: 8px; }
+.guide-list li{ display: grid; gap: 2px; padding: 0 12px 4px; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+.guide-list li + li{ padding-top: 16px; border-top: 1px solid var(--line); }
+.guide-list b{ color: var(--ink); font-weight: 700; }
+.guide-list a{ color: var(--accent-deep); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.badge-legend{ display: grid; gap: 8px; }
+.legend-item{ display: flex; align-items: flex-start; gap: 8px; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+
+/* ── 모달 ────────────────────────────────── */
+.modal{ position: fixed; inset: 0; z-index: 60; display: grid; align-items: end; justify-items: center; }
+.modal-backdrop{ position: absolute; inset: 0; background: rgba(35, 31, 26, .52); animation: fadeIn 200ms var(--ease-out); }
+.modal-sheet{
+  position: relative; width: 100%; max-width: 640px; max-height: 92dvh; overflow-y: auto;
+  background: var(--surface); border-radius: 20px 20px 0 0;
+  padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+  animation: sheetUp 250ms var(--ease-out);
+}
+@media (min-width: 640px){
+  .modal{ align-items: center; }
+  .modal-sheet{ border-radius: 20px; margin: 24px; padding: 24px 24px 26px; }
+}
+@keyframes fadeIn{ from{ opacity: 0; } to{ opacity: 1; } }
+@keyframes sheetUp{ from{ opacity: 0; transform: translateY(14px); } to{ opacity: 1; transform: translateY(0); } }
+@media (min-width: 640px){ @keyframes sheetUp{ from{ opacity: 0; transform: scale(.96); } to{ opacity: 1; transform: scale(1); } } }
+.modal-head{ display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.modal-close{
+  display: inline-grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border: 0; border-radius: 12px;
+  background: var(--surface-2); color: var(--ink);
+  transition: background-color 150ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.modal-close:active{ transform: scale(.97); }
+.detail-name{ font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; text-wrap: balance; }
+.detail-sub{ margin-top: 4px; font-size: 14px; font-weight: 700; color: var(--accent-deep); font-variant-numeric: tabular-nums; }
+.detail-block{ margin-top: 14px; }
+.detail-block h3{ font-size: 14px; font-weight: 700; color: var(--ink-3); margin-bottom: 4px; }
+.detail-block p, .detail-block li{ font-size: 16px; line-height: 1.6; color: var(--ink); text-wrap: pretty; }
+.detail-block p{ max-width: 64ch; }
+.detail-menu{ display: grid; gap: 6px; }
+.detail-menu li{ display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 16px; }
+.detail-menu li:first-child{ border-top: 0; }
+.detail-menu .price{ flex-shrink: 0; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.detail-about{ padding: 12px 14px; border-radius: var(--r-md); background: var(--surface-3); font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+.detail-actions{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.detail-actions .btn-primary, .detail-actions .btn-quiet, .detail-actions .btn-ghost{ flex: 1 1 auto; }
+.detail-maps{ margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+.detail-maps a{ display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 10px; background: var(--surface-2); color: var(--accent-deep); font-size: 14px; font-weight: 700; text-decoration: none; }
+.detail-maps a:active{ transform: scale(.97); }
+
+/* ── 보여주기 카드 ───────────────────────── */
+.showcard{ display: grid; gap: 12px; padding: 18px 14px; border-radius: 18px; background: #FFFCF5; box-shadow: inset 0 0 0 2px var(--accent); text-align: center; }
+.showcard-kicker{ font-size: 15px; font-weight: 700; color: var(--accent-deep); }
+.showcard-name{ font-size: clamp(30px, 9vw, 42px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; }
+.showcard-addr{ font-size: clamp(17px, 4.6vw, 21px); font-weight: 700; line-height: 1.45; color: var(--ink); }
+.showcard-divider{ height: 1px; background: var(--line); }
+.showcard-menu-label{ font-size: 15px; font-weight: 700; color: var(--accent-deep); }
+.showcard-menu{ display: grid; gap: 4px; font-size: clamp(20px, 5.4vw, 26px); font-weight: 800; line-height: 1.35; }
+.showcard-hint{ font-size: 14px; line-height: 1.55; color: var(--ink-2); text-align: left; padding: 10px 12px; border-radius: var(--r-md); background: var(--surface-3); }
+.showcard-phrase{ font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+
+/* ── 하단 탭 바 ──────────────────────────── */
+.bottomnav{
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  background: var(--surface); border-top: 1px solid var(--line);
+  padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+}
+.bnav-btn{
+  display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 56px;
+  border: 0; border-radius: 12px; background: transparent; color: var(--ink-3);
+  font-size: 12px; font-weight: 700;
+  transition: color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+}
+.bnav-btn[aria-selected="true"]{ color: var(--accent-deep); background: var(--accent-tint); }
+.bnav-btn svg{ width: 22px; height: 22px; }
+@media (min-width: 1024px){ .bottomnav{ display: none; } }
+
+/* ── 푸터·토스트 ─────────────────────────── */
+.foot{ max-width: 1080px; margin: 0 auto; padding: 18px 16px calc(92px + env(safe-area-inset-bottom)); font-size: 13px; line-height: 1.6; color: var(--ink-3); }
+.foot a{ display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-deep); font-weight: 700; }
+@media (min-width: 1024px){ .foot{ padding-bottom: 36px; } }
+.toast{
+  position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 90;
+  transform: translateX(-50%); max-width: min(92vw, 520px);
+  padding: 12px 16px; border-radius: 12px; background: var(--ink); color: #fff;
+  font-size: 14px; font-weight: 600; line-height: 1.45; text-align: center;
+  opacity: 1; transition: opacity 400ms ease, transform 400ms ease;
+}
+.toast[data-hidden="true"]{ opacity: 0; transform: translateX(-50%) translateY(12px); pointer-events: none; }
+@media (min-width: 1024px){ .toast{ bottom: 28px; } }
+@starting-style{ .toast{ opacity: 0; transform: translateX(-50%) translateY(12px); } }
+
+@media (hover: hover) and (pointer: fine){
+  .btn-primary:hover{ background: var(--accent-deep); }
+  .btn-quiet:hover, .act-btn:hover{ background: #E6DCCE; }
+  .btn-ghost:hover{ background: var(--accent-tint); }
+  .act-btn.accent:hover{ background: #D2E4E7; }
+  .act-btn[aria-pressed="true"]:hover{ background: var(--accent-deep); }
+  .chip:hover, .lang-btn:hover{ border-color: var(--accent); color: var(--accent-deep); }
+  .chip[aria-pressed="true"]:hover{ background: var(--accent-deep); border-color: var(--accent-deep); color: #fff; }
+  .lang-btn[aria-pressed="true"]:hover{ background: var(--accent-deep); border-color: var(--accent-deep); color: #fff; }
+  .seg-btn:hover{ color: var(--accent-deep); }
+  .seg-btn[aria-pressed="true"]:hover{ color: var(--accent-deep); }
+  .map-links a:hover, .guide-list a:hover, .foot a:hover{ text-decoration-thickness: 2px; }
+  .modal-close:hover{ background: #E6DCCE; }
+  .install-btn:hover{ background: var(--accent-deep); }
+  .bnav-btn:hover{ color: var(--accent-deep); }
+  .detail-maps a:hover{ background: #E6DCCE; }
+}
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior: auto; }
+  *, *::before, *::after{ animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .modal-sheet, .modal-backdrop{ animation: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="appbar">
+  <div class="appbar-in">
+    <a class="brand" href="./" aria-label="백년노포 파인더">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 11.2 12 4.6l9 6.6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M6 11.4V19h12v-7.6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="12" cy="15" r="2.4" fill="#B44C2D"/>
+        </svg>
+      </span>
+      <span class="brand-text" data-i18n="appName">백년노포 파인더</span>
+    </a>
+
+    <nav class="topnav" id="topnav" role="tablist" aria-label="화면 전환">
+      <button class="tab-btn" type="button" role="tab" id="tab-find-top" data-tab="find" aria-selected="true" aria-controls="panel-find" data-i18n="tabFind">찾기</button>
+      <button class="tab-btn" type="button" role="tab" id="tab-stamps-top" data-tab="stamps" aria-selected="false" aria-controls="panel-stamps" data-i18n="tabStamps">내 스탬프</button>
+      <button class="tab-btn" type="button" role="tab" id="tab-guide-top" data-tab="guide" aria-selected="false" aria-controls="panel-guide" data-i18n="tabGuide">가이드</button>
+    </nav>
+
+    <div class="appbar-tools">
+      <div class="lang-switch" id="lang-switch" role="group" aria-label="언어 선택 / Language">
+        <button class="lang-btn" type="button" data-lang="ko" aria-pressed="true" lang="ko">한국어</button>
+        <button class="lang-btn" type="button" data-lang="en" aria-pressed="false" lang="en">English</button>
+        <button class="lang-btn" type="button" data-lang="ja" aria-pressed="false" lang="ja">日本語</button>
+        <button class="lang-btn" type="button" data-lang="zh" aria-pressed="false" lang="zh-CN">中文</button>
+      </div>
+      <button class="install-btn" type="button" id="install-btn" data-i18n="install">📲 앱 설치</button>
+      <a class="intro-link" href="./intro.html" data-i18n="introLink">소개</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- 찾기 탭 -->
+  <section class="panel" id="panel-find" role="tabpanel" aria-labelledby="tab-find-top" tabindex="-1">
+    <div class="panel-head">
+      <h1 class="panel-title" data-i18n="findTitle">내 주변 오래된 노포</h1>
+      <p class="panel-lead" data-i18n="findLead">현재 위치나 여행지 기준점을 고르면, 오래된 유명 노포와 백년가게 43곳을 가까운 순으로 보여 줍니다.</p>
+    </div>
+
+    <div class="card" id="loc-card">
+      <div class="loc-grid">
+        <div class="loc-actions">
+          <button class="btn-primary" type="button" id="gps-btn" data-i18n="gpsBtn">내 위치로 찾기</button>
+          <div class="loc-select-row">
+            <label class="field-label" for="landmark-select" data-i18n="landmarkLabel">주요 역·관광지에서 찾기</label>
+            <select id="landmark-select" autocomplete="off"></select>
+          </div>
+        </div>
+        <p class="loc-status" id="loc-status">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.4" stroke="currentColor" stroke-width="2"/></svg>
+          <span id="loc-status-text" data-i18n="locNone">아직 기준 위치가 없습니다. GPS 버튼을 누르거나, 위에서 역·관광지를 고르세요.</span>
+        </p>
+        <div class="sort-row">
+          <span class="sort-label" id="sort-label" data-i18n="sortLabel">정렬</span>
+          <div class="seg" role="group" aria-labelledby="sort-label">
+            <button class="seg-btn" type="button" data-sort="distance" aria-pressed="false" disabled data-i18n="sortDistance">가까운 순</button>
+            <button class="seg-btn" type="button" data-sort="year" aria-pressed="true" data-i18n="sortYear">오래된 순</button>
+            <button class="seg-btn" type="button" data-sort="name" aria-pressed="false" data-i18n="sortName">이름순</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <div class="chip-group" id="area-chips" role="group" aria-label="지역 필터">
+        <span class="chip-label" data-i18n="filterArea">지역</span>
+      </div>
+      <div class="chip-group" id="cat-chips" role="group" aria-label="업종 필터">
+        <span class="chip-label" data-i18n="filterCat">업종</span>
+      </div>
+    </div>
+
+    <p id="result-summary" aria-live="polite"></p>
+    <div class="list" id="list"></div>
+    <div class="empty" id="empty" hidden>
+      <p class="empty-title" data-i18n="emptyTitle">조건에 맞는 노포가 없습니다</p>
+      <p class="empty-text" data-i18n="emptyText">지역이나 업종 필터를 '전체'로 바꿔 다시 찾아보세요.</p>
+      <button class="btn-quiet" type="button" id="empty-reset" data-i18n="emptyReset">필터 모두 지우기</button>
+    </div>
+  </section>
+
+  <!-- 내 스탬프 탭 -->
+  <section class="panel" id="panel-stamps" role="tabpanel" aria-labelledby="tab-stamps-top" tabindex="-1" hidden>
+    <div class="panel-head">
+      <h2 class="panel-title" id="stamps-title" data-i18n="stampsTitle">내 스탬프 · 가고 싶은 노포</h2>
+      <p class="panel-lead" data-i18n="stampsLead">찜한 노포와 다녀온 노포, 한줄 후기를 이 기기에 저장합니다. 서버로 보내지 않습니다.</p>
+    </div>
+
+    <div class="card">
+      <div class="stat-row">
+        <div class="stat"><span class="stat-num" id="stat-wish">0</span><span class="stat-label" data-i18n="statWish">가고 싶은 노포</span></div>
+        <div class="stat"><span class="stat-num" id="stat-visited">0</span><span class="stat-label" data-i18n="statVisited">방문 완료</span></div>
+        <div class="stat"><span class="stat-num" id="stat-memo">0</span><span class="stat-label" data-i18n="statMemo">한줄 후기</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title" data-i18n="wishHeading">가고 싶은 노포</h3>
+      <p class="card-sub" data-i18n="wishSub">찾기 탭에서 책갈피 버튼을 누르면 여기에 모입니다.</p>
+      <div id="wish-list"></div>
+      <p class="empty-inline" id="wish-empty" data-i18n="wishEmpty">아직 찜한 노포가 없습니다.</p>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title" data-i18n="visitedHeading">다녀온 노포 · 한줄 후기</h3>
+      <p class="card-sub" data-i18n="visitedSub">'방문 완료'를 누르면 스탬프가 찍히고, 한줄 후기를 남길 수 있습니다.</p>
+      <div id="visited-list"></div>
+      <p class="empty-inline" id="visited-empty" data-i18n="visitedEmpty">아직 방문 완료한 노포가 없습니다.</p>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title" data-i18n="dataHeading">백업과 복원</h3>
+      <p class="card-sub" data-i18n="dataSub">찜·방문 스탬프·후기를 JSON 파일로 내려받아 다른 기기에서 그대로 되살릴 수 있습니다.</p>
+      <div class="data-btns">
+        <button class="btn-quiet" type="button" id="export-btn" data-i18n="exportBtn">JSON 내려받기</button>
+        <label class="btn-quiet file-btn" for="import-file"><span data-i18n="importBtn">JSON 복원</span><input type="file" id="import-file" accept="application/json,.json"></label>
+        <button class="btn-danger-ghost" type="button" id="clear-btn" data-i18n="clearBtn">전체 비우기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 가이드 탭 -->
+  <section class="panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide-top" tabindex="-1" hidden>
+    <div class="panel-head">
+      <h2 class="panel-title" id="guide-title" data-i18n="guideTitle">노포 가이드 · 출처</h2>
+      <p class="panel-lead" data-i18n="guideLead">수록한 가게는 어떻게 골랐고, 배지는 무슨 뜻이며, 방문 전에 무엇을 확인해야 하는지 정리했습니다.</p>
+    </div>
+
+    <div class="card guide-card">
+      <h3 data-i18n="g1Title">이 앱의 데이터</h3>
+      <p data-i18n="g1Body1">2026년 12월 기준으로 창업 연도를 언론 보도나 공공기관 자료에서 확인한 전국 노포·백년가게 43곳입니다. 좌표와 주소는 카카오맵·구글맵 장소 조회값을 썼습니다.</p>
+      <p data-i18n="g1Body2">대표 메뉴 가격은 1인 기준 참고값입니다. 가게 사정으로 가격·메뉴·영업시간이 자주 바뀌니 방문 전에 지도 앱이나 전화로 확인하세요.</p>
+    </div>
+
+    <div class="card guide-card">
+      <h3 data-i18n="g2Title">배지 안내</h3>
+      <div class="badge-legend">
+        <div class="legend-item"><span class="badge baeknyeon" data-i18n="badgeBaeknyeon">백년가게</span><span data-i18n="badgeBaeknyeonDesc">중소벤처기업부·소상공인시장진흥공단이 업력 30년 이상의 우수 가게를 선정해 붙이는 지정</span></div>
+        <div class="legend-item"><span class="badge future" data-i18n="badgeFuture">서울미래유산</span><span data-i18n="badgeFutureDesc">서울시가 근현대 생활사를 담은 노포로 지정한 가게</span></div>
+        <div class="legend-item"><span class="badge michelin" data-i18n="badgeMichelin">미쉐린</span><span data-i18n="badgeMichelinDesc">미쉐린 가이드 서울 빕구르망(합리적인 가격의 맛집) 또는 가이드 선정 식당</span></div>
+        <div class="legend-item"><span class="badge cat" data-i18n="badgeNopo">노포</span><span data-i18n="badgeNopoDesc">창업 연도가 확인된 오래된 가게(지정 배지 없음)</span></div>
+      </div>
+    </div>
+
+    <div class="card guide-card">
+      <h3 data-i18n="g3Title">방문 전에 확인할 것</h3>
+      <ul class="guide-list">
+        <li data-i18n="g3a">영업시간·휴무일은 노포일수록 자주 바뀌고, 재료가 떨어지면 조기 마감합니다. 오전~점심 일찍 가는 편이 안전합니다.</li>
+        <li data-i18n="g3b">웨이팅이 있는 집은 이름을 적거나 번호표를 받는 곳이 많습니다. 점심 12시 전후와 주말 저녁은 피하세요.</li>
+        <li data-i18n="g3c">현금만 받거나 카드 단말이 1대인 노포가 있습니다. 가게 전화번호를 앱에서 바로 누를 수 있게 두었습니다.</li>
+        <li data-i18n="g3d">모르는 메뉴는 '보여주기 카드'를 화면에 띄워 기사님이나 직원에게 그대로 보여 주세요.</li>
+      </ul>
+    </div>
+
+    <div class="card guide-card">
+      <h3 data-i18n="g4Title">출처</h3>
+      <ul class="guide-list">
+        <li><b data-i18n="src1Name">중소벤처기업부·소상공인시장진흥공단, 전국 백년가게 지정리스트 (공공데이터포털 15132695)</b><a href="https://www.data.go.kr/data/15132695/fileData.do" target="_blank" rel="noopener">data.go.kr/data/15132695</a></li>
+        <li><b data-i18n="src2Name">미쉐린 가이드 서울 노포·빕구르망 목록</b><a href="https://guide.michelin.com/kr/ko/article/features/seoul_old_restaurants" target="_blank" rel="noopener">guide.michelin.com · 서울의 노포</a></li>
+        <li><b data-i18n="src3Name">서울특별시 서울미래유산 (식당 50선)</b><a href="https://www.si.re.kr/node/65133" target="_blank" rel="noopener">si.re.kr/node/65133</a></li>
+        <li><b data-i18n="src4Name">한국관광공사 대한민국 구석구석 · 각 지자체 향토음식 자료</b><a href="https://korean.visitkorea.or.kr/" target="_blank" rel="noopener">korean.visitkorea.or.kr</a></li>
+        <li><b data-i18n="src5Name">각 가게 창업 연도를 다룬 언론 보도(연합뉴스·한국일보·중앙일보·경향신문·전북일보 등)</b></li>
+      </ul>
+    </div>
+
+    <div class="card guide-card">
+      <h3 data-i18n="g5Title">위치와 개인정보</h3>
+      <p data-i18n="g5Body">'내 위치로 찾기'는 브라우저 위치 권한을 한 번만 요청하고, 거리 계산은 이 기기 안에서만 합니다. 위치·찜·후기는 서버로 보내지 않으며, 찜과 스탬프는 브라우저 저장소(localStorage)에만 남습니다. 기록은 '백업과 복원'에서 JSON으로 내려받거나 전체 비울 수 있습니다.</p>
+    </div>
+
+    <div class="card guide-card">
+      <h3 data-i18n="g6Title">업데이트</h3>
+      <p id="guide-updated">2026-12</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p><span data-i18n="footNote">이 앱의 정보는 참고용입니다. 영업시간·가격·휴무는 방문 전에 확인하세요.</span> · <a href="./intro.html" data-i18n="footIntro">소개 페이지</a></p>
+</footer>
+
+<nav class="bottomnav" id="bottomnav" aria-label="화면 전환">
+  <button class="bnav-btn" type="button" id="tab-find-bot" data-tab="find" aria-selected="true">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.4" stroke="currentColor" stroke-width="1.9"/></svg>
+    <span data-i18n="tabFind">찾기</span>
+  </button>
+  <button class="bnav-btn" type="button" id="tab-stamps-bot" data-tab="stamps" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4.5h14v15l-7-3.2-7 3.2Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+    <span data-i18n="tabStamps">내 스탬프</span>
+  </button>
+  <button class="bnav-btn" type="button" id="tab-guide-bot" data-tab="guide" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15.5H7.5A2.5 2.5 0 0 0 5 21Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9 8h6M9 11.5h6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+    <span data-i18n="tabGuide">가이드</span>
+  </button>
+</nav>
+
+<!-- 상세 모달 -->
+<div class="modal" id="detail-modal" hidden>
+  <div class="modal-backdrop" data-close="detail"></div>
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="detail-title" tabindex="-1">
+    <div class="modal-head">
+      <div>
+        <h2 class="detail-name" id="detail-title"></h2>
+        <p class="detail-sub" id="detail-sub"></p>
+      </div>
+      <button class="modal-close" type="button" data-close="detail" aria-label="닫기" data-i18n-aria="close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div id="detail-body"></div>
+  </div>
+</div>
+
+<!-- 보여주기 카드 모달 -->
+<div class="modal" id="showcard-modal" hidden>
+  <div class="modal-backdrop" data-close="showcard"></div>
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="showcard-title" tabindex="-1">
+    <div class="modal-head">
+      <h2 class="detail-name" id="showcard-title" data-i18n="showTitle">택시 기사님·주문용 보여주기 카드</h2>
+      <button class="modal-close" type="button" data-close="showcard" aria-label="닫기" data-i18n-aria="close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div id="showcard-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" data-hidden="true"></div>
+
+<noscript>
+  <p style="max-width:640px;margin:24px auto;padding:0 16px;font-size:16px;">이 앱은 JavaScript가 필요합니다. 브라우저 설정에서 JavaScript를 켜고 다시 열어 주세요.</p>
+</noscript>
+
+<script>
+/* 백년노포 파인더 데이터
+   - 수록: 2026년 12월 기준, 언론 보도·공공기관 자료로 창업 연도를 확인한 전국 노포 43곳
+   - 좌표·주소: 카카오맵/구글맵 장소 조회값(2026-12) 기준
+   - 가격은 1인 기준 참고값이며 실제와 다를 수 있음 */
+const NOPO_DATA = {
+  updated: "2026-12",
+  areas: [
+    { id: "seoul", ko: "서울", en: "Seoul", ja: "ソウル", zh: "首尔" },
+    { id: "busan", ko: "부산", en: "Busan", ja: "釜山", zh: "釜山" },
+    { id: "gangwon", ko: "강원", en: "Gangwon", ja: "江原", zh: "江原" },
+    { id: "jeonbuk", ko: "전북", en: "Jeonbuk", ja: "全北", zh: "全北" },
+    { id: "daegu", ko: "대구", en: "Daegu", ja: "大邱", zh: "大邱" },
+    { id: "gwangju", ko: "광주", en: "Gwangju", ja: "光州", zh: "光州" },
+    { id: "daejeon", ko: "대전", en: "Daejeon", ja: "大田", zh: "大田" },
+    { id: "jeju", ko: "제주", en: "Jeju", ja: "済州", zh: "济州" },
+    { id: "gn-gb", ko: "경남·경북", en: "Gyeongnam·Gyeongbuk", ja: "慶南・慶北", zh: "庆南·庆北" },
+    { id: "gg-ic", ko: "경기·인천", en: "Gyeonggi·Incheon", ja: "京畿・仁川", zh: "京畿·仁川" }
+  ],
+  cats: [
+    { id: "soup", ko: "국물·탕", en: "Soups", ja: "スープ・タン", zh: "汤·锅" },
+    { id: "noodle", ko: "면류", en: "Noodles", ja: "麺類", zh: "面类" },
+    { id: "meat", ko: "고기·구이", en: "Grilled meat", ja: "肉・焼き物", zh: "烤肉" },
+    { id: "bakery", ko: "빵·디저트", en: "Bakery", ja: "パン・デザート", zh: "面包·甜点" },
+    { id: "korean", ko: "한식·백반", en: "Korean meals", ja: "韓定食・ごはん", zh: "韩餐·定食" }
+  ],
+  landmarks: [
+    { id: "myeongdong", ko: "명동역", en: "Myeongdong Stn.", ja: "明洞駅", zh: "明洞站", lat: 37.5609, lng: 126.9861 },
+    { id: "gwanghwamun", ko: "광화문", en: "Gwanghwamun", ja: "光化門", zh: "光化门", lat: 37.5720, lng: 126.9769 },
+    { id: "hongdae", ko: "홍대입구역", en: "Hongdae Stn.", ja: "弘大入口駅", zh: "弘大入口站", lat: 37.5572, lng: 126.9245 },
+    { id: "seoulstn", ko: "서울역", en: "Seoul Stn.", ja: "ソウル駅", zh: "首尔站", lat: 37.5547, lng: 126.9707 },
+    { id: "gangnam", ko: "강남역", en: "Gangnam Stn.", ja: "江南駅", zh: "江南站", lat: 37.4979, lng: 127.0276 },
+    { id: "suwon", ko: "수원역", en: "Suwon Stn.", ja: "水原駅", zh: "水原站", lat: 37.2658, lng: 127.0000 },
+    { id: "incheon", ko: "인천역", en: "Incheon Stn.", ja: "仁川駅", zh: "仁川站", lat: 37.4765, lng: 126.6173 },
+    { id: "gangneung", ko: "강릉역", en: "Gangneung Stn.", ja: "江陵駅", zh: "江陵站", lat: 37.7647, lng: 128.8997 },
+    { id: "sokcho", ko: "속초 아바이마을", en: "Sokcho Abai Village", ja: "束草アバイ村", zh: "束草阿爸村", lat: 38.2030, lng: 128.5940 },
+    { id: "busan", ko: "부산역", en: "Busan Stn.", ja: "釜山駅", zh: "釜山站", lat: 35.1152, lng: 129.0421 },
+    { id: "haeundae", ko: "해운대", en: "Haeundae", ja: "海雲台", zh: "海云台", lat: 35.1587, lng: 129.1604 },
+    { id: "jeonju", ko: "전주한옥마을", en: "Jeonju Hanok Village", ja: "全州韓屋村", zh: "全州韩屋村", lat: 35.8152, lng: 127.1530 },
+    { id: "gunsan", ko: "군산역", en: "Gunsan Stn.", ja: "群山駅", zh: "群山站", lat: 35.9760, lng: 126.7380 },
+    { id: "daegu", ko: "대구역", en: "Daegu Stn.", ja: "大邱駅", zh: "大邱站", lat: 35.8760, lng: 128.5960 },
+    { id: "gwangju", ko: "광주송정역", en: "Gwangju Songjeong Stn.", ja: "光州松汀駅", zh: "光州松汀站", lat: 35.1375, lng: 126.7910 },
+    { id: "daejeon", ko: "대전역", en: "Daejeon Stn.", ja: "大田駅", zh: "大田站", lat: 36.3320, lng: 127.4340 },
+    { id: "jeju", ko: "제주공항", en: "Jeju Airport", ja: "済州空港", zh: "济州机场", lat: 33.5104, lng: 126.4914 },
+    { id: "gyeongju", ko: "경주역", en: "Gyeongju Stn.", ja: "慶州駅", zh: "庆州站", lat: 35.7985, lng: 129.1380 },
+    { id: "jinju", ko: "진주역", en: "Jinju Stn.", ja: "晋州駅", zh: "晋州站", lat: 35.1920, lng: 128.0850 }
+  ],
+  places: [
+    {
+      id: "imun", area: "seoul", sub: { ko: "서울 종로", en: "Jongno, Seoul", ja: "ソウル・鐘路", zh: "首尔 钟路" },
+      year: 1904, lat: 37.572734, lng: 126.983908, addr: "서울 종로구 우정국로 38-13", phone: "02-733-6526",
+      cat: "soup", badges: ["baeknyeon", "future"],
+      name: { ko: "이문설농탕", en: "Imun Seolnongtang", ja: "イムンソルロンタン", zh: "以文雪浓汤" },
+      story: {
+        ko: "1904년 문을 연, 국내에 현존하는 가장 오래된 식당으로 알려져 있습니다. 사골을 오래 끓인 맑은 설렁탕을 뚝배기에 담아 120년 넘게 한자리를 지켰습니다.",
+        en: "Opened in 1904 and widely cited as the oldest restaurant still running in Korea. Its clear ox-bone soup (seolleongtang) has been served in earthenware pots for more than 120 years.",
+        ja: "1904年創業。現存する韓国最古の食堂として知られます。牛骨をじっくり煮出した澄んだソルロンタンを土鍋で120年以上出し続けています。",
+        zh: "1904年开业，被公认为韩国现存最古老的餐厅。用牛骨长时间熬制的清汤雪浓汤盛在砂锅里，延续了120多年。"
+      },
+      tip: {
+        ko: "국물 간은 테이블의 간장·소금으로 직접 맞춥니다. 점심 12시 전후엔 줄이 길고, 머리탕·도가니탕은 양이 많아 나눠 먹기 좋아요.",
+        en: "Season the broth yourself with the soy sauce and salt on the table. Lines build around noon; the head-meat and tendon soups are big enough to share.",
+        ja: "味付けは卓上の醤油と塩で自分好みに。12時前後は行列ができ、頭肉・牛すじスープは量が多いので分け合うのがおすすめです。",
+        zh: "汤的咸淡用桌上的酱油和盐自己调。中午12点前后排队较长，头肉汤、牛筋汤分量大可分着吃。"
+      },
+      menus: [
+        { ko: "설렁탕", en: "Seolleongtang (ox-bone soup)", ja: "ソルロンタン", zh: "雪浓汤", p: 16000 },
+        { ko: "도가니탕", en: "Dogani-tang (tendon soup)", ja: "牛すじスープ", zh: "牛筋汤", p: 24000 }
+      ]
+    },
+    {
+      id: "yonggeumok", area: "seoul", sub: { ko: "서울 중구 다동", en: "Dong, Jung-gu, Seoul", ja: "ソウル・中区・茶洞", zh: "首尔 中区 茶洞" },
+      year: 1932, lat: 37.567662, lng: 126.980508, addr: "서울 중구 다동길 24-2", phone: "02-756-0413",
+      cat: "soup", badges: ["future", "michelin"],
+      name: { ko: "용금옥", en: "Yonggeumok", ja: "ヨングムオク", zh: "龙金屋" },
+      story: {
+        ko: "1932년 다동 골목에서 문을 연 추어탕집입니다. 미꾸라지를 통째로 갈아 넣어 걸쭉하게 끓인 추어탕과 미꾸라지 튀김(부침)이 대표 메뉴입니다.",
+        en: "A loach-soup house opened in 1932 in the alleys of Dadong. The loach is ground whole into a thick stew, served with deep-fried loach as a side.",
+        ja: "1932年に茶洞の路地で開業したどじょうスープの店。どじょうを丸ごとすりつぶして煮込んだ濃厚なチュオタンと、どじょうの揚げ物が看板です。",
+        zh: "1932年在茶洞巷子里开业的泥鳅汤店。将泥鳅整条磨碎熬成浓稠的泥鳅汤，配上炸泥鳅，是招牌组合。"
+      },
+      tip: {
+        ko: "추어탕은 양념이 들어가니 간을 하지 말고 그대로 드세요. 미꾸라지부침은 함께 시키는 단골 조합이고, 점심엔 직장인 대기가 있어요.",
+        en: "The chueotang is already seasoned, so taste it before adding anything. Fried loach is the classic add-on; expect an office-worker queue at lunch.",
+        ja: "チュオタンは味付け済みなので、まずそのまま。どじょうの揚げ物を添えるのが定番で、昼は会社員の行列ができます。",
+        zh: "泥鳅汤已调味，先直接品尝即可。炸泥鳅是常点的搭配，午餐时段附近上班族排队较多。"
+      },
+      menus: [
+        { ko: "추어탕", en: "Chueotang (loach soup)", ja: "チュオタン", zh: "泥鳅汤", p: 15000 },
+        { ko: "미꾸라지부침", en: "Fried loach", ja: "どじょうの揚げ物", zh: "炸泥鳅", p: 8000 }
+      ]
+    },
+    {
+      id: "cheongjinok", area: "seoul", sub: { ko: "서울 종로3가", en: "Jongno 3-ga, Seoul", ja: "ソウル・鐘路3街", zh: "首尔 钟路3街" },
+      year: 1937, lat: 37.571718, lng: 126.979449, addr: "서울 종로구 종로3길 32", phone: "02-735-1690",
+      cat: "soup", badges: ["future"],
+      name: { ko: "청진옥", en: "Cheongjinok", ja: "チョンジノク", zh: "清进屋" },
+      story: {
+        ko: "1937년 청진동(지금의 종로3길)에서 문을 연 해장국집입니다. 소뼈 육수에 된장을 풀고 우거지·선지를 넣은 서울식 해장국을 3대째 끓입니다.",
+        en: "A hangover-soup house opened in 1937 in Cheongjin-dong. Three generations have cooked the Seoul-style haejangguk: beef-bone broth with soybean paste, cabbage greens and blood sausage.",
+        ja: "1937年に清進洞で開業した酔い覚ましスープの店。牛骨スープに味噌を溶き、白菜の葉とコプチャン（血の腸）を入れたソウル式ヘジャングクを3代続けています。",
+        zh: "1937年在清进洞开业的醒酒汤店。牛骨汤里化开大酱，加入白菜叶和血肠，三代人延续首尔风味醒酒汤。"
+      },
+      tip: {
+        ko: "해장국은 밥·선지·양지 구성을 골라 담을 수 있어요. '안주국'은 고기와 선지만 따로 담아 나오고, 모듬수육은 크기가 커요.",
+        en: "You can choose how it is served (with rice, blood sausage or beef). 'Anjuguk' comes with just meat and blood sausage, and the assorted boiled beef is a large plate.",
+        ja: "ヘジャングクはご飯・血の腸・牛バラの組み合わせを選べます。「アンジュグク」は肉と血の腸だけの椀で、ゆで肉の盛り合わせは量が多めです。",
+        zh: "醒酒汤可自选米饭、血肠、牛胸肉搭配。“下酒汤”只盛肉和血肠，白切牛肉拼盘分量较大。"
+      },
+      menus: [
+        { ko: "해장국", en: "Haejangguk (hangover soup)", ja: "ヘジャングク", zh: "醒酒汤", p: 12000 },
+        { ko: "모듬수육", en: "Assorted boiled beef", ja: "ゆで肉の盛り合わせ", zh: "白切牛肉拼盘", p: 45000 }
+      ]
+    },
+    {
+      id: "joseonok", area: "seoul", sub: { ko: "서울 을지로3가", en: "Euljiro 3-ga, Seoul", ja: "ソウル・乙支路3街", zh: "首尔 乙支路3街" },
+      year: 1937, lat: 37.566790, lng: 126.993639, addr: "서울 중구 을지로15길 6-5", phone: "02-2265-0335",
+      cat: "meat", badges: [],
+      name: { ko: "조선옥", en: "Joseonok", ja: "チョソンオク", zh: "朝鲜屋" },
+      story: {
+        ko: "1937년 을지로에서 문을 열어 3대째 연탄불에 소갈비를 굽는 집입니다. '불고기는 한일관, 갈비는 조선옥'이라는 말이 나올 만큼 서울 양념갈비의 원형으로 꼽힙니다.",
+        en: "Grilling marinated beef ribs over charcoal briquettes since 1937, now in its third generation. A saying in old Seoul went, 'Bulgogi at Hanilkwan, galbi at Joseonok.'",
+        ja: "1937年に乙支路で開業し、3代にわたり練炭火で牛カルビを焼く店。「プルコギは韓一館、カルビは朝鮮屋」と言われたソウル式味付けカルビの原型です。",
+        zh: "1937年在乙支路开业，三代人坚持用蜂窝煤火烤牛排骨。旧时有“烤肉去韩一馆，排骨去朝鲜屋”的说法，被视为首尔调味排骨的原型。"
+      },
+      tip: {
+        ko: "갈비는 대(代) 단위로 주문하고, 공기밥에 바싹 구운 갈비를 얹어 먹는 사람이 많아요. 대구식 육개장인 '대구탕'도 단골 주문입니다.",
+        en: "Order ribs by the rack; many regulars lay a well-seared rib on rice. The cod-based spicy soup 'daegutang' is another long-standing order.",
+        ja: "カルビは1人前（骨付き単位）で注文し、ご飯に香ばしく焼いたカルビをのせて食べる常連も多いです。タラの辛口スープ「テグタン」も定番。",
+        zh: "排骨按份点，很多常客会把烤得焦香的排骨放在米饭上吃。鳕鱼辣汤“大邱汤”也是老主顾常点的。"
+      },
+      menus: [
+        { ko: "소갈비 (1대)", en: "Marinated beef ribs (1 rack)", ja: "牛カルビ（1人前）", zh: "调味牛排骨（1份）", p: 39000 },
+        { ko: "대구탕", en: "Daegutang (spicy cod soup)", ja: "タラの辛口スープ", zh: "大邱汤（辣鳕鱼汤）", p: 15000 }
+      ]
+    },
+    {
+      id: "hadongkwan", area: "seoul", sub: { ko: "서울 명동", en: "Myeongdong, Seoul", ja: "ソウル・明洞", zh: "首尔 明洞" },
+      year: 1939, lat: 37.564430, lng: 126.985023, addr: "서울 중구 명동9길 12", phone: "02-776-5656",
+      cat: "soup", badges: ["michelin"],
+      name: { ko: "하동관", en: "Hadongkwan", ja: "ハドングァン", zh: "河东馆" },
+      story: {
+        ko: "1939년 명동에서 시작한 곰탕집입니다. 80년 넘게 곰탕 한 가지만 팔며, 맑은 육수와 얇게 썬 소고기, 곁들임 깍두기가 대표입니다.",
+        en: "A gomtang house running in Myeongdong since 1939. For over 80 years it has served only beef-bone soup, with clear broth, thinly sliced beef and radish kimchi on the side.",
+        ja: "1939年に明洞で始まったコムタンの店。80年以上コムタン一種類だけを出し、澄んだスープと薄切り牛肉、付け合わせのカクテキが看板です。",
+        zh: "1939年在明洞开业的牛肉汤店。80多年来只卖牛骨汤一种，清汤、薄切牛肉配萝卜块泡菜是招牌。"
+      },
+      tip: {
+        ko: "곰탕 종류만 고르면 됩니다(양지는 담백, 차돌은 고소). 다진 파와 소금으로 간을 맞추고, 깍두기는 마지막에 국물에 말아 먹는 분이 많아요. 재료 소진 시 조기 마감합니다.",
+        en: "Just pick the cut (brisket is lean and mild, fat-streaked beef is richer). Season with chopped scallion and salt; many stir the radish kimchi into the last of the broth. It closes early when beef runs out.",
+        ja: "コムタンの部位だけ選べばOK（ブリスケットはあっさり、霜降りはコクあり）。刻みネギと塩で味を調え、カクテキを最後にスープへ入れる常連も多いです。売り切れ次第閉店します。",
+        zh: "只需选部位（牛胸肉清淡，带脂牛肉香浓）。用葱花和盐调味，很多人最后把萝卜块泡菜泡进汤里吃。肉卖完会提前打烊。"
+      },
+      menus: [
+        { ko: "곰탕", en: "Gomtang (beef-bone soup)", ja: "コムタン", zh: "牛肉汤", p: 14000 },
+        { ko: "특곰탕", en: "Special gomtang", ja: "特コムタン", zh: "特级牛肉汤", p: 19000 }
+      ]
+    },
+    {
+      id: "hanilkwan", area: "seoul", sub: { ko: "서울 압구정", en: "Apgujeong, Seoul", ja: "ソウル・狎鴎亭", zh: "首尔 狎鸥亭" },
+      year: 1939, lat: 37.527825, lng: 127.032491, addr: "서울 강남구 압구정로38길 14", phone: "02-732-3735",
+      cat: "meat", badges: ["future"],
+      name: { ko: "한일관", en: "Hanilkwan", ja: "ハニルグァン", zh: "韩一馆" },
+      story: {
+        ko: "1939년 종로에서 시작해 지금은 압구정에 자리한 한식당입니다. 숯불 불고기 상차림과 갈비탕, 냉면을 내며 서울미래유산으로 지정됐습니다.",
+        en: "A Korean restaurant that began in Jongno in 1939 and now sits in Apgujeong. It serves charcoal-grilled bulgogi sets, short-rib soup and cold noodles, and is a Seoul Future Heritage.",
+        ja: "1939年に鐘路で始まり、今は狎鴎亭にある韓国料理店。炭火プルコギ定食やカルビタン、冷麺を出し、ソウル未来遺産に指定されています。",
+        zh: "1939年在钟路起步、如今位于狎鸥亭的韩餐厅。招牌是炭火烤肉定食、排骨汤和冷面，被列为首尔未来遗产。"
+      },
+      tip: {
+        ko: "불고기 상차림은 2인 이상이 기본이라 1명이면 갈비탕·냉면을 주문하세요. 냉면은 불고기와 함께 먹는 단골 조합입니다.",
+        en: "Bulgogi sets are for two or more; solo diners can order short-rib soup or cold noodles, the classic pairing with bulgogi.",
+        ja: "プルコギ定食は2人前から。お一人ならカルビタンや冷麺を。冷麺はプルコギと合わせるのが定番です。",
+        zh: "烤肉定食两人起订，一人食可点排骨汤或冷面。冷面配烤肉是常点的搭配。"
+      },
+      menus: [
+        { ko: "불고기 상차림 (1인)", en: "Bulgogi set (per person)", ja: "プルコギ定食（1人前）", zh: "烤肉定食（1人）", p: 45000 },
+        { ko: "갈비탕", en: "Galbitang (short-rib soup)", ja: "カルビタン", zh: "排骨汤", p: 25000 }
+      ]
+    },
+    {
+      id: "yujin", area: "seoul", sub: { ko: "서울 종로", en: "Jongno, Seoul", ja: "ソウル・鐘路", zh: "首尔 钟路" },
+      year: 1944, lat: 37.572042, lng: 126.988318, addr: "서울 종로구 종로17길 40", phone: "02-765-0824",
+      cat: "soup", badges: ["future"],
+      name: { ko: "유진식당", en: "Yujin Sikdang", ja: "ユジン食堂", zh: "柳珍食堂" },
+      story: {
+        ko: "1944년 종로에서 문을 연 곳으로, 양지 설렁탕과 돼지머리국밥, 계절 물냉면을 함께 팝니다. 서울미래유산으로 지정된 노포입니다.",
+        en: "Open since 1944 in Jongno, serving brisket seolleongtang, pork-head soup and seasonal cold noodles. It is a designated Seoul Future Heritage.",
+        ja: "1944年に鐘路で開業。牛バラのソルロンタン、豚頭のクッパ、季節の水冷麺を出します。ソウル未来遺産の老舗です。",
+        zh: "1944年在钟路开业，同时供应牛胸肉雪浓汤、猪头汤饭和应季水冷面，是首尔未来遗产老店。"
+      },
+      tip: {
+        ko: "국밥은 밥이 따로 나오니 반만 말고 반은 국물과 함께 먹어도 좋아요. 돼지머리국밥은 맑은 편이라 간을 직접 맞춥니다.",
+        en: "Rice comes on the side, so you can mix half and eat the rest with the broth. The pork-head soup is on the light side, so season it yourself.",
+        ja: "ご飯は別盛りなので、半分だけスープに浸けて食べるのもおすすめ。豚頭クッパはあっさりめで、味は自分で整えます。",
+        zh: "米饭单独上桌，可以先泡一半、另一半配汤吃。猪头汤偏清淡，可自己调咸淡。"
+      },
+      menus: [
+        { ko: "설렁탕", en: "Seolleongtang", ja: "ソルロンタン", zh: "雪浓汤", p: 13000 },
+        { ko: "돼지머리국밥", en: "Pork-head soup with rice", ja: "豚頭クッパ", zh: "猪头汤饭", p: 11000 }
+      ]
+    },
+    {
+      id: "wooraeok", area: "seoul", sub: { ko: "서울 을지로4가", en: "Euljiro 4-ga, Seoul", ja: "ソウル・乙支路4街", zh: "首尔 乙支路4街" },
+      year: 1946, lat: 37.568212, lng: 126.998719, addr: "서울 중구 창경궁로 62-29", phone: "02-2265-0151",
+      cat: "noodle", badges: ["future", "michelin"],
+      name: { ko: "우래옥", en: "Wooraeok", ja: "ウレオク", zh: "又来屋" },
+      story: {
+        ko: "1946년 문을 연 평양냉면 노포입니다. 슴슴한 메밀 냉면과 숯불에 구운 불고기를 함께 먹는 조합이 대표입니다.",
+        en: "A Pyongyang-style cold noodle house open since 1946. The classic order is mild buckwheat noodles with charcoal-grilled bulgogi.",
+        ja: "1946年創業の平壌冷麺の老舗。あっさりしたそば粉の冷麺と、炭火で焼いたプルコギを合わせるのが定番です。",
+        zh: "1946年开业的平壤冷面老店。清淡的荞麦冷面配炭火烤肉，是招牌组合。"
+      },
+      tip: {
+        ko: "냉면은 간이 거의 없어 소금·겨자로 조절하고, 면은 '곱빼기' 주문이 가능해요. 불고기는 2인 이상, 저녁엔 대기가 깁니다.",
+        en: "The broth is barely seasoned, so adjust with salt and mustard; you can order a double portion of noodles. Bulgogi is for two or more, and waits are long at dinner.",
+        ja: "冷麺のスープはほぼ味付けなしなので塩とからしで調整を。麺は大盛りも可能です。プルコギは2人前からで、夜は待ち時間が長めです。",
+        zh: "冷面汤几乎没调味，可用盐和芥末调整；面条可点双份。烤肉两人起订，晚餐时段排队较久。"
+      },
+      menus: [
+        { ko: "평양냉면", en: "Pyongyang naengmyeon", ja: "平壌冷麺", zh: "平壤冷面", p: 16000 },
+        { ko: "불고기 (1인)", en: "Bulgogi (per person)", ja: "プルコギ（1人前）", zh: "烤肉（1人）", p: 35000 }
+      ]
+    },
+    {
+      id: "taegeukdang", area: "seoul", sub: { ko: "서울 장충동", en: "Jangchung-dong, Seoul", ja: "ソウル・奨忠洞", zh: "首尔 奖忠洞" },
+      year: 1946, lat: 37.559505, lng: 127.005070, addr: "서울 중구 동호로24길 7", phone: "02-2267-8703",
+      cat: "bakery", badges: ["baeknyeon"],
+      name: { ko: "태극당", en: "Taegeukdang", ja: "テグクダン", zh: "太极堂" },
+      story: {
+        ko: "1946년 창업한 서울에서 가장 오래된 제과점입니다. 모나카 아이스크림, 단팥빵, 태극빵(전병)이 대표이며 국민추천 백년가게 1호점입니다.",
+        en: "Founded in 1946, Seoul's oldest bakery. Monaka ice cream, red-bean buns and Taegeuk crackers are its signatures; it was the first bakery chosen by public vote as a Baeknyeon Gage (century shop).",
+        ja: "1946年創業のソウル最古の製菓店。最中アイス、あんパン、テグクパン（煎餅）が看板で、国民推薦の百年店第1号です。",
+        zh: "1946年创立的首尔最老糕点店。最中冰淇淋、红豆面包、太极煎饼是招牌，也是国民推荐“百年店”第1号。"
+      },
+      tip: {
+        ko: "모나카 아이스크림은 현장에서 바로 받아 먹는 것이 맛있어요. 인기 제품은 오후에 품절되기 쉬워 오전 방문이 좋습니다.",
+        en: "Eat the monaka ice cream straight away for the best texture. Popular items sell out by afternoon, so mornings are safer.",
+        ja: "最中アイスはその場で食べるのが一番。人気商品は午後に売り切れやすいので午前中がおすすめです。",
+        zh: "最中冰淇淋现买现吃最好吃。热门产品下午容易售罄，建议上午前往。"
+      },
+      menus: [
+        { ko: "모나카 아이스크림", en: "Monaka ice cream", ja: "最中アイス", zh: "最中冰淇淋", p: 3500 },
+        { ko: "단팥빵", en: "Red-bean bun", ja: "あんパン", zh: "红豆面包", p: 2000 }
+      ]
+    },
+    {
+      id: "pyeongnaeok", area: "seoul", sub: { ko: "서울 을지로3가", en: "Euljiro 3-ga, Seoul", ja: "ソウル・乙支路3街", zh: "首尔 乙支路3街" },
+      year: 1950, lat: 37.564910, lng: 126.990365, addr: "서울 중구 마른내로 21-1", phone: "02-2267-5892",
+      cat: "noodle", badges: ["future"],
+      name: { ko: "평래옥", en: "Pyeongnaeok", ja: "ピョンネオク", zh: "平来屋" },
+      story: {
+        ko: "1950년 오장동에서 문을 연 평양냉면집입니다. 오래 우려낸 고기 육수에 담백한 물냉면과 만두를 냅니다. 서울미래유산입니다.",
+        en: "A Pyongyang cold-noodle house opened in Ojang-dong in 1950. It serves clear long-simmered beef broth with naengmyeon and dumplings, and is a Seoul Future Heritage.",
+        ja: "1950年に五壮洞で開業した平壌冷麺の店。じっくり取った牛肉スープのあっさり水冷麺と餃子を出します。ソウル未来遺産です。",
+        zh: "1950年在五壮洞开业的平壤冷面店。以久熬的牛肉清汤配水冷面和饺子，是首尔未来遗产。"
+      },
+      tip: {
+        ko: "물냉면은 국물을 먼저 한두 숟갈 맛본 뒤 간을 맞추세요. 만두는 냉면과 함께 시키는 단골 메뉴입니다.",
+        en: "Taste the broth first, then season. Dumplings are the standard side with naengmyeon.",
+        ja: "まずスープを一口味見してから味を調整。餃子は冷麺と一緒に頼む定番メニューです。",
+        zh: "先喝一两口汤再调味。饺子是配冷面的常点搭配。"
+      },
+      menus: [
+        { ko: "물냉면", en: "Mul naengmyeon (cold noodle soup)", ja: "水冷麺", zh: "水冷面", p: 14000 },
+        { ko: "만두", en: "Dumplings", ja: "餃子", zh: "饺子", p: 10000 }
+      ]
+    },
+    {
+      id: "mijin", area: "seoul", sub: { ko: "서울 종로", en: "Jongno, Seoul", ja: "ソウル・鐘路", zh: "首尔 钟路" },
+      year: 1954, lat: 37.570845, lng: 126.979923, addr: "서울 종로구 종로 19", phone: "02-732-1954",
+      cat: "noodle", badges: ["future", "michelin"],
+      name: { ko: "미진", en: "Mijin", ja: "ミジン", zh: "美珍" },
+      story: {
+        ko: "1954년 종로에서 문을 연 메밀 전문점입니다. 냉메밀과 비빔메밀, 메밀전병이 대표이며 서울미래유산으로 지정됐습니다.",
+        en: "A buckwheat noodle shop open in Jongno since 1954. Cold buckwheat noodles, spicy mixed buckwheat noodles and buckwheat pancakes are the signatures; a Seoul Future Heritage.",
+        ja: "1954年に鐘路で開業したそば粉の専門店。冷やしそば、混ぜそば、そば粉のチヂミが看板で、ソウル未来遺産です。",
+        zh: "1954年在钟路开业的荞麦专门店。冷荞麦面、拌荞麦面、荞麦煎饼是招牌，为首尔未来遗产。"
+      },
+      tip: {
+        ko: "냉메밀은 면 위에 김과 무즙이 올라가니 비비지 말고 육수와 함께 드세요. 메밀전병은 인원수대로 주문하는 것이 정석입니다.",
+        en: "Do not stir the cold noodles; eat them with the broth, seaweed and grated radish on top. Order buckwheat pancakes by headcount.",
+        ja: "冷やしそばは海苔と大根おろしがのっているので混ぜずにスープと一緒に。そばチヂミは人数分注文するのが基本です。",
+        zh: "冷荞麦面上有海苔和萝卜泥，不用搅拌，配汤一起吃。荞麦煎饼按人数点。"
+      },
+      menus: [
+        { ko: "냉메밀", en: "Cold buckwheat noodles", ja: "冷やしそば", zh: "冷荞麦面", p: 12000 },
+        { ko: "메밀전병", en: "Buckwheat pancake", ja: "そば粉のチヂミ", zh: "荞麦煎饼", p: 10000 }
+      ]
+    },
+    {
+      id: "halmeoni-tteokbokki", area: "seoul", sub: { ko: "서울 서촌", en: "Seochon, Seoul", ja: "ソウル・西村", zh: "首尔 西村" },
+      year: 1956, lat: 37.580759, lng: 126.969994, addr: "서울 종로구 자하문로15길 18", phone: "02-725-4870",
+      cat: "noodle", badges: ["future"],
+      name: { ko: "원조 할머니 떡볶이", en: "Halmeoni's Original Tteokbokki", ja: "元祖おばあさんのトッポッキ", zh: "元祖奶奶炒年糕" },
+      story: {
+        ko: "1956년 서촌에서 문을 연 분식집입니다. 국물 없이 기름에 볶은 기름떡볶이와 모듬전이 대표 메뉴이며 서울미래유산입니다.",
+        en: "A snack shop in Seochon since 1956. Its oil-fried tteokbokki without broth and assorted pancakes are the signatures; a Seoul Future Heritage.",
+        ja: "1956年に西村で開業した粉食店。汁なしで油で炒めたトッポッキとチヂミの盛り合わせが看板で、ソウル未来遺産です。",
+        zh: "1956年在西村开业的小吃店。不加水、用油炒的炒年糕和什锦煎饼是招牌，为首尔未来遗产。"
+      },
+      tip: {
+        ko: "떡볶이는 1인분 이상 주문이 기본이고, 모듬전은 술안주로 시키는 사람이 많아요. 기름떡볶이는 매콤하니 음료를 함께 주문하세요.",
+        en: "Tteokbokki is one portion or more per order; the pancake platter is a common beer snack. The tteokbokki is spicy, so order a drink.",
+        ja: "トッポッキは1人前以上から注文可。チヂミ盛りは酒のつまみに頼む人が多いです。トッポッキは辛いので飲み物も一緒に。",
+        zh: "炒年糕一份起订，什锦煎饼常当下酒菜点。炒年糕偏辣，建议配饮料。"
+      },
+      menus: [
+        { ko: "기름떡볶이", en: "Oil-fried tteokbokki", ja: "油炒めトッポッキ", zh: "油炒年糕", p: 7000 },
+        { ko: "모듬전", en: "Assorted pancakes", ja: "チヂミの盛り合わせ", zh: "什锦煎饼", p: 15000 }
+      ]
+    },
+    {
+      id: "goryeo-samgyetang", area: "seoul", sub: { ko: "서울 시청", en: "City Hall, Seoul", ja: "ソウル・市庁", zh: "首尔 市厅" },
+      year: 1960, lat: 37.563012, lng: 126.972908, addr: "서울 중구 서소문로11길 1", phone: "02-752-9376",
+      cat: "soup", badges: ["future"],
+      name: { ko: "고려삼계탕", en: "Goryeo Samgyetang", ja: "高麗サムゲタン", zh: "高丽参鸡汤" },
+      story: {
+        ko: "1960년 문을 연 국내 첫 삼계탕 전문점입니다. 49일간 키운 영계에 인삼·찹쌀·대추를 넣고 뚝배기째 끓여냅니다. 서울미래유산입니다.",
+        en: "Korea's first restaurant dedicated to samgyetang, opened in 1960. A young chicken is stuffed with ginseng, glutinous rice and jujubes and served boiling in its pot.",
+        ja: "1960年創業の韓国初のサムゲタン専門店。49日育てた若鶏に高麗人参・もち米・なつめを詰め、土鍋ごと煮上げます。ソウル未来遺産です。",
+        zh: "1960年开业的韩国第一家参鸡汤专门店。将饲养49天的童子鸡填入人参、糯米、红枣，连砂锅一起端上桌。为首尔未来遗产。"
+      },
+      tip: {
+        ko: "닭 안의 찹쌀이 퍼지기 전에 고기부터 먹고, 국물은 마지막에 소금·후추로 간합니다. 여름 복날엔 줄이 길어요.",
+        en: "Eat the meat before the rice inside the chicken turns to porridge, and salt the broth at the end. Lines get long on the hottest summer days.",
+        ja: "鶏の中のもち米がとろける前に肉から食べ、スープは最後に塩と胡椒で味を整えます。夏の土用の丑の日は行列が長くなります。",
+        zh: "趁鸡肚里的糯米还没煮烂先吃肉，汤最后用盐和胡椒调味。夏季三伏天排队较长。"
+      },
+      menus: [
+        { ko: "삼계탕", en: "Samgyetang (ginseng chicken soup)", ja: "サムゲタン", zh: "参鸡汤", p: 21000 }
+      ]
+    },
+    {
+      id: "yukjeon", area: "seoul", sub: { ko: "서울 마포", en: "Mapo, Seoul", ja: "ソウル・麻浦", zh: "首尔 麻浦" },
+      year: 1962, lat: 37.542922, lng: 126.947008, addr: "서울 마포구 토정로37길 47", phone: "02-703-3787",
+      cat: "meat", badges: ["future", "michelin"],
+      name: { ko: "역전회관", en: "Yukjeon Hoekwan", ja: "駅前会館", zh: "驿前会馆" },
+      story: {
+        ko: "1929년 순천 주막 '호상식당'에서 시작해 1962년 서울역 앞 '역전식당'으로 문을 연 집입니다. 국물 없는 바싹불고기를 연탄불 석쇠에 구워냅니다.",
+        en: "Started as a country tavern in Suncheon in 1929 and opened near Seoul Station in 1962. Its signature is 'bassak bulgogi', marinated beef grilled crisp on a charcoal-grate fire.",
+        ja: "1929年に順天の酒場「湖上食堂」として始まり、1962年にソウル駅前で開業。汁気のない「バサッと焼きプルコギ」を練炭の網で香ばしく焼き上げます。",
+        zh: "1929年始于顺天的小酒馆“湖上食堂”，1962年在首尔站前开业。招牌是几乎没有汤汁、用蜂窝煤烤网烤香的“脆烤牛肉”。"
+      },
+      tip: {
+        ko: "바싹불고기는 보통·매운맛을 고를 수 있고, 공기밥에 얹어 먹는 것이 가장 인기 있는 방식입니다. 저녁엔 예약을 권합니다.",
+        en: "Choose mild or spicy; the favorite way to eat it is over rice. Book ahead for dinner.",
+        ja: "味は普通・辛口から選べ、ご飯にのせて食べるのが一番人気。夜は予約がおすすめです。",
+        zh: "可选微辣或辣味，最受欢迎的吃法是盖在米饭上。晚餐建议预约。"
+      },
+      menus: [
+        { ko: "바싹불고기 (1인)", en: "Bassak bulgogi (per person)", ja: "バサッと焼きプルコギ（1人前）", zh: "脆烤牛肉（1人）", p: 28000 }
+      ]
+    },
+    {
+      id: "myeongdong-kyoja", area: "seoul", sub: { ko: "서울 명동", en: "Myeongdong, Seoul", ja: "ソウル・明洞", zh: "首尔 明洞" },
+      year: 1966, lat: 37.561181, lng: 126.986083, addr: "서울 중구 명동10길 29", phone: "02-776-5348",
+      cat: "noodle", badges: ["michelin"],
+      name: { ko: "명동교자", en: "Myeongdong Kyoja", ja: "明洞餃子", zh: "明洞饺子" },
+      story: {
+        ko: "1966년 명동에서 문을 연 칼국수집입니다. 닭 육수 칼국수와 고기만두, 비빔국수 세 가지만 팝니다.",
+        en: "A kalguksu house opened in Myeongdong in 1966. The menu has just three items: chicken-broth knife-cut noodles, meat dumplings and spicy mixed noodles.",
+        ja: "1966年に明洞で開業したカルグクスの店。鶏スープのカルグクス、肉餃子、混ぜ麺の三品だけを出します。",
+        zh: "1966年在明洞开业的面店。只卖三样：鸡汤刀削面、肉饺子和拌面。"
+      },
+      tip: {
+        ko: "주문은 자리에 앉기 전에 먼저 하고, 칼국수·만두·비빔국수를 여러 명이 나눠 먹기 좋아요. 면 추가가 가능합니다.",
+        en: "Order before you sit. Share the noodles, dumplings and mixed noodles; extra noodles can be added.",
+        ja: "注文は着席前に。カルグクス・餃子・混ぜ麺を人数で分け合うのがおすすめで、麺の追加もできます。",
+        zh: "先点单再入座。刀削面、饺子、拌面适合多人分食，可以加面。"
+      },
+      menus: [
+        { ko: "칼국수", en: "Kalguksu (knife-cut noodles)", ja: "カルグクス", zh: "刀削面", p: 12000 },
+        { ko: "만두", en: "Dumplings", ja: "餃子", zh: "饺子", p: 12000 }
+      ]
+    },
+    {
+      id: "changseongok", area: "seoul", sub: { ko: "서울 용산 용문시장", en: "Yongmun Market, Yongsan, Seoul", ja: "ソウル・龍山・龍門市場", zh: "首尔 龙山 龙门市场" },
+      year: 1967, lat: 37.536375, lng: 126.960413, addr: "서울 용산구 새창로 124-10", phone: "02-718-2878",
+      cat: "soup", badges: ["baeknyeon", "future"],
+      name: { ko: "창성옥", en: "Changseongok", ja: "チャンソンオク", zh: "昌盛屋" },
+      story: {
+        ko: "1967년 용문시장에서 3대째 이어온 해장국집입니다. 소 목뼈를 25시간 끓인 사골 육수에 된장과 우거지, 선지를 넣은 서울식 해장국이 대표입니다.",
+        en: "A hangover-soup house run by a third generation in Yongmun Market since 1967. Its Seoul-style haejangguk uses beef-neck broth simmered 25 hours with soybean paste, greens and blood sausage.",
+        ja: "1967年から龍門市場で3代続くヘジャングクの店。牛の首骨を25時間煮たスープに味噌・白菜の葉・血の腸を入れたソウル式が看板です。",
+        zh: "1967年起在龙门市场传承三代人的醒酒汤店。用熬足25小时的牛颈骨汤，加大酱、白菜叶和血肠，是首尔风味醒酒汤。"
+      },
+      tip: {
+        ko: "해장국에 반숙 계란후라이를 얹어 먹는 것이 이 집의 방식이에요. 뼈전골은 2인 이상 주문입니다.",
+        en: "Locals top the soup with a fried egg (the house style). The bone hot pot is for two or more.",
+        ja: "ヘジャングクに半熟目玉焼きをのせるのがこの店流。骨の寄せ鍋は2人前からです。",
+        zh: "醒酒汤上盖一个半熟煎蛋，是这里的吃法。牛骨火锅两人起订。"
+      },
+      menus: [
+        { ko: "해장국", en: "Haejangguk", ja: "ヘジャングク", zh: "醒酒汤", p: 12000 },
+        { ko: "뼈전골 (2인)", en: "Bone hot pot (for 2)", ja: "骨の寄せ鍋（2人前）", zh: "牛骨火锅（2人）", p: 40000 }
+      ]
+    },
+    {
+      id: "mugyo-bugeo", area: "seoul", sub: { ko: "서울 무교동", en: "Mugyo-dong, Seoul", ja: "ソウル・武橋洞", zh: "首尔 武桥洞" },
+      year: 1968, lat: 37.567734, lng: 126.979852, addr: "서울 중구 을지로1길 38", phone: "02-777-3891",
+      cat: "soup", badges: ["future"],
+      name: { ko: "무교동북어국집", en: "Mugyo-dong Bugeoguk", ja: "武橋洞干しスケトウダラスープ", zh: "武桥洞明太鱼汤" },
+      story: {
+        ko: "1968년 무교동에서 문을 연 북어국 전문점입니다. 소사골 육수에 북어대가리와 북어를 오래 우려낸 맑은 국에 두부와 달걀을 풉니다.",
+        en: "A dried-pollock soup specialist opened in Mugyo-dong in 1968. Beef-bone stock is simmered with pollock head and dried pollock, then finished with tofu and egg.",
+        ja: "1968年に武橋洞で開業した干しスケトウダラスープの専門店。牛骨スープに干しスケトウダラをじっくり煮出し、豆腐と卵を加えます。",
+        zh: "1968年在武桥洞开业的明太鱼汤专门店。牛骨汤里久熬明太鱼头和明太鱼干，再打入豆腐和鸡蛋。"
+      },
+      tip: {
+        ko: "북어국 한 가지만 팔아 주문이 간단합니다. 점심 12시 전후엔 직장인 줄이 길고, 매운 양념을 곁들이면 좋습니다.",
+        en: "There is only one dish, so ordering is simple. Office workers queue around noon; add the spicy seasoning to taste.",
+        ja: "メニューは一つだけなので注文は簡単。12時前後は会社員の行列ができ、辛い薬味を添えると美味しいです。",
+        zh: "只卖一种汤，点单很简单。中午12点前后上班族排队较长，配点辣味调料更好吃。"
+      },
+      menus: [
+        { ko: "북어국", en: "Bugeoguk (dried-pollock soup)", ja: "干しスケトウダラスープ", zh: "明太鱼汤", p: 12000 }
+      ]
+    },
+    {
+      id: "samwon-garden", area: "seoul", sub: { ko: "서울 양재", en: "Yangjae, Seoul", ja: "ソウル・良才", zh: "首尔 良才" },
+      year: 1976, lat: 37.524826, lng: 127.032643, addr: "서울 강남구 언주로 835", phone: "02-578-2400",
+      cat: "meat", badges: ["michelin"],
+      name: { ko: "삼원가든", en: "Samwon Garden", ja: "サムォンガーデン", zh: "三园花园" },
+      story: {
+        ko: "1976년 양재에 문을 연 넓은 정원의 한식당입니다. 서울식 양념 소갈비와 냉면을 함께 내며 2,000평 규모의 자리로 알려져 있습니다.",
+        en: "A large garden restaurant opened in Yangjae in 1976, known for Seoul-style marinated beef ribs served with cold noodles.",
+        ja: "1976年に良才で開業した広い庭のある韓国料理店。ソウル式味付け牛カルビと冷麺を出します。",
+        zh: "1976年在良才开业的庭园式韩餐厅，以首尔风味调味牛排骨配冷面而闻名。"
+      },
+      tip: {
+        ko: "갈비와 냉면은 대표 조합이고 갈비탕도 인기입니다. 주차는 무료지만 주말 저녁엔 예약을 권합니다.",
+        en: "Ribs with cold noodles is the classic order, and short-rib soup is also popular. Parking is free, but book ahead on weekend evenings.",
+        ja: "カルビと冷麺が定番の組み合わせで、カルビタンも人気。駐車場は無料ですが、週末の夜は予約がおすすめです。",
+        zh: "排骨配冷面是经典组合，排骨汤也很受欢迎。停车免费，但周末晚上建议预约。"
+      },
+      menus: [
+        { ko: "소갈비 (1인)", en: "Beef ribs (per person)", ja: "牛カルビ（1人前）", zh: "牛排骨（1人）", p: 45000 },
+        { ko: "냉면", en: "Naengmyeon", ja: "冷麺", zh: "冷面", p: 15000 }
+      ]
+    },
+    {
+      id: "pildong-myeonok", area: "seoul", sub: { ko: "서울 필동", en: "Pil-dong, Seoul", ja: "ソウル・筆洞", zh: "首尔 笔洞" },
+      year: 1985, lat: 37.560398, lng: 126.996940, addr: "서울 중구 서애로 26", phone: "02-2266-2616",
+      cat: "noodle", badges: ["michelin"],
+      name: { ko: "필동면옥", en: "Pildong Myeonok", ja: "筆洞面屋", zh: "笔洞面屋" },
+      story: {
+        ko: "1985년 문을 연 평양냉면집입니다. 아버지가 연천·의정부에서 하던 평양냉면을 이어받아, 메밀면에 고기 고명과 고춧가루를 올려 냅니다.",
+        en: "A Pyongyang cold-noodle house opened in 1985, continuing the family recipe from Yeoncheon and Uijeongbu: buckwheat noodles topped with beef and a dusting of chili powder.",
+        ja: "1985年創業の平壌冷麺の店。父が漣川・議政府で営んだ味を受け継ぎ、そば粉の麺に牛肉の具と唐辛子粉をのせます。",
+        zh: "1985年开业的平壤冷面店，继承父亲在涟川、议政府经营的口味，荞麦面上放牛肉浇头和辣椒粉。"
+      },
+      tip: {
+        ko: "냉면에 고춧가루가 뿌려져 나오니 매운 것을 싫어하면 주문할 때 빼 달라고 말하세요. 만두는 냉면과 함께 시키는 단골 메뉴입니다.",
+        en: "The noodles come dusted with chili powder; ask for it without if you dislike heat. Dumplings are the standard side.",
+        ja: "冷麺には唐辛子粉がかかっているので、辛いのが苦手なら注文時に抜いてもらいましょう。餃子は定番の付け合わせです。",
+        zh: "冷面上会撒辣椒粉，不吃辣可点单时说明去掉。饺子是常点配菜。"
+      },
+      menus: [
+        { ko: "평양냉면", en: "Pyongyang naengmyeon", ja: "平壌冷麺", zh: "平壤冷面", p: 15000 },
+        { ko: "만두", en: "Dumplings", ja: "餃子", zh: "饺子", p: 12000 }
+      ]
+    },
+    {
+      id: "eulji-myeonok", area: "seoul", sub: { ko: "서울 낙원동", en: "Nakwon-dong, Seoul", ja: "ソウル・楽園洞", zh: "首尔 乐园洞" },
+      year: 1985, lat: 37.573727, lng: 126.988567, addr: "서울 종로구 삼일대로30길 12", phone: "02-2266-7052",
+      cat: "noodle", badges: [],
+      name: { ko: "을지면옥", en: "Eulji Myeonok", ja: "乙支面屋", zh: "乙支面屋" },
+      story: {
+        ko: "1985년 을지로에서 문을 연 평양냉면집입니다. 재개발로 2022년 문을 닫았다가 2024년 낙원동에서 다시 문을 열었으며, 필동면옥과 자매집입니다.",
+        en: "A Pyongyang cold-noodle house opened in Euljiro in 1985. It closed for redevelopment in 2022 and reopened in Nakwon-dong in 2024; it is the sister shop of Pildong Myeonok.",
+        ja: "1985年に乙支路で開業した平壌冷麺の店。再開発で2022年に閉店し、2024年に楽園洞で再開しました。筆洞面屋の姉妹店です。",
+        zh: "1985年在乙支路开业的平壤冷面店，因再开发2022年暂停，2024年在乐园洞重新开张，是笔洞面屋的姐妹店。"
+      },
+      tip: {
+        ko: "냉면 위 고춧가루는 간을 살짝 올려 주니 육수를 먼저 맛보고 비벼 드세요. 웨이팅이 있어 오픈 시간에 맞춰 가면 좋습니다.",
+        en: "Taste the broth before stirring in the chili powder on top. There is a queue, so arriving at opening time helps.",
+        ja: "冷麺の上の唐辛子粉は軽い刺激になるので、まずスープを味見してから混ぜてください。行列があるので開店時間に合わせるのがおすすめです。",
+        zh: "面上的辣椒粉带来一点辣味，先尝汤再拌着吃。这里需要排队，赶着开门时间去较好。"
+      },
+      menus: [
+        { ko: "평양냉면", en: "Pyongyang naengmyeon", ja: "平壌冷麺", zh: "平壤冷面", p: 16000 },
+        { ko: "편육", en: "Pyeonyuk (sliced boiled beef)", ja: "薄切りゆで肉", zh: "白切肉片", p: 22000 }
+      ]
+    },
+    {
+      id: "dongnae-halmae", area: "busan", sub: { ko: "부산 동래", en: "Dongnae, Busan", ja: "釜山・東莱", zh: "釜山 东莱" },
+      year: 1940, lat: 35.204566, lng: 129.083848, addr: "부산 동래구 명륜로94번길 43-10", phone: "051-552-0792",
+      cat: "korean", badges: ["baeknyeon"],
+      name: { ko: "동래할매파전", en: "Dongnae Halmae Pajeon", ja: "東莱おばあさんチヂミ", zh: "东莱奶奶葱饼" },
+      story: {
+        ko: "1940년대 동래장터 좌판에서 시작해 4대째 이어온 파전집입니다. 쪽파와 해물에 찹쌀 반죽을 부어 촉촉하게 굽는 동래파전이 대표입니다.",
+        en: "A scallion pancake house that began at a Dongnae market stall in the 1940s and is now in its fourth generation. The Dongnae pajeon is charred lightly, wet and chewy with a glutinous rice batter.",
+        ja: "1940年代に東莱市場の露天から始まり4代続くチヂミの店。青ネギと海鮮にもち米の生地を流してしっとり焼く東莱チヂミが看板です。",
+        zh: "1940年代从东莱市场摊位起步、传承四代的葱饼店。小葱海鲜上浇糯米面糊，烤得湿润的东莱葱饼是招牌。"
+      },
+      tip: {
+        ko: "동래파전은 1장이 크니 인원수에 맞춰 시키고, 막걸리와 함께 드세요. 이름을 적고 기다리는 방식이라 주말엔 시간이 걸려요.",
+        en: "One pancake is large, so order by headcount and pair it with makgeolli. You put your name down and wait; weekends take longer.",
+        ja: "チヂミは1枚が大きいので人数に合わせて注文し、マッコリと一緒に。名前を書いて待つ方式で、週末は時間がかかります。",
+        zh: "葱饼一张很大，按人数点并配米酒。需写名字等位，周末等待较久。"
+      },
+      menus: [
+        { ko: "동래파전", en: "Dongnae pajeon", ja: "東莱チヂミ", zh: "东莱葱饼", p: 25000 },
+        { ko: "해물파전", en: "Seafood scallion pancake", ja: "海鮮チヂミ", zh: "海鲜葱饼", p: 28000 }
+      ]
+    },
+    {
+      id: "18beon-wandang", area: "busan", sub: { ko: "부산 서구", en: "Seo-gu, Busan", ja: "釜山・西区", zh: "釜山 西区" },
+      year: 1947, lat: 35.105709, lng: 129.020451, addr: "부산 서구 구덕로238번길 6", phone: "051-256-3391",
+      cat: "noodle", badges: [],
+      name: { ko: "원조18번완당", en: "Original 18-beon Wandang", ja: "元祖18番ワンタン", zh: "元祖18号馄饨" },
+      story: {
+        ko: "1947년 부산 보수동 포장마차에서 시작한 완당집입니다. 만두피에 소를 넣어 빚은 작은 완자를 맑은 장국에 띄워 내며 3대째 운영 중입니다.",
+        en: "A wandang (wonton) shop that began as a cart in Busan in 1947. Small wontons are served in a clear broth, and the shop is now in its third generation.",
+        ja: "1947年に釜山の屋台から始まったワンタンの店。皮で包んだ小さなワンタンを澄んだスープに浮かべて出し、3代続いています。",
+        zh: "1947年从釜山路边摊起步的馄饨店。皮包小馄饨漂在清汤里，如今已传到第三代。"
+      },
+      tip: {
+        ko: "완당은 1인 1그릇이 기본이고, 국물이 뜨거우니 천천히 드세요. 깍두기와 함께 먹으면 좋습니다.",
+        en: "One bowl per person is the norm. The broth is very hot, so sip slowly; the radish kimchi goes well with it.",
+        ja: "ワンタンは1人1杯が基本。スープが熱いのでゆっくりどうぞ。カクテキと一緒に食べると良いです。",
+        zh: "馄饨一人一碗，汤很烫请慢慢喝，配萝卜块泡菜一起吃。"
+      },
+      menus: [
+        { ko: "완당", en: "Wandang (wonton soup)", ja: "ワンタン", zh: "馄饨", p: 11000 }
+      ]
+    },
+    {
+      id: "naeho", area: "busan", sub: { ko: "부산 남구 우암동", en: "Uam-dong, Busan", ja: "釜山・南区・牛岩洞", zh: "釜山 南区 牛岩洞" },
+      year: 1953, lat: 35.126475, lng: 129.070868, addr: "부산 남구 우암번영로26번길 17", phone: "051-643-1129",
+      cat: "noodle", badges: ["baeknyeon"],
+      name: { ko: "내호냉면", en: "Naeho Naengmyeon", ja: "ネホ冷麺", zh: "内湖冷面" },
+      story: {
+        ko: "1919년 함경남도에서 시작해 흥남 철수 후 1953년 부산 우암동에 문을 연 집입니다. 밀가루 면에 고구마전분을 섞은 밀면의 원조로 알려져 있습니다.",
+        en: "Begun in Hamgyeongnam-do in 1919 and reopened in Uam-dong, Busan in 1953 after the Hungnam evacuation. It is known as the origin of milmyeon, wheat noodles with sweet potato starch.",
+        ja: "1919年に咸鏡南道で始まり、興南撤退後の1953年に釜山・牛岩洞で開業。小麦粉にサツマイモ澱粉を混ぜたミルミョン（小麦冷麺）の元祖として知られます。",
+        zh: "1919年始于咸镜南道，兴南撤退后于1953年在釜山牛岩洞重新开业，被视为小麦冷面“密面”的元祖。"
+      },
+      tip: {
+        ko: "밀면은 비빔밀면으로 주문하는 사람이 많고, 면 추가와 만두도 인기입니다. 국물이 차가우니 여름 점심에 특히 좋아요.",
+        en: "Many order the spicy mixed milmyeon; extra noodles and dumplings are popular too. The broth is icy, perfect for a summer lunch.",
+        ja: "混ぜミルミョンを頼む人が多く、麺追加や餃子も人気。スープが冷たいので夏の昼食に特に向きます。",
+        zh: "很多人点拌密面，加面和饺子也很受欢迎。汤是冰凉的，夏天午餐尤其合适。"
+      },
+      menus: [
+        { ko: "밀면", en: "Milmyeon (wheat noodles)", ja: "ミルミョン", zh: "密面（小麦冷面）", p: 10000 },
+        { ko: "비빔밀면", en: "Bibim milmyeon (spicy mixed)", ja: "混ぜミルミョン", zh: "拌密面", p: 10000 }
+      ]
+    },
+    {
+      id: "gyodong-banjeom", area: "gangwon", sub: { ko: "강릉 교동", en: "Gyodong, Gangneung", ja: "江陵・校洞", zh: "江陵 校洞" },
+      year: 1978, lat: 37.758303, lng: 128.892950, addr: "강원 강릉시 강릉대로 205", phone: "033-646-3833",
+      cat: "noodle", badges: [],
+      name: { ko: "교동반점", en: "Gyodong Banjeom", ja: "校洞飯店", zh: "校洞饭店" },
+      story: {
+        ko: "1978년 강릉 교동사거리에 문을 연 중국집입니다. 해물 껍데기를 빼고 알맹이만 넣어 국물을 낸 교동짬뽕이 대표로, 매콤한 국물에 밥을 말아 먹습니다.",
+        en: "A Chinese restaurant opened at Gangneung's Gyodong junction in 1978. Its Gyodong jjamppong uses only the meat of the seafood, and the spicy broth is meant to be mixed with rice.",
+        ja: "1978年に江陵・校洞の交差点で開業した中華料理店。海鮮の身だけを使ってスープを取る校洞チャンポンが看板で、辛いスープにご飯を入れて食べます。",
+        zh: "1978年在江陵校洞路口开业的中餐馆。校洞海鲜面只用海鲜肉熬汤，香辣汤汁拌饭吃是特色。"
+      },
+      tip: {
+        ko: "짬뽕과 따로 공기밥을 시켜 국물에 말아 드세요. 오후 6시쯤 마감하고 월요일에 쉬니 일찍 가는 편이 좋아요.",
+        en: "Order rice on the side and mix it into the broth. It closes around 6 pm and is shut on Mondays, so go early.",
+        ja: "チャンポンと別にご飯を頼んでスープに入れて食べます。午後6時ごろ閉店し月曜定休なので早めにどうぞ。",
+        zh: "海鲜面另点米饭泡汤吃。大约下午6点收摊、周一休息，建议早去。"
+      },
+      menus: [
+        { ko: "짬뽕", en: "Jjamppong (spicy seafood noodles)", ja: "チャンポン", zh: "海鲜面", p: 10000 },
+        { ko: "군만두", en: "Fried dumplings", ja: "焼き餃子", zh: "煎饺", p: 8000 }
+      ]
+    },
+    {
+      id: "donghwa-garden", area: "gangwon", sub: { ko: "강릉 초당", en: "Chodang, Gangneung", ja: "江陵・草堂", zh: "江陵 草堂" },
+      year: 1993, lat: 37.791141, lng: 128.914663, addr: "강원 강릉시 초당순두부길77번길 15", phone: "033-652-9885",
+      cat: "soup", badges: [],
+      name: { ko: "동화가든", en: "Donghwa Garden", ja: "トンファガーデン", zh: "东华花园" },
+      story: {
+        ko: "1993년 초당두부마을에서 짬뽕과 순두부를 합친 '짬뽕순두부'를 처음 선보인 집입니다. 매콤한 짬뽕 국물에 고소한 순두부를 듬뿍 넣습니다.",
+        en: "Opened in 1993 in Chodang Tofu Village, this restaurant first combined jjamppong broth with soft tofu in a dish called jjamppong sundubu. Spicy seafood broth meets generous spoonfuls of fresh tofu.",
+        ja: "1993年に草堂豆腐村でチャンポンとおぼろ豆腐を合わせた「チャンポン純豆腐」を初めて出した店。辛いチャンポンスープに香ばしいおぼろ豆腐をたっぷり入れます。",
+        zh: "1993年在草堂豆腐村率先推出把海鲜面汤和嫩豆腐合在一起的“海鲜面嫩豆腐”。香辣汤底配大量嫩豆腐。"
+      },
+      tip: {
+        ko: "짬뽕순두부는 보통 맛과 얼큰한 맛 중에 고를 수 있어요. 순물로 담근 김치와 두부를 함께 먹고, 두부를 따로 살 수도 있습니다.",
+        en: "Choose mild or spicy. Eat the tofu with the house kimchi made from tofu water; you can also buy tofu to take home.",
+        ja: "辛さは普通・辛口から選択可。豆腐を作るときの「スンムル」で漬けたキムチと豆腐を一緒にどうぞ。豆腐の持ち帰りも可能です。",
+        zh: "海鲜面嫩豆腐可选普通味或辣味。配用豆腐水腌的泡菜一起吃，豆腐也可以单独买走。"
+      },
+      menus: [
+        { ko: "짬뽕순두부", en: "Jjamppong sundubu", ja: "チャンポン純豆腐", zh: "海鲜面嫩豆腐", p: 12000 },
+        { ko: "초두부", en: "Chodang soft tofu", ja: "草堂おぼろ豆腐", zh: "草堂嫩豆腐", p: 8000 }
+      ]
+    },
+    {
+      id: "hamheung-naengmyeon", area: "gangwon", sub: { ko: "속초 청초호", en: "Cheongchoho, Sokcho", ja: "束草・青草湖", zh: "束草 青草湖" },
+      year: 1951, lat: 38.201972, lng: 128.589854, addr: "강원 속초시 청초호반로 299", phone: "033-633-2256",
+      cat: "noodle", badges: ["baeknyeon"],
+      name: { ko: "함흥냉면옥", en: "Hamheung Naengmyeonok", ja: "咸興冷麺屋", zh: "咸兴冷面屋" },
+      story: {
+        ko: "1951년 속초에 자리 잡은 실향민의 함흥냉면집입니다. 매콤달콤한 명태회를 올린 회냉면과 물냉면이 대표입니다.",
+        en: "A Hamhung-style cold noodle shop founded by North Korean refugees in Sokcho in 1951. Its signature is bibim naengmyeon topped with spicy-sweet seasoned pollock, plus cold noodle soup.",
+        ja: "1951年に束草に根を下ろした離散民の咸興冷麺店。甘辛く味付けしたスケトウダラをのせた混ぜ冷麺と水冷麺が看板です。",
+        zh: "1951年在束草扎根的失乡民咸兴冷面店。甜辣的明太鱼丝拌冷面和水冷面是招牌。"
+      },
+      tip: {
+        ko: "회냉면은 비벼 드시고, 너무 매우면 물냉면 육수를 조금 섞어 보세요. 수요일은 쉽니다.",
+        en: "Stir the bibim noodles well; if it is too hot, add a splash of the cold broth. Closed on Wednesdays.",
+        ja: "混ぜ冷麺はよく混ぜて。辛すぎたら水冷麺のスープを少し足してみてください。水曜定休です。",
+        zh: "拌冷面拌匀后吃，太辣可以加一点水冷面的清汤。周三休息。"
+      },
+      menus: [
+        { ko: "명태회냉면", en: "Bibim naengmyeon with seasoned pollock", ja: "スケトウダラ混合冷麺", zh: "明太鱼拌冷面", p: 12000 },
+        { ko: "물냉면", en: "Mul naengmyeon (cold noodle soup)", ja: "水冷麺", zh: "水冷面", p: 12000 }
+      ]
+    },
+    {
+      id: "sindasin", area: "gangwon", sub: { ko: "속초 아바이마을", en: "Abai Village, Sokcho", ja: "束草アバイ村", zh: "束草阿爸村" },
+      year: 1964, lat: 38.202868, lng: 128.593998, addr: "강원 속초시 아바이마을길 22", phone: "033-632-0810",
+      cat: "soup", badges: [],
+      name: { ko: "신다신", en: "Shindasin", ja: "シンダシン", zh: "信多信" },
+      story: {
+        ko: "1964년 실향민 할머니가 아바이마을에 연 함경도 음식점입니다. 함경도 말로 갈비를 뜻하는 '가리'를 넣은 가리국밥과 아바이순대가 대표입니다.",
+        en: "A Hamgyeong-style restaurant opened in Abai Village in 1964 by a refugee grandmother. Its signature gari-gukbap is made with 'gari' (ribs in the Hamgyeong dialect) and served with Abai blood sausage.",
+        ja: "1964年に離散民のおばあさんがアバイ村に開いた咸鏡道料理の店。咸鏡道の方言でカルビを意味する「カリ」を使ったカリクッパとアバイスンデが看板です。",
+        zh: "1964年由失乡民奶奶在阿爸村开业的咸镜道风味餐馆。咸镜道方言把排骨叫“加里”，因此招牌是加里汤饭和阿爸血肠。"
+      },
+      tip: {
+        ko: "가리국밥은 국물에 밥을 말아 먹는 방식이고, 아바이순대는 찹쌀과 돼지피로 만든 쫄깃한 순대입니다.",
+        en: "Gari-gukbap is eaten by mixing rice into the broth. Abai sundae is a chewy blood sausage made with glutinous rice.",
+        ja: "カリクッパはスープにご飯を入れて食べるスタイル。アバイスンデはもち米と豚の血で作る歯ごたえのあるスンデです。",
+        zh: "加里汤饭是把米饭泡汤吃，阿爸血肠用糯米和猪血制成，口感劲道。"
+      },
+      menus: [
+        { ko: "가리국밥", en: "Gari-gukbap (rib soup with rice)", ja: "カリクッパ", zh: "加里汤饭", p: 12000 },
+        { ko: "아바이순대", en: "Abai sundae", ja: "アバイスンデ", zh: "阿爸血肠", p: 12000 }
+      ]
+    },
+    {
+      id: "sambaekjip", area: "jeonbuk", sub: { ko: "전주 객사", en: "Gaeksa, Jeonju", ja: "全州・客舎", zh: "全州 客舍" },
+      year: 1947, lat: 35.817852, lng: 127.141006, addr: "전북 전주시 완산구 전주객사2길 22", phone: "063-284-2227",
+      cat: "soup", badges: [],
+      name: { ko: "삼백집", en: "Sambaekjip", ja: "サムベクチプ", zh: "三百家" },
+      story: {
+        ko: "1947년 전주에서 문을 연 콩나물국밥집입니다. 뚝배기에 콩나물과 국물을 끓이고 달걀을 풀어 냅니다. 하루 300그릇을 준비해 다 팔면 문을 닫던 데서 이름이 붙었습니다.",
+        en: "A bean-sprout soup house opened in Jeonju in 1947. The soup is boiled in an earthenware pot with egg stirred in. The name comes from the old practice of preparing 300 bowls a day and closing when sold out.",
+        ja: "1947年に全州で開業した豆もやしクッパの店。土鍋で豆もやしとスープを煮て卵を溶き入れます。1日300杯を用意し、売り切れ次第閉める習慣から名が付きました。",
+        zh: "1947年在全州开业的豆芽汤饭店。砂锅煮豆芽和汤底并打入鸡蛋。过去每天备好300碗、卖完就关门，因此得名。"
+      },
+      tip: {
+        ko: "국밥에 달걀이 들어가니 싫으면 주문할 때 말하세요. 수란은 국밥에 넣거나 비벼 먹고, 김치와 새우젓으로 간을 맞춥니다.",
+        en: "Egg is added by default; say so if you want it without. A soft-poached egg comes on the side, and kimchi and salted shrimp adjust the seasoning.",
+        ja: "卵は標準で入るので不要なら注文時に伝えてください。落とし卵はスープに入れるか混ぜて食べ、キムチとアミの塩辛で味を整えます。",
+        zh: "汤饭默认加鸡蛋，不要可点单时说明。另有水波蛋可放入或拌着吃，用泡菜和虾酱调味。"
+      },
+      menus: [
+        { ko: "콩나물국밥", en: "Kongnamul-gukbap (bean-sprout soup with rice)", ja: "豆もやしクッパ", zh: "豆芽汤饭", p: 10000 },
+        { ko: "수란", en: "Soft-poached egg", ja: "落とし卵", zh: "水波蛋", p: 2000 }
+      ]
+    },
+    {
+      id: "hangukjip", area: "jeonbuk", sub: { ko: "전주 한옥마을", en: "Hanok Village, Jeonju", ja: "全州・韓屋村", zh: "全州 韩屋村" },
+      year: 1952, lat: 35.816517, lng: 127.148227, addr: "전북 전주시 완산구 어진길 119", phone: "063-284-2224",
+      cat: "korean", badges: [],
+      name: { ko: "한국집", en: "Hangukjip", ja: "ハングクチプ", zh: "韩国家" },
+      story: {
+        ko: "1952년 전주에서 문을 연 한정식집입니다. 사골 육수로 지은 밥에 콩나물·황포묵·육회·계절 나물을 올린 전주비빔밥이 대표입니다.",
+        en: "A Korean table restaurant opened in Jeonju in 1952. The Jeonju bibimbap is served over rice cooked in beef-bone broth and topped with bean sprouts, yellow jelly, beef tartare and seasonal greens.",
+        ja: "1952年に全州で開業した韓定食の店。牛骨スープで炊いたご飯に豆もやし・黄泡ムク（緑豆のでんぷんゼリー）・ユッケ・季節のナムルをのせた全州ビビンバが看板です。",
+        zh: "1952年在全州开业的韩定食店。用牛骨汤煮饭，铺上豆芽、黄泡凉粉、生牛肉和时令野菜的全州拌饭是招牌。"
+      },
+      tip: {
+        ko: "비빔밥은 고추장을 전부 넣지 말고 반만 넣어 비빈 뒤 간을 맞추세요. 육회비빔밥도 인기입니다.",
+        en: "Do not add all the chili paste at once; mix half and taste first. Beef-tartare bibimbap is also popular.",
+        ja: "ビビンバはコチュジャンを全部入れず、半分から混ぜて味を見てください。ユッケビビンバも人気です。",
+        zh: "拌饭别一次把辣椒酱全放进去，先放一半拌开试味。生牛肉拌饭也很受欢迎。"
+      },
+      menus: [
+        { ko: "전주비빔밥", en: "Jeonju bibimbap", ja: "全州ビビンバ", zh: "全州拌饭", p: 15000 },
+        { ko: "육회비빔밥", en: "Beef-tartare bibimbap", ja: "ユッケビビンバ", zh: "生牛肉拌饭", p: 18000 }
+      ]
+    },
+    {
+      id: "iseongdang", area: "jeonbuk", sub: { ko: "군산 원도심", en: "Old town, Gunsan", ja: "群山・旧市街", zh: "群山 老城区" },
+      year: 1945, lat: 35.987201, lng: 126.711263, addr: "전북 군산시 중앙로 177", phone: "063-445-2772",
+      cat: "bakery", badges: ["baeknyeon"],
+      name: { ko: "이성당", en: "Iseongdang", ja: "イソンダン", zh: "李盛堂" },
+      story: {
+        ko: "1945년 문을 연 한국에서 가장 오래된 빵집으로 알려진 제과점입니다. 단팥빵과 야채빵이 대표이며 1940년대 일본인 제과점 건물을 그대로 쓰고 있습니다.",
+        en: "Opened in 1945 and known as Korea's oldest bakery. Red-bean buns and vegetable buns are the signatures, sold from the 1940s Japanese bakery building.",
+        ja: "1945年開業で、韓国最古のパン屋として知られます。あんパンと野菜パンが看板で、1940年代の日本人経営の製菓店の建物をそのまま使っています。",
+        zh: "1945年开业，被称为韩国最老的面包店。红豆面包和蔬菜面包是招牌，仍在使用1940年代日式糕点店的建筑。"
+      },
+      tip: {
+        ko: "야채빵은 이름과 달리 매콤한 고기·채소 소가 든 빵이에요. 인기 빵은 오후에 품절되기 쉬워 오전에 가세요.",
+        en: "Despite the name, the vegetable bun is savory, filled with seasoned meat and vegetables. Popular buns sell out by afternoon, so go in the morning.",
+        ja: "野菜パンは名前と違い、辛めの肉と野菜の具が入ったお惣菜パン。人気商品は午後に売り切れやすいので午前中にどうぞ。",
+        zh: "蔬菜面包名字虽叫蔬菜，其实是带辣味肉菜馅的咸面包。热门面包下午容易售罄，请上午去。"
+      },
+      menus: [
+        { ko: "야채빵", en: "Vegetable bun", ja: "野菜パン", zh: "蔬菜面包", p: 1800 },
+        { ko: "단팥빵", en: "Red-bean bun", ja: "あんパン", zh: "红豆面包", p: 1500 }
+      ]
+    },
+    {
+      id: "bokseongnu", area: "jeonbuk", sub: { ko: "군산 미원동", en: "Miwon-dong, Gunsan", ja: "群山・米原洞", zh: "群山 米原洞" },
+      year: 1973, lat: 35.978240, lng: 126.715733, addr: "전북 군산시 월명로 382", phone: "063-445-8412",
+      cat: "noodle", badges: [],
+      name: { ko: "복성루", en: "Bokseongnu", ja: "ポクソンヌ", zh: "福盛楼" },
+      story: {
+        ko: "1973년 문을 연 중국집입니다. 해물을 산처럼 올린 짬뽕으로 전국에 알려져 지금도 점심때 줄이 깁니다.",
+        en: "A Chinese restaurant open since 1973, famous nationwide for jjamppong piled high with seafood. Lunch queues are still long.",
+        ja: "1973年開業の中華料理店。海鮮を山盛りにしたチャンポンで全国に知られ、今も昼は行列ができます。",
+        zh: "1973年开业的中餐馆，以堆满海鲜的海鲜面闻名全国，午餐时段至今仍排长队。"
+      },
+      tip: {
+        ko: "짬뽕은 양이 많아 2명이 1그릇에 탕수육을 곁들이는 조합도 좋아요. 재료가 떨어지면 일찍 닫습니다.",
+        en: "The jjamppong is large, so two people sharing one bowl plus sweet-and-sour pork works well. It closes early when ingredients run out.",
+        ja: "チャンポンは量が多いので、2人で1杯に酢豚を添える組み合わせも良いです。材料がなくなると早めに閉店します。",
+        zh: "海鲜面分量大，两人分一碗加糖醋肉也不错。材料用完会提前打烊。"
+      },
+      menus: [
+        { ko: "짬뽕", en: "Jjamppong", ja: "チャンポン", zh: "海鲜面", p: 11000 },
+        { ko: "탕수육", en: "Tangsuyuk (sweet-and-sour pork)", ja: "酢豚", zh: "糖醋肉", p: 25000 }
+      ]
+    },
+    {
+      id: "gukil", area: "daegu", sub: { ko: "대구 중구 전동", en: "Jeon-dong, Daegu", ja: "大邱・中区・前洞", zh: "大邱 中区 前洞" },
+      year: 1946, lat: 35.871087, lng: 128.593226, addr: "대구 중구 국채보상로 571", phone: "053-255-0472",
+      cat: "soup", badges: [],
+      name: { ko: "국일따로국밥", en: "Gukil Ttaro Gukbap", ja: "国一テロクッパ", zh: "国一分开汤饭" },
+      story: {
+        ko: "1946년 문을 연 대구 따로국밥의 원조입니다. 6·25 피란민 손님들이 국과 밥을 따로 달라고 한 것에서 따로국밥이 생겼다고 전합니다.",
+        en: "The origin of Daegu's ttaro-gukbap (soup and rice served separately), opened in 1946. It is said the style began when refugees asked for the soup and rice separate during the Korean War.",
+        ja: "1946年開業の大邱テロクッパ（スープとご飯を別々に出す）の元祖。朝鮮戦争の避難民がスープとご飯を別々に求めたことから生まれたと伝わります。",
+        zh: "1946年开业的大邱“分开汤饭”元祖。据传朝鲜战争时避难民要求汤和饭分开上，由此形成了这一吃法。"
+      },
+      tip: {
+        ko: "선지를 못 먹으면 주문할 때 말하면 고기를 더 넣어 줍니다. 파와 다진 고추를 넣고 깍두기 국물을 곁들여 먹습니다.",
+        en: "If you do not eat blood sausage, say so and they add more meat. Add scallions and chopped chili, and try it with radish-kimchi juice.",
+        ja: "血の腸が苦手なら注文時に伝えると肉を多めに入れてくれます。ネギと刻み唐辛子を入れ、カクテキの汁と一緒にどうぞ。",
+        zh: "不吃血肠可在点单时说明，会多加些肉。加葱花和碎辣椒，配萝卜块泡菜汁吃。"
+      },
+      menus: [
+        { ko: "따로국밥", en: "Ttaro gukbap", ja: "テロクッパ", zh: "分开汤饭", p: 12000 }
+      ]
+    },
+    {
+      id: "songjeong-tteokgalbi", area: "gwangju", sub: { ko: "광주 송정", en: "Songjeong, Gwangju", ja: "光州・松汀", zh: "光州 松汀" },
+      year: 1976, lat: 35.138955, lng: 126.794820, addr: "광주 광산구 광산로29번길 1", phone: "062-944-1439",
+      cat: "meat", badges: ["baeknyeon"],
+      name: { ko: "송정떡갈비", en: "Songjeong Tteokgalbi", ja: "松汀トッカルビ", zh: "松汀年糕排骨" },
+      story: {
+        ko: "1976년 송정시장 근처에서 문을 연 떡갈비집입니다. 다진 고기를 양념해 부드럽게 구운 떡갈비와 뼈를 우려낸 뼈국이 함께 나옵니다.",
+        en: "A tteokgalbi house opened near Songjeong Market in 1976. Minced, marinated beef is grilled into soft patties and served with a soup made from the bones.",
+        ja: "1976年に松汀市場の近くで開業したトッカルビの店。ひき肉を味付けして柔らかく焼いたトッカルビと、骨から取ったスープが一緒に出ます。",
+        zh: "1976年在松汀市场附近开业的年糕排骨店。调味碎肉烤成松软的排骨饼，配熬骨汤一起上桌。"
+      },
+      tip: {
+        ko: "떡갈비는 밥과 함께, 뼈국은 국물을 먼저 맛보세요. 광주송정역에서 걸어갈 수 있어요.",
+        en: "Eat the patties with rice, and taste the bone soup first. It is within walking distance of Gwangju Songjeong Station.",
+        ja: "トッカルビはご飯と一緒に、骨スープはまず一口味見を。光州松汀駅から歩いて行けます。",
+        zh: "排骨饼配饭吃，骨汤先尝一口。从光州松汀站可步行到达。"
+      },
+      menus: [
+        { ko: "떡갈비", en: "Tteokgalbi", ja: "トッカルビ", zh: "年糕排骨", p: 20000 },
+        { ko: "뼈국", en: "Bone soup", ja: "骨スープ", zh: "骨汤", p: 10000 }
+      ]
+    },
+    {
+      id: "sarimwon", area: "daejeon", sub: { ko: "대전 중구 대흥동", en: "Daeheung-dong, Daejeon", ja: "大田・中区・大興洞", zh: "大田 中区 大兴洞" },
+      year: 1952, lat: 36.326152, lng: 127.426541, addr: "대전 중구 중교로 62", phone: "042-256-6506",
+      cat: "noodle", badges: [],
+      name: { ko: "사리원면옥", en: "Sarimwon Myeonok", ja: "沙里院面屋", zh: "沙里院面屋" },
+      story: {
+        ko: "1952년 황해도 사리원 출신 피란민이 대전에서 연 냉면집입니다. 대전 영업허가 1호점으로 기록된 노포로, 4대째 평양냉면과 양념갈비를 냅니다.",
+        en: "A cold noodle restaurant opened in Daejeon in 1952 by a refugee from Sariwon, Hwanghae Province. Recorded as the city's first licensed business, it is in its fourth generation.",
+        ja: "1952年に黄海道沙里院出身の避難民が大田で開いた冷麺店。大田の営業許可第1号として記録される老舗で、4代にわたり平壌冷麺と味付けカルビを出します。",
+        zh: "1952年由黄海道沙里院出身的避难者在大田开的冷面店，是大田第一号营业许可老店，四代经营平壤冷面和调味排骨。"
+      },
+      tip: {
+        ko: "냉면 간이 싱거우니 소금·식초로 맞추고, 양념갈비는 냉면과 함께 시키는 단골 조합이에요.",
+        en: "The cold noodle broth is light, so adjust with salt and vinegar; marinated ribs are the standard pairing.",
+        ja: "冷麺のスープは薄めなので塩と酢で調整を。味付けカルビは冷麺と一緒に頼む定番の組み合わせです。",
+        zh: "冷面汤偏淡，可用盐和醋调味；调味排骨配冷面是常点组合。"
+      },
+      menus: [
+        { ko: "평양냉면", en: "Pyongyang naengmyeon", ja: "平壌冷麺", zh: "平壤冷面", p: 14000 },
+        { ko: "양념갈비", en: "Marinated beef ribs", ja: "味付けカルビ", zh: "调味排骨", p: 18000 }
+      ]
+    },
+    {
+      id: "seongsimdang", area: "daejeon", sub: { ko: "대전 은행동", en: "Eunhaeng-dong, Daejeon", ja: "大田・銀杏洞", zh: "大田 银杏洞" },
+      year: 1956, lat: 36.327744, lng: 127.427245, addr: "대전 중구 대종로480번길 15", phone: "042-229-5302",
+      cat: "bakery", badges: [],
+      name: { ko: "성심당", en: "Seongsimdang", ja: "ソンシムダン", zh: "圣心堂" },
+      story: {
+        ko: "1956년 대전 은행동에서 문을 연 빵집입니다. 튀김소보로가 대표이며, 계절마다 새로운 빵이 나와 대전 여행의 필수 코스가 됐습니다.",
+        en: "A bakery opened in Eunhaeng-dong, Daejeon in 1956. The fried soboro bun is its signature, with new seasonal breads making it a must-visit on any Daejeon trip.",
+        ja: "1956年に大田・銀杏洞で開業したパン屋。揚げソボロパンが看板で、季節ごとに新作が出ることもあり大田旅行の定番コースです。",
+        zh: "1956年在大田银杏洞开业的面包店。炸酥粒面包是招牌，每季推出新品，已成为大田旅行的必去一站。"
+      },
+      tip: {
+        ko: "인기 빵은 오전에 품절되니 문 열기 전에 줄을 서거나 번호표 안내를 확인하세요. 주말엔 대기가 깁니다.",
+        en: "Popular breads sell out in the morning, so check the queue or number-ticket system before opening. Weekends are very busy.",
+        ja: "人気のパンは午前に売り切れるので、開店前の行列や番号札の案内を確認してください。週末は待ち時間が長いです。",
+        zh: "热门面包上午就会售罄，请留意开门前的排队或取号方式。周末等待时间很长。"
+      },
+      menus: [
+        { ko: "튀김소보로", en: "Fried soboro bun", ja: "揚げソボロパン", zh: "炸酥粒面包", p: 4500 },
+        { ko: "부추빵", en: "Chive bun", ja: "ニラパン", zh: "韭菜面包", p: 2500 }
+      ]
+    },
+    {
+      id: "dongjin", area: "jeju", sub: { ko: "제주 동문시장", en: "Dongmun Market, Jeju", ja: "済州・東門市場", zh: "济州 东门市场" },
+      year: 1965, lat: 33.512803, lng: 126.528567, addr: "제주 제주시 동문로 16", phone: "064-722-0006",
+      cat: "noodle", badges: [],
+      name: { ko: "동진식당", en: "Dongjin Sikdang", ja: "ドンジン食堂", zh: "东进食堂" },
+      story: {
+        ko: "1965년 동문시장 개장과 함께 문을 연 국숫집입니다. 4대째 멸치국수와 돼지고기 고명을 올린 고기국수를 팝니다.",
+        en: "A noodle shop open since Dongmun Market opened in 1965. In its fourth generation, it serves anchovy noodles and Jeju pork-topped gogi-guksu.",
+        ja: "1965年の東門市場開場とともに開業した麺屋。4代にわたり煮干しだしの麺と、豚肉をのせた済州名物コギククスを出します。",
+        zh: "1965年随东门市场开张而开业的国面店，已传承四代，卖鳀鱼汤面和铺猪肉的济州肉面。"
+      },
+      tip: {
+        ko: "고기국수는 고춧가루를 조금 풀어 먹으면 좋고, 면은 중면이라 쫄깃해요. 시장 안이라 근처 공영주차장을 이용하세요.",
+        en: "Stir a little chili powder into the gogi-guksu; the medium-thick noodles are chewy. Since it is inside the market, use a nearby public parking lot.",
+        ja: "コギククスは唐辛子粉を少し溶かすと美味しいです。中太麺はモチモチ。市場内なので近くの公営駐車場を利用しましょう。",
+        zh: "肉面里稍稍化开一点辣椒粉味道更好，面条偏粗有嚼劲。店在市场内，请使用附近公营停车场。"
+      },
+      menus: [
+        { ko: "고기국수", en: "Gogi-guksu (pork noodle soup)", ja: "コギククス", zh: "肉面", p: 10000 },
+        { ko: "비빔국수", en: "Bibim-guksu (spicy mixed noodles)", ja: "混ぜ麺", zh: "拌面", p: 10000 }
+      ]
+    },
+    {
+      id: "yuil-banjeom", area: "jeju", sub: { ko: "제주 시청 앞", en: "City Hall, Jeju", ja: "済州・市庁前", zh: "济州 市厅前" },
+      year: 1953, lat: 33.501011, lng: 126.530711, addr: "제주 제주시 광양7길 13", phone: "064-722-4100",
+      cat: "noodle", badges: [],
+      name: { ko: "유일반점", en: "Yuil Banjeom", ja: "唯一飯店", zh: "唯一饭店" },
+      story: {
+        ko: "1953년 제주로 건너온 화교가 산지천 근처에서 문을 연 중국집입니다. 지금은 제주시청 앞에서 2대째 간짜장과 고추짬뽕을 냅니다.",
+        en: "A Chinese restaurant opened near Sanjicheon in 1953 by ethnic Chinese who came to Jeju. Now in its second generation in front of Jeju City Hall, it serves dry-sauce jajangmyeon and chili jjamppong.",
+        ja: "1953年に済州へ渡った華僑が山地川の近くで開いた中華料理店。今は済州庁前で2代にわたり、汁なしジャージャー麺と唐辛子チャンポンを出します。",
+        zh: "1953年迁居济州的华侨在山地川附近开业的中餐馆，如今第二代在市厅前卖干炸酱面和辣椒海鲜面。"
+      },
+      tip: {
+        ko: "간짜장과 고추짬뽕이 대표이고, 점심은 11시 30분부터 문을 열어요. 면이 다 떨어지면 일찍 닫습니다.",
+        en: "Dry-sauce jajangmyeon and chili jjamppong are the picks. Lunch service starts at 11:30, and the shop closes early when the noodles run out.",
+        ja: "汁なしジャージャー麺と唐辛子チャンポンが看板。昼は11時30分開店で、麺がなくなると早めに閉まります。",
+        zh: "干炸酱面和辣椒海鲜面是招牌，午餐11点30分开门，面卖完会提前打烊。"
+      },
+      menus: [
+        { ko: "간짜장", en: "Ganjajang (dry-sauce black bean noodles)", ja: "汁なしジャージャー麺", zh: "干炸酱面", p: 9000 },
+        { ko: "고추짬뽕", en: "Chili jjamppong", ja: "唐辛子チャンポン", zh: "辣椒海鲜面", p: 11000 }
+      ]
+    },
+    {
+      id: "sambokdang", area: "jeju", sub: { ko: "제주 서문시장", en: "Seomun Market, Jeju", ja: "済州・西門市場", zh: "济州 西门市场" },
+      year: 1973, lat: 33.511708, lng: 126.518041, addr: "제주 제주시 서문로 66", phone: "064-752-2475",
+      cat: "bakery", badges: [],
+      name: { ko: "삼복당", en: "Sambokdang", ja: "サンボクダン", zh: "三福堂" },
+      story: {
+        ko: "1973년 서문시장 옆에서 문을 연 동네 빵집입니다. 단팥빵·소보루빵·고로케를 당일 생산해 팔며, 할머니에 이어 딸과 손녀가 이어 운영합니다.",
+        en: "A neighborhood bakery beside Seomun Market since 1973. Red-bean buns, soboro buns and croquettes are baked fresh daily, now run by the daughter and granddaughter.",
+        ja: "1973年に西門市場の隣で開業した町のパン屋。あんパン・ソボロパン・コロッケパンを毎日作り、おばあさんから娘と孫へと続いています。",
+        zh: "1973年在西门市场旁开业的街坊面包店，红豆面包、酥粒面包、可乐饼每日现做，已由女儿和孙女接班。"
+      },
+      tip: {
+        ko: "방부제를 쓰지 않아 당일 판매분만 구워요. 오전에 가면 갓 나온 빵을 만날 수 있습니다.",
+        en: "No preservatives, so only the day's batch is baked. Go in the morning for bread straight from the oven.",
+        ja: "保存料を使わずその日の分だけ焼きます。午前中なら焼きたてのパンに出会えます。",
+        zh: "不加防腐剂，只做当天份量。上午去能买到刚出炉的面包。"
+      },
+      menus: [
+        { ko: "단팥빵", en: "Red-bean bun", ja: "あんパン", zh: "红豆面包", p: 900 },
+        { ko: "고로케", en: "Croquette", ja: "コロッケパン", zh: "可乐饼", p: 2500 }
+      ]
+    },
+    {
+      id: "gyori-gimbap", area: "gn-gb", sub: { ko: "경주 탑동", en: "Tap-dong, Gyeongju", ja: "慶州・塔洞", zh: "庆州 塔洞" },
+      year: 1964, lat: 35.821693, lng: 129.210789, addr: "경북 경주시 탑리3길 2", phone: "054-772-1259",
+      cat: "noodle", badges: [],
+      name: { ko: "교리김밥", en: "Gyori Gimbap", ja: "キョリキンパ", zh: "校里紫菜包饭" },
+      story: {
+        ko: "1964년 경주 교촌마을 구멍가게로 시작해 1970년대부터 김밥을 팔기 시작한 집입니다. 얇은 계란지단을 올린 담백한 김밥이 대표이며 2020년 탑동으로 옮겼습니다.",
+        en: "Began as a small shop in Gyeongju's Gyochon Village in 1964 and started selling gimbap in the 1970s. The plain roll with a thin egg crepe is the signature; it moved to Tap-dong in 2020.",
+        ja: "1964年に慶州・校村の駄菓子屋として始まり、1970年代からキンパを売り始めた店。薄焼き卵をのせた素朴なキンパが看板で、2020年に塔洞へ移転しました。",
+        zh: "1964年从庆州校村的小卖部起步，1970年代开始卖紫菜包饭。铺薄蛋皮的清爽紫菜包饭是招牌，2020年搬到塔洞。"
+      },
+      tip: {
+        ko: "김밥은 1인 1줄이 기본이고 잔치국수·떡볶이를 함께 시켜요. 주말엔 줄이 길어 포장 주문도 좋습니다.",
+        en: "One roll per person is the norm, with banquet noodles and tteokbokki on the side. Weekends are crowded, so takeout is a good option.",
+        ja: "キンパは1人1本が基本で、祝い麺やトッポッキを一緒に注文します。週末は混むのでテイクアウトもおすすめです。",
+        zh: "紫菜包饭一人一卷为基本，常配宴席面和炒年糕一起点。周末排队较长，打包也不错。"
+      },
+      menus: [
+        { ko: "김밥", en: "Gimbap (seaweed rice roll)", ja: "キンパ", zh: "紫菜包饭", p: 4500 },
+        { ko: "잔치국수", en: "Janchi-guksu (banquet noodles)", ja: "祝い麺", zh: "宴席面", p: 8000 }
+      ]
+    },
+    {
+      id: "hayeonok", area: "gn-gb", sub: { ko: "경남 진주", en: "Jinju, Gyeongnam", ja: "慶南・晋州", zh: "庆南 晋州" },
+      year: 1945, lat: 35.193900, lng: 128.060686, addr: "경남 진주시 진주대로 1317-20", phone: "055-746-0525",
+      cat: "noodle", badges: [],
+      name: { ko: "하연옥", en: "Hayeonok", ja: "ハヨンオク", zh: "河莲玉" },
+      story: {
+        ko: "1945년 진주 중앙시장 '부산식육식당'으로 시작해 3대째 진주냉면을 잇는 집입니다. 해물과 쇠고기로 2박 3일 육수를 내고 쇠고기 육전을 고명으로 올립니다.",
+        en: "Started in 1945 as a market eatery in Jinju and now in its third generation of Jinju-style cold noodles. Seafood and beef broth simmers for two nights and three days, topped with a beef fritter.",
+        ja: "1945年に晋州中央市場の食堂として始まり、3代続く晋州冷麺の店。海鮮と牛肉で2泊3日スープを煮出し、牛肉のチヂミを具としてのせます。",
+        zh: "1945年从晋州中央市场的食店起步，三代传承晋州冷面。海鲜和牛肉汤熬两夜三天，上铺牛肉煎饼作浇头。"
+      },
+      tip: {
+        ko: "진주냉면은 멸치·해물 육수라 평양냉면과 맛이 달라요. 육전을 먼저 맛보고 면을 비벼 드세요.",
+        en: "Jinju cold noodles use anchovy and seafood broth, so the taste differs from Pyongyang style. Taste the beef fritter first, then mix the noodles.",
+        ja: "晋州冷麺は煮干しと海鮮のスープなので、平壌冷麺とは味が違います。牛肉のチヂミを先に味わってから麺を混ぜてどうぞ。",
+        zh: "晋州冷面用鳀鱼海鲜汤，味道与平壤冷面不同。先尝牛肉煎饼，再把面拌开吃。"
+      },
+      menus: [
+        { ko: "진주냉면", en: "Jinju naengmyeon", ja: "晋州冷麺", zh: "晋州冷面", p: 14000 },
+        { ko: "육전", en: "Yukjeon (beef fritter)", ja: "牛肉のチヂミ", zh: "牛肉煎饼", p: 20000 }
+      ]
+    },
+    {
+      id: "maehyang-tongdak", area: "gg-ic", sub: { ko: "수원 통닭거리", en: "Suwon Chicken Street", ja: "水原・チキン通り", zh: "水原 炸鸡街" },
+      year: 1971, lat: 37.281681, lng: 127.017890, addr: "경기 수원시 팔달구 수원천로 317", phone: "031-255-3584",
+      cat: "meat", badges: [],
+      name: { ko: "매향통닭", en: "Maehyang Tongdak", ja: "メヒャン鶏", zh: "梅香炸鸡" },
+      story: {
+        ko: "1971년 수원 통닭거리에서 문을 연 통닭집입니다. 튀김옷 없이 생닭 한 마리를 통째로 가마솥 기름에 튀기는 옛 방식 그대로입니다.",
+        en: "A fried-chicken house opened on Suwon's Chicken Street in 1971. It still fries a whole chicken without batter, one bird at a time, in a cauldron of oil.",
+        ja: "1971年に水原チキン通りで開業した鶏の唐揚げ店。衣をつけず、一羽丸ごと釜の油で揚げる昔ながらの方式を守ります。",
+        zh: "1971年在水原炸鸡街开业的炸鸡店，沿用不加裹粉、整只鸡下大锅油的老做法。"
+      },
+      tip: {
+        ko: "통닭은 한 마리가 커서 2~3명이 나눠 먹기 좋고, 양념은 따로 요청하세요. 주말 저녁엔 줄이 깁니다.",
+        en: "A whole chicken is big enough for two or three; ask for the seasoning on the side. Weekend evenings bring long lines.",
+        ja: "1羽が大きいので2〜3人で分けるのがおすすめ。味付けは別に頼めます。週末の夜は行列ができます。",
+        zh: "一整只鸡够两三人分食，调料可另要。周末晚上排队较长。"
+      },
+      menus: [
+        { ko: "통닭", en: "Whole fried chicken", ja: "丸揚げチキン", zh: "整只炸鸡", p: 22000 }
+      ]
+    },
+    {
+      id: "sinseongnu", area: "gg-ic", sub: { ko: "인천 신포동", en: "Sinpo-dong, Incheon", ja: "仁川・新浦洞", zh: "仁川 新浦洞" },
+      year: 1947, lat: 37.469783, lng: 126.626426, addr: "인천 제물포구 우현로 19-14", phone: "032-772-4463",
+      cat: "noodle", badges: [],
+      name: { ko: "신성루", en: "Sinseongnu", ja: "シンソンヌ", zh: "新盛楼" },
+      story: {
+        ko: "1947년 인천 신생동에서 문을 연 중국집으로 3대째 운영 중입니다. 고추기름 없이 맑고 담백한 '하얀 짬뽕'과 중국식 계란말이 짜춘권이 대표입니다.",
+        en: "A Chinese restaurant open since 1947 in Incheon, now in its third generation. Its 'white jjamppong' is clear and mild with no chili oil, and the Chinese-style rolled omelet jjachun-gwon is another signature.",
+        ja: "1947年に仁川で開業し3代続く中華料理店。唐辛子油を使わない澄んだ「白チャンポン」と、中国風卵焼きのジャチュングォンが看板です。",
+        zh: "1947年在仁川开业、传承三代的中餐馆。不放辣椒油的清汤“白海鲜面”和北京式蛋卷是招牌。"
+      },
+      tip: {
+        ko: "하얀 짬뽕은 담백하니 후추·간장으로 간을 맞추고, 짜춘권은 꼭 함께 시켜 보세요.",
+        en: "The white jjamppong is mild; season with pepper or soy sauce, and be sure to order the jjachun-gwon.",
+        ja: "白チャンポンはあっさりなので胡椒や醤油で味を整え、ジャチュングォンはぜひ一緒に注文してください。",
+        zh: "白海鲜面清淡，可用胡椒或酱油调味，蛋卷一定要一起点。"
+      },
+      menus: [
+        { ko: "하얀 삼선짬뽕", en: "White seafood jjamppong", ja: "白海鮮チャンポン", zh: "白海鲜面", p: 11000 },
+        { ko: "짜춘권", en: "Jjachun-gwon (Chinese rolled omelet)", ja: "ジャチュングォン（卵焼き）", zh: "蛋卷", p: 25000 }
+      ]
+    },
+    {
+      id: "pyeongyangok-ic", area: "gg-ic", sub: { ko: "인천 신흥동", en: "Sinheung-dong, Incheon", ja: "仁川・新興洞", zh: "仁川 新兴洞" },
+      year: 1945, lat: 37.464001, lng: 126.639883, addr: "인천 제물포구 도원로8번길 68", phone: "032-882-4646",
+      cat: "soup", badges: [],
+      name: { ko: "평양옥", en: "Pyeongyangok", ja: "ピョンヤンオク", zh: "平壤屋" },
+      story: {
+        ko: "1945년 인천 신흥동에 문을 연 해장국집입니다. 소갈비와 얼갈이를 푹 고아 낸 맵지 않은 해장국이 대표입니다.",
+        en: "A hangover-soup house opened in Sinheung-dong, Incheon in 1945. Its mild haejangguk is simmered with beef ribs and fresh napa greens.",
+        ja: "1945年に仁川・新興洞で開業したヘジャングクの店。牛カルビと若い白菜をじっくり煮込んだ辛くないスープが看板です。",
+        zh: "1945年在仁川新兴洞开业的醒酒汤店，牛排骨和嫩白菜久炖的不辣汤是招牌。"
+      },
+      tip: {
+        ko: "국물이 맵지 않으니 아침 해장으로 좋아요. 주차 공간이 좁아 근처 공영주차장을 이용하세요.",
+        en: "The soup is not spicy, so it works well as a morning pick-me-up. Parking is tight; use a nearby public lot.",
+        ja: "スープは辛くないので朝の一杯にぴったり。駐車場が狭いので近くの公営駐車場を利用しましょう。",
+        zh: "汤不辣，适合早上醒酒。停车位较窄，请用附近公营停车场。"
+      },
+      menus: [
+        { ko: "해장국", en: "Haejangguk", ja: "ヘジャングク", zh: "醒酒汤", p: 11000 }
+      ]
+    }
+  ]
+};
+
+</script>
+<script>
+/* 백년노포 파인더 — app.js */
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "baeknyeon-nopo.v1";
+  var LANGS = ["ko", "en", "ja", "zh"];
+  var HTML_LANG = { ko: "ko", en: "en", ja: "ja", zh: "zh-CN" };
+  var THIS_YEAR = new Date().getFullYear();
+
+  var T = {
+    ko: {
+      appName: "백년노포 파인더", tabFind: "찾기", tabStamps: "내 스탬프", tabGuide: "가이드",
+      install: "📲 앱 설치", introLink: "소개",
+      findTitle: "내 주변 오래된 노포",
+      findLead: "현재 위치나 여행지 기준점을 고르면, 오래된 유명 노포와 백년가게 43곳을 가까운 순으로 보여 줍니다.",
+      gpsBtn: "내 위치로 찾기", gpsLoading: "위치 확인 중…",
+      landmarkLabel: "주요 역·관광지에서 찾기", landmarkPlaceholder: "역·관광지 선택",
+      locNone: "아직 기준 위치가 없습니다. GPS 버튼을 누르거나, 위에서 역·관광지를 고르세요.",
+      locGps: "현재 위치 기준 · 가까운 순으로 정렬합니다.",
+      locLandmark: "{name} 기준 · 가까운 순으로 정렬합니다.",
+      locErrDenied: "위치 권한이 거부됐습니다. 브라우저 주소창의 권한을 허용으로 바꾸거나, 위에서 역·관광지를 골라 주세요.",
+      locErrUnavailable: "지금 위치를 확인할 수 없습니다. 위에서 역·관광지를 골라 주세요.",
+      locErrTimeout: "위치 확인 시간이 초과됐습니다. 다시 눌러 보거나, 위에서 역·관광지를 골라 주세요.",
+      locErrUnsupported: "이 브라우저는 위치 기능을 지원하지 않습니다. 위에서 역·관광지를 골라 주세요.",
+      sortLabel: "정렬", sortDistance: "가까운 순", sortYear: "오래된 순", sortName: "이름순",
+      filterArea: "지역", filterCat: "업종", chipAll: "전체",
+      emptyTitle: "조건에 맞는 노포가 없습니다", emptyText: "지역이나 업종 필터를 '전체'로 바꿔 다시 찾아보세요.", emptyReset: "필터 모두 지우기",
+      summary: "{shown}곳 / 전체 {total}곳 · {sort}",
+      stampsTitle: "내 스탬프 · 가고 싶은 노포",
+      stampsLead: "찜한 노포와 다녀온 노포, 한줄 후기를 이 기기에 저장합니다. 서버로 보내지 않습니다.",
+      statWish: "가고 싶은 노포", statVisited: "방문 완료", statMemo: "한줄 후기",
+      wishHeading: "가고 싶은 노포", wishSub: "찾기 탭에서 찜 버튼을 누르면 여기에 모입니다.", wishEmpty: "아직 찜한 노포가 없습니다.",
+      visitedHeading: "다녀온 노포 · 한줄 후기", visitedSub: "'방문 완료'를 누르면 스탬프가 찍히고, 한줄 후기를 남길 수 있습니다.", visitedEmpty: "아직 방문 완료한 노포가 없습니다.",
+      dataHeading: "백업과 복원", dataSub: "찜·방문 스탬프·후기를 JSON 파일로 내려받아 다른 기기에서 그대로 되살릴 수 있습니다.",
+      exportBtn: "JSON 내려받기", importBtn: "JSON 복원", clearBtn: "전체 비우기",
+      guideTitle: "노포 가이드 · 출처",
+      guideLead: "수록한 가게는 어떻게 골랐고, 배지는 무슨 뜻이며, 방문 전에 무엇을 확인해야 하는지 정리했습니다.",
+      g1Title: "이 앱의 데이터",
+      g1Body1: "2026년 12월 기준으로 창업 연도를 언론 보도나 공공기관 자료에서 확인한 전국 노포·백년가게 43곳입니다. 좌표와 주소는 카카오맵·구글맵 장소 조회값을 썼습니다.",
+      g1Body2: "대표 메뉴 가격은 1인 기준 참고값입니다. 가게 사정으로 가격·메뉴·영업시간이 자주 바뀌니 방문 전에 지도 앱이나 전화로 확인하세요.",
+      g2Title: "배지 안내",
+      badgeBaeknyeon: "백년가게", badgeBaeknyeonDesc: "중소벤처기업부·소상공인시장진흥공단이 업력 30년 이상의 우수 가게를 선정해 붙이는 지정",
+      badgeFuture: "서울미래유산", badgeFutureDesc: "서울시가 근현대 생활사를 담은 노포로 지정한 가게",
+      badgeMichelin: "미쉐린", badgeMichelinDesc: "미쉐린 가이드 서울 빕구르망(합리적인 가격의 맛집) 또는 가이드 선정 식당",
+      badgeNopo: "노포", badgeNopoDesc: "창업 연도가 확인된 오래된 가게(지정 배지 없음)",
+      g3Title: "방문 전에 확인할 것",
+      g3a: "영업시간·휴무일은 노포일수록 자주 바뀌고, 재료가 떨어지면 조기 마감합니다. 오전~점심 일찍 가는 편이 안전합니다.",
+      g3b: "웨이팅이 있는 집은 이름을 적거나 번호표를 받는 곳이 많습니다. 점심 12시 전후와 주말 저녁은 피하세요.",
+      g3c: "현금만 받거나 카드 단말이 1대인 노포가 있습니다. 가게 전화번호는 상세 화면에서 바로 누를 수 있습니다.",
+      g3d: "모르는 메뉴는 '보여주기 카드'를 화면에 띄워 기사님이나 직원에게 그대로 보여 주세요.",
+      g4Title: "출처",
+      src1Name: "중소벤처기업부·소상공인시장진흥공단, 전국 백년가게 지정리스트 (공공데이터포털 15132695)",
+      src2Name: "미쉐린 가이드 서울 노포·빕구르망 목록",
+      src3Name: "서울특별시 서울미래유산 (식당 50선)",
+      src4Name: "한국관광공사 대한민국 구석구석 · 각 지자체 향토음식 자료",
+      src5Name: "각 가게 창업 연도를 다룬 언론 보도(연합뉴스·한국일보·중앙일보·경향신문·전북일보 등)",
+      g5Title: "위치와 개인정보",
+      g5Body: "'내 위치로 찾기'는 브라우저 위치 권한을 한 번만 요청하고, 거리 계산은 이 기기 안에서만 합니다. 위치·찜·후기는 서버로 보내지 않으며, 찜과 스탬프는 브라우저 저장소(localStorage)에만 남습니다. 기록은 '백업과 복원'에서 JSON으로 내려받거나 전체 비울 수 있습니다.",
+      g6Title: "업데이트", footNote: "이 앱의 정보는 참고용입니다. 영업시간·가격·휴무는 방문 전에 확인하세요.", footIntro: "소개 페이지",
+      showTitle: "택시 기사님·주문용 보여주기 카드", close: "닫기",
+      sinceTpl: "Since {year} · {n}년 전통",
+      actDetail: "자세히", actShow: "보여주기 카드", actWish: "찜", actWishOn: "찜됨", actStamp: "방문 완료", actStampOn: "방문 완료됨",
+      mapLabel: "길찾기", mapNaver: "네이버지도", mapKakao: "카카오맵", mapGoogle: "구글맵",
+      detailStory: "가게 이야기", detailMenus: "대표 메뉴 (참고 가격)", detailTip: "주문 꿀팁", detailPlace: "주소·전화", detailCall: "전화 걸기",
+      detailNote: "가격은 1인 기준 참고값이며 실제와 다를 수 있습니다.",
+      showKickerTaxi: "택시 기사님께", showAddrPhrase: "이 주소로 가 주세요", showKickerOrder: "주문할 때", showMenuPhrase: "이 메뉴로 주세요",
+      showGuide: "화면을 기사님이나 직원에게 그대로 보여 주세요. 위쪽은 가게 이름과 주소, 아래쪽은 대표 메뉴입니다.",
+      toastInstalled: "앱을 설치했습니다.",
+      toastWishOn: "찜 목록에 담았습니다.", toastWishOff: "찜을 뺐습니다.", toastStampOn: "방문 스탬프를 찍었습니다.", toastStampOff: "방문 스탬프를 취소했습니다.",
+      toastMemoSaved: "한줄 후기를 저장했습니다.", toastExported: "JSON 파일을 내려받았습니다.", toastImported: "JSON 백업을 복원했습니다.",
+      toastImportErr: "백업 파일을 읽지 못했습니다. 이 앱에서 내려받은 JSON인지 확인하세요.", toastCleared: "기록을 모두 비웠습니다.",
+      toastInstallHint: "브라우저 메뉴에서 '홈 화면에 추가' 또는 '앱 설치'를 고르면 앱처럼 열 수 있습니다.",
+      confirmClear: "찜·방문 스탬프·후기를 모두 지울까요? 되돌릴 수 없습니다.",
+      memoPlaceholder: "한줄 후기 (예: 설렁탕 국물이 진함)", memoSave: "후기 저장", view: "보기", wishRemove: "찜 빼기", stampCancel: "방문 취소",
+      memoDelete: "후기 지우기", phone: "전화", priceUnit: "원", yearsUnit: "년",
+      allAreas: "전체",
+      distM: "{n} m", distKm: "{n} km"
+    },
+    en: {
+      appName: "Baeknyeon Nopo Finder", tabFind: "Find", tabStamps: "My Stamps", tabGuide: "Guide",
+      install: "📲 Install app", introLink: "About",
+      findTitle: "Old eateries near you",
+      findLead: "Pick your current location or a landmark, and see 43 historic eateries and century shops in order of distance.",
+      gpsBtn: "Find my location", gpsLoading: "Checking location…",
+      landmarkLabel: "Or pick a station or landmark", landmarkPlaceholder: "Choose a station or landmark",
+      locNone: "No reference point yet. Tap the GPS button, or pick a station or landmark above.",
+      locGps: "Using your current location · sorted by distance.",
+      locLandmark: "From {name} · sorted by distance.",
+      locErrDenied: "Location permission was denied. Allow location in your browser settings, or pick a station or landmark above.",
+      locErrUnavailable: "Your location is unavailable now. Pick a station or landmark above.",
+      locErrTimeout: "Location check timed out. Try again, or pick a station or landmark above.",
+      locErrUnsupported: "This browser does not support location. Pick a station or landmark above.",
+      sortLabel: "Sort", sortDistance: "Nearest", sortYear: "Oldest", sortName: "Name",
+      filterArea: "Area", filterCat: "Type", chipAll: "All",
+      emptyTitle: "No eateries match these filters", emptyText: "Set the area or type filter back to 'All' and search again.", emptyReset: "Clear all filters",
+      summary: "{shown} of {total} places · {sort}",
+      stampsTitle: "My stamps & saved places",
+      stampsLead: "Saved places, visited stamps and one-line notes stay on this device. Nothing is sent to a server.",
+      statWish: "Saved", statVisited: "Visited", statMemo: "Notes",
+      wishHeading: "Want to visit", wishSub: "Tap the save button on a place in the Find tab and it lands here.", wishEmpty: "No saved places yet.",
+      visitedHeading: "Visited · one-line notes", visitedSub: "Mark a place visited to stamp it and leave a one-line note.", visitedEmpty: "No visited places yet.",
+      dataHeading: "Backup & restore", dataSub: "Download your saves, stamps and notes as a JSON file and restore them on another device.",
+      exportBtn: "Download JSON", importBtn: "Restore JSON", clearBtn: "Clear all",
+      guideTitle: "Guide & sources",
+      guideLead: "How these places were chosen, what the badges mean, and what to check before you go.",
+      g1Title: "About the data",
+      g1Body1: "43 historic eateries across Korea whose founding years were confirmed in press reports or public records as of December 2026. Coordinates and addresses come from Kakao Map and Google Maps listings.",
+      g1Body2: "Menu prices are per-person guides. Prices, menus and hours change often, so check a map app or call ahead.",
+      g2Title: "Badges",
+      badgeBaeknyeon: "Baeknyeon Gage", badgeBaeknyeonDesc: "Century shop designation for outstanding businesses 30+ years old (Ministry of SMEs and Startups)",
+      badgeFuture: "Seoul Future Heritage", badgeFutureDesc: "Old eateries designated by Seoul for their modern heritage value",
+      badgeMichelin: "Michelin", badgeMichelinDesc: "Michelin Guide Seoul Bib Gourmand or Guide-selected restaurant",
+      badgeNopo: "Historic", badgeNopoDesc: "Confirmed founding year, no official designation",
+      g3Title: "Before you go",
+      g3a: "Hours and closing days change often at old restaurants, and they close early when ingredients run out. Go in the morning or early for lunch.",
+      g3b: "Popular places take names or give queue tickets. Avoid around noon and weekend evenings.",
+      g3c: "Some old shops take cash only or have one card terminal. Tap the phone number in the detail view to call.",
+      g3d: "If you are unsure what to order, open the 'Show card' and hold up your screen to the driver or staff.",
+      g4Title: "Sources",
+      src1Name: "Ministry of SMEs and Startups / SEMAS, national Baeknyeon Gage list (data.go.kr 15132695)",
+      src2Name: "Michelin Guide Seoul — old restaurants and Bib Gourmand list",
+      src3Name: "Seoul Metropolitan Government, Seoul Future Heritage (50 restaurants)",
+      src4Name: "Korea Tourism Organization VisitKorea and regional local-food archives",
+      src5Name: "Press reports on each restaurant's founding year (Yonhap, Hankook Ilbo, JoongAng Ilbo, Kyunghyang Shinmun, Jeonbuk Ilbo and others)",
+      g5Title: "Location & privacy",
+      g5Body: "'Find my location' asks for browser location permission once, and distance is calculated only on this device. Location, saves and notes are never sent to a server; they stay in browser storage (localStorage). Use 'Backup & restore' to export JSON or clear everything.",
+      g6Title: "Updated", footNote: "This app is for reference. Check hours, prices and closing days before you visit.", footIntro: "About page",
+      showTitle: "Show-to-driver / ordering card", close: "Close",
+      sinceTpl: "Since {year} · {n} years",
+      actDetail: "Details", actShow: "Show card", actWish: "Save", actWishOn: "Saved", actStamp: "Mark visited", actStampOn: "Visited",
+      mapLabel: "Maps", mapNaver: "Naver Map", mapKakao: "Kakao Map", mapGoogle: "Google Maps",
+      detailStory: "The story", detailMenus: "Signature menu (guide price)", detailTip: "Ordering tips", detailPlace: "Address & phone", detailCall: "Call",
+      detailNote: "Prices are per-person guides and may differ.",
+      showKickerTaxi: "For the taxi driver", showAddrPhrase: "Please take me to this address", showKickerOrder: "When ordering", showMenuPhrase: "This one, please",
+      showGuide: "Show this screen as it is to the driver or staff. The top is the name and address; the bottom is the signature menu.",
+      toastInstalled: "App installed.",
+      toastWishOn: "Saved to your list.", toastWishOff: "Removed from saved.", toastStampOn: "Visited stamp added.", toastStampOff: "Visited stamp removed.",
+      toastMemoSaved: "Note saved.", toastExported: "JSON file downloaded.", toastImported: "Backup restored.",
+      toastImportErr: "Could not read that backup. Check that it is a JSON file exported by this app.", toastCleared: "All records cleared.",
+      toastInstallHint: "Use your browser menu and choose 'Add to Home screen' or 'Install app' to open it like an app.",
+      confirmClear: "Delete all saved places, stamps and notes? This cannot be undone.",
+      memoPlaceholder: "One-line note (e.g. rich beef broth)", memoSave: "Save note", view: "View", wishRemove: "Remove", stampCancel: "Undo visit",
+      memoDelete: "Delete note", phone: "Phone", priceUnit: " KRW", yearsUnit: " yrs",
+      allAreas: "All",
+      distM: "{n} m", distKm: "{n} km"
+    },
+    ja: {
+      appName: "百年老舗ファインダー", tabFind: "探す", tabStamps: "マイスタンプ", tabGuide: "ガイド",
+      install: "📲 インストール", introLink: "紹介",
+      findTitle: "近くの老舗",
+      findLead: "現在地または旅先の基準地点を選ぶと、歴史ある有名老舗と百年店43軒を近い順に表示します。",
+      gpsBtn: "現在地で探す", gpsLoading: "位置を確認中…",
+      landmarkLabel: "主な駅・観光地から探す", landmarkPlaceholder: "駅・観光地を選択",
+      locNone: "基準地点がまだありません。GPSボタンを押すか、上で駅・観光地を選んでください。",
+      locGps: "現在地を基準に、近い順で並べています。",
+      locLandmark: "{name}を基準に、近い順で並べています。",
+      locErrDenied: "位置情報の許可が拒否されました。ブラウザの設定で許可するか、上で駅・観光地を選んでください。",
+      locErrUnavailable: "現在の位置を取得できません。上で駅・観光地を選んでください。",
+      locErrTimeout: "位置の確認がタイムアウトしました。もう一度押すか、上で駅・観光地を選んでください。",
+      locErrUnsupported: "このブラウザは位置情報に対応していません。上で駅・観光地を選んでください。",
+      sortLabel: "並び替え", sortDistance: "近い順", sortYear: "古い順", sortName: "名前順",
+      filterArea: "地域", filterCat: "業種", chipAll: "すべて",
+      emptyTitle: "条件に合う老舗がありません", emptyText: "地域や業種のフィルターを「すべて」に戻して探し直してください。", emptyReset: "フィルターをすべて解除",
+      summary: "{shown}軒 / 全{total}軒 · {sort}",
+      stampsTitle: "マイスタンプ・行きたい老舗",
+      stampsLead: "保存した老舗、訪問済みの老舗、ひとことメモはこの端末に保存されます。サーバーには送信しません。",
+      statWish: "行きたい老舗", statVisited: "訪問済み", statMemo: "ひとことメモ",
+      wishHeading: "行きたい老舗", wishSub: "探すタブで保存ボタンを押すと、ここに集まります。", wishEmpty: "保存した老舗はまだありません。",
+      visitedHeading: "訪問した老舗・ひとことメモ", visitedSub: "「訪問済みにする」を押すとスタンプが押され、ひとことメモを残せます。", visitedEmpty: "訪問済みの老舗はまだありません。",
+      dataHeading: "バックアップと復元", dataSub: "保存・訪問スタンプ・メモをJSONファイルに保存し、別の端末でそのまま復元できます。",
+      exportBtn: "JSONを保存", importBtn: "JSONを復元", clearBtn: "すべて消す",
+      guideTitle: "老舗ガイド・出典",
+      guideLead: "掲載店の選び方、バッジの意味、訪問前に確認したいことをまとめました。",
+      g1Title: "このアプリのデータ",
+      g1Body1: "2026年12月時点で、創業年を報道や公的資料で確認した全国の老舗・百年店43軒です。座標と住所はKakaoマップ・Googleマップの掲載値を用いました。",
+      g1Body2: "看板メニューの価格は1人前の参考値です。価格・メニュー・営業時間は変わりやすいので、訪問前に地図アプリや電話で確認してください。",
+      g2Title: "バッジの意味",
+      badgeBaeknyeon: "百年店", badgeBaeknyeonDesc: "中小ベンチャー企業部・小商工人市場振興公団が創業30年以上の優良店を選定する制度",
+      badgeFuture: "ソウル未来遺産", badgeFutureDesc: "ソウル市が近現代の生活史を伝える老舗として指定した店",
+      badgeMichelin: "ミシュラン", badgeMichelinDesc: "ミシュランガイドソウルのビブグルマンまたはガイド選出店",
+      badgeNopo: "老舗", badgeNopoDesc: "創業年が確認された店（公的指定なし）",
+      g3Title: "訪問前に確認すること",
+      g3a: "営業時間や定休日は老舗ほど変わりやすく、材料が切れると早めに閉めます。午前〜昼早めが安心です。",
+      g3b: "人気店は名前を書いたり整理券をもらう所が多いです。昼12時前後と週末の夜は避けましょう。",
+      g3c: "現金のみ、またはカード端末が1台だけの老舗もあります。店の電話番号は詳細画面から押せます。",
+      g3d: "注文に迷ったら「見せるカード」を画面に表示し、運転手や店員にそのまま見せてください。",
+      g4Title: "出典",
+      src1Name: "中小ベンチャー企業部・小商工人市場振興公団、全国百年店指定リスト（data.go.kr 15132695）",
+      src2Name: "ミシュランガイドソウル 老舗・ビブグルマン一覧",
+      src3Name: "ソウル特別市 ソウル未来遺産（食堂50選）",
+      src4Name: "韓国観光公社 VisitKorea・各自治体の郷土料理資料",
+      src5Name: "各店の創業年を扱った報道（聯合ニュース・韓国日報・中央日報・京郷新聞・全北日報など）",
+      g5Title: "位置情報とプライバシー",
+      g5Body: "「現在地で探す」はブラウザの位置情報許可を一度だけ求め、距離の計算はこの端末内だけで行います。位置・保存・メモはサーバーに送信せず、ブラウザの保存領域（localStorage）にのみ残ります。「バックアップと復元」からJSONで保存したり、すべて消したりできます。",
+      g6Title: "更新", footNote: "このアプリの情報は参考用です。営業時間・価格・定休日は訪問前に確認してください。", footIntro: "紹介ページ",
+      showTitle: "運転手・注文用の見せるカード", close: "閉じる",
+      sinceTpl: "Since {year} · {n}年の歴史",
+      actDetail: "詳細", actShow: "見せるカード", actWish: "保存", actWishOn: "保存済み", actStamp: "訪問済みにする", actStampOn: "訪問済み",
+      mapLabel: "地図", mapNaver: "Naver地図", mapKakao: "Kakaoマップ", mapGoogle: "Googleマップ",
+      detailStory: "店の歴史", detailMenus: "看板メニュー（参考価格）", detailTip: "注文のコツ", detailPlace: "住所・電話", detailCall: "電話する",
+      detailNote: "価格は1人前の参考値で、実際と異なる場合があります。",
+      showKickerTaxi: "タクシーの運転手さんへ", showAddrPhrase: "この住所までお願いします", showKickerOrder: "注文するとき", showMenuPhrase: "これをください",
+      showGuide: "画面をそのまま運転手や店員に見せてください。上は店名と住所、下は看板メニューです。",
+      toastInstalled: "アプリをインストールしました。",
+      toastWishOn: "保存リストに入れました。", toastWishOff: "保存を外しました。", toastStampOn: "訪問スタンプを押しました。", toastStampOff: "訪問スタンプを取り消しました。",
+      toastMemoSaved: "ひとことメモを保存しました。", toastExported: "JSONファイルを保存しました。", toastImported: "バックアップを復元しました。",
+      toastImportErr: "バックアップを読み込めませんでした。このアプリで保存したJSONか確認してください。", toastCleared: "記録をすべて消しました。",
+      toastInstallHint: "ブラウザのメニューから「ホーム画面に追加」または「アプリをインストール」を選ぶと、アプリのように開けます。",
+      confirmClear: "保存・訪問スタンプ・メモをすべて消しますか？ 元に戻せません。",
+      memoPlaceholder: "ひとことメモ（例：スープが濃厚）", memoSave: "メモを保存", view: "見る", wishRemove: "保存を外す", stampCancel: "訪問を取り消す",
+      memoDelete: "メモを削除", phone: "電話", priceUnit: "ウォン", yearsUnit: "年",
+      allAreas: "すべて",
+      distM: "{n} m", distKm: "{n} km"
+    },
+    zh: {
+      appName: "百年老铺寻访", tabFind: "寻找", tabStamps: "我的印章", tabGuide: "指南",
+      install: "📲 安装应用", introLink: "介绍",
+      findTitle: "你身边的百年老店",
+      findLead: "选择当前位置或旅行地标，按距离从近到远查看43家老字号名店和百年店铺。",
+      gpsBtn: "用我的位置查找", gpsLoading: "正在定位…",
+      landmarkLabel: "或从车站·景点查找", landmarkPlaceholder: "选择车站或景点",
+      locNone: "还没有参考位置。请点击GPS按钮，或在上方选择车站·景点。",
+      locGps: "以当前位置为准，按距离由近到远排序。",
+      locLandmark: "以{name}为准，按距离由近到远排序。",
+      locErrDenied: "位置权限被拒绝。请在浏览器设置中允许定位，或在上方选择车站·景点。",
+      locErrUnavailable: "当前无法获取位置。请在上方选择车站·景点。",
+      locErrTimeout: "定位超时。请再试一次，或在上方选择车站·景点。",
+      locErrUnsupported: "此浏览器不支持定位。请在上方选择车站·景点。",
+      sortLabel: "排序", sortDistance: "距离最近", sortYear: "年代最久", sortName: "名称",
+      filterArea: "地区", filterCat: "类型", chipAll: "全部",
+      emptyTitle: "没有符合条件的老店", emptyText: "请把地区或类型筛选改回“全部”再查找。", emptyReset: "清除全部筛选",
+      summary: "{shown}家 / 共{total}家 · {sort}",
+      stampsTitle: "我的印章·想去的百年老店",
+      stampsLead: "收藏的老店、到访印章和一句话点评只保存在本机，不会发送到服务器。",
+      statWish: "想去的店", statVisited: "已到访", statMemo: "一句话点评",
+      wishHeading: "想去的百年老店", wishSub: "在“寻找”页点收藏按钮，就会汇集到这里。", wishEmpty: "还没有收藏的老店。",
+      visitedHeading: "已到访·一句话点评", visitedSub: "点击“标记到访”即可盖上印章，并留下的一句话点评。", visitedEmpty: "还没有到访过的老店。",
+      dataHeading: "备份与恢复", dataSub: "把收藏、到访印章和点评导出为JSON文件，可在另一台设备上恢复。",
+      exportBtn: "下载JSON", importBtn: "恢复JSON", clearBtn: "全部清空",
+      guideTitle: "老店指南·来源",
+      guideLead: "这里说明收录标准、徽章含义以及到访前需要确认的事项。",
+      g1Title: "本应用的数据",
+      g1Body1: "截至2026年12月，共收录43家开业年份经媒体报道或公共资料确认的全韩老字号与百年店铺。坐标和地址取自Kakao地图·谷歌地图的地点信息。",
+      g1Body2: "招牌菜价格为每人参考价。价格、菜单和营业时间经常变动，到访前请用地图应用或电话确认。",
+      g2Title: "徽章说明",
+      badgeBaeknyeon: "百年店铺", badgeBaeknyeonDesc: "韩国中小风险企业部·小工商业者市场振兴公团评选的30年以上优秀店铺称号",
+      badgeFuture: "首尔未来遗产", badgeFutureDesc: "首尔市为承载近现代生活史的老店所指定的称号",
+      badgeMichelin: "米其林", badgeMichelinDesc: "米其林指南首尔必比登推介或入选餐厅",
+      badgeNopo: "老字号", badgeNopoDesc: "已确认开业年份的老店（无官方称号）",
+      g3Title: "到访前请确认",
+      g3a: "老店的营业时间和休息日变化较多，食材售完会提前打烊。上午或午餐早去较稳妥。",
+      g3b: "热门店多需写名字或取号排队。尽量避开中午12点前后和周末晚上。",
+      g3c: "有些老店只收现金或只有一台刷卡机。详情页可直接点击店铺电话。",
+      g3d: "拿不准点什么时，打开“展示卡”把屏幕直接给司机或店员看。",
+      g4Title: "来源",
+      src1Name: "韩国中小风险企业部·小工商业者市场振兴公团，全国百年店铺指定名单（data.go.kr 15132695）",
+      src2Name: "米其林指南首尔 老店·必比登推介名单",
+      src3Name: "首尔特别市 首尔未来遗产（餐厅50选）",
+      src4Name: "韩国观光公社 VisitKorea 及各地方乡土饮食资料",
+      src5Name: "涉及各店开业年份的媒体报道（联合新闻、韩国日报、中央日报、京乡新闻、全北日报等）",
+      g5Title: "位置与隐私",
+      g5Body: "“用我的位置查找”只向浏览器申请一次定位权限，距离计算只在你这台设备上进行。位置、收藏和点评不会发送到服务器，只保存在浏览器存储（localStorage）中。可在“备份与恢复”中导出JSON或全部清空。",
+      g6Title: "更新", footNote: "本应用信息仅供参考。营业时间、价格和休息日请到访前确认。", footIntro: "介绍页面",
+      showTitle: "给司机·点餐用的展示卡", close: "关闭",
+      sinceTpl: "始于{year}年 · {n}年历史",
+      actDetail: "详情", actShow: "展示卡", actWish: "收藏", actWishOn: "已收藏", actStamp: "标记到访", actStampOn: "已到访",
+      mapLabel: "导航", mapNaver: "Naver地图", mapKakao: "Kakao地图", mapGoogle: "谷歌地图",
+      detailStory: "老店故事", detailMenus: "招牌菜（参考价）", detailTip: "点单小贴士", detailPlace: "地址·电话", detailCall: "拨打电话",
+      detailNote: "价格为每人参考价，可能与实际不同。",
+      showKickerTaxi: "给出租车司机", showAddrPhrase: "请送我到这个地址", showKickerOrder: "点餐时", showMenuPhrase: "请给我这个",
+      showGuide: "请把屏幕直接给司机或店员看。上方是店名和地址，下方是招牌菜。",
+      toastInstalled: "已安装应用。",
+      toastWishOn: "已加入收藏。", toastWishOff: "已取消收藏。", toastStampOn: "已盖上到访印章。", toastStampOff: "已取消到访印章。",
+      toastMemoSaved: "已保存点评。", toastExported: "已下载JSON文件。", toastImported: "已恢复备份。",
+      toastImportErr: "无法读取备份文件。请确认是本应用导出的JSON。", toastCleared: "已清空全部记录。",
+      toastInstallHint: "在浏览器菜单中选择“添加到主屏幕”或“安装应用”，就能像应用一样打开。",
+      confirmClear: "要删除全部收藏、到访印章和点评吗？无法撤销。",
+      memoPlaceholder: "一句话点评（例：牛骨汤很浓）", memoSave: "保存点评", view: "查看", wishRemove: "取消收藏", stampCancel: "取消到访",
+      memoDelete: "删除点评", phone: "电话", priceUnit: "韩元", yearsUnit: "年",
+      allAreas: "全部",
+      distM: "{n} m", distKm: "{n} km"
+    }
+  };
+
+  var AREA_LABEL_OVERRIDE = null;
+
+  function t(key, vars) {
+    var s = (T[state.lang] && T[state.lang][key]) || T.ko[key] || key;
+    if (vars) {
+      Object.keys(vars).forEach(function (k) {
+        s = s.replace(new RegExp("\\{" + k + "\\}", "g"), String(vars[k]));
+      });
+    }
+    return s;
+  }
+
+  function byId(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  var PLACES = NOPO_DATA.places;
+  var AREAS = NOPO_DATA.areas;
+  var CATS = NOPO_DATA.cats;
+  var LANDMARKS = NOPO_DATA.landmarks;
+  var PLACE_BY_ID = {};
+  PLACES.forEach(function (p) { PLACE_BY_ID[p.id] = p; });
+  var AREA_BY_ID = {};
+  AREAS.forEach(function (a) { AREA_BY_ID[a.id] = a; });
+  var CAT_BY_ID = {};
+  CATS.forEach(function (c) { CAT_BY_ID[c.id] = c; });
+  var LANDMARK_BY_ID = {};
+  LANDMARKS.forEach(function (l) { LANDMARK_BY_ID[l.id] = l; });
+
+  var state = {
+    lang: "ko",
+    tab: "find",
+    area: "all",
+    cat: "all",
+    sort: "year",
+    ref: null,
+    landmarkId: "",
+    locStatus: "none",
+    locErrKey: "",
+    bookmarks: [],
+    visited: {},
+    detailId: null,
+    showId: null,
+    prevFocus: null
+  };
+
+  /* ── 저장 ───────────────────────────────── */
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      var d = JSON.parse(raw);
+      if (d && typeof d === "object") {
+        if (LANGS.indexOf(d.lang) !== -1) state.lang = d.lang;
+        if (Array.isArray(d.bookmarks)) state.bookmarks = d.bookmarks.filter(function (id) { return PLACE_BY_ID[id]; });
+        if (d.visited && typeof d.visited === "object") {
+          Object.keys(d.visited).forEach(function (id) {
+            if (!PLACE_BY_ID[id]) return;
+            var v = d.visited[id] || {};
+            state.visited[id] = { memo: typeof v.memo === "string" ? v.memo : "", at: typeof v.at === "string" ? v.at : new Date().toISOString() };
+          });
+        }
+        if (typeof d.landmarkId === "string" && LANDMARK_BY_ID[d.landmarkId]) {
+          state.landmarkId = d.landmarkId;
+          state.ref = { lat: LANDMARK_BY_ID[d.landmarkId].lat, lng: LANDMARK_BY_ID[d.landmarkId].lng, kind: "landmark", id: d.landmarkId };
+          state.locStatus = "landmark";
+          state.sort = "distance";
+        }
+        if (d.sort === "year" || d.sort === "name" || (d.sort === "distance" && state.ref)) state.sort = d.sort;
+      }
+    } catch (e) { /* 저장값이 깨졌으면 기본값으로 시작 */ }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        v: 1, lang: state.lang, sort: state.sort, landmarkId: state.landmarkId,
+        bookmarks: state.bookmarks, visited: state.visited
+      }));
+    } catch (e) { /* 저장 공간이 없으면 조용히 넘어감 */ }
+  }
+
+  /* ── 유틸 ───────────────────────────────── */
+  function nf(n) { return new Intl.NumberFormat(state.lang === "ko" ? "ko-KR" : state.lang === "ja" ? "ja-JP" : state.lang === "zh" ? "zh-CN" : "en-US").format(n); }
+  function fmtPrice(p) {
+    if (state.lang === "en") return "₩" + nf(p);
+    return nf(p) + t("priceUnit");
+  }
+  function loc(p, field) { return p[field][state.lang] || p[field].ko; }
+  function areaLabel(id) { var a = AREA_BY_ID[id]; return a ? (a[state.lang] || a.ko) : id; }
+  function catLabel(id) { var c = CAT_BY_ID[id]; return c ? (c[state.lang] || c.ko) : id; }
+  function sinceText(p) {
+    var n = THIS_YEAR - p.year;
+    return t("sinceTpl", { year: p.year, n: n });
+  }
+  function haversine(lat1, lng1, lat2, lng2) {
+    var R = 6371, toRad = Math.PI / 180;
+    var dLat = (lat2 - lat1) * toRad, dLng = (lng2 - lng1) * toRad;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.sqrt(a));
+  }
+  function distanceTo(p) {
+    if (!state.ref) return null;
+    return haversine(state.ref.lat, state.ref.lng, p.lat, p.lng);
+  }
+  function fmtDist(km) {
+    if (km < 1) return t("distM", { n: Math.max(1, Math.round(km * 1000)) });
+    return t("distKm", { n: km.toFixed(1) });
+  }
+  function refLabel() {
+    if (state.ref && state.ref.kind === "landmark" && LANDMARK_BY_ID[state.ref.id]) {
+      var l = LANDMARK_BY_ID[state.ref.id];
+      return l[state.lang] || l.ko;
+    }
+    return "";
+  }
+  function maps(p) {
+    return {
+      naver: "https://map.naver.com/p/search/" + encodeURIComponent(p.name.ko + " " + p.addr),
+      kakao: "https://map.kakao.com/link/to/" + encodeURIComponent(p.name.ko) + "," + p.lat + "," + p.lng,
+      google: "https://www.google.com/maps/search/?api=1&query=" + p.lat + "%2C" + p.lng
+    };
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = byId("toast");
+    el.textContent = msg;
+    el.setAttribute("data-hidden", "false");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.setAttribute("data-hidden", "true"); }, 3200);
+  }
+
+  /* ── 필터·정렬 ──────────────────────────── */
+  function visiblePlaces() {
+    var arr = PLACES.filter(function (p) {
+      return (state.area === "all" || p.area === state.area) && (state.cat === "all" || p.cat === state.cat);
+    });
+    if (state.sort === "distance" && state.ref) {
+      arr.sort(function (a, b) { return distanceTo(a) - distanceTo(b) || a.year - b.year; });
+    } else if (state.sort === "name") {
+      arr.sort(function (a, b) { return loc(a, "name").localeCompare(loc(b, "name"), state.lang); });
+    } else {
+      arr.sort(function (a, b) { return a.year - b.year || loc(a, "name").localeCompare(loc(b, "name")); });
+    }
+    return arr;
+  }
+
+  /* ── 카드 마크업 ────────────────────────── */
+  function badgesHtml(p) {
+    var out = [];
+    if (p.badges.indexOf("baeknyeon") !== -1) out.push('<span class="badge baeknyeon">' + esc(t("badgeBaeknyeon")) + "</span>");
+    if (p.badges.indexOf("future") !== -1) out.push('<span class="badge future">' + esc(t("badgeFuture")) + "</span>");
+    if (p.badges.indexOf("michelin") !== -1) out.push('<span class="badge michelin">' + esc(t("badgeMichelin")) + "</span>");
+    out.push('<span class="badge cat">' + esc(catLabel(p.cat)) + "</span>");
+    return out.join("");
+  }
+
+  function cardHtml(p) {
+    var m = maps(p);
+    var d = distanceTo(p);
+    var wished = state.bookmarks.indexOf(p.id) !== -1;
+    var visited = !!state.visited[p.id];
+    var menuTxt = p.menus.slice(0, 2).map(function (x) { return esc(x[state.lang] || x.ko) + " " + fmtPrice(x.p); }).join(" · ");
+    return '' +
+      '<article class="place-card" data-id="' + p.id + '">' +
+        '<div class="place-top">' +
+          '<div><h2 class="place-name">' + esc(loc(p, "name")) + '</h2>' +
+          '<p class="place-since">' + esc(sinceText(p)) + "</p></div>" +
+          (d === null ? "" : '<span class="dist">' + esc(fmtDist(d)) + "</span>") +
+        "</div>" +
+        '<div class="badges">' + badgesHtml(p) + "</div>" +
+        '<p class="meta-line"><span class="addr">' + esc(p.addr) + "</span></p>" +
+        '<p class="place-story">' + esc(loc(p, "story")) + "</p>" +
+        '<p class="place-menu"><b>' + esc(catLabel(p.cat)) + "</b> · " + menuTxt + "</p>" +
+        '<div class="actions">' +
+          '<button class="act-btn" type="button" data-act="detail" data-id="' + p.id + '">' + esc(t("actDetail")) + "</button>" +
+          '<button class="act-btn accent" type="button" data-act="show" data-id="' + p.id + '">' + esc(t("actShow")) + "</button>" +
+          '<button class="act-btn" type="button" data-act="wish" data-id="' + p.id + '" aria-pressed="' + (wished ? "true" : "false") + '">' + esc(wished ? t("actWishOn") : t("actWish")) + "</button>" +
+          '<button class="act-btn" type="button" data-act="stamp" data-id="' + p.id + '" aria-pressed="' + (visited ? "true" : "false") + '">' + esc(visited ? t("actStampOn") : t("actStamp")) + "</button>" +
+        "</div>" +
+        '<div class="map-links"><span class="map-label">' + esc(t("mapLabel")) + "</span>" +
+          '<a href="' + esc(m.naver) + '" target="_blank" rel="noopener">' + esc(t("mapNaver")) + "</a>" +
+          '<a href="' + esc(m.kakao) + '" target="_blank" rel="noopener">' + esc(t("mapKakao")) + "</a>" +
+          '<a href="' + esc(m.google) + '" target="_blank" rel="noopener">' + esc(t("mapGoogle")) + "</a>" +
+        "</div>" +
+      "</article>";
+  }
+
+  /* ── 렌더 ───────────────────────────────── */
+  function applyStaticText() {
+    document.documentElement.lang = HTML_LANG[state.lang];
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var k = el.getAttribute("data-i18n");
+      if (T[state.lang][k] !== undefined) el.textContent = T[state.lang][k];
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
+      var k = el.getAttribute("data-i18n-aria");
+      if (T[state.lang][k] !== undefined) el.setAttribute("aria-label", T[state.lang][k]);
+    });
+    document.title = t("appName") + " — " + t("findTitle");
+    byId("guide-updated").textContent = "2026-12 · 43" + (state.lang === "ko" ? "곳" : "");
+    document.querySelectorAll(".lang-btn").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-lang") === state.lang ? "true" : "false");
+    });
+  }
+
+  function renderLandmarkSelect() {
+    var sel = byId("landmark-select");
+    var html = '<option value="">' + esc(t("landmarkPlaceholder")) + "</option>";
+    LANDMARKS.forEach(function (l) {
+      html += '<option value="' + l.id + '">' + esc(l[state.lang] || l.ko) + "</option>";
+    });
+    sel.innerHTML = html;
+    sel.value = state.landmarkId || "";
+  }
+
+  function renderChips() {
+    var areaBox = byId("area-chips");
+    var html = '<span class="chip-label">' + esc(t("filterArea")) + "</span>";
+    html += '<button class="chip" type="button" data-area="all" aria-pressed="' + (state.area === "all" ? "true" : "false") + '">' + esc(t("chipAll")) + "</button>";
+    AREAS.forEach(function (a) {
+      html += '<button class="chip" type="button" data-area="' + a.id + '" aria-pressed="' + (state.area === a.id ? "true" : "false") + '">' + esc(a[state.lang] || a.ko) + "</button>";
+    });
+    areaBox.innerHTML = html;
+
+    var catBox = byId("cat-chips");
+    html = '<span class="chip-label">' + esc(t("filterCat")) + "</span>";
+    html += '<button class="chip" type="button" data-cat="all" aria-pressed="' + (state.cat === "all" ? "true" : "false") + '">' + esc(t("chipAll")) + "</button>";
+    CATS.forEach(function (c) {
+      html += '<button class="chip" type="button" data-cat="' + c.id + '" aria-pressed="' + (state.cat === c.id ? "true" : "false") + '">' + esc(c[state.lang] || c.ko) + "</button>";
+    });
+    catBox.innerHTML = html;
+  }
+
+  function renderSort() {
+    document.querySelectorAll(".seg-btn").forEach(function (b) {
+      var s = b.getAttribute("data-sort");
+      b.setAttribute("aria-pressed", s === state.sort ? "true" : "false");
+      if (s === "distance") b.disabled = !state.ref;
+    });
+  }
+
+  function renderLocStatus() {
+    var box = byId("loc-status");
+    var txt = byId("loc-status-text");
+    box.classList.toggle("err", state.locStatus === "err");
+    if (state.locStatus === "none") txt.textContent = t("locNone");
+    else if (state.locStatus === "loading") txt.textContent = t("gpsLoading");
+    else if (state.locStatus === "gps") txt.textContent = t("locGps");
+    else if (state.locStatus === "landmark") txt.textContent = t("locLandmark", { name: refLabel() });
+    else if (state.locStatus === "err") txt.textContent = t(state.locErrKey || "locErrUnavailable");
+  }
+
+  function renderList() {
+    var arr = visiblePlaces();
+    byId("list").innerHTML = arr.map(cardHtml).join("");
+    byId("empty").hidden = arr.length !== 0;
+    byId("result-summary").textContent = t("summary", {
+      shown: arr.length, total: PLACES.length,
+      sort: state.sort === "distance" ? t("sortDistance") : state.sort === "name" ? t("sortName") : t("sortYear")
+    });
+  }
+
+  function renderStamps() {
+    var wishIds = state.bookmarks.slice();
+    var visitedIds = Object.keys(state.visited).sort(function (a, b) {
+      return String(state.visited[b].at).localeCompare(String(state.visited[a].at));
+    });
+    byId("stat-wish").textContent = String(wishIds.length);
+    byId("stat-visited").textContent = String(visitedIds.length);
+    byId("stat-memo").textContent = String(visitedIds.filter(function (id) { return state.visited[id].memo.trim() !== ""; }).length);
+
+    var html = wishIds.map(function (id) {
+      var p = PLACE_BY_ID[id];
+      return '<div class="stamp-row" data-id="' + id + '">' +
+        '<div class="stamp-row-head"><div><p class="stamp-name">' + esc(loc(p, "name")) + '</p><p class="stamp-meta">' + esc(sinceText(p)) + " · " + esc(areaLabel(p.area)) + "</p></div></div>" +
+        '<div class="stamp-btns">' +
+          '<button class="act-btn" type="button" data-sact="view" data-id="' + id + '">' + esc(t("view")) + "</button>" +
+          '<button class="act-btn accent" type="button" data-sact="stamp" data-id="' + id + '">' + esc(t("actStamp")) + "</button>" +
+          '<button class="act-btn" type="button" data-sact="unwish" data-id="' + id + '">' + esc(t("wishRemove")) + "</button>" +
+        "</div></div>";
+    }).join("");
+    byId("wish-list").innerHTML = html;
+    byId("wish-empty").hidden = wishIds.length !== 0;
+
+    html = visitedIds.map(function (id) {
+      var p = PLACE_BY_ID[id];
+      var v = state.visited[id];
+      return '<div class="stamp-row" data-id="' + id + '">' +
+        '<div class="stamp-row-head"><div><p class="stamp-name">' + esc(loc(p, "name")) + '</p><p class="stamp-meta">' + esc(sinceText(p)) + " · " + esc(areaLabel(p.area)) + "</p></div></div>" +
+        '<form class="memo-form" data-memo-form="' + id + '">' +
+          '<label class="sr-only" for="memo-' + id + '">' + esc(t("memoPlaceholder")) + "</label>" +
+          '<input class="memo-input" id="memo-' + id + '" type="text" maxlength="80" autocomplete="off" placeholder="' + esc(t("memoPlaceholder")) + '" value="' + esc(v.memo) + '" data-memo-input="' + id + '">' +
+          '<button class="act-btn accent" type="submit">' + esc(t("memoSave")) + "</button>" +
+        "</form>" +
+        '<div class="stamp-btns">' +
+          '<button class="act-btn" type="button" data-sact="view" data-id="' + id + '">' + esc(t("view")) + "</button>" +
+          '<button class="act-btn" type="button" data-sact="unstamp" data-id="' + id + '">' + esc(t("stampCancel")) + "</button>" +
+        "</div></div>";
+    }).join("");
+    byId("visited-list").innerHTML = html;
+    byId("visited-empty").hidden = visitedIds.length !== 0;
+  }
+
+  function renderFind() {
+    renderLandmarkSelect();
+    renderChips();
+    renderSort();
+    renderLocStatus();
+    renderList();
+  }
+
+  function renderAll() {
+    applyStaticText();
+    renderFind();
+    renderStamps();
+    if (state.detailId) renderDetail(state.detailId);
+    if (state.showId) renderShowcard(state.showId);
+  }
+
+  /* ── 상세 모달 ──────────────────────────── */
+  function renderDetail(id) {
+    var p = PLACE_BY_ID[id];
+    if (!p) return;
+    var m = maps(p);
+    var wished = state.bookmarks.indexOf(id) !== -1;
+    var visited = !!state.visited[id];
+    byId("detail-title").textContent = loc(p, "name");
+    byId("detail-sub").textContent = sinceText(p) + " · " + (p.sub[state.lang] || p.sub.ko);
+    var menus = p.menus.map(function (x) {
+      return "<li><span>" + esc(x[state.lang] || x.ko) + '</span><span class="price">' + esc(fmtPrice(x.p)) + "</span></li>";
+    }).join("");
+    byId("detail-body").innerHTML = '' +
+      '<div class="badges">' + badgesHtml(p) + "</div>" +
+      '<div class="detail-block"><h3>' + esc(t("detailStory")) + "</h3><p>" + esc(loc(p, "story")) + "</p></div>" +
+      '<div class="detail-block"><h3>' + esc(t("detailMenus")) + '</h3><ul class="detail-menu">' + menus + "</ul></div>" +
+      '<div class="detail-block"><h3>' + esc(t("detailTip")) + "</h3><p>" + esc(loc(p, "tip")) + "</p></div>" +
+      '<div class="detail-block"><h3>' + esc(t("detailPlace")) + "</h3>" +
+        "<p>" + esc(p.addr) + "<br>" + esc(p.phone) + "</p></div>" +
+      '<div class="detail-actions">' +
+        '<button class="btn-primary" type="button" data-dact="show" data-id="' + id + '">' + esc(t("actShow")) + "</button>" +
+        '<button class="btn-quiet" type="button" data-dact="wish" data-id="' + id + '" aria-pressed="' + (wished ? "true" : "false") + '">' + esc(wished ? t("actWishOn") : t("actWish")) + "</button>" +
+        '<button class="btn-quiet" type="button" data-dact="stamp" data-id="' + id + '" aria-pressed="' + (visited ? "true" : "false") + '">' + esc(visited ? t("actStampOn") : t("actStamp")) + "</button>" +
+        '<a class="btn-ghost" href="tel:' + esc(p.phone.replace(/[^0-9+]/g, "")) + '">' + esc(t("detailCall")) + "</a>" +
+      "</div>" +
+      '<div class="detail-maps">' +
+        '<a href="' + esc(m.naver) + '" target="_blank" rel="noopener">' + esc(t("mapNaver")) + "</a>" +
+        '<a href="' + esc(m.kakao) + '" target="_blank" rel="noopener">' + esc(t("mapKakao")) + "</a>" +
+        '<a href="' + esc(m.google) + '" target="_blank" rel="noopener">' + esc(t("mapGoogle")) + "</a>" +
+      "</div>" +
+      '<p class="detail-about" style="margin-top:12px">' + esc(t("detailNote")) + "</p>";
+  }
+
+  function renderShowcard(id) {
+    var p = PLACE_BY_ID[id];
+    if (!p) return;
+    var menu = p.menus.map(function (x) { return esc(x.ko); }).join(" · ");
+    byId("showcard-body").innerHTML = '' +
+      '<p class="showcard-phrase" style="margin-bottom:10px">' + esc(t("showGuide")) + "</p>" +
+      '<div class="showcard">' +
+        '<p class="showcard-kicker">' + esc(t("showKickerTaxi")) + "</p>" +
+        '<p class="showcard-name">' + esc(p.name.ko) + "</p>" +
+        '<p class="showcard-addr">' + esc(p.addr) + "</p>" +
+        '<p class="showcard-addr">' + esc(t("showAddrPhrase")) + "</p>" +
+        '<div class="showcard-divider"></div>' +
+        '<p class="showcard-menu-label">' + esc(t("showKickerOrder")) + "</p>" +
+        '<p class="showcard-menu">' + menu + "</p>" +
+        '<p class="showcard-addr">' + esc(t("showMenuPhrase")) + "</p>" +
+      "</div>" +
+      '<div class="detail-actions"><button class="btn-primary btn-wide" type="button" data-close="showcard">' + esc(t("close")) + "</button></div>";
+  }
+
+  /* ── 모달 열기/닫기 ─────────────────────── */
+  function focusables(root) {
+    return Array.prototype.slice.call(root.querySelectorAll('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+      .filter(function (el) { return el.offsetParent !== null; });
+  }
+
+  function openModal(which, id) {
+    var modal = byId(which + "-modal");
+    if (!state.prevFocus) state.prevFocus = document.activeElement;
+    if (which === "detail") { state.detailId = id; renderDetail(id); }
+    else { state.showId = id; renderShowcard(id); }
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    var sheet = modal.querySelector(".modal-sheet");
+    sheet.focus();
+  }
+
+  function closeModal(which) {
+    var modal = byId(which + "-modal");
+    if (modal.hidden) return;
+    modal.hidden = true;
+    if (which === "detail") state.detailId = null; else state.showId = null;
+    if (byId("detail-modal").hidden && byId("showcard-modal").hidden) {
+      document.body.style.overflow = "";
+      if (state.prevFocus && typeof state.prevFocus.focus === "function") {
+        try { state.prevFocus.focus(); } catch (e) { /* 무시 */ }
+      }
+      state.prevFocus = null;
+    }
+  }
+
+  function closeAllModals() {
+    closeModal("showcard");
+    closeModal("detail");
+  }
+
+  function modalOpen() {
+    return !byId("detail-modal").hidden || !byId("showcard-modal").hidden;
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (!modalOpen()) return;
+    var top = !byId("showcard-modal").hidden ? byId("showcard-modal") : byId("detail-modal");
+    if (e.key === "Escape") { e.preventDefault(); closeModal(top.id === "showcard-modal" ? "showcard" : "detail"); return; }
+    if (e.key === "Tab") {
+      var f = focusables(top);
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === top.querySelector(".modal-sheet"))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  /* ── 상태 변경 동작 ─────────────────────── */
+  function toggleWish(id) {
+    var i = state.bookmarks.indexOf(id);
+    if (i === -1) { state.bookmarks.push(id); toast(t("toastWishOn")); }
+    else { state.bookmarks.splice(i, 1); toast(t("toastWishOff")); }
+    save(); renderAll();
+  }
+
+  function toggleStamp(id) {
+    if (state.visited[id]) { delete state.visited[id]; toast(t("toastStampOff")); }
+    else { state.visited[id] = { memo: "", at: new Date().toISOString() }; toast(t("toastStampOn")); }
+    save(); renderAll();
+  }
+
+  function setMemo(id, memo) {
+    if (!state.visited[id]) state.visited[id] = { memo: "", at: new Date().toISOString() };
+    state.visited[id].memo = memo.slice(0, 80);
+    save(); renderStamps();
+    toast(t("toastMemoSaved"));
+  }
+
+  function setTab(tab) {
+    state.tab = tab;
+    ["find", "stamps", "guide"].forEach(function (k) {
+      byId("panel-" + k).hidden = k !== tab;
+    });
+    document.querySelectorAll("[data-tab]").forEach(function (b) {
+      b.setAttribute("aria-selected", b.getAttribute("data-tab") === tab ? "true" : "false");
+    });
+    var panel = byId("panel-" + tab);
+    try { panel.focus({ preventScroll: true }); } catch (e) { /* 무시 */ }
+    window.scrollTo(0, 0);
+  }
+
+  function setLang(lang) {
+    if (LANGS.indexOf(lang) === -1) return;
+    state.lang = lang;
+    save();
+    renderAll();
+  }
+
+  function setArea(area) {
+    state.area = area;
+    renderChips(); renderList();
+  }
+  function setCat(cat) {
+    state.cat = cat;
+    renderChips(); renderList();
+  }
+  function setSort(sort) {
+    if (sort === "distance" && !state.ref) return;
+    state.sort = sort;
+    save(); renderSort(); renderList();
+  }
+
+  function setLandmark(id) {
+    if (!id || !LANDMARK_BY_ID[id]) {
+      state.landmarkId = "";
+      state.ref = null;
+      state.locStatus = "none";
+      state.locErrKey = "";
+      if (state.sort === "distance") state.sort = "year";
+      save(); renderFind();
+      return;
+    }
+    var l = LANDMARK_BY_ID[id];
+    state.landmarkId = id;
+    state.ref = { lat: l.lat, lng: l.lng, kind: "landmark", id: id };
+    state.locStatus = "landmark";
+    state.locErrKey = "";
+    state.sort = "distance";
+    save(); renderFind();
+  }
+
+  function requestGps() {
+    var btn = byId("gps-btn");
+    if (!("geolocation" in navigator)) {
+      state.locStatus = "err"; state.locErrKey = "locErrUnsupported"; renderLocStatus();
+      toast(t("locErrUnsupported"));
+      return;
+    }
+    state.locStatus = "loading";
+    btn.disabled = true;
+    renderLocStatus();
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      btn.disabled = false;
+      state.ref = { lat: pos.coords.latitude, lng: pos.coords.longitude, kind: "gps" };
+      state.landmarkId = "";
+      state.locStatus = "gps";
+      state.locErrKey = "";
+      state.sort = "distance";
+      save(); renderFind();
+    }, function (err) {
+      btn.disabled = false;
+      state.locStatus = "err";
+      state.locErrKey = (err && err.code === 1) ? "locErrDenied" : (err && err.code === 3) ? "locErrTimeout" : "locErrUnavailable";
+      renderLocStatus(); renderSort(); renderList();
+      toast(t(state.locErrKey));
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+  }
+
+  /* ── 백업·복원 ──────────────────────────── */
+  function exportJson() {
+    var data = {
+      app: "baeknyeon-nopo", version: 1, exportedAt: new Date().toISOString(), lang: state.lang,
+      bookmarks: state.bookmarks.slice(), visited: state.visited
+    };
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    var d = new Date();
+    var stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "baeknyeon-nopo-backup-" + stamp + ".json";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    toast(t("toastExported"));
+  }
+
+  function importJsonText(text) {
+    try {
+      var d = JSON.parse(text);
+      if (!d || typeof d !== "object" || (!Array.isArray(d.bookmarks) && !d.visited)) throw new Error("bad");
+      var added = 0;
+      if (Array.isArray(d.bookmarks)) {
+        d.bookmarks.forEach(function (id) {
+          if (PLACE_BY_ID[id] && state.bookmarks.indexOf(id) === -1) { state.bookmarks.push(id); added++; }
+        });
+      }
+      if (d.visited && typeof d.visited === "object") {
+        Object.keys(d.visited).forEach(function (id) {
+          if (!PLACE_BY_ID[id]) return;
+          var v = d.visited[id] || {};
+          var memo = typeof v.memo === "string" ? v.memo.slice(0, 80) : "";
+          var at = typeof v.at === "string" ? v.at : new Date().toISOString();
+          if (!state.visited[id] || String(at) > String(state.visited[id].at)) {
+            state.visited[id] = { memo: memo, at: at };
+            added++;
+          }
+        });
+      }
+      save(); renderAll();
+      toast(t("toastImported") + " (+" + added + ")");
+    } catch (e) {
+      toast(t("toastImportErr"));
+    }
+  }
+
+  function clearAll() {
+    if (!window.confirm(t("confirmClear"))) return;
+    state.bookmarks = [];
+    state.visited = {};
+    save(); renderAll();
+    toast(t("toastCleared"));
+  }
+
+  /* ── 설치 버튼 ──────────────────────────── */
+  var deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+  window.addEventListener("appinstalled", function () {
+    deferredPrompt = null;
+    byId("install-btn").hidden = true;
+    toast(t("toastInstalled"));
+  });
+
+  function onInstallClick() {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function () { deferredPrompt = null; });
+      return;
+    }
+    toast(t("toastInstallHint"));
+  }
+
+  /* ── 이벤트 연결 ────────────────────────── */
+  function bind() {
+    document.querySelectorAll("[data-tab]").forEach(function (b) {
+      b.addEventListener("click", function () { setTab(b.getAttribute("data-tab")); });
+    });
+    document.querySelectorAll(".lang-btn").forEach(function (b) {
+      b.addEventListener("click", function () { setLang(b.getAttribute("data-lang")); });
+    });
+    byId("gps-btn").addEventListener("click", requestGps);
+    byId("landmark-select").addEventListener("change", function (e) { setLandmark(e.target.value); });
+    document.querySelectorAll(".seg-btn").forEach(function (b) {
+      b.addEventListener("click", function () { setSort(b.getAttribute("data-sort")); });
+    });
+    byId("area-chips").addEventListener("click", function (e) {
+      var c = e.target.closest("[data-area]");
+      if (c) setArea(c.getAttribute("data-area"));
+    });
+    byId("cat-chips").addEventListener("click", function (e) {
+      var c = e.target.closest("[data-cat]");
+      if (c) setCat(c.getAttribute("data-cat"));
+    });
+    byId("empty-reset").addEventListener("click", function () { state.area = "all"; state.cat = "all"; renderChips(); renderList(); });
+    byId("list").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-act]");
+      if (!b) return;
+      var id = b.getAttribute("data-id");
+      var act = b.getAttribute("data-act");
+      if (act === "detail") openModal("detail", id);
+      else if (act === "show") openModal("showcard", id);
+      else if (act === "wish") toggleWish(id);
+      else if (act === "stamp") toggleStamp(id);
+    });
+    byId("detail-body").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-dact]");
+      if (!b) return;
+      var id = b.getAttribute("data-id");
+      var act = b.getAttribute("data-dact");
+      if (act === "show") openModal("showcard", id);
+      else if (act === "wish") toggleWish(id);
+      else if (act === "stamp") toggleStamp(id);
+    });
+    byId("stamps-title");
+    byId("panel-stamps").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-sact]");
+      if (!b) return;
+      var id = b.getAttribute("data-id");
+      var act = b.getAttribute("data-sact");
+      if (act === "view") setTab("find"), openModal("detail", id);
+      else if (act === "stamp") toggleStamp(id);
+      else if (act === "unstamp") toggleStamp(id);
+      else if (act === "unwish") toggleWish(id);
+    });
+    byId("panel-stamps").addEventListener("submit", function (e) {
+      var f = e.target.closest("[data-memo-form]");
+      if (!f) return;
+      e.preventDefault();
+      var id = f.getAttribute("data-memo-form");
+      var input = f.querySelector("[data-memo-input]");
+      setMemo(id, input ? input.value : "");
+    });
+    document.addEventListener("click", function (e) {
+      var c = e.target.closest("[data-close]");
+      if (c) closeModal(c.getAttribute("data-close"));
+    });
+    byId("export-btn").addEventListener("click", exportJson);
+    byId("import-file").addEventListener("change", function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () { importJsonText(String(reader.result || "")); };
+      reader.readAsText(f);
+      e.target.value = "";
+    });
+    byId("clear-btn").addEventListener("click", clearAll);
+    byId("install-btn").addEventListener("click", onInstallClick);
+  }
+
+  function hideInstallIfStandalone() {
+    var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+    if (standalone) byId("install-btn").hidden = true;
+  }
+
+  function registerSW() {
+    if (!("serviceWorker" in navigator)) return;
+    if (!/^https?:/.test(location.protocol)) return;
+    if (!document.querySelector('link[rel="manifest"]')) return;
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("./sw.js").catch(function () { /* 등록 실패해도 앱은 동작 */ });
+    });
+  }
+
+  function init() {
+    load();
+    bind();
+    renderAll();
+    hideInstallIfStandalone();
+    registerSW();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+
+</script>
+</body>
+</html>
