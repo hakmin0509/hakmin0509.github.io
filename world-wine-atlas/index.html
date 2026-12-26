@@ -1,0 +1,1669 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#FAF8F6">
+<meta name="color-scheme" content="light">
+<meta name="description" content="11개국 대표 와인 51종의 대표 빈티지·스토리·국내 참고 시세를 카드와 목록표로 보고, 검색·필터·CSV 내보내기, 내 셀러와 시음 노트, 상황별 추천과 빈티지 가이드까지 담은 무료 와인 도감. 기록은 이 기기에만 저장됩니다.">
+<meta name="app-version" content="v1.0">
+<title>세계 와인 도감 · 나라별 대표 와인 빈티지·스토리·국내 시세</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="와인 도감">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%237A1C33'/%3E%3Cpath d='M10 5h12v3c0 3.2-1.8 5.5-4.4 6.1V22h3v2H10v-2h3v-7.9C10.3 13.5 8.5 11.2 8.5 8V5z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #FAF8F6;
+  --surface: #FFFFFF;
+  --surface-2: #F5F0EA;
+  --ink: #231A17;
+  --ink-2: #574A44;
+  --ink-3: #6B5C54;
+  --line: #E7DDD3;
+  --line-strong: #D3C5B8;
+  --accent: #7A1C33;
+  --accent-deep: #5E1427;
+  --accent-tint: #F6E8EC;
+  --accent-tint-2: #EBD1D8;
+  --gold: #7A5B14;
+  --gold-tint: #F5EDD6;
+  --olive: #4E5A22;
+  --olive-tint: #ECEFDB;
+  --danger: #A32121;
+  --danger-line: #E3C4C4;
+  --star: #B9871C;
+  --star-off: #D8CDBF;
+  --r-card: 22px;
+  --r-btn: 12px;
+  --r-input: 14px;
+  --shadow-card: 0 1px 2px rgba(35, 26, 23, .04), 0 8px 20px rgba(35, 26, 23, .05);
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-drawer: cubic-bezier(.32, .72, 0, 1);
+  --container: 1120px;
+  --pad: clamp(16px, 4vw, 32px);
+  --tap: 44px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, p, ul, ol { margin: 0; }
+ul, ol { padding: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, a, [role="button"] { touch-action: manipulation; }
+button, .tab, .chip { user-select: none; -webkit-user-select: none; }
+a { color: var(--accent-deep); }
+img { max-width: 100%; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+::selection { background: var(--accent-tint-2); color: var(--ink); }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip {
+  position: absolute; left: 16px; top: -64px; z-index: 90;
+  padding: 12px 16px; border-radius: 12px; background: var(--ink); color: #fff;
+  font-size: 15px; font-weight: 600; text-decoration: none;
+  transition: top 160ms var(--ease-out);
+}
+.skip:focus { top: 12px; }
+
+/* ══════════ 상단 바 ══════════ */
+.topbar {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: calc(14px + env(safe-area-inset-top)) var(--pad) 6px;
+}
+.head-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2;
+  min-width: 0;
+}
+.brand-mark {
+  flex-shrink: 0; width: 38px; height: 38px; border-radius: 11px;
+  display: grid; place-items: center; background: var(--accent); color: #fff;
+}
+.brand-text { display: flex; flex-direction: column; min-width: 0; }
+.brand-sub { font-size: 12px; font-weight: 600; color: var(--ink-3); letter-spacing: 0; }
+
+.install-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: var(--tap); padding: 0 14px; flex-shrink: 0;
+  border-radius: var(--r-btn); border: 1px solid var(--accent);
+  background: var(--accent-tint); color: var(--accent-deep);
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  transition: transform 140ms var(--ease-out), background-color 140ms ease;
+}
+.install-btn:active { transform: scale(.97); }
+.install-btn[data-done="1"] { border-color: var(--line-strong); background: var(--surface-2); color: var(--ink-2); }
+.install-btn svg { flex-shrink: 0; }
+
+/* ══════════ 탭 내비 ══════════ */
+.tabs {
+  max-width: var(--container);
+  margin: 4px auto 0;
+  padding: 0 var(--pad);
+  display: flex; gap: 8px;
+}
+.tab {
+  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 48px; padding: 0 12px;
+  border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink-2);
+  font-size: 15px; font-weight: 700; cursor: pointer;
+  transition: transform 140ms var(--ease-out), background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.tab:active { transform: scale(.97); }
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.tab svg { flex-shrink: 0; }
+
+/* ══════════ 패널 ══════════ */
+main { padding-bottom: 40px; }
+.panel { max-width: var(--container); margin: 0 auto; padding: 18px var(--pad) 8px; }
+.panel-head { margin-bottom: 14px; }
+.panel-head h2 {
+  font-size: clamp(24px, 2.8vw, 32px); font-weight: 800; letter-spacing: -.02em; line-height: 1.25;
+  text-wrap: balance;
+}
+.lead { margin-top: 8px; max-width: 64ch; color: var(--ink-2); font-size: 16px; line-height: 1.6; text-wrap: pretty; }
+
+.card {
+  background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow-card);
+  padding: clamp(16px, 2.2vw, 24px);
+}
+.card + .card { margin-top: 14px; }
+
+.hint { margin-top: 10px; font-size: 13px; line-height: 1.55; color: var(--ink-3); }
+.err { margin: 0; color: var(--danger); font-size: 13.5px; font-weight: 600; }
+.muted { color: var(--ink-3); font-size: 13px; font-weight: 600; }
+
+/* ══════════ 버튼 ══════════ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: var(--tap); padding: 0 16px;
+  border-radius: var(--r-btn); border: 1px solid transparent;
+  font-size: 14.5px; font-weight: 700; line-height: 1.2; cursor: pointer;
+  transition: transform 140ms var(--ease-out), background-color 140ms ease, border-color 140ms ease;
+}
+.btn:active { transform: scale(.97); }
+.btn svg { flex-shrink: 0; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-taste { background: var(--accent-tint); color: var(--accent-deep); border-color: var(--accent-tint-2); }
+.btn-soft { background: var(--surface); color: var(--accent-deep); border-color: var(--line-strong); }
+.btn-danger { background: var(--surface); color: var(--danger); border-color: var(--danger-line); }
+.btn-sm { padding: 0 12px; font-size: 13.5px; }
+.wish-btn[aria-pressed="true"] { background: var(--accent-tint); border-color: var(--accent); color: var(--accent-deep); }
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover { background: var(--accent-deep); }
+  .btn-taste:hover { background: var(--accent-tint-2); }
+  .btn-soft:hover { background: var(--accent-tint); }
+  .btn-danger:hover { background: #FBEDED; }
+  .tab:hover { border-color: var(--line-strong); }
+  .tab[aria-selected="true"]:hover { border-color: var(--accent); }
+  .chip:hover { border-color: var(--accent); }
+  .install-btn:hover { background: var(--accent-tint-2); }
+  .install-btn[data-done="1"]:hover { background: var(--surface-2); }
+}
+
+/* ══════════ 도감 툴바 ══════════ */
+.toolbar { display: flex; flex-direction: column; gap: 0; }
+.search-row { display: flex; gap: 10px; align-items: stretch; }
+.search-field { position: relative; flex: 1; min-width: 0; }
+.search-field > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+#searchInput {
+  width: 100%; min-height: 48px; padding: 0 46px 0 44px;
+  border-radius: var(--r-input); border: 1.5px solid var(--line-strong); background: var(--surface);
+  font-size: 16px;
+  -webkit-appearance: none; appearance: none;
+}
+#searchInput::-webkit-search-cancel-button { display: none; }
+#searchInput::placeholder { color: var(--ink-3); opacity: 1; }
+#searchInput:focus { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
+.search-clear {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+  width: var(--tap); height: var(--tap); border: 0; border-radius: 12px;
+  background: transparent; color: var(--ink-2); font-size: 22px; line-height: 1; cursor: pointer;
+}
+.seg { display: flex; gap: 4px; flex-shrink: 0; padding: 4px; border-radius: var(--r-input); background: var(--surface-2); }
+.seg-btn {
+  min-height: var(--tap); padding: 0 14px; border: 0; border-radius: 10px;
+  background: transparent; color: var(--ink-2); font-size: 14px; font-weight: 700; cursor: pointer;
+  transition: transform 140ms var(--ease-out), background-color 140ms ease, color 140ms ease;
+}
+.seg-btn:active { transform: scale(.97); }
+.seg-btn[aria-pressed="true"] { background: var(--surface); color: var(--accent-deep); box-shadow: 0 1px 2px rgba(35, 26, 23, .12); }
+
+.filter-block { margin-top: 14px; }
+.filter-label { font-size: 13px; font-weight: 700; color: var(--ink-3); margin-bottom: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: var(--tap); padding: 0 12px;
+  border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface);
+  color: var(--ink-2); font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: transform 140ms var(--ease-out), background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.chip:active { transform: scale(.97); }
+.chip .n { font-size: 12px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.chip[aria-pressed="true"] { background: var(--accent-tint); border-color: var(--accent); color: var(--accent-deep); }
+.chip[aria-pressed="true"] .n { color: var(--accent-deep); }
+
+.tool-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line);
+}
+.sort-label { font-size: 13px; font-weight: 700; color: var(--ink-3); }
+#sortSelect {
+  min-height: var(--tap); padding: 0 30px 0 12px;
+  border-radius: var(--r-btn); border: 1.5px solid var(--line-strong); background: var(--surface);
+  font-size: 15px; font-weight: 600;
+  -webkit-appearance: none; appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M6 9l6 6 6-6' stroke='%23574A44' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center;
+}
+#sortSelect:focus { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
+.result-count { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tool-actions { display: flex; gap: 8px; margin-left: auto; }
+
+/* ══════════ 와인 카드 그리드 ══════════ */
+.wine-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+  margin-top: 16px;
+}
+.wine-card {
+  display: flex; flex-direction: column; gap: 9px; min-width: 0;
+  background: var(--surface); border-radius: 20px; box-shadow: var(--shadow-card);
+  padding: 18px;
+}
+.wc-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 4px 10px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 700; line-height: 1.35;
+}
+.badge-gold { background: var(--gold-tint); color: var(--gold); }
+.badge-type { background: var(--olive-tint); color: var(--olive); }
+.badge-tier { background: var(--accent-tint); color: var(--accent-deep); }
+.wc-name { font-size: 19px; font-weight: 800; letter-spacing: -.01em; line-height: 1.32; text-wrap: balance; }
+.wc-en { margin-top: 2px; font-size: 13px; color: var(--ink-3); line-height: 1.4; overflow-wrap: anywhere; }
+.wc-origin { margin-top: 4px; font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.k { font-size: 12.5px; font-weight: 700; color: var(--ink-3); margin-right: 4px; }
+.wc-grape { font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+.wc-vin { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.vy {
+  display: inline-flex; align-items: center; min-height: 26px; padding: 0 8px;
+  border-radius: 8px; background: var(--surface-2); color: var(--ink-2);
+  font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.wc-story { font-size: 14.5px; line-height: 1.62; color: var(--ink-2); text-wrap: pretty; }
+.wc-price-row {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 8px;
+  margin-top: 2px; padding-top: 10px; border-top: 1px solid var(--line);
+}
+.wc-price-label { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink-3); }
+.wc-price { margin-top: 2px; font-size: 17px; font-weight: 800; color: var(--accent-deep); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.wc-pair { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+.wc-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; }
+.wc-actions .btn { flex: 1; }
+
+.empty {
+  margin-top: 16px; padding: 28px 18px; text-align: center;
+  background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow-card);
+  color: var(--ink-2); font-size: 15px;
+}
+
+/* ══════════ 목록표 ══════════ */
+.table-wrap { margin-top: 16px; background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow-card); padding: 4px 6px; }
+.wtable { width: 100%; border-collapse: collapse; table-layout: auto; }
+.wtable caption { text-align: left; }
+.wtable th {
+  padding: 10px 8px; text-align: left; font-size: 12.5px; font-weight: 700; color: var(--ink-3);
+  border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+.wtable td { padding: 12px 8px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.wtable tbody tr:last-child td { border-bottom: 0; }
+.wtable .c-name strong { display: block; font-size: 14.5px; font-weight: 800; color: var(--ink); line-height: 1.4; }
+.wtable .c-name span { display: block; margin-top: 1px; font-size: 12.5px; color: var(--ink-3); overflow-wrap: anywhere; }
+.wtable .c-vin { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wtable .c-price { font-weight: 800; color: var(--accent-deep); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.t-actions { display: flex; flex-direction: column; gap: 6px; }
+.t-actions .btn { white-space: nowrap; }
+.print-title, .print-note { display: none; }
+
+/* ══════════ 내 노트 ══════════ */
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.tile { background: var(--surface); border-radius: 18px; box-shadow: var(--shadow-card); padding: 14px 16px; min-width: 0; }
+.tile-label { font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.tile-value { margin-top: 4px; font-size: 26px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.tile-value .unit { margin-left: 4px; font-size: 14px; font-weight: 600; color: var(--ink-3); letter-spacing: 0; }
+.cellar-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.sec-head h3 { font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+.note-list { list-style: none; }
+.note-item { padding: 14px 0; }
+.note-item + .note-item { border-top: 1px solid var(--line); }
+.item-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.item-name { font-size: 16px; font-weight: 800; line-height: 1.4; }
+.item-meta { margin-top: 3px; font-size: 13.5px; color: var(--ink-2); }
+.item-memo { margin-top: 6px; font-size: 14.5px; color: var(--ink); line-height: 1.55; text-wrap: pretty; }
+.item-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.vin-badge {
+  display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; margin-left: 2px;
+  border-radius: 8px; background: var(--surface-2); color: var(--ink-2);
+  font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; vertical-align: 2px;
+}
+.badge-olive { background: var(--olive-tint); color: var(--olive); vertical-align: 2px; }
+.stars { display: inline-flex; white-space: nowrap; font-size: 15px; letter-spacing: 1px; line-height: 1.4; }
+.stars .on { color: var(--star); }
+.stars .off { color: var(--star-off); }
+
+/* ══════════ 추천·가이드 ══════════ */
+.card > h3 { font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
+.cur-chips { margin-top: 12px; }
+.cur-desc { margin-top: 12px; font-size: 14.5px; color: var(--ink-2); }
+.cur-list { margin-top: 4px; }
+.cur-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 14px 0; }
+.cur-item + .cur-item { border-top: 1px solid var(--line); }
+.cur-info { min-width: 0; flex: 1 1 260px; }
+.cur-name { font-size: 15.5px; font-weight: 800; line-height: 1.4; }
+.cur-sub { font-weight: 500; font-size: 13px; color: var(--ink-3); }
+.cur-meta { margin-top: 2px; font-size: 13.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.cur-pair { margin-top: 2px; font-size: 13px; color: var(--ink-3); }
+.cur-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.vg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 28px; margin-top: 12px; }
+.vg-item { padding: 14px 0; border-top: 1px solid var(--line); min-width: 0; }
+.vg-region { font-size: 17px; font-weight: 800; line-height: 1.35; }
+.vg-sub { display: block; margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.vg-years { list-style: none; margin-top: 6px; }
+.vg-year { display: grid; grid-template-columns: 46px 74px minmax(0, 1fr); gap: 4px 8px; align-items: start; padding: 8px 0; border-top: 1px solid var(--line); }
+.vg-year:first-child { border-top: 0; }
+.vg-y { font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.vg-score { font-size: 13px; letter-spacing: 0; }
+.vg-score .stars { font-size: 14px; letter-spacing: 0; }
+.vg-note { font-size: 13.5px; color: var(--ink-2); line-height: 1.5; }
+.vg-sum { margin-top: 4px; font-size: 14px; color: var(--ink); line-height: 1.55; font-weight: 600; }
+.vg-tip { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.vg-tip h4 { font-size: 15.5px; font-weight: 800; }
+.vg-tip ul { margin-top: 8px; padding-left: 18px; display: grid; gap: 6px; }
+.vg-tip li { font-size: 14px; color: var(--ink-2); line-height: 1.55; }
+
+/* ══════════ 다이얼로그 ══════════ */
+dialog {
+  width: min(92vw, 480px); max-height: 88dvh; padding: 0; border: 0; border-radius: 22px;
+  background: var(--surface); color: var(--ink);
+  box-shadow: 0 24px 60px rgba(35, 26, 23, .25);
+}
+dialog::backdrop { background: rgba(35, 26, 23, .45); }
+.dlg-form { display: flex; flex-direction: column; gap: 12px; padding: 20px; max-height: 88dvh; overflow: auto; }
+.dlg-title { font-size: 20px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; }
+.dlg-sub { margin-top: -4px; font-size: 14px; color: var(--ink-2); line-height: 1.55; overflow-wrap: anywhere; }
+.field { display: flex; flex-direction: column; gap: 5px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.field > label, .field > .field-label, .field legend { font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
+.field input[type="text"], .field input[type="number"], .field input[type="date"], .field select, .field textarea {
+  width: 100%; min-height: 46px; padding: 0 12px;
+  border-radius: 12px; border: 1.5px solid var(--line-strong); background: var(--surface);
+  font-size: 16px; color: var(--ink);
+}
+.field textarea { min-height: 76px; padding: 10px 12px; resize: vertical; line-height: 1.5; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rating-input { display: flex; gap: 2px; margin-left: -6px; }
+.star-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: var(--tap); height: var(--tap); cursor: pointer; }
+.star-btn input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.star-btn .star-glyph { font-size: 28px; line-height: 1; color: var(--star-off); transition: color 120ms ease; }
+.star-btn.is-on .star-glyph { color: var(--star); }
+.star-btn input:focus-visible + .star-glyph { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.dlg-actions { display: flex; gap: 8px; margin-top: 4px; }
+.dlg-actions .btn { flex: 1; }
+
+/* ══════════ 토스트 ══════════ */
+.toast {
+  position: fixed; left: 50%; bottom: 28px; z-index: 80;
+  max-width: min(92vw, 440px); padding: 12px 18px; border-radius: 14px;
+  background: var(--ink); color: #fff; font-size: 14.5px; font-weight: 600; line-height: 1.45;
+  text-align: center; opacity: 0; pointer-events: none;
+  transform: translate(-50%, 12px);
+  transition: opacity 240ms ease, transform 240ms var(--ease-out);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ══════════ 반응형 ══════════ */
+@media (max-width: 1099px) {
+  .wine-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wtable .col-pair { display: none; }
+}
+@media (max-width: 979px) {
+  main { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    max-width: none; margin: 0; gap: 4px;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: var(--surface); border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 16px rgba(35, 26, 23, .06);
+  }
+  .tab {
+    flex-direction: column; gap: 2px; min-height: 56px; padding: 4px 6px;
+    border: 0; border-radius: 14px; background: transparent;
+    font-size: 12.5px; font-weight: 700; color: var(--ink-2);
+  }
+  .tab[aria-selected="true"] { background: var(--accent-tint); color: var(--accent-deep); }
+  .toast { bottom: calc(78px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 767px) {
+  .wine-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .vg-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .brand { font-size: 18px; }
+  .brand-sub { display: none; }
+}
+@media (max-width: 820px) {
+  .search-row { flex-direction: column; }
+  .seg { width: 100%; }
+  .seg-btn { flex: 1; }
+  .tool-actions { width: 100%; margin-left: 0; }
+  .tool-actions .btn { flex: 1; }
+  .wtable, .wtable tbody, .wtable tr, .wtable td { display: block; width: 100%; }
+  .wtable thead { display: none; }
+  .wtable tr.wrow { padding: 14px 12px; border-bottom: 1px solid var(--line); }
+  .wtable tbody tr.wrow:last-child { border-bottom: 0; }
+  .wtable td { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 8px; align-items: start; padding: 3px 0; border: 0; }
+  .wtable td::before { content: attr(data-label); font-size: 12.5px; font-weight: 700; color: var(--ink-3); padding-top: 1px; }
+  .wtable td.c-name { display: block; padding: 0 0 6px; }
+  .wtable td.c-name::before { display: none; }
+  .wtable td.c-vin, .wtable td.c-price { white-space: normal; }
+  .wtable td.c-actions { display: block; padding-top: 10px; }
+  .wtable td.c-actions::before { display: none; }
+  .wtable td.col-pair { display: grid; }
+  .wtable .t-actions { flex-direction: row; }
+  .wtable .t-actions .btn { flex: 1; }
+}
+@media (max-width: 560px) {
+  .tiles { gap: 8px; }
+  .tile { padding: 12px 12px; border-radius: 16px; }
+  .tile-value { font-size: 22px; }
+  .cellar-actions .btn { flex: 1 1 calc(50% - 4px); }
+  .cellar-actions .btn-primary { flex-basis: 100%; }
+  .cur-actions { width: 100%; }
+  .cur-actions .btn { flex: 1; }
+  .vg-year { grid-template-columns: 46px minmax(0, 1fr); }
+  .vg-year .vg-note { grid-column: 1 / -1; }
+  .field-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 360px) {
+  .install-btn { padding: 0 10px; font-size: 13px; }
+  .brand-mark { width: 34px; height: 34px; }
+  .tab { font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .tab, .chip, .seg-btn, .install-btn, .toast, .skip { transition-duration: 1ms; }
+  .btn:active, .tab:active, .chip:active, .seg-btn:active, .install-btn:active { transform: none; }
+}
+
+/* ══════════ 인쇄용 목록표 ══════════ */
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  body { background: #fff !important; }
+  .skip, .topbar, .tabs, .toolbar, #wineCards, #atlasEmpty, .toast, dialog { display: none !important; }
+  main { padding: 0 !important; }
+  .panel { display: none !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+  #panel-atlas { display: block !important; }
+  .panel-head { display: none !important; }
+  .print-title { display: block !important; font-size: 20px; font-weight: 800; margin: 0 0 6px; }
+  .table-wrap { display: block !important; margin-top: 0 !important; padding: 0 !important; box-shadow: none !important; border-radius: 0 !important; }
+  .wtable { width: 100%; border-collapse: collapse; }
+  .wtable thead { display: table-header-group !important; }
+  .wtable tr { display: table-row !important; break-inside: avoid; }
+  .wtable th, .wtable td { display: table-cell !important; font-size: 10px; padding: 4px 5px; border-bottom: 1px solid #bbb; }
+  .wtable td::before { display: none !important; }
+  .wtable .col-pair { display: table-cell !important; }
+  .wtable .col-actions { display: none !important; }
+  .print-note { display: block !important; margin-top: 8px; font-size: 9px; color: #444; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="topbar">
+  <div class="head-row">
+    <h1 class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none"><path d="M6.5 3.5h11v3.4c0 3-1.7 5.3-4.1 5.9V19h2.9v1.6H7.7V19h2.9v-6.2c-2.4-.6-4.1-2.9-4.1-5.9V3.5z" fill="currentColor"/><path d="M8.6 9.4h6.8c-.8 1.9-2.2 3-3.4 3.2-1.2-.2-2.6-1.3-3.4-3.2z" fill="#E3B45C"/></svg>
+      </span>
+      <span class="brand-text">
+        <span>세계 와인 도감</span>
+        <span class="brand-sub">World Wine Atlas</span>
+      </span>
+    </h1>
+    <button class="install-btn" id="btnInstall" type="button" data-ready="0" data-done="0" aria-label="앱 설치: 홈 화면에 세계 와인 도감 앱으로 설치">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.6" stroke="currentColor" stroke-width="1.9"/><path d="M12 7.5v7M9 11.5l3 3 3-3M10.5 17.5h3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="btnInstallLabel">앱 설치</span>
+    </button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="화면 전환">
+  <button class="tab" type="button" role="tab" id="tab-atlas" data-tab="atlas" aria-controls="panel-atlas" aria-selected="true">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15.5H7.5A2.5 2.5 0 0 0 5 21V5.5z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M5 18.5A2.5 2.5 0 0 1 7.5 16H19M9 7.5h6M9 11h4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+    <span>도감</span>
+  </button>
+  <button class="tab" type="button" role="tab" id="tab-cellar" data-tab="cellar" aria-controls="panel-cellar" aria-selected="false" tabindex="-1">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20s-7-4.35-9.33-8.34C1.1 9.05 2.4 5.5 5.9 5.5c2 0 3.3 1.06 4.1 2.3.8-1.24 2.1-2.3 4.1-2.3 3.5 0 4.8 3.55 3.23 6.16C19 15.65 12 20 12 20z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+    <span>내 노트</span>
+  </button>
+  <button class="tab" type="button" role="tab" id="tab-guide" data-tab="guide" aria-controls="panel-guide" aria-selected="false" tabindex="-1">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.86-4.25 4.14 1 5.87L12 16.9l-5.25 2.77 1-5.87L3.5 9.66l5.9-.86L12 3.5z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+    <span>추천·가이드</span>
+  </button>
+</nav>
+
+<main id="main">
+  <noscript><p class="card" style="margin:16px auto;max-width:var(--container)">이 앱은 와인 목록을 그리고 기록을 브라우저에 저장하므로 JavaScript가 필요합니다. 브라우저 설정에서 JavaScript를 켜 주세요.</p></noscript>
+
+  <!-- ══════════ 도감 ══════════ -->
+  <section class="panel" id="panel-atlas" role="tabpanel" aria-labelledby="tab-atlas">
+    <div class="panel-head">
+      <h2>세계 와인 도감</h2>
+      <p class="lead">11개국 대표 와인 51종의 대표 빈티지와 스토리, 국내 참고 시세를 카드와 목록표로 살펴보고 검색·필터·CSV로 내보내세요.</p>
+    </div>
+
+    <div class="card toolbar" role="search" aria-label="와인 검색과 필터">
+      <div class="search-row">
+        <div class="search-field">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <label class="sr-only" for="searchInput">와인 검색</label>
+          <input id="searchInput" type="search" placeholder="이름·스토리·품종으로 검색 (예: 피노 누아)" autocomplete="off" spellcheck="false">
+          <button type="button" class="search-clear" id="searchClear" hidden aria-label="검색어 지우기">×</button>
+        </div>
+        <div class="seg" role="group" aria-label="보기 방식">
+          <button type="button" class="seg-btn" id="viewCardBtn" data-view="card" aria-pressed="true">카드 보기</button>
+          <button type="button" class="seg-btn" id="viewTableBtn" data-view="table" aria-pressed="false">목록표 보기</button>
+        </div>
+      </div>
+
+      <div class="filter-block">
+        <p class="filter-label" id="lbl-country">나라</p>
+        <div class="chips" role="group" aria-labelledby="lbl-country" id="countryChips"></div>
+      </div>
+      <div class="filter-block">
+        <p class="filter-label" id="lbl-type">종류</p>
+        <div class="chips" role="group" aria-labelledby="lbl-type" id="typeChips"></div>
+      </div>
+      <div class="filter-block">
+        <p class="filter-label" id="lbl-tier">가격대</p>
+        <div class="chips" role="group" aria-labelledby="lbl-tier" id="tierChips"></div>
+      </div>
+
+      <div class="tool-row">
+        <label class="sort-label" for="sortSelect">정렬</label>
+        <select id="sortSelect">
+          <option value="price-asc">가격 낮은순</option>
+          <option value="price-desc">가격 높은순</option>
+          <option value="country">나라순</option>
+        </select>
+        <p class="result-count" id="resultCount" role="status" aria-live="polite">전체 51종</p>
+        <div class="tool-actions">
+          <button type="button" class="btn btn-soft" id="btnCsv">CSV 내보내기</button>
+          <button type="button" class="btn btn-soft" id="btnPrint">인쇄</button>
+        </div>
+      </div>
+      <p class="hint">가격은 데일리샷·와인21·해외 평균을 참고한 국내 시세이며, 빈티지·판매처·환율에 따라 달라집니다 (2026년 12월 기준).</p>
+    </div>
+
+    <div id="wineCards" class="wine-grid"></div>
+    <p class="empty" id="atlasEmpty" hidden>조건에 맞는 와인이 없습니다. 검색어를 지우거나 필터를 '전체'로 바꿔 보세요.</p>
+
+    <div id="wineTableWrap" class="table-wrap" hidden>
+      <p class="print-title">세계 와인 도감 — 와인 목록표</p>
+      <table class="wtable" id="wineTable">
+        <caption class="sr-only">세계 와인 도감 와인 목록표</caption>
+        <thead>
+          <tr>
+            <th scope="col">와인</th>
+            <th scope="col">나라·산지</th>
+            <th scope="col">종류</th>
+            <th scope="col">품종</th>
+            <th scope="col">대표 빈티지</th>
+            <th scope="col">국내 시세</th>
+            <th scope="col" class="col-pair">페어링</th>
+            <th scope="col" class="col-actions">담기</th>
+          </tr>
+        </thead>
+        <tbody id="wineTbody"></tbody>
+      </table>
+      <p class="print-note">가격은 데일리샷·와인21·해외 평균을 참고한 국내 시세이며 빈티지·판매처에 따라 달라집니다. · 세계 와인 도감 (World Wine Atlas)</p>
+    </div>
+  </section>
+
+  <!-- ══════════ 내 노트 ══════════ -->
+  <section class="panel" id="panel-cellar" role="tabpanel" aria-labelledby="tab-cellar" hidden>
+    <div class="panel-head">
+      <h2>내 와인 셀러 &amp; 시음 노트</h2>
+      <p class="lead">도감에서 찜하거나 시음 기록을 남기면 이 기기에 저장됩니다. 도감에 없는 와인은 직접 등록해 보세요.</p>
+    </div>
+
+    <div class="tiles" aria-label="내 노트 요약">
+      <div class="tile"><p class="tile-label">찜한 와인</p><p class="tile-value"><span id="sumWish">0</span><span class="unit">종</span></p></div>
+      <div class="tile"><p class="tile-label">시음 노트</p><p class="tile-value"><span id="sumNotes">0</span><span class="unit">잔</span></p></div>
+      <div class="tile"><p class="tile-label">평균 별점</p><p class="tile-value"><span id="sumAvg">–</span><span class="unit">/ 5</span></p></div>
+    </div>
+
+    <div class="cellar-actions">
+      <button type="button" class="btn btn-primary" id="btnOpenReg">새 와인 직접 등록</button>
+      <button type="button" class="btn btn-soft" id="btnBackup">JSON 백업</button>
+      <button type="button" class="btn btn-soft" id="btnRestore">JSON 복원</button>
+      <input type="file" id="restoreInput" accept="application/json,.json" hidden>
+      <button type="button" class="btn btn-danger" id="btnClearAll">전체 지우기</button>
+    </div>
+    <p class="err" id="cellarMsg" role="alert" hidden style="margin-bottom:10px"></p>
+
+    <section class="card" aria-labelledby="wishTitle">
+      <div class="sec-head"><h3 id="wishTitle">찜한 와인 (위시리스트)</h3><span class="muted" id="wishCount">0종</span></div>
+      <ul id="wishList" class="note-list"></ul>
+      <p class="hint" id="wishEmpty">아직 찜한 와인이 없습니다. 도감 탭에서 카드의 '찜' 버튼을 눌러 보세요.</p>
+    </section>
+
+    <section class="card" aria-labelledby="notesTitle">
+      <div class="sec-head"><h3 id="notesTitle">시음 노트</h3><span class="muted" id="noteCount">0잔</span></div>
+      <ul id="noteList" class="note-list"></ul>
+      <p class="hint" id="noteEmpty">아직 시음 노트가 없습니다. 도감에서 '시음 기록'을 누르거나 위의 '새 와인 직접 등록'으로 첫 잔을 남겨 보세요.</p>
+    </section>
+  </section>
+
+  <!-- ══════════ 추천·가이드 ══════════ -->
+  <section class="panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+    <div class="panel-head">
+      <h2>상황별 추천 &amp; 빈티지 가이드</h2>
+      <p class="lead">무엇을 고를지 막막할 때는 상황을 하나 누르고, 대표 산지의 좋은 해는 빈티지 가이드에서 확인하세요.</p>
+    </div>
+
+    <section class="card" aria-labelledby="curTitle">
+      <h3 id="curTitle">상황별 원터치 추천</h3>
+      <div class="chips cur-chips" role="group" aria-labelledby="curTitle" id="curChips"></div>
+      <p class="cur-desc" id="curDesc"></p>
+      <div class="cur-list" id="curList"></div>
+    </section>
+
+    <section class="card" aria-labelledby="vgTitle">
+      <h3 id="vgTitle">주요 산지 황금 빈티지 가이드</h3>
+      <p class="hint">2015~2020년 대표 빈티지를 5점 만점으로 요약했습니다. 빈티지 평가는 평론가와 생산자에 따라 조금씩 다를 수 있습니다.</p>
+      <div class="vg-grid" id="vgGrid"></div>
+      <div class="vg-tip">
+        <h4>빈티지 고르는 법</h4>
+        <ul>
+          <li>별이 많은 해라도 와인 스타일에 따라 취향이 갈립니다. 진하고 힘 있는 와인을 좋아하면 2015·2018 같은 따뜻한 해, 섬세한 산미를 좋아하면 2016·2019 같은 서늘한 해를 고르세요.</li>
+          <li>지금 바로 마실 와인이라면 출시 후 몇 년 지난 빈티지를, 오래 두고 마실 와인이라면 2016·2019처럼 숙성 잠재력이 큰 해를 고르세요.</li>
+          <li>나파밸리 2020년처럼 산불 연기 영향이 있었던 해는 스모크 향이 날 수 있어 구매 전에 평론가 메모를 확인하는 편이 안전합니다.</li>
+        </ul>
+      </div>
+    </section>
+  </section>
+</main>
+
+<!-- ══════════ 시음 노트 다이얼로그 ══════════ -->
+<dialog id="tasteDlg" aria-labelledby="tTitle">
+  <div class="dlg-form">
+    <h2 class="dlg-title" id="tTitle">시음 노트 남기기</h2>
+    <p class="dlg-sub" id="tWineName"></p>
+    <div class="field-row">
+      <div class="field">
+        <label for="tVintage">구매 빈티지 (연도)</label>
+        <input id="tVintage" type="number" inputmode="numeric" min="1900" max="2035" step="1" placeholder="예: 2019">
+      </div>
+      <div class="field">
+        <label for="tDate">마신 날짜</label>
+        <input id="tDate" type="date">
+      </div>
+    </div>
+    <div class="field">
+      <label for="tPrice">구매 가격 (원)</label>
+      <input id="tPrice" type="number" inputmode="numeric" min="0" step="100" placeholder="예: 150000 (모르면 비워 두세요)">
+    </div>
+    <div class="field">
+      <span class="field-label" id="tRatingLabel">별점</span>
+      <div class="rating-input" role="radiogroup" aria-labelledby="tRatingLabel" id="tRatingInput">
+        <label class="star-btn"><input type="radio" name="tRating" value="1"><span class="star-glyph" aria-hidden="true">★</span><span class="sr-only">1점</span></label>
+        <label class="star-btn"><input type="radio" name="tRating" value="2"><span class="star-glyph" aria-hidden="true">★</span><span class="sr-only">2점</span></label>
+        <label class="star-btn"><input type="radio" name="tRating" value="3"><span class="star-glyph" aria-hidden="true">★</span><span class="sr-only">3점</span></label>
+        <label class="star-btn"><input type="radio" name="tRating" value="4"><span class="star-glyph" aria-hidden="true">★</span><span class="sr-only">4점</span></label>
+        <label class="star-btn"><input type="radio" name="tRating" value="5"><span class="star-glyph" aria-hidden="true">★</span><span class="sr-only">5점</span></label>
+      </div>
+    </div>
+    <div class="field">
+      <label for="tMemo">한줄 시음 메모</label>
+      <textarea id="tMemo" maxlength="120" placeholder="예: 체리 향이 진하고 타닌이 부드러움. 삼겹살과 잘 맞음"></textarea>
+    </div>
+    <p class="err" id="tErr" role="alert" hidden></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn btn-soft" id="tCancel">취소</button>
+      <button type="button" class="btn btn-primary" id="tSave">저장</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- ══════════ 새 와인 직접 등록 다이얼로그 ══════════ -->
+<dialog id="regDlg" aria-labelledby="rTitle">
+  <div class="dlg-form">
+    <h2 class="dlg-title" id="rTitle">새 와인 직접 등록</h2>
+    <p class="dlg-sub">도감에 없는 와인도 내 시음 노트에 바로 남길 수 있습니다.</p>
+    <div class="field">
+      <label for="rName">와인 이름 (필수)</label>
+      <input id="rName" type="text" maxlength="60" placeholder="예: 샤토 몽로즈 2019">
+    </div>
+    <div class="field">
+      <label for="rEn">영문 이름 (선택)</label>
+      <input id="rEn" type="text" maxlength="80" placeholder="예: Château Montrose 2019">
+    </div>
+    <div class="field-row">
+      <div class="field"><label for="rCountry">나라</label><select id="rCountry"></select></div>
+      <div class="field"><label for="rType">종류</label><select id="rType"></select></div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="rVintage">빈티지 (연도)</label>
+        <input id="rVintage" type="number" inputmode="numeric" min="1900" max="2035" step="1" placeholder="예: 2019">
+      </div>
+      <div class="field">
+        <label for="rDate">마신 날짜</label>
+        <input id="rDate" type="date">
+      </div>
+    </div>
+    <div class="field">
+      <label for="rPrice">구매 가격 (원)</label>
+      <input id="rPrice" type="number" inputmode="numeric" min="0" step="100" placeholder="예: 150000 (모르면 비워 두세요)">
+    </div>
+    <div class="field">
+      <span class="field-label" id="rRatingLabel">별점</span>
+      <div class="rating-input" role="radiogroup" aria-labelledby="rRatingLabel" id="rRatingInput">
+        <label class="star-btn"><input type="radio" name="rRating" value="1"><span class="star-glyph" aria-hidden="true">★</span><span class="sr-only">1점</span></label>
+        <label class="star-btn"><input type="radio" name="rRating" value="2"><span class="star-glyph" aria-hidden="true">★</span><span class="sr-only">2점</span></label>
+        <label class="star-btn"><input type="radio" name="rRating" value="3"><span class="star-glyph" aria-hidden="true">★</span><span class="sr-only">3점</span></label>
+        <label class="star-btn"><input type="radio" name="rRating" value="4"><span class="star-glyph" aria-hidden="true">★</span><span class="sr-only">4점</span></label>
+        <label class="star-btn"><input type="radio" name="rRating" value="5"><span class="star-glyph" aria-hidden="true">★</span><span class="sr-only">5점</span></label>
+      </div>
+    </div>
+    <div class="field">
+      <label for="rMemo">한줄 시음 메모</label>
+      <textarea id="rMemo" maxlength="120" placeholder="예: 진한 과실 향, 스테이크와 잘 맞음"></textarea>
+    </div>
+    <p class="err" id="rErr" role="alert" hidden></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn btn-soft" id="rCancel">취소</button>
+      <button type="button" class="btn btn-primary" id="rSave">등록하고 저장</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- ══════════ 확인 다이얼로그 ══════════ -->
+<dialog id="confirmDlg" aria-labelledby="confirmTitle">
+  <div class="dlg-form">
+    <h2 class="dlg-title" id="confirmTitle">확인</h2>
+    <p class="dlg-sub" id="confirmMsg"></p>
+    <div class="dlg-actions">
+      <button type="button" class="btn btn-soft" id="confirmCancel">취소</button>
+      <button type="button" class="btn btn-primary" id="confirmOk">확인</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ══════════════════════ 데이터 ══════════════════════ */
+var COUNTRIES = ["프랑스", "이탈리아", "스페인", "독일", "포르투갈", "미국", "칠레", "아르헨티나", "호주", "뉴질랜드", "남아프리카공화국"];
+var TYPES = ["레드", "화이트", "스파클링", "디저트"];
+var TIERS = [
+  { id: "budget", label: "5만 원 이하", full: "5만 원 이하 가성비" },
+  { id: "mid", label: "5~20만 원", full: "5~20만 원" },
+  { id: "premium", label: "20~100만 원", full: "20~100만 원" },
+  { id: "luxury", label: "100만 원+", full: "100만 원+ 명품" }
+];
+
+var WINES = [
+  /* ── 프랑스 ── */
+  { id: "fr-lafite", country: "프랑스", region: "보르도 포이약", ko: "샤토 라피트 로칠드", en: "Château Lafite Rothschild", type: "레드", grape: "카베르네 소비뇽, 메를로, 카베르네 프랑, 쁘띠 베르도", vintages: [2015, 2016, 2018, 2019, 2020], story: "1855년 파리 만국박람회 등급 분류에서 1등급으로 이름을 올린 메도크의 대표 와인. 포이약 특유의 섬세한 향과 긴 여운이 특징이라 '라피트는 여왕'이라는 말이 따라붙는다. 중국 시장의 인기로 가격이 크게 올라 국내에서는 빈티지별로 수백만 원대에 거래된다.", min: 2500000, max: 4000000, pairing: "소고기 스테이크, 양갈비, 숙성 치즈", badge: "1등급 그랑크뤼" },
+  { id: "fr-margaux", country: "프랑스", region: "보르도 마고", ko: "샤토 마고", en: "Château Margaux", type: "레드", grape: "카베르네 소비뇽, 메를로, 쁘띠 베르도, 카베르네 프랑", vintages: [2015, 2016, 2019, 2020], story: "1855년 1등급 중에서도 향의 우아함으로 '황제의 와인'이라 불린다. 2015 빈티지는 마고의 정수를 보여 준 해로 손꼽히며, 부드러운 타닌과 장미, 제비꽃 향이 오래 남는다.", min: 1500000, max: 2800000, pairing: "로스트 비프, 송아지구이, 트러플 요리", badge: "1등급 그랑크뤼" },
+  { id: "fr-mouton", country: "프랑스", region: "보르도 포이약", ko: "샤토 무통 로칠드", en: "Château Mouton Rothschild", type: "레드", grape: "카베르네 소비뇽, 메를로, 카베르네 프랑, 쁘띠 베르도", vintages: [2016, 2018, 2019], story: "1973년 1등급으로 승격된 무통은 해마다 유명 예술가가 라벨을 그리는 '아티스트 라벨'로 유명하다. 1924년 샤토에서 직접 병입을 시작한 역사도 남다르다.", min: 1200000, max: 2200000, pairing: "양갈비, 스테이크, 풍미 강한 숙성 치즈", badge: "1등급 그랑크뤼 · 아티스트 라벨" },
+  { id: "fr-drc", country: "프랑스", region: "부르고뉴 에셰조 그랑크뤼", ko: "도멘 드 라 로만네 콩티 에셰조", en: "Domaine de la Romanée-Conti Échézeaux", type: "레드", grape: "피노 누아", vintages: [2015, 2016, 2018, 2019], story: "부르고뉴의 명가 DRC가 그랑크뤼 밭 에셰조에서 만드는 피노 누아. 생산량이 적어 국내 유통 물량이 드물고, 오크통 숙성에서 오는 향신료 향과 섬세한 산미가 특징이다.", min: 4000000, max: 7000000, pairing: "오리 로스트, 버섯 요리, 훈제 연어", badge: "그랑크뤼" },
+  { id: "fr-chablis", country: "프랑스", region: "부르고뉴 샤블리", ko: "샤블리 그랑크뤼 레 클로 · 윌리엄 페브르", en: "Chablis Grand Cru Les Clos, William Fèvre", type: "화이트", grape: "샤르도네", vintages: [2017, 2018, 2019, 2020], story: "샤블리 7개 그랑크뤼 중 가장 큰 밭 '레 클로'에서 만든 와인으로, 오크를 아껴 쓰고 철분이 많은 흙에서 나오는 날카로운 산미와 미네랄이 핵심이다. 굴 요리와 잘 맞는 것으로 유명하다.", min: 120000, max: 180000, pairing: "굴, 조개구이, 해산물 파스타", badge: "그랑크뤼" },
+  { id: "fr-sancerre", country: "프랑스", region: "루아르 상세르", ko: "상세르 · 도멘 바슈롱", en: "Sancerre, Domaine Vacheron", type: "화이트", grape: "소비뇽 블랑", vintages: [2018, 2019, 2020], story: "루아르의 부싯돌 밭에서 자란 소비뇽 블랑으로, 자몽과 라임 같은 감귤 향과 날카로운 산도가 특징이다. 오크 대신 스테인리스에서 숙성해 신선함을 살린다.", min: 50000, max: 80000, pairing: "염소 치즈, 그릴에 구운 생선, 샐러드", badge: "루아르 대표 화이트" },
+  { id: "fr-domperignon", country: "프랑스", region: "샴페인", ko: "돔 페리뇽 빈티지", en: "Dom Pérignon Vintage", type: "스파클링", grape: "샤르도네, 피노 누아", vintages: [2012, 2013, 2015], story: "벤치디뉴 수도사 돔 페리뇽의 이름을 딴 모엣 샹동의 최상위 빈티지 샴페인으로, 좋은 해에만 만든다. 2015 빈티지는 잘 익은 과일 향과 크리미한 기포가 오래 이어진다는 평가를 받는다.", min: 300000, max: 450000, pairing: "캐비어, 굴, 조개, 닭 튀김", badge: "빈티지 샴페인" },
+  { id: "fr-yquem", country: "프랑스", region: "보르도 소테른", ko: "샤토 디켐", en: "Château d'Yquem", type: "디저트", grape: "세미용, 소비뇽 블랑", vintages: [2015, 2016, 2017, 2019], story: "소테른의 1등급 그랑크뤼 중에서도 가장 높은 등급을 받은 귀부 와인이다. 귀부병에 걸린 포도만 골라 수확해 꿀, 살구, 오렌지 껍질 향이 진하고 수십 년 숙성된다.", min: 600000, max: 1100000, pairing: "푸아그라, 로크포르 치즈, 크렘 브륄레", badge: "1등급 그랑크뤼 · 귀부 와인" },
+  { id: "fr-coudoulet", country: "프랑스", region: "론남부 코트 뒤 론", ko: "코트 뒤 론 쿠둘레 드 보까스텔", en: "Coudoulet de Beaucastel", type: "레드", grape: "그르나슈, 무르베드르, 시라", vintages: [2018, 2019, 2020], story: "샤토뇌프 뒤 파프 명가 보까스텔이 이웃 밭에서 만드는 입문용 와인으로, '작은 보까스텔'이라 불린다. 후추와 허브, 붉은 과일 향이 좋아 가격 대비 만족도가 높다.", min: 35000, max: 55000, pairing: "불고기, 양꼬치, 닭갈비", badge: "가성비 · 남부 론" },
+
+  /* ── 이탈리아 ── */
+  { id: "it-monfortino", country: "이탈리아", region: "피에몬테 바롤로", ko: "바롤로 리제르바 몬포르티노 · 자코모 콘테르노", en: "Barolo Riserva Monfortino, Giacomo Conterno", type: "레드", grape: "네비올로", vintages: [2014, 2015, 2016, 2018], story: "전통 방식으로 오랜 시간 큰 통나무 통에서 숙성하는 바롤로의 전설로, 수확 시기마다 소량만 만든다. 타르와 장미, 말린 체리 향과 강한 타닌을 가진 장수 와인이다.", min: 800000, max: 1500000, pairing: "송아지 스테이크, 트러플 리조또, 숙성 하드 치즈", badge: "바롤로 리제르바" },
+  { id: "it-biondisanti", country: "이탈리아", region: "토스카나 몬탈치노", ko: "브루넬로 디 몬탈치노 리제르바 · 비온디 산티", en: "Biondi-Santi Riserva Brunello di Montalcino", type: "레드", grape: "산지오베제", vintages: [2015, 2016, 2018, 2019], story: "브루넬로를 처음 만든 집안으로 알려진 비온디 산티의 최상급 리제르바. 담백한 산미와 섬세한 탄닌이 어우러져 20년 이상 숙성할 수 있다.", min: 600000, max: 1200000, pairing: "토스카나 스테이크, 양고기, 숙성 치즈", badge: "리제르바" },
+  { id: "it-sassicaia", country: "이탈리아", region: "토스카나 볼게리", ko: "사시카이아 · 테누타 산 구이도", en: "Sassicaia, Tenuta San Guido", type: "레드", grape: "카베르네 소비뇽, 카베르네 프랑", vintages: [2015, 2016, 2018, 2019, 2020], story: "슈퍼 토스카나 열풍을 일으킨 와인으로, 토스카나 해안 볼게리에서 보르도 품종으로 만든다. 2016 빈티지는 역대급 평가를 받았고, 우아한 카시스 향과 긴 여운이 특징이다.", min: 500000, max: 850000, pairing: "구운 소고기, 양갈비, 숙성 치즈", badge: "슈퍼 토스카나" },
+  { id: "it-tignanello", country: "이탈리아", region: "토스카나", ko: "티냐넬로 · 안티노리", en: "Tignanello, Antinori", type: "레드", grape: "산지오베제, 카베르네 소비뇽, 카베르네 프랑", vintages: [2015, 2016, 2018, 2019, 2020], story: "산지오베제에 보르도 품종을 섞고 작은 오크통에서 숙성시켜 토스카나 와인의 새 길을 연 와인이다. 체리와 자두 향, 부드러운 타닌으로 식사와 두루 어울린다.", min: 200000, max: 300000, pairing: "파스타, 구운 고기, 치즈 플래터", badge: "슈퍼 토스카나" },
+  { id: "it-amarone", country: "이탈리아", region: "베네토 발폴리첼라", ko: "아마로네 델라 발폴리첼라 클라시코 · 알레그리니", en: "Amarone della Valpolicella Classico, Allegrini", type: "레드", grape: "코르비나, 코르비노네, 론디넬라", vintages: [2015, 2016, 2018, 2019], story: "포도를 말려서 당도를 높인 뒤 발효하는 아마로네 방식으로, 진한 건포도와 초콜릿, 말린 과일 향이 풍부하다. 15% 안팎의 높은 도수와 풍만한 바디가 특징이다.", min: 120000, max: 180000, pairing: "오소부코, 숙성 치즈, 초콜릿 디저트", badge: "아마로네" },
+  { id: "it-franciacorta", country: "이탈리아", region: "롬바르디아 프란치아코르타", ko: "프란치아코르타 빈티지 컬렉션 도사주 제로 · 카 델 보스코", en: "Franciacorta Vintage Collection Dosage Zero, Ca' del Bosco", type: "스파클링", grape: "샤르도네, 피노 누아", vintages: [2016, 2017, 2018, 2019], story: "샴페인과 같은 병내 2차 발효 방식으로 만드는 이탈리아의 프리미엄 스파클링. 당을 넣지 않은 도사주 제로로, 레몬 껍질과 아몬드 향이 선명하다.", min: 70000, max: 100000, pairing: "튀김, 조개 요리, 생선 회", badge: "프란치아코르타" },
+  { id: "it-chianti", country: "이탈리아", region: "토스카나 끼안티 클라시코", ko: "끼안티 클라시코 · 카스텔로 디 아마", en: "Chianti Classico, Castello di Ama", type: "레드", grape: "산지오베제", vintages: [2018, 2019, 2020, 2021], story: "토스카나 언덕 마을 가운데 밭에서 산지오베제만으로 만든 기본급 끼안티 클라시코. 붉은 체리와 허브 향, 가벼운 탄닌으로 토마토 파스타와 잘 맞는다.", min: 35000, max: 50000, pairing: "토마토 파스타, 피자, 햄", badge: "데일리 이탈리안" },
+
+  /* ── 스페인 ── */
+  { id: "es-vegasicilia", country: "스페인", region: "리베라 델 두에로", ko: "베가 시실리아 우니코", en: "Vega Sicilia Único", type: "레드", grape: "템프라니요, 카베르네 소비뇽", vintages: [2010, 2011, 2012, 2014], story: "스페인을 대표하는 와인으로, 수확한 해보다 훨씬 늦게 출시된다. 템프라니요에 카베르네를 섞어 10년 가까이 숙성한 긴 세월의 풍미가 특징이다.", min: 900000, max: 1500000, pairing: "로스트 비프, 양고기, 만체고 치즈", badge: "스페인 국민 명품" },
+  { id: "es-904", country: "스페인", region: "리오하", ko: "라 리오하 알타 그란 리제르바 904", en: "La Rioja Alta Gran Reserva 904", type: "레드", grape: "템프라니요, 그라시아노", vintages: [2010, 2011, 2014, 2015], story: "오크통에서 오래 숙성해 출시하는 리오하 그란 리제르바의 대표작. 코코넛과 바닐라 같은 오크 향, 말린 무화과와 담뱃잎 향이 어우러진다.", min: 120000, max: 180000, pairing: "양갈비, 하몽, 버섯 요리", badge: "그란 리제르바" },
+  { id: "es-tondonia", country: "스페인", region: "리오하", ko: "비냐 똔도니아 리제르바 · 로페스 데 에레디아", en: "Viña Tondonia Reserva, R. López de Heredia", type: "레드", grape: "템프라니요, 가르나차, 그라시아노, 마주엘로", vintages: [2010, 2011, 2012, 2013], story: "1877년부터 같은 방식으로 숙성하는 고집스러운 오래된 와이너리. 오크통에서 길게 숨을 쉬게 해 부드러워진 타닌과 흙내, 가죽 향이 오래가는 와인이다.", min: 60000, max: 90000, pairing: "하몽, 양고기 스튜, 버섯", badge: "리제르바" },
+  { id: "es-pesquera", country: "스페인", region: "리베라 델 두에로", ko: "뻬스께라 크리안자 · 틴토 뻬스께라", en: "Pesquera Crianza, Tinto Pesquera", type: "레드", grape: "템프라니요", vintages: [2018, 2019, 2020, 2021], story: "리베라 델 두에로를 세계에 알린 알레한드로 페르난데스의 대표 크리안자. 진한 과일 향과 오크 숙성에서 나오는 부드러운 향신료가 균형을 이룬다.", min: 40000, max: 60000, pairing: "구운 고기, 스테이크, 치즈", badge: "크리안자" },
+  { id: "es-cava", country: "스페인", region: "카탈루냐 페네데스", ko: "까바 브뤼 레세르바 · 프레이시네 까르도 네그로", en: "Cava Brut Reserva, Freixenet Cordon Negro", type: "스파클링", grape: "마카베오, 샤렐로, 파레야다", vintages: [2021, 2022, 2023], story: "카탈루냐 전통 방식으로 만든 가성비 스파클링. 사과, 배, 시트러스 향이 깔끔하고 검은 병으로 잘 알려져 있다. 식전주나 칵테일 재료로도 두루 쓴다.", min: 10000, max: 20000, pairing: "타파스, 치즈, 전채 요리", badge: "가성비 스파클링" },
+  { id: "es-albarino", country: "스페인", region: "갈리시아 리아스 바이샤스", ko: "알바리뇨 · 빠소 데 세뇨란스", en: "Albariño, Pazo de Señorans", type: "화이트", grape: "알바리뇨", vintages: [2021, 2022, 2023], story: "대서양 바람이 부는 갈리시아의 알바리뇨 품종으로, 복숭아와 살구, 감귤 향과 짭짤한 미네랄이 특징이다. 해산물 요리와 함께 즐겨 마신다.", min: 35000, max: 50000, pairing: "갑오징어, 조개, 그릴 생선", badge: "해산물 화이트" },
+
+  /* ── 독일 ── */
+  { id: "de-egonmuller", country: "독일", region: "모젤 자르", ko: "샤르츠호프베르거 리슬링 카비네트 · 에곤 뮐러", en: "Egon Müller Scharzhofberger Riesling Kabinett", type: "화이트", grape: "리슬링", vintages: [2015, 2016, 2018, 2019, 2020], story: "모젤의 가장 비싼 밭 샤르츠호프베르크를 대표하는 명가의 카비네트. 가벼운 알코올에 레몬과 라임 향, 단맛과 산미의 균형이 정교하다.", min: 180000, max: 300000, pairing: "생선 요리, 아시아 요리, 과일 디저트", badge: "리슬링 명가" },
+  { id: "de-loosen", country: "독일", region: "모젤", ko: "바일러 존넨우어 리슬링 카비네트 · 닥터 루젠", en: "Dr. Loosen Wehlener Sonnenuhr Riesling Kabinett", type: "화이트", grape: "리슬링", vintages: [2018, 2019, 2020, 2021], story: "모젤 강가의 해시계 밭에서 나는 리슬링으로, 살구와 복숭아 향과 산뜻한 산미를 가진 입문용 카비네트. 매콤한 음식이나 치킨과도 잘 어울린다.", min: 25000, max: 40000, pairing: "매운 닭요리, 탕수육, 과일", badge: "데일리 리슬링" },
+  { id: "de-donnhoff", country: "독일", region: "나헤", ko: "헤르만스회레 리슬링 그로스 게베흐스 · 됸호프", en: "Dönnhoff Hermannshöhle Riesling Grosses Gewächs", type: "화이트", grape: "리슬링", vintages: [2017, 2018, 2019, 2020], story: "나헤 지역의 그랑크뤼 밭에서 드라이(그로스 게베흐스)로 만든 리슬링. 자몽과 백도 향, 단단한 미네랄이 길게 이어진다.", min: 120000, max: 180000, pairing: "게살 요리, 구운 생선, 닭구이", badge: "그로스 게베흐스" },
+
+  /* ── 포르투갈 ── */
+  { id: "pt-nacional", country: "포르투갈", region: "도우로", ko: "퀸타 두 노발 나시오날 빈티지 포트", en: "Quinta do Noval Nacional Vintage Port", type: "디저트", grape: "토리가 나시오날 등 토착 품종", vintages: [2011, 2016, 2017], story: "필록세라 피해를 비껴간 자가 뿌리 밭에서 나오는 빈티지 포트로, 극소량만 생산된다. 진한 검은 과일과 초콜릿, 후추 향과 오랜 숙성 잠재력을 지녔다.", min: 1500000, max: 3000000, pairing: "다크 초콜릿, 블루치즈, 호두", badge: "빈티지 포트" },
+  { id: "pt-taylors", country: "포르투갈", region: "도우로", ko: "테일러스 빈티지 포트", en: "Taylor's Vintage Port", type: "디저트", grape: "토리가 나시오날 등 토착 품종", vintages: [2007, 2011, 2016, 2017], story: "300년 넘은 포트 와이너리 테일러스의 빈티지 포트로, 고급 포트 중에서도 국내에 비교적 많이 유통된다. 달콤하고 농축된 베리 향과 긴 여운이 특징이다.", min: 150000, max: 250000, pairing: "스틸턴, 블루치즈, 견과류", badge: "빈티지 포트" },
+  { id: "pt-crasto", country: "포르투갈", region: "도우로", ko: "퀸타 두 크라스토 헤세르바 비냐스 벨하스", en: "Quinta do Crasto Reserva Vinhas Velhas", type: "레드", grape: "토리가 프랑카, 토리가 나시오날 등", vintages: [2018, 2019, 2020, 2021], story: "도우로의 80년 이상 된 늙은 포도나무에서 나오는 드라이 레드로, 진한 베리 향과 향신료, 부드러운 탄닌이 특징이다.", min: 40000, max: 70000, pairing: "숯불 구이, 소시지, 바비큐", badge: "도우로 레드" },
+  { id: "pt-aveleda", country: "포르투갈", region: "미뉴", ko: "아벨레다 뱅요 베르드", en: "Aveleda Vinho Verde", type: "화이트", grape: "로레이루, 알바리뇨", vintages: [2022, 2023, 2024], story: "포르투갈 북부의 청포도로 만든 약발포성의 산뜻한 화이트. 레몬과 사과 향, 살짝 톡 쏘는 기포가 여름에 잘 어울린다.", min: 15000, max: 25000, pairing: "해산물, 샐러드, 튀김", badge: "가성비 화이트" },
+  { id: "pt-lbv", country: "포르투갈", region: "도우로", ko: "퀸타 두 노발 LBV 포트", en: "Quinta do Noval LBV Port", type: "디저트", grape: "토리가 나시오날 등 토착 품종", vintages: [2016, 2017, 2018, 2019], story: "빈티지 포트를 더 쉽게 즐기도록 만든 레이트 보틀드 빈티지. 진한 자두와 초콜릿 향에 달콤함이 있지만 가격이 부담스럽지 않다.", min: 30000, max: 50000, pairing: "다크 초콜릿, 블루치즈, 말린 과일", badge: "LBV 포트" },
+
+  /* ── 미국 ── */
+  { id: "us-screamingeagle", country: "미국", region: "캘리포니아 나파밸리 오크빌", ko: "스크리밍 이글 카베르네 소비뇽", en: "Screaming Eagle Cabernet Sauvignon", type: "레드", grape: "카베르네 소비뇽", vintages: [2015, 2016, 2018, 2019], story: "나파밸리의 초고가 컬트 와인으로, 연간 생산량이 적고 대기 명단만 수년이 걸린다. 우아한 카시스와 보이선베리 향, 정교한 탄닌이 특징이다.", min: 7000000, max: 15000000, pairing: "소고기 스테이크, 양갈비", badge: "컬트 와인" },
+  { id: "us-opusone", country: "미국", region: "나파밸리 오크빌", ko: "오퍼스 원", en: "Opus One", type: "레드", grape: "카베르네 소비뇽, 메를로, 카베르네 프랑, 쁘띠 베르도", vintages: [2015, 2016, 2018, 2019], story: "프랑스 무통 로칠드와 미국 로버트 몬다비가 손잡고 만든 합작 와인. 보르도 스타일의 우아함과 나파의 과실감을 겸비했다.", min: 500000, max: 900000, pairing: "스테이크, 양갈비, 숙성 치즈", badge: "나파 플래그십" },
+  { id: "us-caymus", country: "미국", region: "나파밸리", ko: "케이머스 카베르네 소비뇽", en: "Caymus Cabernet Sauvignon", type: "레드", grape: "카베르네 소비뇽", vintages: [2018, 2019, 2020, 2021], story: "잘 익은 검은 과일과 바닐라, 모카 향이 풍부해 달콤한 나파 스타일로 불린다. 식사와 편하게 마시기 좋은 대중적 카베르네다.", min: 120000, max: 180000, pairing: "스테이크, 바비큐, 버거", badge: "나파 스테디셀러" },
+  { id: "us-montelena", country: "미국", region: "나파밸리 캘리스토가", ko: "샤토 몬텔레나 샤르도네", en: "Chateau Montelena Chardonnay", type: "화이트", grape: "샤르도네", vintages: [2018, 2019, 2020, 2021], story: "1976년 파리 시음회에서 프랑스 화이트를 꺾고 1위를 차지해 캘리포니아 와인의 위상을 바꾼 와인. 시트러스와 사과 향, 절제된 오크가 특징이다.", min: 100000, max: 150000, pairing: "랍스터, 가리비, 크림 파스타", badge: "파리 시음회 우승" },
+  { id: "us-mondavi", country: "미국", region: "캘리포니아", ko: "로버트 몬다비 프라이빗 셀렉션 카베르네", en: "Robert Mondavi Private Selection Cabernet Sauvignon", type: "레드", grape: "카베르네 소비뇽", vintages: [2020, 2021, 2022], story: "나파의 대표 와이너리 몬다비가 캘리포니아 전역에서 만드는 데일리 라인. 블랙베리와 바닐라 향이 부드럽고 가격이 착하다.", min: 15000, max: 25000, pairing: "바비큐, 햄버거, 갈비", badge: "데일리 레드" },
+  { id: "us-abc", country: "미국", region: "캘리포니아 산타바바라", ko: "오 본 클리마 포도 누아", en: "Au Bon Climat Pinot Noir", type: "레드", grape: "피노 누아", vintages: [2019, 2020, 2021], story: "산타바바라의 서늘한 해안 기후에서 만든 부르고뉴 스타일 피노 누아. 체리와 딸기 향, 가벼운 바디로 두루 잘 어울린다.", min: 40000, max: 60000, pairing: "연어구이, 오리, 버섯 요리", badge: "해안 피노 누아" },
+
+  /* ── 칠레 ── */
+  { id: "cl-almaviva", country: "칠레", region: "마이포 밸리", ko: "알마비바", en: "Almaviva", type: "레드", grape: "카베르네 소비뇽, 카르메네르 등", vintages: [2015, 2017, 2018, 2019, 2020], story: "프랑스 로칠드 가문과 칠레 콘차 이 토로가 합작해 만든 칠레 최고급 와인. 보르도 스타일의 구조감과 칠레 과실의 힘이 어우러진다.", min: 180000, max: 260000, pairing: "소고기 구이, 스테이크, 치즈", badge: "칠레 프리미엄" },
+  { id: "cl-donmelchor", country: "칠레", region: "마이포 밸리 푸엔테 알토", ko: "돈 멜초르", en: "Don Melchor", type: "레드", grape: "카베르네 소비뇽", vintages: [2015, 2016, 2018, 2019, 2020], story: "칠레 카베르네의 기준을 세운 프리미엄 와인으로, 안데스 산자락 푸엔테 알토 밭에서 나온다. 블랙커런트 향과 매끄러운 탄닌이 특징이다.", min: 250000, max: 400000, pairing: "로스트 비프, 양갈비, 숙성 치즈", badge: "칠레 플래그십" },
+  { id: "cl-casillero", country: "칠레", region: "센트럴 밸리", ko: "카시예로 델 디아블로 카베르네 소비뇽", en: "Casillero del Diablo Cabernet Sauvignon", type: "레드", grape: "카베르네 소비뇽", vintages: [2021, 2022, 2023], story: "악마의 저장고라는 이름은 와인이 도난당하지 않도록 악마 전설을 붙였다는 데서 왔다. 부드러운 붉은 과일 향으로 마트에서 가장 많이 팔리는 칠레 와인 중 하나다.", min: 9000, max: 15000, pairing: "불고기, 피자, 치킨", badge: "마트 스테디셀러" },
+
+  /* ── 아르헨티나 ── */
+  { id: "ar-whitebones", country: "아르헨티나", region: "멘도사 우코 밸리", ko: "아드리아나 밭 화이트 본즈 샤르도네 · 카테나 사파타", en: "Catena Zapata Adrianna Vineyard White Bones Chardonnay", type: "화이트", grape: "샤르도네", vintages: [2016, 2017, 2018, 2019], story: "해발 1,500m에 가까운 높은 밭에서 만든 고품질 샤르도네로, 여러 떼루아 구획을 따로 만들어 비교한다. 백도와 시트러스 향, 뚜렷한 산미가 특징이다.", min: 120000, max: 200000, pairing: "구운 흰살생선, 가리비, 크림 소스 요리", badge: "고지대 샤르도네" },
+  { id: "ar-zuccardi", country: "아르헨티나", region: "멘도사 우코 밸리", ko: "피에드라 인피니타 말벡 · 주까르디", en: "Zuccardi Finca Piedra Infinita Malbec", type: "레드", grape: "말벡", vintages: [2015, 2016, 2017, 2018, 2019], story: "자갈밭 밭 하나에서 나온 말벡을 구획별로 나눠 만든 와인으로, 제비꽃과 자두 향, 미네랄이 살아 있다. 아르헨티나 말벡의 세계적 위상을 보여 주는 와인이다.", min: 200000, max: 350000, pairing: "아사도, 스테이크, 매운 소스", badge: "말벡 플래그십" },
+  { id: "ar-catena", country: "아르헨티나", region: "멘도사", ko: "카테나 말벡", en: "Catena Malbec", type: "레드", grape: "말벡", vintages: [2019, 2020, 2021, 2022], story: "멘도사 고지대에서 자란 말벡으로, 자두와 블랙베리 향, 부드러운 타닌이 특징이다. 가성비 좋은 아르헨티나 레드의 대명사다.", min: 20000, max: 35000, pairing: "삼겹살, 바비큐, 엠파나다", badge: "가성비 말벡" },
+
+  /* ── 호주 ── */
+  { id: "au-grange", country: "호주", region: "사우스 오스트레일리아", ko: "펜폴즈 그란지 (빈 95)", en: "Penfolds Grange (Bin 95)", type: "레드", grape: "쉬라즈, 카베르네 소비뇽", vintages: [2015, 2016, 2017, 2018, 2019], story: "1951년 첫 빈티지가 나온 호주의 국민 아이콘 와인으로, 쉬라즈 위주로 블렌딩해 미국산 오크통에서 숙성한다. 진한 다크 베리와 모카 향, 힘 있는 바디가 특징이다.", min: 600000, max: 1100000, pairing: "바비큐, 소고기 스테이크, 숙성 치즈", badge: "호주 국민 와인" },
+  { id: "au-leeuwin", country: "호주", region: "마가렛 리버", ko: "리우윈 에스테이트 아트 시리즈 샤르도네", en: "Leeuwin Estate Art Series Chardonnay", type: "화이트", grape: "샤르도네", vintages: [2018, 2019, 2020, 2021], story: "마가렛 리버의 대표 샤르도네로, 과일 향과 미네랄, 오크의 균형이 뛰어나 호주 화이트의 기준으로 불린다. 매년 라벨에 호주 예술가의 그림을 싣는다.", min: 120000, max: 180000, pairing: "랍스터, 구운 가금류, 버섯", badge: "마가렛 리버 샤르도네" },
+  { id: "au-bin389", country: "호주", region: "사우스 오스트레일리아", ko: "펜폴즈 빈 389 카베르네 쉬라즈", en: "Penfolds Bin 389 Cabernet Shiraz", type: "레드", grape: "카베르네 소비뇽, 쉬라즈", vintages: [2018, 2019, 2020, 2021], story: "작은 그란지라는 별명을 가진 펜폴즈의 대표 블렌드. 카베르네의 구조감과 쉬라즈의 과실감을 함께 담아 가격 대비 품질이 좋다.", min: 50000, max: 80000, pairing: "숯불 바비큐, 갈비, 스테이크", badge: "카베르네·쉬라즈 블렌드" },
+  { id: "au-jacobs", country: "호주", region: "바로사", ko: "제이콥스 크릭 쉬라즈", en: "Jacob's Creek Shiraz", type: "레드", grape: "쉬라즈", vintages: [2020, 2021, 2022], story: "호주 대형 와이너리 제이콥스 크릭의 기본 쉬라즈로, 바닐라와 검은 과일 향이 부드럽다. 1만 원대에 즐기는 데일리 레드다.", min: 10000, max: 18000, pairing: "치킨, 피자, 바비큐", badge: "데일리 쉬라즈" },
+
+  /* ── 뉴질랜드 ── */
+  { id: "nz-cloudybay", country: "뉴질랜드", region: "말보로", ko: "클라우디 베이 소비뇽 블랑", en: "Cloudy Bay Sauvignon Blanc", type: "화이트", grape: "소비뇽 블랑", vintages: [2022, 2023, 2024], story: "뉴질랜드 소비뇽 블랑을 세계에 알린 와인으로, 패션프루트와 풋고추, 자몽 향이 강렬하고 산미가 산뜻하다. 해산물과 샐러드에 잘 맞는다.", min: 35000, max: 50000, pairing: "굴, 조개, 샐러드, 염소 치즈", badge: "말보로 소비뇽 블랑" },
+  { id: "nz-felton", country: "뉴질랜드", region: "센트럴 오타고", ko: "펠턴 로드 반녹번 피노 누아", en: "Felton Road Bannockburn Pinot Noir", type: "레드", grape: "피노 누아", vintages: [2019, 2020, 2021], story: "유기농 인증 밭에서 만든 센트럴 오타고의 대표 피노 누아. 체리와 딸기 향에 흙내와 향신료가 더해져 섬세하고 탄탄하다.", min: 80000, max: 120000, pairing: "오리, 연어, 버섯 요리", badge: "유기농 피노 누아" },
+
+  /* ── 남아프리카공화국 ── */
+  { id: "za-paulsauer", country: "남아프리카공화국", region: "스텔렌보스", ko: "카논콥 파울 자우어", en: "Kanonkop Paul Sauer", type: "레드", grape: "카베르네 소비뇽, 카베르네 프랑, 메를로", vintages: [2015, 2016, 2017, 2018], story: "남아프리카공화국 최고급 와인으로 꼽히는 보르도 블렌드. 카시스 향과 매끄러운 탄닌, 좋은 숙성 잠재력을 지녔다.", min: 80000, max: 120000, pairing: "스테이크, 양고기, 숙성 치즈", badge: "남아공 그랑 빈" },
+  { id: "za-vindeconstance", country: "남아프리카공화국", region: "콘스탄시아", ko: "클라인 콘스탄시아 뱅 드 콩스탕스", en: "Klein Constantia Vin de Constance", type: "디저트", grape: "무스카 델 프롱티냥(무스카트)", vintages: [2015, 2016, 2017, 2018], story: "18~19세기 나폴레옹이 망명지에서 즐겨 마셨다고 전해지는 역사적인 디저트 와인. 살구와 꿀, 오렌지 껍질 향과 산미의 균형이 좋다.", min: 150000, max: 250000, pairing: "푸아그라, 과일 타르트, 블루치즈", badge: "역사적인 디저트 와인" },
+  { id: "za-chocolateblock", country: "남아프리카공화국", region: "스바트란드", ko: "더 초콜릿 블록", en: "The Chocolate Block", type: "레드", grape: "시라, 카베르네 소비뇽, 그르나슈 등", vintages: [2018, 2019, 2020, 2021], story: "부케나우츠클루프가 만드는 인기 블렌드로, 진한 다크 초콜릿과 검은 과일 향이 이름값을 한다. 풍만한 바디에 가격 대비 만족도가 높다.", min: 40000, max: 60000, pairing: "숯불 갈비, 바비큐, 초콜릿 디저트", badge: "남아공 인기 블렌드" }
+];
+
+var CURATIONS = [
+  { id: "cur-budget", title: "1~3만 원대 가성비", desc: "만 원대부터 3만 원 안팎까지, 부담 없이 한 잔 즐기기 좋은 와인입니다.", ids: ["cl-casillero", "au-jacobs", "es-cava", "pt-aveleda", "us-mondavi", "ar-catena"] },
+  { id: "cur-gift", title: "10만 원대 선물·기념일", desc: "받는 분이 이름만 봐도 알아볼 만한, 10만 원 안팎의 와인입니다.", ids: ["fr-chablis", "it-amarone", "es-904", "us-caymus", "us-montelena", "au-leeuwin"] },
+  { id: "cur-icons", title: "이야깃거리가 풍부한 명품", desc: "한 병에 역사와 이야기가 따라붙는, 기념일의 주인공이 될 와인입니다.", ids: ["fr-lafite", "fr-margaux", "fr-mouton", "fr-drc", "fr-yquem", "us-screamingeagle", "us-montelena", "pt-nacional"] },
+  { id: "cur-chicken", title: "치킨 페어링", desc: "튀김 기름과 잘 맞는 산뜻한 화이트와 스파클링입니다.", ids: ["es-cava", "de-loosen", "nz-cloudybay", "fr-sancerre", "it-franciacorta", "pt-aveleda"] },
+  { id: "cur-pork", title: "삼겹살 페어링", desc: "기름진 돼지고기와 잘 어울리는 과실 위주 레드입니다.", ids: ["cl-casillero", "ar-catena", "au-jacobs", "us-mondavi", "za-chocolateblock"] },
+  { id: "cur-seafood", title: "해산물 페어링", desc: "생선과 조개, 굴의 감칠맛을 받쳐 주는 산미 있는 화이트입니다.", ids: ["fr-chablis", "fr-sancerre", "es-albarino", "nz-cloudybay", "us-montelena", "au-leeuwin"] }
+];
+
+var VINTAGE_GUIDE = [
+  {
+    region: "보르도", sub: "카베르네 소비뇽·메를로 중심, 좌안·우안",
+    years: [
+      { y: 2015, score: 4, note: "과실이 풍부하고 탄닌이 부드럽다. 좌안과 우안 모두 고른 평가." },
+      { y: 2016, score: 5, note: "산도와 탄닌의 균형이 뛰어난 역대급 빈티지." },
+      { y: 2018, score: 4, note: "더운 해라 진하고 잘 익은 과실. 우안 와인이 특히 좋다." },
+      { y: 2019, score: 5, note: "농축도와 신선함을 모두 갖춘 대빈티지." },
+      { y: 2020, score: 4, note: "에너지 넘치는 과실. 장기 숙성용으로 좋다." }
+    ],
+    summary: "2016과 2019가 가장 안전한 선택이고, 2015와 2020은 조금 더 기다려 마시면 좋습니다."
+  },
+  {
+    region: "부르고뉴", sub: "피노 누아·샤르도네, 코트 도르",
+    years: [
+      { y: 2015, score: 5, note: "잘 익은 과실과 풍만함. 레드와 화이트 모두 훌륭하다." },
+      { y: 2016, score: 4, note: "서늘한 해라 우아하고 클래식한 산미가 살아 있다." },
+      { y: 2018, score: 4, note: "따뜻하고 풍성해 일찍 마시기에도 좋다." },
+      { y: 2019, score: 5, note: "농축도와 산미의 균형이 좋은 해. 화이트의 대빈티지." },
+      { y: 2020, score: 4, note: "일조량이 많아 힘 있고 집중도가 높다. 화이트는 산미가 조금 낮다." }
+    ],
+    summary: "2015와 2019가 최고 평가이며, 2016은 섬세한 스타일을 좋아할 때 고르면 좋습니다."
+  },
+  {
+    region: "토스카나", sub: "산지오베제, 끼안티·브루넬로·바롤로 인근",
+    years: [
+      { y: 2015, score: 5, note: "성숙한 체리 향, 힘과 우아함의 균형이 좋다." },
+      { y: 2016, score: 5, note: "산지오베제의 고전적인 대빈티지." },
+      { y: 2018, score: 4, note: "온화한 해라 둥글고 접근성이 좋다." },
+      { y: 2019, score: 5, note: "집중도가 높고 산미가 신선해 장기 숙성에 좋다." },
+      { y: 2020, score: 4, note: "부드럽고 과실이 풍부해 일찍 마시기 좋다." }
+    ],
+    summary: "브루넬로와 슈퍼 토스카나 모두 2016과 2019를 특히 좋은 해로 꼽습니다."
+  },
+  {
+    region: "나파밸리", sub: "카베르네 소비뇽 중심",
+    years: [
+      { y: 2015, score: 4, note: "수확량은 적지만 집중도가 높은 카베르네." },
+      { y: 2016, score: 5, note: "완벽에 가까운 균형을 이룬 나파의 대빈티지." },
+      { y: 2018, score: 5, note: "서늘한 밤 덕분에 산미와 탄닌이 정교하다." },
+      { y: 2019, score: 5, note: "과실이 풍부하고 구조가 매끄러워 비교적 일찍 마시기 좋다." },
+      { y: 2020, score: 2, note: "산불 연기 영향이 커 스모크 향이 나는 와인이 많다. 구매 시 주의." }
+    ],
+    summary: "2016, 2018, 2019가 안전하며 2020은 피하는 편이 좋습니다."
+  },
+  {
+    region: "리오하", sub: "템프라니요, 그란 리제르바",
+    years: [
+      { y: 2015, score: 4, note: "전통적인 리오하 스타일, 오크 향이 풍부하다." },
+      { y: 2016, score: 4, note: "균형이 잡히고 우아한 해." },
+      { y: 2018, score: 4, note: "산미가 산뜻하고 비교적 가벼운 스타일." },
+      { y: 2019, score: 5, note: "과실과 산도가 뛰어난 리오하의 대빈티지." },
+      { y: 2020, score: 4, note: "부드럽고 둥글며 일찍 마셔도 좋다." }
+    ],
+    summary: "그란 리제르바는 출시가 늦어 2015와 2016이 아직 시중에 많고, 2019는 기다릴 가치가 큽니다."
+  }
+];
+
+/* ══════════════════════ 기본 도우미 ══════════════════════ */
+(function () {
+  "use strict";
+
+  var STORE_KEY = "world-wine-atlas.v1";
+  var WINE_BY_ID = {};
+  WINES.forEach(function (w) { WINE_BY_ID[w.id] = w; });
+
+  function tierOf(w) {
+    var mid = (w.min + w.max) / 2;
+    if (mid <= 50000) return "budget";
+    if (mid <= 200000) return "mid";
+    if (mid <= 1000000) return "premium";
+    return "luxury";
+  }
+  function tierById(id) {
+    for (var i = 0; i < TIERS.length; i++) if (TIERS[i].id === id) return TIERS[i];
+    return TIERS[0];
+  }
+  WINES.forEach(function (w) { w.tier = tierOf(w); });
+
+  var state = { tab: "atlas", view: "card", country: "전체", type: "전체", tier: "all", q: "", sort: "price-asc", cur: CURATIONS[0].id };
+  var store = { wish: [], notes: [] };
+  var wishCache = new Set();
+  var editingNoteId = null;
+  var pendingConfirm = null;
+  var toastTimer = null;
+  var installPrompt = null;
+  var installedNow = false;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function uid() { return "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function todayISO() { var d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function fmtMan(won) {
+    var n = Number(won) || 0;
+    if (n < 10000) return n.toLocaleString("ko-KR") + "원";
+    var man = Math.round((n / 10000) * 10) / 10;
+    return man.toLocaleString("ko-KR") + "만 원";
+  }
+  function priceRange(w) { return fmtMan(w.min) + " ~ " + fmtMan(w.max); }
+  function fmtWon(n) { return (Number(n) || 0).toLocaleString("ko-KR") + "원"; }
+  function tierLabel(id) { return tierById(id).label; }
+
+  function starsHtml(rating, label) {
+    var r = Math.max(0, Math.min(5, Math.round(Number(rating) || 0)));
+    return '<span class="stars" role="img" aria-label="' + esc(label || ("별점 " + r + "점 / 5점")) + '"><span class="on">' + "★".repeat(r) + '</span><span class="off">' + "★".repeat(5 - r) + "</span></span>";
+  }
+
+  /* ══════════════════════ 요소 캐시 ══════════════════════ */
+  var el = {
+    tabButtons: Array.prototype.slice.call(document.querySelectorAll(".tab")),
+    panelAtlas: $("panel-atlas"), panelCellar: $("panel-cellar"), panelGuide: $("panel-guide"),
+    searchInput: $("searchInput"), searchClear: $("searchClear"),
+    viewCardBtn: $("viewCardBtn"), viewTableBtn: $("viewTableBtn"),
+    countryChips: $("countryChips"), typeChips: $("typeChips"), tierChips: $("tierChips"),
+    sortSelect: $("sortSelect"), resultCount: $("resultCount"), btnCsv: $("btnCsv"), btnPrint: $("btnPrint"),
+    wineCards: $("wineCards"), atlasEmpty: $("atlasEmpty"), wineTableWrap: $("wineTableWrap"), wineTbody: $("wineTbody"),
+    sumWish: $("sumWish"), sumNotes: $("sumNotes"), sumAvg: $("sumAvg"),
+    btnOpenReg: $("btnOpenReg"), btnBackup: $("btnBackup"), btnRestore: $("btnRestore"), restoreInput: $("restoreInput"), btnClearAll: $("btnClearAll"),
+    cellarMsg: $("cellarMsg"), wishList: $("wishList"), wishEmpty: $("wishEmpty"), wishCount: $("wishCount"),
+    noteList: $("noteList"), noteEmpty: $("noteEmpty"), noteCount: $("noteCount"),
+    curChips: $("curChips"), curDesc: $("curDesc"), curList: $("curList"), vgGrid: $("vgGrid"),
+    tasteDlg: $("tasteDlg"), tTitle: $("tTitle"), tWineName: $("tWineName"), tVintage: $("tVintage"), tDate: $("tDate"),
+    tPrice: $("tPrice"), tMemo: $("tMemo"), tErr: $("tErr"), tSave: $("tSave"), tCancel: $("tCancel"), tRatingInput: $("tRatingInput"),
+    regDlg: $("regDlg"), rName: $("rName"), rEn: $("rEn"), rCountry: $("rCountry"), rType: $("rType"), rVintage: $("rVintage"),
+    rDate: $("rDate"), rPrice: $("rPrice"), rMemo: $("rMemo"), rErr: $("rErr"), rSave: $("rSave"), rCancel: $("rCancel"), rRatingInput: $("rRatingInput"),
+    confirmDlg: $("confirmDlg"), confirmMsg: $("confirmMsg"), confirmOk: $("confirmOk"), confirmCancel: $("confirmCancel"),
+    toast: $("toast"), btnInstall: $("btnInstall"), btnInstallLabel: $("btnInstallLabel")
+  };
+
+  /* ══════════════════════ 저장소 ══════════════════════ */
+  function normalizeNote(n) {
+    var wine = n && n.wineId && WINE_BY_ID[n.wineId] ? WINE_BY_ID[n.wineId] : null;
+    var vint = (n && n.vintage !== "" && n.vintage != null && Number.isFinite(Number(n.vintage))) ? Number(n.vintage) : "";
+    var price = (n && n.price !== "" && n.price != null && Number.isFinite(Number(n.price))) ? Math.max(0, Math.round(Number(n.price))) : "";
+    return {
+      id: (n && typeof n.id === "string" && n.id) ? n.id : uid(),
+      wineId: wine ? wine.id : null,
+      name: String((n && n.name) || (wine ? wine.ko : "이름 없는 와인")).slice(0, 80),
+      nameEn: String((n && n.nameEn) || (wine ? wine.en : "")).slice(0, 120),
+      country: String((n && n.country) || (wine ? wine.country : "")).slice(0, 30),
+      type: String((n && n.type) || (wine ? wine.type : "")).slice(0, 12),
+      vintage: vint,
+      date: /^\d{4}-\d{2}-\d{2}$/.test(String((n && n.date) || "")) ? String(n.date) : "",
+      price: price,
+      rating: Math.max(0, Math.min(5, Math.round(Number((n && n.rating) || 0)))),
+      memo: String((n && n.memo) || "").slice(0, 160),
+      custom: !wine,
+      addedAt: (n && typeof n.addedAt === "string") ? n.addedAt : new Date().toISOString()
+    };
+  }
+  function loadStore() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+      if (data && Array.isArray(data.wish)) store.wish = data.wish.filter(function (id) { return !!WINE_BY_ID[id]; });
+      if (data && Array.isArray(data.notes)) store.notes = data.notes.filter(function (n) { return n && typeof n === "object"; }).map(normalizeNote);
+    } catch (e) { store = { wish: [], notes: [] }; }
+  }
+  function saveStore() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); }
+    catch (e) { toast("저장 공간이 부족해 기록을 저장하지 못했어요."); }
+  }
+  function refreshWishCache() { wishCache = new Set(store.wish); }
+
+  /* ══════════════════════ 토스트 · 다이얼로그 ══════════════════════ */
+  function toast(msg) {
+    if (!el.toast) return;
+    el.toast.textContent = msg;
+    el.toast.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.toast.classList.remove("show"); }, 2600);
+  }
+  function openDlg(dlg) {
+    if (typeof dlg.showModal === "function") { if (!dlg.open) dlg.showModal(); }
+    else dlg.setAttribute("open", "");
+  }
+  function closeDlg(dlg) {
+    if (typeof dlg.close === "function") { if (dlg.open) dlg.close(); }
+    else dlg.removeAttribute("open");
+  }
+  function askConfirm(message, okLabel, fn) {
+    el.confirmMsg.textContent = message;
+    el.confirmOk.textContent = okLabel || "확인";
+    pendingConfirm = fn;
+    openDlg(el.confirmDlg);
+  }
+  function showErr(node, msg) { node.textContent = msg; node.hidden = false; }
+  function hideErr(node) { node.textContent = ""; node.hidden = true; }
+
+  /* ══════════════════════ 필터 · 정렬 ══════════════════════ */
+  function midPrice(w) { return (w.min + w.max) / 2; }
+  function getFiltered() {
+    var q = state.q.trim().toLowerCase();
+    var list = WINES.filter(function (w) {
+      if (state.country !== "전체" && w.country !== state.country) return false;
+      if (state.type !== "전체" && w.type !== state.type) return false;
+      if (state.tier !== "all" && w.tier !== state.tier) return false;
+      if (q) {
+        var hay = [w.ko, w.en, w.grape, w.story, w.region, w.country, w.country, w.pairing, w.badge].join(" ").toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+    if (state.sort === "price-asc") list.sort(function (a, b) { return midPrice(a) - midPrice(b) || a.ko.localeCompare(b.ko, "ko"); });
+    else if (state.sort === "price-desc") list.sort(function (a, b) { return midPrice(b) - midPrice(a) || a.ko.localeCompare(b.ko, "ko"); });
+    else list.sort(function (a, b) { return COUNTRIES.indexOf(a.country) - COUNTRIES.indexOf(b.country) || midPrice(a) - midPrice(b); });
+    return list;
+  }
+
+  /* ══════════════════════ 도감 렌더 ══════════════════════ */
+  function heartIcon(on) {
+    return '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.35-9.33-8.34C1.1 9.05 2.4 5.5 5.9 5.5c2 0 3.3 1.06 4.1 2.3.8-1.24 2.1-2.3 4.1-2.3 3.5 0 4.8 3.55 3.23 6.16C19 15.65 12 20 12 20z" fill="' + (on ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+  }
+  function wishBtn(w, cls) {
+    var on = wishCache.has(w.id);
+    return '<button type="button" class="btn btn-soft btn-sm wish-btn' + (cls ? " " + cls : "") + '" data-act="wish" data-id="' + w.id + '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="' + esc(w.ko) + (on ? " 찜 해제" : " 찜하기") + '">' + heartIcon(on) + "<span>" + (on ? "찜 해제" : "찜") + "</span></button>";
+  }
+  function cardHtml(w) {
+    return '<article class="wine-card" data-id="' + w.id + '" data-country="' + esc(w.country) + '" data-type="' + esc(w.type) + '" data-tier="' + w.tier + '">' +
+      '<div class="wc-top"><span class="badge badge-gold">' + esc(w.badge) + '</span><span class="badge badge-type">' + esc(w.type) + "</span></div>" +
+      '<div class="wc-title"><h3 class="wc-name">' + esc(w.ko) + '</h3><p class="wc-en">' + esc(w.en) + '</p><p class="wc-origin">' + esc(w.country) + " · " + esc(w.region) + "</p></div>" +
+      '<p class="wc-grape"><span class="k">품종</span>' + esc(w.grape) + "</p>" +
+      '<div class="wc-vin"><span class="k">대표 빈티지</span>' + w.vintages.map(function (y) { return '<span class="vy">' + y + "</span>"; }).join("") + "</div>" +
+      '<p class="wc-story">' + esc(w.story) + "</p>" +
+      '<div class="wc-price-row"><div><span class="wc-price-label">국내 참고 시세</span><p class="wc-price">' + priceRange(w) + '</p></div><span class="badge badge-tier">' + tierLabel(w.tier) + "</span></div>" +
+      '<p class="wc-pair"><span class="k">어울리는 음식</span>' + esc(w.pairing) + "</p>" +
+      '<div class="wc-actions">' + wishBtn(w) + '<button type="button" class="btn btn-taste" data-act="note" data-id="' + w.id + '" aria-label="' + esc(w.ko) + ' 시음 기록 남기기">시음 기록</button></div>' +
+      "</article>";
+  }
+  function rowHtml(w) {
+    return '<tr class="wrow" data-id="' + w.id + '">' +
+      '<td class="c-name" data-label="와인"><strong>' + esc(w.ko) + "</strong><span>" + esc(w.en) + "</span></td>" +
+      '<td data-label="나라·산지">' + esc(w.country) + " · " + esc(w.region) + "</td>" +
+      '<td data-label="종류">' + esc(w.type) + "</td>" +
+      '<td data-label="품종">' + esc(w.grape) + "</td>" +
+      '<td data-label="대표 빈티지" class="c-vin">' + w.vintages.join(" · ") + "</td>" +
+      '<td data-label="국내 시세" class="c-price">' + priceRange(w) + "</td>" +
+      '<td data-label="페어링" class="col-pair">' + esc(w.pairing) + "</td>" +
+      '<td data-label="담기" class="c-actions col-actions"><div class="t-actions">' + wishBtn(w) + '<button type="button" class="btn btn-taste btn-sm" data-act="note" data-id="' + w.id + '" aria-label="' + esc(w.ko) + ' 시음 기록 남기기">기록</button></div></td>' +
+      "</tr>";
+  }
+  function renderChips() {
+    el.countryChips.innerHTML = ["전체"].concat(COUNTRIES).map(function (c) {
+      var n = c === "전체" ? WINES.length : WINES.filter(function (w) { return w.country === c; }).length;
+      return '<button type="button" class="chip" data-country="' + esc(c) + '" aria-pressed="' + (state.country === c ? "true" : "false") + '">' + esc(c) + '<span class="n">' + n + "</span></button>";
+    }).join("");
+    el.typeChips.innerHTML = ["전체"].concat(TYPES).map(function (t) {
+      var n = t === "전체" ? WINES.length : WINES.filter(function (w) { return w.type === t; }).length;
+      return '<button type="button" class="chip" data-type="' + esc(t) + '" aria-pressed="' + (state.type === t ? "true" : "false") + '">' + esc(t) + '<span class="n">' + n + "</span></button>";
+    }).join("");
+    el.tierChips.innerHTML = '<button type="button" class="chip" data-tier="all" aria-pressed="' + (state.tier === "all" ? "true" : "false") + '">전체</button>' +
+      TIERS.map(function (t) {
+        var n = WINES.filter(function (w) { return w.tier === t.id; }).length;
+        return '<button type="button" class="chip" data-tier="' + t.id + '" aria-pressed="' + (state.tier === t.id ? "true" : "false") + '">' + esc(t.full) + '<span class="n">' + n + "</span></button>";
+      }).join("");
+  }
+  function syncChipStates() {
+    Array.prototype.forEach.call(el.countryChips.querySelectorAll(".chip"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-country") === state.country ? "true" : "false"); });
+    Array.prototype.forEach.call(el.typeChips.querySelectorAll(".chip"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-type") === state.type ? "true" : "false"); });
+    Array.prototype.forEach.call(el.tierChips.querySelectorAll(".chip"), function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-tier") === state.tier ? "true" : "false"); });
+  }
+  function renderAtlas() {
+    refreshWishCache();
+    var list = getFiltered();
+    var filtered = state.country !== "전체" || state.type !== "전체" || state.tier !== "all" || state.q.trim() !== "";
+    el.resultCount.textContent = filtered ? ("조건에 맞는 와인 " + list.length + "종 (전체 " + WINES.length + "종)") : ("전체 " + WINES.length + "종");
+    el.wineCards.innerHTML = list.map(cardHtml).join("");
+    el.wineTbody.innerHTML = list.map(rowHtml).join("");
+    el.atlasEmpty.hidden = list.length !== 0;
+    el.wineCards.hidden = state.view !== "card" || list.length === 0;
+    el.wineTableWrap.hidden = state.view !== "table" || list.length === 0;
+    el.viewCardBtn.setAttribute("aria-pressed", state.view === "card" ? "true" : "false");
+    el.viewTableBtn.setAttribute("aria-pressed", state.view === "table" ? "true" : "false");
+    syncChipStates();
+  }
+
+  /* ══════════════════════ 내 노트 렌더 ══════════════════════ */
+  function renderCellar() {
+    refreshWishCache();
+    var wishWines = store.wish.map(function (id) { return WINE_BY_ID[id]; }).filter(Boolean);
+    el.sumWish.textContent = String(wishWines.length);
+    el.sumNotes.textContent = String(store.notes.length);
+    var avg = store.notes.length ? (store.notes.reduce(function (s, n) { return s + (Number(n.rating) || 0); }, 0) / store.notes.length) : 0;
+    el.sumAvg.textContent = store.notes.length ? avg.toFixed(1) : "–";
+    el.wishCount.textContent = wishWines.length + "종";
+    el.noteCount.textContent = store.notes.length + "잔";
+
+    if (!wishWines.length) {
+      el.wishList.innerHTML = "";
+      el.wishEmpty.hidden = false;
+    } else {
+      el.wishEmpty.hidden = true;
+      el.wishList.innerHTML = wishWines.map(function (w) {
+        return '<li class="note-item" data-id="' + w.id + '">' +
+          '<div class="item-head"><div><p class="item-name">' + esc(w.ko) + '</p><p class="item-meta">' + esc(w.country) + " · " + esc(w.region) + " · " + esc(w.type) + " · " + priceRange(w) + "</p></div>" +
+          '<span class="badge badge-tier">' + tierLabel(w.tier) + "</span></div>" +
+          '<div class="item-actions">' + wishBtn(w) + '<button type="button" class="btn btn-taste btn-sm" data-act="note" data-id="' + w.id + '">시음 기록</button></div>' +
+          "</li>";
+      }).join("");
+    }
+
+    if (!store.notes.length) {
+      el.noteList.innerHTML = "";
+      el.noteEmpty.hidden = false;
+    } else {
+      el.noteEmpty.hidden = true;
+      var sorted = store.notes.slice().sort(function (a, b) {
+        return String(b.date || "").localeCompare(String(a.date || "")) || String(b.addedAt || "").localeCompare(String(a.addedAt || ""));
+      });
+      el.noteList.innerHTML = sorted.map(function (n) {
+        var meta = [n.date || "날짜 미기록", n.country, n.type].filter(Boolean).join(" · ");
+        if (n.price !== "" && n.price != null) meta += " · " + fmtWon(n.price);
+        return '<li class="note-item" data-nid="' + esc(n.id) + '">' +
+          '<div class="item-head"><div><p class="item-name">' + esc(n.name) + (n.vintage ? ' <span class="vin-badge">' + esc(String(n.vintage)) + "</span>" : "") + (n.custom ? ' <span class="badge badge-olive">직접 등록</span>' : "") + "</p>" +
+          '<p class="item-meta">' + esc(meta) + "</p></div>" + starsHtml(n.rating, "내가 매긴 별점 " + n.rating + "점 / 5점") + "</div>" +
+          (n.memo ? '<p class="item-memo">' + esc(n.memo) + "</p>" : "") +
+          '<div class="item-actions"><button type="button" class="btn btn-soft btn-sm" data-act="edit" data-nid="' + esc(n.id) + '">수정</button>' +
+          '<button type="button" class="btn btn-danger btn-sm" data-act="del" data-nid="' + esc(n.id) + '">삭제</button></div>' +
+          "</li>";
+      }).join("");
+    }
+  }
+
+  /* ══════════════════════ 추천·가이드 렌더 ══════════════════════ */
+  function renderGuide() {
+    refreshWishCache();
+    el.curChips.innerHTML = CURATIONS.map(function (c) {
+      return '<button type="button" class="chip cur-btn" data-cur="' + c.id + '" aria-pressed="' + (state.cur === c.id ? "true" : "false") + '">' + esc(c.title) + "</button>";
+    }).join("");
+    var cur = CURATIONS[0];
+    for (var i = 0; i < CURATIONS.length; i++) if (CURATIONS[i].id === state.cur) cur = CURATIONS[i];
+    el.curDesc.textContent = cur.desc;
+    el.curList.innerHTML = cur.ids.map(function (id) { return WINE_BY_ID[id]; }).filter(Boolean).map(function (w) {
+      return '<div class="cur-item" data-id="' + w.id + '">' +
+        '<div class="cur-info"><p class="cur-name">' + esc(w.ko) + ' <span class="cur-sub">' + esc(w.en) + "</span></p>" +
+        '<p class="cur-meta">' + esc(w.country) + " · " + esc(w.region) + " · " + esc(w.type) + " · " + priceRange(w) + "</p>" +
+        '<p class="cur-pair">어울리는 음식 · ' + esc(w.pairing) + "</p></div>" +
+        '<div class="cur-actions">' + wishBtn(w) + '<button type="button" class="btn btn-taste btn-sm" data-act="note" data-id="' + w.id + '">기록</button>' +
+        '<button type="button" class="btn btn-soft btn-sm" data-act="goto" data-id="' + w.id + '">도감에서 보기</button></div>' +
+        "</div>";
+    }).join("");
+
+    el.vgGrid.innerHTML = VINTAGE_GUIDE.map(function (g) {
+      return '<article class="vg-item"><h4 class="vg-region">' + esc(g.region) + '<span class="vg-sub">' + esc(g.sub) + "</span></h4>" +
+        '<ul class="vg-years">' + g.years.map(function (y) {
+          return '<li class="vg-year"><span class="vg-y">' + y.y + '</span><span class="vg-score">' + starsHtml(y.score, "5점 만점에 " + y.score + "점") + '</span><span class="vg-note">' + esc(y.note) + "</span></li>";
+        }).join("") + "</ul>" +
+        '<p class="vg-sum">' + esc(g.summary) + "</p></article>";
+    }).join("");
+  }
+
+  function renderAll() { renderAtlas(); renderCellar(); renderGuide(); }
+
+  /* ══════════════════════ 탭 ══════════════════════ */
+  function setTab(tab) {
+    if (tab !== "atlas" && tab !== "cellar" && tab !== "guide") tab = "atlas";
+    state.tab = tab;
+    el.tabButtons.forEach(function (b) {
+      var on = b.getAttribute("data-tab") === tab;
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.tabIndex = on ? 0 : -1;
+    });
+    el.panelAtlas.hidden = tab !== "atlas";
+    el.panelCellar.hidden = tab !== "cellar";
+    el.panelGuide.hidden = tab !== "guide";
+    if (tab === "atlas") renderAtlas();
+    else if (tab === "cellar") renderCellar();
+    else renderGuide();
+    try { window.scrollTo(0, 0); } catch (e) { }
+  }
+
+  /* ══════════════════════ 찜 · 시음 노트 ══════════════════════ */
+  function toggleWish(id) {
+    var w = WINE_BY_ID[id];
+    if (!w) return;
+    var i = store.wish.indexOf(id);
+    if (i >= 0) { store.wish.splice(i, 1); toast('"' + w.ko + '" 찜을 해제했어요.'); }
+    else { store.wish.push(id); toast('"' + w.ko + '"를 찜했어요. 내 노트 탭에서 볼 수 있어요.'); }
+    saveStore();
+    renderAll();
+  }
+  function gotoWine(id) {
+    var w = WINE_BY_ID[id];
+    if (!w) return;
+    state.country = "전체"; state.type = "전체"; state.tier = "all";
+    state.q = w.ko; state.view = "card"; state.sort = "price-asc"; el.sortSelect.value = "price-asc";
+    el.searchInput.value = w.ko; el.searchClear.hidden = false;
+    setTab("atlas");
+    toast('"' + w.ko + '"를 도감에서 찾았어요.');
+  }
+
+  function syncStars(groupName) {
+    var checked = document.querySelector('input[name="' + groupName + '"]:checked');
+    var val = checked ? Number(checked.value) : 0;
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="' + groupName + '"]'), function (r) {
+      var lab = r.closest ? r.closest(".star-btn") : null;
+      if (lab) lab.classList.toggle("is-on", Number(r.value) <= val);
+    });
+  }
+  function setRating(groupName, value) {
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="' + groupName + '"]'), function (r) {
+      r.checked = Number(r.value) === Number(value);
+    });
+    syncStars(groupName);
+  }
+  function getRating(groupName) {
+    var checked = document.querySelector('input[name="' + groupName + '"]:checked');
+    return checked ? Number(checked.value) : 0;
+  }
+
+  function openTasteForWine(wineId) {
+    var w = WINE_BY_ID[wineId];
+    if (!w) return;
+    editingNoteId = null;
+    el.tasteDlg.setAttribute("data-wine-id", w.id);
+    el.tTitle.textContent = "시음 노트 남기기";
+    el.tWineName.textContent = w.ko + " · " + w.en;
+    el.tVintage.value = "";
+    el.tVintage.placeholder = "예: " + w.vintages[0] + " (대표: " + w.vintages.join(", ") + ")";
+    el.tDate.value = todayISO();
+    el.tPrice.value = "";
+    el.tMemo.value = "";
+    el.tSave.textContent = "저장";
+    setRating("tRating", 4);
+    hideErr(el.tErr);
+    openDlg(el.tasteDlg);
+    try { el.tVintage.focus(); } catch (e) { }
+  }
+  function openTasteForEdit(noteId) {
+    var n = null;
+    for (var i = 0; i < store.notes.length; i++) if (store.notes[i].id === noteId) n = store.notes[i];
+    if (!n) return;
+    editingNoteId = noteId;
+    el.tTitle.textContent = "시음 노트 수정";
+    el.tWineName.textContent = n.name + (n.nameEn ? " · " + n.nameEn : "");
+    el.tVintage.value = (n.vintage === "" || n.vintage == null) ? "" : n.vintage;
+    el.tVintage.placeholder = "예: 2019";
+    el.tDate.value = n.date || todayISO();
+    el.tPrice.value = (n.price === "" || n.price == null) ? "" : n.price;
+    el.tMemo.value = n.memo || "";
+    el.tSave.textContent = "수정 저장";
+    setRating("tRating", Number(n.rating) || 0);
+    hideErr(el.tErr);
+    openDlg(el.tasteDlg);
+    try { el.tDate.focus(); } catch (e) { }
+  }
+  function saveTaste() {
+    var vintStr = String(el.tVintage.value || "").trim();
+    var priceStr = String(el.tPrice.value || "").trim();
+    var date = el.tDate.value;
+    var rating = getRating("tRating");
+    var memo = String(el.tMemo.value || "").trim().slice(0, 120);
+    if (!date) return showErr(el.tErr, "마신 날짜를 골라 주세요.");
+    if (vintStr && (!/^\d{4}$/.test(vintStr) || Number(vintStr) < 1900 || Number(vintStr) > 2035)) return showErr(el.tErr, "빈티지는 네 자리 연도(예: 2019)로 넣어 주세요.");
+    if (priceStr && (!/^\d+$/.test(priceStr) || Number(priceStr) > 100000000)) return showErr(el.tErr, "구매 가격은 0보다 큰 숫자(원)로 넣어 주세요.");
+    if (!rating) return showErr(el.tErr, "별점(1~5)을 골라 주세요.");
+    var vintage = vintStr ? Number(vintStr) : "";
+    var price = priceStr ? Number(priceStr) : "";
+
+    if (editingNoteId) {
+      var n = null;
+      for (var i = 0; i < store.notes.length; i++) if (store.notes[i].id === editingNoteId) n = store.notes[i];
+      if (!n) return;
+      n.vintage = vintage; n.date = date; n.price = price; n.rating = rating; n.memo = memo;
+      editingNoteId = null;
+      saveStore(); closeDlg(el.tasteDlg); renderAll();
+      toast("시음 노트를 수정했어요.");
+      return;
+    }
+    var w = WINE_BY_ID[el.tasteDlg.getAttribute("data-wine-id") || ""];
+    if (!w) return;
+    store.notes.push({
+      id: uid(), wineId: w.id, name: w.ko, nameEn: w.en, country: w.country, type: w.type,
+      vintage: vintage, date: date, price: price, rating: rating, memo: memo, custom: false, addedAt: new Date().toISOString()
+    });
+    saveStore(); closeDlg(el.tasteDlg); renderAll();
+    toast('"' + w.ko + '" 시음 노트를 저장했어요.');
+  }
+
+  function openRegDialog() {
+    el.rName.value = ""; el.rEn.value = ""; el.rVintage.value = ""; el.rPrice.value = ""; el.rMemo.value = "";
+    el.rCountry.value = COUNTRIES[0]; el.rType.value = TYPES[0];
+    el.rDate.value = todayISO();
+    setRating("rRating", 4);
+    hideErr(el.rErr);
+    openDlg(el.regDlg);
+    try { el.rName.focus(); } catch (e) { }
+  }
+  function saveReg() {
+    var name = String(el.rName.value || "").trim().slice(0, 60);
+    var nameEn = String(el.rEn.value || "").trim().slice(0, 80);
+    var vintStr = String(el.rVintage.value || "").trim();
+    var priceStr = String(el.rPrice.value || "").trim();
+    var date = el.rDate.value;
+    var rating = getRating("rRating");
+    var memo = String(el.rMemo.value || "").trim().slice(0, 120);
+    if (!name) return showErr(el.rErr, "와인 이름을 넣어 주세요.");
+    if (!date) return showErr(el.rErr, "마신 날짜를 골라 주세요.");
+    if (vintStr && (!/^\d{4}$/.test(vintStr) || Number(vintStr) < 1900 || Number(vintStr) > 2035)) return showErr(el.rErr, "빈티지는 네 자리 연도(예: 2019)로 넣어 주세요.");
+    if (priceStr && (!/^\d+$/.test(priceStr) || Number(priceStr) > 100000000)) return showErr(el.rErr, "구매 가격은 0보다 큰 숫자(원)로 넣어 주세요.");
+    if (!rating) return showErr(el.rErr, "별점(1~5)을 골라 주세요.");
+    store.notes.push({
+      id: uid(), wineId: null, name: name, nameEn: nameEn,
+      country: el.rCountry.value, type: el.rType.value,
+      vintage: vintStr ? Number(vintStr) : "", date: date, price: priceStr ? Number(priceStr) : "",
+      rating: rating, memo: memo, custom: true, addedAt: new Date().toISOString()
+    });
+    saveStore(); closeDlg(el.regDlg); renderAll();
+    toast("새 와인을 내 시음 노트에 등록했어요.");
+  }
+
+  function deleteNote(noteId) {
+    askConfirm("이 시음 노트를 삭제할까요? 되돌릴 수 없습니다.", "삭제", function () {
+      store.notes = store.notes.filter(function (n) { return n.id !== noteId; });
+      saveStore(); renderAll();
+      toast("시음 노트를 삭제했어요.");
+    });
+  }
+
+  function showCellarMsg(msg) { el.cellarMsg.textContent = msg; el.cellarMsg.hidden = false; }
+  function hideCellarMsg() { el.cellarMsg.textContent = ""; el.cellarMsg.hidden = true; }
+
+  /* ══════════════════════ 내보내기 · 백업 ══════════════════════ */
+  function downloadBlob(filename, blob) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+  function csvCell(v) {
+    var s = String(v == null ? "" : v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function exportCsv() {
+    var list = getFiltered();
+    var header = ["번호", "나라", "산지", "한글명", "영문명", "종류", "주요 품종", "대표 빈티지", "국내 시세 하한(원)", "국내 시세 상한(원)", "가격대", "어울리는 음식", "배지", "스토리"];
+    var rows = list.map(function (w, i) {
+      return [i + 1, w.country, w.region, w.ko, w.en, w.type, w.grape, w.vintages.join(" / "), w.min, w.max, tierLabel(w.tier), w.pairing, w.badge, w.story];
+    });
+    var csv = "\uFEFF" + [header].concat(rows).map(function (r) { return r.map(csvCell).join(","); }).join("\r\n") + "\r\n";
+    downloadBlob("세계_와인_도감.csv", new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    toast("와인 " + list.length + "종을 CSV로 내려받았어요.");
+  }
+  function exportBackup() {
+    var payload = { app: "world-wine-atlas", version: 1, exportedAt: new Date().toISOString(), wish: store.wish.slice(), notes: store.notes.slice() };
+    var d = new Date();
+    var stamp = d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
+    downloadBlob("세계_와인_도감_내노트_" + stamp + ".json", new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+    toast("JSON 백업 파일을 내려받았어요.");
+  }
+  function importBackupFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var data;
+      try { data = JSON.parse(String(reader.result || "")); }
+      catch (e) { showCellarMsg("백업 파일을 읽지 못했어요. 이 앱에서 내려받은 JSON 파일인지 확인해 주세요."); return; }
+      if (!data || !Array.isArray(data.wish) || !Array.isArray(data.notes)) {
+        showCellarMsg("백업 파일 형식이 맞지 않아요. 세계 와인 도감 JSON 백업 파일을 골라 주세요.");
+        return;
+      }
+      hideCellarMsg();
+      var wish = data.wish.filter(function (id) { return !!WINE_BY_ID[id]; });
+      var notes = data.notes.filter(function (n) { return n && typeof n === "object" && (n.name || n.wineId); }).map(normalizeNote);
+      askConfirm("백업 파일의 찜 " + wish.length + "종, 시음 노트 " + notes.length + "잔으로 현재 기록을 바꿀까요?", "복원", function () {
+        store.wish = Array.from(new Set(wish));
+        store.notes = notes;
+        saveStore(); renderAll();
+        hideCellarMsg();
+        toast("백업에서 기록을 복원했어요.");
+      });
+    };
+    reader.onerror = function () { showCellarMsg("파일을 읽는 중 문제가 생겼어요. 다시 시도해 주세요."); };
+    reader.readAsText(file, "utf-8");
+  }
+
+  /* ══════════════════════ 이벤트 ══════════════════════ */
+  function bindEvents() {
+    // 탭
+    el.tabButtons.forEach(function (b) {
+      b.addEventListener("click", function () { setTab(b.getAttribute("data-tab")); });
+    });
+    document.querySelector(".tabs").addEventListener("keydown", function (e) {
+      var idx = -1;
+      for (var i = 0; i < el.tabButtons.length; i++) if (el.tabButtons[i].getAttribute("aria-selected") === "true") idx = i;
+      var next = -1;
+      if (e.key === "ArrowRight") next = (idx + 1) % el.tabButtons.length;
+      else if (e.key === "ArrowLeft") next = (idx - 1 + el.tabButtons.length) % el.tabButtons.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = el.tabButtons.length - 1;
+      if (next >= 0) { e.preventDefault(); setTab(el.tabButtons[next].getAttribute("data-tab")); el.tabButtons[next].focus(); }
+    });
+
+    // 검색
+    el.searchInput.addEventListener("input", function () {
+      state.q = el.searchInput.value;
+      el.searchClear.hidden = state.q.length === 0;
+      renderAtlas();
+    });
+    el.searchClear.addEventListener("click", function () {
+      el.searchInput.value = ""; state.q = ""; el.searchClear.hidden = true; renderAtlas(); el.searchInput.focus();
+    });
+
+    // 보기 전환
+    el.viewCardBtn.addEventListener("click", function () { state.view = "card"; renderAtlas(); });
+    el.viewTableBtn.addEventListener("click", function () { state.view = "table"; renderAtlas(); });
+
+    // 필터 칩
+    el.countryChips.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest(".chip") : null; if (!b) return;
+      state.country = b.getAttribute("data-country"); renderAtlas();
+    });
+    el.typeChips.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest(".chip") : null; if (!b) return;
+      state.type = b.getAttribute("data-type"); renderAtlas();
+    });
+    el.tierChips.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest(".chip") : null; if (!b) return;
+      state.tier = b.getAttribute("data-tier"); renderAtlas();
+    });
+
+    // 정렬 · 내보내기 · 인쇄
+    el.sortSelect.addEventListener("change", function () { state.sort = el.sortSelect.value; renderAtlas(); });
+    el.btnCsv.addEventListener("click", exportCsv);
+    el.btnPrint.addEventListener("click", function () { try { window.print(); } catch (e) { } });
+
+    // 도감 카드·표 클릭
+    function onAtlasClick(e) {
+      var b = e.target.closest ? e.target.closest("[data-act]") : null; if (!b) return;
+      var act = b.getAttribute("data-act"), id = b.getAttribute("data-id");
+      if (act === "wish") toggleWish(id);
+      else if (act === "note") openTasteForWine(id);
+    }
+    el.wineCards.addEventListener("click", onAtlasClick);
+    el.wineTbody.addEventListener("click", onAtlasClick);
+
+    // 내 노트
+    el.btnOpenReg.addEventListener("click", openRegDialog);
+    el.btnBackup.addEventListener("click", exportBackup);
+    el.btnRestore.addEventListener("click", function () { el.restoreInput.value = ""; el.restoreInput.click(); });
+    el.restoreInput.addEventListener("change", function () {
+      var f = el.restoreInput.files && el.restoreInput.files[0];
+      importBackupFile(f);
+    });
+    el.btnClearAll.addEventListener("click", function () {
+      askConfirm("찜한 와인과 시음 노트를 모두 지울까요? 되돌릴 수 없습니다.", "전체 지우기", function () {
+        store = { wish: [], notes: [] };
+        saveStore(); renderAll(); hideCellarMsg();
+        toast("내 셀러와 시음 노트를 모두 지웠어요.");
+      });
+    });
+    el.wishList.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-act]") : null; if (!b) return;
+      var act = b.getAttribute("data-act"), id = b.getAttribute("data-id");
+      if (act === "wish") toggleWish(id);
+      else if (act === "note") openTasteForWine(id);
+    });
+    el.noteList.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-act]") : null; if (!b) return;
+      var act = b.getAttribute("data-act"), nid = b.getAttribute("data-nid");
+      if (act === "edit") openTasteForEdit(nid);
+      else if (act === "del") deleteNote(nid);
+    });
+
+    // 추천·가이드
+    el.curChips.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest(".cur-btn") : null; if (!b) return;
+      state.cur = b.getAttribute("data-cur"); renderGuide();
+    });
+    el.curList.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-act]") : null; if (!b) return;
+      var act = b.getAttribute("data-act"), id = b.getAttribute("data-id");
+      if (act === "wish") toggleWish(id);
+      else if (act === "note") openTasteForWine(id);
+      else if (act === "goto") gotoWine(id);
+    });
+
+    // 별점 · 다이얼로그
+    el.tRatingInput.addEventListener("change", function () { syncStars("tRating"); });
+    el.rRatingInput.addEventListener("change", function () { syncStars("rRating"); });
+    el.tSave.addEventListener("click", saveTaste);
+    el.tCancel.addEventListener("click", function () { editingNoteId = null; closeDlg(el.tasteDlg); });
+    el.rSave.addEventListener("click", saveReg);
+    el.rCancel.addEventListener("click", function () { closeDlg(el.regDlg); });
+    el.confirmOk.addEventListener("click", function () {
+      var fn = pendingConfirm; pendingConfirm = null; closeDlg(el.confirmDlg); if (fn) fn();
+    });
+    el.confirmCancel.addEventListener("click", function () { pendingConfirm = null; closeDlg(el.confirmDlg); });
+    [el.tasteDlg, el.regDlg, el.confirmDlg].forEach(function (d) {
+      d.addEventListener("click", function (e) { if (e.target === d) closeDlg(d); });
+    });
+
+    setupInstall();
+  }
+
+  /* ══════════════════════ PWA 설치 ══════════════════════ */
+  function isStandaloneMode() {
+    try {
+      return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+  function syncInstallUI() {
+    var done = installedNow || isStandaloneMode();
+    el.btnInstall.setAttribute("data-ready", installPrompt ? "1" : "0");
+    el.btnInstall.setAttribute("data-done", done ? "1" : "0");
+    el.btnInstallLabel.textContent = done ? "설치됨" : "앱 설치";
+    el.btnInstall.setAttribute("aria-label", done ? "앱이 설치되어 있음 · 누르면 설치 안내 보기" : (installPrompt ? "앱 설치: 홈 화면에 세계 와인 도감 앱으로 바로 설치" : "앱 설치 안내: 홈 화면에 추가하는 방법 보기"));
+  }
+  function setupInstall() {
+    syncInstallUI();
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault(); installPrompt = e; syncInstallUI();
+    });
+    window.addEventListener("appinstalled", function () {
+      installPrompt = null; installedNow = true; syncInstallUI();
+      toast("홈 화면에 앱으로 설치했어요. 와인 도감 아이콘으로 여세요.");
+    });
+    el.btnInstall.addEventListener("click", function () {
+      if (installedNow || isStandaloneMode()) { toast("이미 앱으로 설치되어 있어요. 홈 화면의 와인 도감 아이콘으로 열 수 있어요."); return; }
+      if (installPrompt) {
+        var ev = installPrompt; installPrompt = null; syncInstallUI();
+        try {
+          ev.prompt();
+          var p = ev.userChoice;
+          if (p && typeof p.then === "function") {
+            p.then(function (choice) {
+              if (choice && choice.outcome === "accepted") { installedNow = true; syncInstallUI(); toast("설치를 시작했어요. 잠시 뒤 홈 화면에서 열어 보세요."); }
+              else toast("설치를 취소했어요. 앱 설치 버튼으로 언제든 다시 설치할 수 있어요.");
+            }).catch(function () { });
+          }
+        } catch (e) { }
+        return;
+      }
+      if (/iphone|ipad|ipod/i.test(navigator.userAgent || "")) toast("아이폰 사파리의 공유 버튼을 누르고 홈 화면에 추가를 고르면 설치돼요.");
+      else toast("브라우저 메뉴에서 앱 설치 또는 홈 화면에 추가를 누르면 설치돼요.");
+    });
+  }
+
+  function registerSW() {
+    try {
+      if (!("serviceWorker" in navigator)) return;
+      if (!/^https?:$/.test(location.protocol)) return;
+      navigator.serviceWorker.register("./sw.js").catch(function () { });
+    } catch (e) { }
+  }
+
+  /* ══════════════════════ 초기화 ══════════════════════ */
+  function fillSelects() {
+    el.rCountry.innerHTML = COUNTRIES.concat(["기타"]).map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + "</option>"; }).join("");
+    el.rType.innerHTML = TYPES.map(function (t) { return '<option value="' + esc(t) + '">' + esc(t) + "</option>"; }).join("");
+  }
+
+  function init() {
+    loadStore();
+    fillSelects();
+    renderChips();
+    bindEvents();
+    renderAtlas();
+    renderCellar();
+    renderGuide();
+    registerSW();
+    document.documentElement.setAttribute("data-ready", "1");
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+
+</script>
+</body>
+</html>
