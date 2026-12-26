@@ -1,13 +1,13 @@
 # 키네틱 런칭 영상 스튜디오 (Cinetic Web Studio) v1.0
 
-> GitHub Pages 배포: `d0480c5` · 검수 로컬 116/116 · 소개 20/20 · 단독 HTML 33/33 · 허브 23/23 · 라이브 52/52 · impeccable 0건 (허브 전체 49 · 유틸/게임 26, DOM 재집계)
+> GitHub Pages 배포: `d0480c5`·`e6f3011` · 검수 로컬 116/116 · 소개 20/20 · 단독 HTML 33/33 · 허브 23/23 · 라이브 52/52 · impeccable 0건 (허브 DOM 재집계: 내 커밋 시점 전체 49 · 유틸/게임 26 → 동시 작업 시네마틱 3D 씬 스튜디오 합류 후 라이브 전체 50 · 유틸/게임 27)
 
 `Leonxlnx/cinetic`(Cinetic v3)의 키네틱 타이포그래피·잉크 스플래시·비트 컷 모션 디자인 원리를 브라우저에서 문구와 잉크 팔레트만 바꿔 바로 재생하고 MP4/WebM/PNG로 저장하는 **「키네틱 런칭 영상 스튜디오 (Cinetic Web Studio)」** — 외부 라이브러리 0의 단일 `index.html` + PWA. **피클 미니앱에는 등록하지 않음.**
 
 - 앱: https://hakmin0509.github.io/cinetic-web-studio/
 - 소개: https://hakmin0509.github.io/cinetic-web-studio/intro.html
 - PC용 단독 HTML: `/workspace/downloads/키네틱_런칭_영상_스튜디오.html` (`file://`에서 열림 · manifest 링크 제거 · 서비스워커 등록 블록 제거 · apple-touch-icon 192px data URI 인라인 · `standalone-file` 메타 · `./`·`./intro.html` 링크는 라이브 주소로 치환)
-- 앱 모음 허브: https://hakmin0509.github.io/apps/ — **유틸/게임** 카테고리에 카드 추가(`data-cinetic-web-studio="1"`, 아이콘 `apps/icons/cinetic-web-studio.png`) · DOM 재집계 **전체 49 · 건강/운동 11 · 학습/코칭 6 · 유틸/게임 26 · 사업 6** · `sitemap.xml`에 앱·소개 URL 등록
+- 앱 모음 허브: https://hakmin0509.github.io/apps/ — **유틸/게임** 카테고리에 카드 추가(`data-cinetic-web-studio="1"`, 아이콘 `apps/icons/cinetic-web-studio.png`) · DOM 재집계 **전체 50 · 건강/운동 11 · 학습/코칭 6 · 유틸/게임 27 · 사업 6** (내 커밋 직전 49·26 → 같은 시각 커밋된 시네마틱 3D 씬 스튜디오 카드 포함해 재집계) · `sitemap.xml`에 앱·소개 URL 등록
 - 프로젝트 작업 폴더: `/workspace/projects/cinetic-web-studio/` · 배포 저장소 폴더: `/workspace/hakmin0509.github.io-repo/cinetic-web-studio/`
 
 ## 디자인
