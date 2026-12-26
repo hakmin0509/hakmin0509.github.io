@@ -1,0 +1,2890 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>시네마틱 3D 씬 스튜디오 (Cinematic 3D Studio) · 코드만으로 만드는 도시·마을·상점가 장면과 PNG·WebM</title>
+<meta name="description" content="외부 모델·라이브러리 없이 순수 코드(Canvas 2D 원근 투영)만으로 맨해튼 시티, 눈 덮인 산속 마을, 서울 네온 상점가, 미니멀 제품 무대를 실시간 렌더링하는 시네마틱 3D 씬 스튜디오. 시간대 4종·카메라 무빙 4종·날씨·화면 비율(16:9·9:16·1:1), 내 브랜드 전광판과 자막 문구, PNG 스틸컷과 5초·10초 WebM 클립 녹화, 프리셋 저장을 지원합니다.">
+<meta name="theme-color" content="#F7F8FA">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="시네마틱 3D 씬 스튜디오 (Cinematic 3D Studio)">
+<meta property="og:description" content="코드만으로 실시간 렌더링하는 시네마틱 3D 도시·산속 마을·네온 상점가·제품 무대. 카메라 무빙·조명·날씨·브랜드 문구를 바꾸고 PNG와 WebM으로 저장하세요.">
+<meta property="og:url" content="https://hakmin0509.github.io/cinematic-3d-studio/">
+<meta property="og:locale" content="ko_KR">
+<link rel="canonical" href="https://hakmin0509.github.io/cinematic-3d-studio/">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230F172A'/%3E%3Cpath d='M4 22.5l4.8-7 3.8 5 4.6-11 4.2 8.6 2.8-3.4L29 22.5z' fill='%23fff'/%3E%3Ccircle cx='23' cy='8.2' r='2.6' fill='%234F46E5'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #F7F8FA;
+  --surface: #FFFFFF;
+  --surface-2: #F1F4F9;
+  --ink: #0F172A;
+  --ink-2: #334155;
+  --ink-3: #5B6475;
+  --line: #E2E8F0;
+  --line-strong: #C2CCDB;
+  --accent: #4F46E5;
+  --accent-deep: #3730A3;
+  --accent-tint: #EEF0FF;
+  --accent-tint-soft: #F5F6FF;
+  --accent-line: #C7CAFB;
+  --ok: #14613C;
+  --ok-tint: #E3F4EA;
+  --danger: #9B1C1C;
+  --danger-tint: #FCE8E6;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-btn: 12px;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --top-h: 56px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-padding-top: calc(var(--top-h) + 16px);
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: var(--accent-deep); text-underline-offset: 3px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, a, [role="button"] { touch-action: manipulation; }
+button, .chip, .seg-btn, .scene-btn, .tab-btn, .bnav-btn { user-select: none; -webkit-user-select: none; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+::selection { background: #D5D9FB; color: var(--ink); }
+input::placeholder, textarea::placeholder { color: #5B6475; opacity: 1; }
+canvas { -webkit-user-select: none; user-select: none; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip {
+  position: absolute; left: 16px; top: -64px; z-index: 80;
+  padding: 12px 16px; border-radius: 12px; background: var(--ink); color: #fff;
+  font-size: 15px; font-weight: 600; text-decoration: none;
+  transition: top 160ms var(--ease-out);
+}
+.skip:focus { top: calc(10px + env(safe-area-inset-top)); }
+
+/* ── 상단 앱 바 ── */
+.appbar {
+  position: sticky; top: 0; z-index: 30;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  padding-top: env(safe-area-inset-top);
+}
+.appbar-in {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; gap: 10px;
+  min-height: var(--top-h); padding: 6px 16px;
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; text-decoration: none; color: var(--ink);
+  font-weight: 800; font-size: 17px; letter-spacing: -0.02em;
+  flex-shrink: 0;
+}
+.brand-mark { width: 30px; height: 30px; flex-shrink: 0; display: block; }
+.brand-mark svg { display: block; width: 100%; height: 100%; }
+.brand-short { display: none; }
+.topnav { display: none; margin-left: auto; align-items: center; gap: 4px; }
+.tab-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px;
+  background: transparent; color: var(--ink-2);
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease, transform 120ms var(--ease-out);
+}
+.tab-btn:active { transform: scale(0.97); }
+.tab-btn[aria-selected="true"] { background: var(--accent-tint); color: var(--accent-deep); font-weight: 700; }
+.install-btn {
+  margin-left: auto;
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 14px; border-radius: 12px;
+  border: 1px solid var(--accent-line); background: var(--accent-tint); color: var(--accent-deep);
+  font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  transition: transform 120ms var(--ease-out);
+}
+.install-btn:active { transform: scale(0.97); }
+@media (min-width: 1024px) {
+  .topnav { display: flex; }
+  .install-btn { margin-left: 12px; }
+}
+
+/* ── 본문 ── */
+main { max-width: 1200px; margin: 0 auto; padding: 16px 16px 104px; }
+@media (min-width: 1024px) { main { padding: 24px 24px 56px; } }
+
+.panel-head { margin-bottom: 16px; }
+.panel-col { max-width: 840px; }
+.panel-title {
+  font-size: clamp(22px, 2.6vw, 30px); font-weight: 800; letter-spacing: -0.02em;
+  line-height: 1.25; text-wrap: balance;
+}
+.panel-lead { margin-top: 6px; font-size: 15px; color: var(--ink-2); max-width: 64ch; text-wrap: pretty; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 16px;
+}
+@media (min-width: 1024px) { .card { padding: 20px; } }
+.card-title { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 12px; }
+.card + .card { margin-top: 14px; }
+
+.field + .field { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.field-label {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 8px;
+}
+.field-help { font-size: 13px; font-weight: 500; color: var(--ink-3); }
+.field-note { margin-top: 8px; font-size: 13px; color: var(--ink-3); line-height: 1.5; }
+
+.seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.seg-btn, .chip {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 0 14px; border-radius: var(--r-btn);
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-2);
+  font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms var(--ease-out);
+}
+.seg-btn:active, .chip:active { transform: scale(0.97); }
+.seg-btn[aria-pressed="true"], .chip[aria-pressed="true"] {
+  background: var(--accent-tint); border-color: var(--accent); color: var(--accent-deep); font-weight: 700;
+}
+.seg-btn:disabled, .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+@media (hover: hover) and (pointer: fine) {
+  .tab-btn:hover { background: var(--surface-2); }
+  .tab-btn[aria-selected="true"]:hover { background: var(--accent-tint); }
+  .seg-btn:hover, .chip:hover { border-color: var(--ink-3); }
+  .seg-btn[aria-pressed="true"]:hover, .chip[aria-pressed="true"]:hover { border-color: var(--accent); }
+  .scene-btn:hover { border-color: var(--ink-3); }
+  .scene-btn[aria-pressed="true"]:hover { border-color: var(--accent); }
+  .btn:hover { background: var(--surface-2); }
+  .btn-primary:hover { background: var(--accent-deep); }
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 0 18px; border-radius: var(--r-btn);
+  border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 120ms var(--ease-out);
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:active { background: var(--accent-deep); }
+.btn-icon { width: 20px; height: 20px; flex-shrink: 0; }
+.actions-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions-row .btn { flex: 1 1 auto; }
+
+/* ── 스튜디오 탭 ── */
+.studio-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+@media (min-width: 1024px) {
+  .studio-grid { grid-template-columns: minmax(0, 1.62fr) minmax(320px, 1fr); gap: 20px; align-items: start; }
+}
+.stage-col { min-width: 0; }
+.ctrl-col { min-width: 0; }
+
+.viewport-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+  padding: 10px;
+}
+@media (min-width: 1024px) { .viewport-card { padding: 14px; } }
+.viewport-shell {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  min-height: 150px; border-radius: 12px; background: #0B1020; overflow: hidden;
+}
+#scene { display: block; width: 100%; height: auto; touch-action: none; cursor: grab; outline-offset: -3px; }
+#scene.dragging { cursor: grabbing; }
+.vp-bar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px;
+  margin-top: 10px; font-size: 13px; color: var(--ink-2);
+}
+.vp-meta { font-weight: 600; min-width: 0; }
+.vp-fps { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.vp-hint { margin-top: 6px; font-size: 13px; color: var(--ink-3); line-height: 1.5; }
+.vp-live { color: var(--accent-deep); font-weight: 700; }
+
+.quick-card { margin-top: 14px; }
+.scene-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.scene-btn {
+  display: block; width: 100%; text-align: left; padding: 12px 14px; min-height: 60px;
+  border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface);
+  cursor: pointer; transition: background-color 150ms ease, border-color 150ms ease, transform 120ms var(--ease-out);
+}
+.scene-btn:active { transform: scale(0.985); }
+.scene-btn[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-tint-soft); }
+.scene-name { display: block; font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: -0.01em; }
+.scene-btn[aria-pressed="true"] .scene-name { color: var(--accent-deep); }
+.scene-desc { display: block; margin-top: 2px; font-size: 13px; color: var(--ink-3); line-height: 1.45; }
+
+/* ── 도움말 · 지금 장면 ── */
+code { font-family: var(--mono); font-size: 0.92em; padding: 1px 6px; border-radius: 6px; background: var(--surface-2); color: var(--ink); }
+.guide em { font-style: italic; }
+.now-list { display: grid; gap: 0; }
+.now-row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  padding: 8px 10px; border-radius: 10px;
+}
+.now-row:nth-child(even) { background: var(--surface-2); }
+.now-row dt { flex: 0 0 auto; font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.now-row dd { margin: 0; min-width: 0; text-align: right; font-size: 14px; font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+
+/* ── 슬라이더 ── */
+.slider-row { display: flex; align-items: center; gap: 10px; }
+.slider-row input[type="range"] {
+  flex: 1 1 auto; min-width: 0; height: 44px; margin: 0;
+  accent-color: var(--accent); cursor: pointer;
+}
+.slider-out {
+  flex: 0 0 auto; min-width: 52px; text-align: right;
+  font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink);
+}
+
+/* ── 입력 ── */
+.text-input, .json-area {
+  display: block; width: 100%; border: 1px solid var(--line-strong); border-radius: var(--r-btn);
+  background: var(--surface); color: var(--ink); font-size: 16px;
+  padding: 10px 14px; min-height: 46px;
+  transition: border-color 150ms ease;
+}
+.text-input:focus, .json-area:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+.json-area { min-height: 132px; font-family: var(--mono); font-size: 13px; line-height: 1.5; resize: vertical; }
+.char-count { font-size: 13px; font-weight: 500; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* ── 내보내기 ── */
+.rec-box { margin-top: 12px; }
+.rec-bar {
+  margin-top: 12px; height: 10px; border-radius: 99px; background: #E2E8F0; overflow: hidden;
+}
+.rec-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 99px; transition: width 120ms linear; }
+.rec-status { margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.rec-status[data-state="error"] { color: var(--danger); }
+.rec-status[data-state="done"] { color: var(--ok); }
+
+.preset-list { margin-top: 12px; }
+.preset-row {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  padding: 10px 0; border-top: 1px solid var(--line);
+}
+.preset-info { flex: 1 1 150px; min-width: 0; }
+.preset-name { display: block; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.preset-meta { display: block; font-size: 12px; color: var(--ink-3); }
+.preset-empty {
+  padding: 14px; border-radius: var(--r-md); background: var(--surface-2);
+  font-size: 14px; color: var(--ink-2);
+}
+.btn-sm { min-height: 44px; padding: 0 12px; font-size: 13px; }
+
+/* ── 가이드 ── */
+.guide-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+@media (min-width: 1024px) { .guide-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; } }
+.guide p { font-size: 15px; line-height: 1.68; color: var(--ink-2); max-width: 68ch; text-wrap: pretty; }
+.guide p + p { margin-top: 10px; }
+.guide .guide-h { font-size: 19px; font-weight: 800; letter-spacing: -0.015em; margin-top: 26px; margin-bottom: 10px; }
+.guide .guide-h:first-child { margin-top: 0; }
+.guide .idea-h { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.bullets { margin-top: 10px; padding-left: 20px; list-style: disc; }
+.bullets li { font-size: 15px; line-height: 1.6; color: var(--ink-2); margin-top: 6px; }
+.bullets li::marker { color: var(--accent); }
+.steps { margin-top: 10px; display: grid; gap: 10px; counter-reset: none; }
+.step {
+  display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 10px;
+  padding: 12px 14px; border-radius: var(--r-md); background: var(--surface-2);
+}
+.step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 99px; background: var(--accent); color: #fff;
+  font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.step-body { font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+.step-body strong { color: var(--ink); }
+.idea-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 10px; }
+@media (min-width: 640px) { .idea-grid { grid-template-columns: 1fr 1fr; } }
+.idea { padding: 14px; border-radius: var(--r-md); background: var(--surface-2); }
+.idea p { font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+.tree { margin-top: 10px; display: grid; gap: 8px; }
+.tree-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--surface-2); }
+@media (min-width: 520px) { .tree-row { grid-template-columns: minmax(150px, 0.8fr) minmax(0, 1.4fr); gap: 10px; align-items: baseline; } }
+.tree-path { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--accent-deep); overflow-wrap: anywhere; }
+.tree-desc { font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+.link-list { margin-top: 10px; display: grid; gap: 8px; }
+.link-row {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px;
+  border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface);
+  font-size: 14px; font-weight: 600; text-decoration: none; color: var(--accent-deep);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.link-row svg { flex-shrink: 0; }
+.link-row span { min-width: 0; overflow-wrap: anywhere; }
+@media (hover: hover) and (pointer: fine) { .link-row:hover { border-color: var(--accent); background: var(--accent-tint-soft); } }
+
+/* ── 바닥글 ── */
+.foot {
+  margin-top: 24px; padding-top: 8px; border-top: 1px solid var(--line);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; font-size: 13px; color: var(--ink-3);
+}
+.foot a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; color: var(--ink-2); font-weight: 600; }
+
+/* ── 모바일 하단 탭 바 ── */
+.bottomnav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--surface); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.bnav-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 58px; padding: 6px 4px; border: 0; background: transparent;
+  font-size: 12px; font-weight: 600; color: var(--ink-3); cursor: pointer;
+  transition: color 150ms ease;
+}
+.bnav-btn svg { width: 22px; height: 22px; }
+.bnav-btn[aria-selected="true"] { color: var(--accent-deep); font-weight: 800; }
+.bnav-btn:active { background: var(--surface-2); }
+@media (min-width: 1024px) { .bottomnav { display: none; } }
+
+/* ── 토스트 ── */
+.toast {
+  position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 8px);
+  max-width: calc(100vw - 32px);
+  padding: 10px 16px; border-radius: 12px; background: var(--ink); color: #fff;
+  font-size: 14px; font-weight: 600; line-height: 1.45;
+  opacity: 0; pointer-events: none; z-index: 70;
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+@media (min-width: 1024px) { .toast { bottom: 24px; } }
+
+@media (max-width: 420px) {
+  .brand-full { display: none; }
+  .brand-short { display: inline; }
+  .seg-btn, .chip { font-size: 13px; padding: 0 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .seg-btn, .chip, .scene-btn, .tab-btn, .bnav-btn { transition-duration: 0.01ms; }
+  .toast { transition-duration: 120ms; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="appbar">
+  <div class="appbar-in">
+    <a class="brand" href="./" aria-label="시네마틱 3D 씬 스튜디오 처음으로">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#0F172A"/><path d="M4 22.5l4.8-7 3.8 5 4.6-11 4.2 8.6 2.8-3.4L29 22.5z" fill="#fff"/><circle cx="23" cy="8.2" r="2.6" fill="#818CF8"/></svg>
+      </span>
+      <span class="brand-full">시네마틱 3D 씬 스튜디오</span>
+      <span class="brand-short">3D 씬 스튜디오</span>
+    </a>
+    <nav class="topnav" aria-label="주요 탭">
+      <button class="tab-btn" type="button" id="tab-studio" data-tab="studio" aria-selected="true">스튜디오</button>
+      <button class="tab-btn" type="button" id="tab-direct" data-tab="direct" aria-selected="false">연출·문구</button>
+      <button class="tab-btn" type="button" id="tab-export" data-tab="export" aria-selected="false">내보내기</button>
+      <button class="tab-btn" type="button" id="tab-guide" data-tab="guide" aria-selected="false">가이드·근거</button>
+    </nav>
+    <button class="install-btn" type="button" id="installBtn" hidden>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      앱 설치
+    </button>
+  </div>
+</header>
+
+<main id="main">
+<!-- ═══════════ 스튜디오 ═══════════ -->
+<section class="panel" id="panel-studio" role="tabpanel" aria-labelledby="tab-studio">
+  <div class="panel-head">
+    <h1 class="panel-title">실시간 3D 씬 스튜디오</h1>
+    <p class="panel-lead">외부 모델·라이브러리 없이 코드만으로 그리는 시네마틱 장면입니다. 장면을 고르고 화면을 끌어 카메라를 돌려 보세요.</p>
+  </div>
+
+  <div class="studio-grid">
+    <div class="stage-col">
+      <div class="viewport-card">
+        <div class="viewport-shell" id="viewportShell">
+          <canvas id="scene" width="1280" height="720" role="img" aria-label="실시간 3D 시네마틱 장면. 화면을 드래그하면 카메라가 회전하고 휠로 확대됩니다."></canvas>
+        </div>
+        <div class="vp-bar">
+          <span class="vp-meta" id="vpMeta">맨해튼 시네마틱 시티 · 골든 아워 · 드론 오빗</span>
+          <span class="vp-fps" id="vpFps">-- fps</span>
+        </div>
+        <p class="vp-hint">드래그로 회전, 휠·핀치로 확대합니다. <span class="vp-live" id="billboardLive">전광판 · HOUSE ON</span></p>
+      </div>
+
+      <div class="card quick-card">
+        <div class="field">
+          <div class="field-label"><span>화면 비율</span><span class="field-help" id="ratioHelp">가로 16:9 · 유튜브·웹</span></div>
+          <div class="seg" role="group" aria-label="화면 비율">
+            <button class="seg-btn" type="button" data-ratio="16:9" aria-pressed="true">16:9 가로</button>
+            <button class="seg-btn" type="button" data-ratio="9:16" aria-pressed="false">9:16 세로</button>
+            <button class="seg-btn" type="button" data-ratio="1:1" aria-pressed="false">1:1 정사각</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label"><span>바로 저장</span><span class="field-help">지금 보이는 장면 그대로</span></div>
+          <div class="actions-row">
+            <button class="btn btn-primary" type="button" id="btnShotQuick">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 016.5 6h1.2l1-1.6h6.6l1 1.6h1.2A2.5 2.5 0 0120 8.5v8A2.5 2.5 0 0117.5 19h-11A2.5 2.5 0 014 16.5v-8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12.4" r="3.1" stroke="currentColor" stroke-width="1.8"/></svg>
+              PNG 저장
+            </button>
+            <button class="btn" type="button" id="btnRecQuick">5초 녹화</button>
+            <button class="btn" type="button" id="btnGoExport">내보내기 열기</button>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-label"><span>분위기 바로 바꾸기</span></div>
+          <div class="seg" role="group" aria-label="시간대 분위기 빠른 선택">
+            <button class="chip" type="button" data-mood="golden" aria-pressed="true">골든 아워</button>
+            <button class="chip" type="button" data-mood="blue" aria-pressed="false">블루 아워</button>
+            <button class="chip" type="button" data-mood="neon" aria-pressed="false">네온 나이트</button>
+            <button class="chip" type="button" data-mood="misty" aria-pressed="false">미스티 데이</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ctrl-col">
+      <div class="card">
+        <h2 class="card-title">씬 프리셋</h2>
+        <div class="scene-grid" role="group" aria-label="씬 프리셋">
+          <button class="scene-btn" type="button" data-scene="manhattan" aria-pressed="true">
+            <span class="scene-name">맨해튼 시네마틱 시티</span>
+            <span class="scene-desc">고층 빌딩, 옥상 물탱크, 사선 햇살과 도로 위 차량·행인</span>
+          </button>
+          <button class="scene-btn" type="button" data-scene="village" aria-pressed="false">
+            <span class="scene-name">눈 덮인 산속 마을</span>
+            <span class="scene-desc">지붕 위 드론 시점, 굴뚝 연기, 마지막 분홍빛 봉우리</span>
+          </button>
+          <button class="scene-btn" type="button" data-scene="seoul" aria-pressed="false">
+            <span class="scene-name">서울 네온 야시장·상점가</span>
+            <span class="scene-desc">브랜드 간판과 네온사인, 비에 젖은 거리 반사</span>
+          </button>
+          <button class="scene-btn" type="button" data-scene="studio" aria-pressed="false">
+            <span class="scene-name">미니멀 제품 쇼케이스 무대</span>
+            <span class="scene-desc">스튜디오 조명, 회전 스포트라이트, 네온 링 무대</span>
+          </button>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">지금 장면</h2>
+        <dl class="now-list" id="nowList">
+          <div class="now-row"><dt>씬</dt><dd id="nowScene">맨해튼 시네마틱 시티</dd></div>
+          <div class="now-row"><dt>분위기</dt><dd id="nowMood">골든 아워</dd></div>
+          <div class="now-row"><dt>카메라</dt><dd id="nowCam">드론 오빗</dd></div>
+          <div class="now-row"><dt>날씨</dt><dd id="nowWeather">맑음</dd></div>
+          <div class="now-row"><dt>전광판</dt><dd id="nowBillboard">HOUSE ON</dd></div>
+          <div class="now-row"><dt>자막</dt><dd id="nowSubtitle">서울에서 만드는 내 브랜드</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 연출·문구 ═══════════ -->
+<section class="panel panel-col" id="panel-direct" role="tabpanel" aria-labelledby="tab-direct" hidden>
+  <div class="panel-head">
+    <h1 class="panel-title">연출과 문구</h1>
+    <p class="panel-lead">시간대, 카메라 무빙, 날씨를 고르고 빌딩 전광판과 하단 자막에 넣을 문구를 적습니다. 바꾸는 즉시 장면에 반영됩니다.</p>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">시간대와 분위기</h2>
+    <div class="seg" role="group" aria-label="시간대 분위기">
+      <button class="seg-btn" type="button" data-mood="golden" aria-pressed="true">골든 아워</button>
+      <button class="seg-btn" type="button" data-mood="blue" aria-pressed="false">블루 아워</button>
+      <button class="seg-btn" type="button" data-mood="neon" aria-pressed="false">네온 나이트</button>
+      <button class="seg-btn" type="button" data-mood="misty" aria-pressed="false">미스티 데이</button>
+    </div>
+    <p class="field-note" id="moodNote">해가 낮게 기울어 건물 사이로 황금빛 빛줄기가 내려오고, 창문에 온기가 번집니다.</p>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">카메라 무빙</h2>
+    <div class="seg" role="group" aria-label="카메라 무빙 프리셋">
+      <button class="seg-btn" type="button" data-cam="orbit" aria-pressed="true">드론 오빗</button>
+      <button class="seg-btn" type="button" data-cam="street" aria-pressed="false">스트리트 로우앵글</button>
+      <button class="seg-btn" type="button" data-cam="rooftop" aria-pressed="false">루프탑 패닝</button>
+      <button class="seg-btn" type="button" data-cam="still" aria-pressed="false">스틸 고정 샷</button>
+    </div>
+    <div class="field" style="margin-top:16px;padding-top:0;border-top:0">
+      <div class="field-label"><label for="speedRange">이동 속도</label><output class="slider-out" id="speedOut" for="speedRange">1.0x</output></div>
+      <div class="slider-row">
+        <input type="range" id="speedRange" min="0.2" max="3" step="0.1" value="1" aria-describedby="speedHelp">
+      </div>
+      <p class="field-note" id="speedHelp">오빗 회전, 주행, 패닝의 속도를 바꿉니다. 스틸 고정 샷에서는 화면이 멈춰 있습니다.</p>
+    </div>
+    <div class="field">
+      <div class="field-label"><label for="zoomRange">줌</label><output class="slider-out" id="zoomOut" for="zoomRange">1.0x</output></div>
+      <div class="slider-row">
+        <input type="range" id="zoomRange" min="0.6" max="1.8" step="0.05" value="1">
+      </div>
+      <p class="field-note">화면에서 마우스 휠이나 두 손가락으로도 조절할 수 있습니다.</p>
+    </div>
+    <div class="actions-row" style="margin-top:14px">
+      <button class="btn btn-sm" type="button" id="btnResetOrbit">카메라 시점 되돌리기</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">날씨와 파티클</h2>
+    <div class="seg" role="group" aria-label="날씨">
+      <button class="seg-btn" type="button" data-weather="clear" aria-pressed="true">맑음</button>
+      <button class="seg-btn" type="button" data-weather="snow" aria-pressed="false">눈 내림</button>
+      <button class="seg-btn" type="button" data-weather="rain" aria-pressed="false">가벼운 비</button>
+      <button class="seg-btn" type="button" data-weather="fog" aria-pressed="false">짙은 안개</button>
+    </div>
+    <div class="field" style="margin-top:16px;padding-top:0;border-top:0">
+      <div class="field-label"><label for="densityRange">파티클 밀도</label><output class="slider-out" id="densityOut" for="densityRange">60%</output></div>
+      <div class="slider-row">
+        <input type="range" id="densityRange" min="0" max="1" step="0.05" value="0.6">
+      </div>
+      <p class="field-note">비가 오거나 눈이 내릴 때 화면을 채우는 알갱이 수, 안개일 때 뿌옇게 덮는 정도입니다.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">내 브랜드 간판과 자막</h2>
+    <div class="field" style="margin-top:0;padding-top:0;border-top:0">
+      <div class="field-label"><label for="billboardInput">전광판 문구</label><span class="char-count" id="billboardCount">0 / 28</span></div>
+      <input class="text-input" id="billboardInput" type="text" maxlength="28" value="HOUSE ON" autocomplete="off" placeholder="예: HOUSE ON">
+      <div class="seg" style="margin-top:8px" role="group" aria-label="전광판 문구 빠른 입력">
+        <button class="chip" type="button" data-fill-billboard="HOUSE ON">HOUSE ON</button>
+        <button class="chip" type="button" data-fill-billboard="몇도냥">몇도냥</button>
+        <button class="chip" type="button" data-fill-billboard="순공코치">순공코치</button>
+        <button class="chip" type="button" data-fill-billboard="K-VERIFY">K-VERIFY</button>
+      </div>
+    </div>
+    <div class="field">
+      <div class="field-label"><label for="subtitleInput">하단 자막</label><span class="char-count" id="subtitleCount">0 / 60</span></div>
+      <input class="text-input" id="subtitleInput" type="text" maxlength="60" value="서울에서 만드는 내 브랜드" autocomplete="off" placeholder="예: 서울에서 만드는 내 브랜드">
+      <p class="field-note">비워 두면 자막 띠가 나오지 않습니다. 전광판에는 글자가 한 자씩 나타나고, 자막은 영상과 PNG에 함께 찍힙니다.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">화면 비율</h2>
+    <div class="seg" role="group" aria-label="화면 비율 선택">
+      <button class="seg-btn" type="button" data-ratio="16:9" aria-pressed="true">16:9 가로</button>
+      <button class="seg-btn" type="button" data-ratio="9:16" aria-pressed="false">9:16 세로</button>
+      <button class="seg-btn" type="button" data-ratio="1:1" aria-pressed="false">1:1 정사각</button>
+    </div>
+    <p class="field-note">16:9는 유튜브와 웹, 9:16은 릴스·틱톡·쇼츠, 1:1은 인스타그램 피드용입니다.</p>
+  </div>
+</section>
+
+<!-- ═══════════ 내보내기 ═══════════ -->
+<section class="panel panel-col" id="panel-export" role="tabpanel" aria-labelledby="tab-export" hidden>
+  <div class="panel-head">
+    <h1 class="panel-title">내보내기와 프리셋</h1>
+    <p class="panel-lead">지금 세팅한 장면을 고화질 PNG 스틸컷이나 WebM 영상 클립으로 저장하고, 자주 쓰는 세팅은 이름을 붙여 보관합니다.</p>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">PNG 스틸컷</h2>
+    <p class="field-note" style="margin-top:0">지금 보이는 구도와 문구 그대로 한 장을 저장합니다. 16:9는 1920×1080, 9:16은 1080×1920, 1:1은 1440×1440으로 뽑습니다.</p>
+    <div class="actions-row" style="margin-top:14px">
+      <button class="btn btn-primary" type="button" id="btnPngHd">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        고화질 PNG 저장
+      </button>
+    </div>
+    <p class="rec-status" id="pngStatus" aria-live="polite"></p>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">시네마틱 영상 클립 (WebM)</h2>
+    <p class="field-note" style="margin-top:0">화면을 30fps로 녹화해 5초 또는 10초 클립을 만듭니다. 녹화가 끝나면 파일이 자동으로 내려받아집니다. 녹화 중에는 탭을 바꾸지 마세요.</p>
+    <div class="rec-box">
+      <div class="actions-row">
+        <button class="btn" type="button" id="btnRec5">5초 클립 녹화</button>
+        <button class="btn" type="button" id="btnRec10">10초 클립 녹화</button>
+        <button class="btn" type="button" id="btnRecStop" disabled>녹화 멈추기</button>
+      </div>
+      <div class="rec-bar" role="progressbar" aria-label="녹화 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="recBar"><div class="rec-fill" id="recFill"></div></div>
+      <p class="rec-status" id="recStatus" aria-live="polite">대기 중</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">세팅 프리셋 저장·불러오기</h2>
+    <div class="field-label"><label for="presetName">프리셋 이름</label></div>
+    <input class="text-input" id="presetName" type="text" maxlength="30" placeholder="예: 하우스온 골든 아워 숏폼" autocomplete="off">
+    <div class="actions-row" style="margin-top:10px">
+      <button class="btn" type="button" id="btnPresetSave">지금 세팅 저장</button>
+    </div>
+    <p class="field-note" id="presetNote">저장한 프리셋은 이 기기 브라우저에 남습니다.</p>
+    <div class="preset-list" id="presetList"></div>
+    <div class="field" style="margin-top:16px">
+      <div class="field-label"><span>JSON으로 주고받기</span></div>
+      <textarea class="json-area" id="presetJson" rows="5" aria-label="프리셋 JSON" placeholder="JSON 내보내기를 누르면 지금 세팅이 여기에 적힙니다."></textarea>
+      <div class="actions-row" style="margin-top:10px">
+        <button class="btn btn-sm" type="button" id="btnJsonExport">JSON 내보내기</button>
+        <button class="btn btn-sm" type="button" id="btnJsonCopy">복사</button>
+        <button class="btn btn-sm" type="button" id="btnJsonImport">JSON 불러오기</button>
+      </div>
+      <p class="field-note" id="jsonNote">다른 기기나 PC 단독 HTML에서도 같은 JSON을 붙여 넣어 장면 세팅을 그대로 재현할 수 있습니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 가이드·근거 ═══════════ -->
+<section class="panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+  <div class="panel-head">
+    <h1 class="panel-title">코드 3D 원리와 블렌더 가이드</h1>
+    <p class="panel-lead">이 앱이 장면을 그리는 방식과, 참고한 오픈소스 프로젝트 <strong>Prithvi-Web/cinematic-city-blender</strong>의 아이디어를 정리했습니다.</p>
+  </div>
+
+  <div class="guide-wrap">
+    <div class="guide">
+      <div class="card">
+        <h2 class="guide-h">참고 저장소: cinematic-city-blender</h2>
+        <p>MIT 라이선스로 2026년 12월 16일 공개된 프로젝트입니다. 맨해튼을 10초 8K(7680×3216, 24fps, 240프레임) 영상으로 만든 장면과 소스, 가이드 17개 장, Claude Code 스킬을 함께 공개했습니다. README에 적힌 숫자는 다음 같습니다.</p>
+        <ul class="bullets">
+          <li>7,496,077개 삼각형, 오브젝트 5,454개, 15개 모듈</li>
+          <li>사람 1,311명(16가지 디자인), 차량 150대</li>
+          <li>내려받은 모델·텍스처 0개. 재질 49개와 옥상 소품 35개를 모두 코드로 생성</li>
+          <li>MacBook Air M5 16GB에서 Cycles 32 samples, 프레임당 약 4분, 렌더 17시간 반</li>
+          <li>스킬로 만든 예시: 눈 덮인 산속 마을(집 102채, 굴뚝 48개, 4,293,054개 삼각형, 31분)과 안개 낀 컨테이너 항구(23분)</li>
+        </ul>
+        <p>구성과 카메라 무빙은 Abrar Ahmed(@wired_sloth)의 <em>CINEMATIC CITY</em>를 새로 만든 것이라고 밝히고 있습니다. 간판의 브랜드 이름은 모두 가상입니다.</p>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2 class="guide-h">저장소 구조</h2>
+        <div class="tree">
+          <div class="tree-row"><span class="tree-path">docs/ (17개)</span><span class="tree-desc">00-start-here부터 14-mistakes까지 15장 본문과 부록, 용어집. 02-matchmove, 03-light-from-shadows, 09-haze-and-grade, 10-review가 핵심</span></div>
+          <div class="tree-row"><span class="tree-path">source/ (94개 파일)</span><span class="tree-desc">assemble.sh로 도시 조립, scene.py, assets/의 blockout·tower·street·signs·vehicles·people·traffic·trees 등 모듈, lib/mats/ 재질, render_all.sh·verify.py</span></div>
+          <div class="tree-row"><span class="tree-path">skill/cinematic-blender-shots/</span><span class="tree-desc">SKILL.md와 matchmove(카메라·렌즈·태양 추정 스크립트), templates(BRIEF.md, scene.py, shot.json 등)</span></div>
+          <div class="tree-row"><span class="tree-path">examples/village, harbour</span><span class="tree-desc">스킬로 새로 만든 두 예시의 모델 코드, look.json, shot.json, 스틸 스크립트</span></div>
+          <div class="tree-row"><span class="tree-path">media/</span><span class="tree-desc">단계별 비교 이미지와 GIF 47개</span></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2 class="guide-h">핵심 아이디어 6가지</h2>
+        <div class="idea-grid">
+          <div class="idea"><h3 class="idea-h">1. 움직이는 카메라가 줄자다</h3><p>가까운 것은 화면을 빠르게, 먼 것은 천천히 지나갑니다. 수백 개의 점을 영상 내내 따라가면 카메라 경로 하나만이 모든 점을 설명합니다. 이 프로젝트는 오차 약 1/3픽셀까지 맞췄습니다.</p></div>
+          <div class="idea"><h3 class="idea-h">2. 사람마다 해시계다</h3><p>발 위치와 그림자 끝을 찍으면 태양 방향을 알 수 있습니다. 사람 여섯 명으로 태양 방향을 1도 안쪽까지 찾았습니다.</p></div>
+          <div class="idea"><h3 class="idea-h">3. 그림을 지도로 펼친다</h3><p>프레임을 지면에 투영하면 자가 그어진 평면도가 되고, 지붕 높이에 투영하면 지붕끼리 맞아떨어집니다. 카메라와 건물 크기를 재는 도구입니다.</p></div>
+          <div class="idea"><h3 class="idea-h">4. 부품마다 작은 난수 하나</h3><p>널빤지, 창, 기둥마다 고유 난수를 두고 재질이 이를 읽어 색을 조금씩 흔듭니다. 같은 것이 두 번 없는 차이가 대부분 "진짜 같다"는 느낌을 만듭니다.</p></div>
+          <div class="idea"><h3 class="idea-h">5. 빛은 나중에 공기에 칠한다</h3><p>안개와 빛줄기는 블렌더 안이 아니라 렌더 뒤 단계에서 만듭니다. 태양 그림자 맵으로 작은 격자의 공기가 빛을 받는지 계산해, 프레임당 수 초로 노이즈 없이 얹습니다.</p></div>
+          <div class="idea"><h3 class="idea-h">6. 프리뷰가 아니라 실제 픽셀로 본다</h3><p>리뷰어 넷이 8K 프레임 한 장을 타일별로 훑어 결함 50개를 찾았습니다. 세로 리브가 유리를 가린 탑이 최악이었고, 고친 뒤 다시 봤습니다.</p></div>
+        </div>
+        <p style="margin-top:12px">이 밖에 도시 하나를 90초에 다시 조립하는 assemble.sh, 첫 프레임을 끝까지 열어 보지 않아 16시간을 날릴 뻔한 실수(14장)도 함께 공개되어 있습니다.</p>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2 class="guide-h">Windows 노트북에서 Blender로 직접 열어 보기</h2>
+        <div class="steps">
+          <div class="step"><span class="step-num">1</span><div class="step-body"><strong>Blender 5.3 이상 설치.</strong> 저장소에서 완성된 장면(zip 약 1.2GB)을 풀어 <code>cinematic_city.blend</code>를 엽니다. README는 Windows에서는 직접 빌드보다 완성된 장면을 여는 쪽을 권합니다.</div></div>
+          <div class="step"><span class="step-num">2</span><div class="step-body"><strong>카메라 화면 보기.</strong> 숫자 키패드가 있으면 Numpad 0, 없으면 View &gt; Cameras &gt; Active Camera. 처음에는 도시가 회색으로 보이는데 정상입니다. 색은 렌더할 때 입혀집니다.</div></div>
+          <div class="step"><span class="step-num">3</span><div class="step-body"><strong>그래픽 카드 한 번만 켜기.</strong> Edit &gt; Preferences &gt; System의 Cycles Render Devices에서 내 그래픽 카드(Windows는 CUDA/OptiX 등)를 고릅니다. 이걸 빼면 CPU가 계산해 오래 걸립니다.</div></div>
+          <div class="step"><span class="step-num">4</span><div class="step-body"><strong>F12로 렌더.</strong> 가로 1920픽셀 한 프레임이 노트북 기준 30~40초(첫 프레임은 준비 때문에 더 김). 창을 닫고 타임라인을 다른 시점으로 옮겨 다시 F12를 누르면 다른 순간을 볼 수 있습니다.</div></div>
+        </div>
+        <p style="margin-top:12px">빛줄기와 색 보정은 렌더 뒤 단계라, Blender가 뽑는 그림은 필름보다 깨끗합니다(9장).</p>
+      </div>
+    </div>
+
+    <div class="guide">
+      <div class="card">
+        <h2 class="guide-h">이 앱의 3D 엔진은 이렇게 그립니다</h2>
+        <p>외부 라이브러리나 3D 모델 파일을 하나도 쓰지 않습니다. 브라우저의 Canvas 2D 위에 직접 만든 원근 투영 소프트웨어 렌더러가 매 프레임 장면을 계산합니다.</p>
+        <ul class="bullets">
+          <li><strong>원근 투영</strong>: 월드 좌표를 카메라의 요(yaw)·피치(pitch)로 회전한 뒤, 초점거리 <code>f = 화면 높이 × 0.92 × 줌</code>으로 <code>x = 중심 + (x/z)·f</code>에 찍습니다.</li>
+          <li><strong>깊이 정렬</strong>: 한국어로는 화가 알고리즘이라 부르는 방식으로, 먼 면부터 차례로 그려 가까운 건물이 뒤 건물을 자연스럽게 가립니다.</li>
+          <li><strong>뒷면 컬링</strong>: 면 법선과 카메라 방향의 내적으로 보이지 않는 면을 먼저 버립니다. 건물 하나에 계산할 면이 다섯 개뿐이라 가볍습니다.</li>
+          <li><strong>햇빛 셰이딩과 깊이 안개</strong>: 면의 밝기를 태양 방향과의 내적으로 정하고, 거리가 멀수록 안개 색을 섞어 공기 원근을 만듭니다.</li>
+          <li><strong>창문 격자</strong>: 면의 네 모서리를 이중선형 보간해 창 사각형을 만들고, 미리 정해진 난수로 불 켜진 창을 골라 한 번의 패스로 채웁니다.</li>
+          <li><strong>전광판과 간판</strong>: 글자를 미리 그려 둔 캔버스를 세 모서리의 아핀 변환으로 면에 붙입니다. 글자가 한 자씩 나타나는 효과도 이 위에 얹습니다.</li>
+          <li><strong>파티클</strong>: 눈·비는 화면 좌표에서, 굴뚝 연기는 월드 좌표에서 올라가며 커지고 옅어집니다. 빛줄기는 가산 혼합(lighter)으로 겹쳐 그립니다.</li>
+          <li><strong>저장</strong>: PNG는 <code>canvas.toBlob('image/png')</code>, 영상은 <code>canvas.captureStream(30)</code>과 <code>MediaRecorder</code>로 WebM을 만듭니다.</li>
+        </ul>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2 class="guide-h">프리셋 4종이 담은 것</h2>
+        <div class="tree">
+          <div class="tree-row"><span class="tree-path">맨해튼 시티</span><span class="tree-desc">양쪽으로 늘어선 고층 빌딩, 옥상 물탱크(여덟 면 원통과 원뿔 지붕), 굴뚝, 가로등, 왕복 차량의 헤드라이트와 테일라이트, 횡단보도, 걷는 행인, 사선 빛줄기</span></div>
+          <div class="tree-row"><span class="tree-path">눈 덮인 산속 마을</span><span class="tree-desc">박공지붕 집과 교회 첨탑, 눈 쌓인 지붕, 창문 불빛, 굴뚝 연기, 소나무, 겹겹이 선 능선의 분홍빛 봉우리</span></div>
+          <div class="tree-row"><span class="tree-path">서울 네온 상점가</span><span class="tree-desc">간판과 세로 현수막, 네온관, 비에 젖은 도로에 길게 번지는 반사, 우산 쓴 행인, 노점 천막</span></div>
+          <div class="tree-row"><span class="tree-path">제품 쇼케이스 무대</span><span class="tree-desc">원형 단상 위에서 천천히 도는 제품, 뒤편 네온 링, 회전하는 스포트라이트 빛기둥, 바닥 반사</span></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h2 class="guide-h">공식 링크</h2>
+        <div class="link-list">
+          <a class="link-row" href="https://github.com/Prithvi-Web/cinematic-city-blender" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 14a4 4 0 005.6 0l3-3a4 4 0 00-5.6-5.6l-1 1M14 10a4 4 0 00-5.6 0l-3 3A4 4 0 0010 18.6l1-1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span>github.com/Prithvi-Web/cinematic-city-blender</span></a>
+          <a class="link-row" href="https://github.com/Prithvi-Web/cinematic-city-blender/blob/main/docs/00-start-here.md" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 14a4 4 0 005.6 0l3-3a4 4 0 00-5.6-5.6l-1 1M14 10a4 4 0 00-5.6 0l-3 3A4 4 0 0010 18.6l1-1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span>가이드 0장: 설치와 첫 그림</span></a>
+          <a class="link-row" href="https://github.com/Prithvi-Web/cinematic-city-blender/blob/main/docs/02-matchmove.md" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 14a4 4 0 005.6 0l3-3a4 4 0 00-5.6-5.6l-1 1M14 10a4 4 0 00-5.6 0l-3 3A4 4 0 0010 18.6l1-1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span>가이드 2장: 카메라·렌즈 추정(matchmove)</span></a>
+          <a class="link-row" href="https://github.com/Prithvi-Web/cinematic-city-blender/blob/main/docs/09-haze-and-grade.md" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 14a4 4 0 005.6 0l3-3a4 4 0 00-5.6-5.6l-1 1M14 10a4 4 0 00-5.6 0l-3 3A4 4 0 0010 18.6l1-1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span>가이드 9장: 안개와 색 보정</span></a>
+          <a class="link-row" href="https://github.com/Prithvi-Web/cinematic-city-blender/tree/main/examples/village" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 14a4 4 0 005.6 0l3-3a4 4 0 00-5.6-5.6l-1 1M14 10a4 4 0 00-5.6 0l-3 3A4 4 0 0010 18.6l1-1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span>예시: 눈 덮인 산속 마을 코드</span></a>
+          <a class="link-row" href="https://github.com/Prithvi-Web/cinematic-city-blender/tree/main/source" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 14a4 4 0 005.6 0l3-3a4 4 0 00-5.6-5.6l-1 1M14 10a4 4 0 00-5.6 0l-3 3A4 4 0 0010 18.6l1-1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span>도시 생성 소스 폴더</span></a>
+          <a class="link-row" href="https://github.com/Prithvi-Web/cinematic-city-blender/blob/main/LICENSE" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 14a4 4 0 005.6 0l3-3a4 4 0 00-5.6-5.6l-1 1M14 10a4 4 0 00-5.6 0l-3 3A4 4 0 0010 18.6l1-1" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><span>MIT 라이선스 원문</span></a>
+        </div>
+        <p style="margin-top:12px">이 앱은 참고 저장소의 아이디어를 설명하고 인터랙티브 미리보기로 옮긴 별도 도구이며, 저장소와 공식적으로 연결된 것은 아닙니다. 장면의 모델·소스·크레딧은 원 저장소에 있습니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <span>시네마틱 3D 씬 스튜디오 · 외부 라이브러리 0 · 기록은 이 기기에만 저장</span>
+  <a href="https://hakmin0509.github.io/cinematic-3d-studio/intro.html">소개 페이지</a>
+  <a href="https://hakmin0509.github.io/apps/">앱 모음</a>
+</footer>
+</main>
+
+<nav class="bottomnav" aria-label="하단 탭">
+  <button class="bnav-btn" type="button" id="tabm-studio" data-tab="studio" aria-selected="true">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4.5" width="18" height="13" rx="2.2" stroke="currentColor" stroke-width="1.8"/><path d="M8 20.5h8M12 17.5v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    스튜디오
+  </button>
+  <button class="bnav-btn" type="button" id="tabm-direct" data-tab="direct" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="17" r="2.2" stroke="currentColor" stroke-width="1.8"/></svg>
+    연출·문구
+  </button>
+  <button class="bnav-btn" type="button" id="tabm-export" data-tab="export" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    내보내기
+  </button>
+  <button class="bnav-btn" type="button" id="tabm-guide" data-tab="guide" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 017.5 3H19v16H7.5A2.5 2.5 0 005 21.5V5.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 18.5A2.5 2.5 0 017.5 16H19" stroke="currentColor" stroke-width="1.8"/></svg>
+    가이드
+  </button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+/* ═══════════════════════════════════════════════════════════════
+   시네마틱 3D 씬 스튜디오 · 순수 Canvas 2D 소프트웨어 3D 엔진
+   외부 라이브러리 0 · 외부 모델/텍스처 0
+   ═══════════════════════════════════════════════════════════════ */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function lerp(a, b, t) { return a + (b - a) * t; }
+function mod(a, b) { return ((a % b) + b) % b; }
+function mix(c1, c2, t) { return [c1[0] + (c2[0] - c1[0]) * t, c1[1] + (c2[1] - c1[1]) * t, c1[2] + (c2[2] - c1[2]) * t]; }
+function rgb(c) { return 'rgb(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ')'; }
+function rgba(c, a) { return 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c[2] | 0) + ',' + a + ')'; }
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function norm3(v) { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+
+const FONT = '"Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif';
+
+/* ────────── 상태 ────────── */
+const STORAGE_KEY = 'cinematic3d-state-v1';
+const PRESET_KEY = 'cinematic3d-presets-v1';
+const DEFAULTS = {
+  scene: 'manhattan', mood: 'golden', camMove: 'orbit', speed: 1, zoom: 1,
+  weather: 'clear', density: 0.6, ratio: '16:9', billboard: 'HOUSE ON', subtitle: '서울에서 만드는 내 브랜드'
+};
+const ENUMS = {
+  scene: ['manhattan', 'village', 'seoul', 'studio'],
+  mood: ['golden', 'blue', 'neon', 'misty'],
+  camMove: ['orbit', 'street', 'rooftop', 'still'],
+  weather: ['clear', 'snow', 'rain', 'fog'],
+  ratio: ['16:9', '9:16', '1:1']
+};
+function sanitizeState(src) {
+  const out = Object.assign({}, DEFAULTS);
+  if (!src || typeof src !== 'object') return out;
+  for (const k of Object.keys(ENUMS)) if (ENUMS[k].indexOf(src[k]) !== -1) out[k] = src[k];
+  const num = (v, lo, hi, d) => { const n = Number(v); return isFinite(n) ? clamp(n, lo, hi) : d; };
+  out.speed = Math.round(num(src.speed, 0.2, 3, 1) * 10) / 10;
+  out.zoom = Math.round(num(src.zoom, 0.6, 1.8, 1) * 20) / 20;
+  out.density = Math.round(num(src.density, 0, 1, 0.6) * 20) / 20;
+  if (typeof src.billboard === 'string') out.billboard = src.billboard.slice(0, 28);
+  if (typeof src.subtitle === 'string') out.subtitle = src.subtitle.slice(0, 60);
+  return out;
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return Object.assign({}, DEFAULTS);
+    return sanitizeState(JSON.parse(raw));
+  } catch (e) { return Object.assign({}, DEFAULTS); }
+}
+let state = loadState();
+let saveTimer = 0;
+function saveState() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* 저장 공간 부족 등 무시 */ }
+  }, 120);
+}
+function snapshotState() {
+  return { scene: state.scene, mood: state.mood, camMove: state.camMove, speed: state.speed, zoom: state.zoom, weather: state.weather, density: state.density, ratio: state.ratio, billboard: state.billboard, subtitle: state.subtitle };
+}
+const orbit = { yaw: 0, pitch: 0 };
+
+/* ────────── 분위기 팔레트 4종 ────────── */
+const MOODS = {
+  golden: {
+    name: '골든 아워',
+    note: '해가 낮게 기울어 건물 사이로 황금빛 빛줄기가 내려오고, 창문에 온기가 번집니다.',
+    skyTop: [24, 36, 86], skyMid: [150, 86, 84], skyHorizon: [255, 184, 108],
+    fog: [234, 148, 94], fogNear: 90, fogFar: 560, fogMax: 0.94,
+    sunColor: [255, 226, 168], sunDir: [0.62, 0.40, -0.55],
+    ambient: 0.62, lightColor: [255, 200, 144], ambTint: [188, 170, 212], exposure: 1.0,
+    winColor: [255, 214, 138], winAlpha: 0.55, winDark: [26, 30, 48], winDarkAlpha: 0.34,
+    glow: [255, 176, 96], rays: 0.14, stars: 0, lamps: 0.55, lampColor: [255, 214, 150],
+    road: [48, 46, 54], ground: [84, 78, 82], snow: [232, 236, 246], snowPath: [198, 208, 226],
+    floor: [214, 206, 198], wall: [232, 218, 208], accentNeon: [255, 176, 96]
+  },
+  blue: {
+    name: '블루 아워',
+    note: '해가 지기 직전과 직후의 푸른 하늘. 창문 불빛과 가로등이 또렷해집니다.',
+    skyTop: [8, 16, 50], skyMid: [26, 50, 108], skyHorizon: [122, 152, 206],
+    fog: [72, 98, 156], fogNear: 80, fogFar: 500, fogMax: 0.92,
+    sunColor: [212, 228, 255], sunDir: [0.55, 0.12, -0.82],
+    ambient: 0.44, lightColor: [172, 198, 255], ambTint: [96, 116, 184], exposure: 0.96,
+    winColor: [255, 216, 140], winAlpha: 0.9, winDark: [12, 18, 40], winDarkAlpha: 0.38,
+    glow: [140, 170, 255], rays: 0.075, stars: 0.5, lamps: 0.9, lampColor: [255, 220, 168],
+    road: [24, 28, 46], ground: [40, 48, 74], snow: [206, 218, 240], snowPath: [170, 186, 216],
+    floor: [150, 164, 196], wall: [176, 190, 220], accentNeon: [130, 160, 255]
+  },
+  neon: {
+    name: '네온 나이트',
+    note: '밤. 전광판과 간판, 네온사인이 주인공이 되고 젖은 바닥에 빛이 번집니다.',
+    skyTop: [4, 6, 22], skyMid: [10, 14, 42], skyHorizon: [34, 24, 70],
+    fog: [24, 22, 56], fogNear: 70, fogFar: 440, fogMax: 0.9,
+    sunColor: [170, 180, 255], sunDir: [0.42, 0.48, -0.72],
+    ambient: 0.34, lightColor: [150, 162, 232], ambTint: [70, 72, 128], exposure: 0.95,
+    winColor: [255, 208, 128], winAlpha: 1, winDark: [10, 12, 30], winDarkAlpha: 0.4,
+    glow: [124, 142, 255], rays: 0, stars: 1, lamps: 1, lampColor: [255, 214, 150],
+    road: [14, 15, 30], ground: [24, 26, 44], snow: [180, 190, 216], snowPath: [150, 162, 192],
+    floor: [48, 48, 70], wall: [40, 42, 66], accentNeon: [130, 120, 255]
+  },
+  misty: {
+    name: '미스티 데이',
+    note: '옅은 회색 안개가 먼 건물을 지우고 장면을 차분하게 만듭니다.',
+    skyTop: [146, 160, 182], skyMid: [188, 198, 212], skyHorizon: [228, 232, 238],
+    fog: [206, 212, 222], fogNear: 40, fogFar: 280, fogMax: 0.96,
+    sunColor: [255, 252, 240], sunDir: [0.45, 0.62, -0.60],
+    ambient: 0.72, lightColor: [236, 240, 246], ambTint: [196, 204, 218], exposure: 1.0,
+    winColor: [255, 224, 160], winAlpha: 0.22, winDark: [80, 90, 108], winDarkAlpha: 0.3,
+    glow: [242, 242, 236], rays: 0.05, stars: 0, lamps: 0.35, lampColor: [255, 236, 200],
+    road: [96, 102, 114], ground: [152, 160, 174], snow: [236, 240, 246], snowPath: [204, 212, 226],
+    floor: [206, 210, 218], wall: [224, 228, 234], accentNeon: [150, 156, 172]
+  }
+};
+for (const k of Object.keys(MOODS)) MOODS[k].L = norm3(MOODS[k].sunDir);
+
+const SCENE_META = {
+  manhattan: { name: '맨해튼 시네마틱 시티', short: '맨해튼', desc: '고층 빌딩, 옥상 물탱크, 사선 햇살과 도로 위 차량·행인' },
+  village: { name: '눈 덮인 산속 마을', short: '산속 마을', desc: '지붕 위 드론 시점, 굴뚝 연기, 마지막 분홍빛 봉우리' },
+  seoul: { name: '서울 네온 야시장·상점가', short: '서울 상점가', desc: '브랜드 간판과 네온사인, 비에 젖은 거리 반사' },
+  studio: { name: '미니멀 제품 쇼케이스 무대', short: '제품 무대', desc: '스튜디오 조명, 회전 스포트라이트, 네온 링 무대' }
+};
+const CAM_NAMES = { orbit: '드론 오빗', street: '스트리트 로우앵글', rooftop: '루프탑 패닝', still: '스틸 고정 샷' };
+const WEATHER_NAMES = { clear: '맑음', snow: '눈 내림', rain: '가벼운 비', fog: '짙은 안개' };
+const RATIO_INFO = {
+  '16:9': { label: '16:9 가로', help: '가로 16:9 · 유튜브·웹', w: 1920, h: 1080 },
+  '9:16': { label: '9:16 세로', help: '세로 9:16 · 릴스·틱톡·쇼츠', w: 1080, h: 1920 },
+  '1:1': { label: '1:1 정사각', help: '정사각 1:1 · 인스타그램 피드', w: 1440, h: 1440 }
+};
+
+/* ────────── 캔버스 · 카메라 ────────── */
+const canvas = document.getElementById('scene');
+const ctx = canvas.getContext('2d', { alpha: false });
+const NEAR = 0.4;
+const CAM = { x: 0, y: 0, z: 0, cosY: 1, sinY: 0, cosP: 1, sinP: 0, focal: 700, cx: 0, cy: 0, horizonY: 0 };
+const SCR = new Float32Array(96);
+const CL = new Float32Array(120);
+const WQ = new Float32Array(260 * 8);
+const WFLAG = new Uint8Array(260);
+
+function look(px, py, pz, tx, ty, tz) {
+  const dx = tx - px, dy = ty - py, dz = tz - pz;
+  return { pos: [px, py, pz], yaw: Math.atan2(dx, dz), pitch: Math.atan2(dy, Math.hypot(dx, dz)) };
+}
+function rigManhattan(move, tt) {
+  if (move === 'orbit') { const a = tt * 0.16 + 0.55, R = 185; return look(Math.sin(a) * R, 126 + Math.sin(tt * 0.13) * 8, 140 + Math.cos(a) * R, 0, 52, 140); }
+  if (move === 'street') { const z = -70 + mod(tt * 15, 430); return { pos: [Math.sin(tt * 0.35) * 1.3, 2.7, z], yaw: Math.sin(tt * 0.17) * 0.05, pitch: 0.15 }; }
+  if (move === 'rooftop') return { pos: [20, 92, 26], yaw: 0.22 + Math.sin(tt * 0.12) * 0.55, pitch: -0.15 };
+  return look(-4.6, 3.0, -52, 0, 44, 150);
+}
+function rigVillage(move, tt) {
+  if (move === 'orbit') { const a = tt * 0.15 + 0.4, R = 50; return look(Math.sin(a) * R, 27 + Math.sin(tt * 0.1) * 3, 26 + Math.cos(a) * R, 0, 7, 26); }
+  if (move === 'street') { const z = -44 + mod(tt * 4.5, 88); return { pos: [Math.sin(tt * 0.4) * 0.8, 2.2, z], yaw: Math.sin(tt * 0.2) * 0.04, pitch: 0.05 }; }
+  if (move === 'rooftop') return { pos: [13, 18, 54], yaw: Math.PI - 0.12 + Math.sin(tt * 0.1) * 0.5, pitch: -0.12 };
+  return look(-30, 18, -30, 0, 9, 26);
+}
+function rigSeoul(move, tt) {
+  if (move === 'orbit') { const a = tt * 0.16, z = 26 + 24 * (1 - Math.cos(a)); return look(Math.sin(a) * 4.0, 6.2 + Math.sin(tt * 0.3) * 0.9, z, 0, 7.5, z + 45); }
+  if (move === 'street') { const z = -22 + mod(tt * 8, 152); return { pos: [Math.sin(tt * 0.6) * 1.4, 1.7, z], yaw: Math.sin(tt * 0.2) * 0.05, pitch: 0.11 }; }
+  if (move === 'rooftop') return { pos: [3.2, 13.5, 6], yaw: Math.sin(tt * 0.1) * 0.42, pitch: -0.12 };
+  return look(0.8, 1.5, -8, 0, 8.5, 80);
+}
+function rigStudio(move, tt) {
+  if (move === 'orbit') { const a = Math.sin(tt * 0.28) * 0.85, R = 12.3; return look(Math.sin(a) * R, 3.6 + Math.sin(tt * 0.2) * 0.4, -Math.cos(a) * R, 0, 3.35, 0); }
+  if (move === 'street') { const z = -13 + mod(tt * 0.55, 6.5); return look(0.6, 2.2, z, 0, 2.7, 0); }
+  if (move === 'rooftop') return look(-2.4 + Math.sin(tt * 0.12) * 2.4, 8.6, -7.4, 0, 2.5, 0);
+  return look(1.9, 2.9, -9.6, 0, 2.6, 0);
+}
+const RIGS = { manhattan: rigManhattan, village: rigVillage, seoul: rigSeoul, studio: rigStudio };
+
+function setCamera(W, H, t) {
+  const tt = t * state.speed;
+  const rig = RIGS[state.scene](state.camMove, tt);
+  const yaw = rig.yaw + orbit.yaw;
+  const pitch = clamp(rig.pitch + orbit.pitch, -0.62, 0.55);
+  CAM.x = rig.pos[0]; CAM.y = rig.pos[1]; CAM.z = rig.pos[2];
+  CAM.cosY = Math.cos(yaw); CAM.sinY = Math.sin(yaw);
+  CAM.cosP = Math.cos(pitch); CAM.sinP = Math.sin(pitch);
+  CAM.focal = 1.05 * H * state.zoom;
+  CAM.cx = W / 2; CAM.cy = H / 2;
+  CAM.horizonY = CAM.cy + Math.tan(pitch) * CAM.focal;
+}
+
+/* 카메라 공간 좌표 (한 점) */
+function camZ(px, py, pz) {
+  const dx = px - CAM.x, dy = py - CAM.y, dz = pz - CAM.z;
+  const z1 = dx * CAM.sinY + dz * CAM.cosY;
+  return dy * CAM.sinP + z1 * CAM.cosP;
+}
+function camPt(px, py, pz, out, o) {
+  const dx = px - CAM.x, dy = py - CAM.y, dz = pz - CAM.z;
+  const x1 = dx * CAM.cosY - dz * CAM.sinY;
+  const z1 = dx * CAM.sinY + dz * CAM.cosY;
+  out[o] = x1;
+  out[o + 1] = dy * CAM.cosP - z1 * CAM.sinP;
+  out[o + 2] = dy * CAM.sinP + z1 * CAM.cosP;
+}
+/* 월드 다각형 → 화면 좌표(근평면 클리핑 포함). 그린 꼭짓점 수를 반환. */
+function projectPoly(wflat, nverts, out) {
+  let anyFront = false, allFront = true;
+  for (let i = 0; i < nverts; i++) {
+    camPt(wflat[i * 3], wflat[i * 3 + 1], wflat[i * 3 + 2], SCR, i * 3);
+    if (SCR[i * 3 + 2] >= NEAR) anyFront = true; else allFront = false;
+  }
+  if (!anyFront) return 0;
+  let cnt = 0;
+  if (allFront) {
+    for (let i = 0; i < nverts; i++) { CL[cnt * 3] = SCR[i * 3]; CL[cnt * 3 + 1] = SCR[i * 3 + 1]; CL[cnt * 3 + 2] = SCR[i * 3 + 2]; cnt++; }
+  } else {
+    for (let i = 0; i < nverts; i++) {
+      const j = (i + 1) % nverts;
+      const az = SCR[i * 3 + 2], bz = SCR[j * 3 + 2];
+      if (az >= NEAR) { CL[cnt * 3] = SCR[i * 3]; CL[cnt * 3 + 1] = SCR[i * 3 + 1]; CL[cnt * 3 + 2] = az; cnt++; }
+      if ((az >= NEAR) !== (bz >= NEAR)) {
+        const k = (NEAR - az) / (bz - az);
+        CL[cnt * 3] = SCR[i * 3] + (SCR[j * 3] - SCR[i * 3]) * k;
+        CL[cnt * 3 + 1] = SCR[i * 3 + 1] + (SCR[j * 3 + 1] - SCR[i * 3 + 1]) * k;
+        CL[cnt * 3 + 2] = NEAR; cnt++;
+      }
+    }
+  }
+  if (cnt < 3) return 0;
+  for (let i = 0; i < cnt; i++) {
+    const z = CL[i * 3 + 2];
+    out[i * 2] = CAM.cx + (CL[i * 3] / z) * CAM.focal;
+    out[i * 2 + 1] = CAM.cy - (CL[i * 3 + 1] / z) * CAM.focal;
+  }
+  return cnt;
+}
+function projectPoint(px, py, pz) {
+  camPt(px, py, pz, SCR, 0);
+  const z = SCR[2];
+  if (z < NEAR) return null;
+  return { x: CAM.cx + (SCR[0] / z) * CAM.focal, y: CAM.cy - (SCR[1] / z) * CAM.focal, z: z, s: CAM.focal / z };
+}
+
+/* ────────── 기하 헬퍼 ────────── */
+function face(pts, n, base, opts) {
+  const nv = pts.length;
+  const w = new Float32Array(nv * 3);
+  let cx = 0, cy = 0, cz = 0;
+  for (let i = 0; i < nv; i++) { w[i * 3] = pts[i][0]; w[i * 3 + 1] = pts[i][1]; w[i * 3 + 2] = pts[i][2]; cx += pts[i][0]; cy += pts[i][1]; cz += pts[i][2]; }
+  const f = { w, nv, n, c: [cx / nv, cy / nv, cz / nv], base, role: null, emis: 0, alpha: 1, win: null, sign: null, _m: '', _c: null };
+  if (opts) Object.assign(f, opts);
+  return f;
+}
+function quad(p0, p1, p2, p3, n, base, opts) { return face([p0, p1, p2, p3], n, base, opts); }
+
+function buildWin(A, B, D, spec, rng) {
+  const cols = Math.max(1, spec.cols | 0), rows = Math.max(1, spec.rows | 0);
+  const total = cols * rows;
+  if (total < 1 || total > 260) return null;
+  const padX = spec.padX == null ? 0.1 : spec.padX;
+  const vlo = spec.v0 == null ? (spec.padY == null ? 0.12 : spec.padY) : spec.v0;
+  const vhi = spec.v1 == null ? 1 - (spec.padY == null ? 0.12 : spec.padY) : spec.v1;
+  if (vhi - vlo < 0.02) return null;
+  const wf = spec.wf == null ? 0.5 : spec.wf, hf = spec.hf == null ? 0.5 : spec.hf;
+  const ux = B[0] - A[0], uy = B[1] - A[1], uz = B[2] - A[2];
+  const vx = D[0] - A[0], vy = D[1] - A[1], vz = D[2] - A[2];
+  const cu = (1 - 2 * padX) / cols, cv = (vhi - vlo) / rows;
+  const quads = new Float32Array(total * 12), lit = new Uint8Array(total);
+  let k = 0;
+  for (let r = 0; r < rows; r++) {
+    const b0 = vlo + r * cv + cv * (1 - hf) / 2, b1 = b0 + cv * hf;
+    for (let c = 0; c < cols; c++) {
+      const a0 = padX + c * cu + cu * (1 - wf) / 2, a1 = a0 + cu * wf;
+      const o = k * 12;
+      quads[o] = A[0] + ux * a0 + vx * b0; quads[o + 1] = A[1] + uy * a0 + vy * b0; quads[o + 2] = A[2] + uz * a0 + vz * b0;
+      quads[o + 3] = A[0] + ux * a1 + vx * b0; quads[o + 4] = A[1] + uy * a1 + vy * b0; quads[o + 5] = A[2] + uz * a1 + vz * b0;
+      quads[o + 6] = A[0] + ux * a1 + vx * b1; quads[o + 7] = A[1] + uy * a1 + vy * b1; quads[o + 8] = A[2] + uz * a1 + vz * b1;
+      quads[o + 9] = A[0] + ux * a0 + vx * b1; quads[o + 10] = A[1] + uy * a0 + vy * b1; quads[o + 11] = A[2] + uz * a0 + vz * b1;
+      lit[k] = rng() < spec.litP ? 1 : 0;
+      k++;
+    }
+  }
+  return { quads, lit, count: total };
+}
+
+/* 직육면체: 모든 면을 faces 배열에 추가 (뒷면 컬링은 렌더 때) */
+function addBox(faces, x, y0, z, w, h, d, base, o) {
+  o = o || {};
+  const hw = w / 2, hd = d / 2, y1 = y0 + h;
+  const rng = o.rng;
+  const wspec = o.win;
+  const litP = wspec ? (wspec.litP == null ? 0.45 : wspec.litP) : 0;
+  const floorH = wspec ? (wspec.floorH || 3.6) : 3.6;
+  const cellW = wspec ? (wspec.cellW || 2.6) : 2.6;
+  const rows = wspec ? Math.max(0, Math.floor((h - 1.5) / floorH)) : 0;
+  const mkWin = (len, key) => {
+    if (!wspec || !rng) return null;
+    let spec = wspec;
+    if (wspec.perFace && wspec.perFace[key]) spec = Object.assign({}, wspec, wspec.perFace[key]);
+    const cols = Math.max(0, Math.floor((len - 1.0) / (spec.cellW || cellW)));
+    const rs = Math.max(0, Math.floor((h - (spec.topPad == null ? 1.6 : spec.topPad)) / (spec.floorH || floorH)));
+    if (cols < 1 || rs < 1) return null;
+    return { cols, rows: rs, litP: spec.litP == null ? 0.45 : spec.litP, padX: spec.padX == null ? 0.08 : spec.padX, v0: spec.v0, v1: spec.v1, wf: spec.wf == null ? 0.5 : spec.wf, hf: spec.hf == null ? 0.5 : spec.hf };
+  };
+  const sideWinSpec = (key) => mkWin(key === 'front' || key === 'back' ? w : d, key);
+  const sideBase = o.sideBase || base;
+  // 앞면(-z)
+  {
+    const A = [x + hw, y0, z - hd], B = [x - hw, y0, z - hd], C = [x - hw, y1, z - hd], D = [x + hw, y1, z - hd];
+    const f = quad(A, B, C, D, [0, 0, -1], o.frontBase || sideBase, { role: o.role || null, emis: o.emis || 0 });
+    const ws = o.winFront === null ? null : sideWinSpec('front');
+    if (ws) f.win = buildWin(A, B, D, ws, rng);
+    faces.push(f);
+  }
+  // 뒷면(+z)
+  if (!o.noBack) {
+    const A = [x - hw, y0, z + hd], B = [x + hw, y0, z + hd], C = [x + hw, y1, z + hd], D = [x - hw, y1, z + hd];
+    const f = quad(A, B, C, D, [0, 0, 1], sideBase);
+    const ws = sideWinSpec('back');
+    if (ws) f.win = buildWin(A, B, D, ws, rng);
+    faces.push(f);
+  }
+  // 왼쪽(-x)
+  {
+    const A = [x - hw, y0, z - hd], B = [x - hw, y0, z + hd], C = [x - hw, y1, z + hd], D = [x - hw, y1, z - hd];
+    const f = quad(A, B, C, D, [-1, 0, 0], sideBase);
+    const ws = sideWinSpec('left');
+    if (ws) f.win = buildWin(A, B, D, ws, rng);
+    faces.push(f);
+  }
+  // 오른쪽(+x)
+  {
+    const A = [x + hw, y0, z + hd], B = [x + hw, y0, z - hd], C = [x + hw, y1, z - hd], D = [x + hw, y1, z + hd];
+    const f = quad(A, B, C, D, [1, 0, 0], sideBase);
+    const ws = sideWinSpec('right');
+    if (ws) f.win = buildWin(A, B, D, ws, rng);
+    faces.push(f);
+  }
+  // 위(+y)
+  if (!o.noTop) {
+    const tb = o.topBase || mix(base, [0, 0, 0], 0.18);
+    faces.push(quad([x - hw, y1, z + hd], [x + hw, y1, z + hd], [x + hw, y1, z - hd], [x - hw, y1, z - hd], [0, 1, 0], tb));
+  }
+}
+
+/* n각 기둥 (물탱크·단상 등) */
+function addPrism(faces, cx, y0, cz, r, h, sides, base, o) {
+  o = o || {};
+  const rot = o.rot || 0;
+  const pts = [];
+  for (let i = 0; i < sides; i++) { const a = rot + i / sides * Math.PI * 2; pts.push([cx + Math.sin(a) * r, cz + Math.cos(a) * r, a]); }
+  for (let i = 0; i < sides; i++) {
+    const p0 = pts[i], p1 = pts[(i + 1) % sides];
+    const am = (p0[2] + (i === sides - 1 ? p1[2] + Math.PI * 2 : p1[2])) / 2;
+    const n = norm3([Math.sin(am), 0, Math.cos(am)]);
+    faces.push(quad([p0[0], y0, p0[1]], [p1[0], y0, p1[1]], [p1[0], y0 + h, p1[1]], [p0[0], y0 + h, p0[1]], n, base, { emis: o.emis || 0 }));
+  }
+  if (o.top !== false) {
+    const top = [];
+    for (let i = 0; i < sides; i++) top.push([pts[i][0], y0 + h, pts[i][1]]);
+    faces.push(face(top, [0, 1, 0], o.topBase || mix(base, [0, 0, 0], 0.14)));
+  }
+  if (o.cone) {
+    const cb = o.coneBase || base;
+    const apex = [cx, y0 + h + o.cone, cz];
+    for (let i = 0; i < sides; i++) {
+      const p0 = pts[i], p1 = pts[(i + 1) % sides];
+      const am = (p0[2] + (i === sides - 1 ? p1[2] + Math.PI * 2 : p1[2])) / 2;
+      const n = norm3([Math.sin(am) * o.cone, r * 0.8, Math.cos(am) * o.cone]);
+      faces.push(face([[p0[0], y0 + h, p0[1]], [p1[0], y0 + h, p1[1]], apex], n, cb));
+    }
+  }
+}
+/* 원뿔 (소나무·첨탑) */
+function addCone(faces, cx, y0, cz, r, h, sides, base, o) {
+  o = o || {};
+  const rot = o.rot || 0;
+  const apex = [cx, y0 + h, cz];
+  for (let i = 0; i < sides; i++) {
+    const a0 = rot + i / sides * Math.PI * 2, a1 = rot + (i + 1) / sides * Math.PI * 2, am = (a0 + a1) / 2;
+    const p0 = [cx + Math.sin(a0) * r, y0, cz + Math.cos(a0) * r], p1 = [cx + Math.sin(a1) * r, y0, cz + Math.cos(a1) * r];
+    const n = norm3([Math.sin(am) * h, r * 0.85, Math.cos(am) * h]);
+    faces.push(face([p0, p1, apex], n, base));
+  }
+}
+
+/* ────────── 아이템 수집 ────────── */
+function pushFace(eng, f, target) {
+  const n = f.n, c = f.c;
+  const vx = CAM.x - c[0], vy = CAM.y - c[1], vz = CAM.z - c[2];
+  if (n[0] * vx + n[1] * vy + n[2] * vz <= 0) return;
+  const zc = camZ(c[0], c[1], c[2]);
+  if (zc < -8) return;
+  const out = eng.poolGet((f.nv + 1) * 2);
+  const cnt = projectPoly(f.w, f.nv, out);
+  if (!cnt) return;
+  let zz = zc - (f.bias || 0);
+  (target || eng.items).push({ z: zz < NEAR ? NEAR : zz, k: 'face', f, sx: out, nv: cnt });
+}
+
+/* ────────── 색 계산 ────────── */
+function fogFactor(z, eng) {
+  const pal = eng.pal;
+  const span = (pal.fogFar - pal.fogNear) * eng.fogScale;
+  const f = clamp((z - pal.fogNear * eng.fogScale) / span, 0, 1);
+  return f * pal.fogMax * eng.fogMul;
+}
+const STUDIO_L = norm3([-0.35, 0.70, -0.62]);
+function computeFaceColor(f, pal, eng) {
+  const mood = eng.mood;
+  let base = f.base;
+  if (f.role === 'road') base = pal.road;
+  else if (f.role === 'sidewalk') base = pal.ground;
+  else if (f.role === 'lane') base = mix(pal.road, [244, 246, 250], 0.62);
+  else if (f.role === 'snow') base = pal.snow;
+  else if (f.role === 'path') base = pal.snowPath;
+  else if (f.role === 'floor') base = pal.floor;
+  else if (f.role === 'wall') base = pal.wall;
+  else if (f.role === 'neon') base = pal.accentNeon;
+  if (f.emis) { f._c = [base[0], base[1], base[2]]; f._m = mood; return; }
+  const studio = eng.scene === 'studio';
+  const L = studio ? STUDIO_L : pal.L;
+  const a = studio ? 0.62 : pal.ambient;
+  const at = studio ? [236, 239, 248] : pal.ambTint;
+  const lt = studio ? [255, 255, 255] : pal.lightColor;
+  const ex = pal.exposure;
+  const boost = (f.role === 'snow' || f.role === 'path') ? 1.42 : 1;
+  const d = Math.max(0, f.n[0] * L[0] + f.n[1] * L[1] + f.n[2] * L[2]);
+  const kr = (a * at[0] / 255 * 0.92 + (1 - a) * d * lt[0] / 255 * 1.16) * ex * boost;
+  const kg = (a * at[1] / 255 * 0.92 + (1 - a) * d * lt[1] / 255 * 1.16) * ex * boost;
+  const kb = (a * at[2] / 255 * 0.92 + (1 - a) * d * lt[2] / 255 * 1.16) * ex * boost;
+  f._c = [clamp(base[0] * kr, 0, 255), clamp(base[1] * kg, 0, 255), clamp(base[2] * kb, 0, 255)];
+  f._m = mood;
+}
+
+function drawFace(ctx, eng, item) {
+  const f = item.f, pal = eng.pal, sx = item.sx, n = item.nv;
+  if (f._m !== eng.mood) computeFaceColor(f, pal, eng);
+  const fg = fogFactor(item.z, eng);
+  const c = f._c;
+  const col = mix(c, pal.fog, f.emis ? fg * 0.45 : fg);
+  const fill = f.emis || f.alpha < 1 ? rgba(col, f.alpha) : rgb(col);
+  ctx.beginPath();
+  ctx.moveTo(sx[0], sx[1]);
+  for (let i = 1; i < n; i++) ctx.lineTo(sx[i * 2], sx[i * 2 + 1]);
+  ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill();
+  if (!f.emis && f.alpha === 1) { ctx.strokeStyle = fill; ctx.lineWidth = 0.8; ctx.lineJoin = 'round'; ctx.stroke(); }
+  if (f.win) drawWindows(ctx, eng, item, fg);
+  if (f.sign) drawSign(ctx, eng, item, fg);
+}
+
+function drawWindows(ctx, eng, item, fg) {
+  const f = item.f, win = f.win, sx = item.sx, n = item.nv;
+  let minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9;
+  for (let i = 0; i < n; i++) {
+    const x = sx[i * 2], y = sx[i * 2 + 1];
+    if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y;
+  }
+  const bw = maxx - minx, bh = maxy - miny;
+  if (bh < 16 || bw < 8) return;
+  const pal = eng.pal, q = win.quads, lit = win.lit, count = win.count;
+  // 창 하나하나를 카메라 좌표로 옮겨 화면에 투영
+  let anyLit = false, anyDark = false;
+  for (let i = 0; i < count; i++) {
+    const o = i * 12;
+    let ok = 1;
+    for (let j = 0; j < 4; j++) {
+      camPt(q[o + j * 3], q[o + j * 3 + 1], q[o + j * 3 + 2], SCR, j * 3);
+      if (SCR[j * 3 + 2] < NEAR) { ok = 0; break; }
+    }
+    if (!ok) { WFLAG[i] = 0; continue; }
+    const wq = i * 8;
+    for (let j = 0; j < 4; j++) {
+      const z = SCR[j * 3 + 2];
+      WQ[wq + j * 2] = CAM.cx + (SCR[j * 3] / z) * CAM.focal;
+      WQ[wq + j * 2 + 1] = CAM.cy - (SCR[j * 3 + 1] / z) * CAM.focal;
+    }
+    WFLAG[i] = 1;
+    if (lit[i]) anyLit = true; else anyDark = true;
+  }
+  const litCol = mix(pal.winColor, pal.fog, fg * 0.3);
+  const litA = clamp(pal.winAlpha * (1 - fg * 0.25), 0, 1);
+  if (anyLit && litA > 0.02) {
+    ctx.beginPath();
+    for (let i = 0; i < count; i++) {
+      if (!WFLAG[i] || !lit[i]) continue;
+      const wq = i * 8;
+      ctx.moveTo(WQ[wq], WQ[wq + 1]); ctx.lineTo(WQ[wq + 2], WQ[wq + 3]); ctx.lineTo(WQ[wq + 4], WQ[wq + 5]); ctx.lineTo(WQ[wq + 6], WQ[wq + 7]); ctx.closePath();
+    }
+    ctx.fillStyle = rgba(litCol, litA); ctx.fill();
+  }
+  const darkA = pal.winDarkAlpha * (1 - fg);
+  if (anyDark && darkA > 0.02) {
+    ctx.beginPath();
+    for (let i = 0; i < count; i++) {
+      if (!WFLAG[i] || lit[i]) continue;
+      const wq = i * 8;
+      ctx.moveTo(WQ[wq], WQ[wq + 1]); ctx.lineTo(WQ[wq + 2], WQ[wq + 3]); ctx.lineTo(WQ[wq + 4], WQ[wq + 5]); ctx.lineTo(WQ[wq + 6], WQ[wq + 7]); ctx.closePath();
+    }
+    ctx.fillStyle = rgba(pal.winDark, darkA); ctx.fill();
+  }
+}
+
+/* ────────── 스프라이트(글자·빛무리) ────────── */
+const spriteCache = new Map();
+function makeTextSprite(o) {
+  const c = document.createElement('canvas');
+  c.width = o.w; c.height = o.h;
+  const x = c.getContext('2d');
+  const rad = o.radius == null ? 0 : o.radius;
+  if (o.bg) {
+    x.fillStyle = rgb(o.bg);
+    if (rad > 0) { x.beginPath(); roundRect(x, 0, 0, o.w, o.h, rad); x.fill(); } else x.fillRect(0, 0, o.w, o.h);
+  }
+  if (o.border) {
+    x.strokeStyle = rgb(o.border); x.lineWidth = Math.max(4, Math.round(o.h * 0.05));
+    if (rad > 0) { x.beginPath(); roundRect(x, x.lineWidth / 2, x.lineWidth / 2, o.w - x.lineWidth, o.h - x.lineWidth, Math.max(2, rad - x.lineWidth / 2)); x.stroke(); }
+    else x.strokeRect(x.lineWidth / 2, x.lineWidth / 2, o.w - x.lineWidth, o.h - x.lineWidth);
+  }
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  if (o.vertical) {
+    const chars = Array.from(o.text);
+    const fs = Math.min(o.w * 0.7, (o.h * 0.86) / Math.max(1, chars.length));
+    x.font = (o.weight || 800) + ' ' + fs + 'px ' + FONT;
+    if (o.glow) { x.shadowColor = rgb(o.glow); x.shadowBlur = fs * 0.5; }
+    x.fillStyle = rgb(o.fg);
+    const step = (o.h * 0.9) / chars.length;
+    for (let i = 0; i < chars.length; i++) x.fillText(chars[i], o.w / 2, o.h * 0.05 + step * (i + 0.5));
+    return c;
+  }
+  let fs = o.size || Math.round(o.h * 0.56);
+  const weight = o.weight || 800;
+  x.font = weight + ' ' + fs + 'px ' + FONT;
+  const fitText = o.fitText != null ? o.fitText : o.text;
+  const maxW = o.w * (o.pad ? 1 - o.pad * 2 : 0.86);
+  let tw = x.measureText(fitText).width;
+  if (tw > maxW) { fs = Math.max(10, Math.floor(fs * maxW / tw)); x.font = weight + ' ' + fs + 'px ' + FONT; }
+  if (o.glow) { x.shadowColor = rgb(o.glow); x.shadowBlur = fs * 0.5; }
+  x.fillStyle = rgb(o.fg);
+  if (o.align === 'left') { x.textAlign = 'left'; x.fillText(o.text, o.w * 0.07, o.h * 0.5 + (o.dy || 0)); }
+  else if (o.align === 'right') { x.textAlign = 'right'; x.fillText(o.text, o.w * 0.93, o.h * 0.5 + (o.dy || 0)); }
+  else x.fillText(o.text, o.w / 2, o.h * 0.5 + (o.dy || 0));
+  return c;
+}
+function roundRect(x, px, py, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  x.moveTo(px + r, py); x.lineTo(px + w - r, py); x.arcTo(px + w, py, px + w, py + r, r);
+  x.lineTo(px + w, py + h - r); x.arcTo(px + w, py + h, px + w - r, py + h, r);
+  x.lineTo(px + r, py + h); x.arcTo(px, py + h, px, py + h - r, r);
+  x.lineTo(px, py + r); x.arcTo(px, py, px + r, py, r); x.closePath();
+}
+function getSprite(key, makeFn) {
+  let s = spriteCache.get(key);
+  if (s) return s;
+  if (spriteCache.size > 140) spriteCache.clear();
+  s = makeFn(); spriteCache.set(key, s); return s;
+}
+function billboardSprite(reveal, transparent, aspect) {
+  const asp = aspect || 2.667;
+  const full = ((state.billboard || '').trim() || 'HOUSE ON').slice(0, 28);
+  const pal = MOODS[state.mood];
+  const key = 'bb|' + full + '|' + reveal + '|' + state.mood + '|' + (transparent ? 't' : 'b') + '|' + asp.toFixed(2);
+  return getSprite(key, () => {
+    const txt = full.slice(0, reveal);
+    const w = 768, h = Math.round(w / asp);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d');
+    if (!transparent) {
+      const g = x.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, 'rgb(10,12,26)'); g.addColorStop(1, 'rgb(18,20,40)');
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+      x.strokeStyle = rgb(pal.glow); x.lineWidth = 8; x.strokeRect(4, 4, w - 8, h - 8);
+    }
+    let fs = Math.min(148, Math.round(h * (transparent ? 0.62 : 0.56)));
+    x.font = '900 ' + fs + 'px ' + FONT;
+    const maxW = w * 0.86;
+    const tw = x.measureText(full).width;
+    if (tw > maxW) { fs = Math.floor(fs * maxW / tw); x.font = '900 ' + fs + 'px ' + FONT; }
+    x.textAlign = 'left'; x.textBaseline = 'middle';
+    x.shadowColor = rgb(transparent ? pal.accentNeon : pal.glow); x.shadowBlur = fs * 0.42;
+    x.fillStyle = transparent ? rgb(pal.accentNeon) : 'rgb(248,249,255)';
+    x.fillText(txt, w * 0.07, h * 0.52);
+    if (reveal < full.length) {
+      const tw2 = x.measureText(txt).width;
+      x.shadowBlur = 0; x.fillStyle = rgb(pal.glow);
+      x.fillRect(w * 0.07 + tw2 + fs * 0.05, h * 0.52 - fs * 0.36, fs * 0.1, fs * 0.72);
+    }
+    return c;
+  });
+}
+const glowSprites = new Map();
+function glowSprite(col) {
+  const key = (col[0] | 0) + ',' + (col[1] | 0) + ',' + (col[2] | 0);
+  let s = glowSprites.get(key);
+  if (s) return s;
+  const c = document.createElement('canvas'); c.width = 96; c.height = 96;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(48, 48, 0, 48, 48, 48);
+  g.addColorStop(0, rgba(col, 1)); g.addColorStop(0.28, rgba(col, 0.55)); g.addColorStop(0.62, rgba(col, 0.16)); g.addColorStop(1, rgba(col, 0));
+  x.fillStyle = g; x.fillRect(0, 0, 96, 96);
+  glowSprites.set(key, c);
+  return c;
+}
+function softSprite(col) {
+  const key = 's' + (col[0] | 0) + ',' + (col[1] | 0) + ',' + (col[2] | 0);
+  let s = glowSprites.get(key);
+  if (s) return s;
+  const c = document.createElement('canvas'); c.width = 80; c.height = 80;
+  const x = c.getContext('2d');
+  const g = x.createRadialGradient(40, 40, 0, 40, 40, 40);
+  g.addColorStop(0, rgba(col, 0.95)); g.addColorStop(0.5, rgba(col, 0.5)); g.addColorStop(1, rgba(col, 0));
+  x.fillStyle = g; x.fillRect(0, 0, 80, 80);
+  glowSprites.set(key, c);
+  return c;
+}
+function drawGlow(ctx, x, y, r, col, alpha, additive) {
+  if (r <= 0.2 || alpha <= 0.01) return;
+  if (additive) ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(glowSprite(col), x - r, y - r, r * 2, r * 2);
+  ctx.globalAlpha = 1;
+  if (additive) ctx.globalCompositeOperation = 'source-over';
+}
+
+function drawSign(ctx, eng, item, fg) {
+  const f = item.f, s = f.sign, sx = item.sx, pal = eng.pal;
+  if (item.nv !== 4) return;
+  let sp;
+  if (s.kind === 'billboard') sp = billboardSprite(eng.reveal, false, s.aspect);
+  else if (s.kind === 'billboardText') sp = billboardSprite(eng.reveal, true, s.aspect);
+  else sp = getSprite('shop|' + s.text + '|' + (s.bg || '') + '|' + (s.fg || '') + '|' + (s.vertical ? 'v' : 'h') + '|' + (s.w || '') + '|' + (s.h || ''), () => makeTextSprite({
+    w: s.w || 512, h: s.h || 112, text: s.text, bg: s.bg, fg: s.fg || [250, 250, 255], glow: s.glow || null,
+    border: s.border || null, vertical: !!s.vertical, size: s.size, weight: s.weight || 800, radius: s.radius || 0, pad: 0.06
+  }));
+  const blx = sx[0], bly = sx[1], brx = sx[2], bry = sx[3], trx = sx[4], tryy = sx[5], tlx = sx[6], tly = sx[7];
+  const cx = (blx + brx + sx[4] + tlx) / 4, cy = (bly + bry + sx[5] + tly) / 4;
+  const mine = Math.min(item.z, 900);
+  const glowA = clamp((s.glowAlpha == null ? 0.5 : s.glowAlpha) * (1 - fg * 0.4), 0, 1);
+  const sw = sp.width, sh = sp.height;
+  const gc = s.glowColor === 'moodGlow' ? pal.glow : s.glowColor;
+  // 네온 번짐
+  if (gc && glowA > 0.02) {
+    const gw = Math.hypot(brx - blx, bry - bly) * 1.35;
+    drawGlow(ctx, cx, cy, Math.max(gw, Math.hypot(tlx - blx, tly - bly) * 0.9), gc, glowA, true);
+  }
+  ctx.save();
+  // 스프라이트 왼쪽 위(TL)를 원점으로: 가로축은 TL→TR, 세로축은 TL→BL
+  ctx.transform((trx - tlx) / sw, (tryy - tly) / sw, (blx - tlx) / sh, (bly - tly) / sh, tlx, tly);
+  ctx.globalAlpha = clamp(1 - fg * 0.35, 0, 1);
+  ctx.drawImage(sp, 0, 0);
+  ctx.restore();
+  ctx.globalAlpha = 1;
+  // 서울 상점가 젖은 바닥 반사용 기록
+  if (s.reflect) {
+    eng.reflections.push({ x: cx, y: Math.max(bly, bry), w: Math.hypot(brx - blx, bry - bly), col: gc || [180, 190, 255], a: s.reflect });
+  }
+  void mine;
+}
+
+/* ────────── 아이템 그리기 ────────── */
+function drawItem(ctx, eng, it) {
+  const pal = eng.pal;
+  switch (it.k) {
+    case 'face': drawFace(ctx, eng, it); break;
+    case 'glow': {
+      const fg = fogFactor(it.z, eng);
+      drawGlow(ctx, it.x, it.y, it.r, it.col, it.a * (1 - fg * 0.5), true);
+      break;
+    }
+    case 'soft': {
+      const fg = fogFactor(it.z, eng);
+      ctx.globalAlpha = clamp(it.a * (1 - fg * 0.6), 0, 1);
+      ctx.drawImage(softSprite(it.col), it.x - it.r, it.y - it.r, it.r * 2, it.r * 2);
+      ctx.globalAlpha = 1;
+      break;
+    }
+    case 'lamp': {
+      const fg = fogFactor(it.z, eng);
+      const w = Math.max(1, it.pw);
+      ctx.strokeStyle = rgba(mix([26, 28, 40], pal.fog, fg * 0.7), 0.95);
+      ctx.lineWidth = w; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(it.bx, it.by); ctx.lineTo(it.tx, it.ty); ctx.lineTo(it.hx, it.hy); ctx.stroke();
+      drawGlow(ctx, it.hx, it.hy, it.gr, pal.lampColor, pal.lamps * 0.9 * (1 - fg * 0.4), true);
+      break;
+    }
+    case 'ped': {
+      const fg = fogFactor(it.z, eng);
+      const col = mix([14, 16, 28], pal.fog, fg * 0.75);
+      const hpx = it.hpx, wpx = it.wpx;
+      ctx.fillStyle = rgba(col, 0.96);
+      // 몸통
+      const topY = it.hy + hpx * 0.24;
+      ctx.beginPath(); roundRect(ctx, it.hx - wpx / 2, topY, wpx, Math.max(1, it.fy - topY), wpx * 0.36); ctx.fill();
+      // 머리
+      ctx.beginPath(); ctx.arc(it.hx, it.hy + hpx * 0.11, hpx * 0.105, 0, Math.PI * 2); ctx.fill();
+      if (it.umb) {
+        ctx.fillStyle = rgba(it.umb, 0.94);
+        ctx.beginPath(); ctx.arc(it.hx, it.hy + hpx * 0.02, hpx * 0.27, Math.PI * 1.02, Math.PI * 1.98); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = rgba(col, 0.9); ctx.lineWidth = Math.max(1, hpx * 0.03);
+        ctx.beginPath(); ctx.moveTo(it.hx, it.hy + hpx * 0.02); ctx.lineTo(it.hx, it.hy + hpx * 0.3); ctx.stroke();
+      }
+      break;
+    }
+    case 'car': {
+      // 차체 상자(동적) + 전조등/후미등
+      drawFace(ctx, eng, it);
+      break;
+    }
+    case 'puff': {
+      const fg = fogFactor(it.z, eng);
+      const col = mix(it.col, pal.fog, fg * 0.5);
+      ctx.globalAlpha = clamp(it.a * (1 - fg * 0.5), 0, 1);
+      ctx.drawImage(softSprite(col), it.x - it.r, it.y - it.r, it.r * 2, it.r * 2);
+      ctx.globalAlpha = 1;
+      break;
+    }
+    default: break;
+  }
+}
+
+/* ────────── 하늘 · 배경 ────────── */
+const STARS = (() => { const r = mulberry32(77); const a = []; for (let i = 0; i < 90; i++) a.push({ x: r(), y: r(), p: r() * 6.28, s: 0.6 + r() * 1.2 }); return a; })();
+function drawSky(ctx, eng) {
+  const W = eng.W, H = eng.H, pal = eng.pal, t = eng.t;
+  if (state.scene === 'studio') {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, rgb(pal.skyTop)); g.addColorStop(0.55, rgb(pal.skyMid)); g.addColorStop(1, rgb(pal.skyHorizon));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    eng.sunX = W * 0.5; eng.sunY = -H * 0.2;
+    return;
+  }
+  const hy = clamp(CAM.horizonY, -H, H * 2);
+  if (hy > 0) {
+    const g = ctx.createLinearGradient(0, hy - H * 0.95, 0, hy);
+    g.addColorStop(0, rgb(pal.skyTop)); g.addColorStop(0.58, rgb(pal.skyMid)); g.addColorStop(1, rgb(pal.skyHorizon));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, Math.min(H, hy));
+  }
+  // 별
+  if (pal.stars > 0 && hy > 0) {
+    for (let i = 0; i < STARS.length; i++) {
+      const s = STARS[i];
+      const x = mod(s.x * W - CAM.sinY * W * 0.22, W);
+      const y = s.y * Math.min(H, hy) * 0.9;
+      const a = pal.stars * (0.35 + 0.65 * Math.pow(Math.sin(t * 1.1 + s.p) * 0.5 + 0.5, 2));
+      ctx.fillStyle = 'rgba(225,232,255,' + a.toFixed(3) + ')';
+      ctx.fillRect(x, y, s.s, s.s);
+    }
+  }
+  // 해 · 달
+  const L = pal.L;
+  const x1 = L[0] * CAM.cosY - L[2] * CAM.sinY;
+  const z1 = L[0] * CAM.sinY + L[2] * CAM.cosY;
+  const y2 = L[1] * CAM.cosP - z1 * CAM.sinP;
+  const z2 = L[1] * CAM.sinP + z1 * CAM.cosP;
+  let sx, sy;
+  if (z2 > 0.06) { sx = CAM.cx + (x1 / z2) * CAM.focal; sy = CAM.cy - (y2 / z2) * CAM.focal; }
+  else { sx = CAM.cx + (x1 >= 0 ? 1 : -1) * W * 0.72; sy = hy - H * 0.12; }
+  eng.sunX = sx; eng.sunY = sy; eng.sunVis = z2 > 0.06;
+  if (sx > -W * 0.6 && sx < W * 1.6 && sy > -H * 0.8 && sy < H * 1.2) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const gr = H * (state.mood === 'neon' ? 0.26 : 0.62);
+    const rg = ctx.createRadialGradient(sx, sy, 0, sx, sy, gr);
+    rg.addColorStop(0, rgba(pal.sunColor, 0.82)); rg.addColorStop(0.18, rgba(pal.sunColor, 0.36)); rg.addColorStop(0.55, rgba(pal.sunColor, 0.09)); rg.addColorStop(1, rgba(pal.sunColor, 0));
+    ctx.fillStyle = rg; ctx.fillRect(sx - gr, sy - gr, gr * 2, gr * 2);
+    ctx.fillStyle = rgba(pal.sunColor, 0.96);
+    ctx.beginPath(); ctx.arc(sx, sy, H * (state.mood === 'neon' ? 0.022 : 0.036), 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  // 마을 능선
+  if (state.scene === 'village') drawMountains(ctx, eng, hy);
+  // 지면 바탕
+  if (hy < H) {
+    const gy = Math.max(0, hy);
+    const gg = ctx.createLinearGradient(0, gy, 0, H);
+    const gb = state.scene === 'village' ? pal.snow : pal.ground;
+    const near = mix(gb, pal.fog, 0.55);
+    gg.addColorStop(0, rgb(near)); gg.addColorStop(0.35, rgb(mix(gb, pal.fog, 0.2))); gg.addColorStop(1, rgb(mix(gb, [0, 0, 0], 0.35)));
+    ctx.fillStyle = gg; ctx.fillRect(0, gy, W, H - gy);
+  }
+  // 도시 스카이라인 실루엣 (맨해튼)
+  if (state.scene === 'manhattan' && hy > 0 && hy < H) {
+    const fovH = 2 * Math.atan((W / 2) / CAM.focal);
+    const sky = mix(pal.fog, pal.skyMid, 0.35);
+    const r = mulberry32(909);
+    for (let i = 0; i < 96; i++) {
+      const hsh = r(), hsh2 = r();
+      const a = -Math.atan2(CAM.sinY, CAM.cosY) + (i / 96 - 0.5) * fovH * 1.3;
+      if (Math.abs(a) > 1.28) continue;
+      const x = CAM.cx + Math.tan(a) * CAM.focal;
+      const bw = (0.01 + hsh2 * 0.018) * W;
+      const bh = (0.012 + hsh * 0.055) * H;
+      ctx.fillStyle = rgba(sky, 0.72);
+      ctx.fillRect(x - bw / 2, hy - bh, bw, bh + 2);
+      if (hsh > 0.6) ctx.fillRect(x - bw * 0.12, hy - bh - H * 0.012, bw * 0.24, H * 0.015);
+    }
+  }
+  // 지평선 안개 띠
+  const hazeH = H * (state.mood === 'misty' ? 0.22 : 0.14);
+  const hz = ctx.createLinearGradient(0, hy - hazeH, 0, hy + hazeH * 0.6);
+  hz.addColorStop(0, rgba(pal.fog, 0)); hz.addColorStop(0.65, rgba(pal.fog, 0.5)); hz.addColorStop(1, rgba(pal.fog, 0.12));
+  ctx.fillStyle = hz; ctx.fillRect(0, Math.max(0, hy - hazeH), W, hazeH * 1.6);
+}
+function drawMountains(ctx, eng, hy) {
+  const W = eng.W, H = eng.H, pal = eng.pal, mood = state.mood;
+  const fovH = 2 * Math.atan((W / 2) / CAM.focal);
+  const yaw = Math.atan2(CAM.sinY, CAM.cosY);
+  const cols = {
+    golden: { rim: [255, 176, 190], body: [104, 82, 128], base: [210, 150, 132] },
+    blue: { rim: [190, 208, 242], body: [44, 62, 112], base: [104, 134, 186] },
+    neon: { rim: [128, 124, 186], body: [18, 20, 44], base: [44, 34, 80] },
+    misty: { rim: [238, 242, 248], body: [158, 170, 190], base: [204, 210, 220] }
+  }[mood];
+  const layers = [
+    { amp: 0.26, base: 0.04, seed: 1.7, freq: 1.5, fade: 0.15 },
+    { amp: 0.15, base: 0.015, seed: 4.2, freq: 2.3, fade: 0.4 }
+  ];
+  for (let li = 0; li < layers.length; li++) {
+    const L = layers[li];
+    const pts = [];
+    let minY = hy;
+    const N = 44;
+    for (let i = 0; i <= N; i++) {
+      const off = (i / N - 0.5) * fovH * 1.25;
+      const a = -yaw + off;
+      if (Math.abs(off) > 1.30) { pts.push(null); continue; }
+      const x = CAM.cx + Math.tan(a) * CAM.focal;
+      const ridge = Math.abs(Math.sin(a * L.freq * 2.2 + L.seed)) * 0.62 + Math.abs(Math.sin(a * L.freq * 4.7 + L.seed * 2.3)) * 0.38;
+      const h = H * (L.base + L.amp * Math.pow(ridge, 1.35));
+      const y = hy - h;
+      if (y < minY) minY = y;
+      pts.push([x, y]);
+    }
+    const f = L.fade;
+    const rim = mix(cols.rim, [236, 240, 250], f * 0.5);
+    const body = mix(cols.body, cols.base, f);
+    const base = mix(cols.base, pal.skyHorizon, 0.45 + f * 0.4);
+    const g = ctx.createLinearGradient(0, minY, 0, hy + 4);
+    g.addColorStop(0, rgb(rim)); g.addColorStop(0.10, rgb(rim)); g.addColorStop(0.24, rgb(body));
+    g.addColorStop(0.68, rgb(mix(body, base, 0.55))); g.addColorStop(1, rgb(base));
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i <= N; i++) {
+      if (!pts[i]) { started = false; continue; }
+      if (!started) { ctx.moveTo(pts[i][0], pts[i][1]); started = true; } else ctx.lineTo(pts[i][0], pts[i][1]);
+    }
+    let last = null, first = null;
+    for (let i = N; i >= 0; i--) if (pts[i]) { last = pts[i]; break; }
+    for (let i = 0; i <= N; i++) if (pts[i]) { first = pts[i]; break; }
+    if (first && last) { ctx.lineTo(last[0], hy + 4); ctx.lineTo(first[0], hy + 4); ctx.closePath(); ctx.fill(); }
+  }
+}
+
+/* ────────── 빛줄기 · 후처리 ────────── */
+function drawRays(ctx, eng, front) {
+  const pal = eng.pal;
+  if (!pal.rays) return;
+  const W = eng.W, H = eng.H;
+  const sx = clamp(eng.sunX, -W * 0.5, W * 1.5), sy = clamp(eng.sunY, -H * 0.5, H * 0.7);
+  const dx = CAM.cx - sx, dy = CAM.cy - sy;
+  const baseAng = Math.atan2(dy, dx);
+  const span = Math.hypot(W, H) * 1.15;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const n = 6;
+  for (let i = 0; i < n; i++) {
+    const ang = baseAng + (i - (n - 1) / 2) * 0.17 + Math.sin(eng.t * 0.2 + i) * 0.02;
+    const spread = 0.015 + (i % 3) * 0.009;
+    const x1 = sx + Math.cos(ang - spread) * span, y1 = sy + Math.sin(ang - spread) * span;
+    const x2 = sx + Math.cos(ang + spread) * span, y2 = sy + Math.sin(ang + spread) * span;
+    const g = ctx.createLinearGradient(sx, sy, sx + Math.cos(ang) * span, sy + Math.sin(ang) * span);
+    const a = pal.rays * (front ? 0.30 : 0.9) * (i % 2 ? 0.75 : 1.05);
+    g.addColorStop(0, rgba(pal.sunColor, a)); g.addColorStop(0.45, rgba(pal.sunColor, a * 0.45)); g.addColorStop(1, rgba(pal.sunColor, 0));
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.closePath(); ctx.fill();
+  }
+  ctx.restore();
+}
+
+const FLAKES = (() => { const r = mulberry32(31); const a = []; for (let i = 0; i < 240; i++) a.push({ x: r(), y: r(), s: 0.5 + r(), p: r() * 6.28, sz: 0.8 + r() * 1.9 }); return a; })();
+const DROPS = (() => { const r = mulberry32(53); const a = []; for (let i = 0; i < 260; i++) a.push({ x: r(), y: r(), len: 10 + r() * 22, sp: 0.8 + r() * 0.7 }); return a; })();
+function drawWeather(ctx, eng) {
+  const W = eng.W, H = eng.H, t = eng.t, pal = eng.pal, d = state.density;
+  const sc = H / 720;
+  if (state.weather === 'snow') {
+    const n = Math.round(FLAKES.length * d);
+    ctx.fillStyle = 'rgba(255,255,255,0.86)';
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const f = FLAKES[i];
+      const x = mod(f.x * W + Math.sin(t * 0.8 + f.p) * W * 0.012 + t * f.s * 7 * sc, W);
+      const y = mod(f.y * H + t * f.s * H * 0.045, H);
+      const r = f.sz * sc * 1.25;
+      ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2);
+    }
+    ctx.fill();
+  } else if (state.weather === 'rain') {
+    const n = Math.round(DROPS.length * d);
+    ctx.strokeStyle = 'rgba(200,220,255,0.32)';
+    ctx.lineWidth = Math.max(1, 1.1 * sc);
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const r = DROPS[i];
+      const x = mod(r.x * W * 1.2 + t * r.sp * W * 0.02, W * 1.2) - W * 0.1;
+      const y = mod(r.y * H + t * r.sp * H * 0.82, H * 1.1) - H * 0.05;
+      ctx.moveTo(x, y); ctx.lineTo(x - r.len * 0.32 * sc, y + r.len * sc);
+    }
+    ctx.stroke();
+  }
+  // 안개 · 미스트 오버레이
+  const fogA = state.weather === 'fog' ? 0.10 + 0.22 * d : (state.mood === 'misty' ? 0.07 : (state.weather === 'rain' ? 0.03 + 0.04 * d : 0));
+  if (fogA > 0.005) {
+    const hy = clamp(CAM.horizonY, 0, H);
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, rgba(pal.fog, fogA * 0.5));
+    g.addColorStop(clamp(hy / H, 0.05, 0.95), rgba(pal.fog, fogA * 1.25));
+    g.addColorStop(1, rgba(pal.fog, fogA * 0.6));
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+}
+function drawReflections(ctx, eng) {
+  if (!eng.reflections.length) return;
+  const W = eng.W, H = eng.H;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < eng.reflections.length; i++) {
+    const r = eng.reflections[i];
+    if (r.y < H * 0.35) continue;
+    const len = Math.min(H * 0.5, (H - r.y) * 1.25 + H * 0.12);
+    const w = Math.max(2, r.w * 0.72);
+    const g = ctx.createLinearGradient(0, r.y, 0, r.y + len);
+    g.addColorStop(0, rgba(r.col, r.a)); g.addColorStop(0.5, rgba(r.col, r.a * 0.45)); g.addColorStop(1, rgba(r.col, 0));
+    ctx.fillStyle = g;
+    ctx.fillRect(r.x - w / 2, r.y, w, len);
+  }
+  ctx.restore();
+}
+function drawBeams(ctx, eng) {
+  if (!eng.beams.length) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < eng.beams.length; i++) {
+    const b = eng.beams[i];
+    ctx.beginPath(); ctx.moveTo(b.pts[0], b.pts[1]);
+    for (let j = 1; j < b.pts.length / 2; j++) ctx.lineTo(b.pts[j * 2], b.pts[j * 2 + 1]);
+    ctx.closePath();
+    ctx.fillStyle = b.fill; ctx.fill();
+  }
+  ctx.restore();
+}
+function drawVignette(ctx, eng) {
+  const W = eng.W, H = eng.H;
+  const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.36, W / 2, H / 2, Math.max(W, H) * 0.78);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.36)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+}
+function drawLetterbox(ctx, eng) {
+  const sub = (state.subtitle || '').trim();
+  if (!sub) return;
+  const W = eng.W, H = eng.H;
+  const barH = Math.round(Math.max(26, H * 0.082));
+  const gr = ctx.createLinearGradient(0, H - barH * 2.4, 0, H - barH);
+  gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.66)');
+  ctx.fillStyle = gr; ctx.fillRect(0, H - barH * 2.4, W, barH * 1.4);
+  ctx.fillStyle = 'rgba(6,8,14,0.9)'; ctx.fillRect(0, H - barH, W, barH);
+  let fs = Math.max(12, Math.round(Math.min(H * 0.046, W * 0.062)));
+  const pad = Math.round(W * 0.06);
+  ctx.font = '700 ' + fs + 'px ' + FONT;
+  const tw = ctx.measureText(sub).width;
+  if (tw > W - pad * 2) { fs = Math.max(10, Math.floor(fs * (W - pad * 2) / tw)); ctx.font = '700 ' + fs + 'px ' + FONT; }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = Math.round(fs * 0.25);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillText(sub, W / 2, H - barH / 2 + 1);
+  ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+}
+
+/* ────────── 한 프레임 ────────── */
+let poolStore = new Float32Array(0);
+function poolGet(eng, n) {
+  if (eng.poolIdx + n > eng.pool.length) {
+    eng.pool = new Float32Array(Math.max(eng.pool.length * 2, eng.poolIdx + n + 4096));
+  }
+  const out = eng.pool.subarray(eng.poolIdx, eng.poolIdx + n);
+  eng.poolIdx += n;
+  return out;
+}
+const REVEAL_STATE = { text: '', t0: 0 };
+function renderScene(c, W, H, scale, t) {
+  const pal = MOODS[state.mood];
+  setCamera(W, H, t);
+  // 전광판 타이핑: 문구가 바뀐 뒤에만 한 번 나타남
+  const bbText = (state.billboard || '').trim();
+  if (REVEAL_STATE.text !== bbText) { REVEAL_STATE.text = bbText; REVEAL_STATE.t0 = t; }
+  const bbLen = Array.from(bbText || 'HOUSE ON').length;
+  const reveal = W === undefined ? 0 : clamp(Math.floor((t - REVEAL_STATE.t0) * 9) + 1, 1, bbLen);
+  const fogScale = state.weather === 'fog' ? 0.42 : (state.weather === 'rain' ? 0.82 : 1);
+  const fogMul = state.weather === 'fog' ? 1 : 0.96;
+  const eng = {
+    W, H, scale, t, mood: state.mood, pal, reveal, fogScale, fogMul,
+    items: [], ground: [], backdrop: [], reflections: [], beams: [],
+    pool: new Float32Array(16000), poolIdx: 0, poolGet(n) { return poolGet(this, n); },
+    sunX: W / 2, sunY: 0, sunVis: true, scene: state.scene
+  };
+  c.setTransform(scale, 0, 0, scale, 0, 0);
+  c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+  c.lineJoin = 'round'; c.lineCap = 'round';
+  c.imageSmoothingEnabled = true;
+
+  drawSky(c, eng);
+  drawRays(c, eng, false);
+
+  const sc = getScene(state.scene);
+  // 지면 먼저
+  for (let i = 0; i < sc.ground.length; i++) pushFace(eng, sc.ground[i], eng.ground);
+  eng.ground.sort((a, b) => b.z - a.z);
+  for (let i = 0; i < eng.ground.length; i++) drawFace(c, eng, eng.ground[i]);
+
+  // 배경(벽·네온 링·벽면 문구)은 먼저 순서대로
+  if (sc.backdrop) {
+    for (let i = 0; i < sc.backdrop.length; i++) pushFace(eng, sc.backdrop[i], eng.backdrop);
+    for (let i = 0; i < eng.backdrop.length; i++) drawFace(c, eng, eng.backdrop[i]);
+  }
+  // 정적 면
+  for (let i = 0; i < sc.faces.length; i++) pushFace(eng, sc.faces[i], eng.items);
+  // 동적
+  SCENE_UPDATE[state.scene](eng, t);
+
+  eng.items.sort((a, b) => b.z - a.z);
+  for (let i = 0; i < eng.items.length; i++) drawItem(c, eng, eng.items[i]);
+
+  drawReflections(c, eng);
+  drawRays(c, eng, true);
+  drawBeams(c, eng);
+  drawWeather(c, eng);
+  drawVignette(c, eng);
+  drawLetterbox(c, eng);
+  return reveal;
+}
+/* ═══════════════════════════════════════════════════════════════
+   씬 빌더 4종 (프로시저럴 지오메트리) + 실시간 업데이트
+   ═══════════════════════════════════════════════════════════════ */
+const sceneCache = {};
+const SCENE_UPDATE = { manhattan: updateManhattan, village: updateVillage, seoul: updateSeoul, studio: updateStudio };
+function getScene(id) {
+  if (sceneCache[id]) return sceneCache[id];
+  const s = ({ manhattan: buildManhattan, village: buildVillage, seoul: buildSeoul, studio: buildStudio })[id]();
+  s.id = id;
+  sceneCache[id] = s;
+  return s;
+}
+function pushDynQuad(eng, pts, n, base, opts) {
+  pushFace(eng, quad(pts[0], pts[1], pts[2], pts[3], n, base, opts));
+}
+
+/* ────────────────── 1. 맨해튼 시네마틱 시티 ────────────────── */
+function buildManhattan() {
+  const rng = mulberry32(20261227);
+  const faces = [], ground = [], lamps = [], cars = [], peds = [], steam = [];
+  // 도로
+  for (let z = -180; z < 560; z += 60) ground.push(quad([-8, 0, z], [8, 0, z], [8, 0, z + 60], [-8, 0, z + 60], [0, 1, 0], null, { role: 'road' }));
+  // 인도
+  for (let z = -180; z < 560; z += 80) {
+    ground.push(quad([8, 0.15, z], [12.5, 0.15, z], [12.5, 0.15, z + 80], [8, 0.15, z + 80], [0, 1, 0], null, { role: 'sidewalk' }));
+    ground.push(quad([-12.5, 0.15, z], [-8, 0.15, z], [-8, 0.15, z + 80], [-12.5, 0.15, z + 80], [0, 1, 0], null, { role: 'sidewalk' }));
+  }
+  // 차선 점선
+  for (let z = -170; z < 550; z += 12) ground.push(quad([-0.16, 0.02, z], [0.16, 0.02, z], [0.16, 0.02, z + 4], [-0.16, 0.02, z + 4], [0, 1, 0], null, { role: 'lane' }));
+  // 횡단보도
+  for (let x = -7; x <= 7; x += 1.75) ground.push(quad([x, 0.03, 6], [x + 0.85, 0.03, 6], [x + 0.85, 0.03, 11.5], [x, 0.03, 11.5], [0, 1, 0], null, { role: 'lane' }));
+  // 맨홀 (증기 배출구)
+  for (const s of [{ x: -6.0, z: 64 }, { x: 5.4, z: 176 }]) {
+    ground.push(quad([s.x - 0.7, 0.04, s.z - 0.7], [s.x + 0.7, 0.04, s.z - 0.7], [s.x + 0.7, 0.04, s.z + 0.7], [s.x - 0.7, 0.04, s.z + 0.7], [0, 1, 0], [34, 36, 44]));
+    steam.push({ x: s.x, z: s.z, ph: rng() * 6.28 });
+  }
+
+  const palette = [[146, 132, 118], [126, 94, 80], [120, 122, 130], [92, 108, 126], [162, 152, 136], [106, 100, 98], [140, 114, 98], [82, 92, 110]];
+  function building(x, z, w, d, h, opts) {
+    opts = opts || {};
+    let base = opts.base || palette[(rng() * palette.length) | 0];
+    const v = 0.9 + rng() * 0.2;
+    base = [clamp(base[0] * v, 0, 255), clamp(base[1] * v, 0, 255), clamp(base[2] * v, 0, 255)];
+    const glass = opts.glass != null ? opts.glass : rng() < 0.28;
+    const b = glass ? mix(base, [78, 106, 132], 0.55) : base;
+    const win = { floorH: 3.7, cellW: glass ? 1.9 : 2.7, litP: glass ? 0.32 : 0.4 + rng() * 0.16, wf: glass ? 0.72 : 0.5, hf: glass ? 0.64 : 0.5, topPad: 2.2 };
+    addBox(faces, x, 0, z, w, h, d, b, { win, rng, topBase: mix(b, [0, 0, 0], 0.3) });
+    if (opts.tank != null ? opts.tank : (rng() < 0.52 && w > 11.5 && d > 11.5)) {
+      const tx = x + (rng() - 0.5) * w * 0.36, tz = z + (rng() - 0.5) * d * 0.36, tr = 1.9 + rng() * 0.7, th = 3.5 + rng() * 1.1;
+      addBox(faces, tx, h, tz, tr * 1.25, 0.85, tr * 1.25, [62, 48, 40], { noTop: true });
+      addPrism(faces, tx, h + 0.85, tz, tr, th, 8, [98, 74, 56], { cone: 1.25 + rng() * 0.5, coneBase: [76, 58, 46], rot: rng() * 0.6 });
+    }
+    if (rng() < 0.7) {
+      const sw = 2 + rng() * 2.2, sh = 0.9 + rng() * 1.4, sd = 2 + rng() * 2;
+      addBox(faces, x + (rng() - 0.5) * w * 0.4, h, z + (rng() - 0.5) * d * 0.4, sw, sh, sd, [98, 98, 108], {});
+    }
+    if (rng() < 0.26) addBox(faces, x + (rng() - 0.5) * w * 0.3, h, z + (rng() - 0.5) * d * 0.3, 0.28, 6 + rng() * 7, 0.28, [72, 76, 88], {});
+  }
+  for (const side of [-1, 1]) {
+    let z = -130;
+    while (z < 430) {
+      const d = 15 + rng() * 13, w = 13 + rng() * 13, gap = 1.6 + rng() * 3.2;
+      const zc = z + d / 2;
+      if (side === -1 && zc > 54 && zc < 96) { z += d + gap; continue; }
+      const off = 13.5 + rng() * 5;
+      const x = side * (off + w / 2);
+      let h = 30 + rng() * 66;
+      if (rng() < 0.16) h = 22 + rng() * 18;
+      if (side === -1 && zc < 54) building(x, zc, w, d, 15 + rng() * 8, { tank: false }); // 전광판이 보이도록 앞줄은 낮게
+      else building(x, zc, w, d, h);
+      z += d + gap;
+    }
+    let z2 = -110;
+    while (z2 < 440) {
+      const d = 18 + rng() * 14, w = 16 + rng() * 18, gap = 4 + rng() * 10;
+      const x = side * (48 + rng() * 34 + w / 2);
+      const h = 48 + rng() * 56;
+      building(x, z2 + d / 2, w, d, h, { tank: rng() < 0.3, glass: rng() < 0.4 });
+      z2 += d + gap;
+    }
+  }
+
+  // 대형 전광판 빌딩 (왼쪽, z=70) — 길 앞쪽에서 정면으로 보이도록 -z 면에 설치
+  {
+    const hb = { x: -23, z: 70, w: 20, d: 16, h: 66 };
+    building(hb.x, hb.z, hb.w, hb.d, hb.h, { glass: false, base: [92, 100, 118], tank: true });
+    const hw = hb.w / 2, hd = hb.d / 2, zf = hb.z - hd - 0.14;
+    const bx0 = hb.x + hw - 0.7, bx1 = hb.x - hw + 0.7;
+    faces.push(quad([bx1, 44, zf], [bx0, 44, zf], [bx0, 62, zf], [bx1, 62, zf], [0, 0, -1], [10, 12, 26], {
+      emis: 0.55, bias: 12, sign: { kind: 'billboard', glowColor: 'moodGlow', glowAlpha: 0.6, aspect: 1.04 }
+    }));
+  }
+
+  // 가로등
+  for (let z = -120; z < 440; z += 26) for (const side of [-1, 1]) lamps.push({ x: side * 12.1, z: z + (side === 1 ? 13 : 0), h: 7.4, side: side });
+  // 차량
+  const carCols = [[228, 178, 44], [38, 42, 54], [152, 46, 46], [212, 216, 222], [52, 86, 142], [148, 152, 160], [222, 222, 226], [60, 66, 78], [190, 120, 40]];
+  for (let i = 0; i < 16; i++) {
+    const dir = (i % 2) ? 1 : -1;
+    const lanes = dir === 1 ? [-5.4, -1.9] : [1.9, 5.4];
+    cars.push({ x: lanes[(i >> 1) % 2], dir: dir, sp: 15 + rng() * 17, z0: rng() * 620, col: carCols[(rng() * carCols.length) | 0] });
+  }
+  // 행인
+  for (let i = 0; i < 24; i++) {
+    const side = (i % 2) ? 1 : -1;
+    peds.push({ x: side * (9.4 + rng() * 2.4), z0: rng() * 620, dir: rng() < 0.5 ? 1 : -1, sp: 1.15 + rng() * 0.7, h: 1.62 + rng() * 0.24, ph: rng() * 6.28 });
+  }
+  return { faces, ground, lamps, cars, peds, steam };
+}
+
+function updateManhattan(eng, t) {
+  const tt = t * state.speed, W = eng.W, H = eng.H, sc = getScene('manhattan'), pal = eng.pal;
+  // 가로등
+  for (let i = 0; i < sc.lamps.length; i++) {
+    const l = sc.lamps[i];
+    const b = projectPoint(l.x, 0.15, l.z); if (!b || b.x < -W * 0.3 || b.x > W * 1.3) continue;
+    const tp = projectPoint(l.x, l.h, l.z); if (!tp) continue;
+    const hd = projectPoint(l.x - l.side * 2.5, l.h, l.z); if (!hd) continue;
+    eng.items.push({ z: b.z, k: 'lamp', bx: b.x, by: b.y, tx: tp.x, ty: tp.y, hx: hd.x, hy: hd.y, pw: Math.max(1, b.s * 0.09), gr: Math.max(6, hd.s * 1.0) });
+  }
+  // 차량
+  for (let i = 0; i < sc.cars.length; i++) {
+    const c = sc.cars[i];
+    const z = mod(c.z0 + c.dir * c.sp * tt, 640) - 170;
+    if (z > 440) continue;
+    const x = c.x, dir = c.dir;
+    const b0 = [42, 46, 56];
+    // 차체
+    pushDynQuad(eng, [[x + 0.95, 0.28, z - 2.2], [x - 0.95, 0.28, z - 2.2], [x - 0.95, 1.22, z - 2.2], [x + 0.95, 1.22, z - 2.2]], [0, 0, -1], c.col);
+    pushDynQuad(eng, [[x - 0.95, 0.28, z + 2.2], [x + 0.95, 0.28, z + 2.2], [x + 0.95, 1.22, z + 2.2], [x - 0.95, 1.22, z + 2.2]], [0, 0, 1], c.col);
+    pushDynQuad(eng, [[x - 0.95, 0.28, z - 2.2], [x - 0.95, 0.28, z + 2.2], [x - 0.95, 1.22, z + 2.2], [x - 0.95, 1.22, z - 2.2]], [-1, 0, 0], mix(c.col, [0, 0, 0], 0.2));
+    pushDynQuad(eng, [[x + 0.95, 0.28, z + 2.2], [x + 0.95, 0.28, z - 2.2], [x + 0.95, 1.22, z - 2.2], [x + 0.95, 1.22, z + 2.2]], [1, 0, 0], mix(c.col, [0, 0, 0], 0.2));
+    pushDynQuad(eng, [[x - 0.95, 1.22, z + 2.2], [x + 0.95, 1.22, z + 2.2], [x + 0.95, 1.22, z - 2.2], [x - 0.95, 1.22, z - 2.2]], [0, 1, 0], mix(c.col, [255, 255, 255], 0.12));
+    // 캐빈 (유리)
+    pushDynQuad(eng, [[x + 0.82, 1.22, z - 1.2], [x - 0.82, 1.22, z - 1.2], [x - 0.82, 1.84, z - 0.7], [x + 0.82, 1.84, z - 0.7]], norm3([0, 0.5, -1]), [40, 48, 66]);
+    pushDynQuad(eng, [[x - 0.82, 1.22, z + 1.2], [x + 0.82, 1.22, z + 1.2], [x + 0.82, 1.84, z + 0.7], [x - 0.82, 1.84, z + 0.7]], norm3([0, 0.5, 1]), [40, 48, 66]);
+    pushDynQuad(eng, [[x - 0.82, 1.22, z - 1.2], [x - 0.82, 1.22, z + 1.2], [x - 0.82, 1.84, z + 0.7], [x - 0.82, 1.84, z - 0.7]], norm3([-1, 0.4, 0]), [36, 44, 62]);
+    pushDynQuad(eng, [[x + 0.82, 1.22, z + 1.2], [x + 0.82, 1.22, z - 1.2], [x + 0.82, 1.84, z - 0.7], [x + 0.82, 1.84, z + 0.7]], norm3([1, 0.4, 0]), [36, 44, 62]);
+    pushDynQuad(eng, [[x - 0.82, 1.84, z + 0.7], [x + 0.82, 1.84, z + 0.7], [x + 0.82, 1.84, z - 0.7], [x - 0.82, 1.84, z - 0.7]], [0, 1, 0], c.col);
+    // 전조등 · 후미등
+    const zf = z + dir * 2.25, zr = z - dir * 2.25;
+    for (const sx of [-0.62, 0.62]) {
+      const h = projectPoint(x + sx, 0.74, zf);
+      if (h && h.z > 1.2) eng.items.push({ z: h.z - 0.02, k: 'glow', x: h.x, y: h.y, r: h.s * 1.15, col: [255, 238, 198], a: 0.9 });
+      const tl = projectPoint(x + sx, 0.8, zr);
+      if (tl && tl.z > 1.2) eng.items.push({ z: tl.z - 0.02, k: 'glow', x: tl.x, y: tl.y, r: tl.s * 0.95, col: [255, 64, 52], a: 0.85 });
+    }
+    void b0;
+  }
+  // 행인
+  for (let i = 0; i < sc.peds.length; i++) {
+    const p = sc.peds[i];
+    const z = mod(p.z0 + p.dir * p.sp * tt, 640) - 170;
+    if (z > 440) continue;
+    const bob = Math.sin(tt * 6 * p.sp + p.ph) * 0.035;
+    const feet = projectPoint(p.x, 0.15, z); if (!feet || feet.z < 1.0) continue;
+    const head = projectPoint(p.x, 0.15 + p.h + bob, z); if (!head) continue;
+    const hpx = feet.y - head.y;
+    if (hpx < 3) continue;
+    eng.items.push({ z: feet.z, k: 'ped', hx: head.x, hy: head.y, fy: feet.y, hpx: hpx, wpx: hpx * 0.34 });
+  }
+  // 증기
+  for (let i = 0; i < sc.steam.length; i++) {
+    const s = sc.steam[i];
+    for (let j = 0; j < 5; j++) {
+      const age = mod(t * 0.17 + j / 5 + s.ph, 1);
+      const p = projectPoint(s.x + Math.sin(age * 5 + s.ph * 3) * 0.9 + age * 1.3, 0.3 + age * 9, s.z);
+      if (!p || p.z < 1.5) continue;
+      eng.items.push({ z: p.z, k: 'puff', x: p.x, y: p.y, r: p.s * (0.9 + age * 3.6), col: mix([232, 236, 244], pal.fog, 0.25), a: (1 - age) * 0.4 * Math.min(1, age * 7) });
+    }
+  }
+}
+
+/* ────────────────── 2. 눈 덮인 산속 마을 ────────────────── */
+function gableHouse(faces, x, z, w, d, h, rH, wall, roof, o) {
+  o = o || {};
+  const hw = w / 2, hd = d / 2, e = 0.55, rng = o.rng;
+  const C3 = (B, D, A) => [B[0] + D[0] - A[0], B[1] + D[1] - A[1], B[2] + D[2] - A[2]];
+  // 벽 4면
+  {
+    const A = [x + hw, 0, z - hd], B = [x - hw, 0, z - hd], D = [x + hw, h, z - hd];
+    const f = quad(A, B, C3(B, D, A), D, [0, 0, -1], wall);
+    if (o.win) f.win = buildWin(A, B, D, o.win, rng);
+    faces.push(f);
+    // 문
+    const px = x - w * 0.06, pw = Math.min(1.0, w * 0.14);
+    faces.push(quad([px + pw, 0.01, z - hd - 0.03], [px - pw, 0.01, z - hd - 0.03], [px - pw, Math.min(2.0, h * 0.62), z - hd - 0.03], [px + pw, Math.min(2.0, h * 0.62), z - hd - 0.03], [0, 0, -1], [72, 52, 42], { bias: 0.9 }));
+  }
+  { faces.push(quad([x - hw, 0, z + hd], [x + hw, 0, z + hd], [x + hw, h, z + hd], [x - hw, h, z + hd], [0, 0, 1], wall)); }
+  { faces.push(quad([x - hw, 0, z - hd], [x - hw, 0, z + hd], [x - hw, h, z + hd], [x - hw, h, z - hd], [-1, 0, 0], wall)); }
+  { faces.push(quad([x + hw, 0, z + hd], [x + hw, 0, z - hd], [x + hw, h, z - hd], [x + hw, h, z + hd], [1, 0, 0], wall)); }
+  if (o.alongZ) {
+    const s = norm3([hd + e, hw + e, 0]);
+    // 용마루가 z축과 평행: slope 면은 ±x
+    faces.push(quad([x - hw - e, h, z + hd + e], [x - hw - e, h, z - hd - e], [x, h + rH, z - hd - e], [x, h + rH, z + hd + e], [-s[0], s[1], 0], roof, o.roofOpts));
+    faces.push(quad([x + hw + e, h, z - hd - e], [x + hw + e, h, z + hd + e], [x, h + rH, z + hd + e], [x, h + rH, z - hd - e], [s[0], s[1], 0], roof, o.roofOpts));
+    faces.push(face([[x - hw, h, z + hd], [x + hw, h, z + hd], [x, h + rH, z + hd]], [0, 0, 1], wall));
+    faces.push(face([[x + hw, h, z - hd], [x - hw, h, z - hd], [x, h + rH, z - hd]], [0, 0, -1], wall));
+  } else {
+    const s = norm3([hd + e, rH, 0]);
+    faces.push(quad([x - hw - e, h, z - hd - e], [x + hw + e, h, z - hd - e], [x + hw + e, h + rH, z], [x - hw - e, h + rH, z], [0, s[0], -s[1]], roof, o.roofOpts));
+    faces.push(quad([x + hw + e, h, z + hd + e], [x - hw - e, h, z + hd + e], [x - hw - e, h + rH, z], [x + hw + e, h + rH, z], [0, s[0], s[1]], roof, o.roofOpts));
+    faces.push(face([[x - hw, h, z - hd], [x - hw, h, z + hd], [x - hw, h + rH, z]], [-1, 0, 0], wall));
+    faces.push(face([[x + hw, h, z + hd], [x + hw, h, z - hd], [x + hw, h + rH, z]], [1, 0, 0], wall));
+  }
+}
+
+function buildVillage() {
+  const rng = mulberry32(777);
+  const faces = [], ground = [], lamps = [], smoke = [], pines = [];
+  // 눈밭 타일
+  for (let gx = -3; gx <= 3; gx++) for (let gz = -2; gz <= 4; gz++) {
+    ground.push(quad([gx * 60 - 30, 0, gz * 60 - 30], [gx * 60 + 30, 0, gz * 60 - 30], [gx * 60 + 30, 0, gz * 60 + 30], [gx * 60 - 30, 0, gz * 60 + 30], [0, 1, 0], null, { role: 'snow' }));
+  }
+  // 마을 길
+  for (let z = -60; z < 70; z += 20) ground.push(quad([-3, 0.03, z], [3, 0.03, z], [3, 0.03, z + 20], [-3, 0.03, z + 20], [0, 1, 0], null, { role: 'path' }));
+
+  // 집 배치
+  const cand = [];
+  for (let gz = -36; gz <= 66; gz += 12.5) for (let gx = -58; gx <= 58; gx += 14) {
+    const jx = gx + (rng() - 0.5) * 5, jz = gz + (rng() - 0.5) * 4;
+    if (Math.abs(jx) < 9.5) continue;
+    if (Math.hypot(jx, jz - 26) < 15) continue;
+    if (rng() < 0.12) continue;
+    cand.push([jx, jz]);
+  }
+  cand.sort((a, b) => Math.hypot(a[0], a[1] - 24) - Math.hypot(b[0], b[1] - 24));
+  const chosen = cand.slice(0, 30);
+  const walls = [[104, 76, 56], [78, 58, 46], [198, 192, 180], [142, 66, 58], [88, 70, 60], [118, 96, 72]];
+  const snowRoof = [228, 234, 246];
+  for (let i = 0; i < chosen.length; i++) {
+    const hx = chosen[i][0], hz = chosen[i][1];
+    const w = 6.2 + rng() * 2.2, d = 5.2 + rng() * 2.2, h = 3.0 + rng() * 1.9, rH = 2.1 + rng() * 1.0;
+    const wall = walls[(rng() * walls.length) | 0];
+    const alongZ = rng() < 0.42;
+    const cols = w > 7.4 ? 3 : 2;
+    gableHouse(faces, hx, hz, w, d, h, rH, wall, snowRoof, { rng, alongZ, roofOpts: { role: 'snow' }, win: { cols: cols, rows: 1, litP: 0.78, padX: 0.1, v0: 0.3, v1: 0.82, wf: 0.42, hf: 0.5 } });
+    if (rng() < 0.72 && smoke.length < 14) {
+      const cx = hx + (rng() - 0.5) * w * 0.4, cz = hz + (rng() < 0.5 ? 1 : -1) * (alongZ ? 0 : d * 0.16);
+      const cy = h + rH * 0.62;
+      addBox(faces, cx, cy - 0.8, cz, 0.85, 2.0, 0.85, [92, 74, 64], { topBase: [232, 238, 248] });
+      smoke.push({ x: cx, y: cy + 1.35, z: cz, ph: rng() * 6.28 });
+    }
+  }
+
+  // 교회 (본당 + 종탑 + 첨탑)
+  {
+    const stone = [196, 190, 184], slate = [96, 86, 96];
+    addBox(faces, 0, 0, 27, 9, 7.5, 15, stone, { rng, win: { cols: 3, rows: 1, litP: 0.92, padX: 0.1, v0: 0.24, v1: 0.86, wf: 0.3, hf: 0.62 } });
+    gableHouse(faces, 0, 27, 9, 15, 7.5, 3.6, stone, mix(slate, snowRoof, 0.4), { rng, alongZ: true, win: null });
+    // 종탑
+    addBox(faces, 0, 0, 17, 3.8, 15.5, 3.8, stone, { rng, win: { cols: 1, rows: 2, litP: 0.96, padX: 0.26, v0: 0.4, v1: 0.9, wf: 0.5, hf: 0.5 } });
+    // 첨탑 (4각 피라미드)
+    addCone(faces, 0, 15.5, 17, 2.7, 7.6, 4, [78, 72, 92], { rot: Math.PI / 4 });
+    addCone(faces, 0, 22.3, 17, 1.1, 2.2, 4, [230, 236, 248], { rot: Math.PI / 4, role: 'snow' });
+    // 장미창 (팔각 발광)
+    const rose = [];
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; rose.push([Math.sin(a) * 0.95, 11.4 + Math.cos(a) * 0.95, 15.05]); }
+    faces.push(face(rose, [0, 0, -1], [255, 212, 132], { emis: 0.9, bias: 1.1 }));
+    // 입구 불빛(문)
+    faces.push(quad([0.7, 0.05, 15.06], [-0.7, 0.05, 15.06], [-0.7, 2.5, 15.06], [0.7, 2.5, 15.06], [0, 0, -1], [86, 60, 44], { bias: 0.9 }));
+  }
+
+  // 소나무
+  let tries = 0;
+  while (pines.length < 30 && tries < 500) {
+    tries++;
+    const tx = (rng() * 2 - 1) * 72, tz = -46 + rng() * 120;
+    if (Math.abs(tx) < 5.5) continue;
+    if (Math.hypot(tx, tz - 26) < 13) continue;
+    let ok = true;
+    for (let i = 0; i < chosen.length; i++) if (Math.hypot(chosen[i][0] - tx, chosen[i][1] - tz) < 7.5) { ok = false; break; }
+    if (!ok) continue;
+    pines.push([tx, tz]);
+  }
+  for (let i = 0; i < pines.length; i++) {
+    const px = pines[i][0], pz = pines[i][1];
+    const th = 4.6 + rng() * 2.2, tr = 1.7 + rng() * 0.7;
+    addBox(faces, px, 0, pz, 0.5, 1.3, 0.5, [74, 54, 44], {});
+    addCone(faces, px, 1.1, pz, tr, th, 6, [32, 58, 46], { rot: rng() * 1.0 });
+    addCone(faces, px, 1.1 + th * 0.74, pz, tr * 0.46, th * 0.36, 6, [226, 232, 244], { rot: rng() * 1.0, role: 'snow' });
+  }
+  // 마을 입구 나무 간판 (브랜드 문구)
+  {
+    const sz = -30, sx = 0;
+    addBox(faces, sx - 2.6, 0, sz, 0.3, 4.2, 0.3, [72, 54, 42], {});
+    addBox(faces, sx + 2.6, 0, sz, 0.3, 4.2, 0.3, [72, 54, 42], {});
+    faces.push(quad([sx - 3.3, 2.7, sz + 0.05], [sx + 3.3, 2.7, sz + 0.05], [sx + 3.3, 5.0, sz + 0.05], [sx - 3.3, 5.0, sz + 0.05], [0, 0, -1], [56, 42, 34], {
+      emis: 0.3, bias: 1.0, sign: { kind: 'billboardText', glowColor: 'moodGlow', glowAlpha: 0.3, aspect: 1.43 }
+    }));
+  }
+  // 길가 등불
+  for (let z = -36; z <= 58; z += 13) for (const side of [-1, 1]) {
+    if (Math.abs(z - 17) < 5) continue;
+    lamps.push({ x: side * 4.7, z: z + (side === 1 ? 6.5 : 0), h: 3.1, side: side });
+  }
+  return { faces, ground, lamps, smoke };
+}
+
+function updateVillage(eng, t) {
+  const tt = t * state.speed, W = eng.W, sc = getScene('village'), pal = eng.pal;
+  for (let i = 0; i < sc.lamps.length; i++) {
+    const l = sc.lamps[i];
+    const b = projectPoint(l.x, 0.05, l.z); if (!b || b.x < -W * 0.3 || b.x > W * 1.3) continue;
+    const tp = projectPoint(l.x, l.h, l.z); if (!tp) continue;
+    const hd = projectPoint(l.x - l.side * 0.6, l.h, l.z); if (!hd) continue;
+    eng.items.push({ z: b.z, k: 'lamp', bx: b.x, by: b.y, tx: tp.x, ty: tp.y, hx: hd.x, hy: hd.y, pw: Math.max(1, b.s * 0.11), gr: Math.max(8, hd.s * 0.95) });
+  }
+  for (let i = 0; i < sc.smoke.length; i++) {
+    const s = sc.smoke[i];
+    for (let j = 0; j < 5; j++) {
+      const age = mod(t * 0.105 + j * 0.2 + s.ph * 0.16, 1);
+      const p = projectPoint(s.x + Math.sin(age * 4 + s.ph) * 0.8 + age * 3.2, s.y + age * 11, s.z + age * 0.8);
+      if (!p || p.z < 1.5) continue;
+      eng.items.push({ z: p.z, k: 'puff', x: p.x, y: p.y, r: p.s * (0.7 + age * 2.7), col: mix([232, 236, 244], pal.fog, 0.25), a: (1 - age) * 0.46 * Math.min(1, age * 6) });
+    }
+  }
+  void tt;
+}
+
+/* ────────────────── 3. 서울 네온 야시장·상점가 ────────────────── */
+function buildSeoul() {
+  const rng = mulberry32(4242);
+  const faces = [], ground = [], lamps = [], peds = [], stalls = [];
+  // 젖은 도로 · 인도
+  for (let z = -60; z < 240; z += 50) {
+    ground.push(quad([-5.2, 0, z], [5.2, 0, z], [5.2, 0, z + 50], [-5.2, 0, z + 50], [0, 1, 0], null, { role: 'road' }));
+    ground.push(quad([5.2, 0.14, z], [7.4, 0.14, z], [7.4, 0.14, z + 50], [5.2, 0.14, z + 50], [0, 1, 0], null, { role: 'sidewalk' }));
+    ground.push(quad([-7.4, 0.14, z], [-5.2, 0.14, z], [-5.2, 0.14, z + 50], [-7.4, 0.14, z + 50], [0, 1, 0], null, { role: 'sidewalk' }));
+  }
+  const names = ['서울포차', '명동교자', '24시 국밥', '네온 카페', '한강 치킨', '을지로 노가리', '오장동 건어물', '몇도냥', '순공코치', '성수 소품샵', '홍대 라멘', '커피 1975', '삼겹살 & 소주', '편의점 24', '분식 천국', '포장마차', '제주 흑돼지', '노래방', '왕만두', '떡볶이 랩', '한옥 찻집', '을지 맥주'];
+  const signBgs = [[200, 48, 62], [240, 176, 40], [36, 128, 200], [30, 166, 128], [222, 84, 44], [214, 54, 140], [36, 186, 214], [150, 60, 200], [236, 112, 40]];
+  const facades = [[64, 62, 72], [78, 70, 64], [52, 56, 70], [88, 82, 76], [66, 62, 74], [44, 48, 60], [72, 66, 58]];
+  const neonCols = [[255, 70, 90], [255, 200, 60], [90, 220, 255], [110, 255, 170], [255, 110, 200], [255, 140, 60]];
+  const storeCols = [[255, 214, 150], [255, 196, 120], [220, 236, 255], [255, 230, 180], [190, 240, 230], [255, 206, 168]];
+  let nameIdx = 0;
+
+  function shop(side, zc, dz, dx, h) {
+    const x = side * (7.4 + dx / 2 + 0.2);
+    const base = facades[(rng() * facades.length) | 0];
+    const hw = dx / 2, hd = dz / 2;
+    // 몸통 4면 + 윗면
+    addBox(faces, x, 0, zc, dx, h, dz, base, { topBase: mix(base, [0, 0, 0], 0.25) });
+    // 가게 정면 (길 쪽 ±x)
+    const fx = x - side * hw;
+    let A, B, D, n;
+    if (side === 1) { A = [fx + 0.06, 0, zc + hd]; B = [fx + 0.06, 0, zc - hd]; D = [fx + 0.06, h, zc + hd]; n = [-1, 0, 0]; }
+    else { A = [fx - 0.06, 0, zc - hd]; B = [fx - 0.06, 0, zc + hd]; D = [fx - 0.06, h, zc - hd]; n = [1, 0, 0]; }
+    const ux = B[0] - A[0], uz = B[2] - A[2], ax = A[0], az = A[2];
+    const P = (a, b) => [ax + ux * a, b * h, az + uz * a];
+    const ux2 = D[0] - A[0], uz2 = D[2] - A[2];
+    void ux2; void uz2;
+    // 상점 앞 유리 (1층 불빛)
+    const sc = storeCols[(rng() * storeCols.length) | 0];
+    const panes = rng() < 0.5 ? 3 : 2;
+    for (let pi = 0; pi < panes; pi++) {
+      const a0 = 0.07 + pi * (0.86 / panes), a1 = a0 + (0.86 / panes) * 0.86;
+      const pc = mix(sc, [255, 255, 255], (pi % 2) * 0.14);
+      faces.push(quad(P(a0, 0.09), P(a1, 0.09), P(a1, 2.42 / h), P(a0, 2.42 / h), n, pc, { emis: 0.78, alpha: 0.9, bias: 1.2 }));
+    }
+    // 2층 이상 창문
+    const rows = Math.floor((h - 3.8) / 3.1), cols = Math.floor((dz - 1.2) / 2.2);
+    if (rows >= 1 && cols >= 1) {
+      const f = quad(P(0, 0), P(1, 0), P(1, 1), P(0, 1), n, base);
+      f.win = buildWin(P(0, 0), P(1, 0), P(0, 1), { cols: cols, rows: rows, litP: 0.5, padX: 0.06, v0: 3.7 / h, v1: 0.94, wf: 0.54, hf: 0.5 }, rng);
+      faces.push(f);
+    }
+    // 가로 간판
+    const nm = names[(rng() * names.length) | 0]; nameIdx++;
+    const bg = signBgs[(rng() * signBgs.length) | 0];
+    const signY0 = 2.72 / h, signY1 = 3.82 / h;
+    faces.push(quad(P(0.05, signY0), P(0.95, signY0), P(0.95, signY1), P(0.05, signY1), n, bg, {
+      emis: 0.6, alpha: 1, bias: 1.35, sign: { kind: 'shop', text: nm, bg: bg, fg: [250, 250, 255], glowColor: mix(bg, [255, 255, 255], 0.35), glowAlpha: 0.5, reflect: 0.22, w: 512, h: 112 }
+    }));
+    // 네온관
+    if (rng() < 0.6) {
+      const nc = neonCols[(rng() * neonCols.length) | 0];
+      faces.push(quad(P(0.04, 0.94), P(0.96, 0.94), P(0.96, 0.972), P(0.04, 0.972), n, nc, { emis: 0.95, alpha: 0.95, bias: 1.3 }));
+    }
+    // 세로 현수막
+    if (rng() < 0.42) {
+      const vx0 = side * (7.05 - 1.3), vz = zc + hd * 0.55, y0 = 4.5, y1 = 8.1, hwid = 0.55;
+      const vt = Array.from(nm.replace(/\s/g, '')).slice(0, 4).join('');
+      const vbg = signBgs[(rng() * signBgs.length) | 0];
+      faces.push(quad([vx0 - hwid, y0, vz], [vx0 + hwid, y0, vz], [vx0 + hwid, y1, vz], [vx0 - hwid, y1, vz], [0, 0, -1], vbg, {
+        emis: 0.55, bias: 1.5, sign: { kind: 'shop', text: vt, bg: vbg, fg: [255, 252, 240], glowColor: vbg, glowAlpha: 0.45, reflect: 0.16, vertical: true, w: 128, h: 384 }
+      }));
+      faces.push(quad([vx0 + hwid, y0, vz], [vx0 - hwid, y0, vz], [vx0 - hwid, y1, vz], [vx0 + hwid, y1, vz], [0, 0, 1], vbg, {
+        emis: 0.55, bias: 1.5, sign: { kind: 'shop', text: vt, bg: vbg, fg: [255, 252, 240], glowColor: vbg, glowAlpha: 0.45, reflect: 0.14, vertical: true, w: 128, h: 384 }
+      }));
+    }
+  }
+
+  for (const side of [-1, 1]) {
+    let z = -36;
+    while (z < 204) {
+      const dz = 6.5 + rng() * 4.5, dx = 8 + rng() * 4, gap = 0.5 + rng() * 1.1;
+      const zc = z + dz / 2;
+      if (side === -1 && zc > 58 && zc < 88) { z += dz + gap; continue; }
+      if (side === 1 && zc > 100 && zc < 126) { z += dz + gap; continue; }
+      const h = rng() < 0.2 ? 6.6 + rng() * 2 : 8.8 + rng() * 9;
+      shop(side, zc, dz, dx, h);
+      z += dz + gap;
+    }
+  }
+
+  // 대형 전광판 빌딩 2곳
+  for (const hb of [{ side: -1, z: 72, h: 22 }, { side: 1, z: 112, h: 19 }]) {
+    const dx = 12, dz = 22, x = hb.side * (7.4 + dx / 2 + 0.2), hw = dx / 2, hd = dz / 2, h = hb.h;
+    addBox(faces, x, 0, hb.z, dx, h, dz, [70, 68, 82], { topBase: [48, 46, 58] });
+    const fx = x - hb.side * hw;
+    let A, B, D, n;
+    if (hb.side === 1) { A = [fx + 0.08, 0, hb.z + hd]; B = [fx + 0.08, 0, hb.z - hd]; D = [fx + 0.08, h, hb.z + hd]; n = [-1, 0, 0]; }
+    else { A = [fx - 0.08, 0, hb.z - hd]; B = [fx - 0.08, 0, hb.z + hd]; D = [fx - 0.08, h, hb.z - hd]; n = [1, 0, 0]; }
+    const ux = B[0] - A[0], uz = B[2] - A[2], ax = A[0], az = A[2];
+    const P = (a, b) => [ax + ux * a, b * h, az + uz * a];
+    faces.push(quad(P(0.04, 0.50), P(0.96, 0.50), P(0.96, 0.86), P(0.04, 0.86), n, [10, 12, 26], {
+      emis: 0.55, bias: 1.7, sign: { kind: 'billboard', glowColor: 'moodGlow', glowAlpha: 0.6, reflect: 0.26 }
+    }));
+  }
+
+  // 노점
+  const stallCols = [[196, 60, 56], [238, 192, 64], [46, 150, 110], [40, 120, 190]];
+  for (let i = 0; i < 5; i++) {
+    const sz = 26 + i * 17 + rng() * 4, sx = 6.0, c = stallCols[i % stallCols.length];
+    addBox(faces, sx, 0.15, sz, 2.4, 0.95, 2.3, [96, 78, 64], {});
+    faces.push(quad([sx - 1.3, 2.7, sz - 1.25], [sx + 1.3, 2.2, sz - 1.25], [sx + 1.3, 2.2, sz + 1.25], [sx - 1.3, 2.7, sz + 1.25], norm3([0.22, 1, 0]), c));
+    stalls.push({ x: sx, y: 2.0, z: sz });
+  }
+
+  // 가로등
+  for (let z = -30; z < 204; z += 20) for (const side of [-1, 1]) lamps.push({ x: side * 6.7, z: z + (side === 1 ? 10 : 0), h: 5.6, side: side });
+  // 우산 쓴 행인
+  const umbCols = [[62, 22, 34], [24, 34, 76], [44, 66, 54], [92, 34, 72], [232, 224, 214], [240, 192, 52], [34, 58, 96]];
+  for (let i = 0; i < 18; i++) {
+    peds.push({ x: (rng() * 2 - 1) * 4.6, z0: rng() * 230, dir: rng() < 0.5 ? 1 : -1, sp: 0.95 + rng() * 0.55, h: 1.6 + rng() * 0.22, ph: rng() * 6.28, umb: umbCols[(rng() * umbCols.length) | 0] });
+  }
+  return { faces, ground, lamps, peds, stalls };
+}
+
+function updateSeoul(eng, t) {
+  const tt = t * state.speed, W = eng.W, sc = getScene('seoul'), pal = eng.pal;
+  for (let i = 0; i < sc.lamps.length; i++) {
+    const l = sc.lamps[i];
+    const b = projectPoint(l.x, 0.14, l.z); if (!b || b.x < -W * 0.3 || b.x > W * 1.3) continue;
+    const tp = projectPoint(l.x, l.h, l.z); if (!tp) continue;
+    const hd = projectPoint(l.x - l.side * 1.1, l.h, l.z); if (!hd) continue;
+    eng.items.push({ z: b.z, k: 'lamp', bx: b.x, by: b.y, tx: tp.x, ty: tp.y, hx: hd.x, hy: hd.y, pw: Math.max(1, b.s * 0.08), gr: Math.max(7, hd.s * 0.9) });
+  }
+  for (let i = 0; i < sc.peds.length; i++) {
+    const p = sc.peds[i];
+    const z = mod(p.z0 + p.dir * p.sp * tt, 230) - 34;
+    const feet = projectPoint(p.x, 0.05, z); if (!feet || feet.z < 1.0) continue;
+    const head = projectPoint(p.x, p.h, z); if (!head) continue;
+    const hpx = feet.y - head.y;
+    if (hpx < 4) continue;
+    eng.items.push({ z: feet.z, k: 'ped', hx: head.x, hy: head.y, fy: feet.y, hpx: hpx, wpx: hpx * 0.32, umb: p.umb });
+  }
+  for (let i = 0; i < sc.stalls.length; i++) {
+    const s = sc.stalls[i];
+    const p = projectPoint(s.x - 0.8, s.y, s.z); if (!p) continue;
+    eng.items.push({ z: p.z - 0.1, k: 'glow', x: p.x, y: p.y, r: p.s * 2.4, col: [255, 196, 120], a: 0.55 });
+  }
+  void pal;
+}
+
+/* ────────────────── 4. 미니멀 제품 쇼케이스 무대 ────────────────── */
+function buildStudio() {
+  const faces = [], ground = [], backdrop = [];
+  ground.push(quad([-24, 0, 14], [24, 0, 14], [24, 0, -18], [-24, 0, -18], [0, 1, 0], null, { role: 'floor' }));
+  // 뒤 벽 · 옆 벽
+  backdrop.push(quad([-17, 0, 10.5], [-17, 0, -14], [-17, 18, -14], [-17, 18, 10.5], [1, 0, 0], null, { role: 'wall' }));
+  backdrop.push(quad([17, 0, -14], [17, 0, 10.5], [17, 18, 10.5], [17, 18, -14], [-1, 0, 0], null, { role: 'wall' }));
+  backdrop.push(quad([-20, 0, 10.5], [20, 0, 10.5], [20, 18, 10.5], [-20, 18, 10.5], [0, 0, -1], null, { role: 'wall' }));
+  // 단상
+  addPrism(faces, 0, 0, 0, 3.3, 0.86, 28, [238, 240, 246], { topBase: [248, 249, 252] });
+  // 뒤편 네온 링
+  {
+    const cz = 9.7, cy = 4.7, R = 4.2, rw = 0.15, N = 44;
+    for (let i = 0; i < N; i++) {
+      const a0 = i / N * Math.PI * 2, a1 = (i + 1) / N * Math.PI * 2;
+      const p0 = [Math.cos(a0) * (R - rw), cy + Math.sin(a0) * (R - rw)], p1 = [Math.cos(a0) * (R + rw), cy + Math.sin(a0) * (R + rw)];
+      const q0 = [Math.cos(a1) * (R - rw), cy + Math.sin(a1) * (R - rw)], q1 = [Math.cos(a1) * (R + rw), cy + Math.sin(a1) * (R + rw)];
+      backdrop.push(quad([p0[0], p0[1], cz], [q0[0], q0[1], cz], [q1[0], q1[1], cz], [p1[0], p1[1], cz], [0, 0, -1], null, { role: 'neon', emis: 1, alpha: 0.96 }));
+    }
+  }
+  // 뒤 벽 브랜드 문구 (투명 스프라이트)
+  backdrop.push(quad([-3.27, 9.15, 10.3], [3.27, 9.15, 10.3], [3.27, 11.55, 10.3], [-3.27, 11.55, 10.3], [0, 0, -1], [0, 0, 0], { emis: 1, alpha: 0, sign: { kind: 'billboardText', glowColor: 'moodGlow', glowAlpha: 0.4, aspect: 2.73 } }));
+  return { faces, ground, backdrop };
+}
+
+function addRotBox(eng, ca, sa, x0, x1, y0, y1, z0, z1, base, opts) {
+  const R = (x, y, z) => [x * ca - z * sa, y, x * sa + z * ca];
+  const p = (x, y, z) => R(x, y, z);
+  const o = opts || {};
+  pushFace(eng, quad(p(x1, y0, z0), p(x0, y0, z0), p(x0, y1, z0), p(x1, y1, z0), [R(0, 0, -1)[0], 0, R(0, 0, -1)[2]], base, o));
+  pushFace(eng, quad(p(x0, y0, z1), p(x1, y0, z1), p(x1, y1, z1), p(x0, y1, z1), [R(0, 0, 1)[0], 0, R(0, 0, 1)[2]], base, o));
+  pushFace(eng, quad(p(x0, y0, z0), p(x0, y0, z1), p(x0, y1, z1), p(x0, y1, z0), [R(-1, 0, 0)[0], 0, R(-1, 0, 0)[2]], base, o));
+  pushFace(eng, quad(p(x1, y0, z1), p(x1, y0, z0), p(x1, y1, z0), p(x1, y1, z1), [R(1, 0, 0)[0], 0, R(1, 0, 0)[2]], base, o));
+  if (!o.noTop) pushFace(eng, quad(p(x0, y1, z1), p(x1, y1, z1), p(x1, y1, z0), p(x0, y1, z0), [0, 1, 0], o.topBase ? o.topBase : base, null));
+}
+function updateStudio(eng, t) {
+  const tt = t * state.speed, pal = eng.pal, W = eng.W, H = eng.H;
+  const a = tt * 0.42 + 0.4;
+  const ca = Math.cos(a), sa = Math.sin(a);
+  const body = [244, 246, 252], cap = [216, 180, 98];
+  // 제품 본체
+  addRotBox(eng, ca, sa, -0.82, 0.82, 0.86, 3.18, -0.82, 0.82, body, { topBase: [250, 251, 255], bias: 0.9 });
+  // 네온 밴드
+  addRotBox(eng, ca, sa, -0.86, 0.86, 1.92, 2.12, -0.86, 0.86, null, { role: 'neon', emis: 1, alpha: 0.95, noTop: true, bias: 1.05 });
+  // 캡 (8각 기둥)
+  const R = (x, y, z) => [x * ca - z * sa, y, x * sa + z * ca];
+  const sides = 10, r = 0.52, y0 = 3.18, y1 = 4.05;
+  for (let i = 0; i < sides; i++) {
+    const a0 = i / sides * Math.PI * 2, a1 = (i + 1) / sides * Math.PI * 2, am = (a0 + a1) / 2;
+    const p0 = R(Math.sin(a0) * r, 0, Math.cos(a0) * r), p1 = R(Math.sin(a1) * r, 0, Math.cos(a1) * r);
+    const nm = R(Math.sin(am), 0, Math.cos(am));
+    pushFace(eng, quad([p0[0], y0, p0[2]], [p1[0], y0, p1[2]], [p1[0], y1, p1[2]], [p0[0], y1, p0[2]], [nm[0], 0, nm[2]], cap, { bias: 0.9 }));
+  }
+  const topPts = [];
+  for (let i = 0; i < sides; i++) { const a0 = i / sides * Math.PI * 2; const p = R(Math.sin(a0) * r, 0, Math.cos(a0) * r); topPts.push([p[0], y1, p[2]]); }
+  pushFace(eng, face(topPts, [0, 1, 0], [236, 204, 130], { bias: 0.9 }));
+
+  // 단상 밑 그림자
+  {
+    const p = projectPoint(0, 0.02, 0);
+    if (p) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = 0.35; ctx.fillStyle = 'rgb(120,120,150)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.s * 4.2, p.s * 1.05, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+  }
+  // 회전 스포트라이트 빛기둥 3개
+  for (let i = 0; i < 3; i++) {
+    const b = tt * 0.55 + i * 2.094;
+    const ax = Math.sin(b) * 6.0, az = Math.cos(b) * 6.0 - 1.5, ay = 15;
+    const ap = projectPoint(ax, ay, az); if (!ap) continue;
+    const tx = Math.sin(b + 0.6) * 1.6, tz = Math.cos(b + 0.6) * 1.6 - 0.4;
+    const pts = [ap.x, ap.y];
+    const N = 12, rr = 2.7;
+    let ok = true;
+    for (let j = 0; j < N; j++) {
+      const c = j / N * Math.PI * 2;
+      const q = projectPoint(tx + Math.cos(c) * rr, 0.03, tz + Math.sin(c) * rr);
+      if (!q) { ok = false; break; }
+      pts.push(q.x, q.y);
+    }
+    if (!ok) continue;
+    const tc = projectPoint(tx, 0.03, tz); if (!tc) continue;
+    const g = ctx.createLinearGradient(ap.x, ap.y, tc.x, tc.y);
+    const col = i === 0 ? pal.accentNeon : (i === 1 ? mix(pal.accentNeon, [255, 255, 255], 0.45) : mix(pal.accentNeon, [120, 150, 255], 0.5));
+    g.addColorStop(0, rgba(col, 0.30)); g.addColorStop(0.55, rgba(col, 0.13)); g.addColorStop(1, rgba(col, 0.02));
+    eng.beams.push({ pts: pts, fill: g });
+    eng.items.push({ z: tc.z + 0.01, k: 'glow', x: tc.x, y: tc.y, r: tc.s * 2.9, col: col, a: 0.32 });
+    eng.items.push({ z: ap.z, k: 'glow', x: ap.x, y: ap.y, r: Math.max(10, ap.s * 1.5), col: col, a: 0.85 });
+  }
+  void W; void H;
+}
+/* ═══════════════════════════════════════════════════════════════
+   UI 연결 · 캔버스 배치 · PNG/WebM 내보내기 · 프리셋 · 루프
+   ═══════════════════════════════════════════════════════════════ */
+const DBG = { frames: 0, fps: 0, lowPower: false, reveal: 0, t: 0, lastPng: null, lastWebm: null, tab: 'studio' };
+const shell = $('#viewportShell');
+const toastEl = $('#toast');
+let toastTimer = 0;
+function toast(msg) {
+  if (!toastEl) return;
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+}
+function setStatus(id, stateName, text) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = text;
+  if (stateName) el.dataset.state = stateName;
+}
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
+/* ────────── 캔버스 배치 ────────── */
+let dispW = 1280, dispH = 720, dispScale = 1;
+function layoutCanvas() {
+  if (recorder) { return; }
+  if (shell.clientWidth < 20) { return; } // 다른 탭이 열려 숨겨진 동안에는 크기를 건드리지 않음
+  const r = state.ratio === '16:9' ? 16 / 9 : state.ratio === '9:16' ? 9 / 16 : 1;
+  const availW = shell.clientWidth;
+  const isDesk = window.innerWidth >= 1024;
+  const maxH = Math.round(Math.max(200, window.innerHeight * (isDesk ? 0.7 : 0.56)));
+  let cssW = availW, cssH = cssW / r;
+  if (cssH > maxH) { cssH = maxH; cssW = cssH * r; }
+  cssW = Math.max(120, Math.round(cssW)); cssH = Math.max(120, Math.round(cssH));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const pxW = Math.max(240, Math.round(cssW * dpr)), pxH = Math.max(240, Math.round(cssH * dpr));
+  canvas.style.width = cssW + 'px';
+  canvas.style.height = cssH + 'px';
+  if (canvas.width !== pxW || canvas.height !== pxH) { canvas.width = pxW; canvas.height = pxH; }
+  dispW = cssW; dispH = cssH; dispScale = pxW / cssW;
+}
+
+/* ────────── 화면 동기화 ────────── */
+function syncControls() {
+  $$('[data-scene]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scene === state.scene)));
+  $$('[data-mood]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mood === state.mood)));
+  $$('[data-cam]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cam === state.camMove)));
+  $$('[data-weather]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.weather === state.weather)));
+  $$('[data-ratio]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ratio === state.ratio)));
+  const bb = $('#billboardInput'), sb = $('#subtitleInput');
+  if (document.activeElement !== bb) bb.value = state.billboard;
+  if (document.activeElement !== sb) sb.value = state.subtitle;
+  $('#speedRange').value = state.speed;
+  $('#zoomRange').value = state.zoom;
+  $('#densityRange').value = state.density;
+  $('#speedOut').textContent = state.speed.toFixed(1) + 'x';
+  $('#zoomOut').textContent = state.zoom.toFixed(2).replace(/0$/, '') + 'x';
+  $('#densityOut').textContent = Math.round(state.density * 100) + '%';
+  $('#billboardCount').textContent = Array.from(state.billboard).length + ' / 28';
+  $('#subtitleCount').textContent = Array.from(state.subtitle).length + ' / 60';
+  const sm = SCENE_META[state.scene], mo = MOODS[state.mood];
+  $('#vpMeta').textContent = sm.name + ' · ' + mo.name + ' · ' + CAM_NAMES[state.camMove];
+  $('#billboardLive').textContent = '전광판 · ' + ((state.billboard || '').trim() || 'HOUSE ON');
+  $('#nowScene').textContent = sm.name;
+  $('#nowMood').textContent = mo.name;
+  $('#nowCam').textContent = CAM_NAMES[state.camMove];
+  $('#nowWeather').textContent = WEATHER_NAMES[state.weather] + (state.weather === 'clear' ? '' : ' · 밀도 ' + Math.round(state.density * 100) + '%');
+  $('#nowBillboard').textContent = (state.billboard || '').trim() || '(비어 있어 기본값 HOUSE ON)';
+  $('#nowSubtitle').textContent = (state.subtitle || '').trim() || '(자막 없음)';
+  $('#ratioHelp').textContent = RATIO_INFO[state.ratio].help;
+  $('#moodNote').textContent = mo.note;
+}
+function applyState(patch) {
+  const prevRatio = state.ratio;
+  Object.assign(state, patch);
+  state = sanitizeState(state);
+  if (state.ratio !== prevRatio) layoutCanvas();
+  syncControls();
+  saveState();
+}
+
+/* ────────── 탭 ────────── */
+function setTab(name) {
+  $$('.panel').forEach(p => { p.hidden = p.id !== 'panel-' + name; });
+  $$('.tab-btn').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+  $$('.bnav-btn').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+  DBG.tab = name;
+  if (name === 'studio') layoutCanvas();
+}
+
+/* ────────── 내보내기: PNG ────────── */
+let exporting = false;
+function exportPng() {
+  if (recorder) { toast('녹화가 끝난 뒤에 PNG를 저장해 주세요'); return; }
+  if (exporting) return;
+  exporting = true;
+  const dims = RATIO_INFO[state.ratio];
+  const EW = dims.w, EH = dims.h;
+  const prev = { w: canvas.width, h: canvas.height, sw: canvas.style.width, sh: canvas.style.height };
+  const t = nowT();
+  const done = () => {
+    canvas.width = prev.w; canvas.height = prev.h; canvas.style.width = prev.sw; canvas.style.height = prev.sh;
+    layoutCanvas();
+    exporting = false;
+  };
+  try {
+    canvas.width = EW; canvas.height = EH;
+    renderScene(ctx, EW, EH, 1, t);
+    canvas.toBlob((blob) => {
+      try {
+        if (blob && blob.size > 0) {
+          const name = 'cinematic-3d-' + state.scene + '-' + state.mood + '-' + EW + 'x' + EH + '.png';
+          downloadBlob(blob, name);
+          setStatus('pngStatus', 'done', '저장됨: ' + name + ' · ' + EW + '×' + EH + ' · ' + Math.round(blob.size / 1024) + 'KB');
+          DBG.lastPng = { name: name, w: EW, h: EH, bytes: blob.size };
+          toast('PNG 스틸컷을 저장했어요 (' + EW + '×' + EH + ')');
+        } else {
+          setStatus('pngStatus', 'error', 'PNG 데이터가 비어 있어요. 한 번 더 눌러 주세요.');
+        }
+      } finally { done(); }
+    }, 'image/png');
+  } catch (e) {
+    setStatus('pngStatus', 'error', 'PNG 저장 중 문제가 생겼어요: ' + (e && e.message ? e.message : e));
+    done();
+  }
+}
+
+/* ────────── 내보내기: WebM 녹화 ────────── */
+let recorder = null, recChunks = [], recStart = 0, recDur = 0, recRaf = 0;
+function recSupported() { return typeof MediaRecorder !== 'undefined' && typeof canvas.captureStream === 'function'; }
+function updateRecUI(p) {
+  const pct = Math.round(clamp(p, 0, 1) * 100);
+  $('#recFill').style.width = pct + '%';
+  $('#recBar').setAttribute('aria-valuenow', String(pct));
+}
+function setRecButtons(on) {
+  $('#btnRecStop').disabled = !on;
+  $('#btnRec5').disabled = on;
+  $('#btnRec10').disabled = on;
+  $('#btnRecQuick').disabled = on;
+}
+function startRecording(seconds) {
+  if (recorder || exporting) return;
+  if (!recSupported()) {
+    setStatus('recStatus', 'error', '이 브라우저는 영상 녹화(MediaRecorder)를 지원하지 않아요. 최신 Chrome·Edge·Safari에서 다시 시도하거나 PNG 스틸컷을 저장해 주세요.');
+    toast('이 브라우저에서는 영상 녹화를 쓸 수 없어요. PNG로 저장해 주세요.');
+    return;
+  }
+  let mime = '';
+  for (const m of ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']) {
+    if (MediaRecorder.isTypeSupported(m)) { mime = m; break; }
+  }
+  let rec;
+  try {
+    const stream = canvas.captureStream(30);
+    rec = mime ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 }) : new MediaRecorder(stream);
+  } catch (e) {
+    setStatus('recStatus', 'error', '녹화를 시작하지 못했어요: ' + (e && e.message ? e.message : e) + ' PNG 스틸컷은 그대로 저장할 수 있어요.');
+    return;
+  }
+  recorder = rec; recChunks = []; recDur = seconds; recStart = performance.now();
+  rec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) recChunks.push(ev.data); };
+  rec.onerror = () => {
+    setStatus('recStatus', 'error', '녹화 중 오류가 났어요. 탭을 바꾸지 말고 다시 시도해 주세요.');
+  };
+  rec.onstop = () => {
+    cancelAnimationFrame(recRaf);
+    const blob = new Blob(recChunks, { type: rec.mimeType || 'video/webm' });
+    recorder = null;
+    updateRecUI(0);
+    setRecButtons(false);
+    layoutCanvas();
+    if (blob.size > 0) {
+      const name = 'cinematic-3d-' + state.scene + '-' + state.mood + '-' + seconds + 's.webm';
+      downloadBlob(blob, name);
+      setStatus('recStatus', 'done', '저장됨: ' + name + ' · ' + Math.round(blob.size / 1024) + 'KB');
+      DBG.lastWebm = { name: name, bytes: blob.size, mime: blob.type, seconds: seconds };
+      toast('영상 클립을 저장했어요 (' + seconds + '초)');
+    } else {
+      setStatus('recStatus', 'error', '녹화된 데이터가 비어 있어요. 탭을 바꾸지 말고 다시 녹화해 주세요.');
+    }
+  };
+  rec.start(200);
+  setRecButtons(true);
+  updateRecUI(0);
+  setStatus('recStatus', 'running', '녹화 중 · 0.0 / ' + seconds + '초');
+  toast(seconds + '초 클립을 녹화합니다. 녹화 중에는 탭을 바꾸지 마세요.');
+  recTick();
+}
+function recTick() {
+  if (!recorder) return;
+  const el = (performance.now() - recStart) / 1000;
+  const p = Math.min(1, el / recDur);
+  updateRecUI(p);
+  setStatus('recStatus', 'running', '녹화 중 · ' + Math.min(el, recDur).toFixed(1) + ' / ' + recDur + '초');
+  if (el >= recDur) { stopRecording(); return; }
+  recRaf = requestAnimationFrame(recTick);
+}
+function stopRecording() {
+  if (!recorder) return;
+  try { if (recorder.state !== 'inactive') recorder.stop(); } catch (e) { /* 무시 */ }
+}
+
+/* ────────── 프리셋 ────────── */
+function readPresets() {
+  try {
+    const a = JSON.parse(localStorage.getItem(PRESET_KEY) || '[]');
+    return Array.isArray(a) ? a.filter(p => p && typeof p.name === 'string' && p.state) : [];
+  } catch (e) { return []; }
+}
+function writePresets(arr) {
+  try { localStorage.setItem(PRESET_KEY, JSON.stringify(arr)); return true; } catch (e) { toast('저장 공간이 부족해 프리셋을 저장하지 못했어요'); return false; }
+}
+function fmtSaved(ts) {
+  try {
+    const d = new Date(ts);
+    const p = (n) => String(n).padStart(2, '0');
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  } catch (e) { return ''; }
+}
+function renderPresets() {
+  const list = $('#presetList'), arr = readPresets();
+  list.innerHTML = '';
+  if (!arr.length) {
+    const empty = document.createElement('div');
+    empty.className = 'preset-empty';
+    empty.textContent = '아직 저장한 프리셋이 없어요. 위 칸에 이름을 적고 저장 버튼을 누르면 여기에 쌓입니다.';
+    list.appendChild(empty);
+    return;
+  }
+  arr.forEach((p, idx) => {
+    const row = document.createElement('div');
+    row.className = 'preset-row';
+    row.dataset.presetIndex = String(idx);
+    const info = document.createElement('div');
+    info.className = 'preset-info';
+    const nm = document.createElement('span'); nm.className = 'preset-name'; nm.textContent = p.name;
+    const st = sanitizeState(p.state);
+    const meta = document.createElement('span'); meta.className = 'preset-meta';
+    meta.textContent = SCENE_META[st.scene].short + ' · ' + MOODS[st.mood].name + ' · ' + CAM_NAMES[st.camMove] + ' · ' + st.ratio + ' · ' + fmtSaved(p.savedAt);
+    info.append(nm, meta);
+    const bLoad = document.createElement('button');
+    bLoad.type = 'button'; bLoad.className = 'btn btn-sm'; bLoad.textContent = '불러오기';
+    bLoad.dataset.presetLoad = String(idx); bLoad.setAttribute('aria-label', p.name + ' 프리셋 불러오기');
+    const bDel = document.createElement('button');
+    bDel.type = 'button'; bDel.className = 'btn btn-sm'; bDel.textContent = '삭제';
+    bDel.dataset.presetDel = String(idx); bDel.setAttribute('aria-label', p.name + ' 프리셋 삭제');
+    row.append(info, bLoad, bDel);
+    list.appendChild(row);
+  });
+}
+function savePreset() {
+  const arr = readPresets();
+  let name = ($('#presetName').value || '').trim().slice(0, 30);
+  if (!name) name = SCENE_META[state.scene].short + ' ' + MOODS[state.mood].name + ' ' + (arr.length + 1);
+  arr.unshift({ name: name, savedAt: Date.now(), state: snapshotState() });
+  if (arr.length > 20) arr.length = 20;
+  if (writePresets(arr)) {
+    renderPresets();
+    $('#presetName').value = '';
+    setStatus('presetNote', 'done', '저장됨: ' + name + ' · 이 기기 브라우저에 남습니다.');
+    toast('프리셋을 저장했어요: ' + name);
+  }
+}
+function loadPreset(idx) {
+  const arr = readPresets();
+  const p = arr[idx];
+  if (!p) return;
+  state = sanitizeState(p.state);
+  orbit.yaw = 0; orbit.pitch = 0;
+  layoutCanvas();
+  syncControls();
+  saveState();
+  toast('프리셋을 불러왔어요: ' + p.name);
+}
+function deletePreset(idx) {
+  const arr = readPresets();
+  const p = arr[idx];
+  if (!p) return;
+  arr.splice(idx, 1);
+  if (writePresets(arr)) { renderPresets(); toast('프리셋을 삭제했어요: ' + p.name); }
+}
+function exportJson() {
+  const obj = { app: 'cinematic-3d-studio', version: 1, savedAt: new Date().toISOString(), state: snapshotState() };
+  $('#presetJson').value = JSON.stringify(obj, null, 2);
+  setStatus('jsonNote', 'done', '지금 세팅을 JSON으로 적었어요. 복사해 다른 기기에서 불러올 수 있습니다.');
+  toast('현재 세팅을 JSON으로 내보냈어요');
+}
+function copyJson() {
+  const ta = $('#presetJson');
+  if (!ta.value.trim()) { exportJson(); }
+  const text = ta.value;
+  const fallback = () => {
+    ta.focus(); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    setStatus('jsonNote', ok ? 'done' : 'error', ok ? 'JSON을 클립보드에 복사했어요.' : '자동 복사가 막혀 있어요. 적힌 글을 길게 눌러 직접 복사해 주세요.');
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => { setStatus('jsonNote', 'done', 'JSON을 클립보드에 복사했어요.'); toast('복사했어요'); }).catch(fallback);
+  } else fallback();
+}
+function importJson() {
+  const raw = ($('#presetJson').value || '').trim();
+  if (!raw) { setStatus('jsonNote', 'error', '먼저 옮겨 온 JSON을 위 칸에 붙여 넣어 주세요.'); return; }
+  try {
+    const obj = JSON.parse(raw);
+    const src = obj && typeof obj === 'object' && obj.state ? obj.state : obj;
+    if (!src || typeof src !== 'object') throw new Error('형식이 달라요');
+    state = sanitizeState(src);
+    orbit.yaw = 0; orbit.pitch = 0;
+    layoutCanvas(); syncControls(); saveState();
+    setStatus('jsonNote', 'done', 'JSON에서 세팅을 불러왔어요: ' + SCENE_META[state.scene].short + ' · ' + MOODS[state.mood].name + ' · ' + CAM_NAMES[state.camMove]);
+    toast('JSON 세팅을 적용했어요');
+  } catch (e) {
+    setStatus('jsonNote', 'error', 'JSON을 읽지 못했어요. JSON 내보내기로 만든 형식인지 확인한 뒤 다시 붙여 넣어 주세요.');
+  }
+}
+
+/* ────────── 카메라 드래그 · 휠 · 핀치 ────────── */
+const pointers = new Map();
+let pinchDist = 0;
+canvas.addEventListener('pointerdown', (e) => {
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  canvas.classList.add('dragging');
+  if (pointers.size === 2) {
+    const a = Array.from(pointers.values());
+    pinchDist = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
+  }
+});
+canvas.addEventListener('pointermove', (e) => {
+  const p = pointers.get(e.pointerId);
+  if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  p.x = e.clientX; p.y = e.clientY;
+  if (pointers.size === 1) {
+    orbit.yaw -= dx * 0.0048;
+    orbit.pitch = clamp(orbit.pitch - dy * 0.0032, -0.5, 0.42);
+  } else if (pointers.size === 2) {
+    const a = Array.from(pointers.values());
+    const d2 = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y);
+    if (pinchDist > 0 && d2 > 0) {
+      state.zoom = Math.round(clamp(state.zoom * (d2 / pinchDist), 0.6, 1.8) * 20) / 20;
+      syncControls(); saveState();
+    }
+    pinchDist = d2;
+  }
+});
+function endPointer(e) {
+  pointers.delete(e.pointerId);
+  if (pointers.size === 0) canvas.classList.remove('dragging');
+  pinchDist = 0;
+}
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+canvas.addEventListener('lostpointercapture', endPointer);
+canvas.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const k = Math.exp(-e.deltaY * 0.0013);
+  state.zoom = Math.round(clamp(state.zoom * k, 0.6, 1.8) * 20) / 20;
+  syncControls(); saveState();
+}, { passive: false });
+
+/* ────────── 클릭 위임 ────────── */
+document.addEventListener('click', (e) => {
+  const t = e.target.closest ? e.target.closest('[data-tab],[data-scene],[data-mood],[data-cam],[data-weather],[data-ratio],[data-fill-billboard],[data-preset-load],[data-preset-del]') : null;
+  if (!t) return;
+  if (t.dataset.tab) { setTab(t.dataset.tab); return; }
+  if (t.dataset.scene) { applyState({ scene: t.dataset.scene }); return; }
+  if (t.dataset.mood) { applyState({ mood: t.dataset.mood }); return; }
+  if (t.dataset.cam) { orbit.yaw = 0; orbit.pitch = 0; applyState({ camMove: t.dataset.cam }); return; }
+  if (t.dataset.weather) { applyState({ weather: t.dataset.weather }); return; }
+  if (t.dataset.ratio) { applyState({ ratio: t.dataset.ratio }); return; }
+  if (t.dataset.fillBillboard != null) { applyState({ billboard: t.dataset.fillBillboard }); return; }
+  if (t.dataset.presetLoad != null) { loadPreset(Number(t.dataset.presetLoad)); return; }
+  if (t.dataset.presetDel != null) { deletePreset(Number(t.dataset.presetDel)); return; }
+});
+
+$('#billboardInput').addEventListener('input', (e) => { state.billboard = e.target.value.slice(0, 28); syncControls(); saveState(); });
+$('#subtitleInput').addEventListener('input', (e) => { state.subtitle = e.target.value.slice(0, 60); syncControls(); saveState(); });
+$('#speedRange').addEventListener('input', (e) => { state.speed = Math.round(clamp(Number(e.target.value), 0.2, 3) * 10) / 10; syncControls(); saveState(); });
+$('#zoomRange').addEventListener('input', (e) => { state.zoom = Math.round(clamp(Number(e.target.value), 0.6, 1.8) * 20) / 20; syncControls(); saveState(); });
+$('#densityRange').addEventListener('input', (e) => { state.density = Math.round(clamp(Number(e.target.value), 0, 1) * 20) / 20; syncControls(); saveState(); });
+$('#btnResetOrbit').addEventListener('click', () => { orbit.yaw = 0; orbit.pitch = 0; state.zoom = 1; syncControls(); saveState(); toast('카메라 시점과 줌을 되돌렸어요'); });
+
+$('#btnShotQuick').addEventListener('click', exportPng);
+$('#btnPngHd').addEventListener('click', exportPng);
+$('#btnRecQuick').addEventListener('click', () => startRecording(5));
+$('#btnRec5').addEventListener('click', () => startRecording(5));
+$('#btnRec10').addEventListener('click', () => startRecording(10));
+$('#btnRecStop').addEventListener('click', stopRecording);
+$('#btnGoExport').addEventListener('click', () => setTab('export'));
+
+$('#btnPresetSave').addEventListener('click', savePreset);
+$('#btnJsonExport').addEventListener('click', exportJson);
+$('#btnJsonCopy').addEventListener('click', copyJson);
+$('#btnJsonImport').addEventListener('click', importJson);
+
+/* ────────── PWA 설치 버튼 ────────── */
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installEvt = e;
+  $('#installBtn').hidden = false;
+});
+$('#installBtn').addEventListener('click', async () => {
+  if (!installEvt) return;
+  installEvt.prompt();
+  try { await installEvt.userChoice; } catch (e) { /* 무시 */ }
+  installEvt = null;
+  $('#installBtn').hidden = true;
+});
+
+/* ────────── 루프 ────────── */
+let lastFrame = 0, fpsWinStart = 0, fpsWinFrames = 0, lowPower = false, slowWins = 0, startedAt = 0;
+function nowT() { return (performance.now() - startedAt) / 1000; }
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (exporting) { lastFrame = now; return; }
+  const dt = now - lastFrame;
+  if (lowPower && dt < 32) return;
+  lastFrame = now;
+  const t = (now - startedAt) / 1000;
+  DBG.reveal = renderScene(ctx, dispW, dispH, dispScale, t);
+  DBG.frames++; DBG.t = t;
+  fpsWinFrames++;
+  if (!fpsWinStart) fpsWinStart = now;
+  if (now - fpsWinStart >= 600) {
+    const fps = Math.round(fpsWinFrames * 1000 / (now - fpsWinStart));
+    fpsWinStart = now; fpsWinFrames = 0;
+    DBG.fps = fps;
+    if (!lowPower) {
+      if (fps < 38) { slowWins++; if (slowWins >= 2) { lowPower = true; DBG.lowPower = true; } }
+      else slowWins = 0;
+    }
+    const el = $('#vpFps');
+    if (el) el.textContent = (lowPower ? Math.min(fps, 30) : fps) + ' fps' + (lowPower ? ' · 저전력' : '');
+  }
+}
+
+/* ────────── 서비스워커 ────────── */
+/* SW-REG-START */
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+/* SW-REG-END */
+
+/* ────────── 디버그 · 검수용 인터페이스 ────────── */
+function samplePixels() {
+  const w = canvas.width, h = canvas.height;
+  const d = ctx.getImageData(0, 0, w, h).data;
+  let r = 0, g = 0, b = 0, n = 0, hash = 0;
+  const step = Math.max(4, Math.floor(w * h / 4000)) * 4;
+  for (let i = 0; i < d.length; i += step) {
+    r += d[i]; g += d[i + 1]; b += d[i + 2]; n++;
+    hash = (hash * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) | 0;
+  }
+  return { r: Math.round(r / n), g: Math.round(g / n), b: Math.round(b / n), n: n, hash: hash };
+}
+window.__cine = {
+  info() {
+    const sc = getScene(state.scene);
+    return {
+      state: snapshotState(), orbit: { yaw: orbit.yaw, pitch: orbit.pitch },
+      frames: DBG.frames, fps: DBG.fps, lowPower: lowPower, reveal: DBG.reveal, tab: DBG.tab,
+      canvas: { w: canvas.width, h: canvas.height, cssW: canvas.style.width, cssH: canvas.style.height },
+      disp: { w: dispW, h: dispH, scale: dispScale }, faces: sc.faces.length, ground: sc.ground.length,
+      cam: [Math.round(CAM.x * 100) / 100, Math.round(CAM.y * 100) / 100, Math.round(CAM.z * 100) / 100],
+      recSupported: recSupported(), recording: !!recorder, exporting: exporting,
+      lastPng: DBG.lastPng, lastWebm: DBG.lastWebm, revealLen: Array.from(((state.billboard || '').trim() || 'HOUSE ON')).length
+    };
+  },
+  sample: samplePixels,
+  renderAt(w, h, t) { canvas.width = w; canvas.height = h; renderScene(ctx, w, h, 1, t === undefined ? nowT() : t); return samplePixels(); }
+};
+
+/* ────────── 시작 ────────── */
+function init() {
+  syncControls();
+  renderPresets();
+  layoutCanvas();
+  startedAt = performance.now();
+  lastFrame = startedAt;
+  if (window.ResizeObserver) {
+    try { new ResizeObserver(() => layoutCanvas()).observe(shell); } catch (e) { /* 무시 */ }
+  }
+  window.addEventListener('resize', () => layoutCanvas());
+  window.addEventListener('orientationchange', () => setTimeout(layoutCanvas, 200));
+  if (!recSupported()) {
+    setStatus('recStatus', 'idle', '이 브라우저는 영상 녹화를 지원하지 않아요. PNG 스틸컷은 저장할 수 있습니다.');
+  }
+  requestAnimationFrame(loop);
+}
+init();
+</script>
+</body>
+</html>
