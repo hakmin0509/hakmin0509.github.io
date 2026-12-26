@@ -68,15 +68,15 @@
 
 ## 파일
 
-- `template.html` + `styles.css` + `app.js` → `build.py` → `index.html` (앱 본체, 단일 파일, 외부 라이브러리 0, 약 152KB)
+- `template.html` + `styles.css` + `app.js` → `build.py` → `index.html` (앱 본체, 단일 파일, 외부 라이브러리 0, 약 183KB)
 - `intro.html` — 소개 페이지 (실제 앱 스크린샷 8장, 섹션 11개, 논문 6편·FAQ 6개)
 - `build_standalone.py` → `/workspace/downloads/탈모_케어_노트.html`
 - `manifest.json`, `sw.js` — PWA (`hair-care-v2`)
 - `icons/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `icon.svg` — `work/hair-care/make_icons.py`로 생성
 - `assets/intro/*.png` — 1440 데스크톱·390 모바일·요소 카드 실제 캡처 8장(사진 화면의 사진은 기능 설명용 합성 예시 그림)
-- `assets/live/*.png` — 라이브 스크린샷 4장(`live-desktop-1440`, `live-mobile-390`, `live-intro-1440`, `live-hub-card-1440`)
+- `assets/live/*.png` — 라이브 스크린샷 6장(`live-desktop-1440`, `live-mobile-390`, `live-intro-1440`, `live-hub-card-1440`, `live-camera-1440`, `live-camera-390` — 카메라 화면은 Chromium 가짜 카메라 장치로 라이브 페이지에서 촬영한 화면)
 - `assets/test/*.png` — 로컬 테스트 캡처
-- `/workspace/work/hair-care/` — 아이콘·픽스처 생성, 캡처, 테스트 5종(local·intro·standalone·hub·live), 로그
+- `/workspace/work/hair-care/` — 아이콘·픽스처 생성, 캡처, 테스트 7종(local·camera·intro·standalone·hub·live·live_camera), 로그
 
 ## 검수 (로컬·라이브)
 
@@ -85,7 +85,8 @@
 - `work/hair-care/intro_test.py` — intro **80개 체크 통과**: h1 2줄·40~64px, 섹션 ≥8, 앵커·외부 링크 5개 rel, 사실 수치(1개 미만·2개 미만·96.95·38.62·27.9±12.2·52.2±28.5·125.5±62.7·AUC 0.957 등)와 면책, 이미지 8장 실제 치수 일치·alt, 1440/1024/768/390/320 넘침 0, 390 h1 2줄·버튼 전체 너비, 대비 위반 0, 콘솔 오류 0
 - `work/hair-care/standalone_test.py` — PC 단독 HTML(file://) **35개 체크 통과**: standalone-file 메타, manifest 제거·아이콘 인라인·intro 절대주소, SW 미등록, 저장·새로고침 유지, 사진·고스트·슬라이더, 루틴·쉐딩기·부작용·두피, 리포트·복사 텍스트·인쇄, 320/390/1280 넘침 0, 콘솔 오류 0
 - `work/hair-care/hub_test.py` — 허브 **31개 체크 통과**: DOM 카드 36·건강/운동 10(학습/코칭 5·유틸/게임 16·사업 5), 칩=DOM, hero·og·meta 갱신, 새 카드 링크·아이콘 200, 건강 필터 10개 표시, sitemap 2항목, 서빙 파일 200, 390 넘침 0
-- `work/hair-care/live_test.py` — GitHub Pages 라이브 **63개 체크 통과**: 앱·소개·허브·아이콘·소개 이미지 HTTP 200, SW 활성·캐시 `hair-care-v1`, manifest, 예시 타일, 저장·새로고침 유지, 사진 고스트·비교 슬라이더, 쉐딩기 21일→쉐딩기, 두피 5/12 관리 필요, 리포트·루틴·사진·부작용·복사, 논문 6편, 초기화, 390 하단 탭 바·넘침 0, 소개 이미지 8장 로드·섹션·h1 2줄, 허브 36/10·필터, 콘솔 오류 0
-- 라이브 스크린샷: `projects/hair-care/assets/live/live-desktop-1440.png`, `live-mobile-390.png`, `live-intro-1440.png`, `live-hub-card-1440.png`
+- `work/hair-care/live_test.py` — GitHub Pages 라이브 **63개 체크 통과**: 앱·소개·허브·아이콘·소개 이미지 HTTP 200, SW 활성·캐시 `hair-care-v2`, manifest, 예시 타일, 저장·새로고침 유지, 사진 고스트·비교 슬라이더, 쉐딩기 21일→쉐딩기, 두피 5/12 관리 필요, 리포트·루틴·사진·부작용·복사, 논문 6편, 초기화, 390 하단 탭 바·넘침 0, 소개 이미지 8장 로드·섹션·h1 2줄, 허브 36/10·필터, 콘솔 오류 0
+- `work/hair-care/live_camera_test.py` — 라이브 카메라 **22개 체크 통과**: 라이브 index·sw HTTP 200, 캐시 `hair-care-v2`, 📷 카메라로 찍기 버튼·사진 고르기·capture 폴백 입력, M자 전면 카메라 열림·첫 사진 가이드, 셔터 캡처 640×480 JPEG·상태·메모 저장·스트림 종료, 다시 열기 고스트 40%·슬라이더 55%·전환·닫기 종료, 권한 거부 배너·폴백 버튼, 390 촬영 저장·고스트 표시·넘침 0·하단 탭 바·콘솔 오류 0 (라이브 스크린샷 2장 촬영)
+- 라이브 스크린샷: `projects/hair-care/assets/live/live-desktop-1440.png`, `live-mobile-390.png`, `live-intro-1440.png`, `live-hub-card-1440.png`, `live-camera-1440.png`, `live-camera-390.png`
 - `impeccable detect --json`: index 0 · intro 0 · 폴더 0 · 단일 HTML 0 (카메라 UI 추가 후 재확인 0)
-- 커밋: `04ff4e3` (앱·소개·허브·sitemap 배포), 이후 카메라 촬영·고스트 기능 및 `hair-care-v2` 배포 커밋 참조
+- 커밋: `04ff4e3` (앱·소개·허브·sitemap 배포), `cec8b11` (📷 카메라로 찍기·실시간 고스트·`hair-care-v2` 배포)
