@@ -53,4 +53,6 @@
 - 로컬 Playwright 149/149 PASS (`assets/test/local-test.log`) — 조건 변경 재계산, 백분위·차이, 기준표 편집 검증·저장·되돌리기, 계산기, 오퍼 비교·배지·차이, 협상 목표·멘트 복사(클립보드 일치), JSON 내보내기·불러오기·잘못된 파일·초기화, 탭 키보드, 설치 다이얼로그, SW active·캐시, 5해상도×4탭 넘침 0, 터치 타깃 ≥44px, 콘솔 에러 0.
 - 소개 페이지 28/28 PASS (`assets/test/intro-test.log`), PC 단독 HTML 25/25 PASS (`assets/test/standalone-test.log`), 허브 21/21 PASS (`assets/test/hub-test.log`).
 - impeccable detect: index.html · intro.html · 프로젝트 폴더 · 단독 HTML 모두 0건 (`assets/test/detect-*.json`).
-- 라이브 검증 결과는 아래 표 참고(`assets/test/live-test.log`).
+- 라이브 검증 42/42 PASS (`assets/test/live-test.log`): HTTP 200(앱·소개·허브·manifest·sw·아이콘·소개 스크린샷), SW `salary-benchmark-v1` active·캐시 8개, 초기 시세 6,800·직무/연차 변경 재계산, 계산기 7,240/493.4/9.4%, 오퍼 배지, 협상 목표·멘트 복사(클립보드 일치), JSON 내보내기, 5해상도×4탭 넘침 0, 콘솔·요청 에러 0, 허브 카드 37·유틸 필터 17.
+- 라이브 스크린샷: `assets/live/live-desktop-1440.png`, `assets/live/live-mobile-390.png`, `assets/live/live-intro-1440.png` (+ `live-mobile-result-390.png`, `live-mobile-offers-390.png`, `live-hub-card-1440.png`, `live-desktop-full-1440.png`).
+- 커밋: `d87967b` (앱·허브·sitemap) → 이후 README·라이브 스크린샷 커밋 (hakmin0509.github.io-repo main).
