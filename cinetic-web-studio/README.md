@@ -1,6 +1,6 @@
 # 키네틱 런칭 영상 스튜디오 (Cinetic Web Studio) v1.0
 
-> GitHub Pages 배포: `d0480c5`·`e6f3011` · 검수 로컬 116/116 · 소개 20/20 · 단독 HTML 33/33 · 허브 23/23 · 라이브 52/52 · impeccable 0건 (허브 DOM 재집계: 내 커밋 시점 전체 49 · 유틸/게임 26 → 동시 작업 시네마틱 3D 씬 스튜디오 합류 후 라이브 전체 50 · 유틸/게임 27)
+> GitHub Pages 배포: `d0480c5`·`e6f3011` · 검수 로컬 117/117 · 소개 20/20 · 단독 HTML 33/33 · 허브 23/23 · 라이브 52/52 · impeccable 0건 (허브 DOM 재집계: 내 커밋 시점 전체 49 · 유틸/게임 26 → 동시 작업 시네마틱 3D 씬 스튜디오 합류 후 라이브 전체 50 · 유틸/게임 27)
 
 `Leonxlnx/cinetic`(Cinetic v3)의 키네틱 타이포그래피·잉크 스플래시·비트 컷 모션 디자인 원리를 브라우저에서 문구와 잉크 팔레트만 바꿔 바로 재생하고 MP4/WebM/PNG로 저장하는 **「키네틱 런칭 영상 스튜디오 (Cinetic Web Studio)」** — 외부 라이브러리 0의 단일 `index.html` + PWA. **피클 미니앱에는 등록하지 않음.**
 
@@ -84,14 +84,14 @@ downloads/키네틱_런칭_영상_스튜디오.html           PC용 단독 HTML(
 
 | 검수 | 스크립트 | 결과 |
 |---|---|---|
-| 로컬 전수(정적 S01–S23 + 브라우저 B01–B72 + 모바일 M01–M08) | `assets/test/tmp-cine-local-test.py` → `local-test.log` | **116/116 PASS** |
+| 로컬 전수(정적 S01–S23 + 브라우저 B01–B72 + B08b + 모바일 M01–M08) | `assets/test/tmp-cine-local-test.py` → `local-test.log` | **117/117 PASS** |
 | 소개 페이지(`intro.html`) | `assets/test/tmp-cine-intro-test.py` → `intro-test.log` | **20/20 PASS** |
 | PC 단독 HTML(`file://`) | `assets/test/tmp-cine-standalone-test.py` → `standalone-test.log` | **33/33 PASS** |
 | 앱 모음 허브 카드·카운트·sitemap | `assets/test/tmp-cine-hub-test.py` → `hub-test.log` | **23/23 PASS** |
 | 라이브(GitHub Pages) HTTP·SW·Playwright·스크린샷 | `assets/test/tmp-cine-live-test.py` → `assets/live/live-test.log` | **52/52 PASS** |
 | `impeccable detect --json` | `assets/test/detect-*.json` | index 0 · intro 0 · 단독 0 · 허브 0 · 폴더 0 |
 
-- **로컬 전수가 확인한 것**: 5종 프리셋 전환(훅·숫자·캔버스 변경) / 4종 팔레트 전환(캔버스 결과 4종 모두 다름) / 3종 비율 전환(1080×1920·1920×1080·1080×1080) / 8개 입력칸 수정 → 상태·현재 컷 캔버스·Cut 2·3·5까지 반영 / 프로젝트 저장·같은 이름 덮어쓰기·불러오기·삭제·새로고침 유지 / JSON 백업·복원·깨진 JSON 거부 / PNG 다운로드(9:16·16:9 해상도 실측) / 12.5초 WebM 녹화(파일 크기·EBML 헤더·완료 상태·버튼 잠금) / 코드 복사(클립보드 실제 값 일치)·.py 저장·팔레트에 따른 코드 갱신 / Web Audio `running`·스텝 재생·일시정지 시 정지 / 서비스워커 active·scope / 1440·1024·768·390·320 × 4탭 넘침 0 / 대비 위반 0 / 터치 타깃 44px / 콘솔 에러 0 / 외부 요청 0.
+- **로컬 전수가 확인한 것**: 재생/일시정지 아이콘·소리 아이콘 전환(B08b·B20·B21) / 5종 프리셋 전환(훅·숫자·캔버스 변경) / 4종 팔레트 전환(캔버스 결과 4종 모두 다름) / 3종 비율 전환(1080×1920·1920×1080·1080×1080) / 8개 입력칸 수정 → 상태·현재 컷 캔버스·Cut 2·3·5까지 반영 / 프로젝트 저장·같은 이름 덮어쓰기·불러오기·삭제·새로고침 유지 / JSON 백업·복원·깨진 JSON 거부 / PNG 다운로드(9:16·16:9 해상도 실측) / 12.5초 WebM 녹화(파일 크기·EBML 헤더·완료 상태·버튼 잠금) / 코드 복사(클립보드 실제 값 일치)·.py 저장·팔레트에 따른 코드 갱신 / Web Audio `running`·스텝 재생·일시정지 시 정지 / 서비스워커 active·scope / 1440·1024·768·390·320 × 4탭 넘침 0 / 대비 위반 0 / 터치 타깃 44px / 콘솔 에러 0 / 외부 요청 0.
 - **라이브가 확인한 것**: 18개 경로 HTTP 200, 라이브 파일 = 저장소 바이트 일치, SW `cinetic-web-studio-v1` active·scope·캐시, 5컷 렌더·팔레트·비율·프리셋·대본 수정·프로젝트 새로고침 유지·삭제, 코드 복사, PNG 1080×1920, 12.5초 WebM(3.09MB) 다운로드, 가이드, 오프라인 재로드(SW 캐시 껍데기), 허브 카드 노출, 소개 페이지 이미지 전부 로드, 모바일 390 넘침 0, 콘솔 에러 0.
 
 ## 라이브 스크린샷

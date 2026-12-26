@@ -184,6 +184,7 @@ try:
         page.click('#playBtn'); page.wait_for_timeout(100)
         s1 = state(page)
         check("B08 일시정지 버튼", s1['playing'] is False and page.text_content('#playLabel') == '재생' and page.get_attribute('#playBtn', 'aria-pressed') == 'false', (s1['playing'], page.text_content('#playLabel')))
+        check("B08b 일시정지 아이콘 전환(재생 아이콘 보임·일시정지 숨김)", page.locator('#icoPlay').is_visible() and not page.locator('#icoPause').is_visible())
         hashes = {}; sizes = {}
         for i, t in enumerate([1.8, 4.8, 7.9, 8.9, 11.4]):
             page.evaluate(f"() => window.CineticStudio.setTime({t})"); page.wait_for_timeout(60)
@@ -235,9 +236,9 @@ try:
         # ── 소리 토글·오디오 ──
         check("B19 소리 버튼 초기 켜짐", page.get_attribute('#soundBtn', 'aria-pressed') == 'true' and page.text_content('#soundLabel') == '소리 켜짐')
         page.click('#soundBtn'); page.wait_for_timeout(60)
-        check("B20 소리 끄기", state(page)['sound'] is False and page.text_content('#soundLabel') == '소리 꺼짐' and page.get_attribute('#soundBtn', 'aria-pressed') == 'false')
+        check("B20 소리 끄기", state(page)['sound'] is False and page.text_content('#soundLabel') == '소리 꺼짐' and page.get_attribute('#soundBtn', 'aria-pressed') == 'false' and page.locator('#icoSoundOff').is_visible() and not page.locator('#icoSoundOn').is_visible())
         page.click('#soundBtn'); page.wait_for_timeout(60)
-        check("B21 소리 다시 켜기", state(page)['sound'] is True and page.text_content('#soundLabel') == '소리 켜짐')
+        check("B21 소리 다시 켜기", state(page)['sound'] is True and page.text_content('#soundLabel') == '소리 켜짐' and page.locator('#icoSoundOn').is_visible() and not page.locator('#icoSoundOff').is_visible())
         page.evaluate("() => window.CineticStudio.setTime(0)")
         page.click('#playBtn'); page.wait_for_timeout(900)
         a = state(page)['audio']
