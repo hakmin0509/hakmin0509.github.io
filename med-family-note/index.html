@@ -1,0 +1,2410 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#F2F4F6">
+<meta name="color-scheme" content="light">
+<meta name="description" content="가족이 함께 보는 복약·진료 1장 노트. 4대 시간대 복약 체크, 진료 1장 메모와 다음 예약 D-Day, 어르신 큰 글씨·음성 읽어 주기, 카톡 공유용 1장 요약 텍스트와 이미지 카드. 기록은 기기 안에만 저장됩니다.">
+<meta name="app-version" content="v1.0">
+<title>복약·진료 1장 노트 · 가족이 함께 보는 오늘의 약과 진료 메모</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="복약·진료 노트">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F766E'/%3E%3Crect x='7' y='6' width='18' height='20' rx='4' fill='%23fff'/%3E%3Crect x='10.5' y='15' width='11' height='2.2' rx='1.1' fill='%23C9D4DE'/%3E%3Cpath d='M16 23.2l-2.6-2.4M16 23.2l4-4.2' stroke='%230F766E' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<style>
+:root{
+  --sans: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ground: #F2F4F6;
+  --card: #FFFFFF;
+  --fill: #E9EDF1;
+  --fill-2: #D3DAE1;
+  --text: #191F28;
+  --quiet: #4E5968;
+  --faint: #5B6675;
+  --line: rgba(25, 31, 40, .08);
+  --line-2: rgba(25, 31, 40, .2);
+  --accent: #0F766E;
+  --accent-strong: #0B5F58;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #E0F2EF;
+  --accent-soft-2: #CDEAE5;
+  --accent-on-soft: #0B5F58;
+  --ok: #0B6B46;
+  --ok-soft: #DDF3E9;
+  --ok-ink: #0A5638;
+  --warn: #8A5A00;
+  --warn-soft: #FCEFD3;
+  --warn-ink: #6B4600;
+  --bad: #B42318;
+  --bad-soft: #FDECEA;
+  --bad-ink: #8A1C13;
+  --shadow: 0 1px 2px rgba(25, 31, 40, .04), 0 6px 18px rgba(25, 31, 40, .05);
+  --r-card: 1.375rem;
+  --r-btn: 0.875rem;
+  --r-field: 0.75rem;
+  --tabbar-h: 4rem;
+}
+html{ font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+html.big-text{ font-size: 18.5px; }
+*, *::before, *::after{ box-sizing: border-box; }
+body{
+  margin: 0; background: var(--ground); color: var(--text);
+  font-family: var(--sans); font-size: 1rem; line-height: 1.55;
+  -webkit-font-smoothing: antialiased; word-break: keep-all; overflow-wrap: break-word;
+}
+body.modal-open{ overflow: hidden; }
+h1, h2, h3, h4, p, ul, ol, dl, dd, dt, figure{ margin: 0; }
+ul, ol{ padding: 0; list-style: none; }
+img{ max-width: 100%; display: block; }
+button, input, select, textarea{ font: inherit; color: inherit; }
+button{ cursor: pointer; }
+a{ color: inherit; }
+button, a, [role="button"]{ touch-action: manipulation; }
+button, .tab, .pchip, .switch, .bigtoggle{ user-select: none; -webkit-user-select: none; }
+input, textarea, select{ font-size: 1rem; }
+::selection{ background: var(--accent-soft-2); color: var(--text); }
+:focus-visible{ outline: 3px solid var(--accent); outline-offset: 2px; }
+[hidden]{ display: none !important; }
+.sr-only{ position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.skip{ position: absolute; left: 1rem; top: -4rem; z-index: 80; padding: .75rem 1rem; border-radius: .75rem; background: var(--text); color: var(--ground); font-size: .9375rem; font-weight: 700; text-decoration: none; transition: top 160ms var(--ease-out); }
+.skip:focus{ top: .75rem; }
+
+/* ── 상단 바 ─────────────────────────────── */
+.topbar{ background: var(--ground); padding-top: env(safe-area-inset-top); }
+.topbar-in{ max-width: 1180px; margin: 0 auto; min-height: 3.75rem; padding: .5rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.brand{ display: flex; align-items: center; gap: .625rem; min-width: 0; }
+.brand-mark{ width: 2.25rem; height: 2.25rem; border-radius: .7rem; background: var(--accent); color: #fff; display: grid; place-items: center; flex-shrink: 0; }
+.brand-mark svg{ width: 1.375rem; height: 1.375rem; }
+.brand-text{ min-width: 0; display: flex; flex-direction: column; }
+.brand-name{ font-size: 1.0625rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap; }
+.brand-sub{ font-size: .75rem; color: var(--faint); line-height: 1.35; white-space: nowrap; }
+.bigtoggle{ display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: 0 .875rem; border-radius: 999px; border: 1px solid var(--line-2); background: var(--card); color: var(--text); font-size: .875rem; font-weight: 700; white-space: nowrap; flex-shrink: 0; transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 140ms var(--ease-out); }
+.bigtoggle:active{ transform: scale(.97); }
+.bigtoggle[aria-pressed="true"]{ background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.bigtoggle-glyph{ font-size: 1.0625rem; font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+.bigtoggle-glyph small{ font-size: .6875rem; font-weight: 700; margin-left: .0625rem; }
+
+.profilebar{ border-bottom: 1px solid var(--line); }
+.profilebar-in{ max-width: 1180px; margin: 0 auto; padding: .25rem 1.5rem .75rem; display: flex; align-items: center; gap: .5rem; }
+.profilebar-label{ font-size: .8125rem; font-weight: 700; color: var(--faint); flex-shrink: 0; }
+.profilechips{ display: flex; gap: .375rem; min-width: 0; flex: 1 1 auto; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px; }
+.profilechips::-webkit-scrollbar{ display: none; }
+.pchip{ display: inline-flex; align-items: center; gap: .3rem; min-height: 2.75rem; padding: 0 .9375rem; border-radius: 999px; border: 1px solid var(--line-2); background: var(--card); color: var(--quiet); font-size: .875rem; font-weight: 700; white-space: nowrap; flex-shrink: 0; transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 140ms var(--ease-out); }
+.pchip .pchip-name{ font-weight: 600; }
+.pchip[aria-pressed="true"]{ background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.pchip:active{ transform: scale(.97); }
+.pchip-add{ border-style: dashed; background: transparent; color: var(--quiet); padding: 0 .8125rem; }
+@media (max-width: 600px){
+  .topbar-in{ padding: .375rem 1.25rem; }
+  .brand-sub{ display: none; }
+  .profilebar-in{ padding: .25rem 1.25rem .625rem; }
+  .profilebar-label{ display: none; }
+}
+@media (max-width: 359px){
+  .brand-name{ font-size: .9375rem; }
+  .bigtoggle-label{ display: none; }
+  .bigtoggle{ padding: 0 .75rem; }
+}
+html.big-text .brand-name{ font-size: .9375rem; }
+html.big-text .brand-text{ overflow: hidden; }
+html.big-text .brand-name{ overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 600px){
+  html.big-text .bigtoggle-label{ display: none; }
+  html.big-text .bigtoggle{ padding: 0 .75rem; }
+}
+@media (max-width: 359px){
+  html.big-text .brand-name{ font-size: .8125rem; }
+}
+
+/* ── 본문 ─────────────────────────────── */
+.main{ max-width: 1180px; margin: 0 auto; padding: .875rem 1.5rem calc(var(--tabbar-h) + 2.25rem + env(safe-area-inset-bottom)); }
+.layout{ display: flex; flex-direction: column; gap: .875rem; }
+.col{ display: flex; flex-direction: column; gap: .875rem; min-width: 0; }
+.panel{ display: flex; flex-direction: column; gap: .75rem; min-width: 0; outline: none; scroll-margin-top: 8.5rem; }
+.panel-head{ padding: .125rem .25rem 0; }
+.panel-title{ font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.28; text-wrap: balance; }
+.panel-lead{ margin-top: .375rem; font-size: .9375rem; color: var(--quiet); line-height: 1.55; max-width: 60ch; text-wrap: pretty; }
+
+.card{ background: var(--card); border-radius: var(--r-card); padding: 1.375rem 1.5rem; box-shadow: var(--shadow); min-width: 0; }
+.card-head{ display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .375rem .75rem; margin-bottom: .75rem; }
+.card-title{ font-size: 1.0625rem; font-weight: 800; letter-spacing: -0.015em; line-height: 1.35; text-wrap: balance; }
+.card-meta{ font-size: .8125rem; font-weight: 600; color: var(--faint); font-variant-numeric: tabular-nums; }
+.card-note{ margin-top: .875rem; font-size: .8125rem; color: var(--faint); line-height: 1.55; text-wrap: pretty; }
+
+.btn{ display: inline-flex; align-items: center; justify-content: center; gap: .375rem; min-height: 3rem; padding: 0 1.25rem; border-radius: var(--r-btn); border: 1px solid transparent; font-size: .9375rem; font-weight: 700; line-height: 1.2; text-decoration: none; white-space: nowrap; transition: transform 140ms var(--ease-out), background-color 160ms ease, color 160ms ease, border-color 160ms ease; }
+.btn:active{ transform: scale(.97); }
+.btn:disabled{ opacity: .45; cursor: default; }
+.btn-primary{ background: var(--accent); color: var(--accent-ink); }
+.btn-soft{ background: var(--accent-soft); color: var(--accent-on-soft); }
+.btn-line{ background: var(--card); color: var(--text); border-color: var(--line-2); }
+.btn-danger-line{ background: var(--card); color: var(--bad-ink); border-color: var(--bad-ink); }
+.btn-danger-solid{ background: var(--bad); color: #FFFFFF; }
+.btn-sm{ min-height: 2.75rem; padding: 0 .875rem; font-size: .875rem; border-radius: .75rem; }
+
+/* ── 오늘의 약 ─────────────────────────── */
+.hero-top{ display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.hero-date{ font-size: .8125rem; font-weight: 700; color: var(--accent-strong); font-variant-numeric: tabular-nums; }
+.hero-who{ margin-top: .375rem; font-size: 1.375rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; text-wrap: balance; }
+.hero-cond{ margin-top: .125rem; font-size: .875rem; color: var(--quiet); line-height: 1.5; text-wrap: pretty; }
+.hero-progress{ margin-top: 1rem; }
+.hero-count{ display: flex; align-items: baseline; gap: .375rem; }
+.hero-count strong{ font-size: 2.5rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1; color: var(--accent-strong); font-variant-numeric: tabular-nums; }
+.hero-count span{ font-size: .9375rem; font-weight: 700; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.hero-msg{ margin: .25rem 0 .625rem; font-size: .9375rem; color: var(--quiet); line-height: 1.5; text-wrap: pretty; }
+.progress{ position: relative; height: .625rem; border-radius: 999px; background: var(--fill); overflow: hidden; }
+.progress-fill{ position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 999px; background: var(--accent); transition: width 260ms var(--ease-out); }
+
+.speak-btn{ display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: 0 .9375rem; border-radius: 999px; border: 0; background: var(--accent-soft); color: var(--accent-on-soft); font-size: .875rem; font-weight: 700; white-space: nowrap; flex-shrink: 0; transition: transform 140ms var(--ease-out), background-color 150ms ease, color 150ms ease; }
+.speak-btn svg{ width: 1.125rem; height: 1.125rem; flex-shrink: 0; }
+.speak-btn:active{ transform: scale(.97); }
+.speak-btn[aria-pressed="true"]{ background: var(--accent); color: var(--accent-ink); }
+
+.glance{ margin-top: 1rem; border-top: 1px solid var(--line); display: flex; flex-direction: column; }
+.glance-row{ display: flex; align-items: flex-start; gap: .625rem; width: 100%; padding: .75rem .25rem; border: 0; background: transparent; text-align: left; color: inherit; border-radius: .625rem; }
+.glance-row + .glance-row{ border-top: 1px solid var(--line); border-radius: 0; }
+.glance-body{ flex: 1; min-width: 0; }
+.glance-label{ display: block; font-size: .8125rem; font-weight: 700; color: var(--faint); line-height: 1.4; }
+.glance-value{ display: block; margin-top: .0625rem; font-size: .9375rem; font-weight: 700; line-height: 1.45; font-variant-numeric: tabular-nums; text-wrap: pretty; }
+.glance-sub{ display: block; font-size: .8125rem; color: var(--quiet); line-height: 1.45; text-wrap: pretty; }
+.glance-row svg{ width: 1.125rem; height: 1.125rem; color: var(--faint); flex-shrink: 0; margin-top: .25rem; }
+
+.slot + .slot{ margin-top: .875rem; padding-top: .875rem; border-top: 1px solid var(--line); }
+.slot-head{ display: flex; align-items: center; gap: .5rem; }
+.slot-title{ font-size: 1.0625rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.35; }
+.slot-count{ font-size: .8125rem; font-weight: 700; color: var(--faint); font-variant-numeric: tabular-nums; }
+.slot-add{ margin-left: auto; display: inline-flex; align-items: center; gap: .125rem; min-height: 2.75rem; padding: 0 .8125rem; border-radius: .625rem; border: 0; background: var(--accent-soft); color: var(--accent-on-soft); font-size: .8125rem; font-weight: 700; white-space: nowrap; transition: transform 140ms var(--ease-out), background-color 150ms ease; }
+.slot-add:active{ transform: scale(.97); }
+.dose-list{ margin-top: .25rem; display: flex; flex-direction: column; }
+.dose-item{ display: flex; align-items: flex-start; gap: .5rem; padding: .375rem 0; }
+.dose-item + .dose-item{ border-top: 1px solid var(--line); }
+.dose-check{ flex-shrink: 0; width: 2.75rem; height: 2.75rem; margin: -.25rem 0 -.25rem -.5rem; border: 0; border-radius: 50%; background: transparent; display: grid; place-items: center; color: #8A96A3; transition: transform 140ms var(--ease-out), color 150ms ease; }
+.dose-check svg{ width: 1.75rem; height: 1.75rem; }
+.dose-check path{ opacity: 0; }
+.dose-check:active{ transform: scale(.94); }
+.dose-item.is-done .dose-check{ color: var(--accent); }
+.dose-item.is-done .dose-check circle{ fill: var(--accent); stroke: var(--accent); }
+.dose-item.is-done .dose-check path{ opacity: 1; stroke: #FFFFFF; }
+.dose-info{ flex: 1; min-width: 0; padding-top: .125rem; }
+.dose-name{ font-size: 1rem; font-weight: 700; line-height: 1.45; text-wrap: pretty; }
+.dose-amt{ font-weight: 600; color: var(--quiet); font-size: .9375rem; }
+.dose-how{ margin-top: .0625rem; font-size: .875rem; color: var(--quiet); line-height: 1.45; }
+.dose-done{ font-weight: 700; color: var(--ok-ink); }
+.dose-caution{ display: flex; align-items: flex-start; gap: .25rem; margin-top: .1875rem; font-size: .8125rem; color: var(--warn-ink); line-height: 1.5; text-wrap: pretty; }
+.dose-caution svg{ flex-shrink: 0; width: .875rem; height: .875rem; margin-top: .1875rem; }
+.dose-edit{ flex-shrink: 0; width: 2.75rem; height: 2.75rem; margin: -.25rem -.5rem 0 0; border: 0; border-radius: .75rem; background: transparent; color: var(--faint); display: grid; place-items: center; }
+.dose-edit svg{ width: 1.125rem; height: 1.125rem; }
+.dose-edit:active{ background: var(--fill); }
+.dose-item.is-done .dose-name{ color: var(--quiet); }
+.slot-empty{ margin-top: .25rem; padding: .25rem 0; font-size: .875rem; color: var(--faint); line-height: 1.5; }
+
+.hist{ display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .25rem; margin-top: .25rem; }
+.hist-day{ display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .5rem .125rem; border-radius: .875rem; min-width: 0; }
+.hist-day.is-today{ background: var(--accent-soft); }
+.hist-dow{ font-size: .8125rem; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+.hist-date{ font-size: .75rem; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hist-track{ position: relative; width: .5rem; height: 3rem; border-radius: 999px; background: var(--fill); overflow: hidden; }
+.hist-day.is-today .hist-track{ background: #FFFFFF; }
+.hist-fill{ position: absolute; left: 0; right: 0; bottom: 0; border-radius: 999px; background: var(--accent); }
+.hist-day.is-empty .hist-fill{ background: var(--fill-2); }
+.hist-num{ font-size: .75rem; font-weight: 700; color: var(--quiet); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hist-day.is-today .hist-dow, .hist-day.is-today .hist-num{ color: var(--accent-on-soft); }
+
+/* ── 진료 메모 ─────────────────────────── */
+.appt-top{ display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.appt-label{ font-size: .8125rem; font-weight: 700; color: var(--faint); line-height: 1.4; }
+.appt-dday{ margin-top: .25rem; font-size: 2.5rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; color: var(--accent-strong); font-variant-numeric: tabular-nums; }
+.appt-dday.is-today{ color: var(--accent); }
+.appt-dday.is-past{ color: var(--warn-ink); }
+.appt-date{ margin-top: .25rem; font-size: 1.0625rem; font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums; text-wrap: pretty; }
+.appt-where{ margin-top: .125rem; font-size: .9375rem; color: var(--quiet); line-height: 1.5; text-wrap: pretty; }
+.appt-info{ margin-top: .875rem; padding-top: .75rem; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: .5rem; }
+.appt-info div{ display: flex; gap: .75rem; align-items: flex-start; }
+.appt-info dt{ flex-shrink: 0; width: 3.25rem; font-size: .8125rem; font-weight: 700; color: var(--faint); line-height: 1.6; }
+.appt-info dd{ flex: 1; min-width: 0; font-size: .9375rem; font-weight: 600; line-height: 1.55; text-wrap: pretty; }
+.chip{ display: inline-flex; align-items: center; padding: .125rem .5rem; border-radius: 999px; font-size: .8125rem; font-weight: 700; line-height: 1.45; white-space: nowrap; }
+.chip-warn{ background: var(--warn-soft); color: var(--warn-ink); }
+.chip-ok{ background: var(--ok-soft); color: var(--ok-ink); }
+.empty{ padding: .25rem 0 .125rem; }
+.empty p{ font-size: .9375rem; color: var(--quiet); line-height: 1.55; text-wrap: pretty; }
+.empty .btn{ margin-top: .75rem; }
+
+.clinic-hospital{ font-size: 1.125rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.4; text-wrap: pretty; }
+.clinic-meta{ margin-top: .125rem; font-size: .875rem; font-weight: 600; color: var(--faint); font-variant-numeric: tabular-nums; line-height: 1.5; text-wrap: pretty; }
+.clinic-dx{ margin-top: .75rem; padding: .75rem .875rem; border-radius: .875rem; background: var(--ground); }
+.clinic-dx-label{ display: block; font-size: .8125rem; font-weight: 700; color: var(--faint); }
+.clinic-dx p{ margin-top: .125rem; font-size: .9375rem; line-height: 1.6; text-wrap: pretty; }
+
+.todo-list, .q-list{ display: flex; flex-direction: column; }
+.check-item{ display: flex; align-items: flex-start; gap: .25rem; }
+.check-item + .check-item, .q-item + .q-item{ border-top: 1px solid var(--line); }
+.check-row{ display: flex; align-items: flex-start; gap: .625rem; flex: 1; min-width: 0; min-height: 2.75rem; padding: .625rem 0; cursor: pointer; }
+.check-row input{ width: 1.375rem; height: 1.375rem; margin: .125rem 0 0; flex-shrink: 0; accent-color: var(--accent); cursor: pointer; }
+.check-text{ font-size: .9375rem; font-weight: 600; line-height: 1.5; text-wrap: pretty; }
+.check-row input:checked + .check-text{ color: var(--faint); text-decoration: line-through; }
+.q-item{ display: flex; align-items: flex-start; gap: .625rem; padding: .625rem 0; }
+.q-dot{ flex-shrink: 0; width: .375rem; height: .375rem; border-radius: 50%; background: var(--accent); margin-top: .55rem; }
+.q-text{ flex: 1; min-width: 0; font-size: .9375rem; font-weight: 600; line-height: 1.5; text-wrap: pretty; }
+.del-btn{ flex-shrink: 0; width: 2.75rem; height: 2.75rem; margin: -.125rem -.5rem 0 0; border: 0; border-radius: .75rem; background: transparent; color: var(--faint); display: grid; place-items: center; }
+.del-btn svg{ width: 1.125rem; height: 1.125rem; }
+.del-btn:active{ background: var(--fill); }
+.list-empty{ padding: .5rem 0; font-size: .875rem; color: var(--faint); line-height: 1.5; text-wrap: pretty; }
+
+.add-row{ display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.add-row input{ flex: 1 1 11rem; min-width: 0; min-height: 3rem; padding: 0 .875rem; border-radius: var(--r-field); border: 1px solid var(--line-2); background: var(--ground); font-size: 1rem; }
+.add-row .btn, .add-row .voice-btn{ min-height: 3rem; }
+.memo-area{ display: block; width: 100%; min-height: 6rem; padding: .75rem .875rem; border-radius: var(--r-field); border: 1px solid var(--line-2); background: var(--ground); font-size: 1rem; line-height: 1.55; resize: vertical; }
+.add-row input::placeholder, .memo-area::placeholder, .field input::placeholder, .field textarea::placeholder{ color: var(--faint); opacity: 1; }
+
+.voice-btn{ display: inline-flex; align-items: center; justify-content: center; gap: .375rem; min-height: 2.75rem; padding: 0 .8125rem; border-radius: .75rem; border: 0; background: var(--accent-soft); color: var(--accent-on-soft); font-size: .875rem; font-weight: 700; line-height: 1.2; white-space: nowrap; flex-shrink: 0; transition: transform 140ms var(--ease-out), background-color 150ms ease, color 150ms ease; }
+.voice-btn svg{ width: 1.125rem; height: 1.125rem; flex-shrink: 0; }
+.voice-btn:active{ transform: scale(.97); }
+.voice-btn[aria-pressed="true"]{ background: var(--accent); color: var(--accent-ink); }
+.voice-btn[aria-pressed="true"] svg{ animation: micPulse 1.1s ease-in-out infinite; }
+@keyframes micPulse{ 0%, 100%{ opacity: 1; } 50%{ opacity: .35; } }
+.voice-status{ margin-top: .375rem; font-size: .8125rem; font-weight: 600; color: var(--accent-strong); line-height: 1.45; text-wrap: pretty; }
+.voice-status:empty{ display: none; }
+.voice-status.is-error{ color: var(--bad-ink); }
+
+/* ── 카톡 공유 ─────────────────────────── */
+.share-pre{ margin: 0; padding: .875rem 1rem; border-radius: .875rem; background: var(--ground); font-family: inherit; font-size: .875rem; line-height: 1.6; white-space: pre-wrap; word-break: break-word; max-height: 19rem; overflow-y: auto; color: var(--text); font-variant-numeric: tabular-nums; }
+.share-actions{ display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .875rem; }
+.share-actions .btn{ flex: 1 1 8.5rem; }
+.canvas-wrap{ display: flex; justify-content: center; }
+#shareCanvas{ width: 100%; max-width: 18rem; height: auto; aspect-ratio: 4 / 5; border-radius: 1rem; box-shadow: var(--shadow); background: var(--ground); display: block; }
+
+/* ── 설정 ─────────────────────────────── */
+.profile-list{ display: flex; flex-direction: column; }
+.profile-row{ display: flex; align-items: center; gap: .75rem; padding: .75rem 0; }
+.profile-row + .profile-row{ border-top: 1px solid var(--line); }
+.profile-row:first-child{ padding-top: 0; }
+.pr-body{ flex: 1; min-width: 0; }
+.pr-name{ font-size: 1rem; font-weight: 700; line-height: 1.4; text-wrap: pretty; }
+.pr-active{ display: inline-block; margin-left: .375rem; padding: .0625rem .4375rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent-on-soft); font-size: .75rem; font-weight: 700; vertical-align: middle; white-space: nowrap; }
+.pr-meta{ margin-top: .125rem; font-size: .8125rem; color: var(--quiet); line-height: 1.45; text-wrap: pretty; }
+.pr-actions{ display: flex; gap: .375rem; flex-shrink: 0; }
+.pr-actions .btn-sm{ padding: 0 .75rem; }
+.set-row{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .625rem 1rem; padding: .875rem 0; }
+.set-row + .set-row{ border-top: 1px solid var(--line); }
+.set-text{ flex: 1 1 15rem; min-width: 0; }
+.set-name{ font-size: .9375rem; font-weight: 700; line-height: 1.45; }
+.set-desc{ margin-top: .125rem; font-size: .8125rem; color: var(--quiet); line-height: 1.5; text-wrap: pretty; }
+.switch{ position: relative; flex-shrink: 0; width: 3.5rem; height: 2.125rem; border-radius: 999px; border: 0; background: var(--fill-2); transition: background-color 160ms ease, transform 140ms var(--ease-out); }
+.switch-knob{ position: absolute; top: .1875rem; left: .1875rem; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform 180ms var(--ease-out); }
+.switch[aria-checked="true"]{ background: var(--accent); }
+.switch[aria-checked="true"] .switch-knob{ transform: translateX(1.375rem); }
+.switch:active{ transform: scale(.97); }
+
+.paper-list{ display: flex; flex-direction: column; margin-top: .5rem; }
+.paper-item + .paper-item{ border-top: 1px solid var(--line); }
+.paper{ display: block; width: 100%; text-align: left; border: 0; background: transparent; padding: .8125rem .25rem; border-radius: .75rem; }
+.paper-ref{ display: block; font-size: .8125rem; font-weight: 700; color: var(--accent-strong); line-height: 1.45; }
+.paper-title{ display: block; margin-top: .1875rem; font-size: .9375rem; font-weight: 800; line-height: 1.45; letter-spacing: -0.01em; text-wrap: pretty; }
+.paper-find{ display: block; margin-top: .25rem; font-size: .875rem; color: var(--quiet); line-height: 1.55; text-wrap: pretty; }
+.paper-more{ display: inline-flex; align-items: center; gap: .25rem; margin-top: .375rem; font-size: .8125rem; font-weight: 700; color: var(--accent-strong); }
+.paper-more svg{ width: .875rem; height: .875rem; }
+.oss-list{ margin-top: .875rem; padding-top: .5rem; border-top: 1px solid var(--line); display: flex; flex-direction: column; }
+.oss-item{ display: flex; flex-direction: column; gap: .125rem; padding: .625rem 0; min-height: 2.75rem; text-decoration: none; }
+.oss-item + .oss-item{ border-top: 1px solid var(--line); }
+.oss-name{ font-size: .875rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.oss-desc{ font-size: .8125rem; color: var(--quiet); line-height: 1.5; }
+.danger-actions{ display: flex; flex-wrap: wrap; gap: .5rem; }
+.disclaimer{ margin-top: .875rem; padding: .875rem 1rem; border-radius: 1rem; background: var(--ground); font-size: .8125rem; color: var(--quiet); line-height: 1.6; text-wrap: pretty; }
+.disclaimer strong{ display: block; color: var(--text); font-weight: 700; margin-bottom: .25rem; }
+.disclaimer p + p{ margin-top: .5rem; }
+
+/* ── 모바일 하단 탭 ─────────────────────── */
+.tabbar{ position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.tabbar-in{ max-width: 44rem; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tab{ display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; min-height: var(--tabbar-h); padding: .375rem .25rem .5rem; border: 0; background: transparent; color: var(--faint); font-size: .75rem; font-weight: 700; line-height: 1.2; transition: color 140ms ease; }
+.tab svg{ width: 1.5rem; height: 1.5rem; }
+.tab[aria-selected="true"]{ color: var(--accent); }
+
+.site-foot{ max-width: 1180px; margin: 1.25rem auto 0; padding: 1.25rem 1.5rem calc(var(--tabbar-h) + 1.75rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); font-size: .8125rem; color: var(--faint); line-height: 1.6; }
+.site-foot p + p{ margin-top: .25rem; }
+.site-foot a{ color: var(--accent-strong); font-weight: 700; text-underline-offset: 3px; }
+
+/* ── 모달 ─────────────────────────────── */
+dialog.modal{ border: 0; padding: 0; margin: auto; width: min(34rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); border-radius: 1.5rem; background: var(--card); color: var(--text); box-shadow: 0 24px 64px rgba(15, 23, 32, .28); overflow: hidden; }
+dialog.modal::backdrop{ background: rgba(15, 23, 32, .5); }
+dialog.modal[open]{ animation: modalIn 200ms var(--ease-out); }
+dialog.modal::backdrop{ animation: backdropIn 200ms ease; }
+@keyframes modalIn{ from{ opacity: 0; transform: scale(.96); } }
+@keyframes backdropIn{ from{ opacity: 0; } }
+.modal-in{ display: flex; flex-direction: column; max-height: calc(100dvh - 1.5rem); }
+.modal-head{ display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: 1.25rem 1.25rem .375rem; }
+.modal-title{ font-size: 1.1875rem; font-weight: 800; letter-spacing: -0.015em; line-height: 1.35; text-wrap: balance; }
+.icon-close{ flex-shrink: 0; width: 2.75rem; height: 2.75rem; margin: -.5rem -.5rem 0 0; border: 0; border-radius: .75rem; background: transparent; color: var(--quiet); display: grid; place-items: center; }
+.icon-close:active{ background: var(--fill); }
+.icon-close svg{ width: 1.375rem; height: 1.375rem; }
+.modal-body{ padding: .375rem 1.25rem 1rem; overflow-y: auto; }
+.modal-foot{ display: flex; gap: .5rem; justify-content: flex-end; padding: .75rem 1.25rem calc(1rem + env(safe-area-inset-bottom)); }
+.modal-foot .btn-danger-line{ margin-right: auto; }
+.field{ display: flex; flex-direction: column; gap: .3125rem; margin-top: .75rem; min-width: 0; }
+.field:first-child{ margin-top: 0; }
+.field label{ font-size: .8125rem; font-weight: 700; color: var(--quiet); }
+.req{ font-size: .75rem; font-weight: 700; color: var(--accent-strong); margin-left: .25rem; }
+.field input, .field select, .field textarea{ width: 100%; min-height: 3rem; padding: .625rem .75rem; border-radius: var(--r-field); border: 1px solid var(--line-2); background: var(--ground); font-size: 1rem; line-height: 1.4; }
+.field textarea{ resize: vertical; min-height: 5rem; }
+.field input[aria-invalid="true"], .field select[aria-invalid="true"]{ border-color: var(--bad); }
+.field-err{ font-size: .8125rem; font-weight: 600; color: var(--bad-ink); }
+.field-note{ margin: .625rem 0 0; font-size: .8125rem; color: var(--faint); line-height: 1.5; text-wrap: pretty; }
+.field-grid{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 .75rem; }
+.check-inline{ display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; cursor: pointer; font-size: .9375rem; font-weight: 600; }
+.check-inline input{ width: 1.375rem; height: 1.375rem; accent-color: var(--accent); flex-shrink: 0; }
+@media (max-width: 440px){ .field-grid{ grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px){ .modal-foot .btn{ flex: 0 1 auto; } }
+
+.pd-ref{ font-size: .8125rem; font-weight: 700; color: var(--accent-strong); line-height: 1.5; }
+.pd-title{ margin-top: .375rem; font-size: 1.125rem; font-weight: 800; line-height: 1.4; letter-spacing: -0.01em; text-wrap: pretty; }
+.pd-find{ margin-top: .75rem; padding: .75rem .875rem; border-radius: .875rem; background: var(--accent-soft); color: var(--accent-on-soft); font-size: .9375rem; font-weight: 700; line-height: 1.55; text-wrap: pretty; }
+.pd-detail{ margin-top: .75rem; font-size: .9375rem; color: var(--quiet); line-height: 1.65; text-wrap: pretty; }
+.pd-used{ margin-top: .75rem; font-size: .875rem; color: var(--quiet); line-height: 1.5; text-wrap: pretty; }
+.pd-used strong{ color: var(--text); font-weight: 700; }
+.pd-link{ display: inline-flex; align-items: center; gap: .375rem; margin-top: .75rem; min-height: 2.75rem; font-size: .875rem; font-weight: 700; color: var(--accent-strong); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.confirm-body{ font-size: .9375rem; color: var(--quiet); line-height: 1.6; text-wrap: pretty; }
+
+/* ── 토스트 ─────────────────────────────── */
+.toast{ position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + 1.125rem + env(safe-area-inset-bottom)); transform: translate(-50%, 12px); z-index: 70; max-width: calc(100vw - 2rem); padding: .75rem 1.125rem; border-radius: 1.25rem; background: #191F28; color: #FFFFFF; font-size: .875rem; font-weight: 600; line-height: 1.4; text-align: center; opacity: 0; pointer-events: none; transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out); }
+.toast.is-on{ opacity: 1; transform: translate(-50%, 0); }
+
+@media (hover: hover) and (pointer: fine){
+  .bigtoggle[aria-pressed="false"]:hover{ background: var(--fill); }
+  .pchip[aria-pressed="false"]:hover{ background: var(--fill); color: var(--text); }
+  .pchip[aria-pressed="true"]:hover{ background: var(--accent-strong); border-color: var(--accent-strong); }
+  .pchip-add:hover{ background: var(--fill); }
+  .btn-primary:hover{ background: var(--accent-strong); }
+  .btn-soft:hover{ background: var(--accent-soft-2); }
+  .btn-line:hover{ border-color: var(--accent); color: var(--accent-strong); }
+  .btn-danger-line:hover{ background: var(--bad-soft); }
+  .btn-danger-solid:hover{ background: #96190F; }
+  .slot-add:hover{ background: var(--accent-soft-2); }
+  .voice-btn:hover{ background: var(--accent-soft-2); }
+  .voice-btn[aria-pressed="true"]:hover{ background: var(--accent-strong); }
+  .speak-btn:hover{ background: var(--accent-soft-2); }
+  .speak-btn[aria-pressed="true"]:hover{ background: var(--accent-strong); }
+  .glance-row:hover{ background: var(--ground); }
+  .dose-check:hover{ color: var(--accent); }
+  .dose-edit:hover{ background: var(--fill); color: var(--text); }
+  .del-btn:hover{ background: var(--fill); color: var(--text); }
+  .paper:hover{ background: var(--ground); }
+  .oss-item:hover .oss-name{ color: var(--accent-strong); text-decoration: underline; text-underline-offset: 3px; }
+  .tab:hover{ color: var(--text); }
+  .tab[aria-selected="true"]:hover{ color: var(--accent-strong); }
+  .icon-close:hover{ background: var(--fill); }
+}
+
+@media (min-width: 980px){
+  .topbar{ position: sticky; top: 0; z-index: 30; }
+  .main{ padding: 1.25rem 1.5rem 3.5rem; }
+  .layout{ display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 1.25rem; align-items: start; }
+  .col{ gap: 1.25rem; }
+  .panel[hidden]{ display: flex !important; }
+  .tabbar{ display: none; }
+  .site-foot{ padding-bottom: 2.5rem; margin-top: 1.25rem; }
+  .toast{ bottom: 1.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .btn, .pchip, .tab, .slot-add, .voice-btn, .speak-btn, .bigtoggle, .dose-check, .switch, .progress-fill, .toast, .dose-edit, .del-btn{ transition-property: background-color, color, border-color, opacity; }
+  .btn:active, .pchip:active, .slot-add:active, .voice-btn:active, .speak-btn:active, .bigtoggle:active, .dose-check:active, .switch:active{ transform: none; }
+  .voice-btn[aria-pressed="true"] svg{ animation: none; }
+  .switch-knob{ transition: none; }
+  dialog.modal[open], dialog.modal::backdrop{ animation: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<h1 class="sr-only">복약·진료 1장 노트</h1>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="3" fill="#fff"/><rect x="8" y="10.4" width="8" height="1.8" rx=".9" fill="#A9C7C3"/><path d="M8.6 16.3l1.7 1.6 3.2-3.4" stroke="#0F766E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">복약·진료 1장 노트</span>
+        <span class="brand-sub">가족이 함께 보는 오늘의 약과 진료 메모</span>
+      </span>
+    </div>
+    <button class="bigtoggle" id="btnBigText" type="button" aria-pressed="false" aria-label="큰 글씨 모드">
+      <span class="bigtoggle-glyph" aria-hidden="true">가<small>가</small></span><span class="bigtoggle-label">큰 글씨</span>
+    </button>
+  </div>
+  <div class="profilebar">
+    <div class="profilebar-in">
+      <span class="profilebar-label" id="profileLabel">대상자</span>
+      <div class="profilechips" role="group" aria-labelledby="profileLabel" id="profileChips"></div>
+      <button class="pchip pchip-add" id="btnAddProfile" type="button" aria-label="가족 추가">+ 가족 추가</button>
+    </div>
+  </div>
+</header>
+
+<main class="main" id="main">
+  <div class="layout">
+    <div class="col col-main">
+
+      <section class="panel" id="panel-today" role="tabpanel" aria-labelledby="tab-today" tabindex="-1">
+        <div class="panel-head">
+          <h2 class="panel-title">오늘의 약</h2>
+        </div>
+
+        <div class="card" id="heroCard">
+          <div class="hero-top">
+            <p class="hero-date" id="todayDate">12월 26일 금요일</p>
+            <button class="speak-btn" id="btnSpeak" type="button" data-act="speak" aria-pressed="false" aria-label="오늘의 약과 다음 진료 읽어 주기">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+              <span class="speak-label">읽어 주기</span>
+            </button>
+          </div>
+          <p class="hero-who" id="heroWho">어머니 김영자 · 71세</p>
+          <p class="hero-cond" id="heroCond">고혈압 · 당뇨 · 고지혈증</p>
+          <div class="hero-progress">
+            <div class="hero-count"><strong id="todayDone">0</strong><span id="todayTotal">/ 5개 완료</span></div>
+            <p class="hero-msg" id="todayMsg"></p>
+            <div class="progress" id="todayBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="오늘 복약 달성률"><span class="progress-fill" id="todayBarFill"></span></div>
+          </div>
+          <div class="glance" id="todayGlance"></div>
+        </div>
+
+        <div class="card" id="slotsCard">
+          <div id="slotList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">최근 7일 복약 기록</h3>
+            <span class="card-meta" id="histMeta"></span>
+          </div>
+          <ol class="hist" id="histList"></ol>
+          <p class="card-note">날짜가 바뀌면 오늘의 체크는 새로 시작되고, 지난 7일 기록만 남아요.</p>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-clinic" role="tabpanel" aria-labelledby="tab-clinic" tabindex="-1" hidden>
+        <div class="panel-head">
+          <h2 class="panel-title">진료 메모</h2>
+          <p class="panel-lead">다음 진료 전에 챙길 것과 의사 선생님께 물어볼 것을 한 장에 모았어요.</p>
+        </div>
+
+        <div class="card" id="apptCard"></div>
+        <div class="card" id="clinicCard"></div>
+
+        <div class="card" id="todoCard">
+          <div class="card-head">
+            <h3 class="card-title">주의 증상 · 다음 방문 전 할 일</h3>
+            <span class="card-meta" id="todoMeta"></span>
+          </div>
+          <ul class="todo-list" id="todoList"></ul>
+          <div class="add-row">
+            <label class="sr-only" for="todoInput">할 일 추가</label>
+            <input id="todoInput" type="text" maxlength="120" placeholder="예: 아침 혈압 기록해 가기" autocomplete="off" enterkeyhint="done">
+            <button class="voice-btn" id="voiceTodo" type="button" aria-pressed="false" aria-label="할 일 말로 적기">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.9"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+              <span class="voice-btn-text">말로 적기</span>
+            </button>
+            <button class="btn btn-soft btn-sm" id="btnAddTodo" type="button" data-act="add-todo">추가</button>
+          </div>
+          <p class="voice-status" id="voiceStatus-todo" aria-live="polite"></p>
+        </div>
+
+        <div class="card" id="qCard">
+          <div class="card-head">
+            <h3 class="card-title">의사 선생님께 물어볼 질문</h3>
+            <span class="card-meta" id="qMeta"></span>
+          </div>
+          <ul class="q-list" id="qList"></ul>
+          <div class="add-row">
+            <label class="sr-only" for="qInput">질문 추가</label>
+            <input id="qInput" type="text" maxlength="140" placeholder="예: 아침 어지럼증이 약 때문인지 궁금해요" autocomplete="off" enterkeyhint="done">
+            <button class="voice-btn" id="voiceQuestion" type="button" aria-pressed="false" aria-label="질문 말로 적기">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.9"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+              <span class="voice-btn-text">말로 적기</span>
+            </button>
+            <button class="btn btn-soft btn-sm" id="btnAddQuestion" type="button" data-act="add-question">추가</button>
+          </div>
+          <p class="voice-status" id="voiceStatus-question" aria-live="polite"></p>
+          <p class="card-note">진료실에서 그대로 읽어도 되는 짧은 질문으로 적어 보세요.</p>
+        </div>
+
+        <div class="card" id="sideCard">
+          <div class="card-head">
+            <h3 class="card-title">부작용 · 특이사항 메모</h3>
+            <button class="voice-btn" id="voiceSideEffects" type="button" aria-pressed="false" aria-label="특이사항 말로 적기">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.9"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+              <span class="voice-btn-text">말로 적기</span>
+            </button>
+          </div>
+          <p class="voice-status" id="voiceStatus-sideEffects" aria-live="polite"></p>
+          <label class="sr-only" for="sideEffects">부작용·특이사항 메모</label>
+          <textarea class="memo-area" id="sideEffects" rows="3" maxlength="600" placeholder="예: 12월 20일 저녁부터 속이 살짝 쓰림. 다음 진료 때 여쭤보기"></textarea>
+          <p class="card-note">입력하면 바로 이 기기에 저장돼요.</p>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="col col-side">
+
+      <section class="panel" id="panel-share" role="tabpanel" aria-labelledby="tab-share" tabindex="-1" hidden>
+        <div class="panel-head">
+          <h2 class="panel-title">카톡 공유</h2>
+          <p class="panel-lead">가족 단톡방에 오늘의 약과 다음 진료를 한 번에 보내세요.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">1장 요약 텍스트</h3>
+          </div>
+          <pre class="share-pre" id="shareText" tabindex="0" aria-label="카톡으로 보낼 1장 요약 텍스트"></pre>
+          <div class="share-actions">
+            <button class="btn btn-primary" id="btnCopyText" type="button" data-act="copy-text">텍스트 복사</button>
+            <button class="btn btn-soft" id="btnShareText" type="button" data-act="share-text">공유하기</button>
+          </div>
+          <p class="card-note">복사한 뒤 카톡 대화창을 길게 눌러 붙여넣으면 돼요.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">1장 요약 이미지 카드</h3>
+            <span class="card-meta">1080 × 1350</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="shareCanvas" width="1080" height="1350" role="img" aria-label="복약·진료 1장 요약 이미지 카드 미리보기"></canvas>
+          </div>
+          <div class="share-actions">
+            <button class="btn btn-primary" id="btnSaveCard" type="button" data-act="save-card">이미지 저장</button>
+            <button class="btn btn-soft" id="btnShareCard" type="button" data-act="share-card">이미지 공유</button>
+          </div>
+          <p class="card-note">저장한 PNG를 카톡에서 사진으로 고르면 카드 한 장으로 바로 보낼 수 있어요.</p>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-settings" role="tabpanel" aria-labelledby="tab-settings" tabindex="-1" hidden>
+        <div class="panel-head">
+          <h2 class="panel-title">설정</h2>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title">대상자</h3>
+            <button class="btn btn-soft btn-sm" type="button" data-act="add-profile">+ 가족 추가</button>
+          </div>
+          <ul class="profile-list" id="profileList"></ul>
+          <p class="card-note">대상자마다 약·진료 메모·복약 기록이 따로 저장돼요.</p>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">보기 편하게</h3>
+          <div class="set-row">
+            <div class="set-text">
+              <p class="set-name">큰 글씨 모드</p>
+              <p class="set-desc">글자를 18px 이상으로 키워요. 어르신과 함께 볼 때 좋아요.</p>
+            </div>
+            <button class="switch" id="swBigText" type="button" role="switch" aria-checked="false" aria-label="큰 글씨 모드"><span class="switch-knob"></span></button>
+          </div>
+          <div class="set-row">
+            <div class="set-text">
+              <p class="set-name">음성으로 읽어 주기</p>
+              <p class="set-desc">오늘의 약, 주의사항, 다음 진료와 할 일을 한국어 음성으로 읽어 드려요.</p>
+            </div>
+            <button class="btn btn-soft btn-sm" id="btnSpeakSettings" type="button">지금 듣기</button>
+          </div>
+          <div class="set-row">
+            <div class="set-text">
+              <p class="set-name">기록은 이 기기에만</p>
+              <p class="set-desc">모든 기록은 이 브라우저(localStorage)에만 저장되고 외부 서버로 보내지 않아요.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">학술 근거</h3>
+          <p class="card-note">화면 구성은 가족 지지와 복약 순응에 관한 연구 6편에서 출발했어요. 항목을 누르면 요약과 원문 링크가 열립니다.</p>
+          <ul class="paper-list" id="paperList"></ul>
+          <div class="oss-list">
+            <a class="oss-item" href="https://github.com/is81/sig" target="_blank" rel="noopener">
+              <span class="oss-name">is81/sig</span>
+              <span class="oss-desc">약 알림·가족 공유 구조 참고 · MIT 라이선스</span>
+            </a>
+            <a class="oss-item" href="https://github.com/gssriram9050/medi-remind" target="_blank" rel="noopener">
+              <span class="oss-name">gssriram9050/medi-remind</span>
+              <span class="oss-desc">단일 파일·LocalStorage 구조 참고 · 라이선스 미표기</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">기록 관리</h3>
+          <div class="danger-actions" style="margin-top:.75rem">
+            <button class="btn btn-danger-line" id="btnResetAll" type="button" data-act="reset-all">모든 기록 지우기</button>
+          </div>
+          <div class="disclaimer">
+            <strong>꼭 읽어 주세요</strong>
+            <p>이 노트는 가족 공유용 기록 도구이며, 의학적 진단·처방을 대신하지 않아요. 약 이름·용량·복용법은 병원과 약사의 안내를 먼저 따르고, 약을 임의로 바꾸거나 끊지 마세요.</p>
+            <p>가슴 통증, 호흡곤란, 의식 저하, 갑자기 말이 어눌해지는 등의 증상이 있으면 즉시 119에 연락하세요.</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <p><strong>복약·진료 1장 노트</strong> · 모든 기록은 이 기기의 브라우저에만 저장되며 외부 서버로 전송되지 않아요.</p>
+  <p>가족 공유용 기록 도구이며 의학적 진단·처방을 대신하지 않습니다. · <a href="./intro.html">소개 페이지</a> · <a href="https://hakmin0509.github.io/apps/">앱 모음</a></p>
+</footer>
+
+<nav class="tabbar" aria-label="복약·진료 1장 노트 메뉴">
+  <div class="tabbar-in" role="tablist" aria-label="복약·진료 1장 노트 메뉴">
+    <button class="tab" id="tab-today" type="button" role="tab" data-tab="today" aria-selected="true" aria-controls="panel-today">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="3" stroke="currentColor" stroke-width="1.9"/><path d="M9 3v3M15 3v3M8.5 13l2.2 2.2 4.3-4.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>오늘 약</span>
+    </button>
+    <button class="tab" id="tab-clinic" type="button" role="tab" data-tab="clinic" aria-selected="false" aria-controls="panel-clinic" tabindex="-1">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5.5h14v13H5z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8.5 9.5h7M8.5 13h7M8.5 16h4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      <span>진료 메모</span>
+    </button>
+    <button class="tab" id="tab-share" type="button" role="tab" data-tab="share" aria-selected="false" aria-controls="panel-share" tabindex="-1">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15V4M8 7.5L12 3.5l4 4M5 13v5.5h14V13" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>카톡 공유</span>
+    </button>
+    <button class="tab" id="tab-settings" type="button" role="tab" data-tab="settings" aria-selected="false" aria-controls="panel-settings" tabindex="-1">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.9"/><path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.6 1.6M16.4 16.4L18 18M18 6l-1.6 1.6M7.6 16.4L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      <span>설정</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ── 약 추가/수정 ── -->
+<dialog class="modal" id="dlgMed" aria-labelledby="dlgMedTitle">
+  <form class="modal-in" id="formMed" novalidate>
+    <div class="modal-head">
+      <h2 class="modal-title" id="dlgMedTitle">약 추가</h2>
+      <button class="icon-close" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label for="medName">약 이름 <span class="req">필수</span></label>
+        <input id="medName" type="text" maxlength="60" placeholder="예: 노바스크정" autocomplete="off" required>
+        <p class="field-err" id="medNameErr" hidden>약 이름을 적어 주세요.</p>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label for="medSlot">시간대</label>
+          <select id="medSlot">
+            <option value="morning">아침 식후</option>
+            <option value="lunch">점심 식후</option>
+            <option value="evening">저녁 식후</option>
+            <option value="bed">취침 전</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="medDose">용량</label>
+          <input id="medDose" type="text" maxlength="40" placeholder="예: 5mg 1정" autocomplete="off">
+        </div>
+      </div>
+      <div class="field">
+        <label for="medHow">복용법</label>
+        <select id="medHow">
+          <option value="식후 30분">식후 30분</option>
+          <option value="식사 직후">식사 직후</option>
+          <option value="식전 30분">식전 30분</option>
+          <option value="식전 1시간">식전 1시간</option>
+          <option value="취침 전">취침 전</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="medCaution">주의사항</label>
+        <textarea id="medCaution" rows="2" maxlength="160" placeholder="예: 일어설 때 어지러우면 천천히 움직이세요"></textarea>
+      </div>
+      <p class="field-note">복용법과 주의사항은 병원·약봉투에 적힌 그대로 적어 주세요.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-danger-line btn-sm" id="medDelete" type="button" hidden>삭제</button>
+      <button class="btn btn-line" type="button" data-close>취소</button>
+      <button class="btn btn-primary" type="submit" id="medSubmit">추가하기</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ── 대상자 추가/수정 ── -->
+<dialog class="modal" id="dlgProfile" aria-labelledby="dlgProfileTitle">
+  <form class="modal-in" id="formProfile" novalidate>
+    <div class="modal-head">
+      <h2 class="modal-title" id="dlgProfileTitle">가족 추가</h2>
+      <button class="icon-close" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="field-grid">
+        <div class="field">
+          <label for="profRelation">관계 <span class="req">필수</span></label>
+          <input id="profRelation" type="text" maxlength="16" placeholder="예: 어머니, 아버지, 할머니" autocomplete="off" required>
+          <p class="field-err" id="profRelationErr" hidden>관계를 적어 주세요. 예: 어머니</p>
+        </div>
+        <div class="field">
+          <label for="profName">이름 <span class="req">필수</span></label>
+          <input id="profName" type="text" maxlength="24" placeholder="예: 김영자" autocomplete="off" required>
+          <p class="field-err" id="profNameErr" hidden>이름을 적어 주세요.</p>
+        </div>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label for="profAge">나이</label>
+          <input id="profAge" type="number" inputmode="numeric" min="0" max="130" placeholder="예: 71">
+        </div>
+        <div class="field">
+          <label for="profCond">주요 질환 · 메모</label>
+          <input id="profCond" type="text" maxlength="60" placeholder="예: 고혈압 · 당뇨" autocomplete="off">
+        </div>
+      </div>
+      <p class="field-note">대상자마다 약·진료 메모·복약 기록이 따로 저장돼요.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-line" type="button" data-close>취소</button>
+      <button class="btn btn-primary" type="submit" id="profSubmit">저장</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ── 최근 진료 ── -->
+<dialog class="modal" id="dlgClinic" aria-labelledby="dlgClinicTitle">
+  <form class="modal-in" id="formClinic" novalidate>
+    <div class="modal-head">
+      <h2 class="modal-title" id="dlgClinicTitle">최근 진료 기록</h2>
+      <button class="icon-close" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="field-grid">
+        <div class="field">
+          <label for="clinHospital">병원 이름</label>
+          <input id="clinHospital" type="text" maxlength="40" placeholder="예: 군포 참좋은 내과" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="clinDept">진료과</label>
+          <input id="clinDept" type="text" maxlength="30" placeholder="예: 내과" autocomplete="off">
+        </div>
+      </div>
+      <div class="field-grid">
+        <div class="field">
+          <label for="clinDoctor">담당 의사</label>
+          <input id="clinDoctor" type="text" maxlength="30" placeholder="예: 박서준 원장" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="clinVisitDate">방문일</label>
+          <input id="clinVisitDate" type="date">
+        </div>
+      </div>
+      <div class="field">
+        <label for="clinDx">핵심 진단 · 의사 소견</label>
+        <textarea id="clinDx" rows="3" maxlength="400" placeholder="예: 혈압 138/86으로 조절 중 · 당화혈색소 6.9%"></textarea>
+      </div>
+      <p class="field-note">의사 선생님이 하신 말씀을 그대로 적어 두면 가족과 함께 보기 좋아요.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-line" type="button" data-close>취소</button>
+      <button class="btn btn-primary" type="submit">저장</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ── 다음 진료 예약 ── -->
+<dialog class="modal" id="dlgAppt" aria-labelledby="dlgApptTitle">
+  <form class="modal-in" id="formAppt" novalidate>
+    <div class="modal-head">
+      <h2 class="modal-title" id="dlgApptTitle">다음 진료 예약</h2>
+      <button class="icon-close" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="field-grid">
+        <div class="field">
+          <label for="apptDateInput">진료 날짜</label>
+          <input id="apptDateInput" type="date">
+          <p class="field-err" id="apptDateErr" hidden>날짜를 다시 골라 주세요.</p>
+        </div>
+        <div class="field">
+          <label for="apptTimeInput">시간</label>
+          <input id="apptTimeInput" type="time">
+        </div>
+      </div>
+      <div class="field">
+        <label for="apptPrepInput">준비물</label>
+        <input id="apptPrepInput" type="text" maxlength="120" placeholder="예: 아침 혈압 수첩, 약봉투, 신분증" autocomplete="off">
+      </div>
+      <div class="field">
+        <label class="check-inline"><input id="apptFastingInput" type="checkbox"> 검사 전 금식이 필요해요</label>
+      </div>
+      <p class="field-note">날짜를 비우고 저장하면 다음 진료 예약이 지워져요.</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-line" type="button" data-close>취소</button>
+      <button class="btn btn-primary" type="submit">저장</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ── 확인 ── -->
+<dialog class="modal" id="dlgConfirm" aria-labelledby="confirmTitle" style="width:min(26rem, calc(100vw - 1.5rem))">
+  <div class="modal-in">
+    <div class="modal-head">
+      <h2 class="modal-title" id="confirmTitle">확인</h2>
+    </div>
+    <div class="modal-body">
+      <p class="confirm-body" id="confirmBody"></p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-line" type="button" id="confirmCancel">취소</button>
+      <button class="btn btn-primary" type="button" id="confirmOk">확인</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- ── 논문 상세 ── -->
+<dialog class="modal" id="dlgPaper" aria-labelledby="paperDlgTitle">
+  <div class="modal-in">
+    <div class="modal-head">
+      <h2 class="modal-title" id="paperDlgTitle">논문 상세</h2>
+      <button class="icon-close" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+    </div>
+    <div class="modal-body" id="paperDlgBody"></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+var STORAGE_KEY = 'med-family-note.v1';
+var SLOTS = ['morning', 'lunch', 'evening', 'bed'];
+var SLOT_LABEL = { morning: '아침 식후', lunch: '점심 식후', evening: '저녁 식후', bed: '취침 전' };
+var HOW_OPTIONS = ['식후 30분', '식사 직후', '식전 30분', '식전 1시간', '취침 전'];
+var DOW = ['일', '월', '화', '수', '목', '금', '토'];
+var TABS = ['today', 'clinic', 'share', 'settings'];
+var GOTO_TARGET = { appt: 'apptCard', todo: 'todoCard', questions: 'qCard' };
+
+var state = null;
+var medEditing = null;
+var profileEditing = null;
+var confirmCb = null;
+var currentTab = 'today';
+var renderedDay = null;
+var speaking = false;
+var saveTimer = null;
+var shareTimer = null;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(ch){ return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[ch]; }); }
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function ymd(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function todayD(){ var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+function todayKey(){ return ymd(todayD()); }
+function parseYMD(s){
+  if(!s) return null;
+  var p = String(s).split('-').map(Number);
+  if(p.length !== 3 || !p[0] || !p[1] || !p[2]) return null;
+  var d = new Date(p[0], p[1] - 1, p[2]); d.setHours(0, 0, 0, 0);
+  return isNaN(d.getTime()) ? null : d;
+}
+function addDays(d, n){ var x = new Date(d.getTime()); x.setDate(x.getDate() + n); return x; }
+function daysBetween(a, b){ return Math.round((b.getTime() - a.getTime()) / 86400000); }
+function uid(prefix){ return prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function koYMD(d){ return d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate(); }
+function koDateLine(d){ return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + DOW[d.getDay()] + '요일'; }
+function fmtKoDateLong(d){ return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + DOW[d.getDay()] + ')'; }
+function fmtTime(hhmm){
+  if(!hhmm) return '';
+  var parts = String(hhmm).split(':');
+  var h = parseInt(parts[0], 10); if(isNaN(h)) return '';
+  var m = parts[1] || '00'; if(m.length < 2) m = ('0' + m).slice(-2);
+  var ap = h < 12 ? '오전' : '오후';
+  var hh = h % 12; if(hh === 0) hh = 12;
+  return ap + ' ' + hh + ':' + m;
+}
+function speechDate(d){ return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + DOW[d.getDay()] + '요일'; }
+function speechTime(hhmm){
+  if(!hhmm) return '';
+  var parts = String(hhmm).split(':');
+  var h = parseInt(parts[0], 10); if(isNaN(h)) return '';
+  var m = parseInt(parts[1] || '0', 10) || 0;
+  var ap = h < 12 ? '오전' : '오후';
+  var hh = h % 12; if(hh === 0) hh = 12;
+  return ap + ' ' + hh + '시' + (m ? ' ' + m + '분' : '');
+}
+
+/* ── 데이터 ── */
+function blankClinic(){
+  return { hospital: '', dept: '', doctor: '', visitDate: '', diagnosis: '', nextDate: '', nextTime: '', prep: '', fasting: false, todos: [], questions: [], sideEffects: '' };
+}
+function blankProfile(id, relation, name, age, conditions){
+  return { id: id, relation: relation, name: name, age: age || '', conditions: conditions || '', meds: [], checks: {}, clinic: blankClinic() };
+}
+function seedState(){
+  var t = todayD();
+  function iso(n){ return ymd(addDays(t, n)); }
+  function md(n){ var d = addDays(t, n); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
+
+  var mother = {
+    id: 'p-mother', relation: '어머니', name: '김영자', age: 71, conditions: '고혈압 · 당뇨 · 고지혈증',
+    meds: [
+      { id: 'm1', slot: 'morning', name: '노바스크정', dose: '5mg 1정', how: '식후 30분', caution: '일어설 때 어지러우면 천천히 움직이세요' },
+      { id: 'm2', slot: 'morning', name: '메트포르민정', dose: '500mg 1정', how: '식사 직후', caution: '속이 메스꺼우면 식사와 함께 드세요' },
+      { id: 'm3', slot: 'lunch', name: '메트포르민정', dose: '500mg 1정', how: '식사 직후', caution: '속이 메스꺼우면 식사와 함께 드세요' },
+      { id: 'm4', slot: 'evening', name: '메트포르민정', dose: '500mg 1정', how: '식사 직후', caution: '저녁 약은 늦어도 8시 전에 드세요' },
+      { id: 'm5', slot: 'bed', name: '리피토정', dose: '10mg 1정', how: '취침 전', caution: '근육이 아프거나 쥐가 나면 적어 두세요' }
+    ],
+    checks: {},
+    clinic: {
+      hospital: '군포 참좋은 내과', dept: '내과', doctor: '박서준 원장', visitDate: iso(-6),
+      diagnosis: '혈압 138/86으로 조절 중 · 당화혈색소 6.9% (지난달 7.2%) · LDL 118',
+      nextDate: iso(9), nextTime: '10:30', prep: '아침 혈압 수첩, 약봉투, 신분증', fasting: false,
+      todos: [
+        { id: 't1', text: '아침 어지럼증이 반복되면 날짜와 시간을 적어 두기', done: false },
+        { id: 't2', text: '발목과 다리가 붓는지 저녁마다 살펴보기', done: false },
+        { id: 't3', text: '다음 방문 전 2주간 아침 혈압 기록해 가기', done: true },
+        { id: 't4', text: '약봉투와 지금 먹는 약 모두 챙기기', done: false }
+      ],
+      questions: [
+        { id: 'q1', text: '아침에 일어날 때 어지러운 게 혈압약 때문인지 궁금해요' },
+        { id: 'q2', text: '당화혈색소가 더 내려가면 메트포르민을 줄일 수 있나요?' }
+      ],
+      sideEffects: md(-6) + ' 저녁부터 속이 살짝 쓰린 느낌이 3일 정도 이어져 다음 진료 때 여쭤보기'
+    }
+  };
+  var patternM = [
+    ['m1', 'm2', 'm3', 'm4', 'm5'],
+    ['m1', 'm2', 'm3', 'm5'],
+    ['m1', 'm2', 'm3', 'm4', 'm5'],
+    ['m1', 'm3', 'm4'],
+    ['m1', 'm2', 'm3', 'm4', 'm5'],
+    ['m1', 'm2', 'm3', 'm5']
+  ];
+  for(var i = 1; i <= 6; i++){
+    var key = iso(-i); mother.checks[key] = {};
+    patternM[i - 1].forEach(function(id){ mother.checks[key][id] = true; });
+  }
+
+  var father = {
+    id: 'p-father', relation: '아버지', name: '김철수', age: 74, conditions: '무릎 관절염 · 위장약',
+    meds: [
+      { id: 'f1', slot: 'morning', name: '세레브렉스정', dose: '200mg 1정', how: '식사 직후', caution: '속쓰림이나 검은 변이 보이면 병원에 연락하세요' },
+      { id: 'f2', slot: 'evening', name: '가스터정', dose: '20mg 1정', how: '식후 30분', caution: '어지러우면 운전을 피하세요' }
+    ],
+    checks: {},
+    clinic: {
+      hospital: '산본 튼튼정형외과', dept: '정형외과', doctor: '이도현 원장', visitDate: iso(-12),
+      diagnosis: '오른쪽 무릎 골관절염 · 3개월마다 관절 주사 · 계단 내려갈 때 통증이 심해짐',
+      nextDate: iso(3), nextTime: '14:00', prep: '무릎 통증 기록, 약봉투, 신분증', fasting: true,
+      todos: [
+        { id: 't1', text: '계단 내려갈 때 무릎이 아프면 몇 층인지 기록하기', done: false },
+        { id: 't2', text: '먹는 위장약을 아침에도 늘려야 할지 여쭤보기', done: false },
+        { id: 't3', text: '주사 맞은 날은 2~3일 격한 운동과 오래 걷기 피하기', done: true }
+      ],
+      questions: [
+        { id: 'q1', text: '관절약을 계속 먹어도 위가 괜찮은지 궁금해요' },
+        { id: 'q2', text: '주사 간격을 3개월보다 늘릴 수 있을까요?' }
+      ],
+      sideEffects: md(-4) + ' 아침에 속이 쓰려 위장약을 식후에 먹었어요'
+    }
+  };
+  for(var j = 1; j <= 6; j++){
+    var fk = iso(-j); father.checks[fk] = {};
+    var ids = j === 3 ? ['f1'] : ['f1', 'f2'];
+    ids.forEach(function(id){ father.checks[fk][id] = true; });
+  }
+
+  return { version: 1, activeId: 'p-mother', bigText: false, profiles: [mother, father] };
+}
+function pruneChecks(p){
+  var t = todayD(); var keep = {};
+  for(var i = 0; i < 7; i++){ keep[ymd(addDays(t, -i))] = true; }
+  Object.keys(p.checks || {}).forEach(function(k){ if(!keep[k]) delete p.checks[k]; });
+}
+function normalize(st){
+  st.version = 1;
+  st.bigText = !!st.bigText;
+  if(!Array.isArray(st.profiles)) st.profiles = [];
+  st.profiles.forEach(function(p){
+    if(!p.id) p.id = uid('p');
+    p.relation = p.relation || '';
+    p.name = p.name || '';
+    if(p.age === undefined || p.age === null) p.age = '';
+    p.conditions = p.conditions || '';
+    p.meds = Array.isArray(p.meds) ? p.meds : [];
+    p.meds.forEach(function(m){ if(!m.id) m.id = uid('med'); if(SLOTS.indexOf(m.slot) === -1) m.slot = 'morning'; });
+    p.checks = (p.checks && typeof p.checks === 'object') ? p.checks : {};
+    p.clinic = Object.assign(blankClinic(), p.clinic || {});
+    p.clinic.todos = Array.isArray(p.clinic.todos) ? p.clinic.todos : [];
+    p.clinic.questions = Array.isArray(p.clinic.questions) ? p.clinic.questions : [];
+    p.clinic.todos.forEach(function(x){ if(!x.id) x.id = uid('t'); });
+    p.clinic.questions.forEach(function(x){ if(!x.id) x.id = uid('q'); });
+    pruneChecks(p);
+  });
+  if(!st.profiles.some(function(p){ return p.id === st.activeId; })) st.activeId = st.profiles.length ? st.profiles[0].id : '';
+  return st;
+}
+function loadState(){
+  var raw = null;
+  try{ raw = localStorage.getItem(STORAGE_KEY); }catch(e){}
+  var st = null;
+  if(raw){ try{ st = JSON.parse(raw); }catch(e){ st = null; } }
+  if(!st || !Array.isArray(st.profiles) || !st.profiles.length){ st = seedState(); }
+  state = normalize(st);
+  save();
+}
+function save(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){ toast('저장 공간이 부족해 기록을 저장하지 못했어요'); }
+}
+function scheduleSave(){
+  if(saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(function(){ saveTimer = null; save(); }, 300);
+}
+function scheduleShare(){
+  if(shareTimer) clearTimeout(shareTimer);
+  shareTimer = setTimeout(function(){ shareTimer = null; renderShare(); }, 220);
+}
+function active(){
+  var p = state.profiles.filter(function(x){ return x.id === state.activeId; })[0];
+  if(!p){ p = state.profiles[0]; if(p) state.activeId = p.id; }
+  return p;
+}
+function findProfile(id){ return state.profiles.filter(function(p){ return p.id === id; })[0] || null; }
+function findMed(id){ var p = active(); return p.meds.filter(function(m){ return m.id === id; })[0] || null; }
+function dayStats(p, key){
+  var map = p.checks[key] || {};
+  var total = p.meds.length;
+  var done = p.meds.filter(function(m){ return !!map[m.id]; }).length;
+  return { total: total, done: done };
+}
+function ddayInfo(p){
+  var c = p.clinic || {};
+  var nd = parseYMD(c.nextDate);
+  if(!nd) return null;
+  var diff = daysBetween(todayD(), nd);
+  var label = diff > 0 ? ('D-' + diff) : (diff === 0 ? 'D-Day' : ('D+' + (-diff)));
+  return { date: nd, diff: diff, label: label };
+}
+
+/* ── 토스트 ── */
+var toastTimer = null;
+function toast(msg){
+  var el = $('toast'); if(!el) return;
+  el.textContent = msg;
+  el.classList.add('is-on');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('is-on'); }, 2600);
+}
+
+/* ── 렌더: 대상자 칩 ── */
+function renderProfileChips(){
+  var html = state.profiles.map(function(p){
+    var on = p.id === state.activeId;
+    return '<button class="pchip" type="button" data-act="switch-profile" data-id="' + esc(p.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+      esc(p.relation) + ' <span class="pchip-name">' + esc(p.name) + '</span></button>';
+  }).join('');
+  $('profileChips').innerHTML = html;
+}
+
+/* ── 렌더: 오늘의 약 ── */
+var CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10.5" stroke="currentColor" stroke-width="2.1"/><path d="M7.2 12.4l3.2 3.2 6.4-6.8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+var EDIT_SVG = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 19.5l.9-4 10.8-10.8a2.1 2.1 0 0 1 3 3L8.4 18.6l-3.9.9Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 6.5l3.5 3.5" stroke="currentColor" stroke-width="1.8"/></svg>';
+var CAUTION_SVG = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4l8.5 14.5h-17L12 4Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 10v4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1" fill="currentColor"/></svg>';
+var X_SVG = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+var CHEV_SVG = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function glanceRow(goto, label, value, sub){
+  return '<button class="glance-row" type="button" data-act="goto" data-goto="' + goto + '">' +
+    '<span class="glance-body">' +
+      '<span class="glance-label">' + esc(label) + '</span>' +
+      '<span class="glance-value">' + esc(value) + '</span>' +
+      '<span class="glance-sub">' + esc(sub) + '</span>' +
+    '</span>' + CHEV_SVG + '</button>';
+}
+function glanceHtml(p){
+  var c = p.clinic || {};
+  var dd = ddayInfo(p);
+  var apptVal, apptSub;
+  if(dd){
+    apptVal = dd.label + ' · ' + (dd.date.getMonth() + 1) + '월 ' + dd.date.getDate() + '일 (' + DOW[dd.date.getDay()] + ') ' + fmtTime(c.nextTime);
+    var parts = [];
+    if(c.hospital) parts.push(c.hospital);
+    if(c.dept) parts.push(c.dept);
+    parts.push(c.fasting ? '금식 필요' : '금식 필요 없음');
+    apptSub = parts.join(' · ');
+  } else {
+    apptVal = '아직 예약이 없어요';
+    apptSub = '눌러서 다음 진료 날짜와 준비물을 넣어 보세요';
+  }
+  var todos = c.todos || [];
+  var open = todos.filter(function(x){ return !x.done; });
+  var todoVal = open.length ? ('아직 ' + open.length + '개 남았어요') : (todos.length ? '모두 확인했어요' : '적어 둔 항목이 없어요');
+  var todoSub = open.length ? open[0].text : (todos.length ? '다음 방문 전에 한 번 더 살펴보세요' : '주의 증상과 방문 전 할 일을 적어 보세요');
+  var qs = c.questions || [];
+  var qVal = qs.length ? (qs.length + '개 적어 뒀어요') : '아직 질문이 없어요';
+  var qSub = qs.length ? qs[0].text : '진료실에서 물어볼 것을 미리 적어 두세요';
+  return glanceRow('appt', '다음 진료', apptVal, apptSub) +
+    glanceRow('todo', '주의 증상 · 방문 전 할 일', todoVal, todoSub) +
+    glanceRow('questions', '의사에게 물어볼 질문', qVal, qSub);
+}
+function renderSlots(p){
+  var tk = todayKey(); var doneMap = p.checks[tk] || {};
+  var html = '';
+  SLOTS.forEach(function(slot){
+    var meds = p.meds.filter(function(m){ return m.slot === slot; });
+    var dcount = meds.filter(function(m){ return !!doneMap[m.id]; }).length;
+    html += '<div class="slot" data-slot="' + slot + '">' +
+      '<div class="slot-head">' +
+        '<h3 class="slot-title">' + SLOT_LABEL[slot] + '</h3>' +
+        '<span class="slot-count">' + dcount + '/' + meds.length + '</span>' +
+        '<button class="slot-add" type="button" data-act="add-med" data-slot="' + slot + '" aria-label="' + SLOT_LABEL[slot] + '에 약 추가">+ 약 추가</button>' +
+      '</div>';
+    if(!meds.length){
+      html += '<p class="slot-empty">이 시간대에 등록된 약이 없어요.</p>';
+    } else {
+      html += '<ul class="dose-list">';
+      meds.forEach(function(m){
+        var done = !!doneMap[m.id];
+        var label = m.name + (m.dose ? ' ' + m.dose : '') + ' ' + SLOT_LABEL[slot] + ' 복용' + (done ? ', 완료됨. 다시 누르면 체크를 풀어요' : ', 누르면 복용 완료로 표시');
+        html += '<li class="dose-item' + (done ? ' is-done' : '') + '">' +
+          '<button class="dose-check" type="button" role="checkbox" aria-checked="' + (done ? 'true' : 'false') + '" data-act="toggle-med" data-id="' + esc(m.id) + '" aria-label="' + esc(label) + '">' + CHECK_SVG + '</button>' +
+          '<div class="dose-info">' +
+            '<p class="dose-name">' + esc(m.name) + (m.dose ? ' <span class="dose-amt">' + esc(m.dose) + '</span>' : '') + '</p>' +
+            '<p class="dose-how">' + esc(m.how || '복용법 미입력') + (done ? ' · <span class="dose-done">복용 완료</span>' : '') + '</p>' +
+            (m.caution ? '<p class="dose-caution">' + CAUTION_SVG + '<span>' + esc(m.caution) + '</span></p>' : '') +
+          '</div>' +
+          '<button class="dose-edit" type="button" data-act="edit-med" data-id="' + esc(m.id) + '" aria-label="' + esc(m.name) + ' 수정">' + EDIT_SVG + '</button>' +
+        '</li>';
+      });
+      html += '</ul>';
+    }
+    html += '</div>';
+  });
+  $('slotList').innerHTML = html;
+}
+function renderHistory(p){
+  var t = todayD(); var tk = todayKey();
+  var html = ''; var pastPcts = [];
+  for(var i = 6; i >= 0; i--){
+    var d = addDays(t, -i); var k = ymd(d); var s = dayStats(p, k);
+    var hasRecord = !!(p.checks[k] && Object.keys(p.checks[k]).length > 0);
+    var isToday = k === tk;
+    var pct = s.total ? Math.round(s.done / s.total * 100) : 0;
+    if(i > 0 && hasRecord) pastPcts.push(pct);
+    var label = isToday ? '오늘' : DOW[d.getDay()];
+    var show = hasRecord || isToday;
+    var aria = (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + DOW[d.getDay()] + '요일, ' + (s.total ? (s.total + '개 중 ' + s.done + '개 완료') : '등록된 약 없음');
+    html += '<li class="hist-day' + (isToday ? ' is-today' : '') + (!show ? ' is-empty' : '') + '" aria-label="' + esc(aria) + '">' +
+      '<span class="hist-dow" aria-hidden="true">' + label + '</span>' +
+      '<span class="hist-date" aria-hidden="true">' + (d.getMonth() + 1) + '.' + d.getDate() + '</span>' +
+      '<span class="hist-track" aria-hidden="true"><span class="hist-fill" style="height:' + (show ? pct : 0) + '%"></span></span>' +
+      '<span class="hist-num" aria-hidden="true">' + (show ? (s.total ? s.done + '/' + s.total : '0/0') : '—') + '</span>' +
+    '</li>';
+  }
+  $('histList').innerHTML = html;
+  var meta;
+  if(pastPcts.length){
+    var avg = Math.round(pastPcts.reduce(function(a, b){ return a + b; }, 0) / pastPcts.length);
+    meta = '지난 ' + pastPcts.length + '일 평균 ' + avg + '%';
+  } else meta = '지난 기록이 없어요';
+  $('histMeta').textContent = meta;
+}
+function renderToday(){
+  var p = active(); var tk = todayKey(); var st = dayStats(p, tk);
+  $('todayDate').textContent = koDateLine(todayD());
+  $('heroWho').textContent = p.relation + ' ' + p.name + (p.age ? ' · ' + p.age + '세' : '');
+  var condEl = $('heroCond');
+  if(p.conditions){ condEl.textContent = p.conditions; condEl.hidden = false; } else { condEl.hidden = true; }
+  $('todayDone').textContent = String(st.total ? st.done : 0);
+  $('todayTotal').textContent = '/ ' + st.total + '개 완료';
+  var msg;
+  if(!st.total) msg = '아직 등록된 약이 없어요. 시간대 옆 ‘+ 약 추가’로 오늘 먹을 약을 넣어 보세요.';
+  else if(st.done === 0) msg = '오늘 먹을 약 ' + st.total + '개 중 아직 드신 약이 없어요.';
+  else if(st.done < st.total) msg = st.done + '개를 드셨어요. ' + (st.total - st.done) + '개 남았어요.';
+  else msg = '오늘 약 ' + st.total + '개를 모두 챙겼어요.';
+  $('todayMsg').textContent = msg;
+  var pct = st.total ? Math.round(st.done / st.total * 100) : 0;
+  $('todayBarFill').style.width = pct + '%';
+  $('todayBar').setAttribute('aria-valuenow', String(pct));
+  $('todayGlance').innerHTML = glanceHtml(p);
+  renderSlots(p);
+  renderHistory(p);
+}
+
+/* ── 렌더: 진료 메모 ── */
+function renderClinic(){
+  var p = active(); var c = p.clinic || {};
+  var dd = ddayInfo(p);
+  var apptHtml;
+  if(dd){
+    var dcls = dd.diff > 0 ? '' : (dd.diff === 0 ? ' is-today' : ' is-past');
+    var where = [c.hospital, c.dept, c.doctor].filter(Boolean).join(' · ');
+    apptHtml =
+      '<div class="appt-top">' +
+        '<p class="appt-label">다음 진료</p>' +
+        '<button class="btn btn-line btn-sm" type="button" data-act="edit-appt">예약 수정</button>' +
+      '</div>' +
+      '<p class="appt-dday' + dcls + '">' + dd.label + '</p>' +
+      '<p class="appt-date">' + fmtKoDateLong(dd.date) + (c.nextTime ? ' ' + fmtTime(c.nextTime) : '') + '</p>' +
+      (where ? '<p class="appt-where">' + esc(where) + '</p>' : '') +
+      '<dl class="appt-info">' +
+        '<div><dt>준비물</dt><dd>' + (c.prep ? esc(c.prep) : '없음') + '</dd></div>' +
+        '<div><dt>금식</dt><dd>' + (c.fasting ? '<span class="chip chip-warn">금식 필요</span>' : '<span class="chip chip-ok">금식 필요 없음</span>') + '</dd></div>' +
+      '</dl>';
+  } else {
+    apptHtml = '<div class="appt-top"><p class="appt-label">다음 진료</p>' +
+      '<button class="btn btn-primary btn-sm" type="button" data-act="edit-appt">예약 넣기</button></div>' +
+      '<div class="empty"><p>아직 다음 진료 예약을 넣지 않았어요. 날짜와 준비물을 넣어 두면 D-Day를 세어 드려요.</p></div>';
+  }
+  $('apptCard').innerHTML = apptHtml;
+
+  var hasClinic = c.hospital || c.doctor || c.diagnosis || c.dept || c.visitDate;
+  if(hasClinic){
+    var vd = parseYMD(c.visitDate);
+    var meta = [c.dept, c.doctor, c.visitDate ? (vd ? koYMD(vd) + ' 방문' : c.visitDate) : ''].filter(Boolean).join(' · ');
+    $('clinicCard').innerHTML =
+      '<div class="card-head"><h3 class="card-title">최근 진료</h3><button class="btn btn-line btn-sm" type="button" data-act="edit-clinic">수정</button></div>' +
+      '<p class="clinic-hospital">' + esc(c.hospital || '병원 이름 미입력') + '</p>' +
+      (meta ? '<p class="clinic-meta">' + esc(meta) + '</p>' : '') +
+      '<div class="clinic-dx"><span class="clinic-dx-label">핵심 진단 · 의사 소견</span><p>' + (c.diagnosis ? esc(c.diagnosis) : '적어 둔 소견이 없어요.') + '</p></div>';
+  } else {
+    $('clinicCard').innerHTML =
+      '<div class="card-head"><h3 class="card-title">최근 진료</h3></div>' +
+      '<div class="empty"><p>최근 진료 기록이 없어요. 병원 이름과 의사 선생님이 하신 말씀을 적어 두면 다음에 보기 편해요.</p>' +
+      '<button class="btn btn-soft btn-sm" type="button" data-act="edit-clinic">진료 기록 적기</button></div>';
+  }
+
+  var todos = c.todos || [];
+  var tdone = todos.filter(function(x){ return x.done; }).length;
+  $('todoMeta').textContent = todos.length ? (tdone + '/' + todos.length + ' 완료') : '';
+  if(todos.length){
+    $('todoList').innerHTML = todos.map(function(x){
+      return '<li class="check-item">' +
+        '<label class="check-row"><input type="checkbox" data-check-todo="' + esc(x.id) + '"' + (x.done ? ' checked' : '') + '><span class="check-text">' + esc(x.text) + '</span></label>' +
+        '<button class="del-btn" type="button" data-act="del-todo" data-id="' + esc(x.id) + '" aria-label="' + esc(x.text) + ' 삭제">' + X_SVG + '</button>' +
+      '</li>';
+    }).join('');
+  } else {
+    $('todoList').innerHTML = '<li class="list-empty">아직 적어 둔 항목이 없어요. 주의 증상이나 다음 방문 전에 할 일을 적어 보세요.</li>';
+  }
+
+  var qs = c.questions || [];
+  $('qMeta').textContent = qs.length ? (qs.length + '개') : '';
+  if(qs.length){
+    $('qList').innerHTML = qs.map(function(x){
+      return '<li class="q-item"><span class="q-dot" aria-hidden="true"></span><p class="q-text">' + esc(x.text) + '</p>' +
+        '<button class="del-btn" type="button" data-act="del-q" data-id="' + esc(x.id) + '" aria-label="질문 삭제: ' + esc(x.text) + '">' + X_SVG + '</button></li>';
+    }).join('');
+  } else {
+    $('qList').innerHTML = '<li class="list-empty">아직 적어 둔 질문이 없어요. 증상이나 약에 대해 궁금한 것을 적어 두세요.</li>';
+  }
+
+  var ta = $('sideEffects');
+  if(ta.value !== (c.sideEffects || '')) ta.value = c.sideEffects || '';
+}
+
+/* ── 렌더: 카톡 공유 ── */
+function buildShareText(p){
+  var t = todayD(); var tk = todayKey(); var st = dayStats(p, tk);
+  var c = p.clinic || {};
+  var L = [];
+  L.push('[' + p.relation + ' 복약·진료 1장 노트]');
+  L.push(fmtKoDateLong(t));
+  L.push('');
+  L.push('💊 오늘 먹을 약 · ' + st.total + '개 중 ' + st.done + '개 완료');
+  if(!p.meds.length) L.push('· 등록된 약이 없어요');
+  SLOTS.forEach(function(slot){
+    p.meds.filter(function(m){ return m.slot === slot; }).forEach(function(m){
+      var done = !!(p.checks[tk] && p.checks[tk][m.id]);
+      L.push('· ' + SLOT_LABEL[slot] + ' · ' + m.name + (m.dose ? ' ' + m.dose : '') + (m.how ? ' (' + m.how + ')' : '') + ' ' + (done ? '✅' : '☐'));
+      if(m.caution) L.push('   주의: ' + m.caution);
+    });
+  });
+  L.push('');
+  var dd = ddayInfo(p);
+  if(dd){
+    L.push('🏥 다음 진료 · ' + dd.label);
+    L.push(fmtKoDateLong(dd.date) + (c.nextTime ? ' ' + fmtTime(c.nextTime) : ''));
+    var where = [c.hospital, c.dept, c.doctor].filter(Boolean).join(' · ');
+    if(where) L.push(where);
+    if(c.prep) L.push('준비물: ' + c.prep);
+    L.push('금식: ' + (c.fasting ? '필요해요' : '필요 없어요'));
+  } else {
+    L.push('🏥 다음 진료 · 예약 없음');
+  }
+  var todos = c.todos || [];
+  if(todos.length){
+    L.push('');
+    L.push('📋 주의 증상 · 다음 방문 전 할 일');
+    todos.forEach(function(x){ L.push((x.done ? '☑ ' : '☐ ') + x.text); });
+  }
+  var qs = c.questions || [];
+  if(qs.length){
+    L.push('');
+    L.push('💬 의사 선생님께 물어볼 질문');
+    qs.forEach(function(x, i){ L.push((i + 1) + '. ' + x.text); });
+  }
+  if(c.diagnosis || c.hospital){
+    var vd = parseYMD(c.visitDate);
+    L.push('');
+    L.push('📝 최근 진료 메모' + (vd ? ' (' + koYMD(vd) + ')' : ''));
+    var line = [c.hospital, c.dept, c.doctor].filter(Boolean).join(' · ');
+    if(line) L.push(line);
+    if(c.diagnosis) L.push('핵심 소견: ' + c.diagnosis);
+  }
+  if(c.sideEffects && c.sideEffects.trim()){
+    L.push('');
+    L.push('❗ 부작용 · 특이사항');
+    L.push(c.sideEffects.trim());
+  }
+  L.push('');
+  L.push('※ 가족 공유용 기록이며, 의학적 진단·처방을 대신하지 않아요.');
+  return L.join('\n');
+}
+
+/* ── 1장 요약 이미지 카드 (Canvas 1080 × 1350) ── */
+var CARD_W = 1080, CARD_H = 1350;
+var CF = "Pretendard, 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif";
+var CC = { bg: '#F2F4F6', card: '#FFFFFF', ink: '#191F28', quiet: '#4E5968', faint: '#5B6675', accent: '#0F766E', accentStrong: '#0B5F58', line: '#E3E8ED', fill: '#E9EDF1', ok: '#0B6B46', okSoft: '#DDF3E9', warnInk: '#6B4600', warnSoft: '#FCEFD3', ring: '#A9B4C0' };
+
+function cfont(weight, size){ return weight + ' ' + Math.round(size) + 'px ' + CF; }
+function roundRect(ctx, x, y, w, h, r){
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function wrapLines(ctx, text, maxW, maxLines){
+  text = String(text || '').replace(/\s+/g, ' ').trim();
+  if(!text || maxLines < 1) return [];
+  var words = text.split(' ');
+  var lines = []; var cur = '';
+  for(var i = 0; i < words.length; i++){
+    var w = words[i];
+    var test = cur ? cur + ' ' + w : w;
+    if(ctx.measureText(test).width <= maxW){ cur = test; continue; }
+    if(cur){ lines.push(cur); cur = ''; }
+    if(ctx.measureText(w).width > maxW){
+      var chunk = '';
+      for(var k = 0; k < w.length; k++){
+        var t2 = chunk + w[k];
+        if(ctx.measureText(t2).width > maxW && chunk){ lines.push(chunk); chunk = w[k]; }
+        else chunk = t2;
+      }
+      cur = chunk;
+    } else {
+      cur = w;
+    }
+  }
+  if(cur) lines.push(cur);
+  if(lines.length > maxLines){
+    lines = lines.slice(0, maxLines);
+    var last = lines[maxLines - 1];
+    while(last.length > 1 && ctx.measureText(last + '…').width > maxW) last = last.slice(0, -1);
+    lines[maxLines - 1] = last.replace(/[\s,.;:]+$/, '') + '…';
+  }
+  return lines;
+}
+function drawShareCard(p){
+  var cv = $('shareCanvas'); if(!cv || !cv.getContext) return;
+  var ctx = cv.getContext('2d');
+  var W = CARD_W, H = CARD_H, PX = 64, CW = W - PX * 2;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = CC.bg; ctx.fillRect(0, 0, W, H);
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+
+  var t = todayD(); var tk = todayKey(); var st = dayStats(p, tk);
+  var c = p.clinic || {};
+  var dd = ddayInfo(p);
+
+  /* 헤더 */
+  ctx.font = cfont(700, 28); ctx.fillStyle = CC.accentStrong; ctx.fillText('복약·진료 1장 노트', PX, 78);
+  ctx.textAlign = 'right'; ctx.font = cfont(600, 26); ctx.fillStyle = CC.quiet;
+  ctx.fillText((t.getMonth() + 1) + '월 ' + t.getDate() + '일 ' + DOW[t.getDay()] + '요일', W - PX, 78);
+  ctx.textAlign = 'left';
+  ctx.font = cfont(800, 60); ctx.fillStyle = CC.ink;
+  var nm = p.relation + ' ' + p.name; ctx.fillText(nm, PX, 150);
+  var nw = ctx.measureText(nm).width;
+  if(p.age){ ctx.font = cfont(600, 32); ctx.fillStyle = CC.quiet; ctx.fillText(' · ' + p.age + '세', PX + nw, 150); }
+  if(p.conditions){
+    ctx.font = cfont(500, 26); ctx.fillStyle = CC.quiet;
+    var cl = wrapLines(ctx, p.conditions, CW, 1); if(cl.length) ctx.fillText(cl[0], PX, 194);
+  }
+
+  var top = 224; var gap = 20; var bottomLimit = H - 74;
+  var ix = PX + 30; var iw = CW - 60;
+
+  /* 내용 목록 준비 */
+  var meds = [];
+  SLOTS.forEach(function(slot){
+    p.meds.filter(function(m){ return m.slot === slot; }).forEach(function(m){
+      meds.push({ slotLabel: SLOT_LABEL[slot], med: m, done: !!(p.checks[tk] && p.checks[tk][m.id]) });
+    });
+  });
+  var hiddenMeds = 0;
+  if(meds.length > 8){ hiddenMeds = meds.length - 8; meds = meds.slice(0, 8); }
+  var todos = (c.todos || []).filter(function(x){ return !x.done; }).slice(0, 4);
+  var qs = (c.questions || []).slice(0, 3);
+
+  function hA(){
+    return 28 + 40 + 10 + 14 + (meds.length ? meds.length * 70 : 36) + (hiddenMeds ? 34 : 0) + 24;
+  }
+  function hB(){ return dd ? 212 : 86; }
+  function hC(){
+    if(!todos.length && !qs.length) return 0;
+    var h = 26;
+    if(todos.length) h += 36 + todos.length * 36;
+    if(qs.length) h += (todos.length ? 10 : 0) + 36 + qs.length * 36;
+    return h + 24;
+  }
+  function totalH(){ return top + hA() + gap + hB() + ((todos.length || qs.length) ? gap + hC() : 0); }
+
+  var guard = 0;
+  while(totalH() > bottomLimit && guard++ < 60){
+    if(qs.length > 0) qs.pop();
+    else if(todos.length > 1) todos.pop();
+    else if(meds.length > 2){ hiddenMeds++; meds.pop(); }
+    else if(todos.length === 1) todos.pop();
+    else break;
+  }
+
+  var y = top;
+  /* 카드 A: 오늘의 약 */
+  var ha = hA();
+  ctx.fillStyle = CC.card; roundRect(ctx, PX, y, CW, ha, 30); ctx.fill();
+  ctx.textAlign = 'left'; ctx.font = cfont(800, 30); ctx.fillStyle = CC.ink; ctx.fillText('오늘의 약', ix, y + 28 + 26);
+  ctx.textAlign = 'right'; ctx.font = cfont(800, 28); ctx.fillStyle = CC.accentStrong;
+  ctx.fillText(st.done + ' / ' + st.total + ' 완료', ix + iw, y + 28 + 26);
+  ctx.textAlign = 'left';
+  var barY = y + 28 + 40;
+  ctx.fillStyle = CC.fill; roundRect(ctx, ix, barY, iw, 10, 5); ctx.fill();
+  var pct = st.total ? Math.max(0, Math.min(1, st.done / st.total)) : 0;
+  if(pct > 0){ ctx.fillStyle = CC.accent; roundRect(ctx, ix, barY, Math.max(10, iw * pct), 10, 5); ctx.fill(); }
+  var listY = barY + 10 + 14;
+  if(!meds.length){
+    ctx.font = cfont(500, 24); ctx.fillStyle = CC.quiet; ctx.fillText('아직 등록된 약이 없어요.', ix, listY + 26);
+  } else {
+    meds.forEach(function(row, idx){
+      var ry = listY + idx * 70;
+      var ccx = ix + 17, ccy = ry + 26;
+      if(row.done){
+        ctx.beginPath(); ctx.arc(ccx, ccy, 15, 0, Math.PI * 2); ctx.fillStyle = CC.accent; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(ccx - 7, ccy); ctx.lineTo(ccx - 2, ccy + 5); ctx.lineTo(ccx + 7, ccy - 5);
+        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(ccx, ccy, 14, 0, Math.PI * 2); ctx.strokeStyle = CC.ring; ctx.lineWidth = 3; ctx.stroke();
+      }
+      var tx = ix + 46; var tw = iw - 46;
+      ctx.textAlign = 'left';
+      ctx.font = cfont(700, 26); ctx.fillStyle = row.done ? CC.quiet : CC.ink;
+      var nameLines = wrapLines(ctx, row.med.name + (row.med.dose ? ' ' + row.med.dose : ''), tw, 1);
+      ctx.fillText(nameLines[0] || '', tx, ry + 28);
+      ctx.font = cfont(500, 22); ctx.fillStyle = CC.quiet;
+      var detailParts = [row.slotLabel];
+      if(row.med.how && row.med.how !== row.slotLabel) detailParts.push(row.med.how);
+      if(row.med.caution) detailParts.push(row.med.caution);
+      var detail = detailParts.join(' · ');
+      var detLines = wrapLines(ctx, detail, tw, 1);
+      ctx.fillText(detLines[0] || '', tx, ry + 54);
+    });
+    if(hiddenMeds){
+      ctx.font = cfont(500, 22); ctx.fillStyle = CC.faint;
+      ctx.fillText('+ 외 ' + hiddenMeds + '개', ix + 46, listY + meds.length * 70 + 22);
+    }
+  }
+
+  /* 카드 B: 다음 진료 */
+  y += ha + gap;
+  var hb = hB();
+  ctx.fillStyle = CC.card; roundRect(ctx, PX, y, CW, hb, 30); ctx.fill();
+  if(dd){
+    ctx.textAlign = 'left'; ctx.font = cfont(700, 24); ctx.fillStyle = CC.faint; ctx.fillText('다음 진료', ix, y + 24 + 20);
+    ctx.font = cfont(800, 58); ctx.fillStyle = dd.diff > 0 ? CC.accentStrong : (dd.diff === 0 ? CC.accent : CC.warnInk);
+    ctx.fillText(dd.label, ix, y + 24 + 20 + 64);
+    ctx.textAlign = 'right'; ctx.font = cfont(700, 30); ctx.fillStyle = CC.ink;
+    ctx.fillText(fmtKoDateLong(dd.date) + (c.nextTime ? ' ' + fmtTime(c.nextTime) : ''), ix + iw, y + 48);
+    ctx.font = cfont(500, 23); ctx.fillStyle = CC.quiet;
+    var where = [c.hospital, c.dept, c.doctor].filter(Boolean).join(' · ');
+    var wl = wrapLines(ctx, where, iw - 250, 2);
+    wl.forEach(function(line, i){ ctx.fillText(line, ix + iw, y + 84 + i * 30); });
+    ctx.textAlign = 'left';
+    ctx.font = cfont(500, 23); ctx.fillStyle = CC.quiet;
+    var prepLine = wrapLines(ctx, '준비물 · ' + (c.prep || '없음'), iw - 210, 1);
+    ctx.fillText(prepLine[0] || '', ix, y + 140);
+    var ftext = c.fasting ? '금식 필요' : '금식 필요 없음';
+    ctx.font = cfont(700, 21);
+    var fw = ctx.measureText(ftext).width + 28;
+    ctx.fillStyle = c.fasting ? CC.warnSoft : CC.okSoft;
+    roundRect(ctx, ix + iw - fw, y + 154, fw, 32, 16); ctx.fill();
+    ctx.fillStyle = c.fasting ? CC.warnInk : CC.ok; ctx.fillText(ftext, ix + iw - fw + 14, y + 176);
+  } else {
+    ctx.font = cfont(800, 28); ctx.fillStyle = CC.ink; ctx.fillText('다음 진료', ix, y + 44);
+    ctx.font = cfont(500, 24); ctx.fillStyle = CC.quiet; ctx.fillText('아직 예약이 넣어지지 않았어요', ix, y + 74);
+  }
+
+  /* 카드 C: 할 일 · 질문 */
+  if(todos.length || qs.length){
+    y += hb + gap;
+    var hc = hC();
+    ctx.fillStyle = CC.card; roundRect(ctx, PX, y, CW, hc, 30); ctx.fill();
+    var cy = y + 26;
+    ctx.textAlign = 'left';
+    if(todos.length){
+      ctx.font = cfont(800, 26); ctx.fillStyle = CC.ink; ctx.fillText('주의 증상 · 다음 방문 전 할 일', ix, cy + 26);
+      cy += 36;
+      ctx.font = cfont(500, 24); ctx.fillStyle = CC.ink;
+      todos.forEach(function(x){
+        var l = wrapLines(ctx, '□ ' + x.text, iw, 1);
+        ctx.fillText(l[0] || '', ix, cy + 24); cy += 36;
+      });
+    }
+    if(qs.length){
+      if(todos.length) cy += 10;
+      ctx.font = cfont(800, 26); ctx.fillStyle = CC.ink; ctx.fillText('의사 선생님께 물어볼 질문', ix, cy + 26);
+      cy += 36;
+      ctx.font = cfont(500, 24); ctx.fillStyle = CC.ink;
+      qs.forEach(function(q, i){
+        var l = wrapLines(ctx, (i + 1) + '. ' + q.text, iw, 1);
+        ctx.fillText(l[0] || '', ix, cy + 24); cy += 36;
+      });
+    }
+  }
+
+  /* 푸터 */
+  ctx.textAlign = 'left'; ctx.font = cfont(500, 21); ctx.fillStyle = CC.faint;
+  ctx.fillText('모든 기록은 이 기기에만 저장되며, 의학적 진단·처방을 대신하지 않아요.', PX, H - 38);
+}
+function renderShare(){
+  var p = active();
+  $('shareText').textContent = buildShareText(p);
+  drawShareCard(p);
+}
+
+/* ── 렌더: 설정 ── */
+function renderSettings(){
+  var html = state.profiles.map(function(p){
+    var on = p.id === state.activeId;
+    return '<li class="profile-row">' +
+      '<div class="pr-body">' +
+        '<p class="pr-name">' + esc(p.relation + ' ' + p.name) + (p.age ? ' · ' + esc(String(p.age)) + '세' : '') + (on ? '<span class="pr-active">보는 중</span>' : '') + '</p>' +
+        '<p class="pr-meta">' + (p.conditions ? esc(p.conditions) + ' · ' : '') + '약 ' + p.meds.length + '개</p>' +
+      '</div>' +
+      '<div class="pr-actions">' +
+        '<button class="btn btn-line btn-sm" type="button" data-act="edit-profile" data-id="' + esc(p.id) + '" aria-label="' + esc(p.relation + ' ' + p.name) + ' 수정">수정</button>' +
+        (state.profiles.length > 1 ? '<button class="btn btn-danger-line btn-sm" type="button" data-act="del-profile" data-id="' + esc(p.id) + '" aria-label="' + esc(p.relation + ' ' + p.name) + ' 삭제">삭제</button>' : '') +
+      '</div>' +
+    '</li>';
+  }).join('');
+  $('profileList').innerHTML = html;
+  var on = !!state.bigText;
+  $('swBigText').setAttribute('aria-checked', on ? 'true' : 'false');
+  $('btnBigText').setAttribute('aria-pressed', on ? 'true' : 'false');
+  document.documentElement.classList.toggle('big-text', on);
+}
+function renderAll(){
+  renderProfileChips();
+  renderToday();
+  renderClinic();
+  renderShare();
+  renderSettings();
+}
+
+/* ── 학술 근거 ── */
+var PAPERS = [
+  {
+    id: 'bratches2024',
+    ref: 'Bratches et al. · 2024 · Palliative & Supportive Care',
+    title: 'Communicating Visit Information to Family Caregivers: How Does Method Matter? A National Survey',
+    find: '가족 간병인 340명 조사에서 진료 후 요약(AVS)을 받은 간병인은 돌봄 준비감(95% CI 0.61~3.15)과 돌봄의 긍정적 측면(95% CI 0.4~3.56)이 높았습니다. 진료에 동행할 수 있는 간병인은 37%뿐이었습니다.',
+    detail: '미국 성인 가족 간병인 국가 표본(N=340)을 대상으로 한 온라인 설문. 환자와 이야기하기, 진료 동행, 진료 후 요약(AVS) 이용 같은 정보 전달 방식이 간병인의 부담·준비감·긍정적 돌봄 경험과 어떤 관련이 있는지 회귀분석으로 살폈습니다. 어떤 방식이든 진료 정보를 받은 경우 돌봄 준비감이 가장 크게 올랐고, 간병인 부담과의 관련성은 관찰되지 않았습니다.',
+    used: '‘진료 1장 메모’와 가족 공유용 1장 요약의 구성. 다음 예약 전 할 일과 주의 증상을 앞에 배치했습니다.',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11924104/'
+  },
+  {
+    id: 'jackson2014',
+    ref: 'Jackson et al. · 2014 · Journal of Medical Internet Research (OpenNotes)',
+    title: 'Patients Who Share Transparent Visit Notes With Others: Characteristics, Risks, and Benefits',
+    find: '진료 노트를 본 환자의 21.7%가 다른 사람과 공유했고, 공유한 환자는 자신을 더 잘 돌보고 약을 처방대로 복용한다고 답할 가능성이 더 높았습니다.',
+    detail: '미국 매사추세츠·펜실베이니아·워싱턴의 1차 진료에서 환자가 진료 노트를 읽는 OpenNotes 연구(N=4,516). 응답자의 55.43%가 가족·지인에게 자기 진료 노트 열람 권한을 줄 수 있기를 원했고, 21.70%가 실제로 누군가와 공유했습니다. 공유한 사람과 그렇지 않은 사람 사이에 프라이버시 우려의 차이는 없었습니다.',
+    used: '가족과 ‘같은 1장’을 함께 보는 카톡 공유(요약 텍스트와 이미지 카드).',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4260006/'
+  },
+  {
+    id: 'pathak2019',
+    ref: 'Pathak et al. · 2019 · Journal of Patient Experience',
+    title: 'Patient-Reported Use of the After Visit Summary in a Primary Care Internal Medicine Practice',
+    find: '환자 355명 중 82.8%가 진료 후 요약을 받은 기억이 있었고 67.4%가 다시 읽었고 31.6%가 다른 사람과 공유했습니다. 개인별 서술형 안내는 96%가 이해하기 쉽다고 답했습니다.',
+    detail: '1차 진료 내과 방문 후 요약(AVS) 사용에 대한 단면 설문(N=355). 45.9%는 한 번 이상 다시 읽었고, 연령이 높을수록 AVS를 더 많이 열람했습니다. 자유 서술형 안내(N=133)는 96%가 이해하기 쉽고 94.4%가 유용하다고 답했습니다.',
+    used: '‘오늘의 약·다음 진료·할 일·질문’을 1장으로 요약해 다시 보게 하는 화면 구성.',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7705830/'
+  },
+  {
+    id: 'oh2024',
+    ref: '오재승 · 김혜림 · 한은아 · 2024 · 보건경제와 정책연구 30(1):79~97',
+    title: '65세 이상 만성질환자의 가구형태와 복약순응도와의 관련성에 대한 연구',
+    find: '65세 이상 만성질환자 3,579명에서 자녀가 있는 가구의 복약순응도가 높았습니다. 자녀가 있는 1인가구 OR 1.747, 부부와 자녀 동거 OR 1.618, 부부 단독 OR 1.254 (모두 p<0.05).',
+    detail: '2018년 한국의료패널의 65세 이상 만성질환자 3,579명을 대상으로 한 다중 로지스틱 회귀분석. 자녀가 없는 1인가구와 비교해 다른 모든 가구형태에서 복약순응도가 유의하게 높았고, 연구진은 자녀로부터 받는 정서적 지지가 복약이행을 높인다고 해석했습니다.',
+    used: '가족이 함께 보는 ‘대상자 프로필’과 카톡 공유. 가족 지지를 매일의 약 체크와 한 장 요약으로 옮겼습니다.',
+    url: 'https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART003065162'
+  },
+  {
+    id: 'kim2022',
+    ref: '김지은 · 박진희 · 유미애 · 서은지 · 2022 · Journal of Korean Biological Nursing Science 24(3):200~207',
+    title: '복합만성질환을 가진 노인의 우울, 사회적지지가 약물복용이행에 미치는 영향',
+    find: '만성질환 3개 이상인 노인 116명에서 가족 지지(β=.29, p=.006)와 우울(β=-.35, p=.007)이 약물복용이행에 영향을 주었고 설명력은 43%였습니다.',
+    detail: '대전의 종합병원 외래를 다니는 65세 이상 복합만성질환자 116명을 대상으로 한 단면 조사. 사회적지지 중 ‘가족 지지’만 약물복용이행에 유의한 정적 영향을 주었고 우울은 부적 영향을 주었습니다. 연구진은 가족을 포함한 지지 전략이 일상에서 이어져야 한다고 밝혔습니다.',
+    used: '가족이 오늘의 복약을 함께 확인하는 ‘오늘의 약’ 체크와 카톡 공유.',
+    url: 'https://www.jkbns.org/journal/view.php?number=8'
+  },
+  {
+    id: 'moon2023',
+    ref: '문희정 · 정덕유 · 2023 · 노인간호학회지 25(3):297~308',
+    title: '고혈압 노인을 위한 노인복지관 중심 통합 복약관리 프로그램의 개발 및 효과: 횡단적 단면연구',
+    find: '고혈압 노인 57명에게 3주간 교육·상담·복약노트를 적용한 결과 고혈압 지식과 복약자기효능감이 유의하게 올랐습니다(교호작용 p<.001, p=.044).',
+    detail: '서울 노인복지관·어르신취업지원센터 이용자 57명(실험군 29, 대조군 28)을 대상으로 한 비동등성 대조군 전후 실험연구. 대면·동영상 복약교육, 개별상담, 복약노트 활용을 3주간 진행했습니다. 복약 이행도 점수는 오르는 경향을 보였으나 통계적으로 유의하지 않았고, 연구진은 더 엄격한 연구가 필요하다고 밝혔습니다.',
+    used: '복약노트의 ‘주의사항’ 표시, 어르신 큰 글씨 모드와 음성 읽어 주기.',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12384328/'
+  }
+];
+function renderPapers(){
+  $('paperList').innerHTML = PAPERS.map(function(p){
+    return '<li class="paper-item"><button class="paper" type="button" data-act="paper" data-id="' + p.id + '">' +
+      '<span class="paper-ref">' + esc(p.ref) + '</span>' +
+      '<span class="paper-title">' + esc(p.title) + '</span>' +
+      '<span class="paper-find">' + esc(p.find) + '</span>' +
+      '<span class="paper-more">자세히 보기 ' + CHEV_SVG + '</span>' +
+    '</button></li>';
+  }).join('');
+}
+function openPaper(id){
+  var p = PAPERS.filter(function(x){ return x.id === id; })[0]; if(!p) return;
+  $('paperDlgBody').innerHTML =
+    '<p class="pd-ref">' + esc(p.ref) + '</p>' +
+    '<h3 class="pd-title">' + esc(p.title) + '</h3>' +
+    '<p class="pd-find">' + esc(p.find) + '</p>' +
+    '<p class="pd-detail">' + esc(p.detail) + '</p>' +
+    '<p class="pd-used"><strong>이 노트에서 쓰는 곳:</strong> ' + esc(p.used) + '</p>' +
+    '<a class="pd-link" href="' + esc(p.url) + '" target="_blank" rel="noopener">원문 보기 · ' + esc(p.url) + '</a>';
+  openDlg('dlgPaper');
+}
+
+/* ── 모달 ── */
+function openDlg(id){
+  var d = $(id); if(!d) return;
+  document.body.classList.add('modal-open');
+  if(typeof d.showModal === 'function'){ if(!d.open) d.showModal(); }
+  else { d.setAttribute('open', ''); }
+}
+function closeDlg(id){
+  var d = $(id); if(!d) return;
+  if(typeof d.close === 'function'){ if(d.open) d.close(); }
+  else { d.removeAttribute('open'); if(!document.querySelector('dialog.modal[open]')) document.body.classList.remove('modal-open'); }
+}
+function askConfirm(opts){
+  $('confirmTitle').textContent = opts.title || '확인';
+  $('confirmBody').textContent = opts.body || '';
+  var ok = $('confirmOk');
+  ok.textContent = opts.okText || '확인';
+  ok.className = 'btn ' + (opts.danger ? 'btn-danger-solid' : 'btn-primary');
+  confirmCb = opts.onOk || null;
+  openDlg('dlgConfirm');
+  setTimeout(function(){ try{ $('confirmCancel').focus(); }catch(e){} }, 30);
+}
+function bindDialogs(){
+  Array.prototype.forEach.call(document.querySelectorAll('dialog.modal'), function(d){
+    d.addEventListener('close', function(){
+      if(!document.querySelector('dialog.modal[open]')) document.body.classList.remove('modal-open');
+    });
+    d.addEventListener('click', function(e){ if(e.target === d) closeDlg(d.id); });
+    Array.prototype.forEach.call(d.querySelectorAll('[data-close]'), function(b){
+      b.addEventListener('click', function(){ closeDlg(d.id); });
+    });
+  });
+  $('confirmOk').addEventListener('click', function(){ var cb = confirmCb; confirmCb = null; closeDlg('dlgConfirm'); if(cb) cb(); });
+  $('confirmCancel').addEventListener('click', function(){ confirmCb = null; closeDlg('dlgConfirm'); });
+  $('dlgConfirm').addEventListener('close', function(){ confirmCb = null; });
+}
+function openMedDialog(med, slot){
+  medEditing = med || null;
+  $('dlgMedTitle').textContent = med ? '약 수정' : '약 추가';
+  $('medName').value = med ? med.name : '';
+  $('medDose').value = med ? (med.dose || '') : '';
+  $('medHow').value = med ? (med.how && HOW_OPTIONS.indexOf(med.how) !== -1 ? med.how : HOW_OPTIONS[0]) : (slot === 'bed' ? '취침 전' : '식후 30분');
+  $('medCaution').value = med ? (med.caution || '') : '';
+  $('medSlot').value = med ? med.slot : (slot || 'morning');
+  $('medNameErr').hidden = true; $('medName').removeAttribute('aria-invalid');
+  $('medDelete').hidden = !med;
+  $('medSubmit').textContent = med ? '수정 저장' : '추가하기';
+  openDlg('dlgMed');
+  setTimeout(function(){ try{ $('medName').focus(); }catch(e){} }, 40);
+}
+function openProfileDialog(profile){
+  profileEditing = profile || null;
+  $('dlgProfileTitle').textContent = profile ? '대상자 수정' : '가족 추가';
+  $('profRelation').value = profile ? profile.relation : '';
+  $('profName').value = profile ? profile.name : '';
+  $('profAge').value = profile && p_ageValid(profile.age) ? profile.age : '';
+  $('profCond').value = profile ? (profile.conditions || '') : '';
+  $('profRelationErr').hidden = true; $('profNameErr').hidden = true;
+  $('profRelation').removeAttribute('aria-invalid'); $('profName').removeAttribute('aria-invalid');
+  openDlg('dlgProfile');
+  setTimeout(function(){ try{ (profile ? $('profName') : $('profRelation')).focus(); }catch(e){} }, 40);
+}
+function p_ageValid(a){ return a !== '' && a !== null && a !== undefined && isFinite(Number(a)); }
+function openClinicDialog(){
+  var c = active().clinic;
+  $('clinHospital').value = c.hospital || '';
+  $('clinDept').value = c.dept || '';
+  $('clinDoctor').value = c.doctor || '';
+  $('clinVisitDate').value = c.visitDate || '';
+  $('clinDx').value = c.diagnosis || '';
+  openDlg('dlgClinic');
+  setTimeout(function(){ try{ $('clinHospital').focus(); }catch(e){} }, 40);
+}
+function openApptDialog(){
+  var c = active().clinic;
+  $('apptDateInput').value = c.nextDate || '';
+  $('apptTimeInput').value = c.nextTime || '';
+  $('apptPrepInput').value = c.prep || '';
+  $('apptFastingInput').checked = !!c.fasting;
+  $('apptDateErr').hidden = true; $('apptDateInput').removeAttribute('aria-invalid');
+  openDlg('dlgAppt');
+  setTimeout(function(){ try{ $('apptDateInput').focus(); }catch(e){} }, 40);
+}
+function bindForms(){
+  $('formMed').addEventListener('submit', function(e){
+    e.preventDefault();
+    var name = $('medName').value.trim();
+    if(!name){
+      $('medNameErr').hidden = false;
+      $('medName').setAttribute('aria-invalid', 'true');
+      $('medName').focus();
+      return;
+    }
+    var p = active();
+    var obj = { slot: $('medSlot').value, name: name, dose: $('medDose').value.trim(), how: $('medHow').value, caution: $('medCaution').value.trim() };
+    if(medEditing && p.meds.some(function(m){ return m.id === medEditing.id; })){
+      ['slot', 'name', 'dose', 'how', 'caution'].forEach(function(k){ medEditing[k] = obj[k]; });
+      save(); closeDlg('dlgMed'); renderAll(); toast('약 정보를 고쳤어요');
+    } else {
+      obj.id = uid('med'); p.meds.push(obj);
+      save(); closeDlg('dlgMed'); renderAll(); toast('약을 추가했어요');
+    }
+  });
+  $('medDelete').addEventListener('click', function(){
+    if(!medEditing) return;
+    var target = medEditing; var p = active();
+    closeDlg('dlgMed');
+    askConfirm({
+      title: '이 약을 삭제할까요?',
+      body: '‘' + target.name + '’을(를) 약 목록과 오늘 복약 체크에서 지워요. 되돌릴 수 없어요.',
+      okText: '삭제', danger: true,
+      onOk: function(){
+        p.meds = p.meds.filter(function(m){ return m.id !== target.id; });
+        Object.keys(p.checks).forEach(function(k){ if(p.checks[k]) delete p.checks[k][target.id]; });
+        save(); renderAll(); toast('약을 삭제했어요');
+      }
+    });
+  });
+  $('formProfile').addEventListener('submit', function(e){
+    e.preventDefault();
+    var relation = $('profRelation').value.trim();
+    var name = $('profName').value.trim();
+    var ok = true;
+    if(!relation){ $('profRelationErr').hidden = false; $('profRelation').setAttribute('aria-invalid', 'true'); ok = false; }
+    if(!name){ $('profNameErr').hidden = false; $('profName').setAttribute('aria-invalid', 'true'); ok = false; }
+    if(!ok){ (relation ? $('profName') : $('profRelation')).focus(); return; }
+    var ageRaw = $('profAge').value.trim();
+    var age = '';
+    if(ageRaw !== ''){
+      var n = Math.round(Number(ageRaw));
+      if(isFinite(n) && n >= 0 && n <= 130) age = n;
+    }
+    var cond = $('profCond').value.trim();
+    if(profileEditing){
+      profileEditing.relation = relation; profileEditing.name = name; profileEditing.age = age; profileEditing.conditions = cond;
+      save(); closeDlg('dlgProfile'); renderAll(); toast('대상자 정보를 고쳤어요');
+    } else {
+      var np = blankProfile(uid('p'), relation, name, age, cond);
+      state.profiles.push(np); state.activeId = np.id;
+      save(); closeDlg('dlgProfile'); renderAll(); toast('가족을 추가했어요. 이제 약과 진료 메모를 적어 보세요');
+    }
+  });
+  $('formClinic').addEventListener('submit', function(e){
+    e.preventDefault();
+    var c = active().clinic;
+    c.hospital = $('clinHospital').value.trim();
+    c.dept = $('clinDept').value.trim();
+    c.doctor = $('clinDoctor').value.trim();
+    c.visitDate = parseYMD($('clinVisitDate').value) ? $('clinVisitDate').value : '';
+    c.diagnosis = $('clinDx').value.trim();
+    save(); closeDlg('dlgClinic'); renderAll(); toast('최근 진료 기록을 저장했어요');
+  });
+  $('formAppt').addEventListener('submit', function(e){
+    e.preventDefault();
+    var c = active().clinic;
+    var dv = $('apptDateInput').value;
+    if(dv && !parseYMD(dv)){
+      $('apptDateErr').hidden = false; $('apptDateInput').setAttribute('aria-invalid', 'true'); $('apptDateInput').focus(); return;
+    }
+    c.nextDate = dv || '';
+    c.nextTime = $('apptTimeInput').value || '';
+    c.prep = $('apptPrepInput').value.trim();
+    c.fasting = !!$('apptFastingInput').checked;
+    save(); closeDlg('dlgAppt'); renderAll();
+    toast(dv ? '다음 진료 예약을 저장했어요' : '다음 진료 예약을 지웠어요');
+  });
+}
+
+/* ── 할 일 · 질문 추가/삭제 ── */
+function addTodo(){
+  var inp = $('todoInput'); var text = (inp.value || '').trim();
+  if(!text){ toast('할 일을 먼저 적어 주세요'); inp.focus(); return; }
+  active().clinic.todos.push({ id: uid('t'), text: text, done: false });
+  inp.value = ''; save(); renderAll(); toast('할 일을 추가했어요'); inp.focus();
+}
+function addQuestion(){
+  var inp = $('qInput'); var text = (inp.value || '').trim();
+  if(!text){ toast('질문을 먼저 적어 주세요'); inp.focus(); return; }
+  active().clinic.questions.push({ id: uid('q'), text: text });
+  inp.value = ''; save(); renderAll(); toast('질문을 추가했어요'); inp.focus();
+}
+
+/* ── 대상자 전환·추가·삭제 ── */
+function switchProfile(id){
+  if(state.activeId === id) return;
+  if(!findProfile(id)) return;
+  voiceCancel(); if(speaking) stopSpeak(true);
+  state.activeId = id; save(); renderAll();
+  toast('‘' + active().relation + ' ' + active().name + '’ 기록으로 바꿨어요');
+}
+function confirmDeleteProfile(id){
+  var p = findProfile(id); if(!p) return;
+  if(state.profiles.length <= 1){ toast('대상자는 한 명 이상 있어야 해요'); return; }
+  askConfirm({
+    title: '이 대상자를 삭제할까요?',
+    body: '‘' + p.relation + ' ' + p.name + '’의 약·진료 메모·복약 기록이 모두 지워져요. 되돌릴 수 없어요.',
+    okText: '삭제', danger: true,
+    onOk: function(){
+      state.profiles = state.profiles.filter(function(x){ return x.id !== id; });
+      if(state.activeId === id) state.activeId = state.profiles[0].id;
+      save(); renderAll(); toast('대상자를 삭제했어요');
+    }
+  });
+}
+
+/* ── 복용 체크 ── */
+function toggleMed(id){
+  var p = active(); var tk = todayKey();
+  if(!p.checks[tk]) p.checks[tk] = {};
+  var map = p.checks[tk];
+  var nowDone = !map[id];
+  if(nowDone) map[id] = true; else delete map[id];
+  if(!Object.keys(map).length) delete p.checks[tk];
+  pruneChecks(p);
+  save(); renderAll();
+  var again = document.querySelector('[data-act="toggle-med"][data-id="' + id + '"]');
+  if(again) again.focus({ preventScroll: true });
+  var st = dayStats(p, tk);
+  if(nowDone && st.total && st.done === st.total) toast('오늘 약을 모두 챙겼어요');
+}
+
+/* ── 탭 · 이동 ── */
+function setTab(name, opts){
+  if(TABS.indexOf(name) === -1) name = 'today';
+  currentTab = name;
+  var tabs = document.querySelectorAll('.tabbar [role="tab"]');
+  Array.prototype.forEach.call(tabs, function(b){
+    var on = b.getAttribute('data-tab') === name;
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+    b.tabIndex = on ? 0 : -1;
+  });
+  TABS.forEach(function(t){ var panel = $('panel-' + t); if(panel) panel.hidden = (t !== name); });
+  if(!opts || !opts.silent){
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try{ window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); }catch(e){ window.scrollTo(0, 0); }
+  }
+}
+function bindTabs(){
+  var bar = document.querySelector('.tabbar');
+  bar.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[role="tab"]') : null;
+    if(!b) return;
+    setTab(b.getAttribute('data-tab'));
+  });
+  bar.addEventListener('keydown', function(e){
+    var b = e.target.closest ? e.target.closest('[role="tab"]') : null;
+    if(!b) return;
+    var idx = TABS.indexOf(b.getAttribute('data-tab'));
+    var next = -1;
+    if(e.key === 'ArrowRight') next = (idx + 1) % TABS.length;
+    else if(e.key === 'ArrowLeft') next = (idx - 1 + TABS.length) % TABS.length;
+    else if(e.key === 'Home') next = 0;
+    else if(e.key === 'End') next = TABS.length - 1;
+    if(next < 0) return;
+    e.preventDefault();
+    var nb = bar.querySelector('[data-tab="' + TABS[next] + '"]');
+    if(nb){ setTab(TABS[next]); nb.focus(); }
+  });
+}
+function gotoSection(key){
+  var target = $(GOTO_TARGET[key] || 'apptCard');
+  var desktop = window.matchMedia && window.matchMedia('(min-width: 980px)').matches;
+  if(!desktop) setTab('clinic', { silent: true });
+  if(target && target.scrollIntoView){
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try{ target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); }catch(e){ target.scrollIntoView(); }
+  }
+}
+
+/* ── 큰 글씨 ── */
+function toggleBigText(){
+  state.bigText = !state.bigText;
+  save(); renderSettings();
+  toast(state.bigText ? '큰 글씨 모드를 켰어요' : '큰 글씨 모드를 껐어요');
+}
+
+/* ── 음성 읽어 주기 (TTS) ── */
+function buildSpeechText(){
+  var p = active(); var c = p.clinic || {}; var tk = todayKey(); var st = dayStats(p, tk);
+  var out = [];
+  out.push(p.relation + ' ' + p.name + '님, 오늘의 복약과 진료 안내입니다.');
+  if(!p.meds.length){
+    out.push('아직 등록된 약이 없습니다.');
+  } else {
+    out.push('오늘 드실 약은 모두 ' + st.total + '개입니다.');
+    SLOTS.forEach(function(slot){
+      var ms = p.meds.filter(function(m){ return m.slot === slot; });
+      if(!ms.length) return;
+      var parts = ms.map(function(m){
+        return m.name + ' ' + (m.dose || '') + ', ' + (m.how || '') + (m.caution ? '. 주의, ' + m.caution : '');
+      });
+      out.push(SLOT_LABEL[slot] + '. ' + parts.join('. ') + '.');
+    });
+    out.push('지금까지 ' + st.done + '개를 드셨고, ' + (st.total - st.done) + '개 남았습니다.');
+  }
+  var dd = ddayInfo(p);
+  if(dd){
+    var dtext = dd.diff > 0 ? (dd.diff + '일 후인 ') : (dd.diff === 0 ? '오늘인 ' : (Math.abs(dd.diff) + '일 지난 '));
+    out.push('다음 진료는 ' + dtext + speechDate(dd.date) + ' ' + speechTime(c.nextTime) + '입니다.');
+    var where = [c.hospital, c.dept, c.doctor].filter(Boolean).join(' ');
+    if(where) out.push(where + '입니다.');
+    if(c.prep) out.push('준비물은 ' + c.prep + '입니다.');
+    out.push(c.fasting ? '검사 전 금식이 필요합니다.' : '금식은 필요하지 않습니다.');
+  } else {
+    out.push('다음 진료 예약은 아직 없습니다.');
+  }
+  var openTodos = (c.todos || []).filter(function(x){ return !x.done; });
+  if(openTodos.length) out.push('다음 방문 전 할 일. ' + openTodos.map(function(x){ return x.text; }).join('. ') + '.');
+  var qs = c.questions || [];
+  if(qs.length) out.push('의사 선생님께 여쭐 질문. ' + qs.map(function(x){ return x.text; }).join('. ') + '.');
+  if(c.sideEffects && c.sideEffects.trim()) out.push('부작용과 특이사항 메모. ' + c.sideEffects.trim());
+  return out.join(' ');
+}
+function setSpeaking(on){
+  speaking = on;
+  var b = $('btnSpeak');
+  if(b){
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var lbl = b.querySelector('.speak-label'); if(lbl) lbl.textContent = on ? '멈추기' : '읽어 주기';
+    b.setAttribute('aria-label', on ? '읽어 주기 멈추기' : '오늘의 약과 다음 진료 읽어 주기');
+  }
+  var b2 = $('btnSpeakSettings'); if(b2) b2.textContent = on ? '멈추기' : '지금 듣기';
+}
+function stopSpeak(silent){
+  try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
+  setSpeaking(false);
+  if(!silent) toast('읽어 주기를 멈췄어요');
+}
+function startSpeak(){
+  if(!window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined'){
+    toast('이 브라우저에서는 음성 읽기를 지원하지 않아요');
+    return;
+  }
+  voiceCancel();
+  try{
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(buildSpeechText());
+    u.lang = 'ko-KR'; u.rate = 0.92; u.pitch = 1;
+    u.onend = function(){ setSpeaking(false); };
+    u.onerror = function(){ setSpeaking(false); };
+    setSpeaking(true);
+    window.speechSynthesis.speak(u);
+  }catch(e){ setSpeaking(false); toast('음성 읽기를 시작하지 못했어요'); }
+}
+function toggleSpeak(){ if(speaking) stopSpeak(false); else startSpeak(); }
+
+/* ── 말로 적기 (STT) ── */
+var VOICE_SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+var VOICE_TARGETS = {
+  todo: { input: 'todoInput', btn: 'voiceTodo', status: 'voiceStatus-todo', label: '할 일' },
+  question: { input: 'qInput', btn: 'voiceQuestion', status: 'voiceStatus-question', label: '질문' },
+  sideEffects: { input: 'sideEffects', btn: 'voiceSideEffects', status: 'voiceStatus-sideEffects', label: '특이사항 메모' }
+};
+var voiceActive = null;
+var voiceStopTimer = null;
+
+function voiceStatus(key, text, isError){
+  var t = VOICE_TARGETS[key]; if(!t) return;
+  var el = $(t.status); if(!el) return;
+  el.textContent = text || '';
+  el.classList.toggle('is-error', !!isError);
+}
+function voiceSetBtn(key, on){
+  var t = VOICE_TARGETS[key]; if(!t) return;
+  var b = $(t.btn); if(!b) return;
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.setAttribute('aria-label', t.label + ' 말로 적기' + (on ? ' 그만두기' : ''));
+  var lbl = b.querySelector('.voice-btn-text');
+  if(lbl) lbl.textContent = on ? '그만 듣기' : '말로 적기';
+}
+function voiceJoin(base, add){
+  base = String(base || '').replace(/\s+$/, '');
+  add = String(add || '').trim();
+  if(!add) return base;
+  if(!base) return add;
+  return base + ' ' + add;
+}
+function voiceCollect(ev){
+  var out = '';
+  if(!ev || !ev.results) return '';
+  for(var i = 0; i < ev.results.length; i++){
+    var r = ev.results[i];
+    var alt = r && r[0] ? String(r[0].transcript || '').trim() : '';
+    if(alt) out += (out ? ' ' : '') + alt;
+  }
+  return out.replace(/\s+/g, ' ').trim();
+}
+function voicePending(ev){
+  if(!ev || !ev.results || !ev.results.length) return '';
+  var last = ev.results[ev.results.length - 1];
+  if(last && !last.isFinal && last[0]) return String(last[0].transcript || '').trim();
+  return '';
+}
+function voiceCancel(){
+  if(!voiceActive) return;
+  var s = voiceActive; voiceActive = null;
+  if(voiceStopTimer){ clearTimeout(voiceStopTimer); voiceStopTimer = null; }
+  try{ if(s.rec.abort) s.rec.abort(); else s.rec.stop(); }catch(e){}
+  voiceSetBtn(s.key, false);
+  voiceStatus(s.key, '');
+}
+function voiceStop(){
+  if(!voiceActive) return;
+  var s = voiceActive;
+  try{ s.rec.stop(); }catch(e){}
+  if(voiceStopTimer) clearTimeout(voiceStopTimer);
+  voiceStopTimer = setTimeout(function(){
+    voiceStopTimer = null;
+    if(voiceActive === s) voiceCancel();
+  }, 2500);
+}
+function voiceStart(key){
+  var t = VOICE_TARGETS[key]; if(!t) return;
+  var input = $(t.input); if(!input) return;
+  if(!VOICE_SR){
+    voiceStatus(key, '이 브라우저에서는 음성 인식을 지원하지 않아요. 크롬·삼성 인터넷·엣지에서 써 보세요.', true);
+    toast('이 브라우저는 음성 인식을 지원하지 않아요');
+    return;
+  }
+  if(voiceActive) voiceCancel();
+  if(speaking) stopSpeak(true);
+  var rec;
+  try{ rec = new VOICE_SR(); }catch(e){ voiceStatus(key, '음성 인식을 시작하지 못했어요.', true); return; }
+  rec.lang = 'ko-KR';
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+  var session = { key: key, rec: rec, base: input.value || '', got: '', error: '' };
+  voiceActive = session;
+  voiceSetBtn(key, true);
+  voiceStatus(key, '듣고 있어요… 말씀하세요');
+  rec.onresult = function(ev){
+    if(voiceActive !== session) return;
+    var text = voiceCollect(ev);
+    session.got = text;
+    var out = voiceJoin(session.base, text);
+    var max = input.maxLength;
+    if(max > 0 && out.length > max) out = out.slice(0, max);
+    if(input.value !== out){
+      input.value = out;
+      try{ input.dispatchEvent(new Event('input', { bubbles: true })); }catch(e){}
+    }
+    var pending = voicePending(ev);
+    voiceStatus(key, '듣고 있어요… ' + (pending || text || '말씀하세요'));
+  };
+  rec.onerror = function(ev){
+    if(voiceActive !== session) return;
+    var code = ev && ev.error ? ev.error : '';
+    if(code === 'aborted') return;
+    session.error = code || 'error';
+    var msg = '음성 인식에 문제가 생겼어요. 다시 시도해 주세요.';
+    if(code === 'not-allowed' || code === 'service-not-allowed') msg = '마이크 권한이 막혀 있어요. 주소창의 마이크 권한을 허용해 주세요.';
+    else if(code === 'no-speech') msg = '소리가 들리지 않았어요. 마이크를 누르고 다시 말해 보세요.';
+    else if(code === 'network') msg = '음성 인식 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.';
+    else if(code === 'audio-capture') msg = '마이크를 찾을 수 없어요. 마이크가 연결돼 있는지 확인해 주세요.';
+    else if(code === 'language-not-supported') msg = '이 브라우저는 한국어 음성 인식을 지원하지 않아요.';
+    voiceStatus(key, msg, true);
+  };
+  rec.onend = function(){
+    if(voiceActive !== session) return;
+    voiceActive = null;
+    if(voiceStopTimer){ clearTimeout(voiceStopTimer); voiceStopTimer = null; }
+    voiceSetBtn(key, false);
+    if(session.error){ toast('음성 인식을 마치지 못했어요'); return; }
+    var text = session.got.trim();
+    if(!text){
+      voiceStatus(key, '아직 들은 말이 없어요. 마이크를 누르고 또박또박 말해 보세요.', true);
+      return;
+    }
+    voiceStatus(key, '');
+    toast(t.label + '에 말로 적었어요');
+  };
+  try{ rec.start(); }
+  catch(e){
+    voiceActive = null;
+    voiceSetBtn(key, false);
+    voiceStatus(key, '음성 인식을 시작하지 못했어요.', true);
+  }
+}
+function bindVoice(){
+  Object.keys(VOICE_TARGETS).forEach(function(key){
+    var b = $(VOICE_TARGETS[key].btn);
+    if(!b) return;
+    b.addEventListener('click', function(){
+      if(voiceActive && voiceActive.key === key){ voiceStop(); return; }
+      voiceStart(key);
+    });
+  });
+}
+
+/* ── 복사 · 공유 · 이미지 저장 ── */
+function fallbackCopy(text){
+  try{
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+    var ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  }catch(e){ return false; }
+}
+function copyText(text){
+  if(navigator.clipboard && window.isSecureContext){
+    return navigator.clipboard.writeText(text).then(function(){ return true; }).catch(function(){ return fallbackCopy(text); });
+  }
+  return Promise.resolve(fallbackCopy(text));
+}
+function copyShareText(){
+  var text = buildShareText(active());
+  copyText(text).then(function(ok){
+    toast(ok ? '1장 요약을 복사했어요. 카톡에 붙여넣어 보내세요' : '복사가 막혀 있어요. 요약 텍스트를 길게 눌러 직접 복사해 주세요');
+  });
+}
+function shareTextNow(){
+  var p = active();
+  var text = buildShareText(p);
+  if(navigator.share){
+    try{
+      var pr = navigator.share({ title: '[' + p.relation + ' 복약·진료 1장 노트]', text: text });
+      if(pr && pr.catch){
+        pr.catch(function(err){
+          if(err && err.name === 'AbortError') return;
+          copyText(text).then(function(ok){ toast(ok ? '공유 창을 열지 못해 복사했어요. 카톡에 붙여넣어 보내세요' : '공유하지 못했어요'); });
+        });
+      }
+    }catch(e){
+      copyText(text).then(function(ok){ toast(ok ? '공유 창을 열지 못해 복사했어요. 카톡에 붙여넣어 보내세요' : '공유하지 못했어요'); });
+    }
+    return;
+  }
+  copyText(text).then(function(ok){
+    toast(ok ? '공유 창이 없는 브라우저라 복사했어요. 카톡에 붙여넣어 보내세요' : '복사도 공유도 막혀 있어요');
+  });
+}
+function cardFileName(){
+  return '복약진료_1장카드_' + active().relation + '_' + ymd(todayD()) + '.png';
+}
+function downloadCard(){
+  var cv = $('shareCanvas'); if(!cv) return;
+  cv.toBlob(function(blob){
+    if(!blob){ toast('이미지를 만들지 못했어요'); return; }
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = cardFileName();
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+    toast('이미지 카드를 저장했어요');
+  }, 'image/png');
+}
+function shareCard(){
+  var cv = $('shareCanvas'); if(!cv) return;
+  cv.toBlob(function(blob){
+    if(!blob){ toast('이미지를 만들지 못했어요'); return; }
+    var file = null;
+    try{ file = new File([blob], cardFileName(), { type: 'image/png' }); }catch(e){}
+    if(file && navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share){
+      try{
+        var pr = navigator.share({ files: [file], title: '[' + active().relation + ' 복약·진료 1장 노트]' });
+        if(pr && pr.catch){
+          pr.catch(function(err){
+            if(err && err.name === 'AbortError') return;
+            toast('이미지 공유를 열지 못했어요. ‘이미지 저장’을 눌러 카톡에 사진으로 보내세요');
+          });
+        }
+      }catch(e){
+        toast('이미지 공유를 열지 못했어요. ‘이미지 저장’을 눌러 카톡에 사진으로 보내세요');
+      }
+    } else {
+      toast('이 브라우저는 이미지 공유를 지원하지 않아요. ‘이미지 저장’을 눌러 카톡에 사진으로 보내세요');
+    }
+  }, 'image/png');
+}
+
+/* ── 모두 지우기 ── */
+function askReset(){
+  askConfirm({
+    title: '모든 기록을 지울까요?',
+    body: '두 대상자의 약·진료 메모·복약 기록·설정이 이 브라우저에서 모두 지워지고 처음 샘플 상태로 돌아가요. 되돌릴 수 없어요.',
+    okText: '모두 지우기', danger: true,
+    onOk: function(){
+      voiceCancel(); stopSpeak(true);
+      try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+      state = seedState(); save(); renderAll();
+      toast('모든 기록을 지우고 처음 상태로 돌아왔어요');
+    }
+  });
+}
+
+/* ── 클릭 · 변경 위임 ── */
+function onMainClick(e){
+  var el = e.target.closest ? e.target.closest('[data-act]') : null;
+  if(!el || el.disabled) return;
+  var act = el.getAttribute('data-act');
+  var id = el.getAttribute('data-id');
+  if(act === 'switch-profile'){ switchProfile(id); }
+  else if(act === 'toggle-med'){ toggleMed(id); }
+  else if(act === 'edit-med'){ openMedDialog(findMed(id), null); }
+  else if(act === 'add-med'){ openMedDialog(null, el.getAttribute('data-slot')); }
+  else if(act === 'goto'){ gotoSection(el.getAttribute('data-goto')); }
+  else if(act === 'edit-appt'){ openApptDialog(); }
+  else if(act === 'edit-clinic'){ openClinicDialog(); }
+  else if(act === 'add-todo'){ addTodo(); }
+  else if(act === 'add-question'){ addQuestion(); }
+  else if(act === 'del-todo'){
+    var p = active();
+    p.clinic.todos = p.clinic.todos.filter(function(x){ return x.id !== id; });
+    save(); renderAll(); toast('할 일을 지웠어요');
+  }
+  else if(act === 'del-q'){
+    var p2 = active();
+    p2.clinic.questions = p2.clinic.questions.filter(function(x){ return x.id !== id; });
+    save(); renderAll(); toast('질문을 지웠어요');
+  }
+  else if(act === 'edit-profile'){ openProfileDialog(findProfile(id)); }
+  else if(act === 'del-profile'){ confirmDeleteProfile(id); }
+  else if(act === 'add-profile'){ openProfileDialog(null); }
+  else if(act === 'paper'){ openPaper(id); }
+  else if(act === 'speak'){ toggleSpeak(); }
+  else if(act === 'copy-text'){ copyShareText(); }
+  else if(act === 'share-text'){ shareTextNow(); }
+  else if(act === 'save-card'){ downloadCard(); }
+  else if(act === 'share-card'){ shareCard(); }
+  else if(act === 'reset-all'){ askReset(); }
+}
+function onMainChange(e){
+  var t = e.target;
+  if(t && t.matches && t.matches('[data-check-todo]')){
+    var id = t.getAttribute('data-check-todo');
+    var todo = (active().clinic.todos || []).filter(function(x){ return x.id === id; })[0];
+    if(todo){
+      todo.done = !!t.checked;
+      save(); renderClinic(); renderShare(); renderToday();
+      var again = document.querySelector('[data-check-todo="' + id + '"]');
+      if(again) again.focus({ preventScroll: true });
+    }
+  }
+}
+
+/* ── 입력 바인딩 ── */
+var sideInputFocused = false;
+function bindInputs(){
+  $('todoInput').addEventListener('keydown', function(e){
+    if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); addTodo(); }
+  });
+  $('qInput').addEventListener('keydown', function(e){
+    if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); addQuestion(); }
+  });
+  $('sideEffects').addEventListener('input', function(){
+    active().clinic.sideEffects = this.value;
+    scheduleSave(); scheduleShare();
+  });
+  $('sideEffects').addEventListener('blur', function(){
+    if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
+    save();
+  });
+}
+
+/* ── 날짜가 바뀌면 오늘 체크 초기화 ── */
+function checkDayRollover(){
+  var k = todayKey();
+  if(renderedDay && renderedDay !== k){
+    renderedDay = k;
+    state.profiles.forEach(pruneChecks);
+    save(); renderAll();
+  }
+}
+
+/* ── PWA ── */
+function registerSW(){
+  var okProto = (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+  if('serviceWorker' in navigator && okProto){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('./sw.js').catch(function(){});
+    });
+  }
+}
+
+/* ── 시작 ── */
+function init(){
+  loadState();
+  renderedDay = todayKey();
+  renderPapers();
+  bindTabs();
+  $('btnBigText').addEventListener('click', toggleBigText);
+  $('swBigText').addEventListener('click', toggleBigText);
+  $('btnAddProfile').addEventListener('click', function(){ openProfileDialog(null); });
+  $('btnSpeakSettings').addEventListener('click', toggleSpeak);
+  document.addEventListener('click', onMainClick);
+  document.addEventListener('change', onMainChange);
+  bindDialogs();
+  bindForms();
+  bindVoice();
+  bindInputs();
+  var h = (location.hash || '').replace('#', '');
+  setTab(TABS.indexOf(h) !== -1 ? h : 'today', { silent: true });
+  renderAll();
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) checkDayRollover(); });
+  window.addEventListener('focus', checkDayRollover);
+  registerSW();
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+})();
+</script>
+</body>
+</html>
