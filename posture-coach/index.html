@@ -3,9 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F4F6">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0F1115">
-<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F2F4F6">
+<meta name="color-scheme" content="light">
 <meta name="description" content="카메라로 거북목·어깨 기울기·골반 틀어짐·등 굽음을 실시간으로 살피고, 사진 1장 전신 정렬 스캔·전신 교정 스트레칭·자세 리포트(1080×1350 PNG)까지 챙기는 무료 웹앱. 카메라 영상은 서버로 전송되지 않고 100% 기기 브라우저 안에서만 처리됩니다. 생활 습관 및 자세 관리 참고용 도구입니다.">
 <meta name="app-version" content="v1.0">
 <title>자세 교정 코치 (Posture Coach AI)</title>
@@ -18,7 +17,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231D4ED8'/%3E%3Cpath d='M11 6v20' stroke='%2393C5FD' stroke-width='1.6' stroke-dasharray='2.2 2.6'/%3E%3Ccircle cx='11' cy='9' r='1.5' fill='%2393C5FD'/%3E%3Ccircle cx='11' cy='14' r='1.5' fill='%2393C5FD'/%3E%3Ccircle cx='11' cy='20' r='1.5' fill='%2393C5FD'/%3E%3Ccircle cx='19.5' cy='8' r='2.6' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M19.5 12l-.6 3.2-1.6 4.2 1 4.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 :root{
-  color-scheme: light dark;
+  color-scheme: light;
   --sans: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", system-ui, -apple-system, sans-serif;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -31,16 +30,6 @@
   --r-card: 22px; --r-inner: 14px; --r-btn: 14px;
   --shadow-card: 0 1px 2px rgba(25, 31, 40, .04), 0 10px 24px rgba(25, 31, 40, .05);
 }
-@media (prefers-color-scheme: dark){
-  :root{
-    --ground: #0F1115; --card: #191C22; --fill: #252A32; --fill-2: #323843;
-    --text: #F2F4F6; --quiet: #C3C9D3; --faint: #9AA3B0;
-    --line: rgba(255, 255, 255, .12);
-    --accent: #7FA8FF; --accent-strong: #A6C3FF; --accent-ink: #0B1220; --accent-soft: rgba(127, 168, 255, .16);
-    --ok: #57D19B; --ok-soft: rgba(87, 209, 155, .14); --warn: #F0B657; --warn-soft: rgba(240, 182, 87, .14); --bad: #FF8A7A; --bad-soft: rgba(255, 138, 122, .14);
-    --shadow-card: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 24px rgba(0, 0, 0, .25);
-  }
-}
 *{ box-sizing: border-box; }
 html{ -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
 body{
@@ -48,7 +37,7 @@ body{
   font-family: var(--sans); font-size: 16px; line-height: 1.6;
   word-break: keep-all; overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
-  min-height: 100dvh;
+  min-height: 100dvh; display: flex; flex-direction: column;
 }
 button, input, select{ font: inherit; color: inherit; }
 button{ cursor: pointer; touch-action: manipulation; }
@@ -62,10 +51,15 @@ svg.glyph{ width: 22px; height: 22px; flex: none; }
 .sr-only{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .tnum{ font-variant-numeric: tabular-nums; }
 
-.app{ max-width: 1120px; margin: 0 auto; padding: 0 16px calc(92px + env(safe-area-inset-bottom)); }
+.app{ width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 16px calc(92px + env(safe-area-inset-bottom)); flex: 1 0 auto; display: flex; flex-direction: column; }
+.app > main{ flex: 1 0 auto; }
 
 /* ── 상단 바 ── */
-.topbar{ display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(16px + env(safe-area-inset-top)) 4px 10px; }
+.topbar{ display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: calc(16px + env(safe-area-inset-top)) 4px 10px; }
+.top-actions{ display: flex; align-items: center; gap: 8px; flex: none; }
+.install-btn{ background: var(--accent-soft); color: var(--accent-strong); }
+.install-btn[data-ready="1"]{ background: var(--accent); color: var(--accent-ink); }
+.install-btn[data-done="1"]{ background: var(--card); color: var(--ok); }
 .brand{ display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand-logo{ width: 38px; height: 38px; flex: none; border-radius: 11px; }
 .brand h1{ font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
@@ -154,7 +148,6 @@ svg.glyph{ width: 22px; height: 22px; flex: none; }
   font-size: 14px; font-weight: 600; line-height: 1.5;
 }
 .privacy-strip .glyph{ width: 20px; height: 20px; margin-top: 1px; }
-@media (prefers-color-scheme: dark){ .privacy-strip{ color: #C9DAFF; } }
 
 .coach-grid{ display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 18px; align-items: start; }
 @media (max-width: 920px){ .coach-grid{ grid-template-columns: minmax(0, 1fr); } }
@@ -263,7 +256,6 @@ svg.glyph{ width: 22px; height: 22px; flex: none; }
 .photo-status[data-s="ok"]{ color: var(--ok); font-weight: 600; }
 .result-head{ display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .view-tag{ display: inline-flex; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-strong); font-size: 12.5px; font-weight: 700; }
-@media (prefers-color-scheme: dark){ .view-tag{ color: #C9DAFF; } }
 .result-grid{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
 @media (max-width: 520px){ .result-grid{ grid-template-columns: minmax(0, 1fr); } }
 .result-item{ padding: 12px 14px; border-radius: var(--r-inner); background: var(--fill); }
@@ -288,7 +280,6 @@ svg.glyph{ width: 22px; height: 22px; flex: none; }
 @media (max-width: 860px){ .stretch-grid{ grid-template-columns: minmax(0, 1fr); } }
 .stretch-stage{ display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 8px 0 4px; }
 .stretch-step-tag{ display: inline-flex; padding: 4px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-strong); font-size: 13px; font-weight: 700; }
-@media (prefers-color-scheme: dark){ .stretch-step-tag{ color: #C9DAFF; } }
 .stretch-stage h3{ font-size: 25px; font-weight: 800; letter-spacing: -0.02em; }
 .stretch-desc{ color: var(--quiet); font-size: 15px; line-height: 1.6; max-width: 44ch; min-height: 3.2em; }
 .st-ring{ position: relative; width: 190px; height: 190px; margin: 4px auto; }
@@ -373,8 +364,13 @@ svg.glyph{ width: 22px; height: 22px; flex: none; }
 .disclaimer{ margin-top: 14px; padding: 14px 16px; border-radius: var(--r-inner); background: var(--fill); font-size: 13.5px; color: var(--quiet); line-height: 1.55; }
 .disclaimer strong{ color: var(--text); }
 
-.foot{ margin-top: 22px; padding: 8px 4px 0; display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; font-size: 13px; color: var(--faint); }
+.foot{ margin-top: 24px; padding: 14px 18px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow-card); display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; align-items: center; font-size: 13px; line-height: 1.5; color: var(--faint); }
+.foot > span{ min-width: 0; }
 .foot a{ color: var(--faint); }
+@media (min-width: 721px){ .app{ padding-bottom: 28px; } }
+@media (max-width: 720px){
+  .foot{ flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 16px; }
+}
 
 /* ── 모바일: 하단 탭 바 ── */
 @media (max-width: 720px){
@@ -398,6 +394,15 @@ svg.glyph{ width: 22px; height: 22px; flex: none; }
 @media (max-width: 520px){
   .icon-btn span{ display: none; }
   .icon-btn{ padding: 0; width: 44px; }
+  .brand{ gap: 8px; }
+  .brand h1{ font-size: 21px; white-space: nowrap; }
+  .install-btn{ width: auto; padding: 0 10px; gap: 5px; font-size: 12.5px; }
+  .install-btn span{ display: inline; }
+  .stage, .photo-stage{ aspect-ratio: auto; min-height: 252px; }
+}
+@media (max-width: 360px){
+  .install-btn{ width: 44px; padding: 0; }
+  .install-btn span{ display: none; }
 }
 @media (max-width: 440px){
   .brand-sub-en{ display: none; }
@@ -424,6 +429,7 @@ svg.glyph{ width: 22px; height: 22px; flex: none; }
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="i-voice" viewBox="0 0 24 24"><path d="M4 9.5v5h3.6l4.9 3.8V5.7L7.6 9.5H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 8.6a4.8 4.8 0 0 1 0 6.8M18.8 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.6l4.9 3.8V5.7L7.6 9.5H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-install" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5v7M9 11.5l3 3 3-3M10.5 17.5h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7L8 5z" fill="currentColor"/></symbol>
@@ -442,9 +448,14 @@ svg.glyph{ width: 22px; height: 22px; flex: none; }
         <p class="brand-sub"><span class="brand-sub-en">Posture Coach AI · </span>33개 관절 전신 정렬</p>
       </div>
     </div>
-    <button id="btnSound" class="icon-btn" type="button" aria-pressed="true" aria-label="소리와 음성 안내 켜짐, 누르면 끄기">
-      <svg class="glyph" aria-hidden="true"><use href="#i-voice"></use></svg><span id="btnSoundLabel">소리 켜짐</span>
-    </button>
+    <div class="top-actions">
+      <button id="btnInstall" class="icon-btn install-btn" type="button" data-ready="0" data-done="0" aria-label="앱 설치: 홈 화면에 자세 교정 코치 앱으로 설치">
+        <svg class="glyph" aria-hidden="true"><use href="#i-install"></use></svg><span id="btnInstallLabel">앱 설치</span>
+      </button>
+      <button id="btnSound" class="icon-btn" type="button" aria-pressed="true" aria-label="소리와 음성 안내 켜짐, 누르면 끄기">
+        <svg class="glyph" aria-hidden="true"><use href="#i-voice"></use></svg><span id="btnSoundLabel">소리 켜짐</span>
+      </button>
+    </div>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="화면 선택">
@@ -1007,7 +1018,7 @@ function dayRec(create){
 /* ══════════════════════ DOM 캐시 ══════════════════════ */
 var el = {};
 function cacheEls(){
-  var ids = ['btnSound', 'btnSoundLabel', 'stageWrap', 'stageCanvas', 'stageEmpty', 'stageBadge', 'calibOverlay', 'calibNum', 'calibFill', 'breakBanner', 'breakText', 'breakSub', 'btnBreakDone', 'statusBar', 'statusTitle', 'statusSub', 'btnCamera', 'btnCameraLabel', 'btnSim', 'btnSimLabel', 'simMenu', 'sitTime', 'sitFill', 'sitHint', 'btnSitReset', 'calibState', 'btnCalib', 'calibHint', 'sensSeg', 'chkVoice', 'chkBeep', 'toast', 'photoInput', 'btnPhotoSide', 'btnPhotoFront', 'viewSeg', 'photoCanvas', 'photoPlaceholder', 'photoStatus', 'btnPhotoAnalyze', 'photoResultCard', 'photoViewTag', 'photoResultGrid', 'plumbList', 'photoTips', 'btnPhotoRef', 'stStepTag', 'stTitle', 'stDesc', 'stRing', 'stCount', 'stUnit', 'stDots', 'btnStretchStart', 'btnStretchLabel', 'btnStretchSkip', 'btnStretchReset', 'stList', 'stDoneCount', 'sumRate', 'sumRateSub', 'sumWarn', 'sumWarnSub', 'sumTotal', 'sumToday', 'sumSession', 'warnList', 'btnReport', 'reportPreviewWrap', 'reportPreview', 'btnReportDownload', 'dayList', 'scanList', 'btnExport', 'importInput', 'btnResetAll', 'confirmBox', 'confirmText', 'btnConfirmYes', 'btnConfirmNo'];
+  var ids = ['btnInstall', 'btnInstallLabel', 'btnSound', 'btnSoundLabel', 'stageWrap', 'stageCanvas', 'stageEmpty', 'stageBadge', 'calibOverlay', 'calibNum', 'calibFill', 'breakBanner', 'breakText', 'breakSub', 'btnBreakDone', 'statusBar', 'statusTitle', 'statusSub', 'btnCamera', 'btnCameraLabel', 'btnSim', 'btnSimLabel', 'simMenu', 'sitTime', 'sitFill', 'sitHint', 'btnSitReset', 'calibState', 'btnCalib', 'calibHint', 'sensSeg', 'chkVoice', 'chkBeep', 'toast', 'photoInput', 'btnPhotoSide', 'btnPhotoFront', 'viewSeg', 'photoCanvas', 'photoPlaceholder', 'photoStatus', 'btnPhotoAnalyze', 'photoResultCard', 'photoViewTag', 'photoResultGrid', 'plumbList', 'photoTips', 'btnPhotoRef', 'stStepTag', 'stTitle', 'stDesc', 'stRing', 'stCount', 'stUnit', 'stDots', 'btnStretchStart', 'btnStretchLabel', 'btnStretchSkip', 'btnStretchReset', 'stList', 'stDoneCount', 'sumRate', 'sumRateSub', 'sumWarn', 'sumWarnSub', 'sumTotal', 'sumToday', 'sumSession', 'warnList', 'btnReport', 'reportPreviewWrap', 'reportPreview', 'btnReportDownload', 'dayList', 'scanList', 'btnExport', 'importInput', 'btnResetAll', 'confirmBox', 'confirmText', 'btnConfirmYes', 'btnConfirmNo'];
   ids.forEach(function(id){ el[id] = document.getElementById(id); });
   el.tabs = $$('.tab-btn');
   el.panels = { coach: $('#panel-coach'), photo: $('#panel-photo'), stretch: $('#panel-stretch'), records: $('#panel-records'), about: $('#panel-about') };
@@ -2371,6 +2382,61 @@ function bindEvents(){
   document.addEventListener('visibilitychange', function(){ if (document.hidden) saveStore(); });
 }
 
+/* ══════════════════════ PWA 설치 ══════════════════════ */
+var installPrompt = null;
+var installedNow = false;
+function isStandaloneMode(){
+  try {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  } catch (e) { return false; }
+}
+function syncInstallUI(){
+  var done = installedNow || isStandaloneMode();
+  el.btnInstall.setAttribute('data-ready', installPrompt ? '1' : '0');
+  el.btnInstall.setAttribute('data-done', done ? '1' : '0');
+  el.btnInstallLabel.textContent = done ? '설치됨' : '앱 설치';
+  el.btnInstall.setAttribute('aria-label', done ? '앱이 설치되어 있음 · 누르면 설치 안내 보기' : (installPrompt ? '앱 설치: 홈 화면에 자세 교정 코치 앱으로 바로 설치' : '앱 설치 안내: 홈 화면에 추가하는 방법 보기'));
+}
+function setupInstall(){
+  syncInstallUI();
+  window.addEventListener('beforeinstallprompt', function(e){
+    e.preventDefault();
+    installPrompt = e;
+    syncInstallUI();
+  });
+  window.addEventListener('appinstalled', function(){
+    installPrompt = null; installedNow = true;
+    syncInstallUI();
+    toast('홈 화면에 앱으로 설치했어요. 자세 코치 아이콘으로 여세요.');
+  });
+  el.btnInstall.addEventListener('click', function(){
+    if (installedNow || isStandaloneMode()) {
+      toast('이미 앱으로 설치되어 있어요. 홈 화면의 ‘자세 코치’ 아이콘으로 열 수 있어요.');
+      return;
+    }
+    if (installPrompt) {
+      var ev = installPrompt; installPrompt = null;
+      syncInstallUI();
+      try {
+        ev.prompt();
+        var p = ev.userChoice;
+        if (p && typeof p.then === 'function') {
+          p.then(function(choice){
+            if (choice && choice.outcome === 'accepted') { installedNow = true; syncInstallUI(); toast('설치를 시작했어요. 잠시 뒤 홈 화면에서 열어 보세요.'); }
+            else { toast('설치를 취소했어요. 📲 앱 설치 버튼으로 언제든 다시 설치할 수 있어요.'); }
+          }).catch(function(){});
+        }
+      } catch (e) {}
+      return;
+    }
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent || '')) {
+      toast('아이폰 사파리의 공유 버튼을 누르고 ‘홈 화면에 추가’를 고르면 설치돼요.');
+    } else {
+      toast('브라우저 오른쪽 위 메뉴(⋮)에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 누르면 설치돼요.');
+    }
+  });
+}
+
 /* ══════════════════════ 초기화 ══════════════════════ */
 function registerSW(){
   try {
@@ -2382,6 +2448,7 @@ function registerSW(){
 function init(){
   cacheEls();
   bindEvents();
+  setupInstall();
   registerSW();
   renderStretch();
   renderAll();
@@ -2396,6 +2463,7 @@ function init(){
     get calib(){ return S.calib; }, get stats(){ return S.stats; }, get ref(){ return S.ref; },
     get lastSpoken(){ return eng.lastSpoken; }, get beepCount(){ return eng.beepCount; },
     get photoResult(){ return photoState.result; }, get stretch(){ return st; },
+    get installReady(){ return !!installPrompt; }, get installed(){ return installedNow || isStandaloneMode(); },
     buildReportCanvas: buildReportCanvas, simLandmarks: simLandmarks, computeRaw: computeRaw
   };
 }
