@@ -4,7 +4,7 @@
 
 - 라이브: https://hakmin0509.github.io/salary-benchmark/ · 소개: https://hakmin0509.github.io/salary-benchmark/intro.html
 - PC 단독 파일: `downloads/연봉_시세_앱.html` (`file://` 동작, manifest 링크·SW 코드 제거, `standalone-file` 메타, 아이콘 인라인 data URI, 설치 버튼 숨김)
-- 허브: `/apps/` 유틸/게임 카테고리 — 추가 후 전체 37(건강/운동 10 · 학습/코칭 5 · 유틸/게임 17 · 사업 5), DOM 카드 재집계 일치
+- 허브: `/apps/` 유틸/게임 카테고리 — 추가 시점 전체 37(건강/운동 10 · 학습/코칭 5 · 유틸/게임 17 · 사업 5), DOM 카드 재집계 일치. 같은 날 다른 작업으로 ‘인형·캐릭터 시세 랩’이 함께 추가되어 라이브는 전체 38 · 유틸/게임 18.
 - 피클 미니앱 등록은 하지 않음(웹앱·PWA만).
 
 ## 파일
