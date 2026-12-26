@@ -1443,11 +1443,27 @@ function handlePhotoBlob(file){
   fr.readAsDataURL(file);
 }
 
+function dataUrlToBlob(dataUrl){
+  var parts = dataUrl.split(',');
+  var mime = (parts[0].match(/:(.*?);/) || [])[1] || 'image/jpeg';
+  var bin = atob(parts[1]);
+  var arr = new Uint8Array(bin.length);
+  for(var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: mime });
+}
 function loadDemo(){
+  if(window.__DEMO_HEEL__ && location.protocol === 'file:'){
+    try{ handlePhotoBlob(dataUrlToBlob(window.__DEMO_HEEL__)); return; }catch(e){}
+  }
   fetch('assets/demo-heel.jpg').then(function(r){
     if(!r.ok) throw new Error('bad');
     return r.blob();
-  }).then(function(b){ handlePhotoBlob(b); }).catch(function(){ toast(t('photoLoadErr')); });
+  }).then(function(b){ handlePhotoBlob(b); }).catch(function(){
+    if(window.__DEMO_HEEL__){
+      try{ handlePhotoBlob(dataUrlToBlob(window.__DEMO_HEEL__)); return; }catch(e){}
+    }
+    toast(t('photoLoadErr'));
+  });
 }
 
 function clearPhoto(){
