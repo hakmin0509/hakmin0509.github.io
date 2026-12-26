@@ -1,0 +1,2384 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#4338CA">
+<meta name="color-scheme" content="light">
+<meta name="description" content="한국사 63개·세계사 57개, 120개 사건을 한 시간 축 위의 점으로 펼쳐 보는 역사 공부 타임라인. 동시 비교·시험 핵심 포인트·외웠음 체크·오답 복습 퀴즈까지 한 화면에서 챙깁니다.">
+<meta name="app-version" content="v1.0">
+<title>역사 한눈에 · 타임라인</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234338CA'/%3E%3Cpath d='M6 16h20' stroke='%23A5B4FC' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='10' cy='12' r='2.4' fill='%23fff'/%3E%3Ccircle cx='16' cy='20' r='2.4' fill='%23fff'/%3E%3Ccircle cx='22' cy='11' r='2.4' fill='%23FBBF24'/%3E%3Ccircle cx='25' cy='20' r='2' fill='%23FBBF24'/%3E%3C/svg%3E">
+<link rel="manifest" href="./manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="역사타임라인">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<style>
+:root{
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 150ms;
+  --dur-ui: 180ms;
+
+  --bg:#F2F4F6;
+  --surface:#FFFFFF;
+  --surface-2:#EEF1F5;
+  --ink:#191F28;
+  --ink-2:#4E5968;
+  --ink-3:#5B6675;
+  --line:rgba(25,31,40,.09);
+  --line-strong:rgba(25,31,40,.18);
+  --accent:#4338CA;
+  --accent-strong:#3730A3;
+  --accent-tint:#EEF0FF;
+  --accent-tint-2:#DCE0FF;
+  --kr:#4338CA;
+  --world:#B45309;
+  --kr-band:#F3F4FF;
+  --world-band:#FFF8EC;
+  --good:#166534;
+  --good-tint:#E6F4EA;
+  --bad:#B42318;
+  --bad-tint:#FDECEA;
+  --focus:#4338CA;
+  --overlay:rgba(15,23,42,.48);
+  --shadow:0 1px 2px rgba(16,24,40,.04), 0 10px 30px rgba(16,24,40,.07);
+  --r-card:22px;
+  --sans:"Pretendard","Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+}
+
+*,*::before,*::after{ box-sizing:border-box; }
+html{
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+  -webkit-tap-highlight-color:transparent;
+  scroll-behavior:auto;
+  scroll-padding-top:76px;
+  scroll-padding-bottom:96px;
+}
+html,body{ margin:0; }
+body{
+  font-family:var(--sans);
+  background:var(--bg);
+  color:var(--ink);
+  font-size:16px;
+  line-height:1.55;
+  min-height:100dvh;
+  word-break:keep-all;
+  overflow-wrap:break-word;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,p,ul,ol,dl,dd,dt,figure{ margin:0; }
+ul,ol{ padding:0; list-style:none; }
+button,input,select,textarea{ font:inherit; color:inherit; }
+button{ cursor:pointer; touch-action:manipulation; -webkit-user-select:none; user-select:none; }
+svg{ display:block; }
+a{ color:var(--accent-strong); text-underline-offset:3px; }
+[hidden]{ display:none !important; }
+:focus-visible{ outline:2px solid var(--focus); outline-offset:2px; }
+::selection{ background:var(--accent-tint-2); color:var(--ink); }
+.sr-only{ position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+.skip{ position:absolute; left:12px; top:-64px; z-index:90; padding:10px 14px; border-radius:12px; background:var(--ink); color:#fff; font-size:14px; font-weight:600; text-decoration:none; }
+.skip:focus{ top:8px; }
+.ic{ width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
+
+/* ── 상단바 · 탭 ───────────────────────────── */
+.topbar{ position:sticky; top:0; z-index:35; background:var(--bg); }
+.appbar{ max-width:1120px; margin:0 auto; padding:12px 16px 8px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.brand{ display:flex; align-items:center; gap:10px; min-width:0; }
+.brand-mark{ width:38px; height:38px; border-radius:12px; flex-shrink:0; background:var(--accent); color:#fff; display:grid; place-items:center; }
+.brand-mark svg{ width:22px; height:22px; }
+h1{ font-size:19px; font-weight:800; letter-spacing:-0.02em; line-height:1.25; white-space:nowrap; }
+.brand-sub{ font-size:12px; color:var(--ink-3); line-height:1.35; margin-top:1px; }
+.appbar-link{ flex-shrink:0; font-size:13px; font-weight:600; color:var(--ink-2); text-decoration:underline; text-decoration-color:var(--line-strong); text-underline-offset:3px; padding:8px 4px; border-radius:8px; }
+@media (max-width:400px){ .brand-sub{ display:none; } h1{ font-size:18px; } }
+
+.tabs{
+  position:fixed; left:0; right:0; bottom:0; z-index:40;
+  display:flex; background:var(--surface);
+  border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.tab{
+  flex:1; min-width:0; min-height:58px; padding:7px 2px 6px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  border:0; background:transparent; color:var(--ink-3);
+  font-size:12px; font-weight:600; line-height:1.2;
+  transition:color 160ms var(--ease-out);
+}
+.tab .ic{ width:22px; height:22px; }
+.tab[aria-selected="true"]{ color:var(--accent-strong); }
+.tab:active .ic{ transform:scale(.94); }
+
+main{ padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
+.wrap{ max-width:1120px; margin:0 auto; padding:6px 16px 0; }
+.panel{ display:block; }
+
+@media (min-width:769px){
+  .appbar{ padding:14px 24px 6px; }
+  .tabs{
+    position:static; background:transparent; border:0;
+    justify-content:center; gap:6px; padding:2px 24px 10px;
+  }
+  .tab{
+    flex:none; flex-direction:row; gap:7px; min-height:44px; padding:0 18px;
+    border-radius:999px; background:var(--surface);
+    font-size:15px; letter-spacing:-0.01em;
+  }
+  .tab .ic{ width:19px; height:19px; }
+  .tab[aria-selected="true"]{ background:var(--accent); color:#fff; }
+  main{ padding-bottom:48px; }
+  .wrap{ padding:10px 24px 0; }
+}
+
+/* ── 카드 · 섹션 ───────────────────────────── */
+.card{ background:var(--surface); border-radius:var(--r-card); box-shadow:var(--shadow); padding:16px; }
+@media (min-width:769px){ .card{ padding:22px; } }
+.sec-title{ font-size:19px; font-weight:700; letter-spacing:-0.015em; line-height:1.3; margin:0 0 6px; text-wrap:balance; }
+.sec-desc{ font-size:14px; color:var(--ink-2); line-height:1.55; max-width:62ch; text-wrap:pretty; }
+.stack{ display:flex; flex-direction:column; gap:16px; }
+.row-between{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; }
+
+/* ── 버튼 · 칩 ─────────────────────────────── */
+.btn-fill,.btn-tint,.btn-line{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-height:46px; padding:0 18px; border-radius:14px; border:0;
+  font-size:15px; font-weight:700; line-height:1.2; white-space:nowrap;
+  transition:background-color 160ms var(--ease-out), transform 140ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+.btn-fill{ background:var(--accent); color:#fff; }
+.btn-tint{ background:var(--accent-tint); color:var(--accent-strong); }
+.btn-line{ background:var(--surface); color:var(--ink-2); box-shadow:inset 0 0 0 1px var(--line-strong); font-weight:600; }
+.btn-fill:active,.btn-tint:active,.btn-line:active{ transform:scale(.97); }
+.btn-fill[disabled],.btn-tint[disabled]{ opacity:.45; cursor:not-allowed; }
+.btn-text{
+  display:inline-flex; align-items:center; gap:4px; min-height:44px; padding:0 6px;
+  border:0; background:transparent; color:var(--accent-strong);
+  font-size:15px; font-weight:600; text-decoration:underline; text-decoration-color:var(--accent-tint-2); text-underline-offset:4px;
+  transition:color 160ms var(--ease-out), text-decoration-color 160ms var(--ease-out);
+}
+.btn-text:active{ color:var(--accent); }
+@media (hover:hover) and (pointer:fine){
+  .btn-fill:hover{ background:var(--accent-strong); }
+  .btn-tint:hover{ background:var(--accent-tint-2); }
+  .btn-line:hover{ box-shadow:inset 0 0 0 1px var(--ink-3); color:var(--ink); }
+  .btn-text:hover{ text-decoration-color:var(--accent); }
+}
+
+.chip-row{ display:flex; flex-wrap:wrap; gap:7px; align-items:center; }
+.chip{
+  display:inline-flex; align-items:center; gap:5px;
+  min-height:40px; padding:0 13px; border:0; border-radius:999px;
+  background:var(--surface-2); color:var(--ink-2);
+  font-size:14px; font-weight:600; line-height:1;
+  transition:background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.chip .n{ font-size:12px; font-weight:600; color:var(--ink-3); font-variant-numeric:tabular-nums; }
+.chip[aria-pressed="true"]{ background:var(--accent); color:#fff; }
+.chip[aria-pressed="true"] .n{ color:#E4E7FF; }
+.chip:active{ transform:scale(.97); }
+.chip .ic{ width:16px; height:16px; }
+.chip-sep{ width:1px; height:22px; background:var(--line-strong); margin:0 2px; }
+@media (hover:hover) and (pointer:fine){
+  .chip[aria-pressed="false"]:hover{ background:#E3E8EE; color:var(--ink); }
+  .chip[aria-pressed="true"]:hover{ background:var(--accent-strong); }
+}
+
+/* ── 타임라인 카드 ─────────────────────────── */
+.tl-layout{ display:flex; flex-direction:column; gap:16px; }
+.tl-card{ padding:14px 14px 16px; }
+@media (min-width:769px){ .tl-card{ padding:18px 20px 20px; } }
+
+.tl-search{ display:flex; gap:8px; align-items:center; }
+.search-wrap{ position:relative; flex:1; min-width:0; }
+.search-wrap .ic{ position:absolute; left:12px; top:50%; transform:translateY(-50%); width:18px; height:18px; color:var(--ink-3); pointer-events:none; }
+.search-wrap input{
+  width:100%; min-height:46px; padding:0 12px 0 38px;
+  border:0; border-radius:14px; background:var(--surface-2);
+  font-size:16px; color:var(--ink);
+}
+.search-wrap input::placeholder{ color:var(--ink-3); opacity:1; }
+.search-wrap input:focus{ outline:2px solid var(--focus); outline-offset:1px; }
+.lucky-btn{ flex-shrink:0; }
+
+.tl-filters{ margin-top:10px; }
+.tl-status{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 14px; margin-top:12px; }
+.legend{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.legend-btn{
+  display:inline-flex; align-items:center; gap:6px; min-height:36px; padding:0 10px;
+  border:0; border-radius:999px; background:transparent; color:var(--ink);
+  font-size:14px; font-weight:600;
+}
+.legend-btn[aria-pressed="false"]{ color:var(--ink-3); text-decoration:line-through; text-decoration-color:var(--line-strong); }
+.dot-mark{ width:11px; height:11px; border-radius:50%; flex-shrink:0; }
+.dot-mark.kr{ background:var(--kr); }
+.dot-mark.world{ background:var(--world); }
+.legend-btn[aria-pressed="false"] .dot-mark{ background:var(--line-strong); }
+.legend-note{ font-size:12px; color:var(--ink-3); }
+.diamond-mark{ width:9px; height:9px; background:var(--surface); box-shadow:inset 0 0 0 2px var(--accent); transform:rotate(45deg); flex-shrink:0; margin:0 1px; }
+
+.study-progress{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
+.chip-sm{ min-height:36px; padding:0 11px; font-size:13px; }
+.chip-sm .ic{ width:15px; height:15px; }
+.mem-text{ font-size:13px; font-weight:600; color:var(--ink-2); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.mem-bar{ width:96px; height:8px; border-radius:999px; background:var(--surface-2); overflow:hidden; }
+.mem-bar i{ display:block; height:100%; width:0; background:var(--accent); border-radius:999px; transition:width 300ms var(--ease-out); }
+@media (max-width:560px){ .chip .n{ display:none; } .chip{ min-height:38px; padding:0 12px; font-size:13.5px; } .mem-bar{ width:64px; } }
+
+.chart-wrap{ position:relative; margin-top:10px; min-width:0; }
+#chart{ width:100%; height:auto; display:block; touch-action:manipulation; -webkit-user-select:none; user-select:none; overflow:visible; }
+#chart text{ font-family:var(--sans); }
+#chart .band{ rx:14px; }
+#chart .band-kr{ fill:var(--kr-band); }
+#chart .band-world{ fill:var(--world-band); }
+#chart .axis{ stroke:rgba(25,31,40,.22); stroke-width:1; }
+#chart .tick{ stroke:rgba(25,31,40,.18); stroke-width:1; }
+#chart .tick-label{ font-size:12px; fill:var(--ink-3); font-variant-numeric:tabular-nums; }
+#chart .ribbon-seg{ fill:#E6EAF0; }
+#chart .ribbon-seg.alt{ fill:#EFF2F6; }
+#chart .ribbon-label{ font-size:12px; fill:var(--ink-2); font-weight:600; }
+#chart .dot{ cursor:pointer; transition:transform 440ms var(--ease-out), opacity 240ms ease; }
+#chart .dot.entering{ opacity:0; }
+#chart .dot.leaving{ opacity:0; pointer-events:none; }
+#chart .dot .hit{ fill:transparent; }
+#chart .dot .pt{ stroke:#fff; stroke-width:1.5; transition:transform 140ms var(--ease-out), fill 160ms ease, stroke 160ms ease, stroke-width 160ms ease; }
+#chart .dot .pt-diamond{ fill:var(--accent-tint-2); stroke:var(--kr); stroke-width:2; transition:transform 140ms var(--ease-out), fill 160ms ease; }
+#chart .dot.dt-kr .pt{ fill:var(--kr); }
+#chart .dot.dt-world .pt{ fill:var(--world); }
+#chart .dot.is-mem .pt{ fill:var(--surface); stroke-width:2.2; }
+#chart .dot.dt-kr.is-mem .pt{ stroke:var(--kr); }
+#chart .dot.dt-world.is-mem .pt{ stroke:var(--world); }
+#chart .dot .ring{ fill:none; stroke:var(--ink); stroke-width:1.6; opacity:0; transition:opacity 160ms ease; pointer-events:none; }
+#chart .dot.is-sel .ring{ opacity:.85; }
+#chart .dot:focus{ outline:none; }
+#chart .dot:focus-visible .ring{ opacity:1; stroke:var(--focus); stroke-width:2.4; }
+#chart .dot:focus-visible .pt{ transform:scale(1.3); }
+@media (hover:hover) and (pointer:fine){
+  #chart .dot:hover .pt{ transform:scale(1.35); }
+}
+.sel-line{ stroke:var(--ink); stroke-width:1; stroke-dasharray:3 4; opacity:.32; pointer-events:none; }
+
+.tip{
+  position:absolute; z-index:5; transform:translate(-50%, -130%);
+  max-width:230px; padding:7px 10px; border-radius:10px;
+  background:var(--ink); color:#fff; font-size:13px; line-height:1.35;
+  pointer-events:none; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  box-shadow:0 6px 16px rgba(16,24,40,.2);
+}
+.tip strong{ font-weight:700; margin-right:6px; font-variant-numeric:tabular-nums; }
+.tip.below{ transform:translate(-50%, 40%); }
+
+.chart-count{ margin-top:6px; font-size:13px; color:var(--ink-3); font-variant-numeric:tabular-nums; }
+.empty-note{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-top:10px; padding:12px 14px; border-radius:14px; background:var(--surface-2); font-size:14px; color:var(--ink-2); }
+
+/* 범위 조절 */
+.rangebar{ margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
+.preset-row{ display:flex; flex-wrap:wrap; gap:6px; }
+.preset-row .chip{ min-height:38px; font-size:13.5px; padding:0 12px; }
+.sliders{ display:grid; grid-template-columns:1fr; gap:6px 18px; margin-top:12px; }
+@media (min-width:640px){ .sliders{ grid-template-columns:1fr 1fr; } }
+.sliders label{ display:flex; align-items:center; gap:10px; font-size:13px; font-weight:600; color:var(--ink-2); }
+.sliders input[type="range"]{ flex:1; min-width:0; height:32px; accent-color:var(--accent); }
+.sliders output{ min-width:74px; text-align:right; font-size:13px; font-weight:700; color:var(--ink); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.range-meta{ margin-top:4px; font-size:13px; color:var(--ink-3); font-variant-numeric:tabular-nums; }
+
+/* 사건 목록 */
+.tl-list{ margin-top:12px; }
+.tl-list summary{
+  cursor:pointer; min-height:44px; display:flex; align-items:center; gap:8px;
+  font-size:14px; font-weight:700; color:var(--ink); list-style:none;
+  border-radius:12px;
+}
+.tl-list summary::-webkit-details-marker{ display:none; }
+.tl-list summary::before{ content:""; width:8px; height:8px; border-right:2px solid var(--ink-3); border-bottom:2px solid var(--ink-3); transform:rotate(-45deg); transition:transform 180ms var(--ease-out); margin-left:4px; }
+.tl-list[open] summary::before{ transform:rotate(45deg); }
+.tl-list summary span{ font-size:13px; font-weight:600; color:var(--ink-3); font-variant-numeric:tabular-nums; }
+.event-list{ display:grid; grid-template-columns:1fr; gap:2px; margin-top:4px; }
+@media (min-width:640px){ .event-list{ grid-template-columns:1fr 1fr; column-gap:18px; } }
+.ev-row{
+  display:flex; align-items:center; gap:10px; width:100%; min-height:46px; padding:6px 8px;
+  border:0; background:transparent; border-radius:12px; text-align:left;
+  transition:background-color 140ms ease;
+}
+.ev-row:active{ background:var(--surface-2); }
+@media (hover:hover) and (pointer:fine){ .ev-row:hover{ background:var(--surface-2); } }
+.ev-row .yr{ flex-shrink:0; min-width:70px; font-size:13px; font-weight:600; color:var(--ink-3); font-variant-numeric:tabular-nums; }
+.ev-row .tt{ flex:1; min-width:0; font-size:15px; font-weight:600; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ev-row .st{ flex-shrink:0; font-size:12px; font-weight:700; color:var(--good); }
+.ev-row.is-mem .tt{ color:var(--ink-3); }
+.ev-row .tdot{ width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.ev-row .tdot.kr{ background:var(--kr); }
+.ev-row .tdot.world{ background:var(--world); }
+
+/* ── 상세 카드 (모바일: 바텀시트) ──────────── */
+.sheet-backdrop{ position:fixed; inset:0; z-index:55; background:var(--overlay); }
+.detail{
+  position:fixed; left:0; right:0; bottom:0; z-index:60;
+  max-height:84dvh; overflow-y:auto; overscroll-behavior:contain;
+  border-radius:22px 22px 0 0; padding:18px 18px calc(18px + env(safe-area-inset-bottom));
+  background:var(--surface); box-shadow:0 -12px 40px rgba(16,24,40,.18);
+  transform:translateY(105%); visibility:hidden;
+  transition:transform 320ms var(--ease-drawer), visibility 0s linear 320ms;
+}
+.detail[data-open="true"]{ transform:translateY(0); visibility:visible; transition:transform 320ms var(--ease-drawer), visibility 0s; }
+.detail-empty-title{ font-size:17px; font-weight:700; }
+.detail-empty-sub{ margin-top:4px; font-size:14px; color:var(--ink-2); }
+.detail-head{ display:flex; align-items:center; gap:8px; }
+.badge{ display:inline-flex; align-items:center; min-height:26px; padding:0 9px; border-radius:8px; font-size:12px; font-weight:700; }
+.badge.kr{ background:var(--accent-tint); color:var(--accent-strong); }
+.badge.world{ background:#FDEBD3; color:#8A3F06; }
+.detail-era{ font-size:13px; font-weight:600; color:var(--ink-3); }
+.iconbtn{
+  margin-left:auto; width:44px; height:44px; display:grid; place-items:center;
+  border:0; border-radius:12px; background:var(--surface-2); color:var(--ink-2);
+}
+.iconbtn:active{ transform:scale(.95); }
+.detail-year{ margin-top:10px; font-size:15px; font-weight:700; color:var(--accent-strong); font-variant-numeric:tabular-nums; }
+.detail-title{ margin-top:2px; font-size:24px; font-weight:800; letter-spacing:-0.02em; line-height:1.28; text-wrap:balance; }
+.mem-btn{
+  margin-top:12px; display:inline-flex; align-items:center; gap:6px;
+  min-height:44px; padding:0 16px; border:0; border-radius:999px;
+  background:var(--surface-2); color:var(--ink-2); font-size:14px; font-weight:700;
+  transition:background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.mem-btn .ic{ width:17px; height:17px; }
+.mem-btn[aria-pressed="true"]{ background:var(--accent); color:#fff; }
+.mem-btn:active{ transform:scale(.97); }
+.detail-sec{ margin-top:14px; }
+.detail-sec h3{ margin:0 0 4px; font-size:13px; font-weight:700; color:var(--ink-3); }
+.detail-sec p{ font-size:15px; line-height:1.6; color:var(--ink); text-wrap:pretty; }
+.detail-sec.exam{ padding:12px 14px; border-radius:16px; background:var(--accent-tint); }
+.detail-sec.exam h3{ color:var(--accent-strong); }
+.detail-sec.exam p{ color:#1E1B4B; font-weight:600; }
+.detail-sec.chain p{ color:var(--ink-2); }
+.detail-actions{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:16px; }
+.tts-hint{ font-size:12px; color:var(--ink-3); }
+
+@media (min-width:1000px){
+  .tl-layout{ display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:20px; align-items:start; }
+  .detail{
+    position:sticky; top:122px; z-index:1; max-height:none; overflow:visible;
+    transform:none; visibility:visible; border-radius:var(--r-card);
+    padding:22px; box-shadow:var(--shadow);
+    transition:none;
+  }
+  .sheet-backdrop{ display:none !important; }
+  #detailClose{ display:none; }
+}
+
+/* ── 내 연표 ───────────────────────────────── */
+.form-grid{ display:grid; grid-template-columns:1fr; gap:12px; margin-top:14px; }
+@media (min-width:640px){ .form-grid{ grid-template-columns:210px minmax(0,1fr); } }
+.field{ display:flex; flex-direction:column; gap:6px; min-width:0; }
+.field > span{ font-size:13px; font-weight:700; color:var(--ink-2); }
+.field input[type="text"],.field input[type="number"],.field select,.field textarea{
+  width:100%; min-height:46px; padding:10px 12px; border:0; border-radius:12px;
+  background:var(--surface-2); font-size:16px; color:var(--ink);
+}
+.field textarea{ min-height:72px; resize:vertical; line-height:1.5; }
+.field input::placeholder,.field textarea::placeholder{ color:var(--ink-3); opacity:1; }
+.field input:focus,.field select:focus,.field textarea:focus{ outline:2px solid var(--focus); outline-offset:1px; }
+.field .hint{ font-size:12px; color:var(--ink-3); font-weight:500; }
+.seg{ display:flex; flex-wrap:wrap; gap:6px; border:0; padding:0; margin:0; min-width:0; }
+.seg legend{ padding:0; font-size:13px; font-weight:700; color:var(--ink-2); margin-bottom:6px; }
+.seg label{ display:inline-flex; align-items:center; gap:5px; min-height:44px; padding:0 12px; border-radius:999px; background:var(--surface-2); font-size:14px; font-weight:600; color:var(--ink-2); cursor:pointer; white-space:nowrap; }
+.seg input{ accent-color:var(--accent); width:16px; height:16px; margin:0; }
+.seg label:has(input:checked){ background:var(--accent); color:#fff; }
+.form-err{ margin-top:10px; padding:10px 12px; border-radius:12px; background:var(--bad-tint); color:var(--bad); font-size:14px; font-weight:600; }
+.form-actions{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:14px; }
+
+.switch-row{ display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:52px; padding:6px 0; cursor:pointer; }
+.switch-row .sw-text{ display:flex; flex-direction:column; gap:2px; min-width:0; }
+.switch-row .sw-title{ font-size:15px; font-weight:600; color:var(--ink); }
+.switch-row .sw-sub{ font-size:13px; color:var(--ink-3); }
+.switch{ position:relative; flex-shrink:0; width:50px; height:30px; }
+.switch input{ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.switch .track{ position:absolute; inset:0; border-radius:999px; background:#C5CCD6; transition:background-color 180ms var(--ease-out); pointer-events:none; }
+.switch .track::after{ content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(16,24,40,.25); transition:transform 180ms var(--ease-out); }
+.switch input:checked + .track{ background:var(--accent); }
+.switch input:checked + .track::after{ transform:translateX(20px); }
+.switch input:focus-visible + .track{ outline:2px solid var(--focus); outline-offset:2px; }
+
+.custom-item{ display:flex; align-items:flex-start; gap:10px; padding:12px 0; border-bottom:1px solid var(--line); }
+.custom-item:last-child{ border-bottom:0; }
+.custom-item .ci-main{ flex:1; min-width:0; }
+.custom-item .ci-title{ font-size:15px; font-weight:700; }
+.custom-item .ci-meta{ margin-top:2px; font-size:13px; color:var(--ink-3); font-variant-numeric:tabular-nums; }
+.custom-item .ci-note{ margin-top:2px; font-size:13px; color:var(--ink-2); }
+.custom-item .ci-actions{ display:flex; gap:4px; flex-shrink:0; }
+.mini-btn{ min-height:40px; padding:0 10px; border:0; border-radius:10px; background:var(--surface-2); color:var(--ink-2); font-size:13px; font-weight:600; }
+.mini-btn:active{ transform:scale(.96); }
+.mini-btn.danger{ color:var(--bad); }
+.empty-state{ padding:22px 14px; border-radius:14px; background:var(--surface-2); text-align:center; font-size:14px; color:var(--ink-2); }
+.file-btn{ display:inline-flex; }
+
+/* ── 퀴즈 ─────────────────────────────────── */
+.quiz-stats{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+.stat{ padding:4px 2px; min-width:0; }
+.stat-k{ display:block; font-size:12px; font-weight:600; color:var(--ink-3); white-space:nowrap; }
+.stat strong{ display:block; margin-top:2px; font-size:22px; font-weight:800; letter-spacing:-0.02em; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.stat strong small{ font-size:13px; font-weight:600; color:var(--ink-3); margin-left:1px; }
+@media (max-width:400px){ .stat strong{ font-size:19px; } }
+
+.quiz-modes{ display:flex; gap:8px; flex-wrap:wrap; }
+.quiz-modes button{
+  min-height:44px; padding:0 16px; border-radius:999px; border:0;
+  background:var(--surface-2); color:var(--ink-2); font-size:14px; font-weight:700;
+}
+.quiz-modes button[aria-pressed="true"]{ background:var(--accent); color:#fff; }
+.quiz-review-row{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; margin-top:12px; padding:12px 14px; border-radius:16px; background:var(--surface-2); }
+.quiz-review-row p{ font-size:13px; color:var(--ink-2); }
+.quiz-review-row .btn-tint{ min-height:42px; font-size:14px; padding:0 14px; }
+.quiz-review-row .btn-tint[aria-pressed="true"]{ background:var(--accent); color:#fff; }
+.q-area{ margin-top:16px; }
+.q-prompt{ font-size:13px; font-weight:700; color:var(--accent-strong); }
+.q-title{ margin-top:4px; font-size:20px; font-weight:800; letter-spacing:-0.015em; line-height:1.3; text-wrap:balance; }
+.q-sub{ margin-top:4px; font-size:14px; color:var(--ink-2); }
+.q-options{ display:flex; flex-direction:column; gap:8px; margin-top:14px; }
+.q-opt{
+  display:flex; align-items:center; gap:12px; width:100%; min-height:56px; padding:10px 14px;
+  border:0; border-radius:16px; background:var(--surface-2); text-align:left;
+  font-size:16px; font-weight:600; color:var(--ink); line-height:1.35;
+  transition:background-color 160ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.q-opt:active{ transform:scale(.99); }
+.q-opt .ord{
+  flex-shrink:0; width:28px; height:28px; border-radius:50%; display:grid; place-items:center;
+  background:var(--surface); color:var(--ink-3); font-size:13px; font-weight:800; font-variant-numeric:tabular-nums;
+}
+.q-opt .opt-main{ flex:1; min-width:0; }
+.q-opt .opt-sub{ display:block; margin-top:2px; font-size:13px; font-weight:500; color:var(--ink-3); }
+.q-opt.picked{ background:var(--accent-tint); }
+.q-opt.picked .ord{ background:var(--accent); color:#fff; }
+.q-opt.right{ background:var(--good-tint); }
+.q-opt.right .ord{ background:var(--good); color:#fff; }
+.q-opt.wrong{ background:var(--bad-tint); }
+.q-opt.wrong .ord{ background:var(--bad); color:#fff; }
+.q-opt[disabled]{ cursor:default; }
+.q-opt:not([disabled]) .opt-sub.after{ display:block; }
+.q-tools{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+
+.q-feedback{ margin-top:16px; padding:16px 14px; border-radius:18px; background:var(--surface-2); }
+.q-feedback.good{ background:var(--good-tint); }
+.q-feedback.bad{ background:var(--bad-tint); }
+.q-result{ font-size:18px; font-weight:800; letter-spacing:-0.01em; }
+.q-feedback.good .q-result{ color:var(--good); }
+.q-feedback.bad .q-result{ color:var(--bad); }
+.q-explain{ margin-top:6px; font-size:14px; color:var(--ink); line-height:1.55; }
+.q-order-list{ margin-top:10px; display:flex; flex-direction:column; gap:6px; }
+.q-order-list li{ display:flex; align-items:center; gap:10px; font-size:14px; line-height:1.4; }
+.q-order-list .n{ flex-shrink:0; width:24px; height:24px; border-radius:50%; display:grid; place-items:center; background:var(--surface); font-size:12px; font-weight:800; font-variant-numeric:tabular-nums; }
+.q-order-list .y{ flex-shrink:0; min-width:62px; color:var(--ink-2); font-weight:600; font-variant-numeric:tabular-nums; }
+.q-inline-link{ border:0; background:transparent; padding:0 2px; min-height:32px; color:var(--accent-strong); font-size:13px; font-weight:700; text-decoration:underline; text-underline-offset:3px; }
+.q-actions{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:14px; }
+
+/* ── 근거 · 설정 ───────────────────────────── */
+.paper-list{ display:flex; flex-direction:column; gap:8px; margin-top:14px; }
+.paper{ border-radius:16px; background:var(--surface-2); }
+.paper summary{
+  list-style:none; cursor:pointer; display:flex; align-items:flex-start; gap:10px;
+  min-height:52px; padding:12px 14px; border-radius:16px;
+}
+.paper summary::-webkit-details-marker{ display:none; }
+.paper .p-no{ flex-shrink:0; width:26px; height:26px; border-radius:50%; display:grid; place-items:center; background:var(--accent-tint); color:var(--accent-strong); font-size:12px; font-weight:800; font-variant-numeric:tabular-nums; }
+.paper .p-head{ flex:1; min-width:0; }
+.paper .p-title{ display:block; font-size:15px; font-weight:700; color:var(--ink); line-height:1.4; }
+.paper .p-meta{ display:block; margin-top:2px; font-size:13px; color:var(--ink-3); }
+.paper .p-body{ padding:0 14px 14px 50px; }
+.paper .p-body p{ font-size:14px; line-height:1.6; color:var(--ink); }
+.paper .p-body .p-use{ margin-top:6px; color:var(--ink-2); }
+.paper .p-body a{ display:inline-block; margin-top:8px; min-height:44px; line-height:44px; font-size:14px; font-weight:700; }
+@media (max-width:520px){ .paper .p-body{ padding-left:14px; } }
+
+.oss-list{ display:flex; flex-direction:column; gap:2px; margin-top:8px; }
+.oss-item{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; padding:10px 0; border-bottom:1px solid var(--line); }
+.oss-item:last-child{ border-bottom:0; }
+.oss-item .o-name{ font-size:15px; font-weight:700; }
+.oss-item .o-lic{ font-size:12px; font-weight:600; color:var(--ink-3); }
+.oss-item .o-desc{ flex-basis:100%; font-size:13px; color:var(--ink-2); }
+.oss-item a{ font-size:13px; font-weight:600; }
+
+.setting-row{ padding:6px 0; border-bottom:1px solid var(--line); }
+.setting-row:last-of-type{ border-bottom:0; }
+.reset-row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.reset-row .btn-line{ min-height:44px; font-size:14px; padding:0 14px; }
+.reset-row .btn-line.armed{ background:var(--bad-tint); color:var(--bad); box-shadow:inset 0 0 0 1px var(--bad); }
+.link-list{ display:flex; flex-direction:column; margin-top:6px; }
+.link-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:52px; padding:8px 0; border-bottom:1px solid var(--line); color:var(--ink); text-decoration:none; font-size:15px; font-weight:600; }
+.link-row:last-child{ border-bottom:0; }
+.link-row span{ font-size:13px; color:var(--ink-3); font-weight:500; }
+.about-line{ margin-top:10px; font-size:13px; color:var(--ink-3); font-variant-numeric:tabular-nums; }
+
+/* ── 토스트 ───────────────────────────────── */
+.toast{
+  position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:80;
+  transform:translate(-50%, 12px); opacity:0; pointer-events:none;
+  max-width:calc(100vw - 32px); padding:11px 16px; border-radius:14px;
+  background:var(--ink); color:#F2F4F6; font-size:14px; font-weight:600; line-height:1.4;
+  transition:opacity 260ms ease, transform 260ms var(--ease-out);
+}
+.toast.show{ opacity:1; transform:translate(-50%, 0); }
+@media (min-width:769px){ .toast{ bottom:28px; } }
+
+@media (prefers-reduced-motion:reduce){
+  #chart .dot, #chart .dot .pt, #chart .dot .ring, .mem-bar i, .toast, .detail{ transition:none !important; }
+  .btn-fill:active,.btn-tint:active,.btn-line:active,.chip:active,.btn-text:active{ transform:none; }
+  #chart .dot:hover .pt{ transform:none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#panel-timeline">본문으로 건너뛰기</a>
+
+<header class="topbar">
+  <div class="appbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 12h18" stroke="#A5B4FC" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="7.5" cy="8.5" r="2.2" fill="#fff"/>
+          <circle cx="12.5" cy="15.5" r="2.2" fill="#fff"/>
+          <circle cx="17" cy="8" r="2.2" fill="#FBBF24"/>
+          <circle cx="19.5" cy="15.5" r="1.7" fill="#FBBF24"/>
+        </svg>
+      </span>
+      <div>
+        <h1>역사 한눈에 · 타임라인</h1>
+        <p class="brand-sub">한국사 63 · 세계사 57 · 내신·한능검 공부용</p>
+      </div>
+    </div>
+    <a class="appbar-link" href="./intro.html" id="introLink">소개</a>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="화면 전환">
+    <button type="button" class="tab" role="tab" id="tab-timeline" aria-controls="panel-timeline" aria-selected="true" tabindex="0" data-tab="timeline">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><circle cx="7.5" cy="8.5" r="1.9"/><circle cx="12.5" cy="15.5" r="1.9"/><circle cx="17" cy="8" r="1.9"/></svg>
+      <span>타임라인</span>
+    </button>
+    <button type="button" class="tab" role="tab" id="tab-custom" aria-controls="panel-custom" aria-selected="false" tabindex="-1" data-tab="custom">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 7.5l3 3"/></svg>
+      <span>내 연표</span>
+    </button>
+    <button type="button" class="tab" role="tab" id="tab-quiz" aria-controls="panel-quiz" aria-selected="false" tabindex="-1" data-tab="quiz">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5l2 2 3.5-3.5"/><path d="M5 14l2 2 3.5-3.5"/><path d="M13 7h6M13 15h6"/></svg>
+      <span>순서 퀴즈</span>
+    </button>
+    <button type="button" class="tab" role="tab" id="tab-info" aria-controls="panel-info" aria-selected="false" tabindex="-1" data-tab="info">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5c2.4 0 5 .6 8 2 3-1.4 5.6-2 8-2v12c-2.4 0-5 .6-8 2-3-1.4-5.6-2-8-2z"/><path d="M12 7.5v12"/></svg>
+      <span>근거·설정</span>
+    </button>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <!-- ══ 탭 1: 인터랙티브 타임라인 ═════════════ -->
+  <section class="panel" id="panel-timeline" role="tabpanel" aria-labelledby="tab-timeline">
+    <h2 class="sr-only">인터랙티브 타임라인</h2>
+    <div class="tl-layout">
+      <div class="card tl-card">
+        <div class="tl-search">
+          <div class="search-wrap">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+            <input id="searchInput" type="search" placeholder="사건·인물 검색" aria-label="사건 검색" autocomplete="off" enterkeyhint="search">
+          </div>
+          <button type="button" class="btn-tint lucky-btn" id="luckyBtn" title="Feeling Lucky — 조건에 맞는 사건 중 하나를 무작위로 골라요">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3.5c4 0 5 10 9 10H20"/><path d="M4 17h3.5c1.3 0 2.3-1 3.1-2.4M13.4 9.4C14.2 8 15.2 7 16.5 7H20"/><path d="M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5"/></svg>
+            랜덤 탐험
+          </button>
+        </div>
+
+        <div class="chip-row tl-filters" id="catChips" role="group" aria-label="분류 필터">
+          <button type="button" class="chip" data-cat="all" aria-pressed="true">전체</button>
+          <button type="button" class="chip" data-cat="politics" aria-pressed="false">정치·전쟁</button>
+          <button type="button" class="chip" data-cat="culture" aria-pressed="false">문화·유산</button>
+          <button type="button" class="chip" data-cat="science" aria-pressed="false">과학·발명</button>
+          <button type="button" class="chip" data-cat="people" aria-pressed="false">인물·사상</button>
+        </div>
+
+        <div class="tl-status">
+          <div class="legend" role="group" aria-label="트랙 표시">
+            <button type="button" class="legend-btn" data-track="kr" aria-pressed="true"><span class="dot-mark kr" aria-hidden="true"></span>한국사 위쪽</button>
+            <button type="button" class="legend-btn" data-track="world" aria-pressed="true"><span class="dot-mark world" aria-hidden="true"></span>세계사 아래쪽</button>
+            <span class="legend-note">빈 점 = 외웠음</span>
+            <span class="legend-note" id="legendCustom" hidden><span class="diamond-mark" aria-hidden="true"></span> 내 연표</span>
+          </div>
+          <div class="study-progress">
+            <button type="button" class="chip chip-sm" id="unmemChip" aria-pressed="false">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>
+              미암기만 보기
+            </button>
+            <span class="mem-text" id="memText">암기 완료 0/120</span>
+            <span class="mem-bar" id="memBar" role="progressbar" aria-label="암기 완료" aria-valuemin="0" aria-valuemax="120" aria-valuenow="0"><i id="memBarFill"></i></span>
+          </div>
+        </div>
+
+        <div class="chart-wrap" id="chartWrap">
+          <svg id="chart" role="group" aria-label="사건 점 타임라인. 좌우 화살표로 사건을 옮기고 Enter로 자세히 봅니다."></svg>
+          <div class="tip" id="chartTip" hidden></div>
+        </div>
+        <p class="chart-count" id="chartCount">불러오는 중…</p>
+        <div class="empty-note" id="emptyNote" hidden>
+          <span id="emptyNoteText">조건에 맞는 사건이 없어요.</span>
+          <button type="button" class="btn-text" id="resetFilterBtn">필터 풀기</button>
+        </div>
+
+        <div class="rangebar">
+          <div class="preset-row" id="presetRow" role="group" aria-label="시대 프리셋">
+            <button type="button" class="chip" data-preset="all" aria-pressed="true">전체</button>
+            <button type="button" class="chip" data-preset="ancient" aria-pressed="false">고대</button>
+            <button type="button" class="chip" data-preset="medieval" aria-pressed="false">중세·고려</button>
+            <button type="button" class="chip" data-preset="joseon" aria-pressed="false">근세·조선</button>
+            <button type="button" class="chip" data-preset="modern" aria-pressed="false">근현대</button>
+            <button type="button" class="chip" data-preset="custom" aria-pressed="false">직접 범위 조절</button>
+          </div>
+          <div class="sliders">
+            <label for="rangeStart"><span class="sr-only">시작 연도</span>
+              <input id="rangeStart" type="range" min="-3000" max="2026" step="1" value="-3000" aria-label="시작 연도">
+              <output id="startOut" for="rangeStart">BC 3000</output>
+            </label>
+            <label for="rangeEnd"><span class="sr-only">끝 연도</span>
+              <input id="rangeEnd" type="range" min="-3000" max="2026" step="1" value="2026" aria-label="끝 연도">
+              <output id="endOut" for="rangeEnd">2026</output>
+            </label>
+          </div>
+          <p class="range-meta" id="rangeMeta">BC 3000 ~ 2026 · 5,026년 · 배율 1.0×</p>
+        </div>
+
+        <details class="tl-list" id="tlList">
+          <summary>이 구간 사건 목록 <span id="listCount">120개</span></summary>
+          <ul class="event-list" id="eventList"></ul>
+        </details>
+      </div>
+
+      <aside class="card detail" id="detail" aria-label="사건 상세" data-open="false">
+        <div id="detailEmpty">
+          <p class="detail-empty-title">점을 눌러 사건을 펼쳐 보세요</p>
+          <p class="detail-empty-sub">점 하나가 사건 하나예요. 위쪽 띠가 한국사, 아래쪽 띠가 세계사입니다. 같은 가로 위치의 두 점은 같은 시대입니다.</p>
+        </div>
+        <div id="detailBody" hidden>
+          <div class="detail-head">
+            <span class="badge kr" id="dTrack">한국사</span>
+            <span class="detail-era" id="dEra">조선 전기</span>
+            <button type="button" class="iconbtn" id="detailClose" aria-label="사건 상세 닫기">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+          <p class="detail-year" id="dYear">1446년</p>
+          <h2 class="detail-title" id="dTitle">훈민정음 반포</h2>
+          <button type="button" class="mem-btn" id="memBtn" aria-pressed="false">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>
+            <span id="memBtnText">외웠음</span>
+          </button>
+          <div class="detail-sec">
+            <h3>핵심 요약</h3>
+            <p id="dSummary"></p>
+          </div>
+          <div class="detail-sec exam" id="dExamSec">
+            <h3>시험 핵심 포인트</h3>
+            <p id="dExam"></p>
+          </div>
+          <div class="detail-sec" id="dPeopleSec">
+            <h3>연관 인물·문화재</h3>
+            <p id="dPeople"></p>
+          </div>
+          <div class="detail-sec chain" id="dChainSec">
+            <h3>전후 인과</h3>
+            <p id="dChain"></p>
+          </div>
+          <div class="detail-actions">
+            <button type="button" class="btn-tint" id="ttsBtn">
+              <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4.5 3.5v-11L7 10z"/><path d="M15 9.5a3.5 3.5 0 0 1 0 5M17.5 7a7 7 0 0 1 0 10"/></svg>
+              읽어 주기
+            </button>
+            <span class="tts-hint" id="ttsHint">기기 음성으로 사건을 읽어 줍니다</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+    <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+  </section>
+
+  <!-- ══ 탭 2: 내 연표 만들기 ═══════════════════ -->
+  <section class="panel" id="panel-custom" role="tabpanel" aria-labelledby="tab-custom" hidden>
+    <h2 class="sr-only">내 연표 만들기</h2>
+    <div class="stack">
+      <div class="card">
+        <h2 class="sec-title" id="customFormTitle">내 연표에 사건 추가</h2>
+        <p class="sec-desc">수업·시험 범위의 사건을 직접 넣어 타임라인 위에 점으로 얹어 보세요. 내 기기(브라우저)에만 저장됩니다.</p>
+        <form id="customForm" novalidate>
+          <div class="form-grid">
+            <label class="field">
+              <span>연도</span>
+              <input id="cYear" type="number" inputmode="numeric" placeholder="예: 1592" min="-3000" max="2026" step="1" required aria-describedby="cYearHint">
+              <span class="hint" id="cYearHint">기원전은 음수로 (예: BC 2333 → -2333)</span>
+            </label>
+            <label class="field">
+              <span>제목</span>
+              <input id="cTitle" type="text" maxlength="40" placeholder="예: 정조, 수원 화성 완공" required aria-describedby="cTitleHint">
+              <span class="hint" id="cTitleHint">시험에 나올 이름 그대로 적으면 찾기 좋아요</span>
+            </label>
+          </div>
+          <div class="form-grid">
+            <fieldset class="seg" id="cTrackSeg">
+              <legend>트랙</legend>
+              <label><input type="radio" name="cTrack" value="kr" checked> 한국사</label>
+              <label><input type="radio" name="cTrack" value="world"> 세계사</label>
+            </fieldset>
+            <label class="field">
+              <span>분류</span>
+              <select id="cCat" aria-label="분류">
+                <option value="politics">정치·전쟁</option>
+                <option value="culture">문화·유산</option>
+                <option value="science">과학·발명</option>
+                <option value="people">인물·사상</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-grid" style="grid-template-columns:1fr">
+            <label class="field">
+              <span>메모 (선택)</span>
+              <textarea id="cNote" maxlength="200" placeholder="예: 정조가 사도세자 묘를 옮기고 지은 성. 거중기 사용."></textarea>
+            </label>
+          </div>
+          <p class="form-err" id="cErr" role="alert" hidden></p>
+          <div class="form-actions">
+            <button type="submit" class="btn-fill" id="cSubmit">추가하기</button>
+            <button type="button" class="btn-text" id="cCancel" hidden>수정 취소</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <h2 class="sec-title">내가 추가한 사건 <span class="mem-text" id="customCount">0개</span></h2>
+          <div class="chip-row">
+            <button type="button" class="chip" id="exportBtn">JSON 내보내기</button>
+            <label class="chip file-btn" for="importInput">JSON 가져오기
+              <input type="file" id="importInput" accept="application/json,.json" hidden>
+            </label>
+          </div>
+        </div>
+        <div class="switch-row" style="margin-top:6px">
+          <span class="sw-text">
+            <span class="sw-title">타임라인에 내 연표 점 표시</span>
+            <span class="sw-sub">켜면 타임라인에 ◇ 모양 점으로 나타납니다</span>
+          </span>
+          <span class="switch"><input type="checkbox" id="showCustomToggle" checked aria-label="타임라인에 내 연표 점 표시"><span class="track"></span></span>
+        </div>
+        <ul id="customList"></ul>
+        <div class="empty-state" id="customEmpty">아직 추가한 사건이 없어요. 위에서 첫 사건을 추가해 보세요.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 탭 3: 연대기 순서 퀴즈 ═════════════════ -->
+  <section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
+    <h2 class="sr-only">연대기 순서 퀴즈</h2>
+    <div class="stack">
+      <div class="card quiz-stats" aria-label="퀴즈 기록">
+        <div class="stat"><span class="stat-k">점수</span><strong id="qScore">0</strong></div>
+        <div class="stat"><span class="stat-k">연속 정답</span><strong id="qStreak">0</strong></div>
+        <div class="stat"><span class="stat-k">정답률</span><strong id="qAcc">—</strong></div>
+        <div class="stat"><span class="stat-k">복습 필요</span><strong id="qWrongCount">0</strong></div>
+      </div>
+      <div class="card">
+        <div class="quiz-modes" role="group" aria-label="퀴즈 방식">
+          <button type="button" data-qmode="order" aria-pressed="true">순서 맞추기</button>
+          <button type="button" data-qmode="contemp" aria-pressed="false">같은 시대 찾기</button>
+        </div>
+        <div class="quiz-review-row">
+          <p id="reviewNote">틀린 사건은 ‘복습 필요’에 자동으로 쌓입니다.</p>
+          <button type="button" class="btn-tint" id="reviewBtn" aria-pressed="false" disabled>오답만 다시 풀기</button>
+        </div>
+        <div class="q-area" id="quizArea"></div>
+        <div class="q-feedback" id="quizFeedback" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 탭 4: 근거 & 설정 ═════════════════════ -->
+  <section class="panel" id="panel-info" role="tabpanel" aria-labelledby="tab-info" hidden>
+    <h2 class="sr-only">근거와 설정</h2>
+    <div class="stack">
+      <div class="card">
+        <h2 class="sec-title">왜 점 타임라인으로 공부하나</h2>
+        <p class="sec-desc">사건을 시간 축 위의 점으로 놓고 보면 ‘동시에’와 ‘전후’가 눈에 들어옵니다. 이 화면은 타임라인 학습과 연대기 사고력에 관한 논문 6편(국제 3편·국내 3편)의 결론을 바탕으로 만들었습니다. 논문 제목을 누르면 핵심 결과와 이 앱에 반영한 부분이 펼쳐집니다.</p>
+        <ol class="paper-list" id="paperList"></ol>
+      </div>
+
+      <div class="card">
+        <h2 class="sec-title">오픈소스 참고</h2>
+        <p class="sec-desc">점 타임라인 인터랙션과 타임라인 라이브러리의 공개 자료를 참고했습니다. 이 앱의 코드는 직접 작성했습니다.</p>
+        <ul class="oss-list" id="ossList"></ul>
+      </div>
+
+      <div class="card">
+        <h2 class="sec-title">설정</h2>
+        <div class="setting-row">
+          <div class="switch-row">
+            <span class="sw-text">
+              <span class="sw-title">음성 읽어 주기 (TTS)</span>
+              <span class="sw-sub">사건 카드의 ‘읽어 주기’ 버튼을 켜고 끕니다</span>
+            </span>
+            <span class="switch"><input type="checkbox" id="ttsToggle" checked aria-label="음성 읽어 주기"><span class="track"></span></span>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="switch-row">
+            <span class="sw-text">
+              <span class="sw-title">타임라인에 내 연표 점 표시</span>
+              <span class="sw-sub">‘내 연표’에서 추가한 사건을 타임라인에 ◇ 점으로 보여 줍니다</span>
+            </span>
+            <span class="switch"><input type="checkbox" id="showCustomToggle2" checked aria-label="타임라인에 내 연표 점 표시"><span class="track"></span></span>
+          </div>
+        </div>
+        <div class="reset-row">
+          <button type="button" class="btn-line" id="resetMastery">암기 표시 초기화</button>
+          <button type="button" class="btn-line" id="resetQuiz">퀴즈 기록 초기화</button>
+          <button type="button" class="btn-line" id="resetCustom">내 연표 초기화</button>
+        </div>
+        <p class="sec-desc" style="margin-top:10px">초기화 버튼은 한 번 누르면 확인 상태로 바뀌고, 한 번 더 누르면 지워집니다.</p>
+      </div>
+
+      <div class="card">
+        <h2 class="sec-title">더 보기</h2>
+        <div class="link-list">
+          <a class="link-row" href="./intro.html">역사 한눈에 소개 페이지 <span>기능·논문·설치 방법</span></a>
+          <a class="link-row" href="../apps/">김학민 앱 모음 <span>다른 앱도 보기</span></a>
+        </div>
+        <p class="about-line" id="aboutLine">사건 120개 · 한국사 63 · 세계사 57 · v1.0</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* 역사 한눈에 · 타임라인 — 데이터 (빌드 스크립트가 events_data.py에서 생성) */
+var EVENTS = [{"id": "w-civilization","track": "world","year": -3000,"title": "메소포타미아·이집트 문명의 시작","era": "고대 문명","cat": "culture","summary": "티그리스·유프라테스강과 나일강 유역에 도시 국가가 생기고 문자와 관개 농업이 발달했다.","exam": "4대 문명의 발상지 · 메소포타미아(티그리스·유프라테스) · 이집트(나일) · 쐐기 문자·상형 문자","people": "함무라비 · 쿠푸 왕 · 피라미드","chain": "강 유역의 관개 농업 → 잉여 생산 → 도시 국가와 문자 탄생"},{"id": "w-pyramid","track": "world","year": -2560,"title": "쿠푸 왕 피라미드 축조","era": "고대 문명","cat": "culture","summary": "기자에 세워진 최대 규모의 피라미드. 고대 이집트 왕권과 노동력, 측량 기술을 보여 준다.","exam": "기자 피라미드 · 쿠푸 왕 · 고대 이집트 · 세계 7대 불가사의","people": "쿠푸 왕 · 기자 피라미드","chain": "강한 중앙 집권 → 대규모 토목 공사 → 피라미드 축조(BC 2560)"},{"id": "kr-gojoseon","track": "kr","year": -2333,"title": "고조선 건국","era": "고조선","cat": "politics","summary": "단군왕검이 세웠다고 전해지는 우리 역사 최초의 국가. 청동기 문화를 바탕으로 8조법을 두었다.","exam": "최초의 국가 고조선 · BC 2333년(전해짐) · 단군왕검 · 8조법","people": "단군왕검 · 8조법 · 비파형 동검","chain": "청동기 보급 → 부족 통합 → 고조선 건국"},{"id": "w-hammurabi","track": "world","year": -1754,"title": "함무라비 법전","era": "고대 문명","cat": "politics","summary": "바빌로니아 함무라비 왕이 만든 법전. '눈에는 눈'의 동해 보복 원칙이 담겼다.","exam": "함무라비 법전 BC 1754 · 바빌로니아 · 동해 보복 · 신의 이름으로 왕권 정당화","people": "함무라비","chain": "바빌로니아의 통일 → 질서 유지 → 함무라비 법전(BC 1754)"},{"id": "w-kadesh","track": "world","year": -1274,"title": "카데시 전투","era": "고대 문명","cat": "politics","summary": "이집트 람세스 2세와 히타이트가 맞붙은 전투. 이후 최초의 평화 조약으로 이어졌다.","exam": "카데시 전투 BC 1274 · 람세스 2세 · 히타이트 · 최초의 평화 조약","people": "람세스 2세 · 히타이트","chain": "이집트와 히타이트의 세력 다툼 → 카데시 전투 → 최초의 평화 조약"},{"id": "w-olympics","track": "world","year": -776,"title": "제1회 고대 올림픽","era": "그리스·로마","cat": "culture","summary": "그리스 올림피아에서 제우스를 기리는 경기가 열렸다. 그리스인의 공통 문화가 됐다.","exam": "고대 올림픽 BC 776 · 올림피아 · 제우스 · 그리스 도시 국가의 공동 축제","people": "올림피아","chain": "그리스 도시 국가의 공동 제전 → 제1회 올림픽(BC 776)"},{"id": "w-rome-founding","track": "world","year": -753,"title": "로마 건국 전설","era": "그리스·로마","cat": "politics","summary": "로물루스 형제의 전설로 전해지는 로마 건국. 실제로는 BC 8세기 티베르강 주변의 촌락에서 출발했다.","exam": "로마 건국 전설 BC 753 · 로물루스 · 7인의 왕 → 공화정","people": "로물루스","chain": "라틴인의 촌락 → 티베르강 주변 통합 → 로마 건국(전설 BC 753)"},{"id": "w-roman-republic","track": "world","year": -509,"title": "로마 공화정 수립","era": "그리스·로마","cat": "politics","summary": "왕정을 몰아내고 원로원과 집정관 중심의 공화정이 시작됐다.","exam": "로마 공화정 BC 509 · 원로원·집정관·호민관 · 12표법","people": "원로원 · 집정관","chain": "왕정에 대한 반발 → 공화정 수립(BC 509) → 원로원 중심 정치"},{"id": "w-marathon","track": "world","year": -490,"title": "마라톤 전투","era": "그리스·로마","cat": "politics","summary": "아테네가 페르시아군을 마라톤 평원에서 물리쳤다. 아테네 민주정의 자신감이 커졌다.","exam": "마라톤 전투 BC 490 · 아테네 vs 페르시아 · 페르시아 전쟁","people": "밀티아데스 · 다리우스 1세","chain": "페르시아의 침입 → 마라톤 전투(BC 490) → 아테네의 승리"},{"id": "w-peloponnesian","track": "world","year": -431,"title": "펠로폰네소스 전쟁","era": "그리스·로마","cat": "politics","summary": "아테네와 스파르타 동맹이 벌인 27년 전쟁. 그리스 도시 국가가 함께 쇠퇴했다.","exam": "펠로폰네소스 전쟁 BC 431~404 · 아테네(델로스 동맹) vs 스파르타(펠로폰네소스 동맹)","people": "페리클레스 · 투키디데스","chain": "아테네의 해상 제국화 → 스파르타와 갈등 → 전쟁(BC 431) → 그리스 쇠퇴"},{"id": "w-socrates","track": "world","year": -399,"title": "소크라테스 사형","era": "그리스·로마","cat": "people","summary": "아테네 민주정이 소크라테스에게 독약을 마시게 했다. '너 자신을 알라'의 산파술로 서양 철학의 기초를 놓았다.","exam": "소크라테스 BC 399 사형 · 산파술 · 플라톤·아리스토텔레스로 이어지는 서양 철학","people": "소크라테스 · 플라톤","chain": "아테네 민주정의 동요 → 소크라테스 사형(BC 399) → 플라톤의 저술"},{"id": "w-alexander","track": "world","year": -334,"title": "알렉산드로스 동방 원정","era": "그리스·로마","cat": "politics","summary": "마케도니아의 알렉산드로스가 페르시아를 정복하고 헬레니즘 문화를 퍼뜨렸다.","exam": "알렉산드로스 원정 BC 334~323 · 헬레니즘 문화 · 그리스·페르시아 융합","people": "알렉산드로스","chain": "그리스 도시 국가의 쇠퇴 → 마케도니아의 부상 → 동방 원정(BC 334) → 헬레니즘"},{"id": "w-qin","track": "world","year": -221,"title": "진 시황제 중국 통일","era": "고대 제국","cat": "politics","summary": "전국 시대를 끝내고 최초의 통일 제국을 세웠다. 도량형·문자를 통일하고 만리장성을 쌓았다.","exam": "진 통일 BC 221 · 시황제 · 군현제 · 도량형·문자 통일 · 만리장성","people": "진 시황제","chain": "전국 시대의 혼란 → 진의 통일(BC 221) → 군현제·도량형 통일"},{"id": "kr-gojoseon-fall","track": "kr","year": -108,"title": "고조선 멸망","era": "고조선","cat": "politics","summary": "한 무제의 침공으로 왕검성이 함락되어 위만조선이 무너졌다. 한은 낙랑군 등 군현을 설치했다.","exam": "위만조선 멸망 BC 108 · 한 군현(낙랑군) 설치 · 왕검성","people": "위만 · 우거왕 · 왕검성","chain": "철기·중계 무역 → 한 무제의 침공 → 왕검성 함락 → 한 군현 설치"},{"id": "kr-silla-founding","track": "kr","year": -57,"title": "신라 건국","era": "삼국·가야","cat": "politics","summary": "박혁거세가 서라벌(경주)에 세웠다고 전해진다. 삼국 가운데 가장 먼저 세워졌다고 기록된다.","exam": "신라 건국 BC 57 · 박혁거세 · 서라벌(금성) · 삼국 중 가장 먼저","people": "박혁거세 · 알영 · 첨성대","chain": "진한의 소국 사로국 → 박혁거세 즉위 → 신라 성장"},{"id": "w-caesar","track": "world","year": -44,"title": "카이사르 암살","era": "그리스·로마","cat": "politics","summary": "종신 독재관이 된 카이사르가 원로원에서 암살됐다. 이후 로마는 제정으로 간다.","exam": "카이사르 암살 BC 44 · 제1차 삼두 정치 · 옥타비아누스의 부상","people": "카이사르 · 브루투스","chain": "갈리아 정복으로 권력 집중 → 원로원의 반발 → 암살(BC 44) → 제정 전환"},{"id": "kr-goguryeo-founding","track": "kr","year": -37,"title": "고구려 건국","era": "삼국·가야","cat": "politics","summary": "주몽이 졸본에서 세운 나라. 태조왕 때 계루부 왕위 세습이 자리 잡았다.","exam": "고구려 건국 BC 37 · 주몽(동명성왕) · 졸본 · 태조왕 세습","people": "주몽 · 유화부인 · 태조왕","chain": "부여의 왕자 주몽 → 졸본으로 남하 → 고구려 건국"},{"id": "w-augustus","track": "world","year": -27,"title": "로마 제정 시작","era": "그리스·로마","cat": "politics","summary": "옥타비아누스가 아우구스투스 칭호를 받고 원수정을 시작했다. '로마의 평화'가 이어졌다.","exam": "아우구스투스 BC 27 · 원수정 · 로마의 평화(Pax Romana)","people": "아우구스투스","chain": "카이사르 암살 이후 내전 → 옥타비아누스 승리 → 제정 시작(BC 27)"},{"id": "kr-baekje-founding","track": "kr","year": -18,"title": "백제 건국","era": "삼국·가야","cat": "politics","summary": "온조가 위례성(한강 유역)에 세운 나라. 4세기 근초고왕 때 전성기를 맞았다.","exam": "백제 건국 BC 18 · 온조 · 위례성 · 근초고왕 전성기","people": "온조 · 근초고왕","chain": "고구려 유민 온조 남하 → 위례성 정착 → 백제 건국"},{"id": "w-paper","track": "world","year": 105,"title": "채륜 제지술 개량","era": "고대 제국","cat": "science","summary": "후한의 채륜이 종이 제조법을 정리했다. 값싼 종이가 지식의 확산을 이끌었다.","exam": "채륜 제지술 105 · 후한 · 종이 보급 → 인쇄술·지식 확산의 토대","people": "채륜","chain": "죽간·비단의 비쌈 → 제지술 개량(105) → 종이 보급"},{"id": "w-milan","track": "world","year": 313,"title": "밀라노 칙령","era": "로마 제국","cat": "people","summary": "콘스탄티누스가 기독교를 공인했다. 기독교는 제국의 종교로 성장했다.","exam": "밀라노 칙령 313 · 콘스탄티누스 · 기독교 공인","people": "콘스탄티누스","chain": "기독교 박해 → 밀라노 칙령(313) → 기독교 공인·확산"},{"id": "kr-goguryeo-buddhism","track": "kr","year": 372,"title": "고구려 불교 수용","era": "삼국·가야","cat": "culture","summary": "소수림왕이 전진에서 온 순도를 통해 불교를 받아들였다. 태학 설립·율령 반포와 함께 체제를 정비했다.","exam": "고구려 불교 수용 372(소수림왕) · 전진 순도 · 태학·율령 · 백제 384, 신라 527","people": "소수림왕 · 순도","chain": "율령·태학 정비 → 불교 수용(372) → 왕권 강화"},{"id": "kr-goguryeo-pyeongyang","track": "kr","year": 427,"title": "고구려 평양 천도","era": "삼국·가야","cat": "politics","summary": "장수왕이 수도를 국내성에서 평양으로 옮겨 남진 정책의 발판을 마련했다.","exam": "평양 천도 427(장수왕) · 남진 정책 · 한성 함락(475)의 토대","people": "장수왕","chain": "국내성의 북방 한계 → 평양 천도(427) → 한강 유역 진출"},{"id": "kr-hanseong-fall","track": "kr","year": 475,"title": "한성 함락","era": "삼국·가야","cat": "politics","summary": "장수왕의 공격으로 백제 한성이 함락되고 개로왕이 전사했다. 백제는 웅진으로 수도를 옮겼다.","exam": "한성 함락 475(장수왕) · 개로왕 전사 · 백제 웅진 천도","people": "장수왕 · 개로왕 · 웅진성","chain": "고구려 남진 → 한성 함락(475) → 백제 웅진 천도"},{"id": "w-rome-fall","track": "world","year": 476,"title": "서로마 제국 멸망","era": "중세 유럽","cat": "politics","summary": "게르만 용병 오도아케르가 서로마 황제를 폐위했다. 서유럽은 여러 게르만 왕국으로 나뉘었다.","exam": "서로마 멸망 476 · 오도아케르 · 게르만족의 대이동 · 비잔티움(동로마)은 존속","people": "오도아케르 · 로물루스 아우구스틸루스","chain": "게르만족의 이동·용병화 → 서로마 황제 폐위(476) → 게르만 왕국 분립"},{"id": "kr-silla-buddhism","track": "kr","year": 527,"title": "신라 불교 공인","era": "삼국·가야","cat": "culture","summary": "법흥왕이 이차돈의 순교를 계기로 불교를 공인했다.","exam": "신라 불교 공인 527(법흥왕) · 이차돈 순교 · 백제 384(침류왕)","people": "법흥왕 · 이차돈 · 흥륜사","chain": "귀족의 반대 → 이차돈 순교 → 불교 공인(527) → 왕권 강화"},{"id": "kr-silla-hangang","track": "kr","year": 553,"title": "신라의 한강 유역 장악","era": "삼국·가야","cat": "politics","summary": "진흥왕이 한강 유역을 차지하고 순수비를 세웠다. 신라는 중국과 직접 교류할 길을 얻었다.","exam": "한강 유역 장악 553(진흥왕) · 북한산 순수비 · 한강전","people": "진흥왕 · 북한산 순수비","chain": "나·제 동맹이 깨짐 → 한강 유역 차지(553) → 당과 직접 외교"},{"id": "kr-salsu","track": "kr","year": 612,"title": "살수대첩","era": "삼국·가야","cat": "politics","summary": "을지문덕이 살수에서 수나라 30만 대군을 무찔렀다. 수의 고구려 원정은 실패로 끝났다.","exam": "살수대첩 612 · 을지문덕 · 수 양제 침입 격퇴","people": "을지문덕 · 수 양제","chain": "수 문제·양제의 침입 → 살수대첩(612) → 수 멸망 가속"},{"id": "w-hegira","track": "world","year": 622,"title": "무함마드 헤지라","era": "이슬람 세계","cat": "people","summary": "무함마드가 메카에서 메디나로 옮겨 이슬람 공동체를 세웠다. 이슬람력의 원년이 된다.","exam": "헤지라 622 · 무함마드 · 메디나 · 이슬람력 원년 · 이슬람 공동체(움마)","people": "무함마드","chain": "메카의 박해 → 메디나로 이주(622) → 이슬람 공동체 확대"},{"id": "kr-baekje-fall","track": "kr","year": 660,"title": "백제 멸망","era": "삼국·가야","cat": "politics","summary": "나·당 연합군의 공격으로 사비성이 함락되고 의자왕이 항복했다. 계백의 황산벌 전투도 패했다.","exam": "백제 멸망 660 · 황산벌(계백) · 사비성 함락 · 의자왕 항복","people": "계백 · 의자왕 · 사비성","chain": "나·당 동맹 → 황산벌 전투 → 사비성 함락(660) → 백제 멸망"},{"id": "kr-goguryeo-fall","track": "kr","year": 668,"title": "고구려 멸망","era": "삼국·가야","cat": "politics","summary": "나·당 연합군이 평양을 함락하고 보장왕이 항복했다. 고구려 유민은 곳곳에서 부흥 운동을 벌였다.","exam": "고구려 멸망 668 · 평양 함락 · 보장왕 항복 · 고구려 부흥 운동","people": "보장왕 · 연개소문 · 검모잠","chain": "수·당의 잇단 침입 → 평양 함락(668) → 고구려 멸망 → 부흥 운동"},{"id": "kr-uisang","track": "kr","year": 671,"title": "의상, 부석사 창건","era": "통일신라·발해","cat": "people","summary": "당에서 화엄학을 배우고 돌아온 의상이 부석사를 세웠다. 화엄 사상으로 신라 불교의 이론을 세웠다.","exam": "의상 · 부석사 창건(671) · 화엄종 · 원효는 일심 사상·무애가","people": "의상 · 부석사 · 화엄경","chain": "당 유학 → 화엄 사상 전파 → 부석사 창건(671)"},{"id": "kr-unification","track": "kr","year": 676,"title": "삼국 통일","era": "삼국·가야","cat": "politics","summary": "신라가 매소성과 기벌포에서 당군을 몰아내고 한반도 중부 이남을 통일했다.","exam": "삼국 통일 676 · 매소성·기벌포 전투 · 당군 축출 · 나·당 전쟁","people": "문무왕 · 김유신 · 기벌포","chain": "나·당 동맹 → 백제·고구려 멸망 → 나·당 전쟁 → 삼국 통일(676)"},{"id": "kr-balhae","track": "kr","year": 698,"title": "발해 건국","era": "통일신라·발해","cat": "politics","summary": "대조영이 고구려 유민과 말갈을 이끌고 동모산에서 발해를 세웠다. 9세기에는 '해동성국'이라 불렸다.","exam": "발해 건국 698 · 대조영 · 동모산 · 해동성국(선왕)","people": "대조영 · 대무예 · 대인수","chain": "고구려 멸망 → 유민·말갈 결집 → 발해 건국(698)"},{"id": "w-tours","track": "world","year": 732,"title": "투르·푸아티에 전투","era": "중세 유럽","cat": "politics","summary": "프랑크 왕국의 카롤루스 마르텔이 이슬람군을 막았다. 서유럽에서 이슬람 확산이 멈췄다.","exam": "투르·푸아티에 전투 732 · 카롤루스 마르텔 · 이슬람 서진 저지","people": "카롤루스 마르텔","chain": "이슬람 서진 → 프랑크와 충돌 → 전투(732) → 서유럽 확산 저지"},{"id": "kr-bulguksa","track": "kr","year": 751,"title": "불국사·석가탑 건립","era": "통일신라·발해","cat": "culture","summary": "경덕왕 때 김대성이 발원한 불국사와 석가탑. 석가탑에서 무구정광대다라니경이 나왔다.","exam": "불국사·석가탑 751(경덕왕) · 김대성 · 무구정광대다라니경 · 다보탑","people": "김대성 · 불국사 · 석가탑 · 다보탑","chain": "신라 불교 문화의 절정 → 김대성 발원 → 불국사·석가탑 건립(751)"},{"id": "w-charlemagne","track": "world","year": 800,"title": "샤를마뉴 대관","era": "중세 유럽","cat": "politics","summary": "교황 레오 3세가 샤를마뉴에게 서로마 황제 관을 씌웠다. 서유럽의 기독교 제국이 세워졌다.","exam": "샤를마뉴 대관 800 · 카롤링거 왕조 · 교황과 황제의 결합","people": "샤를마뉴 · 레오 3세","chain": "프랑크 왕국의 확대 → 교황의 후원 → 대관(800) → 서유럽 제국"},{"id": "kr-cheonghaejin","track": "kr","year": 828,"title": "청해진 설치","era": "통일신라·발해","cat": "politics","summary": "장보고가 완도에 청해진을 설치하고 해상 무역을 장악했다.","exam": "청해진 설치 828(흥덕왕) · 장보고 · 완도 · 해상 무역","people": "장보고 · 청해진 · 법화원","chain": "당·일 무역 확대 → 청해진 설치(828) → 해상 활동 장악"},{"id": "kr-goryeo-found","track": "kr","year": 918,"title": "고려 건국","era": "고려","cat": "politics","summary": "왕건이 후고구려를 이어받아 고려를 세웠다. 936년 후삼국을 통일했다.","exam": "고려 건국 918(태조 왕건) · 후삼국 통일 936 · 혼인 정책","people": "왕건 · 견훤 · 궁예","chain": "궁예의 실정 → 왕건 옹립 → 고려 건국(918) → 후삼국 통일(936)"},{"id": "kr-gwageo","track": "kr","year": 958,"title": "과거제 실시","era": "고려","cat": "politics","summary": "쌍기의 건의로 과거제를 도입해 유학 교양을 갖춘 관리를 뽑았다. 문벌 귀족이 성장하는 계기가 됐다.","exam": "과거제 도입 958(광종) · 쌍기 건의 · 문과·잡과 · 노비안검법","people": "광종 · 쌍기","chain": "호족 세력 약화 → 쌍기 건의 → 과거제 실시(958)"},{"id": "kr-seohui","track": "kr","year": 993,"title": "거란 1차 침입·서희 담판","era": "고려","cat": "politics","summary": "서희가 거란 장수 소손녕과 담판해 강동 6주를 얻고 전쟁을 피했다.","exam": "거란 1차 침입 993 · 서희·소손녕 담판 · 강동 6주","people": "서희 · 소손녕","chain": "거란의 침입 → 서희 담판 → 강동 6주 확보(993)"},{"id": "kr-gwiju","track": "kr","year": 1019,"title": "귀주대첩","era": "고려","cat": "politics","summary": "강감찬이 귀주에서 거란군을 크게 무찔렀다. 거란의 3차 침입은 실패로 끝났다.","exam": "귀주대첩 1019 · 강감찬 · 거란 3차 침입 격퇴","people": "강감찬 · 현종","chain": "거란 3차 침입 → 귀주대첩(1019) → 거란과 강화"},{"id": "w-norman","track": "world","year": 1066,"title": "노르만 정복","era": "중세 유럽","cat": "politics","summary": "노르망디 공 윌리엄이 헤이스팅스 전투에서 잉글랜드를 정복했다.","exam": "헤이스팅스 전투 1066 · 윌리엄 1세 · 봉건제 정착","people": "윌리엄 1세","chain": "잉글랜드 왕위 다툼 → 헤이스팅스 전투(1066) → 노르만 정복"},{"id": "w-crusade","track": "world","year": 1096,"title": "제1차 십자군","era": "중세 유럽","cat": "politics","summary": "교황 우르바누스 2세의 호소로 출발한 십자군이 예루살렘을 점령했다.","exam": "제1차 십자군 1096~1099 · 예루살렘 점령 · 교황의 권위 상승","people": "우르바누스 2세","chain": "셀주크 튀르크의 위협 → 교황의 호소 → 제1차 십자군(1096)"},{"id": "kr-samguk-sagi","track": "kr","year": 1145,"title": "『삼국사기』 편찬","era": "고려","cat": "culture","summary": "김부식이 기전체로 쓴 우리나라 현존 최고의 역사책. 신라 중심으로 서술한 것이 특징이다.","exam": "삼국사기 1145(인종) · 김부식 · 기전체 · 현존 최고 역사서","people": "김부식 · 『삼국사기』","chain": "문벌 귀족 문화 → 김부식 편찬 → 『삼국사기』(1145)"},{"id": "kr-musin","track": "kr","year": 1170,"title": "무신정변","era": "고려","cat": "politics","summary": "정중부 등 무신들이 정변을 일으켜 권력을 잡았다. 이후 100여 년 무신 집권기가 이어졌다.","exam": "무신정변 1170(의종) · 정중부 · 망이·망소이의 난 · 만적의 난","people": "정중부 · 이의방 · 의종","chain": "문신 차별과 불만 → 무신정변(1170) → 무신 집권기"},{"id": "kr-jinul","track": "kr","year": 1200,"title": "지눌, 수선사 결사","era": "고려","cat": "people","summary": "지눌이 수선사에서 '돈오점수·정혜쌍수'를 내세우며 불교계를 개혁했다.","exam": "지눌 · 수선사 결사(1200) · 돈오점수·정혜쌍수 · 조계종의 기원","people": "지눌 · 수선사(송광사)","chain": "무신 정권기의 불교 타락 → 지눌의 결사 운동 → 수선사 결사(1200)"},{"id": "w-genghis","track": "world","year": 1206,"title": "칭기즈칸, 몽골 통일","era": "중세 아시아","cat": "politics","summary": "테무진이 몽골 고원 부족을 통일하고 칭기즈칸이 됐다. 이후 유라시아 대제국으로 확대됐다.","exam": "몽골 통일 1206 · 칭기즈칸 · 유라시아 대제국 · 역참제","people": "칭기즈칸","chain": "몽골 부족 간 다툼 → 테무진의 통일 → 칭기즈칸 칭호(1206) → 대제국"},{"id": "w-magna-carta","track": "world","year": 1215,"title": "마그나 카르타","era": "중세 유럽","cat": "politics","summary": "잉글랜드 귀족들이 왕의 권한을 제한하는 문서에 서명하게 했다. '왕도 법 아래'의 출발점이다.","exam": "마그나 카르타 1215 · 존 왕 · 권리장전의 기원 · 과세 동의","people": "존 왕","chain": "왕의 과세·남용 → 귀족의 반발 → 마그나 카르타(1215) → 법치주의의 씨앗"},{"id": "kr-mongol","track": "kr","year": 1231,"title": "몽골 1차 침입","era": "고려","cat": "politics","summary": "몽골이 고려를 침공했다. 최씨 무신 정권은 강화도로 천도하고 대몽 항쟁을 이어 갔다.","exam": "몽골 1차 침입 1231 · 강화 천도 · 처인성(김윤후) · 삼별초","people": "최우 · 살리타 · 김윤후","chain": "몽골의 팽창 → 고려 침입(1231) → 강화 천도 → 대몽 항쟁"},{"id": "kr-palman","track": "kr","year": 1236,"title": "팔만대장경 조판","era": "고려","cat": "culture","summary": "몽골 침입을 부처의 힘으로 물리치려고 13년에 걸쳐 대장경판을 새겼다. 합천 해인사에 보관돼 있다.","exam": "팔만대장경 1236~1251 · 대장도감 · 해인사 장경판전 · 유네스코 세계기록유산","people": "대장도감 · 해인사 장경판전","chain": "몽골 침입 → 부처의 힘으로 외침 극복 → 팔만대장경(1236~1251)"},{"id": "w-plague","track": "world","year": 1347,"title": "흑사병 유럽 창궐","era": "중세 유럽","cat": "politics","summary": "흑사병으로 유럽 인구의 3분의 1 이상이 사망했다. 봉건제의 해체가 빨라졌다.","exam": "흑사병 1347~1351 · 유럽 인구 1/3 사망 · 농촌 인구 감소 → 봉건제 해체 촉진","people": "페스트 균","chain": "항구를 통한 전파 → 흑사병(1347) → 인구 격감 → 봉건제 동요"},{"id": "kr-jikji","track": "kr","year": 1377,"title": "『직지심체요절』 인쇄","era": "고려","cat": "science","summary": "청주 흥덕사에서 금속 활자로 찍었다. 현존하는 세계 최고(最古)의 금속 활자본이다.","exam": "직지 1377 · 청주 흥덕사 · 금속 활자 · 현존 세계 최고 금속 활자본","people": "백운화상 · 청주 흥덕사","chain": "고려 금속 활자 기술 → 흥덕사 인쇄(1377) → 현존 최고 금속 활자본"},{"id": "kr-wihwado","track": "kr","year": 1388,"title": "위화도 회군","era": "고려","cat": "politics","summary": "이성계가 요동 정벌을 멈추고 위화도에서 군사를 돌려 권력을 잡았다.","exam": "위화도 회군 1388 · 이성계 · 최영의 요동 정벌 추진 → 실패","people": "이성계 · 최영 · 우왕","chain": "요동 정벌 추진 → 위화도 회군(1388) → 신진 사대부 집권"},{"id": "kr-joseon-found","track": "kr","year": 1392,"title": "조선 건국","era": "조선 전기","cat": "politics","summary": "이성계가 조선을 세웠다. 정도전 등 신진 사대부가 새 나라의 틀을 마련했다.","exam": "조선 건국 1392 · 태조 이성계 · 정도전 · 재상 중심 정치","people": "이성계 · 정도전","chain": "위화도 회군 → 신진 사대부 결집 → 조선 건국(1392)"},{"id": "kr-cheugugi","track": "kr","year": 1441,"title": "측우기 제작","era": "조선 전기","cat": "science","summary": "세종 때 강우량을 재는 측우기를 만들어 그릇에 꽂아 물 높이로 비의 양을 쟀다.","exam": "측우기 1441(세종) · 세계 최초 표준 우량계 · 자격루·앙부일구·칠정산","people": "세종 · 장영실 · 문종","chain": "농업 국가의 수리 정책 → 강우량 표준 측정 → 측우기 제작(1441)"},{"id": "kr-hunminjeongeum","track": "kr","year": 1446,"title": "훈민정음 반포","era": "조선 전기","cat": "culture","summary": "세종이 백성이 쉽게 익힐 수 있는 새 문자 훈민정음을 반포했다. 해례본은 유네스코 세계기록유산이다.","exam": "훈민정음 창제 1443 → 반포 1446 · 해례본(국보) · 유네스코 세계기록유산","people": "세종 · 『훈민정음』 해례본","chain": "한자로 어려운 백성의 문해 → 창제(1443)·반포(1446) → 한글 보급"},{"id": "w-gutenberg","track": "world","year": 1450,"title": "구텐베르크 금속 활자 인쇄","era": "르네상스·종교개혁","cat": "science","summary": "금속 활자와 인쇄기를 만들어 책을 대량으로 찍었다. 종교개혁과 지식 확산의 발판이 됐다.","exam": "구텐베르크 인쇄술 1450 · 금속 활자·인쇄기 · 구텐베르크 성경 · 지식 대중화","people": "구텐베르크","chain": "인쇄 수요 증가 → 금속 활자·인쇄기 발명(1450) → 책의 대량 생산"},{"id": "w-constantinople","track": "world","year": 1453,"title": "콘스탄티노폴리스 함락","era": "르네상스·종교개혁","cat": "politics","summary": "오스만 제국이 비잔티움을 멸망시켰다. 동로마 학자들이 이탈리아로 가 르네상스를 키웠다.","exam": "콘스탄티노폴리스 함락 1453 · 비잔티움 멸망 · 오스만 제국 · 중세의 끝","people": "메흐메트 2세 · 콘스탄티누스 11세","chain": "오스만의 팽창 → 콘스탄티노폴리스 함락(1453) → 중세 종결·르네상스 전파"},{"id": "kr-gyeongguk","track": "kr","year": 1485,"title": "『경국대전』 완성","era": "조선 전기","cat": "politics","summary": "조선의 통치 질서를 담은 기본 법전이 완성됐다. 세조 때 편찬을 시작해 성종 때 마무리했다.","exam": "경국대전 완성 1485(성종) · 이전~공전 6전 체제 · 세조 때 편찬 시작","people": "성종 · 세조","chain": "국가 체제 정비 → 법전 편찬 → 『경국대전』 완성(1485)"},{"id": "w-columbus","track": "world","year": 1492,"title": "콜럼버스 아메리카 도착","era": "르네상스·종교개혁","cat": "politics","summary": "콜럼버스가 신항로를 찾아 나서다 아메리카에 닿았다. 신대륙의 식민지화와 교류가 시작됐다.","exam": "콜럼버스 1492 · 신항로 개척 · 신대륙 교류(콜럼버스의 교환) · 식민지화","people": "콜럼버스 · 이사벨라 여왕","chain": "오스만의 동방 교역 장악 → 서쪽 항로 탐험 → 아메리카 도착(1492)"},{"id": "w-luther","track": "world","year": 1517,"title": "루터 95개 조항","era": "르네상스·종교개혁","cat": "people","summary": "루터가 면죄부 판매를 비판하며 종교개혁을 일으켰다. 프로테스탄트 교회가 생겼다.","exam": "루터 1517 · 95개 조항 · 면죄부 비판 · 종교개혁 · 신앙 이신칭의","people": "마르틴 루터","chain": "면죄부 판매 → 루터의 비판 → 95개 조항(1517) → 종교개혁 확산"},{"id": "w-copernicus","track": "world","year": 1543,"title": "코페르니쿠스 지동설","era": "르네상스·종교개혁","cat": "science","summary": "지구가 태양 주위를 돈다는 지동설을 주장했다. 천문학 혁명의 출발점이다.","exam": "코페르니쿠스 1543 · 지동설 · 천동설에 도전 · 천문학 혁명","people": "코페르니쿠스","chain": "천동설의 한계 → 코페르니쿠스 지동설(1543) → 천문학 혁명"},{"id": "kr-toegye","track": "kr","year": 1568,"title": "이황 『성학십도』","era": "조선 전기","cat": "people","summary": "이황이 선조에게 성리학의 핵심을 열 장의 그림으로 정리해 올렸다. 영남학파의 사상적 바탕이 됐다.","exam": "이황 1568 『성학십도』 · 영남학파 · 주리론 · 도산서원","people": "이황 · 도산서원","chain": "성리학의 심화 → 이황의 『성학십도』(1568) → 영남학파 형성"},{"id": "w-armada","track": "world","year": 1588,"title": "스페인 무적함대 패배","era": "르네상스·종교개혁","cat": "politics","summary": "잉글랜드 해군이 스페인의 무적함대를 물리쳤다. 해상 패권이 잉글랜드로 넘어가기 시작했다.","exam": "무적함대 패배 1588 · 잉글랜드 해군 · 해상 패권 이동","people": "엘리자베스 1세 · 필리프 2세","chain": "스페인의 해상 독점 → 잉글랜드와 충돌 → 무적함대 패배(1588) → 패권 이동"},{"id": "kr-imjin","track": "kr","year": 1592,"title": "임진왜란·한산도 대첩","era": "조선 전기","cat": "politics","summary": "일본의 침략으로 7년 전쟁이 벌어졌다. 이순신 함대가 한산도에서 학익진으로 크게 이겼다.","exam": "임진왜란 1592~1598 · 한산도 대첩(학익진) · 거북선 · 명·일 화의","people": "이순신 · 선조 · 권율","chain": "도요토미 히데요시의 침략 → 임진왜란(1592) → 수군의 승리"},{"id": "kr-myeongnyang","track": "kr","year": 1597,"title": "명량대첩","era": "조선 전기","cat": "politics","summary": "이순신이 명량에서 배 13척으로 일본 수군을 무찔렀다.","exam": "명량대첩 1597 · 이순신 · 13척 · 남해 해상권 지켜 냄","people": "이순신","chain": "칠천량 패배 → 수군 재건 → 명량대첩(1597) → 남해 해상권 사수"},{"id": "kr-daedongbeop","track": "kr","year": 1608,"title": "대동법 시행","era": "조선 후기","cat": "politics","summary": "광해군 때 경기도에서 공물을 쌀로 내게 하는 대동법을 실시했다. 점차 전국으로 확대됐다.","exam": "대동법 1608(광해군) · 경기도 시행 · 토지 기준 쌀 납부 · 1결 12두","people": "광해군 · 김육","chain": "공납의 폐단 → 대동법 시행(1608) → 상품 화폐 경제 발달"},{"id": "w-galileo","track": "world","year": 1609,"title": "갈릴레이 망원경 관측","era": "과학 혁명","cat": "science","summary": "망원경으로 목성의 위성과 달의 표면을 관측해 지동설을 뒷받침했다.","exam": "갈릴레이 1609 · 망원경 · 목성의 위성 · 지동설 확산","people": "갈릴레이","chain": "망원경 발명 → 천체 관측(1609) → 지동설 뒷받침"},{"id": "kr-donguibogam","track": "kr","year": 1610,"title": "『동의보감』 완성","era": "조선 후기","cat": "science","summary": "허준이 병의 예방과 치료를 정리한 의학 백과사전. 유네스코 세계기록유산이다.","exam": "동의보감 1610(광해군) · 허준 · 유네스코 세계기록유산","people": "허준","chain": "조선 의학의 축적 → 허준 편찬 → 『동의보감』(1610)"},{"id": "kr-byeongja","track": "kr","year": 1636,"title": "병자호란","era": "조선 후기","cat": "politics","summary": "청 태종의 침입으로 인조가 남한산성에서 농성 끝에 삼전도에서 항복했다.","exam": "병자호란 1636 · 남한산성 · 삼전도 항복 · 소현세자·봉림대군 인질","people": "인조 · 청 태종 · 삼전도비","chain": "청의 압박 → 병자호란(1636) → 삼전도 항복 → 북벌론 대두"},{"id": "w-westphalia","track": "world","year": 1648,"title": "베스트팔렌 조약","era": "과학 혁명","cat": "politics","summary": "30년 전쟁을 끝낸 조약. 주권 국가의 평등을 인정해 근대 국제 질서의 출발이 됐다.","exam": "베스트팔렌 조약 1648 · 30년 전쟁 종결 · 주권 국가 체제","people": "페르디난트 3세","chain": "종교 전쟁과 30년 전쟁 → 베스트팔렌 조약(1648) → 주권 국가 체제"},{"id": "w-newton","track": "world","year": 1687,"title": "뉴턴 『프린키피아』","era": "과학 혁명","cat": "science","summary": "만유인력과 운동 법칙을 정리했다. 근대 과학의 기본 틀을 세웠다.","exam": "뉴턴 1687 『프린키피아』 · 만유인력 법칙 · 운동 제3법칙 · 근대 과학의 출발","people": "아이작 뉴턴","chain": "갈릴레이·케플러의 연구 → 뉴턴의 법칙 → 『프린키피아』(1687)"},{"id": "w-watt","track": "world","year": 1769,"title": "와트 증기기관","era": "산업혁명","cat": "science","summary": "와트가 증기기관을 개량해 공장·교통의 동력이 됐다. 산업혁명의 불을 붙였다.","exam": "와트 증기기관 1769 · 산업혁명 · 공장제 기계 공업 · 증기 기관차·기선","people": "제임스 와트","chain": "석탄·철의 이용 → 증기기관 개량(1769) → 공장제 기계 공업 → 산업혁명"},{"id": "w-independence","track": "world","year": 1776,"title": "미국 독립선언","era": "산업혁명","cat": "politics","summary": "북미 13개 식민지가 영국에서 독립을 선언했다. '모든 사람은 평등하게 태어났다'를 내걸었다.","exam": "미국 독립선언 1776 · 13개 식민지 · 제퍼슨 · 천부 인권","people": "토머스 제퍼슨 · 조지 워싱턴","chain": "영국의 식민지 통제 → 보스턴 차 사건 → 독립선언(1776) → 미국 건국"},{"id": "kr-bukhak","track": "kr","year": 1778,"title": "박제가 『북학의』","era": "조선 후기","cat": "people","summary": "청의 문물을 배워 이용후생을 이루자고 주장했다. 북학파의 대표 저술이다.","exam": "박제가 1778 『북학의』 · 이용후생 · 북학파 · 수레·벽돌·선박","people": "박제가 · 홍대용 · 유득공","chain": "청 문물 견문 → 북학파 → 『북학의』(1778)"},{"id": "kr-yeolha","track": "kr","year": 1780,"title": "박지원 『열하일기』","era": "조선 후기","cat": "culture","summary": "북경을 다녀온 견문을 적은 기행문. 수레와 벽돌 사용 등 청의 문물을 배우자고 주장했다.","exam": "열하일기 1780 · 박지원(연암) · 이용후생 · 청 문물 수용","people": "박지원","chain": "청 문물 견문 → 북학 사상 → 『열하일기』(1780)"},{"id": "w-french-revolution","track": "world","year": 1789,"title": "프랑스 대혁명","era": "산업혁명","cat": "politics","summary": "바스티유 감옥 습격으로 시작해 혁명이 일어났다. '자유·평등·박애'를 내걸고 왕정을 무너뜨렸다.","exam": "프랑스 대혁명 1789 · 바스티유 감옥 · 인권 선언 · 자유·평등·박애","people": "루이 16세 · 라파예트","chain": "재정 위기·계급 갈등 → 삼부회 → 바스티유 습격(1789) → 혁명"},{"id": "kr-hwaseong","track": "kr","year": 1796,"title": "수원 화성 완공","era": "조선 후기","cat": "culture","summary": "정조가 사도세자 묘를 옮기고 신도시를 조성했다. 정약용의 거중기가 쓰였고 유네스코 세계유산이다.","exam": "수원 화성 1796(정조) · 정약용 거중기 · 유네스코 세계유산","people": "정조 · 정약용 · 거중기","chain": "정조의 개혁 정치 → 수원 신도시 조성 → 화성 완공(1796)"},{"id": "w-napoleon","track": "world","year": 1804,"title": "나폴레옹 대관","era": "산업혁명","cat": "politics","summary": "나폴레옹이 황제가 되어 프랑스를 지배하고 유럽을 정복했다. 나폴레옹法典을 남겼다.","exam": "나폴레옹 1804 대관 · 나폴레옹 법전 · 대륙 봉쇄령","people": "나폴레옹","chain": "혁명 이후의 혼란 → 나폴레옹의 쿠데타 → 대관(1804) → 유럽 정복"},{"id": "w-waterloo","track": "world","year": 1815,"title": "워털루 전투","era": "산업혁명","cat": "politics","summary": "나폴레옹이 영국·프로이센 연합군에 패했다. 빈 체제가 유럽 질서를 다시 짰다.","exam": "워털루 전투 1815 · 나폴레옹 최후 · 빈 체제 · 빈 회의","people": "웰링턴 · 나폴레옹","chain": "나폴레옹의 유럽 정복 → 워털루 패배(1815) → 빈 체제"},{"id": "w-1848","track": "world","year": 1848,"title": "유럽 혁명","era": "산업혁명","cat": "politics","summary": "프랑스 2월 혁명이 오스트리아·독일·이탈리아로 번졌다. 민족주의와 자유주의가 퍼졌다.","exam": "1848 유럽 혁명 · 2월 혁명 · 공산당 선언 · 민족주의 확산","people": "마르크스 · 엥겔스","chain": "산업화와 빈부 격차 → 2월 혁명 → 유럽 혁명(1848) → 민족주의 확산"},{"id": "w-darwin","track": "world","year": 1859,"title": "다윈 『종의 기원』","era": "산업혁명","cat": "science","summary": "자연 선택에 의한 진화를 주장했다. 생명에 대한 생각을 바꿨다.","exam": "다윈 1859 『종의 기원』 · 자연 선택 · 진화론","people": "찰스 다윈","chain": "항해 관찰 → 자연 선택 가설 → 『종의 기원』(1859) → 진화론 확산"},{"id": "kr-donghak","track": "kr","year": 1860,"title": "동학 창시","era": "조선 후기","cat": "people","summary": "최제우가 '사람이 곧 하늘(인내천)'이라는 동학을 창시했다.","exam": "동학 1860 · 최제우 · 인내천·사인여천 · 보국안민·제세안민","people": "최제우","chain": "서학·외세에 대한 반발 → 민족 종교 → 동학 창시(1860)"},{"id": "w-meiji","track": "world","year": 1868,"title": "메이지 유신","era": "산업혁명","cat": "politics","summary": "일본이 막부를 무너뜨리고 천황 중심의 근대화를 추진했다. 아시아의 첫 산업화 국가가 됐다.","exam": "메이지 유신 1868 · 폐번치현 · 징병제·지조 개정 · 부국강병","people": "메이지 천황","chain": "막부의 위기와 개항 → 메이지 유신(1868) → 근대화·부국강병"},{"id": "kr-ganghwa","track": "kr","year": 1876,"title": "강화도 조약","era": "조선 후기","cat": "politics","summary": "일본의 강요로 맺은 최초의 근대적 조약이자 불평등 조약. 부산이 개항됐다.","exam": "강화도 조약 1876 · 최초 근대적 조약·불평등 조약 · 해안 측량권·치외법권 · 부산 개항","people": "흥선대원군 · 운요호","chain": "운요호 사건(1875) → 강화도 조약(1876) → 개항 → 개화·척사 갈등"},{"id": "w-telephone","track": "world","year": 1876,"title": "벨 전화기","era": "산업혁명","cat": "science","summary": "벨이 전화기를 발명해 소리를 전선으로 보낼 수 있게 됐다. 통신 혁명이 시작됐다.","exam": "벨 전화기 1876 · 전신 → 전화 · 통신 혁명","people": "알렉산더 그레이엄 벨","chain": "전신의 한계 → 벨의 발명(1876) → 전화 보급 → 통신 혁명"},{"id": "kr-gapsin","track": "kr","year": 1884,"title": "갑신정변","era": "조선 후기","cat": "politics","summary": "김옥균 등 급진 개화파가 우정총국 개국 축하연에서 정변을 일으켰으나 3일 만에 실패했다.","exam": "갑신정변 1884 · 김옥균·박영효 · 우정총국 · 14개조 정강","people": "김옥균 · 박영효 · 홍영식","chain": "개화파의 소외 → 갑신정변(1884) → 청·일 군대 파견 → 한성 조약·톈진 조약"},{"id": "w-benz","track": "world","year": 1886,"title": "벤츠 자동차","era": "산업혁명","cat": "science","summary": "벤츠가 가솔린 내연기관 자동차를 만들었다. 자동차 시대가 열렸다.","exam": "벤츠 자동차 1886 · 가솔린 내연기관 · 자동차 시대","people": "카를 벤츠","chain": "증기기관 → 내연기관 발명 → 자동차(1886) → 교통의 변화"},{"id": "kr-donghak-peasant","track": "kr","year": 1894,"title": "동학농민운동","era": "조선 후기","cat": "politics","summary": "전봉준이 이끄는 농민군이 보국안민을 내세우고 봉기했다. 집강소를 두고 개혁을 추진했다.","exam": "동학농민운동 1894 · 전봉준 · 고부 민란 → 황토현 → 전주 화약·집강소 → 우금치","people": "전봉준 · 집강소","chain": "고부 군수 탐학 → 농민 봉기(1894) → 집강소 개혁 → 일본군 개입"},{"id": "kr-eulmi","track": "kr","year": 1895,"title": "을미사변","era": "조선 후기","cat": "politics","summary": "일본이 명성황후를 시해했다. 고종은 아관파천으로 러시아 공사관에 피신했다.","exam": "을미사변 1895 · 을미개혁(태양력·단발령) · 아관파천(1896) · 을미의병","people": "명성황후 · 고종 · 을미의병","chain": "삼국 간섭 이후 일본의 반발 → 을미사변(1895) → 을미개혁 → 아관파천"},{"id": "kr-dokrip","track": "kr","year": 1896,"title": "독립신문 창간","era": "조선 후기","cat": "people","summary": "서재필이 한글과 영문으로 독립신문을 펴내 민중을 계몽했다. 독립협회 활동의 바탕이 됐다.","exam": "독립신문 1896 · 서재필 · 한글·영문 간행 · 독립협회(1896)","people": "서재필 · 독립협회","chain": "갑오개혁 이후 근대화 → 독립신문 창간(1896) → 독립협회·만민공동회"},{"id": "kr-empire","track": "kr","year": 1897,"title": "대한제국 선포","era": "대한제국·일제강점기","cat": "politics","summary": "고종이 황제로 즉위하고 국호를 대한제국으로 바꿨다. 광무개혁을 추진했다.","exam": "대한제국 1897 · 광무개혁 · 황제 중심 · 구본신참","people": "고종 · 대한제국","chain": "아관파천 이후 자주 의식 → 대한제국 선포(1897) → 광무개혁"},{"id": "w-wright","track": "world","year": 1903,"title": "라이트 형제 비행","era": "산업혁명","cat": "science","summary": "라이트 형제가 동력 비행에 처음 성공했다. 하늘을 나는 시대가 열렸다.","exam": "라이트 형제 1903 · 동력 비행 · 키티호크","people": "라이트 형제","chain": "글라이더 연구 → 동력 비행 성공(1903) → 항공 시대"},{"id": "kr-eulsa","track": "kr","year": 1905,"title": "을사늑약","era": "대한제국·일제강점기","cat": "politics","summary": "일본이 외교권을 빼앗고 통감부를 설치했다. 을사의병이 일어났다.","exam": "을사늑약 1905 · 외교권 박탈 · 통감부(이토 히로부미) · 을사의병","people": "이완용 · 이토 히로부미 · 민영환","chain": "러·일 전쟁에서 일본 승리 → 을사늑약(1905) → 국권 피탈 가속"},{"id": "kr-ahn","track": "kr","year": 1909,"title": "안중근 하얼빈 의거","era": "대한제국·일제강점기","cat": "people","summary": "안중근이 하얼빈역에서 이토 히로부미를 사살했다.","exam": "안중근 1909 · 하얼빈 의거 · 이토 히로부미 사살 · 동양평화론","people": "안중근 · 이토 히로부미","chain": "을사늑약과 국권 피탈 → 의열 투쟁 → 하얼빈 의거(1909)"},{"id": "kr-annexation","track": "kr","year": 1910,"title": "국권 피탈","era": "대한제국·일제강점기","cat": "politics","summary": "일본이 한일 병합 조약을 강제로 맺어 조선을 식민지로 삼았다.","exam": "국권 피탈 1910 · 한일 병합 조약 · 조선총독부 · 헌병 경찰 통치","people": "이완용 · 데라우치","chain": "을사늑약 → 국권 피탈(1910) → 무단 통치"},{"id": "w-ww1","track": "world","year": 1914,"title": "제1차 세계대전","era": "세계대전·냉전","cat": "politics","summary": "사라예보 사건을 계기로 동맹국과 협상국이 맞붙었다. 4년 뒤 베르사유 조약으로 끝났다.","exam": "제1차 세계대전 1914~1918 · 사라예보 사건 · 베르사유 조약 · 국제연맹","people": "프란츠 페르디난트 · 빌헬름 2세","chain": "제국주의 경쟁·동맹 체제 → 사라예보 사건 → 세계대전(1914) → 베르사유 조약"},{"id": "w-russian-rev","track": "world","year": 1917,"title": "러시아 혁명","era": "세계대전·냉전","cat": "politics","summary": "레닌이 이끄는 볼셰비키가 제정을 무너뜨리고 세계 최초의 사회주의 국가를 세웠다.","exam": "러시아 혁명 1917 · 레닌 · 볼셰비키 · 소련 수립(1922)","people": "레닌 · 니콜라이 2세","chain": "전쟁의 참화·식량 위기 → 2월·10월 혁명(1917) → 소련 수립"},{"id": "kr-1919","track": "kr","year": 1919,"title": "3·1 운동","era": "대한제국·일제강점기","cat": "politics","summary": "민족 대표 33인이 독립 선언서를 발표하고 전국 각지에서 만세 운동이 일어났다.","exam": "3·1 운동 1919 · 민족 대표 33인 · 기미 독립 선언서 · 유관순 · 임시정부 수립의 계기","people": "유관순 · 손병희 · 기미 독립 선언서","chain": "윌슨의 민족 자결주의 → 3·1 운동(1919) → 임시정부 수립·문화 통치"},{"id": "kr-provisional","track": "kr","year": 1919,"title": "대한민국 임시정부 수립","era": "대한제국·일제강점기","cat": "politics","summary": "상하이에서 임시정부가 수립돼 독립운동의 구심점이 됐다. 의열 투쟁과 광복군 활동을 이끌었다.","exam": "임시정부 1919 · 상하이 · 대통령제 → 의정원 중심 · 한인애국단·한국광복군","people": "김구 · 이승만 · 윤봉길","chain": "3·1 운동 → 임시정부 수립(1919) → 독립운동의 구심점"},{"id": "kr-1929","track": "kr","year": 1929,"title": "광주학생항일운동","era": "대한제국·일제강점기","cat": "politics","summary": "광주에서 학생들이 일제의 식민 교육에 저항해 시위를 벌였고 전국으로 번졌다.","exam": "광주학생항일운동 1929 · 학생 시위 · 신간회 지원 · 전국 확산","people": "신간회 · 학생 독립운동","chain": "식민 교육에 대한 불만 → 광주 학생 시위(1929) → 전국적 항일 운동"},{"id": "w-depression","track": "world","year": 1929,"title": "세계 대공황","era": "세계대전·냉전","cat": "politics","summary": "뉴욕 증시 폭락으로 세계적 경제 공황이 시작됐다. 파시즘이 성장하는 배경이 됐다.","exam": "대공황 1929 · 뉴욕 증시 폭락 · 뉴딜 정책 · 파시즘 성장","people": "후버 · 루스벨트","chain": "과잉 생산·투기 → 주가 폭락(1929) → 대공황 → 뉴딜·파시즘"},{"id": "w-ww2","track": "world","year": 1939,"title": "제2차 세계대전","era": "세계대전·냉전","cat": "politics","summary": "독일의 폴란드 침공으로 시작돼 6년 만에 끝났다. 전후 냉전 체제가 만들어졌다.","exam": "제2차 세계대전 1939~1945 · 독일의 폴란드 침공 · 추축국 vs 연합국 · 홀로코스트","people": "히틀러 · 처칠 · 루스벨트","chain": "대공황·파시즘 → 폴란드 침공(1939) → 세계대전 → 냉전 체제"},{"id": "kr-1945","track": "kr","year": 1945,"title": "광복","era": "대한제국·일제강점기","cat": "politics","summary": "8·15 광복으로 일제의 식민 지배가 끝났다. 38도선이 그어지고 남북에 미·소 군정이 시작됐다.","exam": "광복 1945.8.15 · 38도선 분할 · 모스크바 3국 외상 회의 → 신탁 통치 논쟁","people": "김구 · 이승만 · 여운형","chain": "일본의 무조건 항복 → 광복(1945) → 38도선 분할·군정"},{"id": "w-1945","track": "world","year": 1945,"title": "히로시마 원자폭탄·유엔 창설","era": "세계대전·냉전","cat": "politics","summary": "미국이 원자폭탄을 투하하며 전쟁이 끝났고, 유엔이 창설됐다.","exam": "원자폭탄 1945.8 · 유엔 창설 1945 · 냉전의 시작","people": "트루먼 · 아인슈타인","chain": "전쟁의 종결 → 원자폭탄 투하·유엔 창설(1945) → 핵·냉전 시대"},{"id": "kr-1948","track": "kr","year": 1948,"title": "대한민국 정부 수립","era": "현대","cat": "politics","summary": "5·10 총선거로 제헌 헌법을 만들고 대한민국 정부가 수립됐다.","exam": "5·10 총선거 → 제헌 헌법 → 정부 수립 1948.8.15 · 초대 대통령 이승만","people": "이승만 · 김구 · 제헌 국회","chain": "미·소 냉전 → 유엔 총선거 → 제헌 헌법 → 정부 수립(1948)"},{"id": "kr-1950","track": "kr","year": 1950,"title": "6·25 전쟁","era": "현대","cat": "politics","summary": "북한의 남침으로 전쟁이 시작돼 3년 만에 휴전협정이 맺어졌다.","exam": "6·25 전쟁 1950~1953 · 인천상륙작전 · 흥남 철수 · 휴전협정 1953.7.27","people": "이승만 · 맥아더 · 흥남 철수","chain": "분단·냉전 → 북한 남침(1950) → 유엔군 참전 → 휴전협정(1953)"},{"id": "w-sputnik","track": "world","year": 1957,"title": "스푸트니크 1호","era": "세계대전·냉전","cat": "science","summary": "소련이 세계 첫 인공위성을 쏘아 올렸다. 우주 경쟁과 정보 혁명의 시작이다.","exam": "스푸트니크 1957 · 소련 최초 인공위성 · 우주 경쟁 · 미·소 냉전","people": "코롤료프","chain": "냉전의 기술 경쟁 → 스푸트니크 발사(1957) → 우주 경쟁"},{"id": "kr-419","track": "kr","year": 1960,"title": "4·19 혁명","era": "현대","cat": "politics","summary": "3·15 부정 선거에 항의한 학생·시민의 시위로 이승만 정권이 무너졌다.","exam": "4·19 혁명 1960 · 3·15 부정 선거 · 이승만 하야 · 허정 과도 정부","people": "김주열 · 이승만","chain": "3·15 부정 선거 → 학생 시위 → 4·19 혁명(1960) → 이승만 하야"},{"id": "w-apollo","track": "world","year": 1969,"title": "아폴로 11호 달 착륙","era": "세계대전·냉전","cat": "science","summary": "인류가 처음으로 달에 발을 디뎠다. 우주 경쟁에서 미국이 앞섰다.","exam": "아폴로 11호 1969 · 닐 암스트롱 · 첫 달 착륙","people": "닐 암스트롱 · 버즈 올드린","chain": "우주 경쟁 → 아폴로 11호 발사 → 달 착륙(1969)"},{"id": "kr-518","track": "kr","year": 1980,"title": "5·18 민주화운동","era": "현대","cat": "politics","summary": "신군부의 비상계엄 확대에 맞서 광주 시민들이 민주화를 요구했다.","exam": "5·18 민주화운동 1980 · 비상계엄 확대 · 광주 시민 항쟁","people": "광주 시민","chain": "12·12 쿠데타 → 비상계엄 확대 → 5·18 민주화운동(1980)"},{"id": "kr-687","track": "kr","year": 1987,"title": "6월 민주항쟁","era": "현대","cat": "politics","summary": "박종철 고문 치사 사건과 4·13 호헌 조치에 맞서 전국에서 시위가 일어났고, 6·29 선언이 나왔다.","exam": "6월 민주항쟁 1987 · 4·13 호헌 → 박종철 → 6·29 선언 · 대통령 직선제","people": "박종철 · 이한열","chain": "호헌 조치 → 6월 민주항쟁(1987) → 6·29 선언 → 직선제 개헌"},{"id": "kr-1988","track": "kr","year": 1988,"title": "서울 올림픽","era": "현대","cat": "culture","summary": "서울에서 하계 올림픽이 열려 우리나라가 국제 무대에 크게 알려졌다.","exam": "서울 올림픽 1988 · 고도 경제성장의 상징","people": "서울 올림픽","chain": "6·29 선언 이후 국제 신뢰 회복 → 서울 올림픽(1988)"},{"id": "w-berlin-wall","track": "world","year": 1989,"title": "베를린 장벽 붕괴","era": "세계대전·냉전","cat": "politics","summary": "동서 베를린을 가르던 장벽이 무너졌다. 냉전이 끝나는 신호탄이 됐다.","exam": "베를린 장벽 붕괴 1989 · 동유럽 민주화 · 냉전 종식의 계기","people": "고르바초프","chain": "개혁·개방과 민주화 시위 → 장벽 붕괴(1989) → 동유럽 변화 → 냉전 종식"},{"id": "w-ussr","track": "world","year": 1991,"title": "소련 해체","era": "현대·우주·AI","cat": "politics","summary": "소련이 해체되고 15개 공화국이 독립했다. 냉전은 막을 내렸다.","exam": "소련 해체 1991 · 고르바초프 · 독립 국가 연합(CIS) · 냉전 종식","people": "고르바초프 · 옐친","chain": "경제 침체·개혁 실패 → 소련 해체(1991) → 냉전 종식"},{"id": "kr-imf","track": "kr","year": 1997,"title": "IMF 외환위기","era": "현대","cat": "politics","summary": "외환위기로 IMF 구제 금융을 받았다. 대량 실업과 기업 구조조정이 이어졌다.","exam": "IMF 외환위기 1997 · IMF 구제 금융 · 금 모으기 운동 · 구조조정","people": "김대중","chain": "연쇄 부도와 외환 부족 → IMF 지원 요청(1997) → 구조조정"},{"id": "w-iphone","track": "world","year": 2007,"title": "아이폰 공개","era": "현대·우주·AI","cat": "science","summary": "애플이 멀티터치 스마트폰을 선보였다. 손안의 인터넷 시대가 열렸다.","exam": "아이폰 2007 · 스마트폰 시대 · 모바일 인터넷","people": "스티브 잡스","chain": "PC·인터넷 보급 → 스마트폰 등장(2007) → 모바일 시대"},{"id": "w-chatgpt","track": "world","year": 2022,"title": "ChatGPT 공개","era": "현대·우주·AI","cat": "science","summary": "대화형 생성 AI가 일반에 공개돼 수개월 만에 세계적 돌풍을 일으켰다.","exam": "ChatGPT 2022 · 생성형 AI 대중화 · 거대 언어 모델(LLM)","people": "오픈AI","chain": "딥러닝·언어 모델 연구 → ChatGPT 공개(2022) → 생성형 AI 대중화"},{"id": "w-ai-nobel","track": "world","year": 2024,"title": "AI 연구에 노벨상","era": "현대·우주·AI","cat": "science","summary": "노벨 물리학상은 인공 신경망 연구자에게, 화학상은 단백질 구조 예측 AI에 돌아갔다.","exam": "2024 노벨 물리학상(홉필드·힌턴) · 화학상(단백질 구조 예측) · AI 시대","people": "존 홉필드 · 제프리 힌턴 · 데미스 허사비스","chain": "딥러닝 연구 → 단백질 구조 예측 → AI에 노벨상(2024)"}];
+var PAPERS = [{"no": 1, "tag": "국제", "title": "Developing a ‘big picture’: Effects of collaborative construction of multimodal representations in history", "ko": "시간 관계를 드러내는 타임라인 표상의 효과", "meta": "Prangsma, van Boxtel & Kanselaar (2007) · Instructional Science 36, 117-136", "finding": "중학생 85명을 대상으로 한 실험에서, 시각·텍스트 표상을 타임라인에 통합해 만든 모둠이 글만으로 정리한 모둠보다 시간 관계 문항에서 유의하게 높은 점수를 받았다(F(2, 82) = 4.71, p = .01). 효과는 단기 검사에서 나타났고, 저자들은 타임라인이 시간 관계를 눈에 보이게 만들었다고 해석했다.", "use": "한국사·세계사 점을 같은 시간 축 위에 놓아 ‘동시에’와 ‘전후’를 눈으로 보게 한 타임라인 화면", "url": "https://doi.org/10.1007/s11251-007-9026-5", "link": "DOI로 논문 보기"}, {"no": 2, "tag": "국제", "title": "Media Timeline Development with the Focusky Application to Improve Chronological Thinking Skills", "ko": "인터랙티브 타임라인 미디어와 연대기 사고력", "meta": "Ofianto, Aman, Sariyatun, Bunari, Ningsih & Pratiwi (2022) · IJLTER 21(4), 114-133", "finding": "고등학생 160명을 대상으로 한 대규모 검증에서 Focusky 기반 인터랙티브 타임라인을 쓴 뒤 연대기적 사고력의 N-Gain이 0.68(68%)로 나왔다. ‘사건을 이어 설명하는’ 지표가 0.74로 가장 크게 올랐다.", "use": "시대 프리셋으로 범위를 좁혀 보고, 같은 시대 찾기 퀴즈로 사건을 이어 보는 흐름", "url": "https://ijlter.org/index.php/ijlter/article/view/5025", "link": "IJLTER 논문 보기"}, {"no": 3, "tag": "국제", "title": "Pengembangan Media Timeline Interaktif untuk Meningkatkan Kemampuan Berpikir Kronologis Siswa", "ko": "인터랙티브 타임라인(+퀴즈)과 연대기적 사고력", "meta": "Nory & Ofianto (2020) · Jurnal Kronologi 2(1)", "finding": "고등학생 33명에게 퀴즈와 점수 기능이 들어간 인터랙티브 타임라인을 적용한 결과 연대기적 사고력 N-Gain이 0.68(중간 수준)로 나타났다. 타임라인 화면과 문제 풀이를 한 흐름으로 결합한 설계다.", "use": "순서 맞추기·같은 시대 찾기 퀴즈와 ‘타임라인에서 보기’로 이어지는 복습 동선", "url": "https://doi.org/10.24036/jk.v2i1.27", "link": "Jurnal Kronologi 논문 보기"}, {"no": 4, "tag": "국내", "title": "초등학교 5·6학년 학생의 시간개념 분석", "ko": "맥락과 시간 거리 감각이 연대 이해를 가른다", "meta": "김부경 (2016) · 역사교육연구 24, 7-49 · 한국역사교육학회", "finding": "초등학교 5·6학년 90명을 조사한 결과, 시대·사건·인물·문화재를 맥락적으로 파악한 학생만 사건의 순서를 제대로 놓았다. 연표 사용이 미숙하면 시간적 거리와 지속기간을 가늠하지 못했고, 단편 지식만 외운 학생은 오개념을 보였다.", "use": "사건마다 ‘시대 맥락’과 ‘전후 인과’를 붙여, 맥락 없이 연도만 외우지 않게 한 사건 카드", "url": "https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART002093663", "link": "KCI에서 논문 보기"}, {"no": 5, "tag": "국내", "title": "학생자작 연표학습의 의의와 전개 방안", "ko": "학생이 직접 만드는 연표가 동기와 자기주도를 끌어올린다", "meta": "김덕진 (2003) · 사회과교육 42(3), 87-106 · 전남대학교", "finding": "연표를 역사 학습의 가장 좋은 교재로 보고, 학생이 스스로 연표를 만들게 하면 학습 동기와 자기 성취감이 높아지며 자기주도 학습에 유용하다고 정리했다.", "use": "‘내 연표’에서 시험 범위 사건을 직접 추가해 타임라인 점으로 얹어 보는 기능", "url": "https://dbpia.co.kr/Journal/ArticleDetail/NODE01749350", "link": "DBpia에서 논문 보기"}, {"no": 6, "tag": "국내", "title": "연표학습이 역사적 시간개념 이해에 미치는 효과", "ko": "연표 학습과 역사적 시간 개념", "meta": "권구순 (1996) · 사회과교육연구 3, 127-149 · 한국사회교과교육학회", "finding": "국민학교 5학년 사회과 역사 분야를 대상으로 연표 학습을 적용해 역사적 시간 개념 이해에 미치는 효과를 검증한 연구다. 연표를 꾸준히 활용해야 시간 거리와 지속기간 감각이 자란다는 점을 보여 준다.", "use": "시간 범위 슬라이더와 시대 띠로 지금 보고 있는 구간의 길이와 위치를 잡아 주는 화면", "url": "https://www.earticle.net/Article/A32417", "link": "earticle에서 논문 보기"}];
+var OSS = [{"name": "Histography", "lic": "참고한 인터랙션", "desc": "사건을 시간 축 위의 점으로 쌓아 보여 주고, 점을 누르면 설명을 펼치는 점 지도 인터랙션의 영감.", "url": "https://histography.io", "label": "histography.io"}, {"name": "visjs/vis-timeline", "lic": "MIT / Apache-2.0", "desc": "브라우저에서 쓰는 타임라인 라이브러리. 시간 축·범위 조절 설계를 참고했다.", "url": "https://github.com/visjs/vis-timeline", "label": "GitHub 저장소"}, {"name": "NUKnightLab/TimelineJS3", "lic": "MPL-2.0", "desc": "스크롤형 타임라인 발표 도구. 사건 카드 구성을 참고했다.", "url": "https://github.com/NUKnightLab/TimelineJS3", "label": "GitHub 저장소"}];
+var PERIOD_BOUNDS = [-3000, 1, 676, 918, 1392, 1600, 1897, 1945, 1991, 2026];
+var PERIOD_LABELS = ["고조선·고대", "삼국·로마", "남북국", "고려·중세", "조선 전기", "조선 후기", "근대", "현대", "정보화·AI"];
+var PRESETS = [{"key": "all", "label": "전체", "from": -3000, "to": 2026}, {"key": "ancient", "label": "고대", "from": -3000, "to": 600}, {"key": "medieval", "label": "중세·고려", "from": 600, "to": 1392}, {"key": "joseon", "label": "근세·조선", "from": 1392, "to": 1897}, {"key": "modern", "label": "근현대", "from": 1897, "to": 2026}];
+</script>
+<script>
+(function () {
+  'use strict';
+
+  /* ════════════════════════════════════════════
+     상수 · 상태
+     ════════════════════════════════════════════ */
+  var KEY_CUSTOM = 'history_timeline_custom_v1';
+  var KEY_MASTERY = 'history_timeline_mastery_v1';
+  var KEY_WRONG = 'history_timeline_wrong_v1';
+  var KEY_QUIZ = 'history_timeline_quiz_v1';
+  var KEY_SETTINGS = 'history_timeline_settings_v1';
+
+  var YEAR_MIN = -3000, YEAR_MAX = 2026;
+  var WARP_EXP = 0.35;
+  var NS = 'http://www.w3.org/2000/svg';
+
+  var CATS = { politics: '정치·전쟁', culture: '문화·유산', science: '과학·발명', people: '인물·사상' };
+  var TRACKS = { kr: '한국사', world: '세계사' };
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function rnd(n) { return Math.floor(Math.random() * n); }
+  function pick(arr) { return arr[rnd(arr.length)]; }
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = rnd(i + 1); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function readJSON(key, fallback) {
+    try { var raw = localStorage.getItem(key); if (!raw) return fallback; var v = JSON.parse(raw); return v == null ? fallback : v; }
+    catch (e) { return fallback; }
+  }
+  function writeJSON(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* 저장 공간이 막혀도 화면은 동작 */ }
+  }
+  function fmtYear(y) { return y < 0 ? 'BC ' + (-y) : String(y); }
+  function fmtYearFull(y) { return y < 0 ? 'BC ' + (-y) + '년' : y + '년'; }
+  function fmtNum(n) { try { return Number(n).toLocaleString('ko-KR'); } catch (e) { return String(n); } }
+
+  var state = {
+    tab: 'timeline',
+    preset: 'all', from: YEAR_MIN, to: YEAR_MAX,
+    cat: 'all', query: '', showKr: true, showWorld: true, unmem: false,
+    selectedId: null, openDetail: false,
+    showCustom: true, tts: true,
+    custom: [], mastery: {}, wrong: {}
+  };
+
+  var QUIZ = { mode: 'order', score: 0, streak: 0, best: 0, correct: 0, total: 0, reviewOnly: false };
+  var qCurrent = null, qAnswered = false;
+  var editingId = null;
+  var BY_ID = {};
+  var lastLayout = null;
+
+  /* ════════════════════════════════════════════
+     데이터 인덱스 · 시간 축 변환(warp)
+     ════════════════════════════════════════════ */
+  function rebuildIndex() {
+    BY_ID = {};
+    for (var i = 0; i < EVENTS.length; i++) BY_ID[EVENTS[i].id] = EVENTS[i];
+    for (var j = 0; j < state.custom.length; j++) BY_ID[state.custom[j].id] = state.custom[j];
+  }
+  function findEvent(id) { return BY_ID[id] || null; }
+  function allEvents() { return EVENTS.concat(state.custom); }
+
+  var knots = [], cum = [], WARP_TOTAL = 1;
+  (function buildWarp() {
+    var ys = [];
+    for (var i = 0; i < EVENTS.length; i++) { var y = EVENTS[i].year; if (y > YEAR_MIN && y < YEAR_MAX) ys.push(y); }
+    ys.sort(function (a, b) { return a - b; });
+    knots = [YEAR_MIN];
+    for (i = 0; i < ys.length; i++) if (ys[i] !== knots[knots.length - 1]) knots.push(ys[i]);
+    if (knots[knots.length - 1] !== YEAR_MAX) knots.push(YEAR_MAX);
+    cum = [0];
+    for (i = 0; i < knots.length - 1; i++) {
+      cum.push(cum[i] + Math.pow(Math.max(knots[i + 1] - knots[i], 0.05), WARP_EXP));
+    }
+    WARP_TOTAL = cum[cum.length - 1];
+  })();
+
+  /* 사건이 촘촘한 시대일수록 폭을 넓게 배분하는 단조 증가 시간 축 (BC 3000 ~ 2026 → 0~1) */
+  function warp(y) {
+    if (y <= knots[0]) return 0;
+    if (y >= knots[knots.length - 1]) return 1;
+    var lo = 0, hi = knots.length - 1;
+    while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (knots[mid] <= y) lo = mid; else hi = mid; }
+    var a = knots[lo], b = knots[lo + 1];
+    var f = b === a ? 0 : (y - a) / (b - a);
+    return (cum[lo] + f * (cum[lo + 1] - cum[lo])) / WARP_TOTAL;
+  }
+
+  /* ════════════════════════════════════════════
+     필터 · 가시 사건
+     ════════════════════════════════════════════ */
+  function haystack(ev) {
+    return (ev.title + ' ' + ev.era + ' ' + (ev.summary || '') + ' ' + (ev.exam || '') + ' ' + (ev.people || '') +
+      ' ' + (ev.chain || '') + ' ' + (ev.note || '') + ' ' + fmtYear(ev.year) + ' ' + fmtYearFull(ev.year)).toLowerCase();
+  }
+  function matchesFilters(ev) {
+    if (ev.year < state.from || ev.year > state.to) return false;
+    if (ev.track === 'kr' && !state.showKr) return false;
+    if (ev.track === 'world' && !state.showWorld) return false;
+    if (ev.isCustom && !state.showCustom) return false;
+    if (state.cat !== 'all' && ev.cat !== state.cat) return false;
+    if (state.unmem && state.mastery[ev.id]) return false;
+    if (state.query) {
+      var q = state.query.trim().toLowerCase();
+      if (q && haystack(ev).indexOf(q) === -1) return false;
+    }
+    return true;
+  }
+  function visibleEvents() {
+    var out = allEvents().filter(matchesFilters);
+    out.sort(function (a, b) {
+      return a.year - b.year ||
+        (a.track === b.track ? 0 : a.track === 'kr' ? -1 : 1) ||
+        (a.title < b.title ? -1 : a.title > b.title ? 1 : 0);
+    });
+    return out;
+  }
+  function filtersActive() {
+    return state.cat !== 'all' || !!state.query.trim() || !state.showKr || !state.showWorld || state.unmem ||
+      state.from !== YEAR_MIN || state.to !== YEAR_MAX;
+  }
+
+  /* ════════════════════════════════════════════
+     차트 (SVG 점 타임라인)
+     ════════════════════════════════════════════ */
+  var chart = $('#chart'), chartWrap = $('#chartWrap'), tip = $('#chartTip');
+  var bandLayer, ribbonLayer, tickLayer, dotLayer, selLine;
+  var dotEls = {};
+
+  (function initSvg() {
+    bandLayer = document.createElementNS(NS, 'g');
+    ribbonLayer = document.createElementNS(NS, 'g');
+    tickLayer = document.createElementNS(NS, 'g');
+    selLine = document.createElementNS(NS, 'line');
+    selLine.setAttribute('class', 'sel-line');
+    selLine.style.display = 'none';
+    dotLayer = document.createElementNS(NS, 'g');
+    chart.appendChild(bandLayer);
+    chart.appendChild(ribbonLayer);
+    chart.appendChild(tickLayer);
+    chart.appendChild(selLine);
+    chart.appendChild(dotLayer);
+  })();
+
+  function svgEl(tag, attrs) {
+    var el = document.createElementNS(NS, tag);
+    if (attrs) for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+
+  function computeLayout(W, vis) {
+    var narrow = W < 560;
+    var laneGap = narrow ? 15 : 18;
+    var minDist = narrow ? 11 : 14;
+    var padX = narrow ? 12 : 16;
+    var wFrom = warp(state.from), wTo = warp(state.to);
+    var dw = wTo - wFrom;
+    if (dw < 1e-9) dw = 1e-9;
+    function xOf(y) {
+      var f = (warp(y) - wFrom) / dw;
+      if (f < 0) f = 0; if (f > 1) f = 1;
+      return padX + f * (W - 2 * padX);
+    }
+    var groups = { kr: [], world: [] };
+    for (var i = 0; i < vis.length; i++) {
+      var ev = vis[i];
+      groups[ev.track].push({ ev: ev, x: xOf(ev.year), lane: 0, y: 0 });
+    }
+    var lanes = {};
+    ['kr', 'world'].forEach(function (tr) {
+      var arr = groups[tr];
+      arr.sort(function (a, b) { return a.x - b.x || (a.ev.year - b.ev.year); });
+      var lastX = [];
+      arr.forEach(function (d) {
+        var lane = -1;
+        for (var j = 0; j < lastX.length; j++) { if (d.x - lastX[j] >= minDist) { lane = j; break; } }
+        if (lane < 0) { lane = lastX.length; lastX.push(-1e9); }
+        lastX[lane] = d.x; d.lane = lane;
+      });
+      lanes[tr] = Math.max(1, lastX.length);
+    });
+    var krBandTop = 4, krBandBottom = krBandTop + lanes.kr * laneGap;
+    var axisY = krBandBottom + 14;
+    var worldBandTop = axisY + 14, worldBandBottom = worldBandTop + lanes.world * laneGap;
+    var ribbonTop = worldBandBottom + 12, ribbonH = 24;
+    var ticksY = ribbonTop + ribbonH + 18;
+    var H = ticksY + 6;
+    groups.kr.forEach(function (d) { d.y = krBandBottom - laneGap / 2 - d.lane * laneGap; });
+    groups.world.forEach(function (d) { d.y = worldBandTop + laneGap / 2 + d.lane * laneGap; });
+    return {
+      W: W, H: H, narrow: narrow, laneGap: laneGap, padX: padX, xOf: xOf,
+      krBandTop: krBandTop, krBandBottom: krBandBottom, axisY: axisY,
+      worldBandTop: worldBandTop, worldBandBottom: worldBandBottom,
+      ribbonTop: ribbonTop, ribbonH: ribbonH, ticksY: ticksY, groups: groups, lanes: lanes
+    };
+  }
+
+  function textWidth(label) {
+    var w = 0;
+    for (var i = 0; i < label.length; i++) {
+      w += /[\uAC00-\uD7A3]/.test(label.charAt(i)) ? 12 : 7;
+    }
+    return w;
+  }
+
+  function renderRibbon(lay) {
+    ribbonLayer.innerHTML = '';
+    for (var i = 0; i < PERIOD_LABELS.length; i++) {
+      var a = Math.max(PERIOD_BOUNDS[i], state.from);
+      var b = Math.min(PERIOD_BOUNDS[i + 1], state.to);
+      if (b <= a) continue;
+      var x1 = lay.xOf(a), x2 = lay.xOf(b);
+      if (x2 - x1 < 2) x2 = x1 + 2;
+      ribbonLayer.appendChild(svgEl('rect', {
+        class: 'ribbon-seg' + (i % 2 ? ' alt' : ''),
+        x: x1.toFixed(1), y: lay.ribbonTop, width: (x2 - x1 - 2).toFixed(1), height: lay.ribbonH, rx: 7
+      }));
+      var label = PERIOD_LABELS[i];
+      if (x2 - x1 - 2 >= textWidth(label) + 12) {
+        var t = svgEl('text', { class: 'ribbon-label', x: (x1 + 8).toFixed(1), y: lay.ribbonTop + 16 });
+        t.textContent = label;
+        ribbonLayer.appendChild(t);
+      }
+    }
+  }
+
+  function tickTextWidth(label) {
+    var w = 0;
+    for (var i = 0; i < label.length; i++) {
+      var ch = label.charAt(i);
+      if (ch === ' ') w += 4; else if (ch === 'B' || ch === 'C') w += 8.5; else w += 7.5;
+    }
+    return w;
+  }
+
+  function renderTicks(lay) {
+    tickLayer.innerHTML = '';
+    var span = state.to - state.from;
+    var steps = [10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000];
+    var step = 5000;
+    for (var i = 0; i < steps.length; i++) { if (span / steps[i] <= 7) { step = steps[i]; break; } }
+    var start = Math.ceil(state.from / step) * step;
+    var lastRight = -1e9;
+    for (var y = start; y <= state.to; y += step) {
+      if (y === 0) continue;
+      var x = lay.xOf(y);
+      var label = y < 0 ? 'BC ' + (-y) : String(y);
+      var w = tickTextWidth(label);
+      var anchor = x > lay.W - 34 ? 'end' : (x < 34 ? 'start' : 'middle');
+      var left = anchor === 'start' ? x : anchor === 'end' ? x - w : x - w / 2;
+      if (left < lastRight + 10) continue;
+      lastRight = left + w;
+      tickLayer.appendChild(svgEl('line', { class: 'tick', x1: x.toFixed(1), x2: x.toFixed(1), y1: lay.ribbonTop + lay.ribbonH, y2: lay.ribbonTop + lay.ribbonH + 5 }));
+      var lab = svgEl('text', { class: 'tick-label', x: x.toFixed(1), y: lay.ticksY, 'text-anchor': anchor });
+      lab.textContent = label;
+      tickLayer.appendChild(lab);
+    }
+  }
+
+  function dotAria(ev) {
+    return fmtYearFull(ev.year) + ' ' + ev.title + ', ' + (TRACKS[ev.track] || '') + ' ' + ev.era + (ev.isCustom ? ', 내 연표' : '');
+  }
+  function dotClass(ev) {
+    return 'dot ' + (ev.track === 'kr' ? 'dt-kr' : 'dt-world') +
+      (state.mastery[ev.id] ? ' is-mem' : '') +
+      (state.selectedId === ev.id ? ' is-sel' : '') +
+      (ev.isCustom ? ' is-custom' : '');
+  }
+
+  function ensureDot(ev, hitR, ptR) {
+    var el = dotEls[ev.id];
+    if (el) return el;
+    el = document.createElementNS(NS, 'g');
+    el.__enter = true;
+    el.__data = { x: 0, y: 0 };
+    el.setAttribute('data-id', ev.id);
+    var hit = document.createElementNS(NS, 'circle');
+    hit.setAttribute('class', 'hit'); hit.setAttribute('r', hitR);
+    el.appendChild(hit);
+    if (ev.isCustom) {
+      var dia = document.createElementNS(NS, 'path');
+      dia.setAttribute('class', 'pt-diamond');
+      dia.setAttribute('d', 'M0 -6.5 L6.5 0 L0 6.5 L-6.5 0 Z');
+      el.appendChild(dia);
+    } else {
+      var pt = document.createElementNS(NS, 'circle');
+      pt.setAttribute('class', 'pt'); pt.setAttribute('r', ptR);
+      el.appendChild(pt);
+    }
+    var ring = document.createElementNS(NS, 'circle');
+    ring.setAttribute('class', 'ring'); ring.setAttribute('r', Math.round(ptR + 5));
+    el.appendChild(ring);
+    el.setAttribute('role', 'button');
+    el.setAttribute('tabindex', '-1');
+    el.addEventListener('click', function () { selectEvent(ev.id, { fromKeyboard: false }); });
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        selectEvent(ev.id, { fromKeyboard: true });
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'Home' || e.key === 'End') {
+        e.preventDefault();
+        moveFocus(ev.id, e.key);
+      }
+    });
+    el.addEventListener('pointerenter', function (e) {
+      if (e.pointerType === 'touch') return;
+      showTip(ev);
+    });
+    el.addEventListener('pointerleave', function () { hideTip(); });
+    el.addEventListener('focus', function () { showTip(ev); });
+    el.addEventListener('blur', function () { hideTip(); });
+    dotLayer.appendChild(el);
+    dotEls[ev.id] = el;
+    return el;
+  }
+
+  function showTip(ev) {
+    var el = dotEls[ev.id];
+    if (!el || tip.hidden === false && tip.dataset.id === ev.id) { if (el) tip.dataset.id = ev.id; }
+    if (!el) return;
+    tip.dataset.id = ev.id;
+    tip.innerHTML = '<strong>' + esc(fmtYear(ev.year)) + '</strong>' + esc(ev.title);
+    tip.hidden = false;
+    var d = el.__data || { x: 0, y: 0 };
+    tip.style.left = d.x + 'px';
+    tip.style.top = d.y + 'px';
+    tip.classList.toggle('below', d.y < 44);
+  }
+  function hideTip() {
+    tip.hidden = true;
+    tip.dataset.id = '';
+  }
+
+  function moveFocus(fromId, key) {
+    var ids = lastLayout ? lastLayout.order : null;
+    if (!ids || !ids.length) return;
+    var ev = findEvent(fromId);
+    var idx = ids.indexOf(fromId);
+    var nextId = null;
+    if (key === 'ArrowRight') nextId = ids[(idx + 1) % ids.length];
+    else if (key === 'ArrowLeft') nextId = ids[(idx - 1 + ids.length) % ids.length];
+    else if (key === 'Home') nextId = ids[0];
+    else if (key === 'End') nextId = ids[ids.length - 1];
+    else if (key === 'ArrowUp' || key === 'ArrowDown') {
+      var wantTrack = key === 'ArrowUp' ? 'kr' : 'world';
+      if (ev.track === wantTrack) {
+        nextId = ev.id;
+      } else {
+        var best = null, bestD = Infinity;
+        for (var i = 0; i < ids.length; i++) {
+          var c = findEvent(ids[i]);
+          if (!c || c.track !== wantTrack) continue;
+          var dd = Math.abs(c.year - ev.year);
+          if (dd < bestD) { bestD = dd; best = c.id; }
+        }
+        nextId = best;
+      }
+    }
+    if (nextId && dotEls[nextId]) {
+      Object.keys(dotEls).forEach(function (id) { dotEls[id].setAttribute('tabindex', id === nextId ? '0' : '-1'); });
+      dotEls[nextId].focus();
+    }
+  }
+
+  function renderChart() {
+    if (state.tab !== 'timeline') return;
+    var W = Math.round(chartWrap.clientWidth || 0);
+    if (W < 60) return;
+    hideTip();
+    var vis = visibleEvents();
+    var lay = computeLayout(W, vis);
+    lay.order = [];
+    lay.groups.kr.concat(lay.groups.world).forEach(function () { });
+    // 연도 순 정렬(키보드 이동 순서)
+    vis.forEach(function (e) { lay.order.push(e.id); });
+    lastLayout = lay;
+
+    chart.setAttribute('viewBox', '0 0 ' + W + ' ' + lay.H);
+    chart.setAttribute('height', lay.H);
+    chart.style.height = lay.H + 'px';
+
+    bandLayer.innerHTML = '';
+    bandLayer.appendChild(svgEl('rect', { class: 'band band-kr', x: 0, y: lay.krBandTop - 6, width: W, height: (lay.krBandBottom - lay.krBandTop) + 12, rx: 14 }));
+    bandLayer.appendChild(svgEl('rect', { class: 'band band-world', x: 0, y: lay.worldBandTop - 6, width: W, height: (lay.worldBandBottom - lay.worldBandTop) + 12, rx: 14 }));
+    bandLayer.appendChild(svgEl('line', { class: 'axis', x1: lay.padX, x2: W - lay.padX, y1: lay.axisY, y2: lay.axisY }));
+
+    renderRibbon(lay);
+    renderTicks(lay);
+
+    var narrow = lay.narrow;
+    var hitR = narrow ? 10 : 11, ptR = narrow ? 4.6 : 5.2;
+    var seen = {};
+    var all = lay.groups.kr.concat(lay.groups.world);
+    var anyNew = false;
+    all.forEach(function (d) {
+      var ev = d.ev;
+      seen[ev.id] = true;
+      var el = ensureDot(ev, hitR, ptR);
+      if (!dotEls[ev.id].__enter) anyNew = anyNew; // noop
+      if (el.__enter) anyNew = true;
+      clearTimeout(el.__t);
+      el.classList.remove('leaving');
+      el.setAttribute('class', dotClass(ev) + (el.__enter ? ' entering' : ''));
+      el.style.transform = 'translate(' + d.x.toFixed(1) + 'px,' + d.y.toFixed(1) + 'px)';
+      el.__data = { x: d.x, y: d.y };
+      el.setAttribute('aria-label', dotAria(ev));
+      el.setAttribute('aria-pressed', state.selectedId === ev.id ? 'true' : 'false');
+    });
+
+    var activeId = (state.selectedId && seen[state.selectedId]) ? state.selectedId : (all.length ? all[0].ev.id : null);
+    all.forEach(function (d) {
+      dotEls[d.ev.id].setAttribute('tabindex', d.ev.id === activeId ? '0' : '-1');
+    });
+
+    Object.keys(dotEls).forEach(function (id) {
+      if (seen[id]) return;
+      var el = dotEls[id];
+      el.classList.add('leaving');
+      el.setAttribute('tabindex', '-1');
+      clearTimeout(el.__t);
+      el.__t = setTimeout(function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+        if (dotEls[id] === el) delete dotEls[id];
+      }, 300);
+    });
+
+    if (anyNew) {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          Object.keys(dotEls).forEach(function (id) {
+            var el = dotEls[id];
+            if (el.__enter) { el.__enter = false; el.classList.remove('entering'); }
+          });
+        });
+      });
+    }
+
+    // 선택 세로 안내선
+    var sel = state.selectedId ? dotEls[state.selectedId] : null;
+    if (sel && seen[state.selectedId]) {
+      var sx = sel.__data.x;
+      selLine.setAttribute('x1', sx.toFixed(1)); selLine.setAttribute('x2', sx.toFixed(1));
+      selLine.setAttribute('y1', lay.krBandTop - 6); selLine.setAttribute('y2', lay.worldBandBottom + 6);
+      selLine.style.display = '';
+    } else {
+      selLine.style.display = 'none';
+    }
+
+    // 개수 안내
+    var k = lay.groups.kr.length, w = lay.groups.world.length;
+    var totalAll = EVENTS.length + state.custom.length;
+    var text = '한국사 ' + k + '개 · 세계사 ' + w + '개 · 보여 주는 사건 ' + vis.length + '개';
+    if (filtersActive()) text += ' (전체 ' + totalAll + '개)';
+    $('#chartCount').textContent = text;
+
+    // 빈 상태
+    var empty = $('#emptyNote');
+    if (vis.length === 0) {
+      empty.hidden = false;
+      var msg;
+      if (state.unmem) msg = '이 조건의 사건은 모두 외웠어요. 다른 시대나 분류를 골라 보세요.';
+      else if (state.query.trim()) msg = '‘' + state.query.trim() + '’에 맞는 사건이 없어요. 다른 낱말로 찾아보세요.';
+      else msg = '조건에 맞는 사건이 없어요. 필터를 풀어 보세요.';
+      $('#emptyNoteText').textContent = msg;
+    } else {
+      empty.hidden = true;
+    }
+
+    renderEventList(vis);
+    renderStudyProgress();
+    syncSheet();
+  }
+
+  function renderEventList(vis) {
+    var ul = $('#eventList');
+    var html = '';
+    for (var i = 0; i < vis.length; i++) {
+      var ev = vis[i];
+      var mem = !!state.mastery[ev.id];
+      html += '<li><button type="button" class="ev-row' + (mem ? ' is-mem' : '') + '" data-id="' + esc(ev.id) + '" aria-label="' + esc(dotAria(ev)) + '">' +
+        '<span class="tdot ' + ev.track + '" aria-hidden="true"></span>' +
+        '<span class="yr">' + esc(fmtYear(ev.year)) + '</span>' +
+        '<span class="tt">' + esc(ev.title) + '</span>' +
+        (mem ? '<span class="st">외웠음</span>' : '') +
+        '</button></li>';
+    }
+    ul.innerHTML = html;
+    $('#listCount').textContent = vis.length + '개';
+  }
+
+  /* ════════════════════════════════════════════
+     상세 카드 · 시트
+     ════════════════════════════════════════════ */
+  function isNarrowSheet() { return window.matchMedia('(max-width: 999px)').matches; }
+
+  function syncSheet() {
+    var narrow = isNarrowSheet();
+    var open = narrow && state.tab === 'timeline' && state.openDetail && !!state.selectedId;
+    var d = $('#detail');
+    d.dataset.open = open ? 'true' : 'false';
+    $('#sheetBackdrop').hidden = !open;
+    document.documentElement.style.overflow = open ? 'hidden' : '';
+  }
+
+  function closeSheet(focusBack) {
+    state.openDetail = false;
+    syncSheet();
+    if (focusBack) {
+      var el = state.selectedId ? dotEls[state.selectedId] : null;
+      if (el && el.focus) el.focus();
+    }
+  }
+
+  function renderDetail() {
+    var ev = state.selectedId ? findEvent(state.selectedId) : null;
+    $('#detailEmpty').hidden = !!ev;
+    $('#detailBody').hidden = !ev;
+    if (!ev) return;
+    var track = $('#dTrack');
+    track.textContent = TRACKS[ev.track] + (ev.isCustom ? ' · 내 연표' : '');
+    track.className = 'badge ' + ev.track;
+    $('#dEra').textContent = ev.era;
+    $('#dYear').textContent = fmtYearFull(ev.year);
+    $('#dTitle').textContent = ev.title;
+    $('#dSummary').textContent = ev.summary || ev.note || '직접 추가한 사건입니다.';
+    var exam = ev.exam || '';
+    $('#dExamSec').hidden = !exam;
+    $('#dExam').textContent = exam;
+    var ppl = ev.people || '';
+    $('#dPeopleSec').hidden = !ppl;
+    $('#dPeople').textContent = ppl;
+    var ch = ev.chain || '';
+    $('#dChainSec').hidden = !ch;
+    $('#dChain').textContent = ch;
+    var mem = !!state.mastery[ev.id];
+    $('#memBtn').setAttribute('aria-pressed', mem ? 'true' : 'false');
+    $('#memBtnText').textContent = mem ? '외웠음 ✓' : '외웠음';
+    $('#ttsBtn').hidden = !state.tts;
+    $('#ttsHint').hidden = !state.tts;
+  }
+
+  function selectEvent(id, opts) {
+    var ev = findEvent(id);
+    if (!ev) return;
+    state.selectedId = id;
+    state.openDetail = true;
+    renderChart();
+    renderDetail();
+    syncSheet();
+    if (isNarrowSheet() && opts && opts.fromKeyboard) {
+      var c = $('#detailClose');
+      if (c) c.focus();
+    }
+  }
+
+  function toggleMastery(id) {
+    if (state.mastery[id]) delete state.mastery[id];
+    else state.mastery[id] = 1;
+    writeJSON(KEY_MASTERY, Object.keys(state.mastery));
+    renderDetail();
+    renderChart();
+    renderStudyProgress();
+    var ev = findEvent(id);
+    if (state.mastery[id]) {
+      var done = 0;
+      for (var i = 0; i < EVENTS.length; i++) if (state.mastery[EVENTS[i].id]) done++;
+      toast('외웠음으로 표시했어요 · 암기 완료 ' + done + '/' + EVENTS.length);
+    } else {
+      toast('다시 외울 사건으로 되돌렸어요');
+    }
+    return ev;
+  }
+
+  function renderStudyProgress() {
+    var total = EVENTS.length, done = 0;
+    for (var i = 0; i < total; i++) if (state.mastery[EVENTS[i].id]) done++;
+    $('#memText').textContent = '암기 완료 ' + done + '/' + total;
+    var bar = $('#memBar');
+    bar.setAttribute('aria-valuenow', String(done));
+    bar.setAttribute('aria-valuemax', String(total));
+    $('#memBarFill').style.width = (total ? (done / total) * 100 : 0) + '%';
+  }
+
+  /* ════════════════════════════════════════════
+     범위 · 컨트롤 동기화
+     ════════════════════════════════════════════ */
+  function setRange(from, to, presetKey) {
+    from = Math.max(YEAR_MIN, Math.min(YEAR_MAX, Math.round(from)));
+    to = Math.max(YEAR_MIN, Math.min(YEAR_MAX, Math.round(to)));
+    if (to - from < 15) { if (from + 15 <= YEAR_MAX) to = from + 15; else from = to - 15; }
+    state.from = from; state.to = to; state.preset = presetKey || 'custom';
+  }
+
+  function rangeMetaText() {
+    var span = state.to - state.from;
+    var zoom = span > 0 ? ((YEAR_MAX - YEAR_MIN) / span) : 1;
+    return fmtYear(state.from) + ' ~ ' + fmtYear(state.to) + ' · ' + fmtNum(span) + '년 · 배율 ' + zoom.toFixed(1) + '×';
+  }
+
+  function syncControls() {
+    $$('#catChips .chip[data-cat]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-cat') === state.cat ? 'true' : 'false');
+    });
+    $('#unmemChip').setAttribute('aria-pressed', state.unmem ? 'true' : 'false');
+    $$('.legend-btn').forEach(function (b) {
+      var tr = b.getAttribute('data-track');
+      var on = tr === 'kr' ? state.showKr : state.showWorld;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $$('#presetRow .chip').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-preset') === state.preset ? 'true' : 'false');
+    });
+    $('#rangeStart').value = String(state.from);
+    $('#rangeEnd').value = String(state.to);
+    $('#startOut').textContent = fmtYear(state.from);
+    $('#endOut').textContent = fmtYear(state.to);
+    $('#rangeMeta').textContent = rangeMetaText();
+    if ($('#searchInput').value !== state.query) $('#searchInput').value = state.query;
+    $('#ttsToggle').checked = state.tts;
+    $('#showCustomToggle').checked = state.showCustom;
+    $('#showCustomToggle2').checked = state.showCustom;
+    $('#legendCustom').hidden = !(state.showCustom && state.custom.length > 0);
+    syncQuizControls();
+  }
+
+  function syncQuizControls() {
+    $$('.quiz-modes button').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-qmode') === QUIZ.mode ? 'true' : 'false');
+    });
+    var n = wrongIds().length;
+    var btn = $('#reviewBtn');
+    btn.disabled = n === 0;
+    btn.setAttribute('aria-pressed', QUIZ.reviewOnly ? 'true' : 'false');
+    $('#reviewNote').textContent = n
+      ? '복습 필요 ' + n + '개. 틀린 사건만 모아 다시 풀 수 있어요.'
+      : '복습할 오답이 없어요. 틀린 사건이 생기면 여기에 쌓입니다.';
+  }
+
+  /* ════════════════════════════════════════════
+     내 연표 (자작 연표)
+     ════════════════════════════════════════════ */
+  function newCustomId() {
+    return 'c-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7);
+  }
+  function loadCustom() {
+    var arr = readJSON(KEY_CUSTOM, []);
+    if (!Array.isArray(arr)) arr = [];
+    state.custom = arr.filter(function (c) {
+      return c && isFinite(Number(c.year)) && typeof c.title === 'string' && c.title.trim();
+    }).map(function (c) {
+      return {
+        id: String(c.id || newCustomId()),
+        year: Math.max(YEAR_MIN, Math.min(YEAR_MAX, Math.round(Number(c.year)))),
+        title: String(c.title).trim().slice(0, 40),
+        track: c.track === 'world' ? 'world' : 'kr',
+        cat: CATS[c.cat] ? c.cat : 'politics',
+        note: String(c.note || '').slice(0, 200),
+        isCustom: true, era: '내 연표'
+      };
+    });
+    rebuildIndex();
+  }
+  function saveCustom() {
+    writeJSON(KEY_CUSTOM, state.custom.map(function (c) {
+      return { id: c.id, year: c.year, title: c.title, track: c.track, cat: c.cat, note: c.note };
+    }));
+  }
+
+  function renderCustomList() {
+    var ul = $('#customList');
+    var n = state.custom.length;
+    $('#customCount').textContent = n + '개';
+    $('#customEmpty').hidden = n > 0;
+    ul.hidden = n === 0;
+    var html = '';
+    state.custom.slice().sort(function (a, b) { return a.year - b.year; }).forEach(function (c) {
+      html += '<li class="custom-item" data-id="' + esc(c.id) + '">' +
+        '<div class="ci-main">' +
+        '<div class="ci-title">' + esc(c.title) + '</div>' +
+        '<div class="ci-meta">' + esc(fmtYearFull(c.year)) + ' · ' + esc(TRACKS[c.track]) + ' · ' + esc(CATS[c.cat]) + '</div>' +
+        (c.note ? '<div class="ci-note">' + esc(c.note) + '</div>' : '') +
+        '</div>' +
+        '<div class="ci-actions">' +
+        '<button type="button" class="mini-btn" data-act="edit" data-id="' + esc(c.id) + '">수정</button>' +
+        '<button type="button" class="mini-btn danger" data-act="del" data-id="' + esc(c.id) + '">삭제</button>' +
+        '</div></li>';
+    });
+    ul.innerHTML = html;
+  }
+
+  function showFormErr(msg) {
+    var el = $('#cErr');
+    if (!msg) { el.hidden = true; el.textContent = ''; return; }
+    el.hidden = false;
+    el.textContent = msg;
+  }
+
+  function resetCustomForm() {
+    editingId = null;
+    $('#customForm').reset();
+    $('#cTrackSeg').querySelector('input[value="kr"]').checked = true;
+    $('#cSubmit').textContent = '추가하기';
+    $('#customFormTitle').textContent = '내 연표에 사건 추가';
+    $('#cCancel').hidden = true;
+    showFormErr('');
+  }
+
+  function onCustomSubmit(e) {
+    e.preventDefault();
+    var yStr = $('#cYear').value.trim();
+    var title = $('#cTitle').value.trim();
+    var trackEl = $('#cTrackSeg').querySelector('input[name="cTrack"]:checked');
+    var track = trackEl ? trackEl.value : 'kr';
+    var cat = $('#cCat').value;
+    var note = $('#cNote').value.trim().slice(0, 200);
+    var y = Number(yStr);
+    var err = '';
+    if (yStr === '' || !isFinite(y) || Math.floor(y) !== y) err = '연도를 숫자로 적어 주세요. 기원전은 음수로 적습니다 (예: BC 2333 → -2333).';
+    else if (y < YEAR_MIN || y > YEAR_MAX) err = '연도는 BC 3000부터 2026년 사이로 넣어 주세요.';
+    else if (!title) err = '사건 제목을 적어 주세요.';
+    else if (state.custom.some(function (c) { return c.id !== editingId && c.year === y && c.title === title && c.track === track; })) err = '같은 연도·제목의 사건이 이미 내 연표에 있어요.';
+    if (err) { showFormErr(err); return; }
+
+    if (editingId) {
+      var t = findEvent(editingId);
+      if (t) { t.year = y; t.title = title; t.track = track; t.cat = cat; t.note = note; }
+      saveCustom();
+      rebuildIndex();
+      toast('내 연표 사건을 고쳤어요');
+    } else {
+      state.custom.push({ id: newCustomId(), year: y, title: title, track: track, cat: cat, note: note, isCustom: true, era: '내 연표' });
+      saveCustom();
+      rebuildIndex();
+      toast('내 연표에 추가했어요 · 타임라인에 ◇ 점으로 보입니다');
+    }
+    resetCustomForm();
+    renderCustomList();
+    syncControls();
+    renderChart();
+    if (state.selectedId === editingId) renderDetail();
+  }
+
+  function startEditCustom(id) {
+    var c = findEvent(id);
+    if (!c || !c.isCustom) return;
+    editingId = id;
+    $('#cYear').value = String(c.year);
+    $('#cTitle').value = c.title;
+    $('#cTrackSeg').querySelector('input[name="cTrack"][value="' + c.track + '"]').checked = true;
+    $('#cCat').value = c.cat;
+    $('#cNote').value = c.note || '';
+    $('#cSubmit').textContent = '수정 저장';
+    $('#customFormTitle').textContent = '내 연표 사건 수정';
+    $('#cCancel').hidden = false;
+    showFormErr('');
+    $('#customFormTitle').scrollIntoView({ block: 'start' });
+    $('#cTitle').focus();
+  }
+
+  function deleteCustom(id) {
+    state.custom = state.custom.filter(function (c) { return c.id !== id; });
+    if (state.selectedId === id) { state.selectedId = null; state.openDetail = false; renderDetail(); }
+    if (editingId === id) resetCustomForm();
+    saveCustom();
+    rebuildIndex();
+    renderCustomList();
+    syncControls();
+    renderChart();
+    toast('내 연표에서 지웠어요');
+  }
+
+  function exportCustom() {
+    if (!state.custom.length) { toast('내보낼 사건이 없어요'); return; }
+    var payload = {
+      app: 'history-timeline', version: 1, exportedAt: new Date().toISOString(),
+      events: state.custom.map(function (c) { return { year: c.year, title: c.title, track: c.track, cat: c.cat, note: c.note }; })
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = '내연표_history_timeline.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    toast('JSON 파일로 내보냈어요 (' + state.custom.length + '개)');
+  }
+
+  function importCustomFile(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(String(reader.result));
+        var arr = Array.isArray(data) ? data : (data && Array.isArray(data.events) ? data.events : null);
+        if (!arr) throw new Error('events 없음');
+        var added = 0, skipped = 0;
+        arr.forEach(function (raw) {
+          var yv = raw ? Number(raw.year) : NaN;
+          if (!isFinite(yv) || typeof raw.title !== 'string' || !raw.title.trim()) { skipped++; return; }
+          var y = Math.round(yv), title = raw.title.trim().slice(0, 40);
+          var track = raw.track === 'world' ? 'world' : 'kr';
+          var cat = CATS[raw.cat] ? raw.cat : 'politics';
+          var note = String(raw.note || '').slice(0, 200);
+          if (y < YEAR_MIN || y > YEAR_MAX) { skipped++; return; }
+          if (state.custom.some(function (c) { return c.year === y && c.title === title && c.track === track; })) { skipped++; return; }
+          state.custom.push({ id: newCustomId(), year: y, title: title, track: track, cat: cat, note: note, isCustom: true, era: '내 연표' });
+          added++;
+        });
+        saveCustom(); rebuildIndex(); renderCustomList(); syncControls(); renderChart();
+        showFormErr(added === 0 && skipped > 0 ? '가져올 수 있는 사건이 없었어요. 이미 있는 사건이거나 형식이 다른 파일이에요.' : '');
+        toast(added + '개를 가져왔어요' + (skipped ? ' (겹치거나 잘못된 ' + skipped + '개는 건너뜀)' : ''));
+      } catch (err) {
+        showFormErr('JSON 파일을 읽지 못했어요. 이 앱의 ‘내보내기’로 받은 파일인지 확인해 주세요.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  /* ════════════════════════════════════════════
+     퀴즈
+     ════════════════════════════════════════════ */
+  function wrongIds() {
+    return EVENTS.filter(function (e) { return !!state.wrong[e.id]; }).map(function (e) { return e.id; });
+  }
+  function persistWrong() { writeJSON(KEY_WRONG, Object.keys(state.wrong)); }
+
+  function loadWrong() {
+    var arr = readJSON(KEY_WRONG, []);
+    state.wrong = {};
+    if (Array.isArray(arr)) arr.forEach(function (id) { if (BY_ID[id]) state.wrong[id] = 1; });
+  }
+  function loadQuiz() {
+    var v = readJSON(KEY_QUIZ, null);
+    if (v && typeof v === 'object') {
+      QUIZ.score = Number(v.score) || 0;
+      QUIZ.streak = Number(v.streak) || 0;
+      QUIZ.best = Number(v.best) || 0;
+      QUIZ.correct = Number(v.correct) || 0;
+      QUIZ.total = Number(v.total) || 0;
+      QUIZ.mode = v.mode === 'contemp' ? 'contemp' : 'order';
+    }
+  }
+  function saveQuiz() {
+    writeJSON(KEY_QUIZ, { score: QUIZ.score, streak: QUIZ.streak, best: QUIZ.best, correct: QUIZ.correct, total: QUIZ.total, mode: QUIZ.mode });
+  }
+
+  function contempCandidates(target) {
+    return EVENTS.filter(function (e) { return e.track !== target.track && Math.abs(e.year - target.year) <= 60; });
+  }
+
+  function makeOrderQuestion() {
+    var wrongPool = EVENTS.filter(function (e) { return !!state.wrong[e.id]; });
+    var useReview = QUIZ.reviewOnly && wrongPool.length > 0;
+    var chosen = [], guard = 0;
+    if (useReview) {
+      var wp = shuffle(wrongPool);
+      for (var i = 0; i < wp.length && chosen.length < 3; i++) {
+        if (chosen.some(function (c) { return c.year === wp[i].year; })) continue;
+        chosen.push(wp[i]);
+      }
+    }
+    while (chosen.length < 3 && guard++ < 600) {
+      var cand = pick(EVENTS);
+      if (chosen.indexOf(cand) >= 0) continue;
+      if (chosen.some(function (c) { return c.year === cand.year; })) continue;
+      chosen.push(cand);
+    }
+    var correct = chosen.slice().sort(function (a, b) { return a.year - b.year; });
+    var options = shuffle(chosen);
+    return {
+      type: 'order',
+      options: options.map(function (e) { return e.id; }),
+      correct: correct.map(function (e) { return e.id; }),
+      picked: []
+    };
+  }
+
+  function makeContempQuestion() {
+    var targets = EVENTS.filter(function (e) { return contempCandidates(e).length > 0; });
+    var wrongTargets = targets.filter(function (e) { return !!state.wrong[e.id]; });
+    var useReview = QUIZ.reviewOnly && wrongTargets.length > 0;
+    var target = useReview ? pick(wrongTargets) : pick(targets);
+    var correct = pick(contempCandidates(target));
+    var distractPool = EVENTS.filter(function (e) {
+      return e.track === correct.track && e.id !== target.id && e.id !== correct.id && Math.abs(e.year - target.year) > 150;
+    });
+    var distractors = [], guard = 0;
+    while (distractors.length < 3 && guard++ < 600) {
+      var d = pick(distractPool);
+      if (d.id === correct.id || d.id === target.id || distractors.indexOf(d) >= 0) continue;
+      distractors.push(d);
+    }
+    var options = shuffle([correct].concat(distractors));
+    return {
+      type: 'contemp',
+      target: target.id,
+      correct: correct.id,
+      options: options.map(function (e) { return e.id; }),
+      chosen: null
+    };
+  }
+
+  function newQuestion() {
+    if (QUIZ.reviewOnly && wrongIds().length === 0) QUIZ.reviewOnly = false;
+    qAnswered = false;
+    qCurrent = QUIZ.mode === 'order' ? makeOrderQuestion() : makeContempQuestion();
+    renderQuiz();
+    renderQuizStats();
+    syncQuizControls();
+  }
+
+  function orderMissId() {
+    for (var i = 0; i < qCurrent.correct.length; i++) {
+      if (qCurrent.picked[i] !== qCurrent.correct[i]) return qCurrent.picked[i];
+    }
+    return qCurrent.correct[0];
+  }
+
+  function gradeOrder() {
+    var ok = qCurrent.picked.every(function (id, i) { return id === qCurrent.correct[i]; });
+    QUIZ.total++;
+    if (ok) {
+      QUIZ.score += 10; QUIZ.streak++; QUIZ.correct++;
+      if (QUIZ.streak > QUIZ.best) QUIZ.best = QUIZ.streak;
+      qCurrent.correct.forEach(function (id) { delete state.wrong[id]; });
+    } else {
+      QUIZ.streak = 0;
+      qCurrent.correct.forEach(function (id) { state.wrong[id] = 1; });
+    }
+    qCurrent.result = ok;
+    qAnswered = true;
+    persistWrong(); saveQuiz();
+    renderQuiz(); renderQuizStats(); syncQuizControls();
+  }
+
+  function gradeContemp(chosenId) {
+    var ok = chosenId === qCurrent.correct;
+    QUIZ.total++;
+    qCurrent.chosen = chosenId;
+    qCurrent.result = ok;
+    qAnswered = true;
+    if (ok) {
+      QUIZ.score += 10; QUIZ.streak++; QUIZ.correct++;
+      if (QUIZ.streak > QUIZ.best) QUIZ.best = QUIZ.streak;
+      delete state.wrong[qCurrent.target];
+      delete state.wrong[qCurrent.correct];
+    } else {
+      QUIZ.streak = 0;
+      state.wrong[qCurrent.target] = 1;
+      state.wrong[qCurrent.correct] = 1;
+    }
+    persistWrong(); saveQuiz();
+    renderQuiz(); renderQuizStats(); syncQuizControls();
+  }
+
+  function answerOption(id) {
+    if (qAnswered || !qCurrent) return;
+    if (qCurrent.options.indexOf(id) < 0) return;
+    if (qCurrent.type === 'order') {
+      if (qCurrent.picked.indexOf(id) >= 0) return;
+      qCurrent.picked.push(id);
+      if (qCurrent.picked.length < 3) { renderQuiz(); return; }
+      gradeOrder();
+    } else {
+      gradeContemp(id);
+    }
+  }
+
+  function renderQuizStats() {
+    $('#qScore').textContent = String(QUIZ.score);
+    $('#qStreak').textContent = String(QUIZ.streak);
+    $('#qAcc').textContent = QUIZ.total ? Math.round((QUIZ.correct / QUIZ.total) * 100) + '%' : '—';
+    $('#qWrongCount').textContent = String(wrongIds().length);
+  }
+
+  function renderQuiz() {
+    var area = $('#quizArea'), fb = $('#quizFeedback');
+    if (!qCurrent) { area.innerHTML = ''; fb.hidden = true; return; }
+    var html = '';
+    var LETTERS = ['A', 'B', 'C', 'D'];
+    if (qCurrent.type === 'order') {
+      if (!qAnswered) {
+        html += '<p class="q-prompt">순서 맞추기</p>' +
+          '<h3 class="q-title">다음 세 사건을 일어난 순서대로 눌러 보세요</h3>' +
+          '<p class="q-sub">가장 먼저 일어난 사건부터 차례대로 고르면 됩니다.</p>' +
+          '<div class="q-options" role="group" aria-label="사건 선택">';
+        qCurrent.options.forEach(function (id) {
+          var ev = findEvent(id);
+          var pi = qCurrent.picked.indexOf(id);
+          html += '<button type="button" class="q-opt' + (pi >= 0 ? ' picked' : '') + '" data-opt="' + esc(id) + '"' + (pi >= 0 ? ' disabled' : '') + '>' +
+            '<span class="ord">' + (pi >= 0 ? (pi + 1) : '') + '</span>' +
+            '<span class="opt-main">' + esc(ev.title) + '</span></button>';
+        });
+        html += '</div><div class="q-tools">' +
+          (qCurrent.picked.length ? '<button type="button" class="btn-text" id="qReset">다시 고르기</button>' : '') +
+          '<span class="q-sub" id="qPickedCount">' + qCurrent.picked.length + '/3 선택</span></div>';
+        area.innerHTML = html;
+        fb.hidden = true;
+        fb.className = 'q-feedback';
+        fb.innerHTML = '';
+      } else {
+        html += '<p class="q-prompt">순서 맞추기</p>' +
+          '<h3 class="q-title">' + (qCurrent.result ? '세 사건의 순서를 맞혔어요' : '세 사건을 일어난 순서대로 다시 확인해 보세요') + '</h3>' +
+          '<div class="q-options" role="group" aria-label="선택 결과">';
+        qCurrent.options.forEach(function (id) {
+          var ev = findEvent(id);
+          var rank = qCurrent.correct.indexOf(id);
+          var pickedAt = qCurrent.picked.indexOf(id);
+          var cls = 'q-opt';
+          if (pickedAt === rank) cls += ' right'; else if (pickedAt !== rank) cls += ' wrong';
+          html += '<button type="button" class="' + cls + '" data-opt="' + esc(id) + '" disabled>' +
+            '<span class="ord">' + (rank + 1) + '</span>' +
+            '<span class="opt-main">' + esc(ev.title) + '<span class="opt-sub">' + esc(fmtYearFull(ev.year)) + ' · ' + esc(TRACKS[ev.track]) +
+            ' · 정답 순서 ' + (rank + 1) + '번째, 내 선택 ' + (pickedAt + 1) + '번째</span></span></button>';
+        });
+        html += '</div>';
+        area.innerHTML = html;
+
+        fb.hidden = false;
+        fb.className = 'q-feedback ' + (qCurrent.result ? 'good' : 'bad');
+        var fbHtml = '<p class="q-result">' + (qCurrent.result ? '정답이에요!' : '순서가 달라요') + '</p>' +
+          '<p class="q-explain">' + (qCurrent.result ? '연도 순서를 정확히 짚었어요. 점수 +10점.' : '정답 순서는 아래와 같아요. 타임라인에서 두 사건 사이의 거리를 눈으로 확인해 보세요.') + '</p>' +
+          '<ol class="q-order-list">';
+        qCurrent.correct.forEach(function (id, i) {
+          var ev = findEvent(id);
+          fbHtml += '<li><span class="n">' + (i + 1) + '</span><span class="y">' + esc(fmtYearFull(ev.year)) + '</span>' +
+            '<span>' + esc(ev.title) + '</span>' +
+            '<button type="button" class="q-inline-link" data-jump="' + esc(id) + '" aria-label="' + esc(ev.title + ' 타임라인에서 보기') + '">보기</button></li>';
+        });
+        fbHtml += '</ol><div class="q-actions">' +
+          '<button type="button" class="btn-tint" id="qNext">다음 문제</button>' +
+          '<button type="button" class="btn-text" data-jump="' + esc(qCurrent.result ? qCurrent.correct[0] : orderMissId()) + '">타임라인에서 보기</button>' +
+          '</div>';
+        fb.innerHTML = fbHtml;
+      }
+    } else {
+      var target = findEvent(qCurrent.target);
+      var correctEv = findEvent(qCurrent.correct);
+      if (!qAnswered) {
+        html += '<p class="q-prompt">같은 시대 찾기</p>' +
+          '<h3 class="q-title">‘' + esc(target.title) + '’(' + esc(fmtYearFull(target.year)) + ')과 같은 시대에 일어난 일은?</h3>' +
+          '<p class="q-sub">' + esc(TRACKS[target.track]) + ' ' + esc(target.era) + ' · 다른 트랙에서 ±60년 안에 일어난 사건을 고르세요.</p>' +
+          '<div class="q-options" role="group" aria-label="보기 선택">';
+        qCurrent.options.forEach(function (id, i) {
+          var ev = findEvent(id);
+          html += '<button type="button" class="q-opt" data-opt="' + esc(id) + '">' +
+            '<span class="ord">' + LETTERS[i] + '</span>' +
+            '<span class="opt-main">' + esc(ev.title) + '</span></button>';
+        });
+        html += '</div>';
+        area.innerHTML = html;
+        fb.hidden = true;
+        fb.className = 'q-feedback';
+        fb.innerHTML = '';
+      } else {
+        html += '<p class="q-prompt">같은 시대 찾기</p>' +
+          '<h3 class="q-title">' + esc(fmtYearFull(target.year) + ' ' + target.title) + '과 같은 시대</h3>' +
+          '<div class="q-options" role="group" aria-label="선택 결과">';
+        qCurrent.options.forEach(function (id, i) {
+          var ev = findEvent(id);
+          var cls = 'q-opt';
+          if (id === qCurrent.correct) cls += ' right';
+          else if (id === qCurrent.chosen) cls += ' wrong';
+          html += '<button type="button" class="' + cls + '" data-opt="' + esc(id) + '" disabled>' +
+            '<span class="ord">' + LETTERS[i] + '</span>' +
+            '<span class="opt-main">' + esc(ev.title) + '<span class="opt-sub">' + esc(fmtYearFull(ev.year)) + ' · ' + esc(TRACKS[ev.track]) + '</span></span></button>';
+        });
+        html += '</div>';
+        area.innerHTML = html;
+
+        var diff = Math.abs(correctEv.year - target.year);
+        fb.hidden = false;
+        fb.className = 'q-feedback ' + (qCurrent.result ? 'good' : 'bad');
+        var fh = '<p class="q-result">' + (qCurrent.result ? '정답이에요!' : '아니에요') + '</p>' +
+          '<p class="q-explain">' + esc(target.title) + '(' + esc(fmtYearFull(target.year)) + ')과 ' + esc(correctEv.title) + '(' + esc(fmtYearFull(correctEv.year)) + ')은 ' +
+          (diff === 0 ? '같은 해에 일어났어요.' : diff + '년 차이, 같은 시대로 묶어 볼 수 있어요.') + '</p>' +
+          '<div class="q-actions">' +
+          '<button type="button" class="btn-tint" id="qNext">다음 문제</button>' +
+          '<button type="button" class="btn-text" data-jump="' + esc(qCurrent.target) + '">타임라인에서 보기</button>' +
+          '</div>';
+        fb.innerHTML = fh;
+      }
+    }
+  }
+
+  /* ════════════════════════════════════════════
+     타임라인으로 이동 (퀴즈 → 점)
+     ════════════════════════════════════════════ */
+  function jumpToEvent(id) {
+    var ev = findEvent(id);
+    if (!ev) return;
+    state.cat = 'all'; state.query = ''; state.unmem = false;
+    state.showKr = true; state.showWorld = true;
+    if (ev.isCustom) state.showCustom = true;
+    if (ev.year < state.from || ev.year > state.to) {
+      var chosen = null;
+      for (var i = 0; i < PRESETS.length; i++) {
+        var p = PRESETS[i];
+        if (p.key !== 'all' && ev.year >= p.from && ev.year <= p.to && (p.to - p.from) < 400) { chosen = p; break; }
+      }
+      if (!chosen) {
+        chosen = { key: 'custom', from: Math.max(YEAR_MIN, ev.year - 150), to: Math.min(YEAR_MAX, ev.year + 150) };
+        if (chosen.to - chosen.from < 60) chosen = { key: 'all', from: YEAR_MIN, to: YEAR_MAX };
+      }
+      setRange(chosen.from, chosen.to, chosen.key);
+      if (chosen.key === 'custom') state.preset = 'custom';
+    }
+    state.selectedId = id;
+    state.openDetail = true;
+    switchTab('timeline', true);
+    syncControls();
+    renderChart();
+    renderDetail();
+    syncSheet();
+    var el = dotEls[id];
+    if (el) { el.setAttribute('tabindex', '0'); }
+  }
+
+  /* ════════════════════════════════════════════
+     탭 · 시트 · 토스트
+     ════════════════════════════════════════════ */
+  function switchTab(name, keepScroll) {
+    if (['timeline', 'custom', 'quiz', 'info'].indexOf(name) < 0) name = 'timeline';
+    state.tab = name;
+    $$('.tab').forEach(function (t) {
+      var on = t.getAttribute('data-tab') === name;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.setAttribute('tabindex', on ? '0' : '-1');
+    });
+    ['timeline', 'custom', 'quiz', 'info'].forEach(function (n) { $('#panel-' + n).hidden = n !== name; });
+    if (name === 'timeline') {
+      renderChart();
+      syncSheet();
+    } else {
+      if (state.openDetail) { state.openDetail = false; syncSheet(); }
+    }
+    if (name === 'custom') renderCustomList();
+    if (name === 'quiz') { if (!qCurrent) newQuestion(); else { renderQuiz(); renderQuizStats(); } syncQuizControls(); }
+    if (!keepScroll) { try { window.scrollTo(0, 0); } catch (e) { } }
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+
+  /* ════════════════════════════════════════════
+     TTS
+     ════════════════════════════════════════════ */
+  function speakCurrent() {
+    var ev = state.selectedId ? findEvent(state.selectedId) : null;
+    if (!ev || !state.tts) return;
+    if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance === 'undefined') {
+      toast('이 브라우저는 음성 읽기를 지원하지 않아요');
+      return;
+    }
+    var text = fmtYearFull(ev.year) + ', ' + ev.title + '. ' + (ev.summary || ev.note || '') +
+      (ev.exam ? ' 시험 핵심 포인트. ' + ev.exam : '');
+    try {
+      window.speechSynthesis.cancel();
+      var u = new window.SpeechSynthesisUtterance(text);
+      u.lang = 'ko-KR';
+      u.rate = 0.95;
+      window.speechSynthesis.speak(u);
+    } catch (e) {
+      toast('음성 읽기를 시작하지 못했어요');
+    }
+  }
+
+  /* ════════════════════════════════════════════
+     두 번 눌러 확인하는 버튼
+     ════════════════════════════════════════════ */
+  function armOrRun(btn, fn, armedLabel) {
+    if (btn.dataset.armed === '1') {
+      btn.dataset.armed = '';
+      btn.classList.remove('armed');
+      if (btn.__orig != null) { btn.textContent = btn.__orig; btn.__orig = null; }
+      clearTimeout(btn.__timer);
+      fn();
+      return;
+    }
+    btn.dataset.armed = '1';
+    btn.classList.add('armed');
+    btn.__orig = btn.textContent;
+    btn.textContent = armedLabel || '한 번 더 누르면 지워요';
+    clearTimeout(btn.__timer);
+    btn.__timer = setTimeout(function () {
+      btn.dataset.armed = '';
+      btn.classList.remove('armed');
+      if (btn.__orig != null) { btn.textContent = btn.__orig; btn.__orig = null; }
+    }, 3500);
+  }
+
+  /* ════════════════════════════════════════════
+     근거 · 오픈소스 렌더 (정적)
+     ════════════════════════════════════════════ */
+  function renderInfo() {
+    var ol = $('#paperList');
+    var html = '';
+    PAPERS.forEach(function (p) {
+      html += '<li class="paper"><details>' +
+        '<summary><span class="p-no" aria-hidden="true">' + p.no + '</span>' +
+        '<span class="p-head"><span class="p-title">' + esc(p.title) + '</span>' +
+        '<span class="p-meta">' + esc(p.meta) + ' · ' + esc(p.tag) + '</span></span></summary>' +
+        '<div class="p-body"><p>' + esc(p.finding) + '</p>' +
+        '<p class="p-use">이 앱에 반영: ' + esc(p.use) + '</p>' +
+        '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.link) + ' ↗</a></div>' +
+        '</details></li>';
+    });
+    ol.innerHTML = html;
+
+    var ul = $('#ossList');
+    var oh = '';
+    OSS.forEach(function (o) {
+      oh += '<li class="oss-item"><span class="o-name">' + esc(o.name) + '</span>' +
+        '<span class="o-lic">' + esc(o.lic) + '</span>' +
+        '<a href="' + esc(o.url) + '" target="_blank" rel="noopener">' + esc(o.label) + ' ↗</a>' +
+        '<span class="o-desc">' + esc(o.desc) + '</span></li>';
+    });
+    ul.innerHTML = oh;
+
+    var kr = EVENTS.filter(function (e) { return e.track === 'kr'; }).length;
+    var w = EVENTS.filter(function (e) { return e.track === 'world'; }).length;
+    $('#aboutLine').textContent = '사건 ' + EVENTS.length + '개 · 한국사 ' + kr + ' · 세계사 ' + w + ' · v1.0';
+    $('#tab-timeline').setAttribute('aria-label', '타임라인');
+  }
+
+  /* 카테고리 칩 개수 표시 */
+  function renderCatCounts() {
+    var counts = { all: EVENTS.length, politics: 0, culture: 0, science: 0, people: 0 };
+    EVENTS.forEach(function (e) { counts[e.cat] = (counts[e.cat] || 0) + 1; });
+    $$('#catChips .chip[data-cat]').forEach(function (b) {
+      var key = b.getAttribute('data-cat');
+      if (b.querySelector('.n')) return;
+      var s = document.createElement('span');
+      s.className = 'n';
+      s.textContent = String(counts[key] || 0);
+      b.appendChild(s);
+    });
+  }
+
+  /* ════════════════════════════════════════════
+     설정 저장 · 불러오기
+     ════════════════════════════════════════════ */
+  function loadSettings() {
+    var s = readJSON(KEY_SETTINGS, {});
+    if (s && typeof s === 'object') {
+      if (typeof s.tts === 'boolean') state.tts = s.tts;
+      if (typeof s.showCustom === 'boolean') state.showCustom = s.showCustom;
+    }
+  }
+  function saveSettings() { writeJSON(KEY_SETTINGS, { tts: state.tts, showCustom: state.showCustom }); }
+
+  function loadMastery() {
+    var arr = readJSON(KEY_MASTERY, []);
+    state.mastery = {};
+    if (Array.isArray(arr)) arr.forEach(function (id) { if (typeof id === 'string') state.mastery[id] = 1; });
+  }
+
+  /* ════════════════════════════════════════════
+     이벤트 연결
+     ════════════════════════════════════════════ */
+  var searchTimer = null;
+  function bindEvents() {
+    // 탭
+    $$('.tab').forEach(function (t) {
+      t.addEventListener('click', function () { switchTab(t.getAttribute('data-tab')); });
+    });
+    $('.tabs').addEventListener('keydown', function (e) {
+      var tabs = $$('.tab');
+      var i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      var ni = -1;
+      if (e.key === 'ArrowRight') ni = (i + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') ni = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') ni = 0;
+      else if (e.key === 'End') ni = tabs.length - 1;
+      if (ni >= 0) { e.preventDefault(); tabs[ni].focus(); switchTab(tabs[ni].getAttribute('data-tab')); }
+    });
+
+    // 검색
+    $('#searchInput').addEventListener('input', function (e) {
+      var v = e.target.value;
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(function () { state.query = v; renderChart(); }, 120);
+    });
+
+    // 분류 칩
+    $('#catChips').addEventListener('click', function (e) {
+      var b = e.target.closest('.chip[data-cat]');
+      if (!b) return;
+      state.cat = b.getAttribute('data-cat');
+      syncControls(); renderChart();
+    });
+    $('#unmemChip').addEventListener('click', function () {
+      state.unmem = !state.unmem;
+      syncControls(); renderChart();
+    });
+    $('#luckyBtn').addEventListener('click', function () {
+      var vis = visibleEvents();
+      if (!vis.length) { toast('먼저 필터를 풀어 주세요'); return; }
+      var ev = pick(vis);
+      selectEvent(ev.id, { fromKeyboard: false });
+      toast('랜덤 탐험: ' + fmtYearFull(ev.year) + ' ' + ev.title);
+    });
+    $('#resetFilterBtn').addEventListener('click', function () {
+      state.cat = 'all'; state.query = ''; state.unmem = false; state.showKr = true; state.showWorld = true;
+      setRange(YEAR_MIN, YEAR_MAX, 'all');
+      syncControls(); renderChart();
+    });
+
+    // 트랙 표시
+    $$('.legend-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (b.getAttribute('data-track') === 'kr') state.showKr = !state.showKr; else state.showWorld = !state.showWorld;
+        syncControls(); renderChart();
+      });
+    });
+
+    // 시대 프리셋
+    $('#presetRow').addEventListener('click', function (e) {
+      var b = e.target.closest('.chip[data-preset]');
+      if (!b) return;
+      var key = b.getAttribute('data-preset');
+      if (key === 'custom') { state.preset = 'custom'; syncControls(); return; }
+      for (var i = 0; i < PRESETS.length; i++) {
+        if (PRESETS[i].key === key) { setRange(PRESETS[i].from, PRESETS[i].to, key); break; }
+      }
+      syncControls(); renderChart();
+    });
+
+    // 슬라이더
+    $('#rangeStart').addEventListener('input', function (e) {
+      var v = Number(e.target.value);
+      if (v > state.to - 15) v = state.to - 15;
+      state.from = v; state.preset = 'custom';
+      syncControls(); renderChart();
+    });
+    $('#rangeEnd').addEventListener('input', function (e) {
+      var v = Number(e.target.value);
+      if (v < state.from + 15) v = state.from + 15;
+      state.to = v; state.preset = 'custom';
+      syncControls(); renderChart();
+    });
+
+    // 사건 목록 클릭
+    $('#eventList').addEventListener('click', function (e) {
+      var b = e.target.closest('.ev-row');
+      if (!b) return;
+      selectEvent(b.getAttribute('data-id'), { fromKeyboard: false });
+    });
+
+    // 상세
+    $('#memBtn').addEventListener('click', function () { if (state.selectedId) toggleMastery(state.selectedId); });
+    $('#ttsBtn').addEventListener('click', speakCurrent);
+    $('#detailClose').addEventListener('click', function () { closeSheet(true); });
+    $('#sheetBackdrop').addEventListener('click', function () { closeSheet(true); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && isNarrowSheet() && state.openDetail) { closeSheet(true); }
+    });
+
+    // 내 연표
+    $('#customForm').addEventListener('submit', onCustomSubmit);
+    $('#cCancel').addEventListener('click', function () { resetCustomForm(); });
+    $('#customList').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-act]');
+      if (!b) return;
+      var id = b.getAttribute('data-id');
+      if (b.getAttribute('data-act') === 'edit') startEditCustom(id);
+      else if (b.getAttribute('data-act') === 'del') {
+        if (b.dataset.armed === '1') { clearTimeout(b.__timer); deleteCustom(id); }
+        else {
+          b.dataset.armed = '1'; b.textContent = '정말 삭제?'; b.classList.add('armed');
+          b.__timer = setTimeout(function () { b.dataset.armed = ''; b.textContent = '삭제'; }, 3000);
+        }
+      }
+    });
+    $('#exportBtn').addEventListener('click', exportCustom);
+    $('#importInput').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (f) importCustomFile(f);
+      e.target.value = '';
+    });
+    $('#showCustomToggle').addEventListener('change', function (e) { setShowCustom(e.target.checked); });
+    $('#showCustomToggle2').addEventListener('change', function (e) { setShowCustom(e.target.checked); });
+
+    // 퀴즈
+    $('.quiz-modes').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-qmode]');
+      if (!b) return;
+      var m = b.getAttribute('data-qmode');
+      if (m === QUIZ.mode) return;
+      QUIZ.mode = m; saveQuiz();
+      QUIZ.reviewOnly = QUIZ.reviewOnly && wrongIds().length > 0;
+      newQuestion();
+    });
+    $('#reviewBtn').addEventListener('click', function () {
+      if (wrongIds().length === 0) { toast('복습할 오답이 없어요'); return; }
+      QUIZ.reviewOnly = !QUIZ.reviewOnly;
+      newQuestion();
+    });
+    $('#quizArea').addEventListener('click', function (e) {
+      var opt = e.target.closest('[data-opt]');
+      if (opt) { answerOption(opt.getAttribute('data-opt')); return; }
+      if (e.target.closest('#qReset')) { if (qCurrent && qCurrent.type === 'order') { qCurrent.picked = []; renderQuiz(); } return; }
+    });
+    $('#quizFeedback').addEventListener('click', function (e) {
+      if (e.target.closest('#qNext')) { newQuestion(); return; }
+      var j = e.target.closest('[data-jump]');
+      if (j) { jumpToEvent(j.getAttribute('data-jump')); }
+    });
+
+    // 설정
+    $('#ttsToggle').addEventListener('change', function (e) {
+      state.tts = e.target.checked; saveSettings(); syncControls(); renderDetail();
+      toast(state.tts ? '음성 읽어 주기를 켰어요' : '음성 읽어 주기를 껐어요');
+    });
+    $('#resetMastery').addEventListener('click', function () {
+      armOrRun(this, function () {
+        state.mastery = {}; writeJSON(KEY_MASTERY, []);
+        renderStudyProgress(); renderChart(); renderDetail(); toast('암기 표시를 모두 지웠어요');
+      });
+    });
+    $('#resetQuiz').addEventListener('click', function () {
+      armOrRun(this, function () {
+        QUIZ.score = 0; QUIZ.streak = 0; QUIZ.best = 0; QUIZ.correct = 0; QUIZ.total = 0; QUIZ.reviewOnly = false;
+        state.wrong = {};
+        saveQuiz(); persistWrong();
+        newQuestion(); renderQuizStats(); toast('퀴즈 기록과 복습 목록을 지웠어요');
+      });
+    });
+    $('#resetCustom').addEventListener('click', function () {
+      armOrRun(this, function () {
+        state.custom = []; saveCustom(); rebuildIndex();
+        if (editingId) resetCustomForm();
+        if (state.selectedId && !BY_ID[state.selectedId]) { state.selectedId = null; state.openDetail = false; renderDetail(); }
+        renderCustomList(); syncControls(); renderChart(); toast('내 연표를 모두 지웠어요');
+      });
+    });
+
+    // 크기 변동
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(function () {
+        if (state.tab === 'timeline') requestAnimationFrame(function () { renderChart(); });
+      });
+      ro.observe(chartWrap);
+    }
+    window.addEventListener('resize', function () { syncSheet(); });
+    window.matchMedia('(max-width: 999px)').addEventListener('change', function () { syncSheet(); });
+  }
+
+  function setShowCustom(on) {
+    state.showCustom = on;
+    saveSettings();
+    syncControls();
+    renderChart();
+    toast(on ? '타임라인에 내 연표 점을 표시합니다' : '타임라인에서 내 연표 점을 숨겼습니다');
+  }
+
+  /* ════════════════════════════════════════════
+     시작
+     ════════════════════════════════════════════ */
+  function init() {
+    loadSettings();
+    loadCustom();
+    loadMastery();
+    loadWrong();
+    loadQuiz();
+    renderInfo();
+    renderCatCounts();
+    bindEvents();
+    syncControls();
+    renderCustomList();
+    renderStudyProgress();
+    switchTab('timeline', true);
+    newQuestion();
+    renderQuizStats();
+    if ('serviceWorker' in navigator && location.protocol !== 'file:' &&
+      (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () { });
+      });
+    }
+  }
+
+  window.__historyTimeline = {
+    state: state,
+    quizStats: function () { return QUIZ; },
+    quiz: function () { return qCurrent; },
+    visible: function () { return visibleEvents().map(function (e) { return e.id; }); },
+    layout: function () { return lastLayout; },
+    select: function (id) { selectEvent(id, { fromKeyboard: false }); },
+    find: findEvent,
+    jump: function (id) { jumpToEvent(id); },
+    warp: warp
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+</body>
+</html>
