@@ -6,7 +6,7 @@ MediaPipe Pose Landmarker의 33개 관절로 거북목·어깨 기울기·골반
 - 소개 페이지: https://hakmin0509.github.io/posture-coach/intro.html (실제 앱 스크린샷 13장, 논문 6편·오픈소스 3곳)
 - PC 단독 파일: `downloads/자세_교정_코치.html` (`file://` 동작, 매니페스트 링크·로컬 아이콘 참조 제거, 아이콘은 data URI)
 - 허브: `/apps/` **건강/운동** 카테고리 (전체 33 · 건강/운동 8 · 학습/코칭 5 · 유틸/게임 16 · 사업 4, DOM 재집계) + `apps/icons/posture-coach.png` + `sitemap.xml`
-- 커밋: `79e2181` (hakmin0509.github.io-repo main) + README·라이브 스크린샷 커밋
+- 커밋: `79e2181`(앱·소개·허브 배포) · `3f93692`(README·라이브 스크린샷) · `5b42788`(척추각 보강·320px 표 수정·스크린샷 갱신) · `09ad424`(라이브 스크린샷 갱신) — hakmin0509.github.io-repo main
 - 피클 미니앱은 만들지 않음(웹앱·PWA만).
 
 ## 파일
