@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>자세 교정 코치 (Posture Coach AI) — 거북목·어깨·골반·허리 정렬을 화면으로 보는 무료 웹앱</title>
+<meta name="description" content="카메라로 거북목·어깨 기울기·골반 틀어짐·등 굽음을 실시간으로 살피고, 사진 1장으로 전신 수직 정렬선(Plumb Line) 스캔, 1분 40초 전신 교정 스트레칭, 1080×1350 자세 리포트 카드까지. 카메라 영상은 서버로 전송되지 않고 100% 기기 브라우저 안에서만 처리됩니다. 생활 습관 및 자세 관리 참고용 도구입니다.">
+<meta name="theme-color" content="#F2F4F6">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="자세 교정 코치 — 거북목부터 골반까지, 화면으로 먼저 봅니다">
+<meta property="og:description" content="33개 관절로 7가지 자세를 실시간 코칭하고, 사진 한 장으로 전신 수직 정렬선을 그립니다. 카메라 영상은 기기 브라우저 안에서만 처리됩니다.">
+<meta property="og:url" content="https://hakmin0509.github.io/posture-coach/intro.html">
+<meta property="og:locale" content="ko_KR">
+<link rel="canonical" href="https://hakmin0509.github.io/posture-coach/intro.html">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231D4ED8'/%3E%3Cpath d='M11 6v20' stroke='%2393C5FD' stroke-width='1.6' stroke-dasharray='2.2 2.6'/%3E%3Ccircle cx='11' cy='9' r='1.5' fill='%2393C5FD'/%3E%3Ccircle cx='11' cy='14' r='1.5' fill='%2393C5FD'/%3E%3Ccircle cx='11' cy='20' r='1.5' fill='%2393C5FD'/%3E%3Ccircle cx='19.5' cy='8' r='2.6' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M19.5 12l-.6 3.2-1.6 4.2 1 4.4' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>document.documentElement.className += ' js';</script>
+<style>
+:root{
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+  --ink: #191F28;
+  --ink-2: #3F4A59;
+  --ink-3: #566272;
+  --quiet: #4E5968;
+  --faint: #5F6B7A;
+  --line: rgba(25, 31, 40, .10);
+  --ground: #F2F4F6;
+  --card: #FFFFFF;
+  --fill: #EAEDF1;
+  --accent: #1D4ED8;
+  --accent-strong: #1E40AF;
+  --accent-tint: #E7EDFD;
+  --deep: #0E1B3D;
+  --on-deep: #FFFFFF;
+  --on-deep-2: #C7D6F5;
+  --r-lg: 22px;
+  --r-md: 14px;
+  --container: 1160px;
+  --pad: 20px;
+  --sans: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+  --shadow-shot: 0 2px 4px rgba(25, 31, 40, .06), 0 22px 48px rgba(25, 31, 40, .12);
+  --shadow-card: 0 1px 2px rgba(25, 31, 40, .04), 0 10px 24px rgba(25, 31, 40, .05);
+}
+@media (min-width: 720px){ :root{ --pad: 32px; } }
+*, *::before, *::after{ box-sizing: border-box; }
+html{ -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+body{
+  margin: 0; background: var(--ground); color: var(--ink);
+  font-family: var(--sans); font-size: 16px; line-height: 1.62;
+  word-break: keep-all; overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ul, ol, dl, dd, dt, figure{ margin: 0; }
+ul, ol{ padding: 0; list-style: none; }
+a{ color: var(--accent); text-underline-offset: 3px; }
+img{ display: block; max-width: 100%; height: auto; }
+:focus-visible{ outline: 3px solid var(--accent); outline-offset: 2px; }
+.wrap{ max-width: var(--container); margin: 0 auto; padding: 0 var(--pad); }
+.em{ color: var(--accent); }
+
+/* 헤더 */
+.site-head{ position: sticky; top: 0; z-index: 30; background: rgba(242, 244, 246, .94); border-bottom: 1px solid var(--line); }
+.site-head .wrap{ display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+.brand{ display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; letter-spacing: -0.01em; color: var(--ink); text-decoration: none; }
+.brand img{ width: 32px; height: 32px; border-radius: 9px; }
+.head-nav{ display: flex; align-items: center; gap: 22px; font-size: 14.5px; font-weight: 600; }
+.head-nav a{ color: var(--quiet); text-decoration: none; }
+.head-nav a:hover{ color: var(--ink); }
+@media (max-width: 860px){ .head-nav{ display: none; } }
+
+.btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 50px; padding: 0 24px; border-radius: 14px; border: 0;
+  background: var(--fill); color: var(--ink); font-size: 15.5px; font-weight: 700; text-decoration: none;
+  transition: background 160ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.btn:active{ transform: scale(0.97); }
+.btn:hover{ background: #DDE1E7; }
+.btn-primary{ background: var(--accent); color: #FFFFFF; }
+.btn-primary:hover{ background: var(--accent-strong); }
+.btn-sm{ min-height: 42px; padding: 0 16px; font-size: 14.5px; border-radius: 12px; }
+
+/* 섹션 공통 */
+.sec{ padding: 84px 0; }
+.sec-tight{ padding: 56px 0; }
+.sec-tint{ background: #FFFFFF; }
+.sec h2{ font-size: clamp(28px, 3.3vw, 42px); font-weight: 800; letter-spacing: -0.022em; line-height: 1.22; text-wrap: balance; max-width: 24ch; }
+.sec .lead{ margin-top: 18px; font-size: 18px; line-height: 1.62; color: var(--quiet); max-width: 62ch; }
+.h2-wide{ max-width: 30ch; }
+.center{ text-align: center; }
+.center h2, .center .lead{ margin-left: auto; margin-right: auto; }
+
+.shot{ border-radius: var(--r-lg); box-shadow: var(--shadow-shot); width: 100%; }
+figure.shot-fig figcaption{ margin-top: 12px; font-size: 13.5px; line-height: 1.5; color: var(--faint); }
+
+/* 첫 화면 */
+.hero{ padding: 48px 0 80px; }
+.hero .wrap{ display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.hero h1{ font-size: clamp(32px, 3.6vw, 50px); font-weight: 800; letter-spacing: -0.026em; line-height: 1.18; text-wrap: balance; }
+.hero-lead{ margin-top: 20px; font-size: 18.5px; line-height: 1.62; color: var(--quiet); max-width: 48ch; }
+.hero-actions{ display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.hero-meta{ margin-top: 18px; font-size: 13.5px; color: var(--faint); line-height: 1.5; }
+.hero-meta .dot{ margin: 0 6px; color: #B7C0CC; }
+@media (max-width: 920px){
+  .hero{ padding-top: 28px; }
+  .hero .wrap{ grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .hero-lead{ font-size: 17px; }
+}
+
+/* 왜 */
+.why{ padding: 72px 0; background: var(--card); }
+.why h2{ max-width: 26ch; }
+.why-lead{ margin-top: 16px; font-size: 18px; color: var(--quiet); max-width: 64ch; }
+.fact-grid{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 34px; }
+.fact{ padding: 22px 22px 20px; border-radius: var(--r-lg); background: var(--ground); }
+.fact dt{ font-size: 36px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; color: var(--ink); }
+.fact dd{ margin-top: 8px; font-size: 14.5px; line-height: 1.5; color: var(--quiet); }
+.fact dd strong{ color: var(--ink); font-weight: 700; }
+.why-note{ margin-top: 22px; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.why-note p{ font-size: 16px; line-height: 1.65; color: var(--ink-2); max-width: 62ch; }
+.source{ font-size: 12.5px; line-height: 1.55; color: var(--faint); }
+@media (max-width: 920px){
+  .fact-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .why-note{ grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
+@media (max-width: 420px){ .fact-grid{ grid-template-columns: minmax(0, 1fr); } }
+
+/* 기능 목록 */
+.metric-grid{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; margin-top: 34px; border-top: 1px solid var(--line); }
+.metric-item{ display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.metric-item .mk{ font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+.metric-item .mk small{ display: block; font-size: 12.5px; font-weight: 600; color: var(--faint); letter-spacing: 0; margin-top: 2px; }
+.metric-item p{ font-size: 15px; line-height: 1.6; color: var(--quiet); }
+@media (max-width: 820px){ .metric-grid{ grid-template-columns: minmax(0, 1fr); } }
+
+/* 2단 나란히 */
+.split{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.split .shot{ box-shadow: var(--shadow-shot); }
+@media (max-width: 920px){ .split{ grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+.check-list{ margin-top: 24px; display: grid; gap: 12px; }
+.check-list li{ display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; font-size: 15.5px; line-height: 1.58; color: var(--ink-2); }
+.check-list li::before{ content: ""; width: 9px; height: 9px; margin-top: 8px; border-radius: 50%; background: var(--accent); }
+.check-list li strong{ color: var(--ink); font-weight: 700; }
+
+/* 민감도 표 */
+.sens-table{ width: 100%; border-collapse: collapse; margin-top: 22px; font-size: 15px; }
+.sens-table th, .sens-table td{ text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); }
+.sens-table th{ font-size: 12.5px; color: var(--faint); font-weight: 700; }
+.sens-table td:last-child, .sens-table th:last-child{ text-align: right; white-space: nowrap; }
+.sens-table td:first-child{ font-weight: 700; }
+
+/* 사진 스트립 */
+.fig-strip{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 34px; }
+@media (max-width: 760px){ .fig-strip{ grid-template-columns: minmax(0, 1fr); } }
+
+/* 스트레칭 단계 */
+.steps{ margin-top: 24px; display: grid; gap: 0; border-top: 1px solid var(--line); }
+.steps li{ display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 15px 0; border-bottom: 1px solid var(--line); }
+.steps .n{ width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--accent); color: #FFFFFF; font-size: 13px; font-weight: 800; margin-top: 1px; }
+.steps .sn{ font-size: 15.5px; font-weight: 700; }
+.steps .sh{ margin-top: 2px; font-size: 13.5px; line-height: 1.55; color: var(--quiet); }
+.steps .st{ font-size: 13px; font-weight: 700; color: var(--faint); white-space: nowrap; padding-top: 2px; }
+
+/* 기록 */
+.rec-figs{ display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 22px; margin-top: 34px; align-items: start; }
+.rec-figs .report-img{ border-radius: 22px; box-shadow: var(--shadow-shot); }
+@media (max-width: 820px){ .rec-figs{ grid-template-columns: minmax(0, 1fr); } }
+
+/* 논문·오픈소스 */
+.refs{ margin-top: 30px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; }
+.refs li{ padding: 14px 18px; border-radius: var(--r-md); background: var(--card); }
+.refs .rt{ font-size: 14.5px; font-weight: 700; line-height: 1.45; }
+.refs .rm{ margin-top: 4px; font-size: 12.5px; line-height: 1.5; color: var(--faint); overflow-wrap: anywhere; }
+.refs .rd{ margin-top: 5px; font-size: 13.5px; line-height: 1.55; color: var(--quiet); }
+.sub-h{ margin-top: 28px; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+.oss{ margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.oss li{ padding: 16px 18px; border-radius: var(--r-md); background: var(--card); }
+.oss .ot{ font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.oss .od{ margin-top: 4px; font-size: 13.5px; line-height: 1.55; color: var(--quiet); }
+@media (max-width: 860px){
+  .refs{ grid-template-columns: minmax(0, 1fr); }
+  .oss{ grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 개인정보 띠 */
+.band-dark{ background: var(--deep); color: var(--on-deep); padding: 76px 0; }
+.band-dark h2{ font-size: clamp(26px, 3vw, 38px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; text-wrap: balance; max-width: 26ch; }
+.band-dark .lead-dark{ margin-top: 18px; font-size: 17.5px; line-height: 1.65; color: var(--on-deep-2); max-width: 62ch; }
+.band-dark ul{ margin-top: 30px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.band-dark li{ padding: 18px 20px; border-radius: var(--r-md); background: rgba(255, 255, 255, .08); }
+.band-dark li strong{ display: block; font-size: 16px; font-weight: 700; }
+.band-dark li span{ display: block; margin-top: 4px; font-size: 14px; line-height: 1.55; color: var(--on-deep-2); }
+@media (max-width: 820px){ .band-dark ul{ grid-template-columns: minmax(0, 1fr); } }
+
+/* 설치 */
+.install-grid{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 30px; }
+.install-grid li{ padding: 22px; border-radius: var(--r-lg); background: var(--card); box-shadow: var(--shadow-card); }
+.install-grid h3{ font-size: 16.5px; font-weight: 800; }
+.install-grid p{ margin-top: 6px; font-size: 14.5px; line-height: 1.6; color: var(--quiet); }
+.install-wrap{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.62fr); gap: 40px; align-items: center; }
+.phone-shot{ max-width: 300px; margin: 0 auto; border-radius: 28px; box-shadow: var(--shadow-shot); }
+@media (max-width: 920px){
+  .install-wrap{ grid-template-columns: minmax(0, 1fr); }
+  .install-grid{ grid-template-columns: minmax(0, 1fr); }
+}
+
+/* FAQ */
+.faq{ margin-top: 26px; display: grid; gap: 10px; max-width: 860px; }
+.faq details{ border-radius: var(--r-md); background: var(--card); }
+.faq summary{ cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 22px; font-size: 16px; font-weight: 700; }
+.faq summary::-webkit-details-marker{ display: none; }
+.faq summary::after{ content: "+"; flex: none; font-size: 22px; font-weight: 500; line-height: 1; color: var(--faint); }
+.faq details[open] summary::after{ content: "−"; }
+.faq details p{ padding: 0 22px 20px; font-size: 15px; line-height: 1.65; color: var(--quiet); max-width: 66ch; }
+
+/* 마무리 */
+.cta{ padding: 84px 0 92px; text-align: center; }
+.cta h2{ font-size: clamp(28px, 3.4vw, 44px); font-weight: 800; letter-spacing: -0.022em; line-height: 1.22; text-wrap: balance; margin: 0 auto; max-width: 22ch; }
+.cta p{ margin: 16px auto 0; font-size: 17px; color: var(--quiet); max-width: 52ch; }
+.cta .btn{ margin-top: 26px; }
+.foot{ border-top: 1px solid var(--line); padding: 26px 0 34px; }
+.foot .wrap{ display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; font-size: 13px; color: var(--faint); }
+.foot a{ color: var(--faint); }
+.disclaimer{ margin-top: 18px; font-size: 13px; line-height: 1.6; color: var(--faint); max-width: 80ch; }
+
+/* 스크롤 첫 등장 (JS 있을 때만, 한 번) */
+.js [data-reveal]{ opacity: 0; transform: translateY(16px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); }
+.js [data-reveal].in{ opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior: auto; }
+  .js [data-reveal]{ opacity: 1; transform: none; transition: opacity 300ms ease; }
+  .btn:active{ transform: none; }
+}
+@media (max-width: 640px){
+  .hero h1{ font-size: 28px; }
+  .br-d{ display: none; }
+  .sec{ padding: 60px 0; }
+  .why{ padding: 56px 0; }
+  .band-dark{ padding: 56px 0; }
+  .hero{ padding-bottom: 56px; }
+  .hero .btn{ flex: 1 1 100%; }
+}
+@media (max-width: 360px){ .hero h1{ font-size: 26px; } }
+</style>
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <img src="./icons/icon-192.png" width="32" height="32" alt="">자세 교정 코치
+    </a>
+    <nav class="head-nav" aria-label="소개 페이지 메뉴">
+      <a href="#coach">실시간 코칭</a>
+      <a href="#calib">기준 등록</a>
+      <a href="#photo">사진 스캔</a>
+      <a href="#stretch">스트레칭</a>
+      <a href="#records">리포트</a>
+      <a href="#science">근거</a>
+    </nav>
+    <a class="btn btn-primary btn-sm" href="https://hakmin0509.github.io/posture-coach/">앱 열기</a>
+  </div>
+</header>
+
+<main>
+  <!-- 1. 첫 화면 -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div>
+        <h1 id="hero-title">거북목부터 골반까지,<br class="br-d"> 화면으로 먼저 봅니다</h1>
+        <p class="hero-lead">카메라를 켜면 33개 관절을 찾아 거북목·어깨 기울기·골반 틀어짐·등 굽음을 실시간으로 알려 주고, 사진 한 장으로는 전신 수직 정렬선을 그려 보여 줍니다. 카메라 영상은 서버로 전송되지 않고 기기 브라우저 안에서만 처리됩니다.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://hakmin0509.github.io/posture-coach/">앱 열기</a>
+          <a class="btn" href="#photo">사진 스캔 보기</a>
+        </div>
+        <p class="hero-meta">무료<span class="dot">·</span>가입 없음<span class="dot">·</span>카메라 영상은 서버로 가지 않음<span class="dot">·</span>홈 화면 설치(PWA)</p>
+      </div>
+      <figure class="shot-fig" data-reveal>
+        <img class="shot" src="./assets/intro/shot-coach-1440.png" width="1440" height="900" alt="자세 교정 코치 앱의 실시간 코칭 화면. 체험 시뮬레이션에서 거북목 자세를 보여 주고, 33개 관절 스켈레톤과 정렬선, 7가지 지표가 경고 상태로 표시돼 있다.">
+        <figcaption>실제 앱 화면 · ‘체험 시뮬레이션’에서 거북목 자세를 보여 주는 상태</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 2. 왜 -->
+  <section class="why" id="why" aria-labelledby="why-title">
+    <div class="wrap">
+      <h2 id="why-title">고개를 15° 숙이면 목에 걸리는 하중이 12kg로 늘어납니다</h2>
+      <p class="why-lead">질병관리청 국가건강정보포털에 따르면 바른 자세에서 약 5kg인 머리 무게가 고개를 숙일수록 커집니다. 스마트폰을 볼 때는 보통 37~47°를 숙이게 됩니다.</p>
+      <dl class="fact-grid">
+        <div class="fact"><dt>12kg</dt><dd>고개를 <strong>15°</strong> 숙였을 때 목에 걸리는 하중</dd></div>
+        <div class="fact"><dt>18·22·27kg</dt><dd>고개를 <strong>30°·45°·60°</strong> 숙였을 때의 하중</dd></div>
+        <div class="fact"><dt>37~47°</dt><dd>스마트폰을 볼 때 흔히 숙이는 각도</dd></div>
+        <div class="fact"><dt>254만 명</dt><dd>2024년 거북목(일자목)증후군 환자 수</dd></div>
+      </dl>
+      <div class="why-note">
+        <p>환자 수는 2014년 188만 명에서 10년 새 약 35% 늘었습니다. 질병관리청은 예방을 위해 스마트폰 사용 시간을 줄이고, 한 자세로 오래 있지 않으며, 30~40분마다 목 스트레칭과 턱 당기기(20~30초 유지)를 하라고 안내합니다. 자세 교정 코치는 이 “짧게 자주”를 놓치지 않도록, 무너지는 순간을 화면에서 바로 알려 주는 데 집중합니다.</p>
+        <p class="source">출처: 질병관리청 국가건강정보포털 ‘일자목(거북목)증후군’ (2026년 5월 갱신) · 건강보험심사평가원 통계(2026년 5월 보도 기준)</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 실시간 코칭 -->
+  <section class="sec" id="coach" aria-labelledby="coach-title">
+    <div class="wrap">
+      <h2 id="coach-title">카메라를 켜면 일곱 가지 자세를 실시간으로 살핍니다</h2>
+      <p class="lead">MediaPipe Pose Landmarker가 영상 속 33개 관절을 찾고, 어깨너비를 기준으로 몸의 비율을 계산합니다. 카메라 거리와 각도가 달라도 같은 기준으로 비교됩니다.</p>
+      <ul class="metric-grid">
+        <li class="metric-item"><div class="mk">거북목<small>CVA 추정 · FSR%</small></div><p>귀–어깨 높이 비율이 기준보다 줄어든 정도로 전방 이동률(FSR%)을 구하고 두개척추각(CVA)을 추정합니다.</p></li>
+        <li class="metric-item"><div class="mk">어깨 기울기<small>각도(°)</small></div><p>왼쪽·오른쪽 어깨(11·12)를 이은 선이 수평에서 기운 각도입니다. 5° 이상이면 알려 드립니다.</p></li>
+        <li class="metric-item"><div class="mk">골반 기울기<small>각도(°)</small></div><p>좌우 골반(23·24)을 이은 선의 기울기로, 짝다리·다리 꼬기 같은 습관을 살펴보는 지표입니다.</p></li>
+        <li class="metric-item"><div class="mk">좌우 편위<small>LPI %</small></div><p>귀 중심이 어깨 중앙에서 좌우로 벗어난 거리를 어깨너비로 나눈 비율입니다.</p></li>
+        <li class="metric-item"><div class="mk">등·허리 굽힘<small>상체 높이 변화 %</small></div><p>골반–어깨 높이가 기준보다 줄어든 비율로 구부정함과 허리 숙임을 감지합니다.</p></li>
+        <li class="metric-item"><div class="mk">화면 접근<small>어깨너비 변화 %</small></div><p>어깨너비가 기준보다 커지면 화면에 바짝 다가온 것으로 보고 뒤로 물러나라고 안내합니다.</p></li>
+        <li class="metric-item"><div class="mk">고개 숙임<small>코–귀 높이차</small></div><p>코와 귀의 높이 차가 기준보다 커지면 고개를 살짝 들라고 안내합니다.</p></li>
+        <li class="metric-item"><div class="mk">연속 앉은 시간<small>20-20-20 · 45분</small></div><p>20분마다 6m 밖을 20초 동안 보는 눈 휴식을, 45분마다 잠깐 일어서기를 알려 드립니다.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. 기준 등록 -->
+  <section class="sec sec-tint" id="calib" aria-labelledby="calib-title">
+    <div class="wrap split">
+      <div>
+        <h2 id="calib-title">3초 바른 자세 등록으로 내 몸의 기준을 만듭니다</h2>
+        <p class="lead">바른 자세로 앉아 ‘3초 바른 자세 등록’을 누르면 귀–어깨 높이 비율, 골반 높이, 어깨너비를 개인 기준으로 저장합니다. 카메라 거리와 체형 차이가 상쇄되어 이후 측정은 내 기준과의 차이로 계산됩니다.</p>
+        <ul class="check-list">
+          <li><span><strong>민감도 3단계</strong>: 엄격 50° · 보통 48° · 여유 45° (두개척추각 추정 기준)</span></li>
+          <li><span><strong>3초 지속 시 알림, 1.5초 회복 시 해제</strong>: 경계에서 알림이 떨리지 않게 해제 기준을 더 여유 있게 뒀습니다.</span></li>
+          <li><span><strong>한국어 음성 안내와 비프음</strong>: “턱을 살짝 당겨 주세요”, “어깨 수평을 맞춰 주세요”, “허리를 펴고 등을 세워 주세요”. 각각 음소거할 수 있습니다.</span></li>
+          <li><span><strong>카메라가 없어도 체험</strong>: 바른 자세·거북목·어깨 기울기·굽은 등·골반 기울기·과접근을 버튼으로 바꿔 보며 알림 방식을 그대로 확인할 수 있습니다.</span></li>
+        </ul>
+        <table class="sens-table" aria-label="민감도별 두개척추각 기준">
+          <thead><tr><th scope="col">민감도</th><th scope="col">두개척추각(CVA) 기준</th></tr></thead>
+          <tbody>
+            <tr><td>엄격</td><td>50° 미만이면 경고</td></tr>
+            <tr><td>보통 (기본)</td><td>48° 미만이면 경고</td></tr>
+            <tr><td>여유</td><td>45° 미만이면 경고</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure class="shot-fig" data-reveal>
+        <img class="shot" src="./assets/intro/shot-coach-good-1440.png" width="1440" height="900" alt="3초 바른 자세 등록을 마친 뒤 바른 자세를 유지하고 있는 앱 화면. 개인 기준 표시와 7가지 지표가 모두 양호로 표시돼 있다.">
+        <figcaption>3초 등록을 마치면 ‘개인 기준’ 배지와 함께 모든 지표가 내 기준으로 바뀝니다</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 5. 사진 스캔 (측면) -->
+  <section class="sec" id="photo" aria-labelledby="photo-title">
+    <div class="wrap split">
+      <figure class="shot-fig" data-reveal>
+        <img class="shot" src="./assets/intro/shot-photo-side-1440.png" width="1440" height="900" alt="측면 예시 사진에 33개 관절 스켈레톤과 수직 정렬선을 그린 앱 화면. 두개척추각 42.1도, 전방 이동률 34.1퍼센트, 척추 정렬 23.0도가 계산돼 있다.">
+        <figcaption>측면 예시 사진 · 귀·어깨·골반·무릎·발목을 잇는 수직 정렬선과 스켈레톤</figcaption>
+      </figure>
+      <div>
+        <h2 id="photo-title">사진 한 장으로 전신 수직 정렬선까지 그립니다</h2>
+        <p class="lead">측면 사진을 올리면 33개 관절을 찾아 스켈레톤을 그리고, 발목(또는 골반) 중앙을 지나는 수직 정렬선(Plumb Line)에 맞춰 전신을 한눈에 보여 줍니다.</p>
+        <ul class="check-list">
+          <li><span><strong>두개척추각(CVA)·전방 이동률(FSR%)</strong>: 귀와 어깨 중심을 이은 선의 각도와 앞으로 나온 거리</span></li>
+          <li><span><strong>척추 정렬(귀–어깨–골반)</strong>: 180°에서 벗어난 정도로 등 굽음과 허리 숙임을 봅니다</span></li>
+          <li><span><strong>전신 정렬선 이탈</strong>: 귀·어깨·골반·무릎·발목이 기준선에서 앞뒤로 얼마나 벗어났는지 %로 보여 줍니다</span></li>
+          <li><span><strong>무릎 정렬</strong>: 무릎이 골반–발목 선에서 벗어난 정도</span></li>
+          <li><span><strong>방향 자동 판별</strong>: 정면·측면을 자동으로 알아보고, 직접 고를 수도 있습니다</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. 사진 스캔 (정면) -->
+  <section class="sec sec-tint" id="photo-front" aria-labelledby="photo-front-title">
+    <div class="wrap">
+      <h2 id="photo-front-title" class="h2-wide">정면 사진에서는 어깨·골반·좌우 균형을 봅니다</h2>
+      <p class="lead">정면 사진은 어깨 기울기, 골반 기울기, 좌우 편위(LPI), 두개척추각 추정, 등·허리 굽힘, 무릎 정렬을 계산합니다. 골반·무릎·발목까지 나온 전신 사진이면 정렬선 위에 모든 관절이 표시됩니다.</p>
+      <div class="fig-strip">
+        <figure class="shot-fig" data-reveal>
+          <img class="shot" src="./assets/intro/shot-photo-front-1440.png" width="1440" height="900" alt="정면 예시 사진 스캔 결과. 어깨 기울기 7.4도, 좌우 편위 8.2퍼센트, 두개척추각 추정 51.8도와 교정 팁이 표시돼 있다.">
+          <figcaption>정면 예시 · 어깨 기울기 7.4°, 좌우 편위 8.2%, 두개척추각 추정 51.8°</figcaption>
+        </figure>
+        <figure class="shot-fig" data-reveal>
+          <img class="shot" src="./assets/intro/shot-photo-result-1440.png" width="1440" height="900" alt="측면 예시 사진 스캔 결과 카드. 두개척추각 42.1도, 전방 이동률 34.1퍼센트, 척추 정렬 23.0도와 정렬선 이탈, 교정 팁이 표시돼 있다.">
+          <figcaption>측면 예시 · 두개척추각 42.1°, 척추 정렬 23.0°, 정렬선 이탈(귀 38.1% 앞쪽)</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. 스트레칭 -->
+  <section class="sec" id="stretch" aria-labelledby="stretch-title">
+    <div class="wrap split">
+      <div>
+        <h2 id="stretch-title">목·어깨 1분에 허리·고관절 40초를 더했습니다</h2>
+        <p class="lead">1분 40초, 5단계 전신 교정 루틴입니다. 단계마다 한국어 음성 안내와 원형 타이머가 흐르고, 완료 횟수는 오늘 기록에 쌓입니다.</p>
+        <ol class="steps">
+          <li><span class="n">1</span><div><p class="sn">턱 당기기</p><p class="sh">시선은 정면, 턱을 뒤로 천천히 당겨 3초 유지하고 힘을 빼요.</p></div><span class="st">20초</span></li>
+          <li><span class="n">2</span><div><p class="sn">흉추 펴기</p><p class="sh">양손을 깍지 껴 머리 뒤에 두고 팔꿈치를 뒤로 열어 가슴과 등 위쪽을 펴요.</p></div><span class="st">20초</span></li>
+          <li><span class="n">3</span><div><p class="sn">어깨 내리기</p><p class="sh">어깨를 귀에서 멀어지게 내리고 날개뼈를 뒷주머니에 넣는 느낌으로 유지해요.</p></div><span class="st">20초</span></li>
+          <li><span class="n">4</span><div><p class="sn">서서 기지개</p><p class="sh">일어나 두 팔을 위로 뻗어 배를 살짝 당기며 허리와 등을 길게 펴요.</p></div><span class="st">20초</span></li>
+          <li><span class="n">5</span><div><p class="sn">고관절 스트레칭</p><p class="sh">한 발을 앞으로 내디뎌 골반을 앞으로 밀고, 앞쪽 고관절을 10초씩 좌우로 늘려요.</p></div><span class="st">20초</span></li>
+        </ol>
+      </div>
+      <figure class="shot-fig" data-reveal>
+        <img class="shot" src="./assets/intro/shot-stretch-1440.png" width="1440" height="900" alt="전신 교정 스트레칭 화면. 1단계 턱 당기기 20초 원형 타이머와 5단계 순서 목록이 보인다.">
+        <figcaption>1단계 ‘턱 당기기’ 진행 화면 · 남은 시간과 5단계 목록을 함께 보여 줍니다</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 8. 기록·리포트 -->
+  <section class="sec sec-tint" id="records" aria-labelledby="records-title">
+    <div class="wrap">
+      <h2 id="records-title">쌓인 기록은 자세 리포트 카드 한 장으로</h2>
+      <p class="lead">오늘의 바른 자세 유지율, 경고 횟수, 측정 시간, 항목별 경고를 1080×1350 PNG 카드로 만들어 저장하거나 카톡으로 보낼 수 있습니다. 기준 자세·설정·기록은 JSON으로 백업하고 다른 기기에서 불러옵니다. 사진 스캔 기록도 최근 20건까지 쌓입니다.</p>
+      <div class="rec-figs">
+        <figure class="shot-fig">
+          <img class="shot" src="./assets/intro/shot-records-1440.png" width="1440" height="900" alt="기록·리포트 화면. 오늘 바른 자세 유지율 86%, 경고 4회, 누적 측정 시간과 항목별 경고, 최근 14일 기록이 보인다.">
+          <figcaption>기록·리포트 화면 · 예시 기록을 채운 실제 앱 화면</figcaption>
+        </figure>
+        <figure class="shot-fig">
+          <img class="report-img" src="./assets/intro/shot-report-1080.png" width="1080" height="1350" alt="1080×1350 자세 리포트 카드. 오늘의 바른 자세 유지율 86%, 경고 4회, 측정 시간 32분, 항목별 경고와 오늘의 한 줄이 담겨 있다.">
+          <figcaption>앱이 그려 주는 1080×1350 리포트 카드</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. 근거 -->
+  <section class="sec" id="science" aria-labelledby="science-title">
+    <div class="wrap">
+      <h2 id="science-title">기능을 고른 근거가 된 논문 6편과 오픈소스 3곳</h2>
+      <p class="lead">측정 지표, 민감도 3단계, 3초 지속·1.5초 회복 알림, 화면·음성 피드백 방식을 고를 때 참고한 자료입니다.</p>
+      <ul class="refs">
+        <li>
+          <p class="rt">Development and validation of webcam-based software for real-time forward head posture monitoring: a preliminary usability and perceived effectiveness study</p>
+          <p class="rm">Yun-Hee Sung · Journal of Exercise Rehabilitation 2026;22(6):320–327 · <a href="https://doi.org/10.12965/jer.2653200.600" target="_blank" rel="noopener">doi:10.12965/jer.2653200.600</a></p>
+          <p class="rd">웹캠 기반 실시간 거북목 모니터링 소프트웨어의 타당도와 사용성·체감 효과를 확인한 연구. 실시간 웹캠 코칭 흐름의 근거로 참고했습니다.</p>
+        </li>
+        <li>
+          <p class="rt">미디어파이프 기반 모션인식을 이용한 자세 불균형 분석 및 교정 시스템</p>
+          <p class="rm">하호진 · 한국정보기술학회논문지(JKIIT) 2026;24(6):283–290 · <a href="https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003352350" target="_blank" rel="noopener">KCI ART003352350</a></p>
+          <p class="rd">귀–어깨 랜드마크로 좌우 편위(LPI)·어깨 기울기·전방 이동 거리·두개척추각(CVA)을 함께 분석해 측정 오차율 5% 이내의 실시간 처리를 확인했습니다. 지표 구성의 근거로 참고했습니다.</p>
+        </li>
+        <li>
+          <p class="rt">AutoMCA: A Robust Approach for Automatic Measurement of Cranial Angles</p>
+          <p class="rm">Chen J, Wang Y, Shi X, Luximon Y · Automation 2025;6(4):88 · <a href="https://doi.org/10.3390/automation6040088" target="_blank" rel="noopener">doi:10.3390/automation6040088</a></p>
+          <p class="rd">MediaPipe Pose로 목 각도(CVA·CRA)를 자동 측정해 수동 측정과 높은 상관(r&gt;0.98)을 보인 연구. 사진 1장 스캔의 CVA 계산에 참고했습니다.</p>
+        </li>
+        <li>
+          <p class="rt">Psychometric Proprieties of a Mobile Application to Measure the Craniovertebral Angle: a Validation and Reliability Study</p>
+          <p class="rm">Gallego-Izquierdo T, Arroba-Díaz E, García-Ascoz G, et al. · Int J Environ Res Public Health 2020;17(18):6521 · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7559098/" target="_blank" rel="noopener">PMC7559098</a></p>
+          <p class="rd">스마트폰 앱으로 측정한 CVA의 신뢰도(ICC 0.83~0.89)와 CVA 50° 미만을 거북목 기준으로 삼는 근거를 제시했습니다. 민감도 3단계(45·48·50°) 기준의 바탕입니다.</p>
+        </li>
+        <li>
+          <p class="rt">MediaPipe 기반 실시간 학습 자세 인식 및 교정 피드백 시스템</p>
+          <p class="rm">하정훈, 이유나, 김성원, 최봉준 · 인공지능융합기술연구 2025;5(4):249–255 · <a href="https://doi.org/10.23374/jaict.2025.5.4.009" target="_blank" rel="noopener">doi:10.23374/jaict.2025.5.4.009</a></p>
+          <p class="rd">MediaPipe로 앉은 자세를 실시간 인식해 경고 피드백을 주고, 자세별 유지 시간을 보여 주는 시스템. 경고·유지율 기록 설계에 참고했습니다.</p>
+        </li>
+        <li>
+          <p class="rt">Real-Time Workout Posture Correction using OpenCV and MediaPipe</p>
+          <p class="rm">권예진, 김동호 · 한국정보기술학회논문지(JKIIT) 2022;20(1):199–208 · <a href="https://doi.org/10.14801/jkiit.2022.20.1.199" target="_blank" rel="noopener">doi:10.14801/jkiit.2022.20.1.199</a> · <a href="https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11026768" target="_blank" rel="noopener">DBpia NODE11026768</a></p>
+          <p class="rd">MediaPipe 랜드마크로 몸의 각도를 계산해 화면 문구와 음성으로 실시간 자세 교정을 안내한 연구. 화면·음성 피드백 방식에 참고했습니다.</p>
+        </li>
+      </ul>
+      <h3 class="sub-h">설계 흐름을 참고한 오픈소스 3곳</h3>
+      <ul class="oss">
+        <li>
+          <p class="ot"><a href="https://github.com/LinklyAI/upright" target="_blank" rel="noopener">LinklyAI/upright</a></p>
+          <p class="od">브라우저 전용 자세 리마인더: 3초 캘리브레이션, 3초 지속 시 알림·1.5초 회복 시 해제, 민감도 3단계, 20-20-20 눈 휴식과 45분 앉은 시간 알림, 기기 밖으로 데이터를 보내지 않는 구조.</p>
+        </li>
+        <li>
+          <p class="ot"><a href="https://github.com/kong33/forward_head_posture_detect_application" target="_blank" rel="noopener">kong33/forward_head_posture_detect_application</a></p>
+          <p class="od">전면 카메라만으로 거북목(CVA)을 추정하고 민감도 3단계(여유 45°·보통 48°·엄격 50°)를 두는 방식. 영상·사진을 서버로 보내지 않는 처리 방향.</p>
+        </li>
+        <li>
+          <p class="ot"><a href="https://github.com/sahil-m416/posture-guard" target="_blank" rel="noopener">sahil-m416/posture-guard</a></p>
+          <p class="od">MediaPipe Pose 기반 로컬 자세 모니터링: 개인 기준선 캘리브레이션, 세션 통계(경고 횟수·세션 시간·바른 자세 비율), 스켈레톤 오버레이.</p>
+        </li>
+      </ul>
+      <p class="disclaimer">세 곳의 코드는 가져다 쓰지 않았고, 기능 구성과 흐름만 참고해 새로 작성했습니다.</p>
+    </div>
+  </section>
+
+  <!-- 10. 개인정보 띠 -->
+  <section class="band-dark" id="privacy" aria-labelledby="privacy-title">
+    <div class="wrap">
+      <h2 id="privacy-title">카메라 영상은 서버로 전송되지 않고 100% 기기 브라우저 안에서만 처리됩니다</h2>
+      <p class="lead-dark">영상은 브라우저 안에서 관절 좌표를 찾는 데만 쓰고 곧바로 버립니다. 화면 캡처도, 영상 파일도 남기지 않습니다. 사진·기준 자세·기록은 이 기기의 브라우저 저장소에만 남고, JSON 백업으로 직접 내보내거나 지우기 전까지 밖으로 나가지 않습니다.</p>
+      <ul>
+        <li><strong>100% 기기 내 처리</strong><span>자세 인식 모델을 불러오는 것 외에는 외부와 통신하지 않습니다. 서버가 없습니다.</span></li>
+        <li><strong>저장은 이 브라우저에만</strong><span>기준 자세·설정·일별 기록·사진 스캔 기록은 localStorage에만 저장됩니다.</span></li>
+        <li><strong>언제든 지우기</strong><span>기록·리포트 탭에서 JSON 내보내기·불러오기·전체 초기화를 할 수 있습니다.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 11. 설치 -->
+  <section class="sec" id="install" aria-labelledby="install-title">
+    <div class="wrap install-wrap">
+      <div>
+        <h2 id="install-title">홈 화면에 두고 필요할 때 여세요</h2>
+        <p class="lead">브라우저 주소로 열어도 되고, 홈 화면에 설치하면 앱처럼 전체 화면으로 열립니다. 한 번 불러온 자세 인식 모델은 브라우저가 보관합니다.</p>
+        <ul class="install-grid">
+          <li><h3>안드로이드 크롬</h3><p>주소를 연 뒤 오른쪽 위 메뉴에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 누릅니다.</p></li>
+          <li><h3>아이폰 사파리</h3><p>하단 공유 버튼을 누르고 ‘홈 화면에 추가’를 고릅니다.</p></li>
+          <li><h3>PC</h3><p>주소창의 설치 아이콘을 누르거나, 내려받은 단독 HTML 파일을 두 번 눌러 엽니다.</p></li>
+        </ul>
+        <p class="hero-meta">주소: hakmin0509.github.io/posture-coach</p>
+      </div>
+      <figure class="shot-fig">
+        <img class="phone-shot" src="./assets/intro/shot-mobile-390.png" width="390" height="844" alt="휴대폰 화면에서 체험 시뮬레이션의 거북목 자세를 경고하는 자세 교정 코치 앱.">
+        <figcaption class="center" style="text-align:center">휴대폰 화면(390px) · 하단 탭 바로 이동합니다</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 12. FAQ -->
+  <section class="sec sec-tint" id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <h2 id="faq-title">자주 묻는 질문</h2>
+      <div class="faq">
+        <details>
+          <summary>카메라 영상이 어디로 전송되나요?</summary>
+          <p>전송되지 않습니다. 카메라 영상은 브라우저 안에서 자세 관절 좌표를 찾는 데만 쓰고 곧바로 버립니다. 화면 캡처나 영상 파일을 저장하지 않으며, 서버도 없습니다.</p>
+        </details>
+        <details>
+          <summary>마이크나 카메라 권한이 왜 필요한가요?</summary>
+          <p>실시간 코칭을 켤 때만 카메라 권한을 요청합니다. 권한을 거부해도 체험 시뮬레이션과 사진 스캔은 그대로 쓸 수 있습니다.</p>
+        </details>
+        <details>
+          <summary>수치가 의학적으로 정확한가요?</summary>
+          <p>사진·카메라 속 관절 위치로 계산한 참고용 추정치입니다. 생활 습관 및 자세 관리 참고용 도구이며, 의료 진단·치료나 질병 완치를 위한 기기가 아닙니다. 통증이 이어지면 의료기관에 상담하세요.</p>
+        </details>
+        <details>
+          <summary>실시간 코칭은 어떤 자세로 앉아야 잘 측정되나요?</summary>
+          <p>카메라는 가슴 높이에서 정면을 보게 두고, 머리부터 골반(가능하면 무릎·발목)까지 화면에 들어오게 앉으세요. 바른 자세로 3초 등록을 해 두면 카메라 거리·각도·체형 차이가 상쇄됩니다. 옆모습은 사진 스캔에서 정밀하게 봅니다.</p>
+        </details>
+        <details>
+          <summary>3초 등록(캘리브레이션)은 무엇인가요?</summary>
+          <p>지금 앉은 바른 자세를 개인 기준으로 저장하는 단계입니다. 이후 측정값은 이 기준과의 차이로 계산되며 이 기기 브라우저에만 저장됩니다. 다시 눌러 언제든 새로 등록할 수 있습니다.</p>
+        </details>
+        <details>
+          <summary>인터넷이 없을 때도 되나요?</summary>
+          <p>홈 화면에 설치(PWA)하면 앱 화면은 오프라인에서도 열립니다. 자세 인식 모델을 처음 불러올 때는 인터넷이 필요하고, 한 번 불러오면 브라우저가 캐시에 보관합니다. 모델을 못 불러오면 체험 시뮬레이션은 그대로 동작합니다.</p>
+        </details>
+        <details>
+          <summary>기록은 어디에 저장되고 어떻게 지우나요?</summary>
+          <p>기준 자세·설정·일별 기록·사진 스캔 기록은 모두 이 브라우저의 localStorage에만 저장됩니다. 기록·리포트 탭에서 JSON 내보내기·불러오기·전체 초기화를 할 수 있습니다.</p>
+        </details>
+      </div>
+      <p class="disclaimer"><strong>꼭 알아 두세요</strong>: 자세 교정 코치는 생활 습관 및 자세 관리 참고용 도구입니다. 의료 진단·치료·질병 완치를 위한 의료기기가 아니며, 측정값은 사진·카메라 환경에 따라 달라질 수 있습니다.</p>
+    </div>
+  </section>
+
+  <!-- 13. 마무리 -->
+  <section class="cta" aria-labelledby="cta-title">
+    <div class="wrap">
+      <h2 id="cta-title">지금 앉은 자세부터 한 번 봐 보세요</h2>
+      <p>카메라를 켜거나 체험 시뮬레이션을 누르면 바로 시작됩니다. 무료이고 가입도 필요 없습니다.</p>
+      <a class="btn btn-primary" href="https://hakmin0509.github.io/posture-coach/">자세 교정 코치 열기</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>자세 교정 코치 · 생활 습관 및 자세 관리 참고용 도구</span>
+    <span><a href="https://hakmin0509.github.io/posture-coach/">앱 열기</a> · <a href="https://hakmin0509.github.io/apps/">앱 모음</a> · 카메라 영상은 기기 브라우저 안에서만 처리됩니다</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var els = Array.prototype.slice.call(document.querySelectorAll('[data-reveal]'));
+  if (!('IntersectionObserver' in window)) { els.forEach(function(el){ el.classList.add('in'); }); return; }
+  var pending = els.slice();
+  function reveal(el){
+    if (!el.classList.contains('in')) { el.classList.add('in'); io.unobserve(el); }
+    var i = pending.indexOf(el); if (i >= 0) pending.splice(i, 1);
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if (e.isIntersecting) reveal(e.target); });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+  els.forEach(function(el){ io.observe(el); });
+  // 빠르게 건너뛴 요소도 한 번에 드러나게 한다
+  function sweep(){
+    var vh = window.innerHeight || 800;
+    pending.slice().forEach(function(el){ if (el.getBoundingClientRect().top < vh * 0.94) reveal(el); });
+  }
+  window.addEventListener('scroll', sweep, { passive: true });
+  window.addEventListener('resize', sweep);
+  sweep();
+  setTimeout(function(){ els.forEach(function(el){ if (!el.classList.contains('in')) el.classList.add('in'); }); }, 3000);
+})();
+</script>
+</body>
+</html>
