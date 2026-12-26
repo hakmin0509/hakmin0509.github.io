@@ -1,0 +1,2211 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F1F2F3">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0F1114">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="신발 뒤굽 사진과 걸음 수로 교체·수선 타이밍을 알려 주는 슈케어 AI. 남은 수명 게이지, 마모율 측정, 양호·밑창 수선·즉시 교체 3단계 판정, 1080×1350 공유 리포트, 논문 5편 근거.">
+<meta name="app-version" content="v1.0">
+<title>슈케어 AI · 신발 교체·수선 타이밍</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="슈케어 AI">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23B0491D'/%3E%3Cpath d='M9 19a7 7 0 1 1 14 0' fill='none' stroke='%23fff' stroke-width='2.8' stroke-linecap='round'/%3E%3Crect x='7' y='22' width='18' height='4' rx='2' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme: light dark;
+  --sans: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ground: #F1F2F3;
+  --card: #FFFFFF;
+  --fill: #E7E9EC;
+  --fill-2: #D5D9DE;
+  --text: #16181B;
+  --quiet: #414952;
+  --faint: #5C6670;
+  --line: rgba(22, 24, 27, .10);
+  --line-2: rgba(22, 24, 27, .22);
+  --accent: #A8481C;
+  --accent-strong: #85350F;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #F8E6DA;
+  --accent-on-soft: #762D0C;
+  --ok: #1B6E4C;
+  --ok-soft: #DFF1E8;
+  --ok-ink: #0E4A31;
+  --warn: #7A5100;
+  --warn-soft: #FAEDD3;
+  --warn-ink: #593B00;
+  --bad: #A8281F;
+  --bad-soft: #FAE4E1;
+  --bad-ink: #7C1A13;
+  --shadow: 0 1px 2px rgba(22, 24, 27, .05), 0 8px 24px rgba(22, 24, 27, .06);
+  --r-card: 20px;
+  --r-btn: 14px;
+  --tabbar-h: 62px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ground: #0F1114;
+    --card: #191C20;
+    --fill: #24282E;
+    --fill-2: #3A414A;
+    --text: #F1F3F5;
+    --quiet: #C4CAD2;
+    --faint: #A0A9B4;
+    --line: rgba(255, 255, 255, .10);
+    --line-2: rgba(255, 255, 255, .22);
+    --accent: #F08A5B;
+    --accent-strong: #F7A67E;
+    --accent-ink: #2A1004;
+    --accent-soft: rgba(240, 138, 91, .16);
+    --accent-on-soft: #F7A67E;
+    --ok: #5ED3A2;
+    --ok-soft: rgba(94, 211, 162, .14);
+    --ok-ink: #8BE5BE;
+    --warn: #E8AC4C;
+    --warn-soft: rgba(240, 182, 87, .14);
+    --warn-ink: #F6CB84;
+    --bad: #FF8E80;
+    --bad-soft: rgba(255, 142, 128, .14);
+    --bad-ink: #FFB0A6;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 8px 24px rgba(0, 0, 0, .3);
+  }
+}
+*, *::before, *::after{ box-sizing: border-box; }
+html{ -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+body{
+  margin: 0; background: var(--ground); color: var(--text);
+  font-family: var(--sans); font-size: 16px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased; word-break: keep-all;
+}
+body.modal-open{ overflow: hidden; }
+h1, h2, h3, p, ul, ol, dl, dd, dt, figure{ margin: 0; }
+ul, ol{ padding: 0; list-style: none; }
+img{ max-width: 100%; display: block; }
+button, input, select, textarea{ font: inherit; color: inherit; }
+button{ cursor: pointer; }
+a{ color: inherit; }
+::selection{ background: var(--accent-soft); color: var(--accent-on-soft); }
+:focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden]{ display: none !important; }
+.sr-only{ position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ── 상단 바 ─────────────────────────────── */
+.topbar{ position: sticky; top: 0; z-index: 20; background: var(--ground); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top); }
+.topbar-in{ max-width: 720px; margin: 0 auto; height: 58px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.brand{ display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-mark{ width: 36px; height: 36px; border-radius: 11px; background: var(--accent); display: grid; place-items: center; flex-shrink: 0; }
+.brand-text{ min-width: 0; }
+.brand-name{ font-size: 17px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap; }
+.brand-sub{ font-size: 12px; color: var(--faint); line-height: 1.3; white-space: nowrap; }
+.topbar-act{ display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.lang-btn{ min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--card); font-size: 13px; font-weight: 700; white-space: nowrap; transition: transform 140ms var(--ease-out); }
+.lang-btn:active{ transform: scale(.97); }
+.icon-btn{ width: 44px; height: 44px; border-radius: 12px; border: 0; background: transparent; display: grid; place-items: center; color: var(--text); flex-shrink: 0; transition: transform 140ms var(--ease-out), background-color 160ms ease; }
+.icon-btn:active{ transform: scale(.94); }
+.icon-btn svg{ width: 22px; height: 22px; }
+@media (hover: hover) and (pointer: fine){
+  .icon-btn:hover{ background: var(--fill); }
+  .lang-btn:hover{ border-color: var(--accent); }
+}
+@media (max-width: 359px){ .brand-sub{ display: none; } }
+
+/* ── 본문 ───────────────────────────────── */
+main{ --main-pad: 20px; max-width: 720px; margin: 0 auto; padding: 16px var(--main-pad) calc(var(--tabbar-h) + 44px + env(safe-area-inset-bottom)); }
+.view{ display: flex; flex-direction: column; gap: 16px; }
+.page-head h1{ font-size: 25px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; text-wrap: balance; }
+.page-head .lead{ margin-top: 8px; font-size: 15px; color: var(--quiet); max-width: 56ch; text-wrap: pretty; }
+@media (max-width: 359px){ main{ --main-pad: 14px; } .topbar-in{ padding: 0 14px; } }
+
+.block{ background: var(--card); border-radius: var(--r-card); padding: 18px; box-shadow: var(--shadow); }
+.block-head{ display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.block-title{ font-size: 17px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.35; }
+.block-title + .hint{ margin-top: 4px; }
+.block-head + *{ margin-top: 0; }
+
+.btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 20px; border-radius: var(--r-btn);
+  border: 1.5px solid transparent; font-size: 16px; font-weight: 700; line-height: 1.2;
+  text-decoration: none; text-align: center; touch-action: manipulation;
+  transition: transform 140ms var(--ease-out), background-color 160ms ease, border-color 160ms ease;
+}
+.btn:active{ transform: scale(.97); }
+.btn:disabled{ opacity: .55; cursor: default; }
+.btn-primary{ background: var(--accent); color: var(--accent-ink); }
+.btn-line{ background: transparent; color: var(--text); border-color: var(--line-2); }
+.btn-sm{ min-height: 44px; padding: 0 14px; font-size: 14px; border-radius: 12px; }
+.btn-block{ width: 100%; }
+@media (hover: hover) and (pointer: fine){
+  .btn-line:hover{ border-color: var(--accent); color: var(--accent-strong); }
+  .btn-primary:hover{ background: var(--accent-strong); }
+}
+.text-btn{
+  min-height: 44px; padding: 0 8px; border: 0; background: transparent; border-radius: 10px;
+  color: var(--accent-strong); font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
+}
+.hint{ font-size: 13px; color: var(--faint); line-height: 1.5; margin-top: 8px; text-wrap: pretty; }
+.tip{ display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--quiet); line-height: 1.55; text-wrap: pretty; }
+.tip svg{ width: 18px; height: 18px; flex-shrink: 0; margin-top: 1px; color: var(--accent); }
+
+/* ── 빈 상태 ─────────────────────────────── */
+.empty{ background: var(--card); border-radius: var(--r-card); padding: 26px 20px; box-shadow: var(--shadow); }
+.empty h1{ font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; text-wrap: balance; }
+.empty p{ margin-top: 8px; font-size: 15px; color: var(--quiet); text-wrap: pretty; }
+.empty-cta{ margin-top: 18px; display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.steps-guide{ margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+.steps-guide li{ display: flex; gap: 10px; font-size: 14px; color: var(--quiet); line-height: 1.5; }
+.steps-guide li svg{ width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; color: var(--accent); }
+
+/* ── 신발장 히어로 ───────────────────────── */
+.hero-card{ background: var(--card); border-radius: var(--r-card); padding: 20px 18px 18px; box-shadow: var(--shadow); }
+.hero-top{ display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.hero-name{ font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; overflow-wrap: anywhere; }
+.hero-meta{ margin-top: 2px; font-size: 13px; color: var(--faint); }
+.gauge{ margin-top: 14px; }
+.gauge-head{ display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.gauge-label{ font-size: 14px; font-weight: 600; color: var(--quiet); }
+.gauge-num{ font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -0.02em; font-size: 15px; color: var(--quiet); }
+.gauge-num b{ font-size: 46px; line-height: 1; color: var(--text); letter-spacing: -0.03em; }
+.meter{ position: relative; height: 14px; border-radius: 999px; background: var(--fill); margin-top: 10px; overflow: hidden; }
+.meter-fill{ height: 100%; border-radius: 999px; background: var(--ok); transition: width 450ms var(--ease-out), background-color 200ms ease; }
+.meter-fill[data-level="warn"]{ background: var(--warn); }
+.meter-fill[data-level="bad"]{ background: var(--bad); }
+.gauge-foot{ display: flex; align-items: baseline; gap: 8px 10px; margin-top: 10px; flex-wrap: wrap; }
+.dday-cap{ font-size: 13px; color: var(--faint); }
+.dday{ font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.ddate{ font-size: 13px; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.stat-row{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.stat-row dt{ font-size: 13px; color: var(--faint); }
+.stat-row dd{ margin-top: 2px; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.hero-cta{ margin-top: 16px; }
+
+/* ── 걸음 수 ─────────────────────────────── */
+.step-chips{ display: flex; flex-wrap: wrap; gap: 8px; }
+.chip{
+  min-height: 46px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2);
+  background: var(--card); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums;
+  touch-action: manipulation; transition: transform 140ms var(--ease-out), border-color 160ms ease, background-color 160ms ease;
+}
+.chip:active{ transform: scale(.96); }
+@media (hover: hover) and (pointer: fine){ .chip:hover{ border-color: var(--accent); background: var(--accent-soft); color: var(--accent-on-soft); } }
+.inline-form{ display: flex; gap: 8px; margin-top: 10px; }
+.inline-form input{
+  flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border-radius: 12px;
+  border: 1.5px solid var(--line-2); background: var(--ground); font-size: 16px; font-variant-numeric: tabular-nums;
+}
+.inline-form .btn{ flex-shrink: 0; }
+
+/* ── 신발장 목록 ─────────────────────────── */
+.shoe-list{ display: flex; flex-direction: column; }
+.shoe-row{ display: flex; align-items: center; gap: 4px; padding: 4px 0; border-top: 1px solid var(--line); }
+.shoe-row:first-child{ border-top: 0; padding-top: 0; }
+.shoe-pick{
+  flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "line pct" "meta pct" "meter meter";
+  column-gap: 12px; row-gap: 5px; align-items: center; text-align: left;
+  border: 0; background: transparent; padding: 10px 12px; border-radius: 14px;
+  transition: background-color 160ms ease;
+}
+.shoe-pick[aria-pressed="true"]{ background: var(--accent-soft); }
+.shoe-line{ grid-area: line; display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.shoe-name{ font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.shoe-type{ font-size: 12px; font-weight: 600; color: var(--quiet); border: 1px solid var(--line-2); border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.shoe-pick[aria-pressed="true"] .shoe-type{ color: var(--accent-on-soft); border-color: var(--accent-on-soft); }
+.shoe-pct{ grid-area: pct; font-size: 13px; font-weight: 600; color: var(--quiet); font-variant-numeric: tabular-nums; align-self: center; }
+.shoe-pct b{ font-size: 22px; font-weight: 800; letter-spacing: -0.02em; color: var(--text); }
+.shoe-pct[data-level="warn"] b{ color: var(--warn-ink); }
+.shoe-pct[data-level="bad"] b{ color: var(--bad-ink); }
+.shoe-meta{ grid-area: meta; font-size: 13px; color: var(--faint); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.mini-meter{ grid-area: meter; display: block; height: 6px; border-radius: 999px; background: var(--fill); overflow: hidden; }
+.mini-meter i{ display: block; height: 100%; border-radius: 999px; background: var(--ok); }
+.mini-meter[data-level="warn"] i{ background: var(--warn); }
+.mini-meter[data-level="bad"] i{ background: var(--bad); }
+
+/* ── 뒤굽 측정 ───────────────────────────── */
+.field-label{ display: block; font-size: 14px; font-weight: 600; color: var(--quiet); margin-bottom: 6px; }
+.field-label b{ color: var(--text); font-variant-numeric: tabular-nums; }
+.select{
+  width: 100%; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--line-2);
+  background: var(--card); font-size: 16px;
+}
+.drop{ border: 1.5px dashed var(--line-2); border-radius: var(--r-card); background: var(--card); padding: 24px 16px; text-align: center; }
+.drop-title{ font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+.drop-btns{ display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.drop-btns .btn{ flex: 1 1 140px; min-height: 48px; font-size: 15px; cursor: pointer; }
+.drop .text-btn{ margin-top: 6px; }
+.stage-tools{ display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font-size: 13px; color: var(--quiet); }
+.lg{ display: inline-block; width: 16px; height: 0; border-top: 3px solid var(--text); margin-right: 6px; vertical-align: middle; }
+.lg-top{ border-top: 3px dashed var(--accent); }
+.lg-base{ border-top: 3px solid var(--text); }
+.lg-worn{ width: 10px; height: 10px; border-top: 0; border-radius: 50%; background: var(--accent); vertical-align: -1px; }
+.canvas-wrap{ display: flex; justify-content: center; background: #111; border-radius: 16px; padding: 0; overflow: hidden; }
+.canvas-wrap canvas{ display: block; max-width: 100%; touch-action: none; cursor: grab; }
+.canvas-wrap canvas:active{ cursor: grabbing; }
+.stage-btns{ display: flex; gap: 4px; justify-content: flex-end; margin-top: 2px; }
+.zone-override{ margin-top: 10px; display: flex; align-items: center; gap: 10px; }
+.zone-override label{ font-size: 13px; color: var(--quiet); font-weight: 600; white-space: nowrap; }
+.zone-override .select{ min-height: 44px; font-size: 15px; flex: 1; }
+
+.result-card{ background: var(--card); border-radius: var(--r-card); padding: 18px; box-shadow: var(--shadow); }
+.result-main{ display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.result-label{ font-size: 14px; font-weight: 600; color: var(--quiet); }
+.result-num{ font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.result-num b{ font-size: 46px; line-height: 1; letter-spacing: -0.03em; }
+.kv{ margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.kv-row{ display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.kv dt{ font-size: 13px; color: var(--faint); }
+.kv dd{ font-size: 16px; font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+.kv-2{ display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+.kv-2 dt{ display: block; }
+.kv-2 dd{ margin-top: 2px; text-align: left; font-variant-numeric: tabular-nums; }
+.kv-2 input[type="number"]{
+  width: 100%; min-height: 42px; padding: 0 10px; border-radius: 10px; border: 1.5px solid var(--line-2);
+  background: var(--ground); font-size: 16px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums;
+}
+.manual-body{ display: flex; flex-direction: column; gap: 4px; }
+.manual-body .field-label{ margin-top: 10px; }
+.range{ width: 100%; height: 44px; accent-color: var(--accent); }
+.ai-box{ display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.ai-box p{ font-size: 14px; color: var(--quiet); line-height: 1.55; text-wrap: pretty; }
+.ai-out{ margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: pretty; }
+.ai-out[data-kind="loading"]{ color: var(--quiet); }
+.ai-out[data-kind="error"]{ color: var(--bad-ink); }
+.ai-stamp{ display: block; margin-top: 8px; font-size: 12px; color: var(--faint); white-space: normal; }
+
+/* ── 판정 ────────────────────────────────── */
+.shoe-chips{ display: flex; gap: 8px; overflow-x: auto; padding: 2px var(--main-pad) 4px; margin: 0 calc(var(--main-pad) * -1); scrollbar-width: none; }
+.shoe-chips::-webkit-scrollbar{ display: none; }
+.chip-btn{
+  flex-shrink: 0; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2);
+  background: var(--card); font-size: 14px; font-weight: 700; transition: transform 140ms var(--ease-out);
+}
+.chip-btn:active{ transform: scale(.97); }
+.chip-btn[aria-pressed="true"]{ background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.verdict-card{ background: var(--card); border-radius: var(--r-card); padding: 20px 18px; box-shadow: var(--shadow); }
+.verdict-top{ display: flex; align-items: center; gap: 12px; }
+.verdict-icon{ width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: var(--ok-soft); color: var(--ok-ink); }
+.verdict-icon svg{ width: 26px; height: 26px; }
+.verdict-card[data-v="repair"] .verdict-icon{ background: var(--warn-soft); color: var(--warn-ink); }
+.verdict-card[data-v="replace"] .verdict-icon{ background: var(--bad-soft); color: var(--bad-ink); }
+.verdict-label{ font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; color: var(--ok-ink); text-wrap: balance; }
+.verdict-card[data-v="repair"] .verdict-label{ color: var(--warn-ink); }
+.verdict-card[data-v="replace"] .verdict-label{ color: var(--bad-ink); }
+.verdict-sub{ margin-top: 12px; font-size: 15px; color: var(--quiet); text-wrap: pretty; }
+.verdict-reason{ margin-top: 6px; font-size: 14px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.bd{ display: flex; flex-direction: column; }
+.bd-row{ display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.bd-row:first-child{ border-top: 0; padding-top: 0; }
+.bd-row:last-child{ padding-bottom: 0; }
+.bd-row dt{ color: var(--quiet); flex-shrink: 0; }
+.bd-row dd{ font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.todo li{ display: flex; gap: 10px; padding: 10px 0; font-size: 15px; line-height: 1.55; border-top: 1px solid var(--line); text-wrap: pretty; }
+.todo li:first-child{ border-top: 0; padding-top: 0; }
+.todo li:last-child{ padding-bottom: 0; }
+.todo svg{ width: 18px; height: 18px; flex-shrink: 0; margin-top: 3px; color: var(--accent); }
+
+/* ── 근거 ────────────────────────────────── */
+.paper{ padding: 16px 0; border-top: 1px solid var(--line); }
+.paper:first-child{ border-top: 0; padding-top: 0; }
+.paper:last-child{ padding-bottom: 0; }
+.paper h3{ font-size: 16px; font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; text-wrap: pretty; overflow-wrap: anywhere; }
+.paper .src{ margin-top: 4px; font-size: 13px; color: var(--faint); }
+.paper .find{ margin-top: 8px; font-size: 15px; line-height: 1.6; text-wrap: pretty; }
+.paper a{ display: inline-block; margin-top: 6px; min-height: 32px; padding: 4px 0; font-size: 14px; font-weight: 700; color: var(--accent-strong); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.guide-list{ display: flex; flex-direction: column; gap: 10px; }
+.guide-list li{ font-size: 15px; line-height: 1.6; color: var(--text); padding-left: 14px; position: relative; text-wrap: pretty; }
+.guide-list li::before{ content: ""; position: absolute; left: 0; top: 10px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.guide-list li + li{ padding-top: 10px; border-top: 1px solid var(--line); }
+.guide-list li + li::before{ top: 20px; }
+.foot-links{ display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
+
+/* ── 하단 탭바 ───────────────────────────── */
+.tabbar{ position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.tabbar-in{ max-width: 720px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+.tab{
+  min-height: 60px; border: 0; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; padding: 6px 4px; font-size: 12px; font-weight: 600; color: var(--faint); white-space: nowrap;
+  touch-action: manipulation; transition: transform 140ms var(--ease-out), color 160ms ease;
+}
+.tab:active{ transform: scale(.96); }
+.tab[aria-selected="true"]{ color: var(--accent-strong); font-weight: 800; }
+.tab svg{ width: 24px; height: 24px; }
+
+/* ── 모달 ────────────────────────────────── */
+.modal{ position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+.modal-backdrop{ position: absolute; inset: 0; background: rgba(8, 10, 12, .58); }
+.sheet{
+  position: relative; width: 100%; max-width: 720px; max-height: 92dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  background: var(--card); border-radius: 22px 22px 0 0; padding: 18px 20px calc(24px + env(safe-area-inset-bottom));
+  box-shadow: 0 -8px 32px rgba(0, 0, 0, .24);
+  transform: translateY(16px); opacity: 0; transition: transform 300ms var(--ease-drawer), opacity 200ms var(--ease-out);
+}
+.modal.open .sheet{ transform: none; opacity: 1; }
+.sheet:focus{ outline: none; }
+.sheet-head{ display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.sheet-title{ font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+.sheet-close{ width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--fill); display: grid; place-items: center; flex-shrink: 0; transition: transform 140ms var(--ease-out); }
+.sheet-close:active{ transform: scale(.94); }
+.sheet-close svg{ width: 20px; height: 20px; }
+.field{ margin-top: 14px; }
+.field input[type="text"], .field input[type="number"], .field input[type="date"], .field input[type="password"], .field select{
+  width: 100%; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1.5px solid var(--line-2);
+  background: var(--ground); font-size: 16px;
+}
+.field input[type="password"]{ letter-spacing: 0.04em; }
+.seg{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.seg-4{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.seg button{
+  min-height: 46px; padding: 4px 8px; border-radius: 12px; border: 1.5px solid var(--line-2); background: var(--card);
+  font-size: 15px; font-weight: 700; transition: transform 140ms var(--ease-out), border-color 160ms ease, background-color 160ms ease;
+}
+.seg button:active{ transform: scale(.97); }
+.seg button[aria-pressed="true"]{ border-color: var(--accent); background: var(--accent-soft); color: var(--accent-on-soft); }
+.form-actions{ display: flex; gap: 10px; margin-top: 22px; }
+.form-actions .btn{ flex: 1; }
+.danger-btn{
+  width: 100%; min-height: 48px; margin-top: 22px; border-radius: var(--r-btn); border: 1.5px solid var(--bad);
+  background: transparent; color: var(--bad-ink); font-size: 15px; font-weight: 700;
+}
+.confirm-text{ font-size: 15px; color: var(--quiet); line-height: 1.6; text-wrap: pretty; }
+.report-img{ width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line); }
+.report-actions{ display: flex; gap: 10px; margin-top: 14px; }
+.report-actions .btn{ flex: 1; }
+.report-actions a.btn{ text-decoration: none; }
+
+/* ── 토스트 ──────────────────────────────── */
+.toast{
+  position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + 20px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 10px); z-index: 80; max-width: calc(100vw - 40px);
+  background: #1E2227; color: #F3F5F7; padding: 12px 18px; border-radius: 999px;
+  font-size: 14px; font-weight: 600; text-align: center; opacity: 0; pointer-events: none;
+  transition: opacity 300ms ease, transform 300ms var(--ease-out);
+}
+.toast.show{ opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-color-scheme: dark){ .toast{ background: #F1F3F5; color: #16181B; } }
+
+@media (prefers-reduced-motion: reduce){
+  .meter-fill{ transition: background-color 200ms ease; }
+  .sheet{ transition: opacity 200ms ease; transform: none; }
+  .toast{ transition: opacity 200ms ease; }
+  .btn:active, .chip:active, .tab:active, .icon-btn:active, .lang-btn:active, .chip-btn:active, .seg button:active, .sheet-close:active{ transform: none; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 32 32" fill="none"><path d="M8 18.5a8 8 0 1 1 16 0" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/><path d="M8 18.5a8 8 0 0 1 13.4-5.9" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="6" y="22" width="20" height="4.5" rx="2.25" fill="#fff"/></svg>
+      </span>
+      <div class="brand-text">
+        <p class="brand-name" data-i18n="brandName">슈케어 AI</p>
+        <p class="brand-sub" data-i18n="brandSub">신발 교체·수선 타이밍</p>
+      </div>
+    </div>
+    <div class="topbar-act">
+      <button id="langBtn" class="lang-btn" type="button" aria-label="언어 바꾸기">🇰🇷 한국어</button>
+      <button id="settingsBtn" class="icon-btn" type="button" aria-label="설정">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ═════════ 신발장 ═════════ -->
+  <section class="view" id="tab-shoes" aria-label="신발장">
+    <div class="empty" id="shoesEmpty" hidden>
+      <h1 data-i18n="emptyTitle">신발장이 비어 있어요</h1>
+      <p data-i18n="emptyLead">신발 한 켤레를 등록하면 걸음 수와 뒤굽 사진으로 교체·수선 시기를 알려 드려요.</p>
+      <div class="empty-cta">
+        <button id="emptyAddBtn" class="btn btn-primary btn-block" type="button" data-i18n="emptyAdd">첫 신발 등록하기</button>
+        <button id="emptyDemoBtn" class="btn btn-line btn-block" type="button" data-i18n="emptyDemo">샘플 신발로 둘러보기</button>
+      </div>
+      <ol class="steps-guide">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.8 2.8 0 0 0-4-4L4 16z"/></svg><span data-i18n="guide1">신발 별명·종류·목표 수명을 등록해요. 러닝화는 기본 600km예요.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 20l1-5 8-8 4 4-8 8z"/><path d="M13 9l2 2" /></svg><span data-i18n="guide2">뒤꿈치 뒤쪽 사진을 올려 굽 마모율과 편마모 방향을 재요.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M8.5 12l2.3 2.3 4.7-4.6"/></svg><span data-i18n="guide3">양호·밑창 수선·즉시 교체 3단계 판정과 공유 리포트를 받아요.</span></li>
+      </ol>
+    </div>
+
+    <div class="view" id="shoesMain" hidden>
+      <article class="hero-card" aria-live="polite">
+        <div class="hero-top">
+          <div>
+            <h1 class="hero-name" id="heroName">데일리 러너</h1>
+            <p class="hero-meta" id="heroMeta">러닝화</p>
+          </div>
+          <button id="editShoeBtn" class="text-btn" type="button" data-i18n="edit">편집</button>
+        </div>
+        <div class="gauge">
+          <div class="gauge-head">
+            <span class="gauge-label" data-i18n="remainLife">남은 수명</span>
+            <span class="gauge-num"><b id="heroRemain">100</b>%</span>
+          </div>
+          <div class="meter" id="heroMeter" role="img" aria-label="남은 수명 게이지">
+            <div class="meter-fill" id="heroMeterFill" style="width:100%"></div>
+          </div>
+          <div class="gauge-foot">
+            <span class="dday-cap" data-i18n="ddayCap">예상 교체·수선</span>
+            <span class="dday" id="heroDday">D−0</span>
+            <span class="ddate" id="heroDdate"></span>
+          </div>
+          <p class="hint" id="heroDdayNote"></p>
+        </div>
+        <dl class="stat-row">
+          <div><dt data-i18n="statKm">누적 거리</dt><dd id="heroKm">0 km</dd></div>
+          <div><dt data-i18n="statTarget">목표 수명</dt><dd id="heroTarget">600 km</dd></div>
+          <div><dt data-i18n="statWear">뒤굽 마모</dt><dd id="heroWear">미측정</dd></div>
+        </dl>
+        <div class="hero-cta">
+          <button id="goHeelBtn" class="btn btn-primary btn-block" type="button" data-i18n="goHeel">뒤굽 사진으로 마모 재기</button>
+        </div>
+      </article>
+
+      <section class="block" aria-labelledby="hSteps">
+        <h2 class="block-title" id="hSteps" data-i18n="stepsTitle">걸음 수 입력</h2>
+        <div class="step-chips" style="margin-top:12px">
+          <button class="chip" type="button" data-steps="5000" data-i18n="stepChip5">+5,000보</button>
+          <button class="chip" type="button" data-steps="10000" data-i18n="stepChip10">+10,000보</button>
+        </div>
+        <form class="inline-form" id="stepForm" novalidate>
+          <label class="sr-only" for="stepInput" data-i18n="stepInputPh">걸음 수 직접 입력</label>
+          <input id="stepInput" type="number" inputmode="numeric" min="1" step="100" placeholder="걸음 수 직접 입력" autocomplete="off">
+          <button class="btn btn-line" type="submit" data-i18n="stepAdd">추가</button>
+        </form>
+        <p class="hint" id="convHint"></p>
+      </section>
+
+      <section class="block" aria-labelledby="hRot">
+        <div class="block-head">
+          <h2 class="block-title" id="hRot" data-i18n="rotationTitle">내 신발장</h2>
+          <button id="addShoeBtn" class="btn btn-line btn-sm" type="button" data-i18n="addShoe">+ 신발 추가</button>
+        </div>
+        <ul class="shoe-list" id="shoeList"></ul>
+        <p class="tip" style="margin-top:12px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M12 8v4M12 15.5h.01"/></svg>
+          <span id="rotTip"></span>
+        </p>
+      </section>
+    </div>
+  </section>
+
+  <!-- ═════════ 뒤굽 측정 ═════════ -->
+  <section class="view" id="tab-heel" aria-label="뒤굽 마모 측정" hidden>
+    <div class="page-head">
+      <h1 data-i18n="heelTitle">뒤굽 마모 측정</h1>
+      <p class="lead" data-i18n="heelLead">뒤꿈치 뒤쪽 사진 위에 기준선 두 개와 가장 닳은 점을 맞추면 마모율과 편마모 방향을 계산해요.</p>
+    </div>
+
+    <div class="empty" id="heelNoShoe" hidden>
+      <h1 data-i18n="needShoeTitle">먼저 신발을 등록해 주세요</h1>
+      <p data-i18n="needShoeText">뒤굽 마모는 신발마다 따로 기록해요.</p>
+      <div class="empty-cta">
+        <button id="heelGoShoeBtn" class="btn btn-primary btn-block" type="button" data-i18n="emptyAdd">첫 신발 등록하기</button>
+      </div>
+    </div>
+
+    <div class="view" id="heelBody" hidden>
+      <div>
+        <label class="field-label" for="heelShoeSel" data-i18n="heelPickShoe">측정할 신발</label>
+        <select id="heelShoeSel" class="select"></select>
+      </div>
+
+      <div class="drop" id="heelDrop">
+        <p class="drop-title" data-i18n="heelDropTitle">뒤꿈치 뒤쪽 사진을 올려 주세요</p>
+        <p class="hint" data-i18n="heelDropHint">밝은 곳에서 신발을 뒤에서 수평으로 찍으면 더 정확해요. 사진은 이 기기 밖으로 나가지 않아요.</p>
+        <div class="drop-btns">
+          <label class="btn btn-primary" for="heelCamera" data-i18n="takePhoto">사진 찍기</label>
+          <input id="heelCamera" class="sr-only" type="file" accept="image/*" capture="environment">
+          <label class="btn btn-line" for="heelFile" data-i18n="pickAlbum">앨범에서 고르기</label>
+          <input id="heelFile" class="sr-only" type="file" accept="image/*">
+        </div>
+        <button id="heelDemoBtn" class="text-btn" type="button" data-i18n="tryDemo">예시 사진으로 해 보기</button>
+      </div>
+
+      <div class="view" id="heelStage" hidden>
+        <div class="canvas-wrap" id="heelCanvasWrap">
+          <canvas id="heelCanvas" tabindex="0" aria-label="뒤굽 사진과 마모 기준선 조절"></canvas>
+        </div>
+        <div>
+          <div class="stage-tools">
+            <span><i class="lg lg-top"></i><span data-i18n="lgTop">원래 굽 높이선</span></span>
+            <span><i class="lg lg-base"></i><span data-i18n="lgBase">안 닳은 바닥선</span></span>
+            <span><i class="lg lg-worn"></i><span data-i18n="lgWorn">가장 닳은 지점</span></span>
+          </div>
+          <p class="hint" data-i18n="heelDragHint">손잡이를 끌어 사진에 맞추세요. 값은 자동으로 저장돼요.</p>
+          <div class="zone-override">
+            <label for="heelZoneOverride" data-i18n="zoneOverrideLabel">방향 보정</label>
+            <select id="heelZoneOverride" class="select">
+              <option value="auto" data-i18n="zoneAuto">사진에서 자동</option>
+              <option value="lateral" data-i18n="zoneLateralShort">바깥쪽(외측)</option>
+              <option value="medial" data-i18n="zoneMedialShort">안쪽(내측)</option>
+              <option value="even" data-i18n="zoneEvenShort">균등·중앙</option>
+            </select>
+          </div>
+          <div class="stage-btns">
+            <button id="heelChangeBtn" class="text-btn" type="button" data-i18n="otherPhoto">다른 사진</button>
+            <button id="heelClearBtn" class="text-btn" type="button" data-i18n="clearPhoto">사진 지우기</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-card" id="heelResult">
+        <div class="result-main">
+          <span class="result-label" data-i18n="wearPctLabel">뒤굽 마모율</span>
+          <span class="result-num"><b id="wearPct">0</b>%</span>
+        </div>
+        <dl class="kv">
+          <div class="kv-row"><dt data-i18n="wearZoneLabel">편마모 방향</dt><dd id="wearZone">균등·중앙</dd></div>
+          <div class="kv-2">
+            <div><dt data-i18n="wearDepthLabel">마모 깊이</dt><dd id="wearDepth">약 0.0 mm</dd></div>
+            <div><label for="outsoleMm" data-i18n="outsoleLabel">굽 두께 기준(mm)</label><dd><input id="outsoleMm" type="number" inputmode="numeric" min="3" max="30" step="1" value="12"></dd></div>
+          </div>
+        </dl>
+        <p class="hint" id="wearNote" hidden></p>
+      </div>
+
+      <section class="block" id="manualPanel" aria-labelledby="hManual">
+        <h2 class="block-title" id="hManual" data-i18n="manualTitle">사진 없이 마모율 직접 입력</h2>
+        <div class="manual-body">
+          <label class="field-label" for="manualRange" style="margin-top:12px"><span data-i18n="manualPct">마모율</span> <b id="manualPctOut">0</b>%</label>
+          <input id="manualRange" class="range" type="range" min="0" max="100" step="1" value="0">
+          <label class="field-label" for="manualZoneSel" data-i18n="manualZoneLabel">편마모 방향</label>
+          <select id="manualZoneSel" class="select">
+            <option value="even" data-i18n="zoneEvenShort">균등·중앙</option>
+            <option value="lateral" data-i18n="zoneLateralShort">바깥쪽(외측)</option>
+            <option value="medial" data-i18n="zoneMedialShort">안쪽(내측)</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="block" aria-labelledby="hAi">
+        <h2 class="block-title" id="hAi" data-i18n="aiTitle">AI 사진 판독</h2>
+        <div class="ai-box" id="aiNoKey" style="margin-top:10px">
+          <p data-i18n="aiNoKeyText">Gemini 무료 API 키를 넣으면 사진과 수치를 AI가 한 번 더 판독해요. 키는 이 기기에만 저장됩니다.</p>
+          <button id="aiOpenKey" class="btn btn-line btn-sm" type="button" data-i18n="aiOpenKey">설정에서 키 넣기</button>
+        </div>
+        <div id="aiReady" hidden style="margin-top:10px">
+          <p class="hint" style="margin-top:0" data-i18n="aiReadyHint">사진과 누적 거리를 함께 보내 양호·밑창 수선·교체 중 하나로 추천해요. 버튼을 누를 때만 Google로 전송됩니다.</p>
+          <button id="aiRun" class="btn btn-line" type="button" style="margin-top:10px" data-i18n="aiRun">AI 판독 받기</button>
+        </div>
+        <p class="ai-out" id="aiOut" hidden aria-live="polite"></p>
+      </section>
+    </div>
+  </section>
+
+  <!-- ═════════ 판정 ═════════ -->
+  <section class="view" id="tab-verdict" aria-label="수선·교체 판정" hidden>
+    <div class="page-head">
+      <h1 data-i18n="verdictTitle">수선 vs 교체 판정</h1>
+      <p class="lead" data-i18n="verdictLead">누적 거리, 뒤굽 마모율, 신발 종류를 함께 보고 양호·밑창 수선·즉시 교체 3단계로 판정해요.</p>
+    </div>
+
+    <div class="empty" id="verdictNoShoe" hidden>
+      <h1 data-i18n="needShoeTitle">먼저 신발을 등록해 주세요</h1>
+      <p data-i18n="verdictNeedText">신발을 등록하면 거리와 마모를 합쳐 판정해 드려요.</p>
+      <div class="empty-cta">
+        <button id="verdictAddBtn" class="btn btn-primary btn-block" type="button" data-i18n="emptyAdd">첫 신발 등록하기</button>
+      </div>
+    </div>
+
+    <div class="view" id="verdictBody" hidden>
+      <div class="shoe-chips" id="verdictChips" role="group" aria-label="신발 선택"></div>
+
+      <article class="verdict-card" id="verdictCard" data-v="good" aria-live="polite">
+        <div class="verdict-top">
+          <span class="verdict-icon" id="verdictIcon" aria-hidden="true"></span>
+          <h2 class="verdict-label" id="verdictLabel">양호</h2>
+        </div>
+        <p class="verdict-sub" id="verdictSub"></p>
+        <p class="verdict-reason" id="verdictReason"></p>
+      </article>
+
+      <section class="block" aria-labelledby="hBreak">
+        <h2 class="block-title" id="hBreak" data-i18n="breakTitle">판정 근거</h2>
+        <dl class="bd" id="verdictBreak" style="margin-top:12px"></dl>
+      </section>
+
+      <section class="block" aria-labelledby="hTodo">
+        <h2 class="block-title" id="hTodo" data-i18n="todoTitle">다음에 할 일</h2>
+        <ul class="todo" id="verdictTodo" style="margin-top:12px"></ul>
+        <p class="tip" style="margin-top:12px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+          <span id="verdictRotTip"></span>
+        </p>
+      </section>
+
+      <button id="makeReportBtn" class="btn btn-primary btn-block" type="button" data-i18n="makeReport">1080×1350 리포트 만들기</button>
+      <p class="hint" style="margin-top:0" data-i18n="disclaimerShort">이 판정은 참고용 추정이며 의료 진단이 아닙니다.</p>
+    </div>
+  </section>
+
+  <!-- ═════════ 근거 ═════════ -->
+  <section class="view" id="tab-science" aria-label="판정 근거" hidden>
+    <div class="page-head">
+      <h1 data-i18n="sciTitle">판정 근거</h1>
+      <p class="lead" data-i18n="sciLead">뒤굽 마모와 쿠션 저하에 관한 해외·국내 연구 5편을 판정 기준에 반영했습니다.</p>
+    </div>
+
+    <section class="block" aria-labelledby="hPapers">
+      <h2 class="block-title" id="hPapers" data-i18n="papersTitle">참고 논문 5편</h2>
+      <div style="margin-top:12px">
+        <article class="paper">
+          <h3>Can runners perceive changes in heel cushioning as the shoe ages with increased mileage?</h3>
+          <p class="src">Cornwall MW, McPoil TG · Int J Sports Phys Ther 2017;12(4):616–624 · PMC5534152</p>
+          <p class="find" data-i18n="p1Find">러닝화 뒤꿈치 쿠션은 480km 주행에서 16~33% 저하됐지만, 참가자 15명 모두 스스로 그 저하를 느끼지 못했습니다.</p>
+          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5534152/" target="_blank" rel="noopener" data-i18n="linkPmc">PMC 무료 원문 보기</a>
+        </article>
+        <article class="paper">
+          <h3>The influence of simulated worn shoe and foot inversion on heel internal biomechanics during running impact: A subject-specific finite element analysis</h3>
+          <p class="src">Song Y, Cen X, Wang M, et al. · J Biomech 2025;112517 · PMID 39823845</p>
+          <p class="find" data-i18n="p2Find">마모된 신발로 중립 착지하면 뒤꿈치 최대 압력이 24.42%, 종골(뒤꿈치뼈) 응력이 22.79% 증가했습니다.</p>
+          <a href="https://doi.org/10.1016/j.jbiomech.2025.112517" target="_blank" rel="noopener" data-i18n="linkDoi">DOI 원문 보기</a>
+        </article>
+        <article class="paper">
+          <h3>Effects of attrition shoes on kinematics and kinetics of lower limb joints during walking</h3>
+          <p class="src">Chen SF, Wang Y, Peng Y, Zhang M · Front Bioeng Biotechnol 2022;10:824297 · PMC8863942</p>
+          <p class="find" data-i18n="p3Find">외측 뒤굽이 마모된 신발을 신으면 무릎 내측 하중(첫 번째 내전 모멘트)이 8.3%, 고관절 내회전·외전 모멘트가 유의하게 커졌습니다(p &lt; .05).</p>
+          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8863942/" target="_blank" rel="noopener" data-i18n="linkPmc">PMC 무료 원문 보기</a>
+        </article>
+        <article class="paper">
+          <h3>신발의 마모 형태가 하지의 생체역학적 특성의 연관성 분석</h3>
+          <p class="src">김소민, 길연서, 김미랑, 심재훈 · 한국신경근육재활학회지 2025;15(1):59–66 · earticle A462911</p>
+          <p class="find" data-i18n="p4Find">성인 30명을 측정한 결과, 외측 마모군에서는 무릎 Q각과 족저압 사이 유의한 상관이 24개, 내측 마모군에서는 3개 나타났습니다.</p>
+          <a href="https://www.earticle.net/Article/A462911" target="_blank" rel="noopener" data-i18n="linkEarticle">earticle 원문 보기</a>
+        </article>
+        <article class="paper">
+          <h3>신발 아웃솔 변형에 따른 보행 형태의 변화</h3>
+          <p class="src">강명수, 최치선, 양종현 · 체육과학연구 2016;27(1):53–64 · DBpia NODE08827120</p>
+          <p class="find" data-i18n="p5Find">아웃솔을 내측 또는 외측으로 마모시킨 신발로 보행하면 무게중심·지면반력과 발목·무릎 관절 모멘트가 정상 신발과 달라졌습니다. 저자들은 허리·척추로의 영향은 추가 연구가 필요하다고 밝혔습니다.</p>
+          <a href="https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE08827120" target="_blank" rel="noopener" data-i18n="linkDbpia">DBpia 원문 보기</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="hRotGuide">
+      <h2 class="block-title" id="hRotGuide" data-i18n="rotGuideTitle">신발 로테이션 가이드</h2>
+      <ul class="guide-list" style="margin-top:12px">
+        <li data-i18n="rotGuide1">러닝화는 두 켤레를 번갈아 신어 보세요. 쿠션 폼이 원래 탄력을 되찾도록 24~48시간 쉬게 하는 것이 일반적인 권장입니다.</li>
+        <li data-i18n="rotGuide2">구두·워커는 뒤굽이 닳으면 굽갈이로 먼저 수선해요. 목표 수명 1,000km는 이 기준을 반영했습니다.</li>
+        <li data-i18n="rotGuide3">등산화는 접지력이 핵심이라 밑창 요철이 닳으면 누적 거리와 상관없이 교체를 고려해요.</li>
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="hCalc">
+      <h2 class="block-title" id="hCalc" data-i18n="calcTitle">어떻게 계산하나요</h2>
+      <ul class="guide-list" style="margin-top:12px">
+        <li data-i18n="calc1">누적 거리 = 걸음 수 × 보폭. 기본 보폭 72cm면 1만 보는 약 7.2km입니다.</li>
+        <li data-i18n="calc2">수명 소모 거리 = 누적 거리 × 체중 계수 × 노면 계수. 체중 계수는 65kg을 1.0으로 둔 (체중/65)^0.7, 노면 계수는 아스팔트 1.0 · 트랙 0.94 · 트레드밀 0.90 · 흙·등산로 0.85입니다.</li>
+        <li data-i18n="calc3">종합 소모 = 수명 소모 거리 60% + 뒤굽 마모율 40%. 신발 종류에 따라 판정 기준을 다르게 적용해요.</li>
+        <li data-i18n="calc4">뒤굽 마모율 = 가장 닳은 깊이 ÷ 굽 두께 × 100. 예상 D-Day는 최근 14일 걸음 기록의 하루 평균으로 남은 수명을 나눈 값이고, 기록이 없으면 설정의 하루 걸음 수를 가정합니다.</li>
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="hSafety">
+      <h2 class="block-title" id="hSafety" data-i18n="safetyTitle">꼭 알아 두세요</h2>
+      <ul class="guide-list" style="margin-top:12px">
+        <li data-i18n="disclaimerLong">이 앱의 판정은 사진과 입력값으로 계산한 참고용 추정이며 의료 진단이 아닙니다. 통증이나 부상이 있다면 의사·물리치료사와 상담하세요.</li>
+        <li data-i18n="privacyNote">모든 기록은 이 기기의 브라우저 저장소(localStorage)에만 저장됩니다. Gemini 키를 넣고 AI 판독을 누를 때만 사진과 수치가 Google Gemini API로 전송됩니다.</li>
+      </ul>
+      <div class="foot-links" style="margin-top:14px">
+        <button id="wipeBtn" class="danger-btn" type="button" style="margin-top:0;flex:1 1 200px;width:auto" data-i18n="wipeBtn">내 데이터 모두 지우기</button>
+        <a class="text-btn" href="./intro.html" data-i18n="introLink">앱 소개 페이지 보기</a>
+      </div>
+      <p class="hint" data-i18n="versionNote">슈케어 AI v1.0 · 기기 안에서만 저장</p>
+    </section>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="주요 메뉴" id="tabbarNav">
+  <div class="tabbar-in" role="tablist">
+    <button class="tab" id="navShoes" type="button" role="tab" data-tab="shoes" aria-selected="true" aria-controls="tab-shoes">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17.5h18"/><path d="M5.5 17.5v-5.2c0-1 .7-1.8 1.6-2l2.4-.6c.8-.2 1.3-.6 1.7-1.3l.5-.9c.5-.9 1.7-1.1 2.4-.4l1.6 1.5c.5.5 1.2.7 1.9.6l1.4-.2c1.4-.2 2.5.9 2.5 2.2v6.3"/><path d="M9.5 12.5h2M13.5 14h1.5"/></svg>
+      <span data-i18n="tabShoes">신발장</span>
+    </button>
+    <button class="tab" id="navHeel" type="button" role="tab" data-tab="heel" aria-selected="false" aria-controls="tab-heel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v3.5M12 18v3.5M2.5 12H6M18 12h3.5"/><path d="M12 9v3l2 1.5"/></svg>
+      <span data-i18n="tabHeel">뒤굽</span>
+    </button>
+    <button class="tab" id="navVerdict" type="button" role="tab" data-tab="verdict" aria-selected="false" aria-controls="tab-verdict">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M8.5 12l2.3 2.3 4.7-4.6"/></svg>
+      <span data-i18n="tabVerdict">판정</span>
+    </button>
+    <button class="tab" id="navScience" type="button" role="tab" data-tab="science" aria-selected="false" aria-controls="tab-science">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/><path d="M8 7.5h8M8 11h5"/></svg>
+      <span data-i18n="tabScience">근거</span>
+    </button>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ═════════ 신발 등록·수정 모달 ═════════ -->
+<div class="modal" id="modalShoe" hidden>
+  <div class="modal-backdrop" data-close="modalShoe"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shoeSheetTitle">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="shoeSheetTitle">신발 등록</h2>
+      <button class="sheet-close" type="button" data-close="modalShoe" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <form id="shoeForm" novalidate>
+      <div class="field">
+        <label class="field-label" for="shoeName" data-i18n="fName">별명</label>
+        <input id="shoeName" type="text" maxlength="30" autocomplete="off" placeholder="예: 데일리 러너">
+      </div>
+      <div class="field">
+        <span class="field-label" id="shoeTypeLabel" data-i18n="fType">종류</span>
+        <div class="seg seg-4" id="shoeTypeSeg" role="group" aria-labelledby="shoeTypeLabel">
+          <button type="button" data-type="running" aria-pressed="true">러닝화</button>
+          <button type="button" data-type="sneaker" aria-pressed="false">일상 운동화</button>
+          <button type="button" data-type="dress" aria-pressed="false">구두·워커</button>
+          <button type="button" data-type="hiking" aria-pressed="false">등산화</button>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="shoeTarget" data-i18n="fTarget">목표 수명 (km)</label>
+        <input id="shoeTarget" type="number" inputmode="numeric" min="50" max="5000" step="50" value="600">
+        <p class="hint" id="targetHint" style="margin-top:6px"></p>
+      </div>
+      <div class="field">
+        <label class="field-label" for="shoeBaseKm" data-i18n="fBaseKm">지금까지 걸은 거리 (km)</label>
+        <input id="shoeBaseKm" type="number" inputmode="decimal" min="0" max="5000" step="1" value="0">
+      </div>
+      <div class="field">
+        <label class="field-label" for="shoePurchased" data-i18n="fPurchased">구매일 (선택)</label>
+        <input id="shoePurchased" type="date">
+      </div>
+      <div class="field">
+        <span class="field-label" id="shoeSideLabel" data-i18n="fSide">어느 발 기준인가요?</span>
+        <div class="seg" id="shoeSideSeg" role="group" aria-labelledby="shoeSideLabel">
+          <button type="button" data-side="R" aria-pressed="true" data-i18n="sideR">오른발</button>
+          <button type="button" data-side="L" aria-pressed="false" data-i18n="sideL">왼발</button>
+        </div>
+        <p class="hint" data-i18n="sideHint">뒤굽 사진에서 바깥쪽·안쪽을 가릴 때 써요.</p>
+      </div>
+      <div class="field">
+        <label class="field-label" for="shoeOutsole" data-i18n="fOutsole">굽 두께 (mm, 선택)</label>
+        <input id="shoeOutsole" type="number" inputmode="numeric" min="3" max="30" step="1" value="12">
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-line" data-close="modalShoe" data-i18n="cancel">취소</button>
+        <button type="submit" class="btn btn-primary" id="shoeSaveBtn" data-i18n="save">저장</button>
+      </div>
+      <button type="button" class="danger-btn" id="shoeDeleteBtn" hidden data-i18n="deleteShoe">이 신발 삭제</button>
+    </form>
+  </div>
+</div>
+
+<!-- ═════════ 설정 모달 ═════════ -->
+<div class="modal" id="modalSettings" hidden>
+  <div class="modal-backdrop" data-close="modalSettings"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setSheetTitle">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="setSheetTitle" data-i18n="setTitle">설정</h2>
+      <button class="sheet-close" type="button" data-close="modalSettings" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <form id="settingsForm" novalidate>
+      <div class="field">
+        <label class="field-label" for="setWeight" data-i18n="setWeight">체중 (kg)</label>
+        <input id="setWeight" type="number" inputmode="decimal" min="30" max="200" step="0.5" value="65">
+      </div>
+      <div class="field">
+        <label class="field-label" for="setStride" data-i18n="setStride">보폭 (cm)</label>
+        <input id="setStride" type="number" inputmode="numeric" min="40" max="110" step="1" value="72">
+        <p class="hint" id="setStrideKm" style="margin-top:6px"></p>
+      </div>
+      <div class="field">
+        <label class="field-label" for="setSurface" data-i18n="setSurface">주로 걷는 노면</label>
+        <select id="setSurface" class="select">
+          <option value="road" data-i18n="surfaceRoad">아스팔트·도로</option>
+          <option value="track" data-i18n="surfaceTrack">우레탄 트랙</option>
+          <option value="treadmill" data-i18n="surfaceTreadmill">트레드밀</option>
+          <option value="trail" data-i18n="surfaceTrail">흙·등산로</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="field-label" for="setDaily" data-i18n="setDaily">하루 평균 걸음 (가정)</label>
+        <input id="setDaily" type="number" inputmode="numeric" min="0" max="50000" step="500" value="7000">
+        <p class="hint" data-i18n="setDailyHint" style="margin-top:6px">걸음 기록이 없을 때 D-Day 계산에 써요.</p>
+      </div>
+      <div class="field">
+        <label class="field-label" for="setKey" data-i18n="setKey">Gemini API 키 (선택)</label>
+        <input id="setKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza...">
+        <p class="hint" style="margin-top:6px" data-i18n="setKeyHint">Google AI Studio에서 무료로 발급받을 수 있어요. 키는 이 기기에만 저장됩니다.</p>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-line" data-close="modalSettings" data-i18n="cancel">취소</button>
+        <button type="submit" class="btn btn-primary" id="setSaveBtn" data-i18n="save">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ═════════ 리포트 모달 ═════════ -->
+<div class="modal" id="modalReport" hidden>
+  <div class="modal-backdrop" data-close="modalReport"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="repSheetTitle">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="repSheetTitle" data-i18n="repTitle">공유 리포트</h2>
+      <button class="sheet-close" type="button" data-close="modalReport" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="hint" style="margin-top:0;margin-bottom:12px" data-i18n="repLead">인스타그램·스레드에 올리기 좋은 1080×1350 PNG</p>
+    <img class="report-img" id="reportImg" alt="슈케어 AI 공유 리포트 미리보기" width="1080" height="1350" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1080' height='1350'%3E%3Crect width='1080' height='1350' fill='%23191410'/%3E%3C/svg%3E">
+    <div class="report-actions">
+      <a class="btn btn-line" id="reportSave" href="#" download="shoecare-report.png" data-i18n="repSave">이미지 저장</a>
+      <button class="btn btn-primary" id="reportShareBtn" type="button" data-i18n="repShare">공유하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════ 확인 모달 ═════════ -->
+<div class="modal" id="modalConfirm" hidden>
+  <div class="modal-backdrop" data-close="modalConfirm"></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="confirmTitle"></h2>
+      <button class="sheet-close" type="button" data-close="modalConfirm" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <p class="confirm-text" id="confirmText"></p>
+    <div class="form-actions">
+      <button type="button" class="btn btn-line" data-close="modalConfirm" id="confirmCancel" data-i18n="cancel">취소</button>
+      <button type="button" class="btn btn-line" id="confirmOk" style="color:var(--bad-ink);border-color:var(--bad)">확인</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ══════════════ 저장 키·상수 ══════════════ */
+var K = { lang: 'shoecare.lang', set: 'shoecare.settings', shoes: 'shoecare.shoes', active: 'shoecare.active' };
+var DEFAULT_SETTINGS = { weightKg: 65, strideCm: 72, surface: 'road', dailySteps: 7000, geminiKey: '' };
+var TYPES = {
+  running: { targetKm: 600, outsoleMm: 12, hint: 'targetHintRunning', note: 'typeNoteRunning' },
+  sneaker: { targetKm: 800, outsoleMm: 10, hint: 'targetHintSneaker', note: 'typeNoteSneaker' },
+  dress:   { targetKm: 1000, outsoleMm: 8, hint: 'targetHintDress', note: 'typeNoteDress' },
+  hiking:  { targetKm: 700, outsoleMm: 14, hint: 'targetHintHiking', note: 'typeNoteHiking' }
+};
+var TYPE_KEYS = { running: 'typeRunning', sneaker: 'typeSneaker', dress: 'typeDress', hiking: 'typeHiking' };
+var SURFACES = {
+  road: { f: 1.0, key: 'surfaceRoad' },
+  track: { f: 0.94, key: 'surfaceTrack' },
+  treadmill: { f: 0.9, key: 'surfaceTreadmill' },
+  trail: { f: 0.85, key: 'surfaceTrail' }
+};
+var DAY = 86400000;
+
+var ICON = {
+  edit: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.8 2.8 0 0 0-4-4L4 16z"/></svg>',
+  good: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg>',
+  repair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8V20h3.2l5.3-5.3a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.2-2.2z"/></svg>',
+  warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 15.5H3z"/><path d="M12 10v4M12 17h.01"/></svg>',
+  todo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg>'
+};
+
+/* ══════════════ 사전 ══════════════ */
+var DICT = {
+ko: {
+  brandName: '슈케어 AI', brandSub: '신발 교체·수선 타이밍', langBtn: '🇰🇷 한국어', langAria: '언어 바꾸기', settingsAria: '설정', closeAria: '닫기',
+  tabShoes: '신발장', tabHeel: '뒤굽', tabVerdict: '판정', tabScience: '근거',
+  emptyTitle: '신발장이 비어 있어요',
+  emptyLead: '신발 한 켤레를 등록하면 걸음 수와 뒤굽 사진으로 교체·수선 시기를 알려 드려요.',
+  emptyAdd: '첫 신발 등록하기', emptyDemo: '샘플 신발로 둘러보기',
+  guide1: '신발 별명·종류·목표 수명을 등록해요. 러닝화는 기본 600km예요.',
+  guide2: '뒤꿈치 뒤쪽 사진을 올려 굽 마모율과 편마모 방향을 재요.',
+  guide3: '양호·밑창 수선·즉시 교체 3단계 판정과 공유 리포트를 받아요.',
+  edit: '편집', remainLife: '남은 수명', ddayCap: '예상 교체·수선', statKm: '누적 거리', statTarget: '목표 수명', statWear: '뒤굽 마모',
+  goHeel: '뒤굽 사진으로 마모 재기', stepsTitle: '걸음 수 입력', stepInputPh: '걸음 수 직접 입력', stepAdd: '추가',
+  rotationTitle: '내 신발장', addShoe: '+ 신발 추가', notMeasured: '미측정', heelShort: '뒤굽 {p}%',
+  stepChip5: '+5,000보', stepChip10: '+10,000보', linkPmc: 'PMC 무료 원문 보기', linkDoi: 'DOI 원문 보기', linkEarticle: 'earticle 원문 보기', linkDbpia: 'DBpia 원문 보기', mainNavAria: '주요 메뉴', shoeSelectAria: '신발 선택',
+  dayNoteRecorded: '최근 기록 기준 하루 {n}보', dayNoteAssumed: '하루 {n}보 가정 · 기록이 쌓이면 더 정확해져요',
+  expectedOn: '{date} 예상', overdueNote: '목표 수명을 넘었어요', overdueCap: '목표 수명 초과',
+  convHint: '1만 보 ≈ {km} km · 체중 보정 ×{w} · 노면 보정 ×{s}',
+  stepsSaved: '{n}보를 {name}에 더했어요', stepsInvalid: '1 이상의 걸음 수를 입력해 주세요.', noShoeToast: '먼저 신발을 등록해 주세요.',
+  rotTipTwo: '{n}켤레를 번갈아 신고 있어요. 신발이 쉬는 동안 쿠션 폼이 회복돼요.',
+  rotTipOne: '한 켤레만 매일 신으면 쿠션 폼이 쉴 틈이 없어요. 두 켤레를 번갈아 신어 보세요.',
+  demoAdded: '샘플 신발 두 켤레를 넣었어요', clearedPhoto: '사진을 지웠어요',
+  modalAddTitle: '신발 등록', modalEditTitle: '신발 정보 수정', fName: '별명', fNamePh: '예: 데일리 러너', fType: '종류',
+  typeRunning: '러닝화', typeSneaker: '일상 운동화', typeDress: '구두·워커', typeHiking: '등산화',
+  fTarget: '목표 수명 (km)', targetHintRunning: '러닝화 권장 500~700km', targetHintSneaker: '일상 운동화 기본 800km',
+  targetHintDress: '구두·워커 기본 1,000km · 굽갈이 가능', targetHintHiking: '등산화 기본 700km',
+  fBaseKm: '지금까지 걸은 거리 (km)', fPurchased: '구매일 (선택)', fSide: '어느 발 기준인가요?', sideR: '오른발', sideL: '왼발',
+  sideHint: '뒤굽 사진에서 바깥쪽·안쪽을 가릴 때 써요.', fOutsole: '굽 두께 (mm, 선택)', cancel: '취소', save: '저장', deleteShoe: '이 신발 삭제',
+  errName: '별명을 입력해 주세요.', errTarget: '목표 수명은 50km 이상으로 입력해 주세요.', errBase: '누적 거리는 0 이상이어야 해요.',
+  errOutsole: '굽 두께는 3~30mm 사이로 입력해 주세요.', savedShoe: '저장했어요', deletedShoe: '삭제했어요',
+  delConfirmTitle: '"{name}" 삭제할까요?', delConfirmText: '이 신발의 걸음 수 기록과 뒤굽 측정값, 사진이 함께 지워지며 되돌릴 수 없어요.', delConfirmOk: '삭제',
+  heelTitle: '뒤굽 마모 측정', heelLead: '뒤꿈치 뒤쪽 사진 위에 기준선 두 개와 가장 닳은 점을 맞추면 마모율과 편마모 방향을 계산해요.',
+  needShoeTitle: '먼저 신발을 등록해 주세요', needShoeText: '뒤굽 마모는 신발마다 따로 기록해요.', verdictNeedText: '신발을 등록하면 거리와 마모를 합쳐 판정해 드려요.',
+  heelPickShoe: '측정할 신발', heelDropTitle: '뒤꿈치 뒤쪽 사진을 올려 주세요',
+  heelDropHint: '밝은 곳에서 신발을 뒤에서 수평으로 찍으면 더 정확해요. 사진은 이 기기 밖으로 나가지 않아요.',
+  takePhoto: '사진 찍기', pickAlbum: '앨범에서 고르기', tryDemo: '예시 사진으로 해 보기',
+  lgTop: '원래 굽 높이선', lgBase: '안 닳은 바닥선', lgWorn: '가장 닳은 지점',
+  heelDragHint: '손잡이를 끌어 사진에 맞추세요. 값은 자동으로 저장돼요.',
+  zoneOverrideLabel: '방향 보정', zoneAuto: '사진에서 자동', zoneLateralShort: '바깥쪽(외측)', zoneMedialShort: '안쪽(내측)', zoneEvenShort: '균등·중앙',
+  zoneLateral: '바깥쪽(외측) · 팔자 걸음 경향', zoneMedial: '안쪽(내측) · 안짱걸음 경향', zoneEven: '균등·중앙 마모',
+  zoneTendLateral: '팔자 걸음 경향', zoneTendMedial: '안짱걸음 경향', zoneTendEven: '균형 잡힌 마모',
+  zoneWordLateral: '바깥쪽', zoneWordMedial: '안쪽', zoneWordEven: '균등',
+  otherPhoto: '다른 사진', clearPhoto: '사진 지우기', photoLoadErr: '사진을 불러오지 못했어요. 다른 사진으로 다시 시도해 주세요.',
+  wearPctLabel: '뒤굽 마모율', wearZoneLabel: '편마모 방향', wearDepthLabel: '마모 깊이', wearDepthVal: '약 {mm} mm', outsoleLabel: '굽 두께 기준(mm)',
+  wearNote5: '바깥쪽 뒤굽이 약 {mm} mm 마모됐어요. 5mm가 넘으면 밑창 보강(수선)으로 수명을 늘릴 수 있어요.',
+  wearNotePhoto: '마모율은 굽 두께 대비 깎인 깊이예요. 사진 각도와 거리에 따라 오차가 있을 수 있어요.',
+  wearNoteManual: '직접 입력한 마모율로 판정해요. 사진으로 재면 편마모 방향까지 알 수 있어요.',
+  manualTitle: '사진 없이 마모율 직접 입력', manualPct: '마모율', manualZoneLabel: '편마모 방향',
+  aiTitle: 'AI 사진 판독', aiNoKeyText: 'Gemini 무료 API 키를 넣으면 사진과 수치를 AI가 한 번 더 판독해요. 키는 이 기기에만 저장됩니다.',
+  aiOpenKey: '설정에서 키 넣기', aiReadyHint: '사진과 누적 거리를 함께 보내 양호·밑창 수선·교체 중 하나로 추천해요. 버튼을 누를 때만 Google로 전송됩니다.',
+  aiRun: 'AI 판독 받기', aiNoKeyToast: '설정에서 Gemini API 키를 먼저 넣어 주세요.', aiNeedPhoto: '사진을 올리거나 마모율을 먼저 입력해 주세요.',
+  aiRunning: '사진과 수치를 판독하는 중이에요…', aiStamp: 'AI 소견 · {date}', aiBadKey: 'API 키가 올바르지 않아요. 설정에서 다시 확인해 주세요.',
+  aiQuota: '지금은 판독하지 못했어요. 무료 한도를 넘었거나 응답이 없어요. 잠시 후 다시 시도해 주세요.',
+  aiNet: '네트워크 연결을 확인한 뒤 다시 시도해 주세요.', aiError: 'AI 판독에 실패했어요. 잠시 후 다시 시도해 주세요.',
+  verdictTitle: '수선 vs 교체 판정', verdictLead: '누적 거리, 뒤굽 마모율, 신발 종류를 함께 보고 양호·밑창 수선·즉시 교체 3단계로 판정해요.',
+  vGood: '양호', vGoodSub: '지금은 그대로 신어도 괜찮아요', vRepair: '밑창 수선 추천', vRepairSub: '슈구·밑창 보강으로 수명을 늘리세요',
+  vRepairDressSub: '굽갈이(뒤굽 교체)로 수명을 늘리세요', vReplace: '즉시 교체 권장', vReplaceSub: '관절 보호를 위해 새 신발로 바꾸세요',
+  reasonLine: '수명 소모 {km}% · 뒤굽 마모 {wear}', breakTitle: '판정 근거',
+  bdKm: '누적 거리', bdKmVal: '{km} km / {target} km ({pct}%)', bdEff: '보정 수명 소모', bdEffVal: '{km} km ({pct}%)',
+  bdWeight: '체중 보정', bdWeightVal: '{kg}kg · ×{f}', bdSurface: '노면 보정', bdSurfaceVal: '{name} · ×{f}',
+  bdWear: '뒤굽 마모', bdWearVal: '{pct}% · {zone}', bdComp: '종합 소모', bdCompVal: '{pct}%', bdType: '신발 종류', bdTypeVal: '{type} · {note}',
+  typeNoteRunning: '쿠션은 수선 불가, 밑창 보강만 가능', typeNoteSneaker: '밑창 보강·굽갈이 가능', typeNoteDress: '굽갈이(뒤굽 교체) 가능', typeNoteHiking: '밑창 보강 가능, 접지력이 관건',
+  todoTitle: '다음에 할 일', todoGood1: '지금은 그대로 신어도 돼요. 3개월에 한 번 뒤굽 사진으로 마모를 확인하세요.',
+  todoRepair1: "수선점에 '뒤굽 밑창 보강(슈구)'을 요청하세요. 쿠션 반발이 남아 있으면 교체 전에 시간을 벌 수 있어요.",
+  todoRepairDress1: "수선점에 '굽갈이'를 요청하세요. 뒤굽만 새것으로 바꾸면 훨씬 오래 신을 수 있어요.",
+  todoReplace1: '뒤꿈치 쿠션은 480km 안팎에서 16~33%까지 저하되지만 스스로 느끼기 어렵습니다(Cornwall & McPoil, 2017). 관절 부담을 줄이려면 교체 시기예요.',
+  todoUneven: '편마모가 있으면 무릎 안쪽·고관절 하중이 커집니다(Chen et al., 2022). 새 신발도 3개월마다 뒤굽을 확인하세요.',
+  todoUnmeasured: '뒤굽 마모를 아직 재지 않았어요. 사진 한 장이면 판정 정확도가 올라가요.',
+  makeReport: '1080×1350 리포트 만들기', disclaimerShort: '이 판정은 참고용 추정이며 의료 진단이 아닙니다.',
+  repTitle: '공유 리포트', repLead: '인스타그램·스레드에 올리기 좋은 1080×1350 PNG', repSave: '이미지 저장', repShare: '공유하기',
+  repCopied: '공유 문구를 복사했어요', repShareFail: '이 브라우저는 이미지 공유를 지원하지 않아요. 이미지 저장을 눌러 주세요.',
+  repCaption: "내 {name}는 지금 '{verdict}' 단계예요. 남은 수명 {remain}%, 누적 {km}km · 뒤굽 마모 {wear}. 슈케어 AI로 재봤어요.",
+  repVerdict: '판정', repEvidence: '뒤꿈치 쿠션은 480km에서 16~33% 저하, 스스로 느끼지 못함', repSource: 'Cornwall & McPoil, Int J Sports Phys Ther, 2017', repFooter: 'hakmin0509.github.io/shoecare-ai',
+  setTitle: '설정', setWeight: '체중 (kg)', setStride: '보폭 (cm)', setStrideKm: '1만 보 ≈ {km} km', setSurface: '주로 걷는 노면',
+  surfaceRoad: '아스팔트·도로', surfaceTrack: '우레탄 트랙', surfaceTreadmill: '트레드밀', surfaceTrail: '흙·등산로',
+  setDaily: '하루 평균 걸음 (가정)', setDailyHint: '걸음 기록이 없을 때 D-Day 계산에 써요.', setKey: 'Gemini API 키 (선택)',
+  setKeyHint: 'Google AI Studio에서 무료로 발급받을 수 있어요. 키는 이 기기에만 저장됩니다.', setKeyPh: 'AIza로 시작하는 키',
+  errWeight: '체중은 30~200kg 사이로 입력해 주세요.', errStride: '보폭은 40~110cm 사이로 입력해 주세요.', errDaily: '하루 걸음은 0~50,000보 사이로 입력해 주세요.', settingsSaved: '설정을 저장했어요',
+  sciTitle: '판정 근거', sciLead: '뒤굽 마모와 쿠션 저하에 관한 해외·국내 연구 5편을 판정 기준에 반영했습니다.', papersTitle: '참고 논문 5편',
+  p1Find: '러닝화 뒤꿈치 쿠션은 480km 주행에서 16~33% 저하됐지만, 참가자 15명 모두 스스로 그 저하를 느끼지 못했습니다.',
+  p2Find: '마모된 신발로 중립 착지하면 뒤꿈치 최대 압력이 24.42%, 종골(뒤꿈치뼈) 응력이 22.79% 증가했습니다.',
+  p3Find: '외측 뒤굽이 마모된 신발을 신으면 무릎 내측 하중(첫 번째 내전 모멘트)이 8.3%, 고관절 내회전·외전 모멘트가 유의하게 커졌습니다(p < .05).',
+  p4Find: '성인 30명을 측정한 결과, 외측 마모군에서는 무릎 Q각과 족저압 사이 유의한 상관이 24개, 내측 마모군에서는 3개 나타났습니다.',
+  p5Find: '아웃솔을 내측 또는 외측으로 마모시킨 신발로 보행하면 무게중심·지면반력과 발목·무릎 관절 모멘트가 정상 신발과 달라졌습니다. 저자들은 허리·척추로의 영향은 추가 연구가 필요하다고 밝혔습니다.',
+  rotGuideTitle: '신발 로테이션 가이드',
+  rotGuide1: '러닝화는 두 켤레를 번갈아 신어 보세요. 쿠션 폼이 원래 탄력을 되찾도록 24~48시간 쉬게 하는 것이 일반적인 권장입니다.',
+  rotGuide2: '구두·워커는 뒤굽이 닳으면 굽갈이로 먼저 수선해요. 목표 수명 1,000km는 이 기준을 반영했습니다.',
+  rotGuide3: '등산화는 접지력이 핵심이라 밑창 요철이 닳으면 누적 거리와 상관없이 교체를 고려해요.',
+  calcTitle: '어떻게 계산하나요',
+  calc1: '누적 거리 = 걸음 수 × 보폭. 기본 보폭 72cm면 1만 보는 약 7.2km입니다.',
+  calc2: '수명 소모 거리 = 누적 거리 × 체중 계수 × 노면 계수. 체중 계수는 65kg을 1.0으로 둔 (체중/65)^0.7, 노면 계수는 아스팔트 1.0 · 트랙 0.94 · 트레드밀 0.90 · 흙·등산로 0.85입니다.',
+  calc3: '종합 소모 = 수명 소모 거리 60% + 뒤굽 마모율 40%. 신발 종류에 따라 판정 기준을 다르게 적용해요.',
+  calc4: '뒤굽 마모율 = 가장 닳은 깊이 ÷ 굽 두께 × 100. 예상 D-Day는 최근 14일 걸음 기록의 하루 평균으로 남은 수명을 나눈 값이고, 기록이 없으면 설정의 하루 걸음 수를 가정합니다.',
+  safetyTitle: '꼭 알아 두세요',
+  disclaimerLong: '이 앱의 판정은 사진과 입력값으로 계산한 참고용 추정이며 의료 진단이 아닙니다. 통증이나 부상이 있다면 의사·물리치료사와 상담하세요.',
+  privacyNote: '모든 기록은 이 기기의 브라우저 저장소(localStorage)에만 저장됩니다. Gemini 키를 넣고 AI 판독을 누를 때만 사진과 수치가 Google Gemini API로 전송됩니다.',
+  wipeBtn: '내 데이터 모두 지우기', wipeConfirmTitle: '모든 데이터를 지울까요?', wipeConfirmText: '신발, 걸음 수 기록, 뒤굽 측정값과 사진, AI 키가 이 기기에서 모두 삭제됩니다.',
+  wipeConfirmOk: '모두 지우기', wipeDone: '모든 데이터를 지웠어요', introLink: '앱 소개 페이지 보기', versionNote: '슈케어 AI v1.0 · 기기 안에서만 저장', confirmOk: '확인'
+},
+en: {
+  brandName: 'ShoeCare AI', brandSub: 'Shoe replacement timing', langBtn: '🇺🇸 English', langAria: 'Change language', settingsAria: 'Settings', closeAria: 'Close',
+  tabShoes: 'Shoes', tabHeel: 'Heel wear', tabVerdict: 'Verdict', tabScience: 'Evidence',
+  emptyTitle: 'Your shoe rack is empty',
+  emptyLead: 'Add one pair and ShoeCare AI tells you when to repair or replace it, from steps and a heel photo.',
+  emptyAdd: 'Add your first shoe', emptyDemo: 'Try with sample shoes',
+  guide1: 'Add a nickname, type and target life. Running shoes default to 600 km.',
+  guide2: 'Upload the back of the heel to measure wear and the wear pattern.',
+  guide3: 'Get a Good / Repair / Replace verdict and a shareable report.',
+  edit: 'Edit', remainLife: 'Life left', ddayCap: 'Est. replacement', statKm: 'Distance', statTarget: 'Target life', statWear: 'Heel wear',
+  goHeel: 'Measure heel wear from a photo', stepsTitle: 'Add steps', stepInputPh: 'Enter steps', stepAdd: 'Add',
+  rotationTitle: 'My shoes', addShoe: '+ Add shoe', notMeasured: 'Not measured', heelShort: 'heel {p}%',
+  stepChip5: '+5,000 steps', stepChip10: '+10,000 steps', linkPmc: 'Read the free PMC article', linkDoi: 'Open the DOI', linkEarticle: 'Open on earticle', linkDbpia: 'Open on DBpia', mainNavAria: 'Main menu', shoeSelectAria: 'Choose a shoe',
+  dayNoteRecorded: 'Based on recent logs: {n} steps/day', dayNoteAssumed: 'Assuming {n} steps/day · more accurate as you log',
+  expectedOn: 'expected {date}', overdueNote: 'Past the target life', overdueCap: 'Over target',
+  convHint: '10,000 steps ≈ {km} km · weight ×{w} · surface ×{s}',
+  stepsSaved: 'Added {n} steps to {name}', stepsInvalid: 'Enter a step count of 1 or more.', noShoeToast: 'Add a shoe first.',
+  rotTipTwo: 'You rotate {n} pairs. The cushioning foam recovers while a pair rests.',
+  rotTipOne: 'Wearing one pair every day gives the foam no time to rest. Try alternating two pairs.',
+  demoAdded: 'Added two sample shoes', clearedPhoto: 'Photo removed',
+  modalAddTitle: 'Add a shoe', modalEditTitle: 'Edit shoe', fName: 'Nickname', fNamePh: 'e.g. Daily runner', fType: 'Type',
+  typeRunning: 'Running', typeSneaker: 'Sneakers', typeDress: 'Dress/derby', typeHiking: 'Hiking boots',
+  fTarget: 'Target life (km)', targetHintRunning: 'Suggested 500~700 km for running shoes', targetHintSneaker: 'Sneakers default to 800 km',
+  targetHintDress: 'Dress shoes & derby default to 1,000 km · heel tips replaceable', targetHintHiking: 'Hiking boots default to 700 km',
+  fBaseKm: 'Distance already walked (km)', fPurchased: 'Purchase date (optional)', fSide: 'Which foot?', sideR: 'Right', sideL: 'Left',
+  sideHint: 'Used to tell outer from inner wear in the heel photo.', fOutsole: 'Outsole thickness (mm, optional)', cancel: 'Cancel', save: 'Save', deleteShoe: 'Delete this shoe',
+  errName: 'Enter a nickname.', errTarget: 'Target life must be at least 50 km.', errBase: 'Distance must be 0 or more.',
+  errOutsole: 'Outsole thickness must be 3~30 mm.', savedShoe: 'Saved', deletedShoe: 'Deleted',
+  delConfirmTitle: 'Delete "{name}"?', delConfirmText: 'Its step log, heel measurement and photo will be deleted too. This cannot be undone.', delConfirmOk: 'Delete',
+  heelTitle: 'Heel wear check', heelLead: 'Place two reference lines and the most worn point on a photo of the back of the heel to get wear % and the wear pattern.',
+  needShoeTitle: 'Add a shoe first', needShoeText: 'Heel wear is recorded per shoe.', verdictNeedText: 'Add a shoe to combine distance and wear into a verdict.',
+  heelPickShoe: 'Shoe to measure', heelDropTitle: 'Add a photo of the back of the heel',
+  heelDropHint: 'Shoot level with the heel in good light for better accuracy. Photos never leave this device.',
+  takePhoto: 'Take photo', pickAlbum: 'Choose from album', tryDemo: 'Try the sample photo',
+  lgTop: 'Original heel height line', lgBase: 'Unworn sole line', lgWorn: 'Most worn point',
+  heelDragHint: 'Drag the handles onto the photo. Values save automatically.',
+  zoneOverrideLabel: 'Adjust direction', zoneAuto: 'Auto from photo', zoneLateralShort: 'Outer (lateral)', zoneMedialShort: 'Inner (medial)', zoneEvenShort: 'Even, center',
+  zoneLateral: 'Outer (lateral) · toes-out tendency', zoneMedial: 'Inner (medial) · toes-in tendency', zoneEven: 'Even, center wear',
+  zoneTendLateral: 'toes-out tendency', zoneTendMedial: 'toes-in tendency', zoneTendEven: 'balanced wear',
+  zoneWordLateral: 'Outer', zoneWordMedial: 'Inner', zoneWordEven: 'Even',
+  otherPhoto: 'Change photo', clearPhoto: 'Remove photo', photoLoadErr: 'Could not load that photo. Try another one.',
+  wearPctLabel: 'Heel wear', wearZoneLabel: 'Wear pattern', wearDepthLabel: 'Wear depth', wearDepthVal: 'about {mm} mm', outsoleLabel: 'Outsole thickness (mm)',
+  wearNote5: 'The outer heel is worn about {mm} mm. Above 5 mm, sole reinforcement can extend the life of the shoe.',
+  wearNotePhoto: 'Wear % is the worn depth relative to the outsole thickness. Photo angle and distance can add error.',
+  wearNoteManual: 'The verdict uses your entered wear %. A photo also tells you the wear pattern.',
+  manualTitle: 'Enter wear without a photo', manualPct: 'Wear', manualZoneLabel: 'Wear pattern',
+  aiTitle: 'AI photo check', aiNoKeyText: 'Add a free Gemini API key and the AI reads the photo and numbers once more. The key is stored only on this device.',
+  aiOpenKey: 'Add key in settings', aiReadyHint: 'Sends the photo and distance together and recommends Good, Repair or Replace. Sent to Google only when you press the button.',
+  aiRun: 'Get AI check', aiNoKeyToast: 'Add a Gemini API key in settings first.', aiNeedPhoto: 'Add a photo or enter a wear value first.',
+  aiRunning: 'Reading the photo and numbers…', aiStamp: 'AI note · {date}', aiBadKey: 'That API key is not valid. Check it in settings.',
+  aiQuota: 'Could not check right now. The free limit may be reached or there was no response. Try again shortly.',
+  aiNet: 'Check your network connection and try again.', aiError: 'The AI check failed. Try again shortly.',
+  verdictTitle: 'Repair or replace', verdictLead: 'Distance, heel wear and shoe type combine into three levels: Good, Repair recommended, Replace now.',
+  vGood: 'Good', vGoodSub: 'Keep wearing them for now', vRepair: 'Repair recommended', vRepairSub: 'Extend their life with sole reinforcement',
+  vRepairDressSub: 'Extend their life with new heel tips', vReplace: 'Replace now', vReplaceSub: 'Switch to a new pair to protect your joints',
+  reasonLine: '{km}% life used · heel wear {wear}', breakTitle: 'Why this verdict',
+  bdKm: 'Distance', bdKmVal: '{km} km / {target} km ({pct}%)', bdEff: 'Adjusted life used', bdEffVal: '{km} km ({pct}%)',
+  bdWeight: 'Weight factor', bdWeightVal: '{kg} kg · ×{f}', bdSurface: 'Surface factor', bdSurfaceVal: '{name} · ×{f}',
+  bdWear: 'Heel wear', bdWearVal: '{pct}% · {zone}', bdComp: 'Combined wear', bdCompVal: '{pct}%', bdType: 'Shoe type', bdTypeVal: '{type} · {note}',
+  typeNoteRunning: 'Cushioning cannot be repaired; sole reinforcement only', typeNoteSneaker: 'Sole reinforcement and heel repair possible', typeNoteDress: 'Heel tip replacement possible', typeNoteHiking: 'Sole reinforcement possible; grip is key',
+  todoTitle: 'What to do next', todoGood1: 'Keep wearing them. Check the heel with a photo once every three months.',
+  todoRepair1: 'Ask a cobbler for heel sole reinforcement. If the foam still rebounds, it buys time before replacing.',
+  todoRepairDress1: 'Ask a cobbler to replace the heel tips. New heel tips keep the shoe going much longer.',
+  todoReplace1: 'Heel cushioning drops 16~33% by about 480 km, yet runners do not feel it (Cornwall & McPoil, 2017). It is time to replace them to reduce joint load.',
+  todoUneven: 'Uneven heel wear raises medial knee and hip load (Chen et al., 2022). Check the heel of new shoes every three months too.',
+  todoUnmeasured: 'You have not measured heel wear yet. One photo makes the verdict more accurate.',
+  makeReport: 'Make a 1080×1350 report', disclaimerShort: 'An estimate for reference, not a medical diagnosis.',
+  repTitle: 'Share report', repLead: 'A 1080×1350 PNG ready for Instagram and Threads', repSave: 'Save image', repShare: 'Share',
+  repCopied: 'Caption copied', repShareFail: 'This browser cannot share images. Tap Save image instead.',
+  repCaption: "My {name} is at the '{verdict}' stage right now. {remain}% life left, {km} km walked, heel wear {wear}. Checked with ShoeCare AI.",
+  repVerdict: 'Verdict', repEvidence: 'Heel cushioning drops 16~33% by 480 km, and runners cannot feel it', repSource: 'Cornwall & McPoil, Int J Sports Phys Ther, 2017', repFooter: 'hakmin0509.github.io/shoecare-ai',
+  setTitle: 'Settings', setWeight: 'Body weight (kg)', setStride: 'Stride (cm)', setStrideKm: '10,000 steps ≈ {km} km', setSurface: 'Main surface',
+  surfaceRoad: 'Asphalt / road', surfaceTrack: 'Urethane track', surfaceTreadmill: 'Treadmill', surfaceTrail: 'Trail / dirt',
+  setDaily: 'Average daily steps (assumed)', setDailyHint: 'Used for D-Day when there is no step log.', setKey: 'Gemini API key (optional)',
+  setKeyHint: 'Get one free at Google AI Studio. The key is stored only on this device.', setKeyPh: 'Key starting with AIza',
+  errWeight: 'Enter a weight between 30 and 200 kg.', errStride: 'Enter a stride between 40 and 110 cm.', errDaily: 'Enter daily steps between 0 and 50,000.', settingsSaved: 'Settings saved',
+  sciTitle: 'The evidence', sciLead: 'Five studies on heel wear and cushioning loss shape the verdict rules.', papersTitle: 'Five references',
+  p1Find: 'Heel cushioning in running shoes dropped 16~33% after 480 km, yet none of the 15 runners could feel it.',
+  p2Find: 'With worn shoes and a neutral landing, peak heel pressure rose 24.42% and calcaneal stress rose 22.79%.',
+  p3Find: 'Walking in shoes with lateral heel wear raised the first knee adduction moment by 8.3% and hip internal rotation and abduction moments significantly (p < .05).',
+  p4Find: 'Among 30 adults, the lateral-wear group showed 24 significant correlations between Q angle and plantar pressure, versus 3 in the medial-wear group.',
+  p5Find: 'Walking in shoes with medial or lateral outsole wear changed the center of mass, ground reaction forces, and ankle and knee joint moments. The authors note lower-back effects need further study.',
+  rotGuideTitle: 'Shoe rotation guide',
+  rotGuide1: 'Alternate two pairs of running shoes. Letting the foam rest for 24~48 hours is the usual advice so it regains its bounce.',
+  rotGuide2: 'For dress shoes and derby shoes, repair the heel tip first when it wears down. The 1,000 km target life reflects this.',
+  rotGuide3: 'Grip is what matters in hiking boots; replace them when the lugs wear down, regardless of distance.',
+  calcTitle: 'How the numbers work',
+  calc1: 'Distance = steps × stride. At the 72 cm default, 10,000 steps is about 7.2 km.',
+  calc2: 'Adjusted distance = distance × weight factor × surface factor. Weight factor is (weight / 65)^0.7 with 65 kg as 1.0; surface factor is road 1.0, track 0.94, treadmill 0.90, trail 0.85.',
+  calc3: 'Combined wear = 60% adjusted distance + 40% heel wear. Thresholds differ by shoe type.',
+  calc4: 'Heel wear % = worn depth ÷ outsole thickness × 100. D-Day divides the remaining life by the average daily distance over the last 14 days of logs, or by the assumed daily steps when there are none.',
+  safetyTitle: 'Please note',
+  disclaimerLong: 'Verdicts are reference estimates from photos and inputs, not a medical diagnosis. If you have pain or an injury, consult a doctor or physical therapist.',
+  privacyNote: 'All records stay in this browser (localStorage). Only when you add a Gemini key and press the AI check are the photo and numbers sent to the Google Gemini API.',
+  wipeBtn: 'Erase all my data', wipeConfirmTitle: 'Erase all data?', wipeConfirmText: 'Shoes, step logs, heel measurements and photos, and the AI key will all be deleted from this device.',
+  wipeConfirmOk: 'Erase all', wipeDone: 'All data erased', introLink: 'Open the intro page', versionNote: 'ShoeCare AI v1.0 · stored on this device only', confirmOk: 'OK'
+}
+};
+
+/* ══════════════ 유틸 ══════════════ */
+function $(id){ return document.getElementById(id); }
+function rd(key, fb){ try{ var v = localStorage.getItem(key); return v == null ? fb : JSON.parse(v); }catch(e){ return fb; } }
+function wr(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); return true; }catch(e){ return false; } }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function dateKey(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function parseDay(str){ var p = String(str || '').split('-'); if(p.length !== 3) return null; var d = new Date(+p[0], +p[1] - 1, +p[2]); return isNaN(d.getTime()) ? null : d; }
+function fmtDateDot(str){ var d = parseDay(str); return d ? (d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate()) : ''; }
+function fmtDateShort(d){ return d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate(); }
+function fmtNum(n){ return Number(n || 0).toLocaleString(lang === 'ko' ? 'ko-KR' : 'en-US'); }
+function fmtKm(v){ var r = Math.round((Number(v) || 0) * 10) / 10; return fmtNum(r % 1 === 0 ? Math.round(r) : r) + ' km'; }
+
+var lang = rd(K.lang, 'ko'); if(lang !== 'en') lang = 'ko';
+var settings = Object.assign({}, DEFAULT_SETTINGS, rd(K.set, {}) || {});
+if(!SURFACES[settings.surface]) settings.surface = 'road';
+var shoes = rd(K.shoes, []); if(!Array.isArray(shoes)) shoes = [];
+shoes = shoes.filter(function(s){ return s && s.id && s.type && TYPES[s.type]; }).map(function(s){
+  if(!Array.isArray(s.entries)) s.entries = [];
+  if(!(s.outsoleMm >= 3 && s.outsoleMm <= 30)) s.outsoleMm = (TYPES[s.type] || TYPES.sneaker).outsoleMm;
+  if(!(s.targetKm >= 50)) s.targetKm = (TYPES[s.type] || TYPES.sneaker).targetKm;
+  if(s.side !== 'L') s.side = 'R';
+  return s;
+});
+var activeId = rd(K.active, null);
+if(!shoeById(activeId)) activeId = shoes.length ? shoes[0].id : null;
+var activeTab = 'shoes';
+var resizeT = null;
+
+function t(key, vars){
+  var s = DICT[lang] && DICT[lang][key];
+  if(s == null) s = (DICT.ko[key] != null ? DICT.ko[key] : key);
+  if(vars) s = s.replace(/\{(\w+)\}/g, function(m, k){ return vars[k] != null ? vars[k] : m; });
+  return s;
+}
+function typeLabel(type){ return t(TYPE_KEYS[type] || 'typeSneaker'); }
+function zoneShortText(z){ return t(z === 'lateral' ? 'zoneLateralShort' : (z === 'medial' ? 'zoneMedialShort' : 'zoneEvenShort')); }
+function zoneLongText(z){ return t(z === 'lateral' ? 'zoneLateral' : (z === 'medial' ? 'zoneMedial' : 'zoneEven')); }
+function zoneTendency(z){ return t(z === 'lateral' ? 'zoneTendLateral' : (z === 'medial' ? 'zoneTendMedial' : 'zoneTendEven')); }
+
+function shoeById(id){ for(var i = 0; i < shoes.length; i++){ if(shoes[i].id === id) return shoes[i]; } return null; }
+function activeShoe(){ var s = shoeById(activeId); if(!s && shoes.length){ activeId = shoes[0].id; s = shoes[0]; } return s; }
+function saveShoes(){
+  if(!wr(K.shoes, shoes)){
+    var stripped = shoes.map(function(s){ var c = Object.assign({}, s); c.photo = null; return c; });
+    wr(K.shoes, stripped);
+  }
+  wr(K.active, activeId);
+}
+
+/* ══════════════ 계산 ══════════════ */
+function weightFactor(w){ w = Number(w) || 65; return clamp(Math.pow(w / 65, 0.7), 0.8, 1.3); }
+
+function shoeStats(shoe){
+  var wf = weightFactor(settings.weightKg);
+  var sf = (SURFACES[settings.surface] || SURFACES.road).f;
+  var stride = Number(settings.strideCm) || 72;
+  var steps = 0, byDate = {};
+  (shoe.entries || []).forEach(function(e){
+    if(!e || !(e.steps > 0)) return;
+    steps += e.steps;
+    byDate[e.d] = (byDate[e.d] || 0) + e.steps;
+  });
+  var baseKm = Number(shoe.baseKm) || 0;
+  var rawKm = baseKm + steps * stride / 100000;
+  var effKm = rawKm * wf * sf;
+  var kmPct = shoe.targetKm > 0 ? effKm / shoe.targetKm * 100 : 0;
+  var remainPct = clamp(100 - kmPct, 0, 100);
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  var cutoff = today.getTime() - 13 * DAY;
+  var sum14 = 0, earliest = null;
+  Object.keys(byDate).forEach(function(d){
+    var dt = parseDay(d); if(!dt) return;
+    var ts = dt.getTime();
+    if(ts >= cutoff && ts <= today.getTime() + DAY / 2){
+      sum14 += byDate[d];
+      if(earliest === null || ts < earliest) earliest = ts;
+    }
+  });
+  var avgSteps, assumed = false;
+  if(sum14 > 0 && earliest !== null){
+    var span = Math.max(1, Math.round((today.getTime() - earliest) / DAY) + 1);
+    avgSteps = sum14 / span;
+  } else { avgSteps = Number(settings.dailySteps) || 0; assumed = true; }
+  var dailyEffKm = avgSteps * stride / 100000 * wf * sf;
+  var remainKm = Math.max(0, shoe.targetKm - effKm);
+  var dday = dailyEffKm > 0 ? Math.ceil(remainKm / dailyEffKm) : 0;
+  var overdue = effKm > shoe.targetKm ? (dailyEffKm > 0 ? Math.ceil((effKm - shoe.targetKm) / dailyEffKm) : 1) : 0;
+  var ddayDate = fmtDateShort(new Date(today.getTime() + (remainKm > 0 ? dday : 0) * DAY));
+  return { steps: steps, rawKm: rawKm, effKm: effKm, kmPct: kmPct, remainPct: remainPct, remainKm: remainKm,
+           avgSteps: avgSteps, assumed: assumed, dailyEffKm: dailyEffKm, dday: dday, overdue: overdue, ddayDate: ddayDate, wf: wf, sf: sf };
+}
+
+function verdictInfo(shoe){
+  var st = shoeStats(shoe);
+  var w = shoe.wear || null;
+  var hasWear = !!w;
+  var wv = w ? (Number(w.pct) || 0) : 0;
+  var comp = 0.6 * st.kmPct + 0.4 * wv;
+  var type = TYPES[shoe.type] ? shoe.type : 'sneaker';
+  var v;
+  if(type === 'dress' || type === 'sneaker'){
+    if(st.kmPct >= 130 || wv >= 90 || (st.kmPct >= 110 && wv >= 60)) v = 'replace';
+    else if(wv >= 35 || st.kmPct >= 70) v = 'repair';
+    else v = 'good';
+  } else {
+    if(st.kmPct >= 100 || wv >= 75 || (st.kmPct >= 75 && wv >= 55) || (w && w.zone !== 'even' && (Number(w.depthMm) || 0) >= 5 && st.kmPct >= 70) || comp >= 85) v = 'replace';
+    else if(wv >= 40 || (st.kmPct >= 70 && wv >= 30) || comp >= 65) v = 'repair';
+    else v = 'good';
+  }
+  return { verdict: v, kmPct: st.kmPct, wv: wv, hasWear: hasWear, comp: comp, stats: st, type: type };
+}
+
+/* ══════════════ i18n 적용 ══════════════ */
+function applyI18n(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = t(el.getAttribute('data-i18n')); });
+  $('langBtn').textContent = t('langBtn');
+  $('langBtn').setAttribute('aria-label', t('langAria'));
+  $('settingsBtn').setAttribute('aria-label', t('settingsAria'));
+  document.querySelectorAll('.sheet-close').forEach(function(b){ b.setAttribute('aria-label', t('closeAria')); });
+  $('shoeName').setAttribute('placeholder', t('fNamePh'));
+  $('setKey').setAttribute('placeholder', t('setKeyPh'));
+  $('stepInput').setAttribute('placeholder', t('stepInputPh'));
+  $('tab-shoes').setAttribute('aria-label', t('tabShoes'));
+  $('tab-heel').setAttribute('aria-label', t('heelTitle'));
+  $('tab-verdict').setAttribute('aria-label', t('verdictTitle'));
+  $('tab-science').setAttribute('aria-label', t('sciTitle'));
+  $('heelCanvas').setAttribute('aria-label', t('heelTitle'));
+  $('verdictChips').setAttribute('aria-label', t('shoeSelectAria'));
+  $('tabbarNav').setAttribute('aria-label', t('mainNavAria'));
+  document.querySelectorAll('#shoeTypeSeg [data-type]').forEach(function(b){ b.textContent = t(TYPE_KEYS[b.getAttribute('data-type')]); });
+}
+
+/* ══════════════ 토스트·모달 ══════════════ */
+var toastTimer = null;
+function toast(msg){
+  var el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+}
+var lastFocus = null;
+function openModal(id){
+  lastFocus = document.activeElement;
+  var m = $(id); if(!m) return;
+  m.hidden = false;
+  requestAnimationFrame(function(){ m.classList.add('open'); });
+  document.body.classList.add('modal-open');
+  setTimeout(function(){
+    var f = m.querySelector('input:not([type="hidden"]):not([disabled]), select, textarea');
+    if(!f) f = m.querySelector('.sheet');
+    if(f){ if(!f.hasAttribute('tabindex')) f.setAttribute('tabindex', '-1'); try{ f.focus({ preventScroll: true }); }catch(e){ try{ f.focus(); }catch(e2){} } }
+  }, 40);
+}
+function closeModal(id){
+  var m = $(id); if(!m) return;
+  m.classList.remove('open'); m.hidden = true;
+  if(!document.querySelector('.modal:not([hidden])')) document.body.classList.remove('modal-open');
+  if(lastFocus && lastFocus.focus){ try{ lastFocus.focus({ preventScroll: true }); }catch(e){} }
+  lastFocus = null;
+}
+function closeTopModal(){
+  var open = document.querySelectorAll('.modal:not([hidden])');
+  if(open.length) closeModal(open[open.length - 1].id);
+}
+var confirmCb = null;
+function askConfirm(title, text, okLabel, cb){
+  $('confirmTitle').textContent = title;
+  $('confirmText').textContent = text;
+  $('confirmOk').textContent = okLabel;
+  confirmCb = cb;
+  openModal('modalConfirm');
+}
+
+/* ══════════════ 신발장 렌더 ══════════════ */
+function shoeRowHtml(sh){
+  var st = shoeStats(sh);
+  var active = sh.id === activeId;
+  var rem = Math.round(st.remainPct);
+  var lvl = rem >= 50 ? 'ok' : (rem >= 20 ? 'warn' : 'bad');
+  var sub = fmtNum(Math.round(st.rawKm)) + ' / ' + fmtNum(sh.targetKm) + ' km · ' + (sh.wear ? t('heelShort', { p: sh.wear.pct }) : t('notMeasured'));
+  return '<li class="shoe-row">' +
+    '<button type="button" class="shoe-pick" data-pick="' + esc(sh.id) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
+      '<span class="shoe-line"><span class="shoe-name">' + esc(sh.name) + '</span><span class="shoe-type">' + esc(typeLabel(sh.type)) + '</span></span>' +
+      '<span class="shoe-pct" data-level="' + lvl + '"><b>' + rem + '</b>%</span>' +
+      '<span class="shoe-meta">' + esc(sub) + '</span>' +
+      '<span class="mini-meter" data-level="' + lvl + '"><i style="width:' + Math.max(2, st.remainPct).toFixed(1) + '%"></i></span>' +
+    '</button>' +
+    '<button type="button" class="icon-btn" data-edit="' + esc(sh.id) + '" aria-label="' + esc(t('edit')) + '">' + ICON.edit + '</button>' +
+  '</li>';
+}
+
+function renderShoes(){
+  var has = shoes.length > 0;
+  $('shoesEmpty').hidden = has;
+  $('shoesMain').hidden = !has;
+  if(!has) return;
+  var shoe = activeShoe(); if(!shoe) return;
+  var st = shoeStats(shoe);
+  $('heroName').textContent = shoe.name;
+  $('heroMeta').textContent = typeLabel(shoe.type) + (shoe.purchasedAt ? ' · ' + fmtDateDot(shoe.purchasedAt) : '');
+  $('heroRemain').textContent = Math.round(st.remainPct);
+  var fill = $('heroMeterFill');
+  fill.style.width = Math.max(2, st.remainPct).toFixed(1) + '%';
+  fill.setAttribute('data-level', st.remainPct >= 50 ? 'ok' : (st.remainPct >= 20 ? 'warn' : 'bad'));
+  $('heroMeter').setAttribute('aria-label', t('remainLife') + ' ' + Math.round(st.remainPct) + '%');
+  if(st.remainKm > 0){
+    $('heroDday').textContent = 'D−' + st.dday;
+    $('heroDdate').textContent = t('expectedOn', { date: st.ddayDate });
+  } else {
+    $('heroDday').textContent = 'D+' + st.overdue;
+    $('heroDdate').textContent = t('overdueNote');
+  }
+  $('heroDdayNote').textContent = st.assumed ? t('dayNoteAssumed', { n: fmtNum(Math.round(st.avgSteps)) }) : t('dayNoteRecorded', { n: fmtNum(Math.round(st.avgSteps)) });
+  $('heroKm').textContent = fmtKm(st.rawKm);
+  $('heroTarget').textContent = fmtNum(shoe.targetKm) + ' km';
+  $('heroWear').textContent = shoe.wear ? (shoe.wear.pct + '%') : t('notMeasured');
+  $('convHint').textContent = t('convHint', { km: (10000 * settings.strideCm / 100000).toFixed(1), w: st.wf.toFixed(2), s: st.sf.toFixed(2) });
+  $('shoeList').innerHTML = shoes.map(shoeRowHtml).join('');
+  $('rotTip').textContent = shoes.length >= 2 ? t('rotTipTwo', { n: shoes.length }) : t('rotTipOne');
+}
+
+/* ══════════════ 뒤굽 측정 ══════════════ */
+var heel = { shoeId: null, img: null, dataUrl: null, top: { y: 0.70 }, base: { y: 0.86 }, worn: { x: 0.60, y: 0.80 },
+             zoneOverride: 'auto', manualPct: 0, manualZone: 'even', dragging: null };
+
+function renderHeelShoeOptions(){
+  var has = shoes.length > 0;
+  $('heelNoShoe').hidden = has;
+  $('heelBody').hidden = !has;
+  if(!has){ heel.shoeId = null; heel.img = null; return; }
+  var sel = $('heelShoeSel');
+  sel.innerHTML = shoes.map(function(s){ return '<option value="' + esc(s.id) + '">' + esc(s.name) + ' · ' + esc(typeLabel(s.type)) + '</option>'; }).join('');
+  if(!shoeById(activeId)) activeId = shoes[0].id;
+  sel.value = activeId;
+}
+
+function renderHeelTab(){
+  renderHeelShoeOptions();
+  if(!shoes.length) return;
+  heel.shoeId = activeId;
+  $('heelShoeSel').value = activeId;
+  loadShoeIntoHeel();
+}
+
+function showStage(hasPhoto){
+  $('heelDrop').hidden = hasPhoto;
+  $('heelStage').hidden = !hasPhoto;
+  $('manualPanel').hidden = hasPhoto;
+}
+
+function loadShoeIntoHeel(){
+  var shoe = shoeById(heel.shoeId); if(!shoe) return;
+  heel.img = null; heel.dataUrl = null; heel.dragging = null;
+  heel.top = { y: 0.70 }; heel.base = { y: 0.86 }; heel.worn = { x: 0.60, y: 0.80 };
+  heel.zoneOverride = 'auto'; heel.manualPct = 0; heel.manualZone = 'even';
+  var w = shoe.wear;
+  if(w){
+    if(w.geo){ heel.top.y = w.geo.top; heel.base.y = w.geo.base; heel.worn.x = w.geo.wx; heel.worn.y = w.geo.wy; heel.zoneOverride = w.geo.override || 'auto'; }
+    if(w.src === 'manual' || !shoe.photo){ heel.manualPct = w.pct || 0; heel.manualZone = w.zone || 'even'; }
+  }
+  $('outsoleMm').value = shoe.outsoleMm || (TYPES[shoe.type] || TYPES.sneaker).outsoleMm;
+  $('heelZoneOverride').value = heel.zoneOverride;
+  $('manualRange').value = heel.manualPct;
+  $('manualPctOut').textContent = heel.manualPct;
+  $('manualZoneSel').value = heel.manualZone;
+  showStage(!!shoe.photo);
+  if(shoe.photo){
+    loadHeelImage(shoe.photo, function(){
+      var sh = shoeById(heel.shoeId);
+      if(sh && (!sh.wear || !sh.wear.geo || sh.wear.src !== 'photo')) applyWear();
+    });
+  }
+  renderWearResult();
+  renderAiBox();
+}
+
+function loadHeelImage(dataUrl, cb){
+  var img = new Image();
+  img.onload = function(){
+    heel.img = img; heel.dataUrl = dataUrl;
+    requestAnimationFrame(function(){
+      drawHeel();
+      if(cb) cb();
+    });
+  };
+  img.onerror = function(){ toast(t('photoLoadErr')); };
+  img.src = dataUrl;
+}
+
+function handlePhotoBlob(file){
+  if(!file) return;
+  if(file.type && file.type.indexOf('image/') !== 0){ toast(t('photoLoadErr')); return; }
+  var shoe = shoeById(heel.shoeId); if(!shoe) return;
+  var fr = new FileReader();
+  fr.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var max = 960;
+      var iw = img.naturalWidth || 960, ih = img.naturalHeight || 540;
+      var sc = Math.min(1, max / Math.max(iw, ih));
+      var c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(iw * sc)); c.height = Math.max(1, Math.round(ih * sc));
+      var out;
+      try{
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        out = c.toDataURL('image/jpeg', 0.8);
+      }catch(e){ out = fr.result; }
+      heel.top = { y: 0.70 }; heel.base = { y: 0.86 }; heel.worn = { x: 0.60, y: 0.80 };
+      heel.zoneOverride = 'auto';
+      $('heelZoneOverride').value = 'auto';
+      shoe.photo = out;
+      heel.img = img; heel.dataUrl = out;
+      showStage(true);
+      requestAnimationFrame(function(){ drawHeel(); applyWear(); });
+    };
+    img.onerror = function(){ toast(t('photoLoadErr')); };
+    img.src = fr.result;
+  };
+  fr.onerror = function(){ toast(t('photoLoadErr')); };
+  fr.readAsDataURL(file);
+}
+
+function loadDemo(){
+  fetch('assets/demo-heel.jpg').then(function(r){
+    if(!r.ok) throw new Error('bad');
+    return r.blob();
+  }).then(function(b){ handlePhotoBlob(b); }).catch(function(){ toast(t('photoLoadErr')); });
+}
+
+function clearPhoto(){
+  var shoe = shoeById(heel.shoeId); if(!shoe) return;
+  shoe.photo = null;
+  if(shoe.wear && shoe.wear.src === 'photo') shoe.wear = null;
+  heel.img = null; heel.dataUrl = null; heel.dragging = null;
+  showStage(false);
+  saveShoes();
+  renderWearResult(); renderAiBox(); renderShoes(); renderVerdict();
+  toast(t('clearedPhoto'));
+}
+
+function geoPct(){
+  var th = heel.base.y - heel.top.y;
+  if(!(th > 0.02)) return 0;
+  var d = heel.base.y - heel.worn.y;
+  if(d <= 0) return 0;
+  return clamp(Math.round(d / th * 100), 0, 100);
+}
+function geoZone(){
+  if(heel.zoneOverride && heel.zoneOverride !== 'auto') return heel.zoneOverride;
+  var shoe = shoeById(heel.shoeId);
+  var side = shoe && shoe.side === 'L' ? 'L' : 'R';
+  var dx = heel.worn.x - 0.5;
+  if(Math.abs(dx) < 0.055) return 'even';
+  var lateral = side === 'R' ? (dx > 0) : (dx < 0);
+  return lateral ? 'lateral' : 'medial';
+}
+
+function liveWear(){
+  var shoe = shoeById(heel.shoeId); if(!shoe) return null;
+  if(heel.img && !$('heelStage').hidden && activeTab === 'heel'){
+    var pct = geoPct(), zone = geoZone();
+    return { pct: pct, zone: zone, depthMm: Math.round((shoe.outsoleMm || 10) * pct) / 100, src: 'photo' };
+  }
+  return shoe.wear;
+}
+
+function renderWearResult(){
+  var shoe = shoeById(heel.shoeId); if(!shoe) return;
+  var w = liveWear();
+  var pctv = w ? w.pct : 0;
+  var mm = Math.round((shoe.outsoleMm || 10) * pctv) / 100;
+  $('wearPct').textContent = pctv;
+  $('wearDepth').textContent = t('wearDepthVal', { mm: mm.toFixed(1) });
+  $('wearZone').textContent = w ? zoneLongText(w.zone) : t('zoneEven');
+  var note = '';
+  if(w && w.src === 'photo'){
+    if((w.zone === 'lateral' || w.zone === 'medial') && mm >= 5) note = t('wearNote5', { mm: mm.toFixed(1) });
+    else note = t('wearNotePhoto');
+  } else if(w){ note = t('wearNoteManual'); }
+  $('wearNote').textContent = note;
+  $('wearNote').hidden = !note;
+}
+
+function applyWear(){
+  var shoe = shoeById(heel.shoeId); if(!shoe) return;
+  var pct, zone, src;
+  if(heel.img && !$('heelStage').hidden){ pct = geoPct(); zone = geoZone(); src = 'photo'; }
+  else { pct = parseInt(heel.manualPct, 10) || 0; zone = heel.manualZone || 'even'; src = 'manual'; }
+  var mm = Math.round((shoe.outsoleMm || (TYPES[shoe.type] || TYPES.sneaker).outsoleMm || 10) * pct) / 100;
+  shoe.wear = { pct: pct, zone: zone, depthMm: mm, measuredAt: Date.now(), src: src,
+                geo: src === 'photo' ? { top: heel.top.y, base: heel.base.y, wx: heel.worn.x, wy: heel.worn.y, override: heel.zoneOverride || 'auto' } : null };
+  saveShoes();
+  renderWearResult();
+  renderShoes();
+  renderVerdict();
+}
+
+function roundRectP(ctx, x, y, w, h, r){
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function drawHeel(){
+  var cv = $('heelCanvas'); if(!cv) return;
+  if(activeTab !== 'heel' || !heel.img || $('heelStage').hidden) return;
+  var wrap = $('heelCanvasWrap');
+  var maxW = wrap.clientWidth || 360;
+  var img = heel.img;
+  var nw = img.naturalWidth || 960, nh = img.naturalHeight || 540;
+  var W = maxW, H = Math.round(W * nh / nw);
+  var maxH = Math.round(Math.min((window.innerHeight || 700) * 0.6, 560));
+  if(H > maxH){ H = maxH; W = Math.round(H * nw / nh); }
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  var ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(img, 0, 0, W, H);
+  var FONT = '"Pretendard","Noto Sans CJK KR","Noto Sans KR","Malgun Gothic",sans-serif';
+  var x0 = Math.round(W * 0.07), x1 = Math.round(W * 0.93);
+  var ty = heel.top.y * H, by = heel.base.y * H;
+  var wx = heel.worn.x * W, wy = heel.worn.y * H;
+  var kxTop = Math.round(W * 0.24), kxBase = Math.round(W * 0.76);
+
+  function seg(xa, ya, xb, yb, color, lw, dash){
+    ctx.save();
+    ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineCap = 'round';
+    ctx.setLineDash(dash || []);
+    ctx.beginPath(); ctx.moveTo(xa, ya); ctx.lineTo(xb, yb); ctx.stroke();
+    ctx.restore();
+  }
+  function knob(x, y, r, fill, ring){
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = fill; ctx.fill();
+    ctx.lineWidth = 3; ctx.strokeStyle = ring; ctx.stroke();
+  }
+  function label(text, x, y, pos){
+    ctx.font = '700 13px ' + FONT;
+    var tw = ctx.measureText(text).width;
+    var padX = 8, bh = 24, bw = tw + padX * 2;
+    var lx, ly;
+    if(pos === 'left'){ if(x - 24 - bw < 4) pos = 'right'; }
+    else if(pos === 'right'){ if(x + 24 + bw > W - 4) pos = 'left'; }
+    if(pos === 'left'){ lx = x - 24 - bw; ly = y - bh / 2; }
+    else if(pos === 'right'){ lx = x + 24; ly = y - bh / 2; }
+    else if(pos === 'below'){ lx = x - bw / 2; ly = y + 19; }
+    else { lx = x - bw / 2; ly = y - 12 - bh; }
+    lx = clamp(lx, 4, Math.max(4, W - 4 - bw));
+    ly = clamp(ly, 4, Math.max(4, H - 4 - bh));
+    roundRectP(ctx, lx, ly, bw, bh, 8);
+    ctx.fillStyle = 'rgba(16,18,20,.86)'; ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, lx + padX, ly + bh / 2 + 0.5);
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  // 원래 굽 높이선 (top)
+  seg(x0, ty, x1, ty, 'rgba(0,0,0,.55)', 6, []);
+  seg(x0, ty, x1, ty, '#FFB27F', 2.5, [9, 6]);
+  // 안 닳은 바닥선 (base)
+  seg(x0, by, x1, by, 'rgba(0,0,0,.55)', 6, []);
+  seg(x0, by, x1, by, '#FFFFFF', 2.5, []);
+  // 깎인 깊이
+  if(wy < by - 1){
+    seg(wx, wy, wx, by, 'rgba(0,0,0,.55)', 5, []);
+    seg(wx, wy, wx, by, '#FFB27F', 2, [5, 4]);
+  }
+  // knobs
+  knob(kxTop, ty, 15, '#FFB27F', '#FFFFFF');
+  seg(kxTop, ty - 6, kxTop, ty + 6, '#3A1C0C', 2.4, []);
+  seg(kxTop - 5, ty, kxTop + 5, ty, '#3A1C0C', 2.4, []);
+  knob(kxBase, by, 15, '#FFFFFF', '#16181B');
+  seg(kxBase, by - 6, kxBase, by + 6, '#16181B', 2.4, []);
+  seg(kxBase - 5, by, kxBase + 5, by, '#16181B', 2.4, []);
+  // worn point
+  knob(wx, wy, 17, '#FF7A45', '#FFFFFF');
+  ctx.beginPath(); ctx.arc(wx, wy, 5, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill();
+
+  label(t('lgTop'), kxTop, ty, 'above');
+  label(t('lgBase'), kxBase, by, 'below');
+  label(t('lgWorn'), wx, wy, wx > W * 0.5 ? 'left' : 'right');
+}
+
+function canvasPos(e){
+  var cv = $('heelCanvas'); var r = cv.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top, w: r.width, h: r.height };
+}
+function hitHandle(px, py, W, H){
+  var ty = heel.top.y * H, by = heel.base.y * H, wx = heel.worn.x * W, wy = heel.worn.y * H;
+  var cands = [
+    { id: 'worn', x: wx, y: wy, r: 32 },
+    { id: 'top', x: W * 0.24, y: ty, r: 30 },
+    { id: 'base', x: W * 0.76, y: by, r: 30 }
+  ];
+  var best = null, bd = 1e9;
+  cands.forEach(function(c){ var d = Math.sqrt((px - c.x) * (px - c.x) + (py - c.y) * (py - c.y)); if(d <= c.r && d < bd){ bd = d; best = c.id; } });
+  if(best) return best;
+  if(Math.abs(py - ty) <= 14) return 'top';
+  if(Math.abs(py - by) <= 14) return 'base';
+  return null;
+}
+function onHeelDown(e){
+  if(!heel.img) return;
+  var p = canvasPos(e);
+  var hit = hitHandle(p.x, p.y, p.w, p.h);
+  if(!hit) return;
+  heel.dragging = hit;
+  try{ $('heelCanvas').setPointerCapture(e.pointerId); }catch(err){}
+  e.preventDefault();
+  drawHeel();
+}
+function onHeelMove(e){
+  if(!heel.dragging || !heel.img) return;
+  var p = canvasPos(e);
+  var nx = clamp(p.x / p.w, 0.03, 0.97), ny = clamp(p.y / p.h, 0.02, 0.99);
+  if(heel.dragging === 'top') heel.top.y = clamp(ny, 0.03, heel.base.y - 0.06);
+  else if(heel.dragging === 'base') heel.base.y = clamp(ny, heel.top.y + 0.06, 0.985);
+  else if(heel.dragging === 'worn'){
+    heel.worn.x = nx;
+    heel.worn.y = clamp(ny, heel.top.y, heel.base.y);
+  }
+  e.preventDefault();
+  drawHeel();
+  renderWearResult();
+}
+function onHeelUp(e){
+  if(!heel.dragging) return;
+  heel.dragging = null;
+  try{ $('heelCanvas').releasePointerCapture(e.pointerId); }catch(err){}
+  applyWear();
+}
+
+/* ══════════════ AI 판독 ══════════════ */
+function renderAiBox(){
+  var hasKey = !!(settings.geminiKey && settings.geminiKey.trim());
+  $('aiNoKey').hidden = hasKey;
+  $('aiReady').hidden = !hasKey;
+  var shoe = shoeById(heel.shoeId);
+  var out = $('aiOut');
+  if(out.getAttribute('data-kind') === 'loading') return;
+  if(shoe && shoe.aiNote && shoe.aiNote.text){
+    out.hidden = false; out.setAttribute('data-kind', 'done'); out.textContent = shoe.aiNote.text;
+    var stamp = document.createElement('span'); stamp.className = 'ai-stamp';
+    stamp.textContent = t('aiStamp', { date: fmtDateShort(new Date(shoe.aiNote.ts || Date.now())) });
+    out.appendChild(stamp);
+  } else {
+    out.hidden = true; out.removeAttribute('data-kind'); out.textContent = '';
+  }
+}
+
+function runAi(){
+  var shoe = shoeById(heel.shoeId); if(!shoe) return;
+  var key = (settings.geminiKey || '').trim();
+  if(!key){ toast(t('aiNoKeyToast')); return; }
+  var w = shoe.wear;
+  if(!w && !heel.img){ toast(t('aiNeedPhoto')); return; }
+  var out = $('aiOut');
+  out.hidden = false; out.setAttribute('data-kind', 'loading'); out.textContent = t('aiRunning');
+  var btn = $('aiRun'); btn.disabled = true;
+  var vi = verdictInfo(shoe); var st = vi.stats;
+  var zoneTxt = w ? zoneShortText(w.zone) : '-';
+  var facts = {
+    type: typeLabel(shoe.type), km: Math.round(st.rawKm), target: shoe.targetKm, kmPct: Math.round(st.kmPct),
+    wear: w ? w.pct : '-', zone: zoneTxt, mm: w ? w.depthMm : '-', kg: settings.weightKg,
+    verdict: t(vi.verdict === 'good' ? 'vGood' : (vi.verdict === 'repair' ? 'vRepair' : 'vReplace'))
+  };
+  var sys = lang === 'ko'
+    ? '당신은 신발 뒤굽 마모와 교체·수선 시기를 판독하는 코치입니다. 사진은 신발 뒤꿈치 뒷면이고, 사용자가 기준선으로 수동 마모율을 계산해 두었습니다. 사진과 수치를 함께 보고 (1) 판정(양호 / 밑창 수선 추천 / 즉시 교체 권장 중 하나) (2) 그 이유 2문장 (3) 다음에 할 일 1문장을 총 3~4문장으로 짧게 답하세요. 바깥쪽 뒤굽이 5mm 이상 마모됐다면 밑창 보강(수선)으로 수명을 늘릴 수 있다는 기준을 참고하세요. 의료 진단은 하지 말고, 한국어로 답하세요.'
+    : 'You are a coach who reads heel wear and decides between repair and replacement. The photo shows the back of a shoe heel, and the user marked a manual wear percentage. Using the photo and numbers, give: (1) one verdict among Good / Repair recommended / Replace now, (2) two sentences of reason, (3) one sentence on what to do next. Keep it to 3-4 short sentences. If the outer heel is worn 5 mm or more, note that sole reinforcement can extend its life. Do not give a medical diagnosis. Answer in English.';
+  var userTxt = lang === 'ko'
+    ? ('신발: ' + facts.type + ' / 누적 ' + facts.km + 'km (목표 ' + facts.target + 'km, 수명 소모 ' + facts.kmPct + '%) / 뒤굽 마모 ' + facts.wear + '% (' + facts.zone + ', 약 ' + facts.mm + 'mm) / 체중 ' + facts.kg + 'kg / 앱 자체 판정: ' + facts.verdict)
+    : ('Shoe: ' + facts.type + ' / used ' + facts.km + ' km of ' + facts.target + ' km (' + facts.kmPct + '% life used) / heel wear ' + facts.wear + '% (' + facts.zone + ', about ' + facts.mm + ' mm) / body weight ' + facts.kg + ' kg / app verdict: ' + facts.verdict);
+  var parts = [{ text: userTxt }];
+  var dataUrl = heel.dataUrl || shoe.photo || '';
+  if(dataUrl.indexOf('data:') === 0 && dataUrl.indexOf(',') > 0){
+    parts.push({ inline_data: { mime_type: 'image/jpeg', data: dataUrl.split(',')[1] } });
+  }
+  var models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+  var mi = 0;
+  function fail(kind){ out.setAttribute('data-kind', 'error'); out.textContent = t(kind); btn.disabled = false; }
+  function next(){
+    if(mi >= models.length){ fail('aiQuota'); return; }
+    var model = models[mi++];
+    var body = { contents: [{ role: 'user', parts: parts }], systemInstruction: { parts: [{ text: sys }] }, generationConfig: { temperature: 0.3, maxOutputTokens: 400 } };
+    if(model.indexOf('gemini-2.5') === 0) body.generationConfig.thinkingConfig = { thinkingBudget: 0 };
+    fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify(body)
+    }).then(function(res){
+      if(!res.ok) return res.text().then(function(et){
+        if(res.status === 400 && /API_KEY_INVALID|API key not valid|API key expired/i.test(et)) throw new Error('badkey');
+        if(res.status === 403) throw new Error('badkey');
+        if(res.status === 404 || res.status === 429 || res.status >= 500){ next(); return; }
+        throw new Error('fail');
+      });
+      return res.json().then(function(data){
+        var c = data && data.candidates && data.candidates[0];
+        var txt = c && c.content && Array.isArray(c.content.parts) ? c.content.parts.map(function(p){ return p && p.text ? p.text : ''; }).join('').trim() : '';
+        if(!txt){ next(); return; }
+        shoe.aiNote = { text: txt, ts: Date.now() };
+        saveShoes();
+        out.setAttribute('data-kind', 'done'); out.textContent = txt;
+        var stamp = document.createElement('span'); stamp.className = 'ai-stamp';
+        stamp.textContent = t('aiStamp', { date: fmtDateShort(new Date(shoe.aiNote.ts)) });
+        out.appendChild(stamp);
+        btn.disabled = false;
+      });
+    }).catch(function(err){
+      if(err && err.message === 'badkey') fail('aiBadKey');
+      else if(err && err.message === 'fail') fail('aiError');
+      else next();
+    });
+  }
+  next();
+}
+
+/* ══════════════ 판정 렌더 ══════════════ */
+function renderVerdict(){
+  var has = shoes.length > 0;
+  $('verdictNoShoe').hidden = has;
+  $('verdictBody').hidden = !has;
+  if(!has) return;
+  var shoe = activeShoe(); if(!shoe) return;
+  $('verdictChips').innerHTML = shoes.map(function(s){
+    return '<button type="button" class="chip-btn" data-chip="' + esc(s.id) + '" aria-pressed="' + (s.id === shoe.id ? 'true' : 'false') + '">' + esc(s.name) + '</button>';
+  }).join('');
+  var vi = verdictInfo(shoe); var st = vi.stats;
+  var card = $('verdictCard');
+  card.setAttribute('data-v', vi.verdict);
+  $('verdictIcon').innerHTML = vi.verdict === 'good' ? ICON.good : (vi.verdict === 'repair' ? ICON.repair : ICON.warn);
+  $('verdictLabel').textContent = t(vi.verdict === 'good' ? 'vGood' : (vi.verdict === 'repair' ? 'vRepair' : 'vReplace'));
+  var subKey = vi.verdict === 'good' ? 'vGoodSub' : (vi.verdict === 'repair' ? (shoe.type === 'dress' ? 'vRepairDressSub' : 'vRepairSub') : 'vReplaceSub');
+  $('verdictSub').textContent = t(subKey);
+  $('verdictReason').textContent = t('reasonLine', { km: Math.round(st.kmPct), wear: vi.hasWear ? (vi.wv + '%') : t('notMeasured') });
+  var rawPct = shoe.targetKm > 0 ? Math.round(st.rawKm / shoe.targetKm * 100) : 0;
+  var rows = [];
+  rows.push([t('bdKm'), t('bdKmVal', { km: fmtNum(Math.round(st.rawKm)), target: fmtNum(shoe.targetKm), pct: rawPct })]);
+  rows.push([t('bdEff'), t('bdEffVal', { km: fmtNum(Math.round(st.effKm)), pct: Math.round(st.kmPct) })]);
+  rows.push([t('bdWeight'), t('bdWeightVal', { kg: fmtNum(settings.weightKg), f: st.wf.toFixed(2) })]);
+  rows.push([t('bdSurface'), t('bdSurfaceVal', { name: t((SURFACES[settings.surface] || SURFACES.road).key), f: st.sf.toFixed(2) })]);
+  rows.push([t('bdWear'), vi.hasWear ? t('bdWearVal', { pct: vi.wv, zone: zoneShortText(shoe.wear.zone) }) : t('notMeasured')]);
+  rows.push([t('bdComp'), t('bdCompVal', { pct: Math.round(vi.comp) })]);
+  rows.push([t('bdType'), t('bdTypeVal', { type: typeLabel(shoe.type), note: t((TYPES[shoe.type] || TYPES.sneaker).note) })]);
+  $('verdictBreak').innerHTML = rows.map(function(r){ return '<div class="bd-row"><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('');
+  var todos = [];
+  if(vi.verdict === 'replace') todos.push(t('todoReplace1'));
+  else if(vi.verdict === 'repair') todos.push(t(shoe.type === 'dress' ? 'todoRepairDress1' : 'todoRepair1'));
+  else todos.push(t('todoGood1'));
+  if(vi.hasWear && shoe.wear.zone !== 'even') todos.push(t('todoUneven'));
+  if(!vi.hasWear) todos.push(t('todoUnmeasured'));
+  $('verdictTodo').innerHTML = todos.map(function(x){ return '<li>' + ICON.todo + '<span>' + esc(x) + '</span></li>'; }).join('');
+  $('verdictRotTip').textContent = shoes.length >= 2 ? t('rotTipTwo', { n: shoes.length }) : t('rotTipOne');
+}
+
+/* ══════════════ 리포트 ══════════════ */
+function fitText(ctx, text, maxW, weight, size, family){
+  var s = size;
+  ctx.font = weight + ' ' + s + 'px ' + family;
+  while(s > 18 && ctx.measureText(text).width > maxW){ s -= 4; ctx.font = weight + ' ' + s + 'px ' + family; }
+  return s;
+}
+function drawReport(canvas, d){
+  var W = 1080, H = 1350;
+  canvas.width = W; canvas.height = H;
+  var ctx = canvas.getContext('2d');
+  var FONT = '"Pretendard","Noto Sans CJK KR","Noto Sans KR","Malgun Gothic",sans-serif';
+  var INK = '#FFF8F2', MUTED = '#D6BCA9', ACCENT = '#F08A5B', SOFT = '#FFF3EA';
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  ctx.fillStyle = '#191410'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = ACCENT; ctx.fillRect(0, 0, W, 12);
+  // brand mark
+  ctx.fillStyle = ACCENT; roundRectP(ctx, 72, 58, 58, 58, 16); ctx.fill();
+  ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(101, 90, 15, Math.PI * 0.9, Math.PI * 1.9); ctx.stroke();
+  ctx.fillStyle = '#FFFFFF'; roundRectP(ctx, 87, 103, 28, 6, 3); ctx.fill();
+  ctx.fillStyle = INK; ctx.font = '800 40px ' + FONT; ctx.fillText(t('brandName'), 148, 97);
+  ctx.fillStyle = MUTED; ctx.font = '600 26px ' + FONT; ctx.textAlign = 'right'; ctx.fillText(fmtDateShort(new Date()), 1008, 97); ctx.textAlign = 'left';
+  ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(72, 148); ctx.lineTo(1008, 148); ctx.stroke();
+
+  // shoe name
+  var name = d.shoe.name || '';
+  fitText(ctx, name, 936, 800, 76, FONT);
+  ctx.fillStyle = INK; ctx.fillText(name, 72, 242);
+  ctx.fillStyle = MUTED; ctx.font = '600 28px ' + FONT;
+  ctx.fillText(typeLabel(d.shoe.type) + (d.shoe.purchasedAt ? ' · ' + fmtDateDot(d.shoe.purchasedAt) : ''), 72, 290);
+
+  // verdict panel
+  ctx.fillStyle = SOFT; roundRectP(ctx, 72, 334, 936, 240, 32); ctx.fill();
+  ctx.fillStyle = '#7A5A48'; ctx.font = '700 26px ' + FONT; ctx.fillText(t('repVerdict'), 112, 388);
+  var vText = t(d.vi.verdict === 'good' ? 'vGood' : (d.vi.verdict === 'repair' ? 'vRepair' : 'vReplace'));
+  var vColor = d.vi.verdict === 'good' ? '#1B6E4C' : (d.vi.verdict === 'repair' ? '#7A5100' : '#A8281F');
+  fitText(ctx, vText, 856, 800, 84, FONT);
+  ctx.fillStyle = vColor; ctx.fillText(vText, 112, 474);
+  var subKey = d.vi.verdict === 'good' ? 'vGoodSub' : (d.vi.verdict === 'repair' ? (d.shoe.type === 'dress' ? 'vRepairDressSub' : 'vRepairSub') : 'vReplaceSub');
+  var subTxt = t(subKey);
+  fitText(ctx, subTxt, 856, 600, 30, FONT);
+  ctx.fillStyle = '#4A3D35'; ctx.fillText(subTxt, 112, 540);
+
+  // remaining life
+  ctx.fillStyle = MUTED; ctx.font = '600 28px ' + FONT; ctx.fillText(t('remainLife'), 72, 660);
+  var rem = Math.round(d.st.remainPct);
+  ctx.fillStyle = INK; ctx.font = '800 128px ' + FONT; ctx.fillText(String(rem), 66, 788);
+  var numW = ctx.measureText(String(rem)).width;
+  ctx.fillStyle = ACCENT; ctx.font = '800 58px ' + FONT; ctx.fillText('%', 66 + numW + 8, 788);
+  ctx.textAlign = 'right';
+  if(d.st.remainKm > 0){
+    ctx.fillStyle = ACCENT; ctx.font = '800 68px ' + FONT; ctx.fillText('D−' + d.st.dday, 1008, 754);
+    ctx.fillStyle = MUTED; ctx.font = '600 28px ' + FONT; ctx.fillText(t('expectedOn', { date: d.st.ddayDate }), 1008, 798);
+  } else {
+    ctx.fillStyle = ACCENT; ctx.font = '800 56px ' + FONT; ctx.fillText(t('overdueCap'), 1008, 754);
+    ctx.fillStyle = MUTED; ctx.font = '600 28px ' + FONT; ctx.fillText(t('overdueNote'), 1008, 798);
+  }
+  ctx.textAlign = 'left';
+  // bar
+  var bx = 72, by = 828, bw = 936, bh = 26;
+  ctx.fillStyle = 'rgba(255,255,255,.13)'; roundRectP(ctx, bx, by, bw, bh, 13); ctx.fill();
+  var fw = Math.max(26, bw * d.st.remainPct / 100);
+  ctx.fillStyle = d.st.remainPct >= 50 ? '#5ED3A2' : (d.st.remainPct >= 20 ? '#E8AC4C' : '#FF8E80');
+  roundRectP(ctx, bx, by, fw, bh, 13); ctx.fill();
+  ctx.fillStyle = MUTED; ctx.font = '600 26px ' + FONT;
+  ctx.fillText(t('statKm') + ' ' + fmtNum(Math.round(d.st.rawKm)) + ' km', 72, 902);
+  ctx.textAlign = 'right'; ctx.fillText(t('statTarget') + ' ' + fmtNum(d.shoe.targetKm) + ' km', 1008, 902); ctx.textAlign = 'left';
+
+  // three stats
+  var wear = d.shoe.wear;
+  var cols = [
+    { label: t('statWear'), value: d.vi.hasWear ? (d.vi.wv + '%') : t('notMeasured'), sub: d.vi.hasWear ? t('wearDepthVal', { mm: Number(wear.depthMm || 0).toFixed(1) }) : '' },
+    { label: t('wearZoneLabel'), value: d.vi.hasWear ? t(wear.zone === 'lateral' ? 'zoneWordLateral' : (wear.zone === 'medial' ? 'zoneWordMedial' : 'zoneWordEven')) : '-', sub: d.vi.hasWear ? zoneTendency(wear.zone) : '' },
+    { label: t('bdComp'), value: Math.round(d.vi.comp) + '%', sub: '' }
+  ];
+  var colX = [72, 384, 696];
+  for(var i = 0; i < 3; i++){
+    var cx = colX[i];
+    ctx.fillStyle = MUTED; ctx.font = '600 26px ' + FONT; ctx.fillText(cols[i].label, cx, 984);
+    fitText(ctx, cols[i].value, 300, 800, 52, FONT);
+    ctx.fillStyle = INK; ctx.fillText(cols[i].value, cx, 1048);
+    if(cols[i].sub){ fitText(ctx, cols[i].sub, 300, 600, 24, FONT); ctx.fillStyle = MUTED; ctx.font = '600 24px ' + FONT; ctx.fillText(cols[i].sub, cx, 1088); }
+  }
+
+  ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(72, 1136); ctx.lineTo(1008, 1136); ctx.stroke();
+  fitText(ctx, t('repEvidence'), 936, 600, 28, FONT);
+  ctx.fillStyle = INK; ctx.fillText(t('repEvidence'), 72, 1186);
+  ctx.fillStyle = MUTED; ctx.font = '500 23px ' + FONT; ctx.fillText(t('repSource'), 72, 1226);
+
+  ctx.fillStyle = ACCENT; ctx.fillRect(0, 1282, W, 68);
+  ctx.fillStyle = '#241007'; ctx.font = '800 26px ' + FONT; ctx.fillText(t('repFooter'), 40, 1324);
+  ctx.textAlign = 'right'; ctx.font = '700 21px ' + FONT; ctx.fillText(t('disclaimerShort'), 1040, 1323); ctx.textAlign = 'left';
+}
+
+var reportBlob = null, reportCaption = '';
+function openReport(){
+  var shoe = activeShoe(); if(!shoe) return;
+  var vi = verdictInfo(shoe);
+  var d = { shoe: shoe, vi: vi, st: vi.stats };
+  var canvas = document.createElement('canvas');
+  drawReport(canvas, d);
+  var url = canvas.toDataURL('image/png');
+  $('reportImg').src = url;
+  var a = $('reportSave');
+  a.href = url;
+  a.setAttribute('download', 'shoecare-report-' + dateKey(new Date()) + '.png');
+  reportBlob = null;
+  try{ canvas.toBlob(function(b){ reportBlob = b; }, 'image/png'); }catch(e){}
+  var vLabel = t(vi.verdict === 'good' ? 'vGood' : (vi.verdict === 'repair' ? 'vRepair' : 'vReplace'));
+  reportCaption = t('repCaption', { name: shoe.name, verdict: vLabel, remain: Math.round(vi.stats.remainPct), km: Math.round(vi.stats.rawKm), wear: vi.hasWear ? (vi.wv + '%') : t('notMeasured') });
+  openModal('modalReport');
+}
+function shareReport(){
+  if(navigator.share && reportBlob && navigator.canShare && navigator.canShare({ files: [new File([reportBlob], 'shoecare-report.png', { type: 'image/png' })] })){
+    try{ navigator.share({ files: [new File([reportBlob], 'shoecare-report.png', { type: 'image/png' })], text: reportCaption }).catch(function(){}); }catch(e){}
+    return;
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(reportCaption).then(function(){ toast(t('repCopied')); }, function(){ toast(t('repShareFail')); });
+  } else toast(t('repShareFail'));
+}
+
+/* ══════════════ 신발 모달 ══════════════ */
+var editingShoeId = null, formType = 'running', formSide = 'R';
+function setTypeSeg(type){
+  formType = type;
+  document.querySelectorAll('#shoeTypeSeg [data-type]').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-type') === type ? 'true' : 'false'); });
+  $('targetHint').textContent = t(TYPES[type].hint);
+}
+function setSideSeg(side){
+  formSide = side;
+  document.querySelectorAll('#shoeSideSeg [data-side]').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-side') === side ? 'true' : 'false'); });
+}
+function openShoeModal(id){
+  editingShoeId = id || null;
+  var shoe = id ? shoeById(id) : null;
+  $('shoeSheetTitle').textContent = t(shoe ? 'modalEditTitle' : 'modalAddTitle');
+  $('shoeDeleteBtn').hidden = !shoe;
+  $('shoeName').value = shoe ? shoe.name : '';
+  setTypeSeg(shoe ? shoe.type : 'running');
+  $('shoeTarget').value = shoe ? shoe.targetKm : TYPES.running.targetKm;
+  $('shoeBaseKm').value = shoe ? (shoe.baseKm || 0) : 0;
+  $('shoePurchased').value = shoe && shoe.purchasedAt ? shoe.purchasedAt : '';
+  setSideSeg(shoe ? (shoe.side || 'R') : 'R');
+  $('shoeOutsole').value = shoe ? shoe.outsoleMm : TYPES.running.outsoleMm;
+  openModal('modalShoe');
+}
+function submitShoe(e){
+  if(e) e.preventDefault();
+  var name = $('shoeName').value.trim();
+  if(!name){ toast(t('errName')); $('shoeName').focus(); return; }
+  var target = Math.round(Number($('shoeTarget').value));
+  if(!(target >= 50 && target <= 5000)){ toast(t('errTarget')); $('shoeTarget').focus(); return; }
+  var baseKm = Number($('shoeBaseKm').value);
+  if(isNaN(baseKm) || baseKm < 0 || baseKm > 5000){ toast(t('errBase')); $('shoeBaseKm').focus(); return; }
+  var outsole = Math.round(Number($('shoeOutsole').value));
+  if(!(outsole >= 3 && outsole <= 30)){ toast(t('errOutsole')); $('shoeOutsole').focus(); return; }
+  var purchased = $('shoePurchased').value || null;
+  var shoe = editingShoeId ? shoeById(editingShoeId) : null;
+  if(shoe){
+    shoe.name = name; shoe.type = formType; shoe.targetKm = target; shoe.baseKm = baseKm;
+    shoe.purchasedAt = purchased; shoe.side = formSide; shoe.outsoleMm = outsole;
+    if(shoe.wear && shoe.wear.src === 'manual') shoe.wear.depthMm = Math.round(outsole * shoe.wear.pct) / 100;
+  } else {
+    shoe = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name, type: formType, targetKm: target,
+             outsoleMm: outsole, side: formSide, purchasedAt: purchased, baseKm: baseKm, entries: [], wear: null, photo: null, aiNote: null, createdAt: Date.now() };
+    shoes.push(shoe); activeId = shoe.id; wr(K.active, activeId);
+  }
+  saveShoes();
+  closeModal('modalShoe');
+  renderAll();
+  toast(t('savedShoe'));
+}
+function deleteShoe(id){
+  shoes = shoes.filter(function(s){ return s.id !== id; });
+  if(activeId === id){ activeId = shoes.length ? shoes[0].id : null; wr(K.active, activeId); }
+  saveShoes();
+  renderAll();
+  toast(t('deletedShoe'));
+}
+function addDemoShoes(){
+  var today = new Date();
+  function dk(off){ return dateKey(new Date(today.getTime() - off * DAY)); }
+  var s1 = { id: 'demo1', name: lang === 'ko' ? '데일리 러너' : 'Daily runner', type: 'running', targetKm: 600, outsoleMm: 12, side: 'R',
+    purchasedAt: dk(95), baseKm: 380,
+    entries: [ { d: dk(6), steps: 9000 }, { d: dk(5), steps: 11000 }, { d: dk(4), steps: 8000 }, { d: dk(3), steps: 12000 }, { d: dk(2), steps: 7500 }, { d: dk(1), steps: 10500 }, { d: dk(0), steps: 8200 } ],
+    wear: { pct: 38, zone: 'lateral', depthMm: 4.56, measuredAt: Date.now(), src: 'manual', geo: null }, photo: null, aiNote: null, createdAt: Date.now() };
+  var s2 = { id: 'demo2', name: lang === 'ko' ? '출근용 더비' : 'Office derby', type: 'dress', targetKm: 1000, outsoleMm: 8, side: 'R',
+    purchasedAt: dk(300), baseKm: 420,
+    entries: [ { d: dk(2), steps: 4000 }, { d: dk(0), steps: 5200 } ],
+    wear: { pct: 38, zone: 'lateral', depthMm: 3.04, measuredAt: Date.now(), src: 'manual', geo: null }, photo: null, aiNote: null, createdAt: Date.now() };
+  shoes = shoes.concat([s1, s2]);
+  activeId = s1.id; wr(K.active, activeId);
+  saveShoes(); renderAll(); toast(t('demoAdded'));
+}
+
+/* ══════════════ 걸음 수 ══════════════ */
+function addSteps(n){
+  var shoe = activeShoe(); if(!shoe){ toast(t('noShoeToast')); return; }
+  n = Math.round(Number(n));
+  if(!(n > 0) || n > 200000){ toast(t('stepsInvalid')); return; }
+  var d = dateKey(new Date());
+  var e = shoe.entries.filter(function(x){ return x.d === d; })[0];
+  if(e) e.steps += n; else shoe.entries.push({ d: d, steps: n });
+  if(shoe.entries.length > 400) shoe.entries = shoe.entries.slice(-400);
+  saveShoes();
+  renderShoes(); renderVerdict();
+  toast(t('stepsSaved', { n: fmtNum(n), name: shoe.name }));
+}
+function setActiveShoe(id){
+  if(!shoeById(id)) return;
+  activeId = id; wr(K.active, activeId);
+  renderShoes(); renderVerdict();
+}
+
+/* ══════════════ 설정 ══════════════ */
+function updateStrideHint(){
+  var s = Number($('setStride').value) || 72;
+  $('setStrideKm').textContent = t('setStrideKm', { km: (10000 * s / 100000).toFixed(1) });
+}
+function openSettings(){
+  $('setWeight').value = settings.weightKg;
+  $('setStride').value = settings.strideCm;
+  $('setSurface').value = settings.surface;
+  $('setDaily').value = settings.dailySteps;
+  $('setKey').value = settings.geminiKey || '';
+  updateStrideHint();
+  openModal('modalSettings');
+}
+function submitSettings(e){
+  e.preventDefault();
+  var w = Number($('setWeight').value); if(!(w >= 30 && w <= 200)){ toast(t('errWeight')); $('setWeight').focus(); return; }
+  var st = Number($('setStride').value); if(!(st >= 40 && st <= 110)){ toast(t('errStride')); $('setStride').focus(); return; }
+  var daily = Number($('setDaily').value); if(!(daily >= 0 && daily <= 50000)){ toast(t('errDaily')); $('setDaily').focus(); return; }
+  settings.weightKg = w; settings.strideCm = st; settings.surface = $('setSurface').value || 'road'; settings.dailySteps = daily;
+  settings.geminiKey = $('setKey').value.trim();
+  wr(K.set, settings);
+  closeModal('modalSettings');
+  renderAll();
+  toast(t('settingsSaved'));
+}
+
+/* ══════════════ 탭·전체 렌더 ══════════════ */
+function renderAll(){
+  applyI18n();
+  renderShoes();
+  renderVerdict();
+  if(activeTab === 'heel') renderHeelTab(); else renderHeelShoeOptions();
+  renderWearResult();
+  drawHeel();
+}
+function switchTab(name){
+  activeTab = name;
+  ['shoes', 'heel', 'verdict', 'science'].forEach(function(n){
+    $('tab-' + n).hidden = (n !== name);
+    var btn = document.querySelector('.tab[data-tab="' + n + '"]');
+    if(btn) btn.setAttribute('aria-selected', n === name ? 'true' : 'false');
+  });
+  if(name === 'shoes') renderShoes();
+  else if(name === 'heel') renderHeelTab();
+  else if(name === 'verdict') renderVerdict();
+  else if(name === 'science'){ renderHeelShoeOptions(); }
+  try{ window.scrollTo(0, 0); }catch(e){}
+}
+function toggleLang(){
+  lang = lang === 'ko' ? 'en' : 'ko';
+  wr(K.lang, lang);
+  renderAll();
+}
+
+/* ══════════════ 이벤트 ══════════════ */
+function bind(){
+  $('langBtn').addEventListener('click', toggleLang);
+  $('settingsBtn').addEventListener('click', openSettings);
+
+  document.querySelectorAll('.tab').forEach(function(b){ b.addEventListener('click', function(){ switchTab(b.getAttribute('data-tab')); }); });
+
+  // 모달 닫기 (data-close)
+  document.addEventListener('click', function(e){
+    var c = e.target && e.target.closest ? e.target.closest('[data-close]') : null;
+    if(c) closeModal(c.getAttribute('data-close'));
+  });
+  document.addEventListener('keydown', function(e){
+    var open = document.querySelectorAll('.modal:not([hidden])');
+    if(!open.length) return;
+    var top = open[open.length - 1];
+    if(e.key === 'Escape'){ e.preventDefault(); closeTopModal(); return; }
+    if(e.key === 'Tab'){
+      var f = Array.prototype.slice.call(top.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea, [tabindex]:not([tabindex="-1"])')).filter(function(el){ return el.offsetParent !== null; });
+      if(!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      var inSheet = top.querySelector('.sheet');
+      if(e.shiftKey && (document.activeElement === first || document.activeElement === inSheet)){ e.preventDefault(); last.focus(); }
+      else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+    }
+  });
+  $('confirmOk').addEventListener('click', function(){
+    var cb = confirmCb; confirmCb = null;
+    closeModal('modalConfirm');
+    if(cb) cb();
+  });
+
+  // 신발장
+  $('emptyAddBtn').addEventListener('click', function(){ openShoeModal(null); });
+  $('emptyDemoBtn').addEventListener('click', addDemoShoes);
+  $('addShoeBtn').addEventListener('click', function(){ openShoeModal(null); });
+  $('editShoeBtn').addEventListener('click', function(){ if(activeShoe()) openShoeModal(activeId); });
+  $('goHeelBtn').addEventListener('click', function(){ switchTab('heel'); });
+  $('shoeList').addEventListener('click', function(e){
+    var pick = e.target.closest ? e.target.closest('[data-pick]') : null;
+    if(pick){ setActiveShoe(pick.getAttribute('data-pick')); return; }
+    var ed = e.target.closest ? e.target.closest('[data-edit]') : null;
+    if(ed){ openShoeModal(ed.getAttribute('data-edit')); }
+  });
+  document.querySelectorAll('[data-steps]').forEach(function(b){ b.addEventListener('click', function(){ addSteps(Number(b.getAttribute('data-steps'))); }); });
+  $('stepForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    var v = Math.round(Number($('stepInput').value));
+    if(!(v > 0)){ toast(t('stepsInvalid')); $('stepInput').focus(); return; }
+    addSteps(v);
+    $('stepInput').value = '';
+  });
+
+  // 뒤굽
+  $('heelGoShoeBtn').addEventListener('click', function(){ switchTab('shoes'); setTimeout(function(){ openShoeModal(null); }, 60); });
+  $('heelShoeSel').addEventListener('change', function(){
+    activeId = this.value; wr(K.active, activeId);
+    renderShoes(); renderVerdict(); renderHeelTab();
+  });
+  $('heelCamera').addEventListener('change', function(){ handlePhotoBlob(this.files && this.files[0]); this.value = ''; });
+  $('heelFile').addEventListener('change', function(){ handlePhotoBlob(this.files && this.files[0]); this.value = ''; });
+  $('heelDemoBtn').addEventListener('click', loadDemo);
+  $('heelChangeBtn').addEventListener('click', function(){ $('heelFile').click(); });
+  $('heelClearBtn').addEventListener('click', clearPhoto);
+  $('heelZoneOverride').addEventListener('change', function(){ heel.zoneOverride = this.value; drawHeel(); applyWear(); });
+  $('outsoleMm').addEventListener('change', function(){
+    var shoe = shoeById(heel.shoeId); if(!shoe) return;
+    var v = Math.round(Number(this.value));
+    if(!(v >= 3 && v <= 30)){ v = (TYPES[shoe.type] || TYPES.sneaker).outsoleMm; }
+    this.value = v; shoe.outsoleMm = v; saveShoes();
+    if(heel.img || shoe.wear) applyWear(); else renderWearResult();
+  });
+  $('manualRange').addEventListener('input', function(){
+    heel.manualPct = parseInt(this.value, 10) || 0;
+    $('manualPctOut').textContent = heel.manualPct;
+    if(!heel.img) applyWear(); else renderWearResult();
+  });
+  $('manualZoneSel').addEventListener('change', function(){ heel.manualZone = this.value; if(!heel.img) applyWear(); });
+  var cv = $('heelCanvas');
+  cv.addEventListener('pointerdown', onHeelDown);
+  cv.addEventListener('pointermove', onHeelMove);
+  cv.addEventListener('pointerup', onHeelUp);
+  cv.addEventListener('pointercancel', onHeelUp);
+  $('aiOpenKey').addEventListener('click', openSettings);
+  $('aiRun').addEventListener('click', runAi);
+
+  // 판정
+  $('verdictAddBtn').addEventListener('click', function(){ openShoeModal(null); });
+  $('verdictChips').addEventListener('click', function(e){
+    var c = e.target.closest ? e.target.closest('[data-chip]') : null;
+    if(c) setActiveShoe(c.getAttribute('data-chip'));
+  });
+  $('makeReportBtn').addEventListener('click', openReport);
+  $('reportShareBtn').addEventListener('click', shareReport);
+
+  // 근거
+  $('wipeBtn').addEventListener('click', function(){
+    askConfirm(t('wipeConfirmTitle'), t('wipeConfirmText'), t('wipeConfirmOk'), function(){
+      shoes = []; activeId = null; settings = Object.assign({}, DEFAULT_SETTINGS);
+      heel.img = null; heel.dataUrl = null; heel.shoeId = null; heel.dragging = null;
+      try{ localStorage.removeItem(K.shoes); localStorage.removeItem(K.active); localStorage.removeItem(K.set); }catch(e){}
+      wr(K.shoes, []); wr(K.active, null); wr(K.set, settings);
+      renderAll();
+      switchTab('shoes');
+      toast(t('wipeDone'));
+    });
+  });
+
+  // 신발 모달
+  $('shoeForm').addEventListener('submit', submitShoe);
+  $('shoeTypeSeg').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-type]') : null; if(!b) return;
+    var type = b.getAttribute('data-type');
+    setTypeSeg(type);
+    $('shoeTarget').value = TYPES[type].targetKm;
+    $('shoeOutsole').value = TYPES[type].outsoleMm;
+  });
+  $('shoeSideSeg').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-side]') : null; if(!b) return;
+    setSideSeg(b.getAttribute('data-side'));
+  });
+  $('shoeDeleteBtn').addEventListener('click', function(){
+    var shoe = editingShoeId ? shoeById(editingShoeId) : null; if(!shoe) return;
+    var id = shoe.id, name = shoe.name;
+    closeModal('modalShoe');
+    setTimeout(function(){
+      askConfirm(t('delConfirmTitle', { name: name }), t('delConfirmText'), t('delConfirmOk'), function(){ deleteShoe(id); });
+    }, 80);
+  });
+
+  // 설정 모달
+  $('settingsForm').addEventListener('submit', submitSettings);
+  $('setStride').addEventListener('input', updateStrideHint);
+
+  window.addEventListener('resize', function(){
+    clearTimeout(resizeT);
+    resizeT = setTimeout(function(){ drawHeel(); }, 120);
+  });
+}
+
+function init(){
+  if('serviceWorker' in navigator){ try{ navigator.serviceWorker.register('./sw.js').catch(function(){}); }catch(e){} }
+  bind();
+  renderAll();
+  switchTab('shoes');
+}
+init();
+})();
+</script>
+</body>
+</html>
