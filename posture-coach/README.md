@@ -2,17 +2,17 @@
 
 MediaPipe Pose Landmarker의 33개 관절로 거북목·어깨 기울기·골반 틀어짐·등 굽음을 실시간으로 살피고, 사진 1장으로 전신 수직 정렬선(Plumb Line)을 그려 주는 무료 단일 HTML 웹앱(PWA)입니다. 카메라 영상은 서버로 전송되지 않고 100% 기기 브라우저 안에서만 처리됩니다. 생활 습관 및 자세 관리 참고용 도구이며 의료 진단·치료가 아닙니다.
 
-- 라이브 앱: https://hakmin0509.github.io/posture-coach/ (PWA `manifest.json`, `sw.js` 캐시 `posture-coach-v1`, 아이콘 3종+svg)
+- 라이브 앱: https://hakmin0509.github.io/posture-coach/ (PWA `manifest.json`, `sw.js` 캐시 `posture-coach-v2`, 아이콘 3종+svg, 상단 `📲 앱 설치` 버튼)
 - 소개 페이지: https://hakmin0509.github.io/posture-coach/intro.html (실제 앱 스크린샷 13장, 논문 6편·오픈소스 3곳)
 - PC 단독 파일: `downloads/자세_교정_코치.html` (`file://` 동작, 매니페스트 링크·로컬 아이콘 참조 제거, 아이콘은 data URI)
 - 허브: `/apps/` **건강/운동** 카테고리 (전체 33 · 건강/운동 8 · 학습/코칭 5 · 유틸/게임 16 · 사업 4, DOM 재집계) + `apps/icons/posture-coach.png` + `sitemap.xml`
-- 커밋: `79e2181`(앱·소개·허브 배포) · `3f93692`(README·라이브 스크린샷) · `5b42788`(척추각 보강·320px 표 수정·스크린샷 갱신) · `09ad424`(라이브 스크린샷 갱신) — hakmin0509.github.io-repo main
+- 커밋: `79e2181`(앱·소개·허브 배포) · `3f93692`(README·라이브 스크린샷) · `5b42788`(척추각 보강·320px 표 수정·스크린샷 갱신) · `09ad424`(라이브 스크린샷 갱신) · `3aa94dd`(라이트 모드 고정·원클릭 앱 설치 버튼·푸터 정렬, SW v2) — hakmin0509.github.io-repo main
 - 피클 미니앱은 만들지 않음(웹앱·PWA만).
 
 ## 파일
 - `index.html` — 앱 본체(HTML+CSS+JS 한 파일, 외부 의존은 MediaPipe tasks-vision CDN·모델 하나뿐)
 - `intro.html` — 공식 소개 페이지(실제 앱 스크린샷, 측정 원리·민감도·사생활·설치·FAQ·논문·오픈소스)
-- `manifest.json`, `sw.js` (cache `posture-coach-v1`), `icons/icon-192.png·icon-512.png·icon-maskable-512.png·icon.svg`
+- `manifest.json`, `sw.js` (cache `posture-coach-v2`), `icons/icon-192.png·icon-512.png·icon-maskable-512.png·icon.svg`
 - `assets/intro/shot-*.png` — 소개 페이지용 실제 앱 캡처(1440·390, 리포트 1080×1350)
 - `assets/test/*`, `assets/live/*` — 검수 중 캡처(로컬/라이브)
 - `assets/sample/`, `build_standalone.py` — 정면·측면 예시 사진 원본, PC 단독 HTML 빌드 스크립트
@@ -75,18 +75,21 @@ MediaPipe Pose Landmarker의 33개 관절로 거북목·어깨 기울기·골반
 - 오픈소스(구조만 참고, 코드 미사용): LinklyAI/upright · kong33/forward_head_posture_detect_application · sahil-m416/posture-guard
 
 ## 디자인
-- Clean Daylight: `#F2F4F6` 바탕, 22px 무테두리 흰 카드, 단일 강조색 딥 코발트 `#1D4ED8`(흰 글자 대비 6.7:1), 상태색 ok `#047857`·warn `#92400E`·bad `#B42318`(연한 틴트 위 4.7:1 이상), `tabular-nums`, 본문 16px, 라벨 12.5px 이상, 다크 모드 토큰 포함.
+- Clean Daylight: `#F2F4F6` 바탕, 22px 무테두리 흰 카드, 단일 강조색 딥 코발트 `#1D4ED8`(흰 글자 대비 6.7:1), 상태색 ok `#047857`·warn `#92400E`·bad `#B42318`(연한 틴트 위 4.7:1 이상), `tabular-nums`, 본문 16px, 라벨 12.5px 이상.
+- **기본 라이트 모드 고정**: `color-scheme: light`, `theme-color` `#F2F4F6` 하나만 둔다. `@media (prefers-color-scheme: dark)` 자동 덮어쓰기와 다크 전용 오버라이드 3건을 제거해, 폰 시스템이 다크모드여도 똑같은 Clean Daylight(`#F2F4F6` 바탕·`#FFFFFF` 카드·`#191F28` 글자)로 보인다.
+- **📲 앱 설치 버튼**: 상단 바 소리 버튼 옆. `beforeinstallprompt`를 잡아 두었다가 누르면 크롬 네이티브 설치 창을 바로 띄우고(`data-ready="1"`이면 코발트 강조), 설치 후에는 `설치됨`으로 바뀐다. 이미 설치됐거나(`display-mode: standalone`·`appinstalled`) 프롬프트가 없는 브라우저에서는 “앱 설치/홈 화면에 추가” 안내 토스트를 띄운다. `manifest.json`에 `id: /posture-coach/`를 넣어 설치 대상 주소를 고정했다.
+- **푸터·여백**: 푸터는 `.app` 컨테이너 안의 흰 카드(좌우 18px 패딩, 모바일은 16px·세로 스택)로 바꿔 화면 끝에 붙지 않는다. `body`를 세로 flex로 두고 `main`을 늘려 세로가 긴 화면에서도 푸터가 화면 맨 아래에 붙는다. 모바일(≤520px)은 상단 바 제목이 한 줄에 들어가고, 무대 캔버스는 최소 252px 높이를 확보해 빈 화면 안내가 잘리지 않는다.
 - 모바일 하단 5탭 바(고정, safe-area), 데스크톱 상단 필 내비, 100dvh, 입력 16px, hover 게이팅, `:active scale(.97)` 140~160ms, 축소모션 대체.
 - 무대는 어두운 `#0E1116` 캔버스(실제 영상 대비), 정보는 모두 밝은 카드.
 
 ## 검수 결과 (2026-12-26)
 - `impeccable detect --json`: index.html `[]`, intro.html `[]`, downloads/자세_교정_코치.html `[]`, 허브 apps/index.html `[]`
-- 로컬 Playwright(`tmp-posture/local_test.py`): **242/242** — 로드/구조/접근성/PWA(SW active·cache·manifest·아이콘 200), 시뮬레이션 6상태 알림·히스테리시스(3초 지속→경고, 해제 1.5초 전 유지·후 해제), 캘리브레이션·저장·리로드 유지, 민감도 3단계, 음성/비프 토글, 앉은 시간 리셋, 6뷰포트(1440·1024·820·768·390·320) 전 탭 넘침 0, 터치 타깃, 스트레칭 5단계·자동 진행(가짜 시계 20초 전환·완료), 20분 눈 휴식·45분 기립 배너/음성/리셋, 사진 스캔(측면·정면·업로드·방향 지정·CVA 기준 저장), 기록·리포트 1080×1350·JSON 내보내기/불러오기/초기화, 근거 탭 논문 6·OSS 3·링크, 카메라 경로(가짜 장치: 사람 없음·옆모습 가드·권한 거부 후 시뮬레이션), 콘솔 에러 0
+- 로컬 Playwright(`tmp-posture/local_test.py`): **276/276** — 다크모드 에뮬레이션(`color_scheme="dark"`) 6뷰포트 전부 라이트 고정(`#F2F4F6` 바탕·`#FFFFFF` 카드·`#191F28` 글자)·다크 CSS 규칙 0, `📲 앱 설치` 버튼 위치·터치 크기·프롬프트 전 안내 토스트·가짜 `beforeinstallprompt` 네이티브 호출·설치 후 `설치됨`·재클릭 “이미 설치” 토스트, 푸터 카드 패딩·긴 화면 하단 고정·모바일 세로 스택, 로드/구조/접근성/PWA(SW active·cache·manifest·아이콘 200), 시뮬레이션 6상태 알림·히스테리시스(3초 지속→경고, 해제 1.5초 전 유지·후 해제), 캘리브레이션·저장·리로드 유지, 민감도 3단계, 음성/비프 토글, 앉은 시간 리셋, 6뷰포트(1440·1024·820·768·390·320) 전 탭 넘침 0, 터치 타깃, 스트레칭 5단계·자동 진행(가짜 시계 20초 전환·완료), 20분 눈 휴식·45분 기립 배너/음성/리셋, 사진 스캔(측면·정면·업로드·방향 지정·CVA 기준 저장), 기록·리포트 1080×1350·JSON 내보내기/불러오기/초기화, 근거 탭 논문 6·OSS 3·링크, 카메라 경로(가짜 장치: 사람 없음·옆모습 가드·권한 거부 후 시뮬레이션), 콘솔 에러 0
 - 소개 페이지 로컬(`tmp-posture/intro_test.py`): **55/55** — 섹션 13·h1 1개·제목 단계, 이미지 13장 로드·alt, 6뷰포트 넘침 0·h1 줄수, 앵커·FAQ·외부링크 noopener·리빌·콘솔 에러 0
 - PC 단독 파일(`tmp-posture/standalone_test.py`, file://): **18/18** — 매니페스트 제거·standalone-file·아이콘 data URI, 시뮬레이션·캘리브레이션·알림·음성, 스트레칭, 사진 스캔(CDN 모델), 리포트 PNG·JSON 다운로드, 리로드 유지, 콘솔 에러 0
 - 허브 로컬(`tmp-posture/hub_test.py`): **26/26** — DOM 33·건강/운동 8(칩·hero·og·meta 일치), 필터 후 8개, 카드 링크·아이콘 200, sitemap, 콘솔 에러 0
-- 라이브(`tmp-posture/live_test.py`, GitHub Pages): **101/101** — 앱·intro·리소스 전부 200, SW active(`/posture-coach/sw.js`)·cache `posture-coach-v1`, 라이브 시뮬레이션 6상태·캘리브레이션·음성, 스트레칭, 사진 스캔(예시 2장 MediaPipe 실동작), 리포트 1080×1350 다운로드, 6뷰포트 전 탭 넘침 0, intro 이미지·논문 6·OSS 3·사생활·앵커, 허브 DOM 33/8·카드·og·meta, 콘솔 에러 0
-- 라이브 스크린샷: `assets/live/live-app-1440.png`, `live-app-390.png`, `live-photo-side-1440.png`, `live-report-1080.png`, `live-intro-1440.png`, `live-hub-1440.png`, `live-hub-card-1440.png`
+- 라이브(`tmp-posture/live_test.py`, GitHub Pages): **120/120** — 다크모드 에뮬레이션 1440·390 및 6뷰포트 전부 라이트 고정, 설치 버튼·안내 토스트, manifest `id`, SW 캐시 `posture-coach-v2`, 앱·intro·리소스 전부 200, SW active(`/posture-coach/sw.js`)·라이브 시뮬레이션 6상태·캘리브레이션·음성, 스트레칭, 사진 스캔(예시 2장 MediaPipe 실동작), 리포트 1080×1350 다운로드, 6뷰포트 전 탭 넘침 0, intro 이미지·논문 6·OSS 3·사생활·앵커, 허브 DOM 33/8·카드·og·meta, 콘솔 에러 0
+- 라이브 스크린샷: `assets/live/live-dark-1440.png`·`live-dark-390.png`(다크모드 에뮬레이션에서도 밝은 Clean Daylight), `live-app-1440.png`, `live-app-390.png`, `live-photo-side-1440.png`, `live-report-1080.png`, `live-intro-1440.png`, `live-hub-1440.png`, `live-hub-card-1440.png`
 
 ## 한계·주의
 - 수치는 사진·카메라 속 관절 위치로 계산한 참고용 추정치이며 의료 진단·치료가 아니다. 통증이 이어지면 의료기관 상담.
