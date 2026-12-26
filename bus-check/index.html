@@ -1,0 +1,2449 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#F1F4F8">
+<meta name="color-scheme" content="light">
+<meta name="description" content="시내버스 운행 전 5분 자동점검 · 차종별 일상점검 체크리스트(일반·저상·전기), 치명 결함 자동 운행정지(OFF-ROAD), 정비 대기열, 주행거리·정기검사 알람, 관제 대시보드, CSV·인쇄용 자가점검표. 기록은 기기에만 저장됩니다.">
+<meta name="app-version" content="v1.0">
+<title>시내버스 자동점검 시스템 · 운행 전 5분 점검, 치명 결함 자동 운행정지</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="시내버스점검">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231B4FD8'/%3E%3Crect x='7' y='6' width='18' height='16' rx='4' fill='%23fff'/%3E%3Crect x='10' y='9' width='12' height='6' rx='2' fill='%231B4FD8'/%3E%3Ccircle cx='11' cy='22' r='2' fill='%23fff'/%3E%3Ccircle cx='21' cy='22' r='2' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --bg: #F1F4F8;
+  --surface: #FFFFFF;
+  --surface-2: #E9EEF5;
+  --ink: #161C24;
+  --ink-2: #46505C;
+  --ink-3: #5B6572;
+  --line: #DDE4EC;
+  --line-input: #7A8694;
+  --accent: #1B4FD8;
+  --accent-strong: #1E3A8A;
+  --accent-tint: #E4ECFF;
+  --accent-tint-2: #C8D8FF;
+  --ok: #047857;
+  --ok-strong: #065F46;
+  --ok-tint: #E3F5EE;
+  --warn: #92400E;
+  --warn-strong: #78350F;
+  --warn-tint: #FDF1D2;
+  --bad: #B42318;
+  --bad-strong: #7F1D1D;
+  --bad-tint: #FCE9E7;
+  --focus: #1B4FD8;
+  --overlay: rgba(15, 23, 42, .48);
+  --r-card: 22px;
+  --sans: "Pretendard", "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+*, *::before, *::after{ box-sizing: border-box; }
+html{
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: auto;
+}
+html, body{ margin: 0; }
+body{
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.55;
+  min-height: 100dvh;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, p, ul, ol, dl, dd, dt, dt, figure{ margin: 0; }
+ul, ol{ padding: 0; list-style: none; }
+fieldset{ border: 0; margin: 0; padding: 0; min-width: 0; }
+legend{ padding: 0; }
+button, input, select, textarea{ font: inherit; }
+button{ cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+a{ color: inherit; }
+:focus-visible{ outline: 3px solid var(--focus); outline-offset: 2px; }
+::selection{ background: #C8D8FF; color: var(--ink); }
+[hidden]{ display: none !important; }
+.sr-only{
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip{
+  position: absolute; left: 16px; top: -72px; z-index: 80;
+  padding: 12px 16px; border-radius: 12px; background: var(--ink); color: #fff;
+  font-size: 15px; font-weight: 700; text-decoration: none;
+  transition: top 160ms var(--ease-out);
+}
+.skip:focus{ top: 12px; }
+body.modal-open{ overflow: hidden; }
+
+/* ── 상단 바 ─────────────────────────────── */
+.appbar{ position: sticky; top: 0; z-index: 30; background: var(--bg); }
+.appbar-in{
+  max-width: 1040px; margin: 0 auto;
+  padding: calc(12px + env(safe-area-inset-top)) 20px 12px;
+  display: flex; align-items: center; gap: 12px;
+}
+.brand{
+  display: inline-flex; align-items: center; gap: 10px; min-width: 0;
+  font-size: 17px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2;
+  color: var(--ink); text-decoration: none;
+}
+.brand-mark{
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 36px; height: 36px; border-radius: 11px;
+  background: var(--accent); color: #fff;
+}
+.brand-name{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topnav{ display: none; margin-left: auto; background: var(--surface); border-radius: 999px; padding: 4px; gap: 2px; }
+.nav-item{
+  position: relative;
+  display: inline-flex; align-items: center;
+  border: 0; background: transparent; color: var(--ink-2);
+  font-size: 15px; font-weight: 700; white-space: nowrap;
+  min-height: 40px; padding: 0 16px; border-radius: 999px;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.nav-item:active{ transform: scale(.97); }
+.nav-item.is-active{ background: var(--accent); color: #fff; }
+.nav-badge{
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 6px;
+  border-radius: 999px; background: var(--bad); color: #fff; font-size: 12px; font-weight: 800; line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.appbar-link{
+  margin-left: auto; flex-shrink: 0;
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px;
+  font-size: 14px; font-weight: 700; color: var(--accent-strong); text-decoration: none;
+}
+
+/* ── 본문 ────────────────────────────────── */
+main{
+  max-width: 1040px; margin: 0 auto;
+  padding: 4px 20px calc(108px + env(safe-area-inset-bottom));
+}
+.panel-head{ margin: 8px 0 4px; }
+.panel-title{
+  font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25;
+  text-wrap: balance;
+}
+.panel-lead{
+  margin-top: 8px; max-width: 64ch;
+  font-size: 15px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty;
+}
+.head-row{ display: flex; flex-direction: column; gap: 14px; }
+.head-row .btn{ align-self: flex-start; }
+.card{
+  background: var(--surface); border-radius: var(--r-card);
+  padding: 22px 20px; margin-top: 16px; min-width: 0;
+}
+.card-title{
+  font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3;
+  text-wrap: balance;
+}
+.card > .card-title{ margin-bottom: 12px; }
+.card-note{ font-size: 15px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
+.card-head-row{
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  flex-wrap: wrap; margin-bottom: 10px;
+}
+.card-head-row .card-title{ margin: 0; }
+.fine{ margin-top: 10px; font-size: 13px; line-height: 1.55; color: var(--ink-3); text-wrap: pretty; }
+.field-label{ display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.field-error{ margin-top: 6px; font-size: 13px; font-weight: 700; line-height: 1.5; color: var(--bad); }
+.field{ min-width: 0; }
+.field-row{ display: grid; grid-template-columns: 1fr; gap: 14px; }
+.input, .select{
+  width: 100%; min-height: 48px; padding: 0 14px;
+  border: 1.5px solid var(--line-input); border-radius: 14px;
+  background: var(--surface); color: var(--ink); font-size: 16px;
+  transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+}
+.textarea{ min-height: 88px; padding: 12px 14px; line-height: 1.5; resize: vertical; display: block; }
+.select{ appearance: none; -webkit-appearance: none; padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M7 10l5 5 5-5' stroke='%2346505C' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 20px 20px;
+}
+.select-sm{ min-height: 44px; font-size: 15px; padding: 0 38px 0 12px; background-position: right 10px center; border-radius: 12px; }
+.input::placeholder, .textarea::placeholder{ color: var(--ink-3); opacity: 1; }
+.input:focus, .select:focus{ outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint-2); }
+
+/* 버튼 */
+.btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 0 18px; border: 0; border-radius: 14px;
+  font-size: 15px; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.btn:active{ transform: scale(.97); }
+.btn-primary{ background: var(--accent); color: #fff; }
+.btn-primary:disabled{ opacity: .5; cursor: default; }
+.btn-quiet{ background: var(--surface-2); color: var(--ink); }
+.btn-quiet:disabled{ opacity: .55; cursor: default; }
+.btn-fix{ background: var(--accent-tint); color: var(--accent-strong); }
+.btn-danger{ color: var(--bad); }
+.btn-sm{ min-height: 42px; padding: 0 14px; font-size: 14px; border-radius: 12px; }
+.btn-lg{ width: 100%; min-height: 54px; font-size: 17px; border-radius: 16px; }
+.btn svg{ flex-shrink: 0; }
+.submit-wrap{ margin-top: 16px; }
+.submit-wrap .field-error{ margin: 0 0 10px; }
+
+/* 배지 */
+.badge{
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 800; line-height: 1.35; white-space: nowrap;
+}
+.badge-ok{ background: var(--ok-tint); color: var(--ok-strong); }
+.badge-warn{ background: var(--warn-tint); color: var(--warn-strong); }
+.badge-bad{ background: var(--bad-tint); color: var(--bad-strong); }
+.badge-fatal{ background: var(--bad); color: #fff; }
+.badge-minor{ background: #E4E9F0; color: #334155; }
+.badge-neutral{ background: var(--surface-2); color: var(--ink-2); }
+
+/* 차량 선택 카드 */
+.veh-info{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 12px; }
+.veh-info-text{ font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+.banner{
+  display: flex; flex-direction: column; gap: 10px;
+  margin-top: 14px; padding: 14px 16px; border-radius: 16px;
+  font-size: 14px; line-height: 1.55;
+}
+.banner-bad{ background: var(--bad-tint); color: var(--bad-strong); }
+.banner-warn{ background: var(--warn-tint); color: var(--warn-strong); }
+.banner-title{ font-size: 16px; font-weight: 800; line-height: 1.3; }
+.banner-text{ margin-top: 4px; text-wrap: pretty; }
+.banner .btn{ align-self: flex-start; background: #fff; color: var(--bad-strong); }
+
+/* 차종 프리셋 */
+.type-grid{ display: grid; grid-template-columns: 1fr; gap: 8px; }
+.type-btn{
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  min-height: 62px; padding: 12px 14px; text-align: left;
+  background: var(--surface-2); color: var(--ink);
+  border: 2px solid transparent; border-radius: 16px;
+  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.type-btn:active{ transform: scale(.98); }
+.type-name{ font-size: 15px; font-weight: 800; line-height: 1.3; }
+.type-sub{ font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--ink-3); }
+.type-btn[aria-pressed="true"]{ background: var(--accent-tint); border-color: var(--accent); }
+.type-btn[aria-pressed="true"] .type-name{ color: var(--accent-strong); }
+.type-btn[aria-pressed="true"] .type-sub{ color: #1E3A8A; }
+
+/* 체크리스트 */
+.check-head{ display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.check-progress{ margin-top: 4px; font-size: 14px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.check-progress .fail-n{ margin-left: 8px; color: var(--bad); }
+.pbar{ height: 8px; margin-top: 12px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.pbar i{ display: block; height: 100%; width: 0; border-radius: 999px; background: var(--accent); transition: width 200ms var(--ease-out); }
+.chk-sec{ margin-top: 22px; }
+.chk-sec:first-child{ margin-top: 16px; }
+.chk-sec-head{ display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+.chk-sec-title{ font-size: 16px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.35; }
+.chk-sec-count{ font-size: 13px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chk-item{ padding: 14px 0 16px; border-bottom: 1px solid var(--line); }
+.chk-item:last-child{ border-bottom: 0; padding-bottom: 2px; }
+.chk-label{ font-size: 15px; font-weight: 800; line-height: 1.4; text-wrap: balance; }
+.chk-sub{ margin-top: 3px; font-size: 13px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.seg{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.seg-btn{
+  min-height: 44px; padding: 0 6px;
+  border: 1.5px solid var(--line-input); border-radius: 12px;
+  background: var(--surface); color: var(--ink-2);
+  font-size: 14px; font-weight: 700;
+  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.seg-btn:active{ transform: scale(.97); }
+.chk-item.is-pass .seg-btn[data-res="pass"]{ background: var(--ok-tint); border-color: var(--ok); color: var(--ok-strong); }
+.chk-item.is-fail .seg-btn[data-res="fail"]{ background: var(--bad-tint); border-color: var(--bad); color: var(--bad-strong); }
+.chk-item.is-na .seg-btn[data-res="na"]{ background: var(--surface-2); border-color: var(--ink-2); color: var(--ink); }
+.chk-item.is-fail{ background: #FFF8F7; margin: 0 -10px; padding-left: 10px; padding-right: 10px; border-radius: 12px; }
+.sev-box{ margin-top: 10px; padding: 12px; border-radius: 14px; background: var(--bad-tint); }
+.sev-q{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 13px; font-weight: 800; color: var(--bad-strong); }
+.sev-rec{ display: inline-flex; padding: 3px 8px; border-radius: 999px; background: #fff; color: var(--bad-strong); font-size: 12px; font-weight: 800; }
+.sev-opts{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.sev-btn{
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 54px; padding: 6px 4px;
+  border: 1.5px solid #E3B8B3; border-radius: 12px;
+  background: #fff; color: var(--ink-2);
+  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.sev-btn b{ font-size: 15px; font-weight: 800; line-height: 1.2; }
+.sev-btn span{ font-size: 12px; font-weight: 600; line-height: 1.3; text-align: center; }
+.sev-btn:active{ transform: scale(.97); }
+.sev-btn[aria-pressed="true"][data-sev="fatal"]{ background: var(--bad); border-color: var(--bad); color: #fff; }
+.sev-btn[aria-pressed="true"][data-sev="major"]{ background: var(--warn-tint); border-color: var(--warn); color: var(--warn-strong); }
+.sev-btn[aria-pressed="true"][data-sev="minor"]{ background: var(--ok-tint); border-color: var(--ok); color: var(--ok-strong); }
+
+/* 사진·메모 */
+.photo-actions{ display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.file-btn{ position: relative; cursor: pointer; }
+.photo-count{ font-size: 13px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.photo-list{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.photo-list:empty{ margin-top: 0; }
+.photo-item{ position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--surface-2); }
+.photo-item img{ width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-item button{
+  position: absolute; top: 4px; right: 4px; width: 30px; height: 30px; border: 0; border-radius: 999px;
+  background: rgba(15, 23, 42, .72); color: #fff; display: grid; place-items: center;
+}
+.memo-actions{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: 10px; }
+.memo-actions .fine{ margin-top: 0; }
+#memoInput{ margin-top: 0; }
+.photo-card .field{ margin-top: 14px; }
+
+/* 결과 카드 */
+.result-card{ background: var(--surface); }
+.result-head{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.result-when{ font-size: 13px; color: var(--ink-3); }
+.result-stats{ display: grid; grid-template-columns: 1fr; gap: 10px 16px; margin-top: 14px; }
+.result-stats > div{ display: flex; flex-direction: column; gap: 2px; }
+.result-stats dt{ font-size: 13px; font-weight: 700; color: var(--ink-3); }
+.result-stats dd{ font-size: 15px; font-weight: 700; line-height: 1.45; }
+.result-defects{ margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.result-defects li{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-size: 14px; }
+.result-defects b{ font-weight: 800; }
+.result-defects .rd-sec{ font-size: 13px; color: var(--ink-2); }
+.result-actions{ display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.result-note{ margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--warn-tint); color: var(--warn-strong); font-size: 14px; line-height: 1.55; font-weight: 600; text-wrap: pretty; }
+
+/* ── 정비 대기열 ─────────────────────────── */
+.qsum{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.qsum-item{
+  display: flex; flex-direction: column; gap: 2px; padding: 12px;
+  background: var(--surface); border-radius: 16px;
+}
+.qsum-label{ font-size: 13px; font-weight: 700; color: var(--ink-3); }
+.qsum-item b{ font-size: 24px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.qsum-item.sev-fatal b{ color: var(--bad); }
+.qsum-item.sev-major b{ color: var(--warn); }
+.qsum-item.sev-minor b{ color: var(--ink); }
+.filter-row{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.chips{ display: flex; gap: 6px; flex-wrap: wrap; }
+.chip{
+  min-height: 40px; padding: 0 14px; border: 1.5px solid var(--line-input); border-radius: 999px;
+  background: var(--surface); color: var(--ink-2); font-size: 14px; font-weight: 700;
+  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.chip:active{ transform: scale(.97); }
+.chip.is-active{ background: var(--accent); border-color: var(--accent); color: #fff; }
+.filter-row .select{ width: auto; min-width: 172px; }
+#queueList{ margin-top: 12px; display: flex; flex-direction: column; gap: 12px; }
+.qcard{ background: var(--surface); border-radius: var(--r-card); padding: 18px 18px 18px; }
+.qcard.is-done{ background: #F7F9FC; }
+.q-head{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.q-time{ font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.q-title{ margin-top: 10px; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.35; text-wrap: balance; }
+.q-meta{ margin-top: 4px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.q-memo{ margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-size: 14px; line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+.q-photo{ margin-top: 10px; max-width: 240px; }
+.q-photo img{ display: block; width: 100%; height: auto; border-radius: 12px; }
+.q-fix{ margin-top: 14px; }
+.q-fix .btn{ margin-top: 10px; }
+.q-done-text{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; font-size: 14px; font-weight: 700; color: var(--ok-strong); line-height: 1.5; }
+.q-done-text svg{ flex-shrink: 0; }
+.qcard.is-done .btn{ margin-top: 10px; }
+.empty{
+  padding: 30px 20px; border-radius: var(--r-card); background: var(--surface);
+  text-align: center; font-size: 15px; line-height: 1.6; color: var(--ink-2);
+}
+
+/* ── 차량 대장 ───────────────────────────── */
+.fleet-list{ display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 16px; }
+.vcard{ background: var(--surface); border-radius: var(--r-card); padding: 20px 18px; min-width: 0; }
+.v-head{ display: flex; align-items: flex-start; gap: 12px; }
+.v-no{
+  display: grid; place-items: center; flex-shrink: 0; min-width: 52px; height: 52px; padding: 0 8px;
+  border-radius: 14px; background: var(--accent-tint); color: var(--accent-strong);
+  font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
+}
+.v-title-wrap{ flex: 1; min-width: 0; }
+.v-title{ font-size: 17px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.35; }
+.v-type{ margin-top: 3px; font-size: 13px; color: var(--ink-2); line-height: 1.45; }
+.v-head .badge{ flex-shrink: 0; margin-top: 2px; }
+.v-stats{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.v-stats dt{ font-size: 13px; font-weight: 700; color: var(--ink-3); }
+.v-stats dd{ margin-top: 2px; font-size: 15px; font-weight: 800; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.due-pill{ display: inline-flex; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.due-pill.ok{ background: var(--ok-tint); color: var(--ok-strong); }
+.due-pill.warn{ background: var(--warn-tint); color: var(--warn-strong); }
+.due-pill.bad{ background: var(--bad); color: #fff; }
+.due-list{ margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.due-row{ display: grid; grid-template-columns: 108px minmax(0, 1fr) auto; align-items: center; gap: 10px; font-size: 13px; }
+.due-name{ font-weight: 700; color: var(--ink-2); line-height: 1.35; }
+.due-bar{ display: block; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.due-fill{ display: block; height: 100%; border-radius: 999px; background: var(--ok); }
+.due-fill.warn{ background: #B45309; }
+.due-fill.bad{ background: var(--bad); width: 100% !important; }
+.due-val{ font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.35; }
+.due-val.ok{ color: var(--ok-strong); }
+.due-val.warn{ color: var(--warn-strong); }
+.due-val.bad{ color: var(--bad); }
+.v-actions{ display: flex; gap: 8px; margin-top: 16px; }
+
+/* ── 관제 대시보드 ───────────────────────── */
+.kpi-grid{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.kpi{ background: var(--surface); border-radius: 18px; padding: 16px 14px; min-width: 0; }
+.kpi-label{ font-size: 13px; font-weight: 700; color: var(--ink-3); line-height: 1.4; }
+.kpi-value{ margin-top: 6px; font-size: 26px; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.kpi-unit{ font-size: 14px; font-weight: 700; color: var(--ink-2); letter-spacing: 0; }
+.kpi-sub{ margin-top: 6px; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.kpi.tone-bad .kpi-value{ color: var(--bad); }
+.kpi.tone-warn .kpi-value{ color: var(--warn); }
+.kpi.tone-ok .kpi-value{ color: var(--ok-strong); }
+.today-list{ margin-top: 4px; }
+.today-row{ display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.today-row:first-child{ border-top: 0; padding-top: 4px; }
+.t-no{
+  display: grid; place-items: center; flex-shrink: 0; min-width: 44px; height: 44px; padding: 0 6px;
+  border-radius: 12px; background: var(--surface-2); color: var(--ink); font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.t-main{ flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.t-main b{ font-size: 15px; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+.t-sub{ font-size: 13px; color: var(--ink-2); line-height: 1.45; }
+.t-badges{ display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; flex-shrink: 0; }
+.hist-actions{ display: flex; flex-wrap: wrap; gap: 8px; }
+.filter-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hist-count{ margin-top: 12px; font-size: 13px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+#histList{ margin-top: 4px; }
+.hrow{ display: flex; flex-direction: column; gap: 10px; padding: 14px 0; border-top: 1px solid var(--line); }
+.hrow:first-child{ border-top: 0; }
+.hrow-top{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hrow-time{ font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.hrow-title{ margin-top: 6px; font-size: 16px; font-weight: 800; line-height: 1.35; }
+.hrow-meta{ margin-top: 3px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.hrow-actions{ display: flex; gap: 8px; }
+
+/* ── 근거·기준 ───────────────────────────── */
+.src-list{ display: flex; flex-direction: column; }
+.paper{ padding: 14px 0; border-top: 1px solid var(--line); }
+.paper:first-child{ border-top: 0; padding-top: 2px; }
+.paper h3{ font-size: 15px; font-weight: 800; line-height: 1.45; text-wrap: balance; }
+.paper-meta{ margin-top: 3px; font-size: 13px; font-weight: 700; color: var(--accent-strong); line-height: 1.5; }
+.paper-find{ margin-top: 6px; font-size: 14px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
+.paper-app{ margin-top: 6px; font-size: 13px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+.paper-app b{ color: var(--ink); }
+.oss li{ padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
+.oss li:first-child{ border-top: 0; padding-top: 2px; }
+.oss b{ color: var(--ink); }
+.oss a{ color: var(--accent-strong); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.rule-list{ display: flex; flex-direction: column; gap: 8px; }
+.rule-list li{ position: relative; padding-left: 14px; font-size: 14px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
+.rule-list li::before{ content: ""; position: absolute; left: 2px; top: 9px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.rule-list b{ color: var(--ink); }
+.sev-legend{ display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.sev-legend li{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.settings-actions{ display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+/* ── 하단 탭 바 ───────────────────────────── */
+.tabbar{
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  background: var(--surface); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar-in{ display: grid; grid-template-columns: repeat(5, 1fr); max-width: 640px; margin: 0 auto; }
+.tab{
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 58px; padding: 6px 2px; border: 0; background: transparent;
+  color: var(--ink-3); font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap;
+  transition: color 140ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.tab svg{ width: 22px; height: 22px; }
+.tab:active{ transform: scale(.95); }
+.tab.is-active{ color: var(--accent); }
+.tab-badge{
+  position: absolute; top: 5px; left: calc(50% + 6px);
+  display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 999px; background: var(--bad); color: #fff; font-size: 11px; font-weight: 800; line-height: 1;
+}
+
+/* ── 토스트 ───────────────────────────────── */
+.toast{
+  position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 70;
+  transform: translate(-50%, 12px); max-width: calc(100vw - 32px);
+  padding: 12px 18px; border-radius: 14px; background: #161C24; color: #fff;
+  font-size: 14px; font-weight: 600; line-height: 1.4; text-align: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out);
+}
+.toast.show{ opacity: 1; transform: translate(-50%, 0); }
+
+/* ── 다이얼로그 ───────────────────────────── */
+.dlg{
+  width: min(680px, calc(100vw - 32px)); max-height: min(88dvh, 820px);
+  border: 0; border-radius: 22px; padding: 0; background: var(--surface); color: var(--ink);
+  box-shadow: 0 24px 64px rgba(16, 24, 40, .24);
+}
+.dlg[open]{ display: flex; flex-direction: column; animation: dlgIn 240ms var(--ease-out); }
+.dlg::backdrop{ background: var(--overlay); }
+@keyframes dlgIn{ from{ opacity: 0; transform: scale(.96); } to{ opacity: 1; transform: none; } }
+.dlg-head{ display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px 10px 22px; flex-shrink: 0; }
+.dlg-head h2{ font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+.icon-btn{ display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--ink-2); flex-shrink: 0; }
+.dlg-body{ flex: 1; min-height: 0; overflow: auto; padding: 4px 22px 24px; }
+.dlg-body .field{ margin-top: 14px; }
+.dlg-body .field-row{ margin-top: 0; }
+.dlg-body .field-row .field{ margin-top: 14px; }
+.dlg-actions{ display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.svc-fieldset{ margin-top: 16px; }
+.legend-note{ font-weight: 500; color: var(--ink-3); margin-left: 4px; }
+.dd-stats{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.dd-stats > div{ padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }
+.dd-stats dt{ font-size: 13px; font-weight: 700; color: var(--ink-3); }
+.dd-stats dd{ margin-top: 2px; font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.dd-h{ margin-top: 18px; font-size: 16px; font-weight: 800; }
+.dd-list{ margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.dd-list li{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 14px; line-height: 1.5; }
+.dd-list .dd-sec{ color: var(--ink-3); font-size: 13px; }
+.dd-memo{ margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--surface-2); font-size: 14px; line-height: 1.55; color: var(--ink); text-wrap: pretty; }
+.dd-photos{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.dd-photos img{ width: 100%; height: auto; display: block; border-radius: 12px; }
+.dd-items{ margin-top: 8px; border-top: 1px solid var(--line); }
+.dd-item{ display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.45; }
+.dd-item span:last-child{ font-weight: 800; white-space: nowrap; }
+.dd-item .res-pass{ color: var(--ok-strong); }
+.dd-item .res-fail{ color: var(--bad); }
+.dd-item .res-na{ color: var(--ink-3); }
+.dd-item small{ display: block; font-size: 12px; font-weight: 600; color: var(--ink-3); }
+
+/* ── 인쇄용 자가점검표 ────────────────────── */
+.print-sheet{ display: none; }
+@media print{
+  @page{ margin: 12mm; }
+  html, body{ background: #fff; }
+  body > *:not(.print-sheet){ display: none !important; }
+  .print-sheet{ display: block; color: #000; font-size: 11pt; line-height: 1.4; }
+  .ps-head{ display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 2px solid #000; }
+  .ps-head h1{ font-size: 20pt; font-weight: 800; letter-spacing: -0.02em; }
+  .ps-head p{ font-size: 9pt; }
+  .ps-info, .ps-table, .ps-sign{ width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .ps-info th, .ps-info td, .ps-table th, .ps-table td, .ps-sign th, .ps-sign td{ border: 1px solid #444; padding: 4px 6px; text-align: left; font-size: 10pt; }
+  .ps-info th, .ps-sign th{ width: 18%; background: #eee; font-weight: 700; white-space: nowrap; }
+  .ps-table th{ background: #eee; }
+  .ps-table td:first-child{ width: 62%; }
+  .ps-table td:nth-child(2){ width: 14%; text-align: center; font-weight: 700; }
+  .ps-res-fail{ color: #000; text-decoration: underline; }
+  .ps-sec td{ background: #f3f3f3; font-weight: 800; }
+  .ps-block{ margin-top: 12px; }
+  .ps-block h2{ font-size: 11pt; font-weight: 800; }
+  .ps-block p, .ps-block li{ font-size: 10pt; }
+  .ps-block ul{ padding-left: 16px; list-style: disc; }
+  .ps-sign td{ height: 34px; }
+  .ps-note{ margin-top: 10px; font-size: 8.5pt; }
+  .ps-verdict{ font-weight: 800; }
+}
+
+/* ── 데스크톱 ─────────────────────────────── */
+@media (min-width: 640px){
+  .field-row{ grid-template-columns: 1fr 1fr; }
+  .type-grid{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .head-row{ flex-direction: row; align-items: flex-end; justify-content: space-between; }
+  .result-stats{ grid-template-columns: 1fr 1fr; }
+  .banner{ flex-direction: row; align-items: center; justify-content: space-between; }
+  .banner > div{ flex: 1; }
+  .banner .btn{ align-self: center; flex-shrink: 0; }
+  .kpi-grid{ grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .kpi{ padding: 18px 18px; }
+  .kpi-value{ font-size: 30px; }
+  .hrow{ flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; }
+  .hrow-main{ flex: 1; min-width: 0; }
+  .hrow-actions{ flex-shrink: 0; }
+  .filter-grid{ grid-template-columns: 1.2fr 1fr 1fr 1fr; }
+  .settings-actions .btn{ flex: 0 0 auto; }
+}
+@media (min-width: 720px){
+  .card{ padding: 26px 26px; }
+  .fleet-list{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .brand{ font-size: 18px; }
+  .qcard{ padding: 20px 22px; }
+  .q-fix{ display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: end; }
+  .q-fix .field-label{ grid-column: 1 / -1; }
+  .q-fix .field-error{ grid-column: 1 / -1; margin-top: 0; }
+  .q-fix .btn{ margin-top: 0; }
+}
+@media (min-width: 900px){
+  .topnav{ display: flex; }
+  .appbar-link{ margin-left: 4px; }
+  .tabbar{ display: none; }
+  main{ padding-bottom: 64px; }
+  .toast{ bottom: 32px; }
+  .panel-title{ font-size: 30px; }
+  .submit-wrap .btn-lg{ width: auto; min-width: 280px; }
+  .submit-wrap{ display: flex; justify-content: flex-end; }
+}
+@media (max-width: 520px){
+  .photo-actions .btn, .result-actions .btn, .hist-actions .btn, .settings-actions .btn, .submit-wrap .btn, .v-actions .btn, .filter-row .select, .head-row .btn{ flex: 1 1 100%; width: 100%; }
+  .qsum{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filter-row .select{ min-width: 0; }
+  .due-row{ grid-template-columns: 96px minmax(0, 1fr) auto; }
+  .brand-name{ max-width: 40vw; }
+}
+@media (max-width: 560px){
+  .today-row{ flex-wrap: wrap; row-gap: 8px; }
+  .t-badges{ flex: 1 1 100%; justify-content: flex-start; padding-left: 56px; }
+}
+@media (hover: hover) and (pointer: fine){
+  .btn-primary:hover{ background: var(--accent-strong); }
+  .btn-quiet:hover{ background: #DEE5EE; }
+  .btn-fix:hover{ background: var(--accent-tint-2); }
+  .type-btn:hover{ background: #E1E8F1; }
+  .type-btn[aria-pressed="true"]:hover{ background: var(--accent-tint); }
+  .seg-btn:hover{ background: #F1F4F8; }
+  .chip:hover{ color: var(--accent-strong); border-color: var(--accent); }
+  .chip.is-active:hover{ color: #fff; }
+  .nav-item:hover{ color: var(--accent-strong); }
+  .nav-item.is-active:hover{ color: #fff; }
+  .tab:hover{ color: var(--accent-strong); }
+  .oss a:hover, .appbar-link:hover{ text-decoration: underline; }
+}
+@media (prefers-reduced-motion: reduce){
+  .skip{ transition-property: top; }
+  .btn, .type-btn, .seg-btn, .sev-btn, .chip, .nav-item, .tab{ transition-property: background-color, color, border-color, opacity; }
+  .btn:active, .type-btn:active, .seg-btn:active, .sev-btn:active, .chip:active, .nav-item:active, .tab:active{ transform: none; }
+  .dlg[open]{ animation: none; }
+  .pbar i{ transition: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="appbar">
+  <div class="appbar-in">
+    <a class="brand" href="./" aria-label="시내버스 자동점검 시스템 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="4" y="3.5" width="16" height="14" rx="3.4" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M4 10.5h16" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M8 7h8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          <circle cx="8" cy="19.5" r="1.5" fill="currentColor"/>
+          <circle cx="16" cy="19.5" r="1.5" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="brand-name">시내버스 자동점검</span>
+    </a>
+    <nav class="topnav" aria-label="주요 화면">
+      <button class="nav-item is-active" type="button" data-tab="inspect" aria-current="page">운행 전 점검</button>
+      <button class="nav-item" type="button" data-tab="queue">정비 대기열<span class="nav-badge" data-badge="queue" hidden>0</span></button>
+      <button class="nav-item" type="button" data-tab="fleet">차량 대장</button>
+      <button class="nav-item" type="button" data-tab="board">관제</button>
+      <button class="nav-item" type="button" data-tab="about">근거·기준</button>
+    </nav>
+    <a class="appbar-link" href="https://hakmin0509.github.io/bus-check/intro.html">소개</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ══ 운행 전 점검 ══ -->
+  <section class="panel" id="panel-inspect" aria-labelledby="h-inspect">
+    <header class="panel-head">
+      <h1 class="panel-title" id="h-inspect">운행 전 5분 자동점검</h1>
+      <p class="panel-lead">차량과 차종을 고르고 일상점검 항목을 원터치로 확인합니다. 치명 결함이 하나라도 등록되면 그 차량은 자동으로 운행정지(OFF-ROAD)되어 정비팀이 수리 완료 처리할 때까지 점검과 배차가 잠깁니다.</p>
+    </header>
+
+    <section class="card" aria-labelledby="t-veh">
+      <h2 class="card-title" id="t-veh">차량 선택</h2>
+      <label class="field-label" for="vehicleSelect">점검할 차량</label>
+      <select id="vehicleSelect" class="select"></select>
+      <div class="veh-info" id="vehInfo"></div>
+      <div class="banner banner-bad" id="lockBanner" role="alert" hidden>
+        <div>
+          <p class="banner-title">운행정지(OFF-ROAD) · 배차 잠금</p>
+          <p class="banner-text" id="lockBannerText"></p>
+        </div>
+        <button class="btn btn-quiet btn-sm" type="button" id="lockGoQueue">정비 대기열로</button>
+      </div>
+      <div class="banner banner-warn" id="holdBanner" hidden>
+        <div>
+          <p class="banner-title">주요 결함 · 정비 확인 대기</p>
+          <p class="banner-text" id="holdBannerText"></p>
+        </div>
+      </div>
+    </section>
+
+    <div id="inspectForm">
+      <section class="card" aria-labelledby="t-type">
+        <h2 class="card-title" id="t-type">차종 프리셋</h2>
+        <div class="type-grid" id="typeGrid" role="group" aria-label="차종 선택">
+          <button class="type-btn" type="button" data-type="std" aria-pressed="false">
+            <span class="type-name">일반 시내버스</span>
+            <span class="type-sub">디젤 · CNG</span>
+          </button>
+          <button class="type-btn" type="button" data-type="low" aria-pressed="false">
+            <span class="type-name">저상버스</span>
+            <span class="type-sub">휠체어 리프트 포함</span>
+          </button>
+          <button class="type-btn" type="button" data-type="ev" aria-pressed="false">
+            <span class="type-name">전기 시내버스</span>
+            <span class="type-sub">고전압 · 배터리 SOC · 냉각수</span>
+          </button>
+        </div>
+        <p class="fine">차종을 바꾸면 차량 대장의 차종도 함께 바뀌고, 그 차종에 맞는 점검 항목이 나타납니다.</p>
+      </section>
+
+      <section class="card" aria-labelledby="t-info">
+        <h2 class="card-title" id="t-info">점검 정보</h2>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="driverInput">점검자 (운수종사자)</label>
+            <input class="input" id="driverInput" type="text" maxlength="20" placeholder="예: 김기사" autocomplete="off">
+          </div>
+          <div class="field">
+            <label class="field-label" for="odoInput">누적 주행거리 (km)</label>
+            <input class="input" id="odoInput" type="number" inputmode="numeric" min="0" step="1" placeholder="예: 412860">
+            <p class="field-error" id="odoError" role="alert" hidden></p>
+          </div>
+        </div>
+        <p class="fine" id="inspectTimeText"></p>
+      </section>
+
+      <section class="card" aria-labelledby="t-check">
+        <div class="check-head">
+          <div>
+            <h2 class="card-title" id="t-check">일상점검 체크리스트</h2>
+            <p class="check-progress"><span id="progressText">0 / 24 항목</span> 확인<span class="fail-n" id="failCountText"></span></p>
+          </div>
+          <button class="btn btn-quiet btn-sm" type="button" id="allGoodBtn">나머지 모두 양호</button>
+        </div>
+        <div class="pbar" aria-hidden="true"><i id="progressBar"></i></div>
+        <div id="checklist"></div>
+      </section>
+
+      <section class="card photo-card" aria-labelledby="t-photo">
+        <h2 class="card-title" id="t-photo">현장 사진 · 음성 메모</h2>
+        <div class="photo-actions">
+          <label class="btn btn-quiet file-btn" for="photoInput">현장 사진 찍기 · 첨부
+            <input id="photoInput" class="sr-only" type="file" accept="image/*" capture="environment" multiple>
+          </label>
+          <span class="photo-count" id="photoCount">0 / 4장</span>
+        </div>
+        <p class="fine">사진은 기기 안에서 줄여 저장하며 서버로 보내지 않습니다. 불량 부위가 보이면 한 장만 찍어도 됩니다.</p>
+        <ul class="photo-list" id="photoList" aria-label="첨부한 사진"></ul>
+        <div class="field">
+          <label class="field-label" for="memoInput">특이사항 · 메모</label>
+          <textarea class="input textarea" id="memoInput" rows="3" maxlength="500" placeholder="예: 앞 왼쪽 타이어 옆면 균열, 교체 요청"></textarea>
+        </div>
+        <div class="memo-actions">
+          <button class="btn btn-quiet btn-sm" type="button" id="sttBtn">말로 적기</button>
+          <span class="fine" id="sttHint">음성 메모(선택) · 마이크 권한이 필요합니다.</span>
+        </div>
+      </section>
+
+      <div class="submit-wrap">
+        <div>
+          <p class="field-error" id="submitError" role="alert" hidden></p>
+          <button class="btn btn-primary btn-lg" type="button" id="submitBtn">점검 완료 · 자동 판정</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="card result-card" id="resultCard" hidden aria-live="polite"></section>
+  </section>
+
+  <!-- ══ 정비 대기열 ══ -->
+  <section class="panel" id="panel-queue" hidden aria-labelledby="h-queue">
+    <header class="panel-head">
+      <h2 class="panel-title" id="h-queue">정비 대기열</h2>
+      <p class="panel-lead">불량 항목이 심각도 순(치명 → 주요 → 경미)으로 쌓입니다. 정비사가 조치 메모를 남기고 수리 완료를 누르면 그 결함이 닫히고, 치명 결함이 모두 닫히면 차량 배차 잠금이 자동으로 풀립니다.</p>
+    </header>
+    <div class="qsum" id="queueSummary" aria-live="polite"></div>
+    <div class="filter-row">
+      <div class="chips" role="group" aria-label="결함 상태 필터" id="queueFilter">
+        <button class="chip is-active" type="button" data-q="open" aria-pressed="true">미해결</button>
+        <button class="chip" type="button" data-q="all" aria-pressed="false">전체</button>
+        <button class="chip" type="button" data-q="done" aria-pressed="false">수리 완료</button>
+      </div>
+      <select id="queueVehicle" class="select select-sm" aria-label="차량별 보기"></select>
+    </div>
+    <div id="queueList"></div>
+  </section>
+
+  <!-- ══ 차량 대장 ══ -->
+  <section class="panel" id="panel-fleet" hidden aria-labelledby="h-fleet">
+    <header class="panel-head">
+      <div class="head-row">
+        <div>
+          <h2 class="panel-title" id="h-fleet">차량 대장</h2>
+          <p class="panel-lead">차량별 누적 주행거리로 소모품(엔진오일·브레이크 패드·타이어·고전압 점검) 교환 시기와 자동차 정기검사 D-Day를 자동으로 계산합니다.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" type="button" id="addVehicleBtn">차량 추가</button>
+      </div>
+    </header>
+    <div class="fleet-list" id="fleetList"></div>
+  </section>
+
+  <!-- ══ 관제 대시보드 ══ -->
+  <section class="panel" id="panel-board" hidden aria-labelledby="h-board">
+    <header class="panel-head">
+      <h2 class="panel-title" id="h-board">관제 대시보드</h2>
+      <p class="panel-lead">오늘 가동 상태와 점검 완료율, 미해결 결함을 한눈에 보고, 점검 이력은 CSV로 내려받거나 인쇄용 자가점검표로 출력합니다.</p>
+    </header>
+    <div class="kpi-grid" id="kpiGrid"></div>
+    <section class="card" aria-labelledby="t-today">
+      <h2 class="card-title" id="t-today">오늘 차량별 상태</h2>
+      <ul class="today-list" id="todayList"></ul>
+    </section>
+    <section class="card" aria-labelledby="t-hist">
+      <div class="card-head-row">
+        <h2 class="card-title" id="t-hist">점검 이력</h2>
+        <div class="hist-actions">
+          <button class="btn btn-quiet btn-sm" type="button" id="csvBtn">CSV 다운로드</button>
+          <button class="btn btn-quiet btn-sm" type="button" id="printLatestBtn">인쇄용 자가점검표</button>
+        </div>
+      </div>
+      <div class="filter-grid">
+        <div class="field">
+          <label class="field-label" for="histVehicle">차량</label>
+          <select id="histVehicle" class="select select-sm"></select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="histStatus">판정</label>
+          <select id="histStatus" class="select select-sm">
+            <option value="all">전체 판정</option>
+            <option value="pass">통과</option>
+            <option value="minor">경미 결함</option>
+            <option value="hold">정비확인 후 운행</option>
+            <option value="offroad">운행정지</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field-label" for="histFrom">시작일</label>
+          <input id="histFrom" class="input" type="date">
+        </div>
+        <div class="field">
+          <label class="field-label" for="histTo">종료일</label>
+          <input id="histTo" class="input" type="date">
+        </div>
+      </div>
+      <p class="hist-count" id="histCount"></p>
+      <div id="histList"></div>
+    </section>
+  </section>
+
+  <!-- ══ 근거·기준 ══ -->
+  <section class="panel" id="panel-about" hidden aria-labelledby="h-about">
+    <header class="panel-head">
+      <h2 class="panel-title" id="h-about">근거·기준</h2>
+      <p class="panel-lead">점검 항목과 판정 규칙은 국내 버스 안전관리 기준, 해외 운행 전 점검(DVIR) 연구, 오픈소스 운행 점검 도구의 구조를 참고했습니다.</p>
+    </header>
+
+    <section class="card" aria-labelledby="t-dom">
+      <h2 class="card-title" id="t-dom">국내 기준 · 논문</h2>
+      <ul class="src-list">
+        <li class="paper">
+          <h3>버스 교통안전관리 매뉴얼 (2024.8) · 운송사업자·운수종사자 자가점검표</h3>
+          <p class="paper-meta">한국교통안전공단(TS)</p>
+          <p class="paper-find">운행 전 일상점검 항목으로 타이어 트레드 홈 깊이 1.6mm 이상, 앞바퀴 재생타이어 금지, 좌석안전띠·등화장치·최고속도제한장치·DTG 작동, 운행 전 음주 측정과 휴게시간 준수를 제시합니다.</p>
+          <p class="paper-app"><b>앱에 반영 · </b>① 운전자 상태 ~ ⑤ 계기판·DTG·동력원 5개 구역 점검 항목과 기본 심각도(치명·주요·경미)를 이 매뉴얼의 자가점검 항목에 맞췄습니다.</p>
+        </li>
+        <li class="paper">
+          <h3>VIMS·DTG 데이터 연계를 통한 버스 제동력·속도계 결함 사전 예측</h3>
+          <p class="paper-meta">박지양 외 (2022) · 한국자동차안전학회지 · doi:10.22680/kasa2022.14.1.026</p>
+          <p class="paper-find">운행기록(DTG)과 차량 상태 데이터를 연계해 제동력·속도계 결함을 사전에 예측했을 때 F1 75%, 정확도 82%를 보고했습니다.</p>
+          <p class="paper-app"><b>앱에 반영 · </b>제동·에어계통과 DTG·최고속도제한장치 항목을 기본 심각도 '치명·주요'로 두고, 누적 주행거리를 함께 기록해 정비 이력과 이어 볼 수 있게 했습니다.</p>
+        </li>
+        <li class="paper">
+          <h3>수도권 버스업체 안전관리 실태 · 안전관리 조직·운행기록 분석·사고예방대책</h3>
+          <p class="paper-meta">나준희·진장원 외 · 한국교통대학교</p>
+          <p class="paper-find">수도권 버스업체들의 안전관리 조직, 운행기록 분석, 사고예방대책 운영을 조사했습니다.</p>
+          <p class="paper-app"><b>앱에 반영 · </b>운수종사자(점검자)와 정비팀·안전관리자(관제)가 같은 기록을 보도록 점검 이력·정비 대기열·관제 대시보드를 분리했습니다.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="t-intl">
+      <h2 class="card-title" id="t-intl">해외 연구</h2>
+      <ul class="src-list">
+        <li class="paper">
+          <h3>TCRP Synthesis 81 · Preventive Maintenance of Buses and DVIR Practice</h3>
+          <p class="paper-meta">TRB (Transit Cooperative Research Program)</p>
+          <p class="paper-find">버스 예방정비의 71%가 6,000마일(약 9,600km) 주기를 기준으로 운영되고 있었고, CDL 운행 전 점검을 10대 구역으로 나눠 확인합니다.</p>
+          <p class="paper-app"><b>앱에 반영 · </b>차량 대장의 주행거리 기반 소모품 주기(엔진오일 15,000km·브레이크 패드 40,000km·타이어 50,000km·고전압 20,000km)와 CDL 10대 구역을 묶은 5개 점검 구역에 반영했습니다.</p>
+        </li>
+        <li class="paper">
+          <h3>Bus Safety Victoria / Monash University · Bus Pre-trip Inspection Study</h3>
+          <p class="paper-meta">Bus Safety Victoria · Monash University</p>
+          <p class="paper-find">버스 98.8%가 운행 전 점검을 시행했고 약 34%는 5분 안에 점검을 마쳤습니다. 시간·거리 기반 예방정비를 함께 운영하는 이중 구조가 확인됐습니다.</p>
+          <p class="paper-app"><b>앱에 반영 · </b>원터치 3버튼과 '나머지 모두 양호' 버튼으로 5분 안에 끝나는 점검 흐름을 만들고, 정기검사 D-Day와 주행거리 소모품 알람을 이중으로 붙였습니다.</p>
+        </li>
+        <li class="paper">
+          <h3>Digitalisasi Checklist Berbasis Mobile untuk Inspeksi Keselamatan Armada Bus</h3>
+          <p class="paper-meta">Kusuma et al. (2018) · doi:10.46447/ktj.v5i1.59</p>
+          <p class="paper-find">모바일 SOP 점검표로 전환했을 때 종이 기록의 누락과 고장 기록 손실이 줄었습니다.</p>
+          <p class="paper-app"><b>앱에 반영 · </b>모든 점검을 시각·점검자·차량·주행거리와 함께 저장하고, CSV와 인쇄용 자가점검표로 감사 자료를 남길 수 있게 했습니다.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="t-oss">
+      <h2 class="card-title" id="t-oss">참고한 오픈소스</h2>
+      <ul class="oss">
+        <li><b>Red-Center-Studio/prestart-lite</b>(MIT) · 일일 운행 전 Pass/Fail/N·A 판정, 결함 심각도 3단계(경미·주요·치명)와 치명 결함 시 자동 운행정지(Off-road), 정비팀 결함 큐 구조를 참고했습니다. <a href="https://github.com/Red-Center-Studio/prestart-lite" target="_blank" rel="noopener noreferrer">GitHub에서 보기</a></li>
+        <li><b>YonAndualem/FleetWay</b> · DVIR 운행 전후 점검, 주행거리 기반 예방정비 주기 관리, 가동률 대시보드 구성을 참고했습니다. <a href="https://github.com/YonAndualem/FleetWay" target="_blank" rel="noopener noreferrer">GitHub에서 보기</a></li>
+        <li><b>Pmacdon15/pats-pretrips</b> · 모바일 PWA에서 결함 사진을 기록하고 누가 언제 처리했는지 남기는 감사 추적 흐름을 참고했습니다. <a href="https://github.com/Pmacdon15/pats-pretrips" target="_blank" rel="noopener noreferrer">GitHub에서 보기</a></li>
+        <li><b>mrdotss/work-tracker</b> · 증빙·승인 단계와 CSV·인쇄 리포트 출력 구성을 참고했습니다. <a href="https://github.com/mrdotss/work-tracker" target="_blank" rel="noopener noreferrer">GitHub에서 보기</a></li>
+      </ul>
+      <p class="fine">네 저장소 모두 화면 구성과 기능 흐름만 참고했으며 코드는 가져오지 않았습니다. prestart-lite 외 세 저장소는 라이선스 표기가 없어 구조만 참고했습니다.</p>
+    </section>
+
+    <section class="card" aria-labelledby="t-rule">
+      <h2 class="card-title" id="t-rule">판정 · 잠금 규칙</h2>
+      <ul class="rule-list">
+        <li><b>불량 선택 시 심각도</b>: 경미(운행가능), 주요(정비확인 후 운행), 치명(즉시 운행정지) 중 하나를 고릅니다. 항목마다 기본 권장 심각도를 미리 골라 둡니다.</li>
+        <li><b>치명 권장 항목</b>: 운행 전 음주, 앞바퀴 타이어 손상·재생, 에어브레이크 제동력, 공기 누기, 승강문·끼임 감지, 비상구·비상망치, CNG 가스 누출, 전기버스 고전압 절연 경고등.</li>
+        <li><b>자동 운행정지(OFF-ROAD)</b>: 치명 결함이 하나라도 열려 있는 차량은 배차가 잠기고, 정비 대기열에서 수리 완료 처리되기 전까지 새 점검을 시작할 수 없습니다.</li>
+        <li><b>정비확인 대기</b>: 주요 결함만 남아 있으면 '정비확인 후 운행' 상태로 표시하며 점검은 계속할 수 있습니다.</li>
+        <li><b>소모품 임박 기준</b>: 남은 주행거리가 주기의 10% 이하이면 임박, 0 이하면 초과로 표시합니다. 정기검사는 만료 30일 이내 임박, 지나면 초과입니다.</li>
+        <li><b>참고용</b>: 이 앱의 판정은 사업장 자체 점검을 돕는 참고 도구입니다. 교통안전법·자동차관리법에 따른 공식 자가점검표와 검사 기준이 우선합니다.</li>
+      </ul>
+      <ul class="sev-legend" aria-label="심각도 3단계">
+        <li><span class="badge badge-minor">경미 · 운행가능</span><span>운행에 지장 없음. 정비 대기열에 올려 다음 정비 때 처리</span></li>
+        <li><span class="badge badge-warn">주요 · 정비확인 후 운행</span><span>정비팀 확인 후 운행. 확인 전까지 '정비확인 대기'</span></li>
+        <li><span class="badge badge-fatal">치명 · 즉시 운행정지</span><span>자동 OFF-ROAD. 수리 완료 처리 전까지 배차·신규 점검 잠금</span></li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="t-data">
+      <h2 class="card-title" id="t-data">데이터 · 설정</h2>
+      <p class="card-note">점검 이력·차량 대장·정비 기록은 이 기기의 브라우저 저장소(localStorage)에, 첨부 사진은 IndexedDB에만 저장됩니다. 로그인과 서버 전송이 없고, JSON 백업에는 사진을 담지 않습니다.</p>
+      <div class="settings-actions">
+        <button class="btn btn-quiet btn-sm" type="button" id="exportBtn">JSON 백업 내려받기</button>
+        <button class="btn btn-quiet btn-sm" type="button" id="importBtn">JSON 불러오기</button>
+        <input id="importInput" class="sr-only" type="file" accept="application/json,.json">
+        <button class="btn btn-quiet btn-sm btn-danger" type="button" id="resetBtn">전체 초기화</button>
+      </div>
+      <p class="fine">전체 초기화는 점검 이력·정비 대기열·차량 대장을 지우고 샘플 차량 6대로 되돌립니다. 브라우저 사이트 데이터를 지우면 기록도 함께 사라지니, 오래 둘 자료는 JSON 백업으로 남겨 주세요.</p>
+    </section>
+  </section>
+
+</main>
+
+<nav class="tabbar" aria-label="하단 탭">
+  <div class="tabbar-in">
+    <button class="tab is-active" type="button" data-tab="inspect" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16" rx="2.6" stroke="currentColor" stroke-width="1.9"/><path d="M9 4.5V4a1.5 1.5 0 011.5-1.5h3A1.5 1.5 0 0115 4v.5" stroke="currentColor" stroke-width="1.9"/><path d="M8.8 12.6l2.2 2.2 4.2-4.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>점검</span>
+    </button>
+    <button class="tab" type="button" data-tab="queue">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 6.5a4.5 4.5 0 01-6 5.9L7 19.4a2 2 0 11-2.8-2.8l7-7a4.5 4.5 0 015.9-6L14.3 6.4l3.2 3.2L20 6.5z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      <span>정비</span>
+      <span class="tab-badge" data-badge="queue" hidden>0</span>
+    </button>
+    <button class="tab" type="button" data-tab="fleet">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="3.5" width="16" height="14" rx="3.4" stroke="currentColor" stroke-width="1.9"/><path d="M4 10.5h16" stroke="currentColor" stroke-width="1.9"/><circle cx="8" cy="19.5" r="1.5" fill="currentColor"/><circle cx="16" cy="19.5" r="1.5" fill="currentColor"/></svg>
+      <span>차량</span>
+    </button>
+    <button class="tab" type="button" data-tab="board">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M6.5 20v-7M12 20V5M17.5 20v-10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      <span>관제</span>
+    </button>
+    <button class="tab" type="button" data-tab="about">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5.5A2 2 0 017 3.5h10v15H7a2 2 0 00-2 2v-15z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M5 18.5a2 2 0 012-2h10v4H7a2 2 0 01-2-2z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9.5 8h4.5M9.5 11h3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      <span>근거</span>
+    </button>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="vehicleDialog" class="dlg" aria-labelledby="vdTitle">
+  <div class="dlg-head">
+    <h2 id="vdTitle">차량 추가</h2>
+    <button class="icon-btn" type="button" data-close aria-label="닫기">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="dlg-body">
+    <form id="vehicleForm" novalidate>
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label" for="vfNo">차번</label>
+          <input id="vfNo" class="input" type="text" maxlength="10" placeholder="예: 10" required>
+          <p class="field-error" id="vfNoErr" hidden></p>
+        </div>
+        <div class="field">
+          <label class="field-label" for="vfPlate">번호판</label>
+          <input id="vfPlate" class="input" type="text" maxlength="16" placeholder="예: 경기70사 1010">
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label" for="vfType">차종</label>
+        <select id="vfType" class="select">
+          <option value="std">일반 시내버스 (디젤·CNG)</option>
+          <option value="low">저상버스 (휠체어 리프트)</option>
+          <option value="ev">전기 시내버스 (고전압·배터리)</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label" for="vfOdo">누적 주행거리 (km)</label>
+          <input id="vfOdo" class="input" type="number" inputmode="numeric" min="0" step="1" placeholder="예: 412860">
+          <p class="field-error" id="vfOdoErr" hidden></p>
+        </div>
+        <div class="field">
+          <label class="field-label" for="vfDue">자동차 정기검사 만료일</label>
+          <input id="vfDue" class="input" type="date">
+          <p class="field-error" id="vfDueErr" hidden></p>
+        </div>
+      </div>
+      <fieldset class="svc-fieldset">
+        <legend class="field-label">최근 교환·점검 주행거리 (km) <span class="legend-note">비우면 누적 주행거리로 기록</span></legend>
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="vfOil" id="vfOilLabel">엔진오일</label>
+            <input id="vfOil" class="input" type="number" inputmode="numeric" min="0" step="1">
+          </div>
+          <div class="field">
+            <label class="field-label" for="vfBrake">브레이크 패드</label>
+            <input id="vfBrake" class="input" type="number" inputmode="numeric" min="0" step="1">
+          </div>
+          <div class="field">
+            <label class="field-label" for="vfTire">타이어</label>
+            <input id="vfTire" class="input" type="number" inputmode="numeric" min="0" step="1">
+          </div>
+          <div class="field" id="vfHvField">
+            <label class="field-label" for="vfHv">고전압 시스템 점검</label>
+            <input id="vfHv" class="input" type="number" inputmode="numeric" min="0" step="1">
+          </div>
+        </div>
+        <p class="field-error" id="vfSvcErr" hidden></p>
+      </fieldset>
+      <p class="field-error" id="vfFormErr" role="alert" hidden></p>
+      <div class="dlg-actions">
+        <button class="btn btn-quiet" type="button" data-close>취소</button>
+        <button class="btn btn-primary" type="submit" id="vfSubmit">차량 저장</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="detailDialog" class="dlg" aria-labelledby="ddTitle">
+  <div class="dlg-head">
+    <h2 id="ddTitle">점검 상세</h2>
+    <button class="icon-btn" type="button" data-close aria-label="닫기">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="dlg-body" id="ddBody"></div>
+</dialog>
+
+<section class="print-sheet" id="printSheet" aria-hidden="true"></section>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORE_KEY = 'buscheck.v1';
+  var DRAFT_KEY = 'buscheck.draft.v1';
+  var DB_NAME = 'bus-check-ops';
+  var DB_STORE = 'photos';
+  var MAX_PHOTOS = 4;
+  var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+
+  var TYPES = {
+    std: { name: '일반 시내버스', sub: '디젤 · CNG', full: '일반 시내버스(디젤/CNG)' },
+    low: { name: '저상버스', sub: '휠체어 리프트', full: '저상버스(휠체어 리프트)' },
+    ev: { name: '전기 시내버스', sub: '고전압 · 배터리 SOC · 냉각수', full: '전기 시내버스(고전압/배터리)' }
+  };
+  var SEVS = {
+    minor: { label: '경미', note: '운행가능', badge: '경미 · 운행가능' },
+    major: { label: '주요', note: '정비확인 후 운행', badge: '주요 · 정비확인 후 운행' },
+    fatal: { label: '치명', note: '즉시 운행정지', badge: '치명 · 즉시 운행정지' }
+  };
+  var SEV_RANK = { fatal: 0, major: 1, minor: 2 };
+  var VERDICTS = {
+    pass: { label: '통과', badge: '통과 · 운행 가능', cls: 'badge-ok', title: '모든 항목 양호 · 운행 가능', desc: '불량 항목이 없습니다. 바로 배차할 수 있습니다.' },
+    minor: { label: '경미 결함', badge: '경미 결함 · 운행 가능', cls: 'badge-warn', title: '경미 결함 · 운행 가능', desc: '경미 결함만 있어 운행할 수 있습니다. 정비 대기열에 올라갔으니 다음 정비 때 함께 처리하세요.' },
+    hold: { label: '정비확인 후 운행', badge: '주요 결함 · 정비확인 후 운행', cls: 'badge-warn', title: '주요 결함 · 정비 확인 후 운행', desc: '주요 결함이 있습니다. 정비팀이 확인하고 수리 완료를 누르면 상태가 가동으로 돌아옵니다.' },
+    offroad: { label: '운행정지', badge: '운행정지 · OFF-ROAD', cls: 'badge-fatal', title: '치명 결함 · 즉시 운행정지(OFF-ROAD)', desc: '치명 결함이 등록되어 이 차량의 배차가 잠겼습니다. 정비팀이 수리 완료 처리할 때까지 신규 점검과 배차가 막힙니다.' }
+  };
+  var STATUS = {
+    ready: { label: '가동 가능', cls: 'badge-ok' },
+    hold: { label: '정비확인 대기', cls: 'badge-warn' },
+    offroad: { label: '운행정지', cls: 'badge-fatal' }
+  };
+  var VERDICT_CLS = { pass: 'badge-ok', minor: 'badge-warn', hold: 'badge-warn', offroad: 'badge-fatal' };
+  var VERDICT_SHORT = { pass: '통과', minor: '경미 결함', hold: '주요 결함', offroad: '운행정지' };
+
+  var CONSUMABLES = {
+    oil: { label: '엔진오일', evLabel: '감속기 오일', interval: 15000, evInterval: 30000 },
+    brake: { label: '브레이크 패드', interval: 40000 },
+    tire: { label: '타이어', interval: 50000 },
+    hv: { label: '고전압 시스템 점검', interval: 20000, evOnly: true }
+  };
+  var CONSUMABLE_ORDER = ['oil', 'brake', 'tire', 'hv'];
+
+  var SECTIONS = [
+    { id: 'driver', no: '①', name: '운전자 상태', items: [
+      { key: 'drv1', label: '운행 전 음주 측정', sub: '음주측정기 0.00% 확인. 음주가 의심되면 운행하지 않습니다.', rec: 'fatal' },
+      { key: 'drv2', label: '휴게시간 · 피로 상태', sub: '전날 충분한 휴식, 연속운행 휴게시간 준수.', rec: 'major' },
+      { key: 'drv3', label: '운전 자격 · 면허 유효', sub: '운전면허·적성검사·운수종사자 자격 유효기간 확인.', rec: 'major' },
+      { key: 'drv4', label: '복장 · 운행일지 지참', sub: '규정 복장, 신분증·운행일지 준비.', rec: 'minor' }
+    ] },
+    { id: 'exterior', no: '②', name: '외관 · 타이어', items: [
+      { key: 'ext1', label: '타이어 트레드 홈 깊이', sub: '마모한계 1.6mm 이상. 홈 깊이와 편마모를 확인합니다.', rec: 'major' },
+      { key: 'ext2', label: '앞바퀴 타이어 손상 · 재생 여부', sub: '앞바퀴 재생타이어 금지. 절상·균열·혹이 없어야 합니다.', rec: 'fatal' },
+      { key: 'ext3', label: '휠 · 너트 풀림', sub: '휠 볼트 풀림, 허브 이상음 없음.', rec: 'major' },
+      { key: 'ext4', label: '등화장치', sub: '전조등·방향지시등·제동등·미등·후진등 점등.', rec: 'major' },
+      { key: 'ext5', label: '번호판 · 차체 외관', sub: '번호판 식별 가능, 차체 파손·거울 이상 없음.', rec: 'minor' },
+      { key: 'ext6', label: '전면유리 · 와이퍼', sub: '균열·시야 가림 없음, 와이퍼 작동.', rec: 'minor' }
+    ] },
+    { id: 'brake', no: '③', name: '제동 · 에어계통', items: [
+      { key: 'brk1', label: '에어브레이크 제동력', sub: '페달 반응·경고음 정상, 제동력 충분.', rec: 'fatal' },
+      { key: 'brk2', label: '공기 누기', sub: '정차 중 에어 압력 저하·누설음 없음.', rec: 'fatal' },
+      { key: 'brk3', label: '주차브레이크', sub: '주차브레이크 걸림·풀림 정상.', rec: 'major' },
+      { key: 'brk4', label: '제동 계통 누유 · 이상음', sub: '브레이크 오일·에어 라인 누유, 금속성 소리 없음.', rec: 'major' }
+    ] },
+    { id: 'cabin', no: '④', name: '실내 · 승객안전', items: [
+      { key: 'cab1', label: '승강문 개폐 · 끼임 감지', sub: '앞뒤 문 개폐, 끼임 감지·경고음 정상.', rec: 'fatal' },
+      { key: 'cab2', label: '비상구 · 비상망치', sub: '비상문·비상창·비상망치 비치, 개방 방해 없음.', rec: 'fatal' },
+      { key: 'cab3', label: '소화기', sub: '소화기 비치·압력 정상, 유효기간 확인.', rec: 'major' },
+      { key: 'cab4', label: '좌석안전띠', sub: '운전석·승객 좌석 안전띠 체결·잠금 정상.', rec: 'major' },
+      { key: 'cab5', label: '실내 손잡이 · 좌석 · 바닥', sub: '손잡이·좌석 파손, 바닥 미끄럼·장애물 없음.', rec: 'minor' },
+      { key: 'lift1', label: '휠체어 리프트 작동 · 고정', sub: '리프트 승강·정지, 경고음·고정장치 정상.', rec: 'major', types: ['low'] }
+    ] },
+    { id: 'drivetrain', no: '⑤', name: '계기판 · DTG · 동력원', items: [
+      { key: 'dt1', label: '최고속도제한장치', sub: '제한속도 설정값 유지, 작동 표시 확인.', rec: 'major' },
+      { key: 'dt2', label: 'DTG(운행기록장치)', sub: '전원·통신 표시 정상, 기록 중.', rec: 'major' },
+      { key: 'dt3', label: '계기판 경고등', sub: '엔진·ABS·에어백 등 경고등 점등 없음.', rec: 'major' },
+      { key: 'cng1', label: 'CNG 가스 누출', sub: '가스 냄새·누설음·배관 손상 없음.', rec: 'fatal', types: ['std', 'low'] },
+      { key: 'cng2', label: '냉각수 · 엔진오일 누유', sub: '냉각수 수위, 엔진오일 누유·색상 확인.', rec: 'major', types: ['std', 'low'] },
+      { key: 'ev1', label: '고전압 절연 경고등', sub: 'HV 절연·고장 경고등 점등 없음, 케이블 손상 없음.', rec: 'fatal', types: ['ev'] },
+      { key: 'ev2', label: '배터리 SOC · 온도', sub: '운행 가능한 SOC 확보, 배터리 온도 경고 없음.', rec: 'major', types: ['ev'] },
+      { key: 'ev3', label: '냉각수 수위 · 누수', sub: '배터리·모터 냉각수 수위, 누수 없음.', rec: 'major', types: ['ev'] }
+    ] }
+  ];
+
+  var PANELS = { inspect: 'panel-inspect', queue: 'panel-queue', fleet: 'panel-fleet', board: 'panel-board', about: 'panel-about' };
+
+  var state = null;
+  var draft = null;
+  var activeTab = 'inspect';
+  var queueUi = { filter: 'open', vehicle: 'all' };
+  var histUi = { vehicle: 'all', status: 'all', from: '', to: '' };
+  var editingVehicleId = null;
+  var toastTimer = null;
+  var photoCache = {};
+  var stt = { rec: null };
+  var itemCache = {};
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  /* ── 공통 도우미 ─────────────────────────── */
+  function $(id) { return document.getElementById(id); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function uid(p) { return (p || 'x') + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function toInt(x) { var n = parseInt(x, 10); return isFinite(n) && n >= 0 ? n : 0; }
+  function fmtNum(n) { return String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function ymd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function todayStr() { return ymd(new Date()); }
+  function isYmd(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); }
+  function daysUntil(s) {
+    var p = s.split('-');
+    var target = Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    var n = new Date();
+    var today = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
+    return Math.round((target - today) / 86400000);
+  }
+  function fmtDateTime(iso) {
+    var d = new Date(iso); if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '. (' + WEEK[d.getDay()] + ') ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function fmtShortDateTime(iso) {
+    var d = new Date(iso); if (isNaN(d.getTime())) return '';
+    return (d.getMonth() + 1) + '. ' + d.getDate() + '. (' + WEEK[d.getDay()] + ') ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function fmtTime(iso) {
+    var d = new Date(iso); if (isNaN(d.getTime())) return '';
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function fmtDateDot(s) {
+    if (!isYmd(s)) return '미등록';
+    var p = s.split('-');
+    return Number(p[0]) + '. ' + Number(p[1]) + '. ' + Number(p[2]) + '.';
+  }
+  function showErr(el, msg) { if (!el) return; el.textContent = msg; el.hidden = false; }
+  function hideErr(el) { if (!el) return; el.textContent = ''; el.hidden = true; }
+  function toast(msg) {
+    var t = $('toast'); if (!t) return;
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+
+  /* ── 점검 항목 목록 ───────────────────────── */
+  function getItems(type) {
+    if (itemCache[type]) return itemCache[type];
+    var out = [];
+    SECTIONS.forEach(function (sec) {
+      sec.items.forEach(function (it) {
+        if (it.types && it.types.indexOf(type) === -1) return;
+        out.push({ key: it.key, label: it.label, sub: it.sub, rec: it.rec, secId: sec.id, secNo: sec.no, secName: sec.name });
+      });
+    });
+    itemCache[type] = out;
+    return out;
+  }
+  function getItem(type, key) {
+    var items = getItems(type);
+    for (var i = 0; i < items.length; i++) if (items[i].key === key) return items[i];
+    return null;
+  }
+  function sevBadgeCls(sev) { return sev === 'fatal' ? 'badge-fatal' : sev === 'major' ? 'badge-warn' : 'badge-minor'; }
+
+  /* ── 저장소 ─────────────────────────────── */
+  function seedVehicles() {
+    return [
+      { id: 'v10', no: '10', plate: '경기70사 1010', type: 'std', odo: 412860, due: '2027-02-10', svc: { oil: 407000, brake: 385000, tire: 340000, hv: null }, status: 'ready', lastInspection: null },
+      { id: 'v303', no: '303', plate: '경기70사 1303', type: 'low', odo: 268400, due: '2027-01-20', svc: { oil: 260000, brake: 240000, tire: 215000, hv: null }, status: 'ready', lastInspection: null },
+      { id: 'v777', no: '777', plate: '경기70사 1777', type: 'ev', odo: 132500, due: '2026-12-20', svc: { oil: 105000, brake: 110000, tire: 100000, hv: 113000 }, status: 'ready', lastInspection: null },
+      { id: 'v66', no: '66', plate: '경기70사 1066', type: 'std', odo: 355100, due: '2027-08-11', svc: { oil: 349000, brake: 330000, tire: 300000, hv: null }, status: 'ready', lastInspection: null },
+      { id: 'v1002', no: '1002', plate: '경기70사 1002', type: 'ev', odo: 88300, due: '2027-03-02', svc: { oil: 80000, brake: 70000, tire: 60000, hv: 70000 }, status: 'ready', lastInspection: null },
+      { id: 'v22', no: '22', plate: '경기70사 1022', type: 'low', odo: 301900, due: '2027-04-05', svc: { oil: 295000, brake: 270000, tire: 262000, hv: null }, status: 'ready', lastInspection: null }
+    ];
+  }
+  function seedState() {
+    return { version: 1, lastDriver: '', vehicles: seedVehicles(), inspections: [], queue: [] };
+  }
+  function normalizeState(s) {
+    var out = { version: 1, lastDriver: typeof s.lastDriver === 'string' ? s.lastDriver : '', vehicles: [], inspections: [], queue: [] };
+    (s.vehicles || []).forEach(function (v) {
+      if (!v || !v.id) return;
+      var type = TYPES[v.type] ? v.type : 'std';
+      out.vehicles.push({
+        id: String(v.id), no: String(v.no == null ? '' : v.no), plate: String(v.plate || ''),
+        type: type, odo: toInt(v.odo), due: isYmd(v.due) ? v.due : '',
+        svc: {
+          oil: v.svc && v.svc.oil != null ? toInt(v.svc.oil) : toInt(v.odo),
+          brake: v.svc && v.svc.brake != null ? toInt(v.svc.brake) : toInt(v.odo),
+          tire: v.svc && v.svc.tire != null ? toInt(v.svc.tire) : toInt(v.odo),
+          hv: v.svc && v.svc.hv != null ? toInt(v.svc.hv) : (type === 'ev' ? toInt(v.odo) : null)
+        },
+        status: STATUS[v.status] ? v.status : 'ready',
+        lastInspection: v.lastInspection || null
+      });
+    });
+    (s.inspections || []).forEach(function (r) {
+      if (!r || !r.id) return;
+      var items = Array.isArray(r.items) ? r.items.map(function (it) {
+        return { key: String(it.key || ''), label: String(it.label || ''), secId: String(it.secId || ''), secName: String(it.secName || ''), res: (it.res === 'pass' || it.res === 'fail' || it.res === 'na') ? it.res : 'na', sev: SEVS[it.sev] ? it.sev : null };
+      }) : [];
+      var defects = Array.isArray(r.defects) ? r.defects.map(function (d) {
+        return { key: String(d.key || ''), label: String(d.label || ''), secId: String(d.secId || ''), secName: String(d.secName || ''), sev: SEVS[d.sev] ? d.sev : 'minor', rec: SEVS[d.rec] ? d.rec : 'minor' };
+      }) : [];
+      var counts = { fatal: 0, major: 0, minor: 0 };
+      defects.forEach(function (d) { counts[d.sev]++; });
+      out.inspections.push({
+        id: String(r.id), at: r.at || new Date().toISOString(),
+        date: isYmd(r.date) ? r.date : (r.at ? String(r.at).slice(0, 10) : todayStr()),
+        vehicleId: String(r.vehicleId || ''), vehicleNo: String(r.vehicleNo || ''), plate: String(r.plate || ''),
+        type: TYPES[r.type] ? r.type : 'std', driver: String(r.driver || '미입력'), odo: toInt(r.odo),
+        items: items, defects: defects, counts: counts,
+        verdict: VERDICTS[r.verdict] ? r.verdict : (counts.fatal ? 'offroad' : counts.major ? 'hold' : defects.length ? 'minor' : 'pass'),
+        memo: String(r.memo || ''), photos: Array.isArray(r.photos) ? r.photos.filter(function (x) { return typeof x === 'string'; }) : []
+      });
+    });
+    (s.queue || []).forEach(function (q) {
+      if (!q || !q.id) return;
+      out.queue.push({
+        id: String(q.id), inspId: String(q.inspId || ''), vehicleId: String(q.vehicleId || ''), vehicleNo: String(q.vehicleNo || ''),
+        plate: String(q.plate || ''), type: TYPES[q.type] ? q.type : 'std', key: String(q.key || ''), label: String(q.label || ''),
+        secName: String(q.secName || ''), sev: SEVS[q.sev] ? q.sev : 'minor', memo: String(q.memo || ''), photo: q.photo || null,
+        at: q.at || new Date().toISOString(), status: q.status === 'done' ? 'done' : 'open', fixedAt: q.fixedAt || null, fixNote: String(q.fixNote || '')
+      });
+    });
+    return out;
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return seedState();
+      var parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.vehicles)) return seedState();
+      return normalizeState(parsed);
+    } catch (e) { return seedState(); }
+  }
+  function save() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+    catch (e) { toast('저장 공간이 부족해 기록을 저장하지 못했습니다. JSON 백업 후 정리해 주세요'); }
+  }
+  function saveDraft() {
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (e) { /* 무시 */ }
+  }
+  function getVehicle(id) {
+    if (!id) return null;
+    for (var i = 0; i < state.vehicles.length; i++) if (state.vehicles[i].id === id) return state.vehicles[i];
+    return null;
+  }
+  function getInspection(id) {
+    for (var i = 0; i < state.inspections.length; i++) if (state.inspections[i].id === id) return state.inspections[i];
+    return null;
+  }
+  function deriveStatus(v) {
+    var open = state.queue.filter(function (q) { return q.vehicleId === v.id && q.status === 'open'; });
+    if (open.some(function (q) { return q.sev === 'fatal'; })) return 'offroad';
+    if (open.some(function (q) { return q.sev === 'major'; })) return 'hold';
+    return 'ready';
+  }
+  function refreshStatuses() {
+    state.vehicles.forEach(function (v) { v.status = deriveStatus(v); });
+  }
+
+  /* ── 사진 저장(IndexedDB) ──────────────────── */
+  var dbPromise = null;
+  function dbOpen() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise(function (res, rej) {
+      if (!('indexedDB' in window)) { rej(new Error('no-idb')); return; }
+      var r;
+      try { r = indexedDB.open(DB_NAME, 1); } catch (e) { rej(e); return; }
+      r.onupgradeneeded = function () {
+        var db = r.result;
+        if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
+      };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error || new Error('idb')); };
+    });
+    dbPromise.catch(function () { dbPromise = null; });
+    return dbPromise;
+  }
+  function idbPut(key, val) {
+    return dbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put(val, key);
+        tx.oncomplete = function () { res(true); };
+        tx.onerror = function () { rej(tx.error); };
+      });
+    });
+  }
+  function idbGet(key) {
+    return dbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction(DB_STORE, 'readonly');
+        var rq = tx.objectStore(DB_STORE).get(key);
+        rq.onsuccess = function () { res(rq.result || null); };
+        rq.onerror = function () { rej(rq.error); };
+      });
+    });
+  }
+  function idbDel(key) {
+    return dbOpen().then(function (db) {
+      return new Promise(function (res, rej) {
+        var tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).delete(key);
+        tx.oncomplete = function () { res(true); };
+        tx.onerror = function () { rej(tx.error); };
+      });
+    });
+  }
+  function loadPhoto(id) {
+    if (photoCache[id]) return Promise.resolve(photoCache[id]);
+    return idbGet(id).then(function (url) { if (url) photoCache[id] = url; return url; }).catch(function () { return null; });
+  }
+  function hydratePhotos(root) {
+    $$('img[data-photo]', root || document).forEach(function (img) {
+      if (img.getAttribute('data-loaded') === '1') return;
+      var id = img.getAttribute('data-photo');
+      img.setAttribute('data-loaded', '1');
+      loadPhoto(id).then(function (url) {
+        if (url) img.src = url; else img.hidden = true;
+      });
+    });
+  }
+
+  /* ── 초안(현재 점검) ───────────────────────── */
+  function freshDraft(id) {
+    var v = getVehicle(id);
+    return {
+      vehicleId: v ? v.id : '', type: v ? v.type : 'std', answers: {}, sevs: {},
+      odo: v ? String(v.odo) : '', driver: state.lastDriver || '', memo: '', photos: []
+    };
+  }
+  function initDraft() {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) { saved = null; }
+    if (saved && typeof saved === 'object' && getVehicle(saved.vehicleId) && TYPES[saved.type]) {
+      draft = {
+        vehicleId: saved.vehicleId, type: saved.type,
+        answers: saved.answers && typeof saved.answers === 'object' ? saved.answers : {},
+        sevs: saved.sevs && typeof saved.sevs === 'object' ? saved.sevs : {},
+        odo: typeof saved.odo === 'string' ? saved.odo : (saved.odo != null ? String(saved.odo) : ''),
+        driver: typeof saved.driver === 'string' ? saved.driver : '',
+        memo: typeof saved.memo === 'string' ? saved.memo : '',
+        photos: Array.isArray(saved.photos) ? saved.photos.filter(function (x) { return typeof x === 'string'; }) : []
+      };
+      var valid = {};
+      getItems(draft.type).forEach(function (it) { valid[it.key] = true; });
+      Object.keys(draft.answers).forEach(function (k) { if (!valid[k] || ['pass', 'fail', 'na'].indexOf(draft.answers[k]) === -1) delete draft.answers[k]; });
+      Object.keys(draft.sevs).forEach(function (k) { if (!valid[k] || !SEVS[draft.sevs[k]]) delete draft.sevs[k]; });
+    } else {
+      var first = state.vehicles[0];
+      draft = freshDraft(first ? first.id : '');
+    }
+  }
+
+  /* ── 점검 탭 렌더 ──────────────────────────── */
+  function renderVehicleSelect() {
+    var sel = $('vehicleSelect');
+    if (!state.vehicles.length) {
+      sel.innerHTML = '<option value="">등록된 차량 없음</option>';
+      sel.disabled = true;
+      return;
+    }
+    sel.disabled = false;
+    sel.innerHTML = state.vehicles.map(function (v) {
+      var suffix = v.status === 'offroad' ? ' · 운행정지' : v.status === 'hold' ? ' · 정비확인 대기' : '';
+      return '<option value="' + esc(v.id) + '">' + esc(v.no + '번 · ' + TYPES[v.type].name + ' · ' + (v.plate || '번호판 없음') + suffix) + '</option>';
+    }).join('');
+    if (getVehicle(draft.vehicleId)) sel.value = draft.vehicleId;
+    else { draft.vehicleId = state.vehicles[0].id; sel.value = draft.vehicleId; }
+  }
+  function renderTypeButtons() {
+    $$('#typeGrid .type-btn').forEach(function (b) {
+      var on = b.getAttribute('data-type') === draft.type;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function renderInspectHeader() {
+    var v = getVehicle(draft.vehicleId);
+    var info = $('vehInfo'), lock = $('lockBanner'), hold = $('holdBanner'), form = $('inspectForm');
+    if (!v) {
+      info.innerHTML = '<span class="badge badge-neutral">차량 없음</span><span class="veh-info-text">차량 대장 탭에서 차량을 먼저 추가해 주세요.</span>';
+      lock.hidden = true; hold.hidden = true; form.hidden = true;
+      $('submitBtn').disabled = true;
+      return;
+    }
+    info.innerHTML = '<span class="badge ' + STATUS[v.status].cls + '">' + STATUS[v.status].label + '</span>' +
+      '<span class="veh-info-text">' + esc(TYPES[v.type].full) + ' · 누적 ' + fmtNum(v.odo) + ' km · 정기검사 ' + esc(fmtDateDot(v.due)) + '</span>';
+    if (v.status === 'offroad') {
+      var fq = state.queue.filter(function (q) { return q.vehicleId === v.id && q.status === 'open' && q.sev === 'fatal'; });
+      $('lockBannerText').textContent = '치명 결함 ' + fq.length + '건(' + fq.map(function (q) { return q.label; }).join(', ') + ')이 등록되어 배차가 잠겼습니다. 정비팀이 정비 대기열에서 수리 완료를 누르면 다시 점검이 열립니다.';
+      lock.hidden = false;
+    } else {
+      lock.hidden = true;
+    }
+    if (v.status === 'hold') {
+      var mq = state.queue.filter(function (q) { return q.vehicleId === v.id && q.status === 'open' && q.sev === 'major'; });
+      $('holdBannerText').textContent = '주요 결함 ' + mq.length + '건(' + mq.map(function (q) { return q.label; }).join(', ') + ')이 열려 있습니다. 정비팀 확인 후 운행하세요.';
+      hold.hidden = false;
+    } else {
+      hold.hidden = true;
+    }
+    var locked = v.status === 'offroad';
+    form.hidden = locked;
+    $('submitBtn').disabled = locked;
+  }
+  function sevBtnHtml(k, cur) {
+    return '<button class="sev-btn" type="button" data-sev="' + k + '" aria-pressed="' + (cur === k ? 'true' : 'false') + '"><b>' + SEVS[k].label + '</b><span>' + SEVS[k].note + '</span></button>';
+  }
+  function itemHtml(it) {
+    var res = draft.answers[it.key] || '';
+    var sev = draft.sevs[it.key] || '';
+    var cls = res ? ' is-' + res : '';
+    return '<div class="chk-item' + cls + '" data-key="' + it.key + '">' +
+      '<p class="chk-label" id="lbl-' + it.key + '">' + esc(it.label) + '</p>' +
+      '<p class="chk-sub">' + esc(it.sub) + '</p>' +
+      '<div class="seg" role="group" aria-labelledby="lbl-' + it.key + '">' +
+        '<button class="seg-btn" type="button" data-res="pass" aria-pressed="' + (res === 'pass' ? 'true' : 'false') + '">양호</button>' +
+        '<button class="seg-btn" type="button" data-res="fail" aria-pressed="' + (res === 'fail' ? 'true' : 'false') + '">불량</button>' +
+        '<button class="seg-btn" type="button" data-res="na" aria-pressed="' + (res === 'na' ? 'true' : 'false') + '">해당없음</button>' +
+      '</div>' +
+      '<div class="sev-box"' + (res === 'fail' ? '' : ' hidden') + '>' +
+        '<p class="sev-q">불량 심각도 선택 <span class="sev-rec">기본 권장: ' + SEVS[it.rec].label + ' · ' + SEVS[it.rec].note + '</span></p>' +
+        '<div class="sev-opts" role="group" aria-label="' + esc(it.label) + ' 심각도">' +
+          sevBtnHtml('minor', sev) + sevBtnHtml('major', sev) + sevBtnHtml('fatal', sev) +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+  function renderChecklist() {
+    var items = getItems(draft.type);
+    var html = '';
+    SECTIONS.forEach(function (sec) {
+      var secItems = items.filter(function (it) { return it.secId === sec.id; });
+      if (!secItems.length) return;
+      html += '<section class="chk-sec" aria-label="' + esc(sec.no + ' ' + sec.name) + '">' +
+        '<div class="chk-sec-head"><h3 class="chk-sec-title">' + sec.no + ' ' + esc(sec.name) + '</h3><span class="chk-sec-count" data-sec-count="' + sec.id + '"></span></div>' +
+        secItems.map(itemHtml).join('') +
+      '</section>';
+    });
+    $('checklist').innerHTML = html;
+    updateProgress();
+  }
+  function applyItemState(key) {
+    var el = document.querySelector('.chk-item[data-key="' + key + '"]');
+    if (!el) return;
+    var res = draft.answers[key] || '';
+    $$('.seg-btn', el).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-res') === res ? 'true' : 'false'); });
+    el.classList.toggle('is-pass', res === 'pass');
+    el.classList.toggle('is-fail', res === 'fail');
+    el.classList.toggle('is-na', res === 'na');
+    var box = el.querySelector('.sev-box');
+    if (box) box.hidden = res !== 'fail';
+    var sev = draft.sevs[key] || '';
+    $$('.sev-btn', el).forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-sev') === sev ? 'true' : 'false'); });
+  }
+  function updateProgress() {
+    var items = getItems(draft.type);
+    var done = 0, fails = 0;
+    items.forEach(function (it) { if (draft.answers[it.key]) done++; if (draft.answers[it.key] === 'fail') fails++; });
+    $('progressText').textContent = done + ' / ' + items.length + ' 항목';
+    $('failCountText').textContent = fails ? ' · 불량 ' + fails + '건' : '';
+    $('progressBar').style.width = (items.length ? Math.round(done / items.length * 100) : 0) + '%';
+    SECTIONS.forEach(function (sec) {
+      var el = document.querySelector('[data-sec-count="' + sec.id + '"]');
+      if (!el) return;
+      var secItems = items.filter(function (it) { return it.secId === sec.id; });
+      var d = secItems.filter(function (it) { return draft.answers[it.key]; }).length;
+      el.textContent = d + ' / ' + secItems.length;
+    });
+  }
+  function renderPhotoList() {
+    var list = $('photoList');
+    $('photoCount').textContent = draft.photos.length + ' / ' + MAX_PHOTOS + '장';
+    list.innerHTML = draft.photos.map(function (id, i) {
+      return '<li class="photo-item"><img data-photo="' + esc(id) + '" alt="현장 사진 ' + (i + 1) + '">' +
+        '<button type="button" data-remove-photo="' + esc(id) + '" aria-label="사진 ' + (i + 1) + ' 빼기"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></li>';
+    }).join('');
+    hydratePhotos(list);
+  }
+  function syncFormInputs() {
+    $('driverInput').value = draft.driver || '';
+    $('odoInput').value = draft.odo || '';
+    $('memoInput').value = draft.memo || '';
+    hideErr($('odoError'));
+    hideErr($('submitError'));
+    $('inspectTimeText').textContent = '점검 기록 일시는 점검 완료를 누른 시각으로 저장됩니다.';
+  }
+  function renderResult(rec) {
+    var v = VERDICTS[rec.verdict];
+    var pass = 0, fail = 0, na = 0;
+    rec.items.forEach(function (i) { if (i.res === 'pass') pass++; else if (i.res === 'fail') fail++; else na++; });
+    var html = '<div class="result-head"><span class="badge ' + VERDICT_CLS[rec.verdict] + '">' + esc(v.badge) + '</span><span class="result-when">' + esc(fmtDateTime(rec.at)) + '</span></div>' +
+      '<h2 class="card-title">' + esc(v.title) + '</h2>' +
+      '<p class="card-note">' + esc(v.desc) + '</p>' +
+      '<dl class="result-stats">' +
+        '<div><dt>차량</dt><dd>' + esc(rec.vehicleNo + '번' + (rec.plate ? ' · ' + rec.plate : '')) + '</dd></div>' +
+        '<div><dt>차종</dt><dd>' + esc(TYPES[rec.type].full) + '</dd></div>' +
+        '<div><dt>누적 주행거리</dt><dd>' + fmtNum(rec.odo) + ' km</dd></div>' +
+        '<div><dt>점검 항목</dt><dd>양호 ' + pass + ' · 불량 ' + fail + ' · 해당없음 ' + na + '</dd></div>' +
+      '</dl>' +
+      (function () {
+        var cur = getVehicle(rec.vehicleId);
+        if (cur && cur.status === 'hold' && rec.verdict !== 'hold') return '<p class="result-note">이 차량은 이전 점검의 주요 결함이 아직 열려 있어 정비확인 대기 상태입니다. 정비 대기열에서 수리 완료 처리하면 가동으로 돌아갑니다.</p>';
+        return '';
+      })() +
+      (rec.defects.length ? '<ul class="result-defects">' + rec.defects.map(function (d) {
+        return '<li><span class="badge ' + sevBadgeCls(d.sev) + '">' + SEVS[d.sev].label + '</span><b>' + esc(d.label) + '</b><span class="rd-sec">' + esc(d.secName) + '</span></li>';
+      }).join('') + '</ul>' : '') +
+      '<div class="result-actions"><button class="btn btn-quiet btn-sm" type="button" id="resultQueueBtn">정비 대기열 보기</button><button class="btn btn-quiet btn-sm" type="button" id="resultBoardBtn">관제에서 보기</button></div>';
+    var card = $('resultCard');
+    card.innerHTML = html;
+    card.hidden = false;
+    $('resultQueueBtn').addEventListener('click', function () { switchTab('queue'); });
+    $('resultBoardBtn').addEventListener('click', function () { switchTab('board'); });
+  }
+
+  /* ── 점검 조작 ────────────────────────────── */
+  function onVehicleChange() {
+    var id = $('vehicleSelect').value;
+    if (!getVehicle(id)) return;
+    draft = freshDraft(id);
+    saveDraft();
+    $('resultCard').hidden = true;
+    syncFormInputs();
+    renderTypeButtons();
+    renderChecklist();
+    renderPhotoList();
+    renderInspectHeader();
+  }
+  function onTypeClick(e) {
+    var btn = e.target.closest('.type-btn');
+    if (!btn) return;
+    var t = btn.getAttribute('data-type');
+    if (!t || !TYPES[t] || t === draft.type) return;
+    draft.type = t;
+    var v = getVehicle(draft.vehicleId);
+    if (v && v.type !== t) {
+      v.type = t;
+      if (t === 'ev' && (v.svc.hv == null)) v.svc.hv = v.odo;
+      refreshStatuses(); save();
+    }
+    var valid = {};
+    getItems(t).forEach(function (it) { valid[it.key] = true; });
+    Object.keys(draft.answers).forEach(function (k) { if (!valid[k]) { delete draft.answers[k]; delete draft.sevs[k]; } });
+    saveDraft();
+    renderTypeButtons(); renderChecklist(); renderInspectHeader(); renderVehicleSelect(); renderFleet(); renderBoard();
+    toast(TYPES[t].full + ' 항목으로 바꿨습니다');
+  }
+  function toggleResult(key, res) {
+    var cur = draft.answers[key] || '';
+    if (cur === res) {
+      delete draft.answers[key]; delete draft.sevs[key];
+    } else {
+      draft.answers[key] = res;
+      if (res === 'fail') {
+        var it = getItem(draft.type, key);
+        if (!draft.sevs[key]) draft.sevs[key] = it ? it.rec : 'major';
+      } else {
+        delete draft.sevs[key];
+      }
+    }
+    applyItemState(key);
+    updateProgress();
+    saveDraft();
+    hideErr($('submitError'));
+  }
+  function onChecklistClick(e) {
+    var seg = e.target.closest('.seg-btn');
+    if (seg) {
+      var itemEl = seg.closest('.chk-item');
+      if (itemEl) toggleResult(itemEl.getAttribute('data-key'), seg.getAttribute('data-res'));
+      return;
+    }
+    var sevBtn = e.target.closest('.sev-btn');
+    if (sevBtn) {
+      var it2 = sevBtn.closest('.chk-item');
+      if (!it2) return;
+      var k2 = it2.getAttribute('data-key');
+      draft.sevs[k2] = sevBtn.getAttribute('data-sev');
+      applyItemState(k2);
+      saveDraft();
+    }
+  }
+  function allGood() {
+    var items = getItems(draft.type);
+    var n = 0;
+    items.forEach(function (it) { if (!draft.answers[it.key]) { draft.answers[it.key] = 'pass'; n++; } });
+    if (!n) { toast('비어 있는 항목이 없습니다'); return; }
+    items.forEach(function (it) { applyItemState(it.key); });
+    updateProgress(); saveDraft(); hideErr($('submitError'));
+    toast(n + '개 항목을 양호로 채웠습니다');
+  }
+  function submitInspection() {
+    var err = $('submitError');
+    hideErr(err);
+    var v = getVehicle(draft.vehicleId);
+    if (!v) { showErr(err, '먼저 차량 대장에서 차량을 등록해 주세요.'); return; }
+    if (v.status === 'offroad') { showErr(err, '운행정지된 차량은 정비팀이 수리 완료 처리한 뒤에 점검할 수 있습니다.'); return; }
+    var items = getItems(draft.type);
+    var missing = items.filter(function (it) { return !draft.answers[it.key]; });
+    if (missing.length) {
+      showErr(err, '아직 결과를 고르지 않은 항목이 ' + missing.length + '개 있습니다. 확인하거나 "나머지 모두 양호"를 눌러 주세요.');
+      var first = document.querySelector('.chk-item[data-key="' + missing[0].key + '"]');
+      if (first && first.scrollIntoView) first.scrollIntoView({ block: 'center' });
+      return;
+    }
+    var odoErr = $('odoError');
+    hideErr(odoErr);
+    var odoRaw = String($('odoInput').value || '').trim();
+    if (!/^\d+$/.test(odoRaw)) { showErr(odoErr, '누적 주행거리를 0 이상의 숫자로 입력해 주세요.'); $('odoInput').focus(); return; }
+    var odo = parseInt(odoRaw, 10);
+    if (odo < v.odo) { showErr(odoErr, '누적 주행거리는 차량 대장의 현재 기록(' + fmtNum(v.odo) + ' km)보다 작을 수 없습니다.'); $('odoInput').focus(); return; }
+    var defects = [];
+    items.forEach(function (it) {
+      if (draft.answers[it.key] === 'fail') {
+        defects.push({ key: it.key, label: it.label, secId: it.secId, secName: it.secNo + ' ' + it.secName, sev: draft.sevs[it.key] || it.rec, rec: it.rec });
+      }
+    });
+    var counts = { fatal: 0, major: 0, minor: 0 };
+    defects.forEach(function (d) { counts[d.sev]++; });
+    var verdict = counts.fatal ? 'offroad' : counts.major ? 'hold' : defects.length ? 'minor' : 'pass';
+    var at = new Date().toISOString();
+    var driver = String($('driverInput').value || '').trim() || '미입력';
+    var memo = String($('memoInput').value || '').trim();
+    var rec = {
+      id: uid('i'), at: at, date: todayStr(),
+      vehicleId: v.id, vehicleNo: v.no, plate: v.plate || '', type: draft.type,
+      driver: driver, odo: odo,
+      items: items.map(function (it) {
+        var res = draft.answers[it.key];
+        return { key: it.key, label: it.label, secId: it.secId, secName: it.secNo + ' ' + it.secName, res: res, sev: res === 'fail' ? (draft.sevs[it.key] || it.rec) : null };
+      }),
+      defects: defects, counts: counts, verdict: verdict, memo: memo, photos: draft.photos.slice()
+    };
+    state.inspections.unshift(rec);
+    defects.forEach(function (d) {
+      state.queue.unshift({
+        id: uid('q'), inspId: rec.id, vehicleId: v.id, vehicleNo: v.no, plate: v.plate || '', type: draft.type,
+        key: d.key, label: d.label, secName: d.secName, sev: d.sev,
+        memo: rec.memo, photo: rec.photos[0] || null, at: at, status: 'open', fixedAt: null, fixNote: ''
+      });
+    });
+    v.odo = odo;
+    v.lastInspection = { at: at, verdict: verdict, defects: defects.length };
+    if (driver !== '미입력') state.lastDriver = driver;
+    refreshStatuses();
+    save();
+    renderResult(rec);
+    draft = freshDraft(v.id);
+    saveDraft();
+    syncFormInputs();
+    renderTypeButtons(); renderChecklist(); renderPhotoList(); renderInspectHeader(); renderVehicleSelect();
+    renderQueue(); renderFleet(); renderBoard(); renderBadges();
+    if (verdict === 'offroad') toast('치명 결함 ' + counts.fatal + '건 · ' + v.no + '번 운행정지(OFF-ROAD) 처리');
+    else if (verdict === 'hold') toast('주요 결함 · ' + v.no + '번 정비확인 대기로 전환');
+    else if (verdict === 'minor') toast(v.status === 'hold' ? '경미 결함 · ' + v.no + '번은 주요 결함 정비확인 대기 중' : '경미 결함 · ' + v.no + '번 정비 대기열에 올렸습니다');
+    else toast(v.status === 'hold' ? '모든 항목 양호 · ' + v.no + '번은 주요 결함 정비확인 대기 중' : '모든 항목 양호 · ' + v.no + '번 운행 가능');
+    if ($('resultCard').scrollIntoView) $('resultCard').scrollIntoView({ block: 'start' });
+  }
+
+  /* ── 사진 ──────────────────────────────── */
+  function onPhotoChange(e) {
+    var files = Array.prototype.slice.call(e.target.files || []);
+    e.target.value = '';
+    if (!files.length) return;
+    var remain = MAX_PHOTOS - draft.photos.length;
+    if (remain <= 0) { toast('사진은 최대 ' + MAX_PHOTOS + '장까지 첨부할 수 있습니다'); return; }
+    if (files.length > remain) toast('사진은 최대 ' + MAX_PHOTOS + '장까지 첨부할 수 있습니다');
+    files.slice(0, remain).forEach(addPhotoFile);
+  }
+  function addPhotoFile(file) {
+    if (!file || !/^image\//.test(file.type || '')) { toast('이미지 파일만 첨부할 수 있습니다'); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height;
+          var k = Math.min(1, 960 / Math.max(sw, sh));
+          var c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(sw * k)); c.height = Math.max(1, Math.round(sh * k));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          var url = c.toDataURL('image/jpeg', 0.78);
+          var id = uid('p');
+          photoCache[id] = url;
+          idbPut(id, url).catch(function () {});
+          if (draft.photos.length >= MAX_PHOTOS) return;
+          draft.photos.push(id);
+          saveDraft(); renderPhotoList();
+        } catch (err) { toast('사진을 처리하지 못했습니다. 다른 사진으로 다시 시도해 주세요'); }
+      };
+      img.onerror = function () { toast('사진을 읽지 못했습니다. 다른 사진으로 다시 시도해 주세요'); };
+      img.src = reader.result;
+    };
+    reader.onerror = function () { toast('사진을 읽지 못했습니다. 다시 시도해 주세요'); };
+    reader.readAsDataURL(file);
+  }
+  function onPhotoRemove(e) {
+    var b = e.target.closest('[data-remove-photo]');
+    if (!b) return;
+    var id = b.getAttribute('data-remove-photo');
+    draft.photos = draft.photos.filter(function (x) { return x !== id; });
+    delete photoCache[id];
+    idbDel(id).catch(function () {});
+    saveDraft(); renderPhotoList();
+  }
+  function toggleStt() {
+    var btn = $('sttBtn'), hint = $('sttHint');
+    if (!SR) { hint.textContent = '이 브라우저는 음성 인식을 지원하지 않습니다. 키보드로 직접 적어 주세요.'; return; }
+    if (stt.rec) { try { stt.rec.stop(); } catch (e) {} return; }
+    try {
+      var rec = new SR();
+      rec.lang = 'ko-KR'; rec.interimResults = false; rec.continuous = false; rec.maxAlternatives = 1;
+      stt.rec = rec;
+      rec.onresult = function (ev) {
+        var text = '';
+        for (var i = ev.resultIndex; i < ev.results.length; i++) text += ev.results[i][0].transcript;
+        var ta = $('memoInput');
+        ta.value = (ta.value ? ta.value.trim() + ' ' : '') + text.trim();
+        draft.memo = ta.value; saveDraft();
+      };
+      rec.onerror = function (ev) {
+        hint.textContent = (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') ? '마이크 권한이 없습니다. 브라우저 주소창의 마이크 권한을 허용해 주세요.' : '음성을 듣지 못했습니다. 다시 눌러 시도해 주세요.';
+      };
+      rec.onend = function () { stt.rec = null; btn.textContent = '말로 적기'; hint.textContent = '음성 메모(선택) · 마이크 권한이 필요합니다.'; };
+      rec.start();
+      btn.textContent = '듣는 중… (누르면 멈춤)';
+      hint.textContent = '말씀하세요. 인식을 마치면 메모 칸에 들어갑니다.';
+    } catch (e) {
+      stt.rec = null;
+      hint.textContent = '음성 인식을 시작하지 못했습니다. 키보드로 직접 적어 주세요.';
+    }
+  }
+
+  /* ── 정비 대기열 ──────────────────────────── */
+  function renderQueue() {
+    var openCounts = { fatal: 0, major: 0, minor: 0 }, doneCount = 0;
+    state.queue.forEach(function (q) {
+      if (q.status === 'open') { if (openCounts[q.sev] != null) openCounts[q.sev]++; }
+      else doneCount++;
+    });
+    $('queueSummary').innerHTML =
+      '<div class="qsum-item sev-fatal"><span class="qsum-label">치명 미해결</span><b>' + openCounts.fatal + '</b></div>' +
+      '<div class="qsum-item sev-major"><span class="qsum-label">주요 미해결</span><b>' + openCounts.major + '</b></div>' +
+      '<div class="qsum-item sev-minor"><span class="qsum-label">경미 미해결</span><b>' + openCounts.minor + '</b></div>' +
+      '<div class="qsum-item"><span class="qsum-label">수리 완료</span><b>' + doneCount + '</b></div>';
+
+    var sel = $('queueVehicle');
+    var opts = '<option value="all">전체 차량</option>' + state.vehicles.map(function (v) {
+      return '<option value="' + esc(v.id) + '">' + esc(v.no + '번 · ' + (v.plate || '번호판 없음')) + '</option>';
+    }).join('');
+    if (sel.getAttribute('data-opts') !== opts) { sel.innerHTML = opts; sel.setAttribute('data-opts', opts); }
+    if (queueUi.vehicle !== 'all' && !getVehicle(queueUi.vehicle)) queueUi.vehicle = 'all';
+    sel.value = queueUi.vehicle;
+
+    var list = state.queue.filter(function (q) {
+      if (queueUi.filter !== 'all' && q.status !== queueUi.filter) return false;
+      if (queueUi.vehicle !== 'all' && q.vehicleId !== queueUi.vehicle) return false;
+      return true;
+    });
+    list.sort(function (a, b) {
+      if (a.status !== b.status) return a.status === 'open' ? -1 : 1;
+      if (a.status === 'done') return (a.fixedAt || '') < (b.fixedAt || '') ? 1 : -1;
+      var d = SEV_RANK[a.sev] - SEV_RANK[b.sev];
+      if (d) return d;
+      return a.at < b.at ? 1 : -1;
+    });
+    if (!list.length) {
+      var msg = state.queue.length === 0 ? '아직 결함 기록이 없습니다. 점검에서 불량 항목을 등록하면 여기에 쌓입니다.'
+        : queueUi.vehicle !== 'all' ? '이 차량에는 해당하는 결함이 없습니다.'
+        : queueUi.filter === 'open' ? '미해결 결함이 없습니다. 모든 차량이 정상입니다.' : '수리 완료된 결함이 없습니다.';
+      $('queueList').innerHTML = '<div class="empty">' + esc(msg) + '</div>';
+      return;
+    }
+    $('queueList').innerHTML = list.map(qcardHtml).join('');
+    hydratePhotos($('queueList'));
+  }
+  function qcardHtml(q) {
+    var badge = sevBadgeCls(q.sev);
+    var metaParts = [];
+    if (q.plate) metaParts.push(q.plate);
+    metaParts.push(TYPES[q.type].name);
+    var insp = getInspection(q.inspId);
+    if (insp) metaParts.push('점검자 ' + insp.driver);
+    metaParts.push('누적 ' + fmtNum(insp ? insp.odo : 0) + ' km');
+    var html = '<article class="qcard' + (q.status === 'done' ? ' is-done' : '') + '" data-qid="' + esc(q.id) + '">' +
+      '<div class="q-head"><span class="badge ' + badge + '">' + SEVS[q.sev].badge + '</span><span class="q-time">' + esc(fmtDateTime(q.at)) + '</span></div>' +
+      '<h3 class="q-title">' + esc(q.vehicleNo + '번 · ' + q.label) + '</h3>' +
+      '<p class="q-meta">' + esc(metaParts.join(' · ')) + '</p>' +
+      (q.memo ? '<p class="q-memo">점검 메모: ' + esc(q.memo) + '</p>' : '') +
+      (q.photo ? '<div class="q-photo"><img data-photo="' + esc(q.photo) + '" alt="결함 현장 사진" loading="lazy"></div>' : '');
+    if (q.status === 'open') {
+      html += '<div class="q-fix">' +
+        '<label class="field-label" for="fix-' + esc(q.id) + '">조치 메모</label>' +
+        '<textarea class="input textarea" id="fix-' + esc(q.id) + '" rows="2" maxlength="300" placeholder="예: 브레이크 패드 교체, 에어 라인 조임 확인"></textarea>' +
+        '<p class="field-error" id="fixerr-' + esc(q.id) + '" hidden>조치 내용을 적어 주세요.</p>' +
+        '<button class="btn btn-fix btn-sm" type="button" data-act="fix">수리 완료</button>' +
+      '</div>';
+    } else {
+      html += '<p class="q-done-text"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+        '수리 완료 · ' + esc(fmtDateTime(q.fixedAt)) + ' · 조치: ' + esc(q.fixNote || '') + '</p>' +
+        '<button class="btn btn-quiet btn-sm" type="button" data-act="reopen">되돌리기</button>';
+    }
+    return html + '</article>';
+  }
+  function onQueueClick(e) {
+    var btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    var card = btn.closest('.qcard');
+    if (!card) return;
+    var qid = card.getAttribute('data-qid');
+    var act = btn.getAttribute('data-act');
+    if (act === 'fix') {
+      var ta = $('fix-' + qid);
+      var err = $('fixerr-' + qid);
+      var note = ta ? ta.value.trim() : '';
+      if (!note) { if (err) err.hidden = false; if (ta) ta.focus(); return; }
+      completeDefect(qid, note);
+    } else if (act === 'reopen') {
+      reopenDefect(qid);
+    }
+  }
+  function completeDefect(qid, note) {
+    var q = null;
+    state.queue.forEach(function (x) { if (x.id === qid) q = x; });
+    if (!q || q.status !== 'open') return;
+    var v = getVehicle(q.vehicleId);
+    var before = v ? v.status : 'ready';
+    q.status = 'done';
+    q.fixedAt = new Date().toISOString();
+    q.fixNote = note;
+    refreshStatuses(); save();
+    var after = v ? v.status : 'ready';
+    var msg = '수리 완료 처리했습니다';
+    if (v) {
+      if (before === 'offroad' && after === 'hold') msg = '수리 완료 · ' + v.no + '번 배차 잠금 해제 · 주요 결함 정비확인 대기';
+      else if (before === 'offroad' && after === 'ready') msg = '수리 완료 · ' + v.no + '번 배차 잠금 해제';
+      else if (before === 'offroad' && after === 'offroad') msg = '수리 완료 · 치명 결함이 남아 ' + v.no + '번 잠금 유지';
+      else if (before === 'hold' && after === 'ready') msg = '수리 완료 · ' + v.no + '번 가동 가능';
+    }
+    renderQueue(); renderFleet(); renderBoard(); renderBadges(); renderInspectHeader(); renderVehicleSelect();
+    toast(msg);
+  }
+  function reopenDefect(qid) {
+    var q = null;
+    state.queue.forEach(function (x) { if (x.id === qid) q = x; });
+    if (!q || q.status !== 'done') return;
+    q.status = 'open'; q.fixedAt = null; q.fixNote = '';
+    refreshStatuses(); save();
+    renderQueue(); renderFleet(); renderBoard(); renderBadges(); renderInspectHeader(); renderVehicleSelect();
+    var v = getVehicle(q.vehicleId);
+    toast(v && v.status === 'offroad' ? '결함을 다시 열었습니다 · ' + v.no + '번 배차 잠금' : '결함을 다시 열었습니다');
+  }
+
+  /* ── 차량 대장 ─────────────────────────────── */
+  function getConsumables(v) {
+    var ev = v.type === 'ev';
+    var out = [];
+    CONSUMABLE_ORDER.forEach(function (k) {
+      var c = CONSUMABLES[k];
+      if (c.evOnly && !ev) return;
+      var interval = ev && c.evInterval ? c.evInterval : c.interval;
+      var label = ev && c.evLabel ? c.evLabel : c.label;
+      var last = v.svc ? v.svc[k] : null;
+      if (last == null || !isFinite(Number(last))) last = v.odo;
+      last = Number(last);
+      var remain = interval - (v.odo - last);
+      var stateKey, text;
+      if (remain < 0) { stateKey = 'bad'; text = '초과 ' + fmtNum(-remain) + ' km'; }
+      else if (remain === 0) { stateKey = 'bad'; text = '지금 교환'; }
+      else if (remain <= Math.round(interval * 0.1)) { stateKey = 'warn'; text = '임박 · ' + fmtNum(remain) + ' km'; }
+      else { stateKey = 'ok'; text = fmtNum(remain) + ' km 남음'; }
+      var pct = Math.max(0, Math.min(100, Math.round(remain / interval * 100)));
+      out.push({ key: k, label: label, interval: interval, remain: remain, state: stateKey, text: text, pct: pct });
+    });
+    return out;
+  }
+  function getDue(v) {
+    if (!isYmd(v.due)) return { state: 'warn', days: null, text: '미등록', dateText: '미등록' };
+    var days = daysUntil(v.due);
+    var stateKey, text;
+    if (days < 0) { stateKey = 'bad'; text = 'D+' + (-days) + ' 초과'; }
+    else if (days === 0) { stateKey = 'warn'; text = 'D-Day'; }
+    else if (days <= 30) { stateKey = 'warn'; text = 'D-' + days; }
+    else { stateKey = 'ok'; text = 'D-' + days; }
+    return { state: stateKey, days: days, text: text, dateText: fmtDateDot(v.due) };
+  }
+  function vcardHtml(v) {
+    var cons = getConsumables(v);
+    var due = getDue(v);
+    var rows = cons.map(function (c) {
+      return '<li class="due-row"><span class="due-name">' + esc(c.label) + '</span>' +
+        '<span class="due-bar" aria-hidden="true"><i class="due-fill ' + c.state + '" style="width:' + c.pct + '%"></i></span>' +
+        '<span class="due-val ' + c.state + '">' + esc(c.text) + '</span></li>';
+    }).join('');
+    return '<article class="vcard" data-vid="' + esc(v.id) + '">' +
+      '<div class="v-head"><span class="v-no" aria-hidden="true">' + esc(v.no) + '</span>' +
+        '<div class="v-title-wrap"><h3 class="v-title">' + esc(v.no + '번 · ' + (v.plate || '번호판 미등록')) + '</h3><p class="v-type">' + esc(TYPES[v.type].full) + '</p></div>' +
+        '<span class="badge ' + STATUS[v.status].cls + '">' + STATUS[v.status].label + '</span></div>' +
+      '<dl class="v-stats">' +
+        '<div><dt>누적 주행거리</dt><dd>' + fmtNum(v.odo) + ' km</dd></div>' +
+        '<div><dt>자동차 정기검사</dt><dd>' + esc(due.dateText) + ' <span class="due-pill ' + due.state + '">' + esc(due.text) + '</span></dd></div>' +
+      '</dl>' +
+      '<ul class="due-list" aria-label="소모품 교환 시기">' + rows + '</ul>' +
+      '<div class="v-actions"><button class="btn btn-quiet btn-sm" type="button" data-act="edit">수정</button><button class="btn btn-quiet btn-sm btn-danger" type="button" data-act="del">삭제</button></div>' +
+    '</article>';
+  }
+  function renderFleet() {
+    var list = $('fleetList');
+    if (!state.vehicles.length) {
+      list.innerHTML = '<div class="empty">등록된 차량이 없습니다. 차량 추가를 눌러 첫 차량을 등록하세요.</div>';
+      return;
+    }
+    list.innerHTML = state.vehicles.map(vcardHtml).join('');
+  }
+  function onFleetClick(e) {
+    var btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    var card = btn.closest('.vcard');
+    if (!card) return;
+    var vid = card.getAttribute('data-vid');
+    var act = btn.getAttribute('data-act');
+    if (act === 'edit') openVehicleDialog(vid);
+    else if (act === 'del') deleteVehicle(vid);
+  }
+  function syncVfTypeUi() {
+    var ev = $('vfType').value === 'ev';
+    $('vfHvField').hidden = !ev;
+    $('vfOilLabel').textContent = ev ? '감속기 오일' : '엔진오일';
+  }
+  function openVehicleDialog(vid) {
+    editingVehicleId = vid || null;
+    var v = vid ? getVehicle(vid) : null;
+    $('vdTitle').textContent = v ? '차량 수정' : '차량 추가';
+    $('vfSubmit').textContent = v ? '수정 저장' : '차량 저장';
+    $('vfNo').value = v ? v.no : '';
+    $('vfPlate').value = v ? (v.plate || '') : '';
+    $('vfType').value = v ? v.type : 'std';
+    $('vfOdo').value = v ? String(v.odo) : '';
+    $('vfDue').value = v && isYmd(v.due) ? v.due : '';
+    $('vfOil').value = v && v.svc && v.svc.oil != null ? String(v.svc.oil) : '';
+    $('vfBrake').value = v && v.svc && v.svc.brake != null ? String(v.svc.brake) : '';
+    $('vfTire').value = v && v.svc && v.svc.tire != null ? String(v.svc.tire) : '';
+    $('vfHv').value = v && v.svc && v.svc.hv != null ? String(v.svc.hv) : '';
+    ['vfNoErr', 'vfOdoErr', 'vfDueErr', 'vfSvcErr', 'vfFormErr'].forEach(function (id) { hideErr($(id)); });
+    syncVfTypeUi();
+    openDlg($('vehicleDialog'));
+    setTimeout(function () { try { $('vfNo').focus(); } catch (e) {} }, 40);
+  }
+  function saveVehicleForm() {
+    hideErr($('vfNoErr')); hideErr($('vfOdoErr')); hideErr($('vfDueErr')); hideErr($('vfSvcErr')); hideErr($('vfFormErr'));
+    var no = String($('vfNo').value || '').trim();
+    var plate = String($('vfPlate').value || '').trim();
+    var type = $('vfType').value; if (!TYPES[type]) type = 'std';
+    var odoStr = String($('vfOdo').value || '').trim();
+    var due = $('vfDue').value;
+    var ok = true;
+    if (!no) { showErr($('vfNoErr'), '차번을 입력해 주세요.'); ok = false; }
+    else if (state.vehicles.some(function (v) { return v.no === no && v.id !== editingVehicleId; })) { showErr($('vfNoErr'), '이미 등록된 차번입니다. 다른 차번을 써 주세요.'); ok = false; }
+    if (!/^\d+$/.test(odoStr)) { showErr($('vfOdoErr'), '누적 주행거리를 0 이상의 숫자로 입력해 주세요.'); ok = false; }
+    if (!isYmd(due)) { showErr($('vfDueErr'), '자동차 정기검사 만료일을 골라 주세요.'); ok = false; }
+    if (!ok) return;
+    var odo = parseInt(odoStr, 10);
+    var svc = {};
+    var svcBad = false;
+    ['oil', 'brake', 'tire', 'hv'].forEach(function (k) {
+      if (k === 'hv' && type !== 'ev') { svc[k] = null; return; }
+      var inputId = 'vf' + k.charAt(0).toUpperCase() + k.slice(1);
+      var raw = String($(inputId).value || '').trim();
+      if (raw === '') { svc[k] = odo; return; }
+      if (!/^\d+$/.test(raw) || parseInt(raw, 10) > odo) { svcBad = true; return; }
+      svc[k] = parseInt(raw, 10);
+    });
+    if (svcBad) { showErr($('vfSvcErr'), '최근 교환 주행거리는 0 이상이고 누적 주행거리(' + fmtNum(odo) + ' km)보다 클 수 없습니다.'); return; }
+    if (editingVehicleId) {
+      var v = getVehicle(editingVehicleId);
+      if (!v) return;
+      v.no = no; v.plate = plate; v.type = type; v.odo = odo; v.due = due; v.svc = svc;
+      refreshStatuses(); save();
+      if (draft.vehicleId === v.id) {
+        draft.type = v.type;
+        var valid = {};
+        getItems(draft.type).forEach(function (it) { valid[it.key] = true; });
+        Object.keys(draft.answers).forEach(function (k) { if (!valid[k]) { delete draft.answers[k]; delete draft.sevs[k]; } });
+        saveDraft();
+        syncFormInputs(); renderTypeButtons(); renderChecklist();
+      }
+      toast(no + '번 차량 정보를 저장했습니다');
+    } else {
+      var nv = { id: uid('v'), no: no, plate: plate, type: type, odo: odo, due: due, svc: svc, status: 'ready', lastInspection: null };
+      state.vehicles.push(nv);
+      save();
+      if (!getVehicle(draft.vehicleId)) {
+        draft = freshDraft(nv.id); saveDraft(); syncFormInputs(); renderTypeButtons(); renderChecklist(); renderPhotoList();
+      }
+      toast(no + '번 차량을 추가했습니다');
+    }
+    closeDlg($('vehicleDialog'));
+    renderVehicleSelect(); renderInspectHeader(); renderFleet(); renderBoard(); renderQueue(); renderBadges();
+  }
+  function deleteVehicle(vid) {
+    var v = getVehicle(vid);
+    if (!v) return;
+    if (!window.confirm(v.no + '번 차량을 차량 대장에서 삭제할까요? 점검 이력과 정비 기록은 그대로 남습니다.')) return;
+    state.vehicles = state.vehicles.filter(function (x) { return x.id !== vid; });
+    save();
+    if (draft.vehicleId === vid) {
+      draft = freshDraft(state.vehicles[0] ? state.vehicles[0].id : '');
+      saveDraft();
+      $('resultCard').hidden = true;
+    }
+    if (queueUi.vehicle === vid) queueUi.vehicle = 'all';
+    if (histUi.vehicle === vid) histUi.vehicle = 'all';
+    syncFormInputs(); renderVehicleSelect(); renderInspectHeader(); renderTypeButtons(); renderChecklist(); renderPhotoList();
+    renderFleet(); renderBoard(); renderQueue(); renderBadges();
+    toast(v.no + '번 차량을 삭제했습니다');
+  }
+
+  /* ── 관제 대시보드 ─────────────────────────── */
+  function renderBoard() {
+    var total = state.vehicles.length;
+    var ready = 0, hold = 0, offroad = 0;
+    state.vehicles.forEach(function (v) { if (v.status === 'ready') ready++; else if (v.status === 'hold') hold++; else offroad++; });
+    var today = todayStr();
+    var doneIds = {};
+    state.inspections.forEach(function (r) {
+      if (r.date === today && getVehicle(r.vehicleId) && !doneIds[r.vehicleId]) doneIds[r.vehicleId] = r;
+    });
+    var doneCount = Object.keys(doneIds).length;
+    var pct = total ? Math.round(doneCount / total * 100) : 0;
+    var open = state.queue.filter(function (q) { return q.status === 'open'; });
+    var oc = { fatal: 0, major: 0, minor: 0 };
+    open.forEach(function (q) { if (oc[q.sev] != null) oc[q.sev]++; });
+    var readySub = '차량을 먼저 등록하세요';
+    if (total) {
+      if (hold || offroad) {
+        var parts = [];
+        if (hold) parts.push('정비확인 대기 ' + hold + '대');
+        if (offroad) parts.push('운행정지 ' + offroad + '대');
+        readySub = parts.join(' · ');
+      } else readySub = '전 차량 가동 가능';
+    }
+    $('kpiGrid').innerHTML =
+      '<div class="kpi' + (total && ready === total ? ' tone-ok' : '') + '"><p class="kpi-label">가동 가능 대수</p><p class="kpi-value">' + ready + '<span class="kpi-unit"> / ' + total + '대</span></p><p class="kpi-sub">' + readySub + '</p></div>' +
+      '<div class="kpi' + (offroad ? ' tone-bad' : '') + '"><p class="kpi-label">운행정지 대수</p><p class="kpi-value">' + offroad + '<span class="kpi-unit">대</span></p><p class="kpi-sub">' + (offroad ? '배차 잠금 · 수리 완료 시 해제' : '운행정지 차량 없음') + '</p></div>' +
+      '<div class="kpi' + (total && pct === 100 ? ' tone-ok' : (doneCount ? ' tone-warn' : '')) + '"><p class="kpi-label">오늘 점검 완료율</p><p class="kpi-value">' + pct + '<span class="kpi-unit">%</span></p><p class="kpi-sub">' + doneCount + ' / ' + total + '대 완료</p></div>' +
+      '<div class="kpi' + (oc.fatal ? ' tone-bad' : (open.length ? ' tone-warn' : '')) + '"><p class="kpi-label">미해결 결함</p><p class="kpi-value">' + open.length + '<span class="kpi-unit">건</span></p><p class="kpi-sub">치명 ' + oc.fatal + ' · 주요 ' + oc.major + ' · 경미 ' + oc.minor + '</p></div>';
+    renderToday(doneIds);
+    renderHistory();
+  }
+  function renderToday(doneIds) {
+    var list = $('todayList');
+    if (!state.vehicles.length) {
+      list.innerHTML = '<li class="card-note">등록된 차량이 없습니다. 차량 대장에서 차량을 추가해 주세요.</li>';
+      return;
+    }
+    list.innerHTML = state.vehicles.map(function (v) {
+      var r = doneIds[v.id];
+      var badges = '';
+      var vlabel = v.status === 'offroad' ? '운행정지' : v.status === 'hold' ? '정비확인 대기' : '';
+      if (vlabel) badges += '<span class="badge ' + (v.status === 'offroad' ? 'badge-fatal' : 'badge-warn') + '">' + vlabel + '</span>';
+      if (r) {
+        var rl = VERDICT_SHORT[r.verdict];
+        if (rl !== vlabel) badges += '<span class="badge ' + VERDICT_CLS[r.verdict] + '">' + rl + '</span>';
+      } else {
+        badges += '<span class="badge badge-neutral">미점검</span>';
+      }
+      var sub = r ? fmtTime(r.at) + ' 점검 · ' + r.driver + ' · 불량 ' + r.defects.length + '건' : '오늘 점검 전';
+      return '<li class="today-row"><span class="t-no" aria-hidden="true">' + esc(v.no) + '</span>' +
+        '<div class="t-main"><b>' + esc(v.no + '번 · ' + (v.plate || '번호판 없음')) + '</b><span class="t-sub">' + esc(TYPES[v.type].name + ' · ' + sub) + '</span></div>' +
+        '<div class="t-badges">' + badges + '</div></li>';
+    }).join('');
+  }
+  function filteredHistory() {
+    return state.inspections.filter(function (r) {
+      if (histUi.vehicle !== 'all' && r.vehicleId !== histUi.vehicle) return false;
+      if (histUi.status !== 'all' && r.verdict !== histUi.status) return false;
+      if (histUi.from && r.date < histUi.from) return false;
+      if (histUi.to && r.date > histUi.to) return false;
+      return true;
+    }).sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; });
+  }
+  function renderHistory() {
+    var hv = $('histVehicle');
+    var opts = '<option value="all">전체 차량</option>' + state.vehicles.map(function (v) {
+      return '<option value="' + esc(v.id) + '">' + esc(v.no + '번 · ' + (v.plate || '번호판 없음')) + '</option>';
+    }).join('');
+    if (hv.getAttribute('data-opts') !== opts) { hv.innerHTML = opts; hv.setAttribute('data-opts', opts); }
+    if (histUi.vehicle !== 'all' && !getVehicle(histUi.vehicle)) histUi.vehicle = 'all';
+    hv.value = histUi.vehicle;
+    var rows = filteredHistory();
+    var total = state.inspections.length;
+    $('histCount').textContent = total ? ('전체 ' + total + '건 중 ' + rows.length + '건 표시') : '';
+    if (!rows.length) {
+      $('histList').innerHTML = '<div class="empty">' + (total ? '조건에 맞는 점검 이력이 없습니다. 필터를 바꿔 보세요.' : '아직 점검 이력이 없습니다. 운행 전 점검 탭에서 첫 점검을 마치면 여기에 쌓입니다.') + '</div>';
+      return;
+    }
+    $('histList').innerHTML = rows.map(function (r) {
+      var pass = 0, fail = 0, na = 0;
+      r.items.forEach(function (i) { if (i.res === 'pass') pass++; else if (i.res === 'fail') fail++; else na++; });
+      return '<article class="hrow" data-id="' + esc(r.id) + '">' +
+        '<div class="hrow-main">' +
+          '<div class="hrow-top"><span class="badge ' + VERDICT_CLS[r.verdict] + '">' + esc(VERDICTS[r.verdict].label) + '</span><span class="hrow-time">' + esc(fmtShortDateTime(r.at)) + '</span></div>' +
+          '<h3 class="hrow-title">' + esc(r.vehicleNo + '번' + (r.plate ? ' · ' + r.plate : '')) + '</h3>' +
+          '<p class="hrow-meta">' + esc(TYPES[r.type].name + ' · 점검자 ' + r.driver + ' · ' + fmtNum(r.odo) + ' km · 양호 ' + pass + ' · 불량 ' + fail + ' · 해당없음 ' + na) + '</p>' +
+        '</div>' +
+        '<div class="hrow-actions"><button class="btn btn-quiet btn-sm" type="button" data-act="detail">상세</button><button class="btn btn-quiet btn-sm" type="button" data-act="print">인쇄</button></div>' +
+      '</article>';
+    }).join('');
+  }
+  function renderBadges() {
+    var open = state.queue.filter(function (q) { return q.status === 'open'; }).length;
+    $$('[data-badge="queue"]').forEach(function (b) {
+      b.textContent = open > 99 ? '99+' : String(open);
+      b.hidden = open === 0;
+    });
+  }
+
+  /* ── 상세 다이얼로그 ───────────────────────── */
+  function openDetail(r) {
+    var pass = 0, fail = 0, na = 0;
+    r.items.forEach(function (i) { if (i.res === 'pass') pass++; else if (i.res === 'fail') fail++; else na++; });
+    var html = '<div class="hrow-top"><span class="badge ' + VERDICT_CLS[r.verdict] + '">' + esc(VERDICTS[r.verdict].badge) + '</span><span class="hrow-time">' + esc(fmtDateTime(r.at)) + '</span></div>' +
+      '<dl class="dd-stats">' +
+        '<div><dt>차량</dt><dd>' + esc(r.vehicleNo + '번 · ' + (r.plate || '번호판 없음')) + '</dd></div>' +
+        '<div><dt>차종</dt><dd>' + esc(TYPES[r.type].full) + '</dd></div>' +
+        '<div><dt>점검자</dt><dd>' + esc(r.driver) + '</dd></div>' +
+        '<div><dt>누적 주행거리</dt><dd>' + fmtNum(r.odo) + ' km</dd></div>' +
+      '</dl>' +
+      '<h3 class="dd-h">결함 ' + r.defects.length + '건</h3>' +
+      (r.defects.length ? '<ul class="dd-list">' + r.defects.map(function (d) {
+        var q = null;
+        state.queue.forEach(function (x) { if (x.inspId === r.id && x.key === d.key && !q) q = x; });
+        var st = q ? (q.status === 'done' ? ' <span class="badge badge-ok">수리 완료</span>' : ' <span class="badge badge-minor">미해결</span>') : '';
+        return '<li><span class="badge ' + sevBadgeCls(d.sev) + '">' + SEVS[d.sev].label + '</span><b>' + esc(d.label) + '</b><span class="dd-sec">' + esc(d.secName) + '</span>' + st + '</li>';
+      }).join('') + '</ul>' : '<p class="card-note">불량 항목이 없었습니다.</p>') +
+      (r.memo ? '<h3 class="dd-h">점검 메모</h3><p class="dd-memo">' + esc(r.memo) + '</p>' : '') +
+      (r.photos && r.photos.length ? '<h3 class="dd-h">현장 사진</h3><div class="dd-photos">' + r.photos.map(function (p, i) { return '<img data-photo="' + esc(p) + '" alt="현장 사진 ' + (i + 1) + '">'; }).join('') + '</div>' : '') +
+      '<h3 class="dd-h">항목별 결과 (양호 ' + pass + ' · 불량 ' + fail + ' · 해당없음 ' + na + ')</h3>' +
+      '<div class="dd-items">' + r.items.map(function (it) {
+        var resLabel = it.res === 'pass' ? '양호' : it.res === 'fail' ? '불량' : '해당없음';
+        var sevNote = it.res === 'fail' ? '<small>' + esc(SEVS[it.sev || 'minor'].badge) + '</small>' : '';
+        return '<div class="dd-item"><span>' + esc(it.label) + sevNote + '</span><span class="res-' + it.res + '">' + resLabel + '</span></div>';
+      }).join('') + '</div>' +
+      '<div class="dlg-actions"><button class="btn btn-quiet" type="button" data-close>닫기</button><button class="btn btn-primary" type="button" id="ddPrintBtn">자가점검표 인쇄</button></div>';
+    $('ddBody').innerHTML = html;
+    hydratePhotos($('ddBody'));
+    $('ddPrintBtn').addEventListener('click', function () { printInspection(r); });
+    openDlg($('detailDialog'));
+  }
+
+  /* ── CSV · 인쇄 ────────────────────────────── */
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function download(blob, name) {
+    var a = document.createElement('a');
+    var url = URL.createObjectURL(blob);
+    a.href = url; a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); a.remove(); }, 600);
+  }
+  function exportCsv() {
+    var rows = filteredHistory();
+    if (!rows.length) { toast('내려받을 점검 이력이 없습니다'); return; }
+    var head = ['점검일시', '차번', '번호판', '차종', '점검자', '누적km', '판정', '치명', '주요', '경미', '불량항목', '메모'];
+    var lines = [head.map(csvCell).join(',')];
+    rows.forEach(function (r) {
+      var bad = r.defects.map(function (d) { return d.label + '(' + SEVS[d.sev].label + ')'; }).join(' / ');
+      lines.push([fmtDateTime(r.at), r.vehicleNo, r.plate, TYPES[r.type].full, r.driver, r.odo, VERDICTS[r.verdict].label, r.counts.fatal, r.counts.major, r.counts.minor, bad, r.memo || ''].map(csvCell).join(','));
+    });
+    var csv = '\ufeff' + lines.join('\r\n');
+    download(new Blob([csv], { type: 'text/csv;charset=utf-8' }), '시내버스_자동점검_이력_' + todayStr().replace(/-/g, '') + '.csv');
+    toast(rows.length + '건을 CSV로 내려받았습니다');
+  }
+  function buildPrintSheet(r) {
+    var v = VERDICTS[r.verdict];
+    var groups = SECTIONS.map(function (sec) {
+      var its = r.items.filter(function (it) { return it.secId === sec.id; });
+      if (!its.length) return '';
+      return '<tr class="ps-sec"><td colspan="3">' + sec.no + ' ' + esc(sec.name) + '</td></tr>' + its.map(function (it) {
+        var res = it.res === 'pass' ? '양호' : it.res === 'fail' ? '불량' : '해당없음';
+        var extra = it.res === 'fail' ? (SEVS[it.sev || 'minor'].label + ' (' + SEVS[it.sev || 'minor'].note + ')') : '';
+        return '<tr><td>' + esc(it.label) + '</td><td class="ps-res ps-' + it.res + '">' + res + '</td><td>' + esc(extra) + '</td></tr>';
+      }).join('');
+    }).join('');
+    $('printSheet').innerHTML =
+      '<div class="ps-head"><h1>운행 전 자가점검표</h1><p>시내버스 자동점검 시스템 (Bus Check Ops) · 출력일 ' + esc(fmtDateDot(todayStr())) + '</p></div>' +
+      '<table class="ps-info">' +
+        '<tr><th>차번</th><td>' + esc(r.vehicleNo) + '번</td><th>번호판</th><td>' + esc(r.plate || '-') + '</td></tr>' +
+        '<tr><th>차종</th><td>' + esc(TYPES[r.type].full) + '</td><th>점검일시</th><td>' + esc(fmtDateTime(r.at)) + '</td></tr>' +
+        '<tr><th>점검자</th><td>' + esc(r.driver) + '</td><th>누적 주행거리</th><td>' + fmtNum(r.odo) + ' km</td></tr>' +
+        '<tr><th>판정</th><td colspan="3" class="ps-verdict">' + esc(v.badge) + '</td></tr>' +
+      '</table>' +
+      '<table class="ps-table"><thead><tr><th>점검 항목</th><th>결과</th><th>심각도</th></tr></thead><tbody>' + groups + '</tbody></table>' +
+      '<div class="ps-block"><h2>결함 및 조치</h2>' +
+        (r.defects.length ? '<ul>' + r.defects.map(function (d) { return '<li>' + esc(d.secName + ' · ' + d.label) + ' · ' + SEVS[d.sev].badge + '</li>'; }).join('') + '</ul>' : '<p>없음</p>') +
+      '</div>' +
+      '<div class="ps-block"><h2>점검 메모</h2><p>' + (r.memo ? esc(r.memo) : '없음') + '</p></div>' +
+      '<table class="ps-sign"><tr><th>점검자 서명</th><td></td><th>정비 확인자 서명</th><td></td></tr></table>' +
+      '<p class="ps-note">이 서식은 한국교통안전공단 「버스 교통안전관리 매뉴얼」(2024.8)의 운송사업자·운수종사자 자가점검 항목을 참고해 만든 참고용 점검표입니다. 회사 또는 공단의 공식 서식이 있으면 그것을 우선해 주세요.</p>';
+  }
+  function printInspection(r) {
+    buildPrintSheet(r);
+    window.print();
+  }
+
+  /* ── 백업 · 초기화 ─────────────────────────── */
+  function exportJson() {
+    var payload = { app: 'bus-check-ops', version: 1, exportedAt: new Date().toISOString(), state: state };
+    download(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), '시내버스_자동점검_백업_' + todayStr().replace(/-/g, '') + '.json');
+    toast('JSON 백업을 내려받았습니다');
+  }
+  function importJsonFile(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(reader.result);
+        var st = data && data.state ? data.state : data;
+        if (!st || !Array.isArray(st.vehicles) || !Array.isArray(st.inspections) || !Array.isArray(st.queue)) throw new Error('bad');
+        if (!window.confirm('현재 데이터를 불러온 백업으로 바꿉니다. 계속할까요?')) return;
+        state = normalizeState(st);
+        refreshStatuses(); save();
+        draft = freshDraft(state.vehicles[0] ? state.vehicles[0].id : '');
+        saveDraft();
+        $('resultCard').hidden = true;
+        syncFormInputs(); renderAll();
+        toast('백업을 불러왔습니다 · 차량 ' + state.vehicles.length + '대 · 점검 ' + state.inspections.length + '건');
+      } catch (err) {
+        toast('백업 파일을 읽지 못했습니다. 이 앱에서 내려받은 JSON인지 확인해 주세요');
+      }
+    };
+    reader.onerror = function () { toast('파일을 읽지 못했습니다. 다시 시도해 주세요'); };
+    reader.readAsText(file);
+  }
+  function resetAll() {
+    if (!window.confirm('모든 점검 기록과 차량·정비 데이터를 지우고 샘플 차량 6대로 되돌립니다. 계속할까요?')) return;
+    state = seedState();
+    refreshStatuses(); save();
+    dbOpen().then(function (db) {
+      return new Promise(function (res) {
+        var tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).clear();
+        tx.oncomplete = function () { res(); };
+        tx.onerror = function () { res(); };
+      });
+    }).catch(function () {});
+    photoCache = {};
+    state.lastDriver = '';
+    draft = freshDraft(state.vehicles[0].id);
+    saveDraft();
+    histUi = { vehicle: 'all', status: 'all', from: '', to: '' };
+    queueUi = { filter: 'open', vehicle: 'all' };
+    $('histStatus').value = 'all'; $('histFrom').value = ''; $('histTo').value = '';
+    $$('#queueFilter .chip').forEach(function (x) { var on = x.getAttribute('data-q') === 'open'; x.classList.toggle('is-active', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    $('resultCard').hidden = true;
+    syncFormInputs(); renderAll();
+    toast('샘플 차량 6대로 초기화했습니다');
+  }
+
+  /* ── 탭 ───────────────────────────────────── */
+  function switchTab(tab) {
+    if (!PANELS[tab]) tab = 'inspect';
+    activeTab = tab;
+    Object.keys(PANELS).forEach(function (k) { $(PANELS[k]).hidden = k !== tab; });
+    $$('.nav-item').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === tab;
+      b.classList.toggle('is-active', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    $$('.tabbar .tab').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === tab;
+      b.classList.toggle('is-active', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    if (tab === 'queue') renderQueue();
+    else if (tab === 'fleet') renderFleet();
+    else if (tab === 'board') renderBoard();
+    else if (tab === 'inspect') renderInspectHeader();
+    window.scrollTo(0, 0);
+  }
+  function renderAll() {
+    renderVehicleSelect(); renderTypeButtons(); renderInspectHeader(); renderChecklist(); renderPhotoList();
+    renderQueue(); renderFleet(); renderBoard(); renderBadges();
+  }
+
+  /* ── 다이얼로그 ────────────────────────────── */
+  function openDlg(d) {
+    document.body.classList.add('modal-open');
+    if (typeof d.showModal === 'function') { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
+    else d.setAttribute('open', '');
+  }
+  function closeDlg(d) {
+    if (!d) return;
+    if (typeof d.close === 'function') { try { d.close(); } catch (e) {} } else d.removeAttribute('open');
+    if (!document.querySelector('dialog[open]')) document.body.classList.remove('modal-open');
+  }
+
+  /* ── 이벤트 연결 ───────────────────────────── */
+  function bindEvents() {
+    $$('.nav-item, .tabbar .tab').forEach(function (b) {
+      b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); });
+    });
+    $('vehicleSelect').addEventListener('change', onVehicleChange);
+    $('typeGrid').addEventListener('click', onTypeClick);
+    $('checklist').addEventListener('click', onChecklistClick);
+    $('allGoodBtn').addEventListener('click', allGood);
+    $('submitBtn').addEventListener('click', submitInspection);
+    $('sttBtn').addEventListener('click', toggleStt);
+    $('lockGoQueue').addEventListener('click', function () { switchTab('queue'); });
+    $('driverInput').addEventListener('input', function () { draft.driver = this.value; saveDraft(); });
+    $('odoInput').addEventListener('input', function () { draft.odo = this.value; hideErr($('odoError')); saveDraft(); });
+    $('memoInput').addEventListener('input', function () { draft.memo = this.value; saveDraft(); });
+    $('photoInput').addEventListener('change', onPhotoChange);
+    $('photoList').addEventListener('click', onPhotoRemove);
+    $('queueFilter').addEventListener('click', function (e) {
+      var c = e.target.closest('.chip'); if (!c) return;
+      queueUi.filter = c.getAttribute('data-q');
+      $$('#queueFilter .chip').forEach(function (x) {
+        var on = x === c;
+        x.classList.toggle('is-active', on);
+        x.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      renderQueue();
+    });
+    $('queueVehicle').addEventListener('change', function () { queueUi.vehicle = this.value; renderQueue(); });
+    $('queueList').addEventListener('click', onQueueClick);
+    $('fleetList').addEventListener('click', onFleetClick);
+    $('addVehicleBtn').addEventListener('click', function () { openVehicleDialog(null); });
+    $('vfType').addEventListener('change', syncVfTypeUi);
+    $('vehicleForm').addEventListener('submit', function (e) { e.preventDefault(); saveVehicleForm(); });
+    $('histVehicle').addEventListener('change', function () { histUi.vehicle = this.value; renderHistory(); });
+    $('histStatus').addEventListener('change', function () { histUi.status = this.value; renderHistory(); });
+    $('histFrom').addEventListener('change', function () { histUi.from = this.value; renderHistory(); });
+    $('histTo').addEventListener('change', function () { histUi.to = this.value; renderHistory(); });
+    $('histList').addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      var row = btn.closest('.hrow'); if (!row) return;
+      var r = getInspection(row.getAttribute('data-id')); if (!r) return;
+      if (btn.getAttribute('data-act') === 'detail') openDetail(r);
+      else printInspection(r);
+    });
+    $('csvBtn').addEventListener('click', exportCsv);
+    $('printLatestBtn').addEventListener('click', function () {
+      var rows = filteredHistory();
+      if (!rows.length) { toast('인쇄할 점검 이력이 없습니다'); return; }
+      printInspection(rows[0]);
+    });
+    $('exportBtn').addEventListener('click', exportJson);
+    $('importBtn').addEventListener('click', function () { $('importInput').click(); });
+    $('importInput').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (f) importJsonFile(f);
+    });
+    $('resetBtn').addEventListener('click', resetAll);
+    document.addEventListener('click', function (e) {
+      var c = e.target.closest ? e.target.closest('[data-close]') : null;
+      if (c) { var d = c.closest('dialog'); if (d) closeDlg(d); }
+    });
+    ['vehicleDialog', 'detailDialog'].forEach(function (id) {
+      var d = $(id);
+      d.addEventListener('click', function (e) { if (e.target === d) closeDlg(d); });
+      d.addEventListener('close', function () {
+        if (!document.querySelector('dialog[open]')) document.body.classList.remove('modal-open');
+      });
+    });
+  }
+
+  function registerSw() {
+    if (!('serviceWorker' in navigator)) return;
+    if (!/^https?:$/.test(location.protocol)) return;
+    if (document.querySelector('meta[name="standalone-file"]')) return;
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+
+  function init() {
+    state = load();
+    refreshStatuses();
+    initDraft();
+    bindEvents();
+    syncFormInputs();
+    renderAll();
+    save();
+    registerSw();
+    document.documentElement.setAttribute('data-ready', '1');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
