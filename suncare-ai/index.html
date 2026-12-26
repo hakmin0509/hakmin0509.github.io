@@ -1,0 +1,1750 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F4F6">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0F1215">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="내 피부 타입에 맞는 선크림을 찾아 주고, 실시간 자외선 지수에 맞춘 도포·덧바르기 알림과 하루 5분 저속노화 루틴까지 하나로 묶은 데일리 안티에이징 앱.">
+<meta name="app-version" content="v1.0">
+<title>선케어 · 저속노화 AI</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="선케어 AI">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563EB'/%3E%3Cpath d='M16 5l8 3v7c0 5-3.4 9-8 11-4.6-2-8-6-8-11V8z' fill='%23fff'/%3E%3Ccircle cx='16' cy='14' r='3.4' fill='%23F59E0B'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme: light dark;
+  --sans: Pretendard, "Pretendard Variable", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ground: #F2F4F6; --card: #FFFFFF; --fill: #EAEDF0; --fill-2: #DDE2E8;
+  --text: #191F28; --quiet: #4E5968; --faint: #5F6B7A;
+  --line: rgba(25, 31, 40, .10); --line-strong: rgba(25, 31, 40, .24);
+  --accent: #2563EB; --accent-strong: #1D4ED8; --accent-ink: #FFFFFF; --accent-soft: #E8F0FE; --accent-on-soft: #1D4ED8;
+  --sun: #F59E0B; --sun-strong: #B45309; --sun-soft: #FFF3DC; --sun-on-soft: #7A4A00; --sun-ink: #2A1A00;
+  --bar-base: #C9D8F0;
+  --ok: #0B7A4B; --ok-soft: #E1F4EA;
+  --warn: #8A5200; --warn-soft: #FFF0D2;
+  --bad: #B3261E; --bad-soft: #FBEAE8;
+  --lvl-high-bg: #FFE7D1; --lvl-high-fg: #93400A;
+  --lvl-very-bg: #FDE1DE; --lvl-very-fg: #9F1A12;
+  --lvl-extreme-bg: #F8D7D3; --lvl-extreme-fg: #7A0F0A;
+  --hm1: #DBEAFE; --hm2: #93C5FD; --hm3: #3B82F6; --hm4: #1D4ED8;
+  --toast-bg: #191F28; --toast-fg: #FFFFFF;
+  --shadow: 0 1px 2px rgba(25, 31, 40, .04), 0 6px 20px rgba(25, 31, 40, .05);
+  --r-card: 22px; --r-inner: 14px; --r-btn: 14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ground: #0F1215; --card: #181C21; --fill: #232930; --fill-2: #343C46;
+    --text: #F2F4F6; --quiet: #C3C9D3; --faint: #9AA3B0;
+    --line: rgba(255, 255, 255, .12); --line-strong: rgba(255, 255, 255, .26);
+    --accent: #7AA7FF; --accent-strong: #A3C1FF; --accent-ink: #06142E; --accent-soft: rgba(122, 167, 255, .16); --accent-on-soft: #A3C1FF;
+    --sun: #FBBF24; --sun-strong: #FCD34D; --sun-soft: rgba(251, 191, 36, .16); --sun-on-soft: #FCD34D; --sun-ink: #2A1A00;
+    --bar-base: rgba(122, 167, 255, .30);
+    --ok: #57D19B; --ok-soft: rgba(87, 209, 155, .14);
+    --warn: #F0B657; --warn-soft: rgba(240, 182, 87, .14);
+    --bad: #FF8A7A; --bad-soft: rgba(255, 138, 122, .14);
+    --lvl-high-bg: rgba(251, 146, 60, .20); --lvl-high-fg: #FDBA74;
+    --lvl-very-bg: rgba(248, 113, 113, .20); --lvl-very-fg: #FCA5A5;
+    --lvl-extreme-bg: rgba(239, 68, 68, .28); --lvl-extreme-fg: #FECACA;
+    --hm1: rgba(122, 167, 255, .22); --hm2: rgba(122, 167, 255, .45); --hm3: rgba(122, 167, 255, .72); --hm4: #7AA7FF;
+    --toast-bg: #F2F4F6; --toast-fg: #191F28;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px rgba(0, 0, 0, .25);
+  }
+}
+*, *::before, *::after{ box-sizing: border-box; }
+html{ -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+body{ margin: 0; background: var(--ground); color: var(--text); font-family: var(--sans); font-size: 16px; line-height: 1.55; min-height: 100dvh; word-break: keep-all; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, p, ol, ul, dl, dd, dt, figure{ margin: 0; }
+ol, ul{ padding: 0; list-style: none; }
+button{ font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+input, select{ font: inherit; font-size: 16px; color: var(--text); }
+a{ color: var(--accent); }
+:focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+[hidden]{ display: none !important; }
+.sr{ position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip{ position: absolute; left: 12px; top: -48px; z-index: 60; background: var(--accent); color: var(--accent-ink); padding: 10px 14px; border-radius: 12px; font-weight: 700; text-decoration: none; transition: top 140ms var(--ease-out); }
+.skip:focus{ top: 12px; }
+@media (prefers-reduced-motion: reduce){
+  .skip, .chip, .chip-radio span, .btn, .tab, .pill-btn, .icon-btn, .link-btn, .switch, .switch::after{ transition: none; }
+  .chip:active, .chip-radio span:active, .btn:active, .pill-btn:active, .icon-btn:active{ transform: none; }
+}
+
+/* ── 상단 바 ── */
+.topbar{ position: sticky; top: 0; z-index: 20; background: var(--ground); padding-top: env(safe-area-inset-top); }
+.topbar-in{ max-width: 960px; margin: 0 auto; padding: 12px 16px 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.brand{ display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-mark{ width: 36px; height: 36px; border-radius: 10px; background: var(--accent); display: grid; place-items: center; flex-shrink: 0; }
+.brand-text{ min-width: 0; }
+.brand-name{ font-size: 17px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
+.brand-sub{ font-size: 13px; color: var(--faint); line-height: 1.25; }
+.pill-btn{ min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--card); box-shadow: 0 1px 2px rgba(25, 31, 40, .06); font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; flex-shrink: 0; transition: transform 140ms var(--ease-out), background-color 160ms ease; }
+.pill-btn:active{ transform: scale(.96); }
+@media (max-width: 345px){ .bn-extra{ display: none; } }
+@media (max-width: 375px){ .brand-sub{ display: none; } }
+
+.layout{ max-width: 960px; margin: 0 auto; padding: 6px 16px calc(96px + env(safe-area-inset-bottom)); }
+.tab-panel{ padding-top: 4px; }
+.tab-panel > .card + .card, .tab-panel > .card + .grid-2, .tab-panel > .grid-2 + .card{ margin-top: 14px; }
+.grid-2{ display: grid; gap: 14px; }
+.grid-2 > .col{ min-width: 0; }
+.grid-2 > .col > .card + .card{ margin-top: 14px; }
+@media (min-width: 900px){
+  .grid-2{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+}
+
+/* ── 카드·타이포 ── */
+.card{ background: var(--card); border-radius: var(--r-card); padding: 20px; box-shadow: var(--shadow); min-width: 0; }
+.card-title{ font-size: 19px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.35; }
+.card-desc{ font-size: 14px; color: var(--quiet); margin-top: 4px; }
+.fineprint{ font-size: 13px; color: var(--faint); line-height: 1.55; margin-top: 10px; }
+.fineprint + .fineprint{ margin-top: 6px; }
+
+/* ── 버튼·칩 ── */
+.btn{ display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: var(--r-btn); font-size: 16px; font-weight: 700; background: var(--fill); color: var(--text); text-align: center; transition: transform 140ms var(--ease-out), background-color 160ms ease; }
+.btn:active{ transform: scale(.97); }
+.btn-primary{ background: var(--accent); color: var(--accent-ink); }
+.btn-soft{ background: var(--accent-soft); color: var(--accent-on-soft); }
+.btn-ghost{ background: transparent; color: var(--quiet); }
+.btn-danger{ background: var(--bad-soft); color: var(--bad); }
+.btn-block{ display: flex; width: 100%; }
+.btn-sm{ min-height: 42px; padding: 0 14px; font-size: 14px; border-radius: 12px; }
+.btn[disabled]{ opacity: .45; cursor: default; }
+.link-btn{ font-size: 14px; font-weight: 700; color: var(--accent); min-height: 32px; padding: 0 4px; border-radius: 8px; }
+.link-btn:active{ opacity: .6; }
+.icon-btn{ width: 44px; height: 44px; border-radius: 14px; background: var(--fill); display: grid; place-items: center; color: var(--quiet); flex-shrink: 0; transition: transform 140ms var(--ease-out), background-color 160ms ease; }
+.icon-btn:active{ transform: scale(.94); }
+@media (hover: hover) and (pointer: fine){
+  .btn:hover{ background: var(--fill-2); }
+  .btn-primary:hover{ background: var(--accent-strong); }
+  .btn-soft:hover{ background: var(--accent-soft); }
+  .btn-ghost:hover{ background: var(--fill); }
+  .btn-danger:hover{ background: var(--bad-soft); }
+  .pill-btn:hover{ background: var(--fill); }
+  .icon-btn:hover{ background: var(--fill-2); }
+  .link-btn:hover{ text-decoration: underline; text-underline-offset: 3px; }
+  .tab:hover{ color: var(--text); }
+}
+.chips{ display: flex; flex-wrap: wrap; gap: 8px; }
+.chip{ display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 42px; padding: 0 14px; border-radius: 999px; background: var(--fill); color: var(--quiet); font-size: 14px; font-weight: 600; transition: transform 140ms var(--ease-out), background-color 160ms ease, color 160ms ease; }
+.chip:active{ transform: scale(.96); }
+.chip[aria-pressed="true"]{ background: var(--accent); color: var(--accent-ink); }
+.chip-sm{ min-height: 40px; padding: 0 12px; font-size: 14px; }
+.chip-loc{ background: var(--accent-soft); color: var(--accent-on-soft); }
+
+/* ── 오늘 UV 카드 ── */
+.uv-head{ display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.place-row{ margin-top: 14px; }
+.place-row .chips{ gap: 6px; }
+.uv-main{ display: grid; gap: 14px; margin-top: 14px; }
+@media (min-width: 640px){ .uv-main{ grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: end; gap: 20px; } }
+.uv-label{ font-size: 14px; font-weight: 600; color: var(--quiet); }
+.uv-value-row{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+.uv-value{ font-size: clamp(56px, 12vw, 72px); font-weight: 800; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+.uv-level{ display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 999px; background: var(--fill); color: var(--quiet); font-size: 14px; font-weight: 700; }
+.uv-level[data-tone="low"]{ background: var(--accent-soft); color: var(--accent-on-soft); }
+.uv-level[data-tone="mid"]{ background: var(--sun-soft); color: var(--sun-on-soft); }
+.uv-level[data-tone="high"]{ background: var(--lvl-high-bg); color: var(--lvl-high-fg); }
+.uv-level[data-tone="very"]{ background: var(--lvl-very-bg); color: var(--lvl-very-fg); }
+.uv-level[data-tone="extreme"]{ background: var(--lvl-extreme-bg); color: var(--lvl-extreme-fg); }
+.uv-status{ font-size: 15px; color: var(--quiet); margin-top: 8px; max-width: 46ch; }
+.uv-badge{ display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border-radius: 999px; background: var(--sun); color: var(--sun-ink); font-size: 13px; font-weight: 800; margin-top: 8px; }
+.uv-facts{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.uv-facts > div{ background: var(--fill); border-radius: 14px; padding: 10px 12px; min-width: 0; }
+.uv-facts dt{ font-size: 13px; color: var(--faint); line-height: 1.3; }
+.uv-facts dd{ font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.35; margin-top: 2px; overflow-wrap: anywhere; }
+
+.chart-wrap{ margin-top: 18px; }
+.chart-head{ display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chart-title{ font-size: 14px; font-weight: 700; }
+.chart-legend{ display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--faint); }
+.lg{ display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-left: 6px; }
+.lg-sun{ background: var(--sun); }
+.lg-base{ background: var(--bar-base); }
+.chart{ margin-top: 4px; }
+.chart-nowrow, .chart-axis{ display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); font-size: 12px; text-align: center; color: var(--faint); line-height: 1.5; }
+.chart-nowrow{ min-height: 18px; }
+.chart-nowrow .on{ color: var(--accent); font-weight: 700; }
+.chart-plot{ position: relative; height: 116px; border-bottom: 1px solid var(--line); }
+.chart-bars{ position: absolute; inset: 0; display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); align-items: end; }
+.cbar-col{ display: flex; align-items: flex-end; justify-content: center; height: 100%; }
+.cbar{ display: block; width: min(16px, 58%); min-height: 3px; border-radius: 5px 5px 2px 2px; background: var(--bar-base); }
+.cbar.is-on{ background: var(--sun); }
+.cbar.is-now{ box-shadow: 0 0 0 1.6px var(--accent); }
+.chart-thresh{ position: absolute; left: 0; right: 0; border-top: 1.2px dashed var(--sun-strong); opacity: .9; }
+.chart-thresh span{ position: absolute; right: 0; top: -19px; font-size: 12px; font-weight: 700; color: var(--sun-strong); background: var(--card); padding-left: 4px; line-height: 1.4; }
+.chart-axis span{ white-space: nowrap; }
+.chart-nowrow span{ white-space: nowrap; }
+.chart-foot{ font-size: 13px; color: var(--faint); margin-top: 4px; }
+
+.notice{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 14px; border-radius: 14px; font-size: 14px; margin-top: 14px; line-height: 1.45; }
+.notice-warn{ background: var(--warn-soft); color: var(--warn); }
+.notice .link-btn{ color: inherit; text-decoration: underline; text-underline-offset: 3px; min-height: 28px; }
+
+/* ── 계산기 ── */
+.field{ margin-top: 16px; }
+.field-label, .pick-group legend{ display: block; font-size: 15px; font-weight: 700; margin-bottom: 8px; padding: 0; }
+.field-hint{ font-size: 13px; color: var(--quiet); margin-top: 8px; line-height: 1.5; }
+.hint-row{ display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.hint-row .field-hint{ margin-top: 0; flex: 1 1 180px; }
+.result-box{ margin-top: 18px; background: var(--accent-soft); border-radius: var(--r-inner); padding: 16px; }
+.result-top{ display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.result-label{ font-size: 13px; font-weight: 700; color: var(--accent-on-soft); }
+.result-value{ font-size: 40px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.result-note{ font-size: 13px; color: var(--quiet); max-width: 24ch; line-height: 1.45; padding-bottom: 4px; }
+.result-detail{ font-size: 14px; color: var(--text); margin-top: 8px; line-height: 1.5; }
+.result-box[data-warn="true"]{ background: var(--sun-soft); }
+.result-box[data-warn="true"] .result-label{ color: var(--sun-on-soft); }
+.finger-guide{ display: flex; align-items: center; gap: 14px; margin-top: 16px; }
+.finger-svg{ width: 104px; flex-shrink: 0; border-radius: 14px; background: var(--fill); padding: 6px; }
+.finger-svg svg{ display: block; width: 100%; height: auto; }
+.fg-title{ font-size: 15px; font-weight: 700; }
+.fg-desc{ font-size: 14px; color: var(--quiet); margin-top: 3px; line-height: 1.5; }
+
+/* ── 타이머 ── */
+.timer-interval{ font-size: 20px; font-weight: 800; letter-spacing: -0.01em; margin-top: 12px; }
+.timer-reason{ font-size: 14px; color: var(--quiet); margin-top: 3px; line-height: 1.5; }
+.timer-display{ margin-top: 14px; padding: 16px; border-radius: var(--r-inner); background: var(--fill); }
+.timer-display[data-state="done"]{ background: var(--sun-soft); }
+.timer-state{ font-size: 14px; font-weight: 700; color: var(--quiet); }
+.timer-display[data-state="done"] .timer-state{ color: var(--sun-on-soft); }
+.timer-time{ font-size: clamp(42px, 11vw, 54px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.timer-display[data-state="done"] .timer-time{ color: var(--sun-on-soft); }
+.timer-actions{ display: grid; gap: 8px; margin-top: 14px; }
+.progress{ height: 8px; border-radius: 999px; background: var(--fill-2); overflow: hidden; margin-top: 10px; }
+.progress > span{ display: block; height: 100%; width: 0%; border-radius: 999px; background: var(--accent); transition: width .4s linear; }
+.timer-display .progress > span{ background: var(--sun); }
+.timer-hint{ font-size: 13px; color: var(--faint); margin-top: 12px; line-height: 1.5; }
+.timer-hint .link-btn{ min-height: 28px; }
+
+/* ── 맞춤 선크림 ── */
+.pick-group{ border: 0; padding: 0; margin: 18px 0 0; min-width: 0; }
+.chip-radio{ position: relative; display: inline-flex; }
+.chip-radio input{ position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.chip-radio span{ display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 14px; border-radius: 999px; background: var(--fill); color: var(--quiet); font-size: 14px; font-weight: 600; cursor: pointer; transition: transform 140ms var(--ease-out), background-color 160ms ease, color 160ms ease; }
+.chip-radio input:checked + span{ background: var(--accent); color: var(--accent-ink); }
+.chip-radio input:focus-visible + span{ outline: 2px solid var(--accent); outline-offset: 2px; }
+.chip-radio span:active{ transform: scale(.96); }
+.rec-empty{ display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 0 6px; }
+.rec-empty-mark{ width: 52px; height: 52px; border-radius: 16px; background: var(--sun-soft); color: var(--sun-on-soft); display: grid; place-items: center; margin-bottom: 6px; }
+.rec-empty-title{ font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
+.rec-empty-desc{ font-size: 14px; color: var(--quiet); }
+.rec-title{ font-size: 24px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; margin-top: 4px; }
+.rec-summary{ font-size: 15px; color: var(--quiet); margin-top: 6px; line-height: 1.55; }
+.rec-list{ margin-top: 16px; }
+.rec-list > div{ display: grid; gap: 2px; padding: 12px 0; border-top: 1px solid var(--line); }
+@media (min-width: 480px){ .rec-list > div{ grid-template-columns: 108px minmax(0, 1fr); gap: 12px; align-items: start; } }
+.rec-list dt{ font-size: 13px; font-weight: 700; color: var(--faint); padding-top: 2px; }
+.rec-list dd{ font-size: 14px; color: var(--quiet); line-height: 1.55; }
+.rec-list dd strong{ color: var(--text); font-weight: 700; }
+.rec-sub{ font-size: 15px; font-weight: 800; margin-top: 16px; }
+.tips{ margin-top: 8px; }
+.tips li{ position: relative; padding-left: 22px; font-size: 14px; color: var(--quiet); line-height: 1.55; margin-top: 6px; }
+.tips li svg{ position: absolute; left: 0; top: 3px; color: var(--accent); }
+#recSpeak{ margin-top: 16px; }
+
+/* ── 루틴 ── */
+.routine-head{ display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.routine-count{ text-align: right; flex-shrink: 0; }
+.routine-count span{ display: block; font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.routine-count small{ font-size: 13px; color: var(--faint); }
+.next-line{ font-size: 14px; color: var(--quiet); margin-top: 10px; }
+.routine-group{ margin-top: 16px; }
+.group-head{ display: flex; align-items: baseline; gap: 8px; }
+.group-head h3{ font-size: 15px; font-weight: 800; }
+.group-head span{ font-size: 13px; color: var(--faint); font-weight: 600; }
+.check-item{ position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 12px 2px; border-top: 1px solid var(--line); cursor: pointer; min-height: 56px; }
+.group-head + .check-item{ border-top: 0; }
+.check-item input{ position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.check-item .box{ width: 26px; height: 26px; border-radius: 9px; border: 2px solid var(--line-strong); display: grid; place-items: center; flex-shrink: 0; margin-top: 1px; color: transparent; transition: background-color 140ms ease, border-color 140ms ease; }
+.check-item input:checked + .box{ background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.check-item input:focus-visible + .box{ outline: 2px solid var(--accent); outline-offset: 2px; }
+.ci{ display: block; min-width: 0; }
+.ci-title{ display: block; font-size: 16px; font-weight: 600; line-height: 1.35; }
+.ci-sub{ display: block; font-size: 13px; color: var(--quiet); margin-top: 2px; line-height: 1.45; }
+.check-item input:checked ~ .ci .ci-title{ color: var(--faint); text-decoration: line-through; }
+.streak-card{ display: flex; align-items: center; gap: 14px; }
+.streak-mark{ width: 48px; height: 48px; border-radius: 14px; background: var(--sun-soft); color: var(--sun-on-soft); display: grid; place-items: center; flex-shrink: 0; }
+.streak-num{ font-size: 26px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.streak-desc{ font-size: 14px; color: var(--quiet); margin-top: 2px; line-height: 1.5; }
+.heat-wrap{ --hc: 40px; display: flex; gap: 6px; margin-top: 12px; }
+@media (min-width: 600px){ .heat-wrap{ --hc: 44px; } }
+.heat-weekdays{ display: grid; grid-template-rows: repeat(7, var(--hc)); gap: 6px; width: 18px; }
+.heat-weekdays span{ display: flex; align-items: center; font-size: 12px; color: var(--faint); line-height: 1; }
+.heat-cols{ display: flex; gap: 6px; }
+.heat-col{ display: grid; grid-template-rows: repeat(7, var(--hc)); gap: 6px; width: var(--hc); }
+.heat-cell{ width: var(--hc); height: var(--hc); border-radius: 8px; display: block; }
+.heat-cell.lv0{ background: var(--fill); }
+.heat-cell.lv1{ background: var(--hm1); }
+.heat-cell.lv2{ background: var(--hm2); }
+.heat-cell.lv3{ background: var(--hm3); }
+.heat-cell.lv4{ background: var(--hm4); }
+.heat-cell.empty{ background: transparent; }
+.heat-cell.today{ box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
+.heat-legend{ display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--faint); margin-top: 12px; }
+.heat-legend i{ width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+.heat-legend .hl0{ background: var(--fill); }
+.heat-legend .hl1{ background: var(--hm1); }
+.heat-legend .hl2{ background: var(--hm2); }
+.heat-legend .hl3{ background: var(--hm3); }
+.heat-legend .hl4{ background: var(--hm4); }
+
+/* ── 설정 ── */
+.select-label{ display: block; font-size: 14px; font-weight: 700; color: var(--quiet); margin-top: 14px; margin-bottom: 6px; }
+.select{ width: 100%; min-height: 48px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--card); color: var(--text); padding: 0 12px; font-size: 16px; }
+.card > .btn-block{ margin-top: 12px; }
+.switch-row{ display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+.switch-row:first-of-type{ border-top: 0; padding-top: 10px; }
+.switch-row > div{ min-width: 0; }
+.sw-title{ display: block; font-size: 15px; font-weight: 700; }
+.sw-desc{ font-size: 13px; color: var(--quiet); margin-top: 2px; line-height: 1.45; }
+.switch{ appearance: none; -webkit-appearance: none; width: 50px; height: 30px; border-radius: 999px; background: var(--fill-2); position: relative; flex-shrink: 0; cursor: pointer; transition: background-color 160ms ease; margin: 0; }
+.switch::after{ content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform 180ms var(--ease-out); }
+.switch:checked{ background: var(--accent); }
+.switch:checked::after{ transform: translateX(20px); }
+.ev-list{ margin-top: 12px; }
+.ev-list li{ padding: 10px 0; border-top: 1px solid var(--line); }
+.ev-list li:first-child{ border-top: 0; }
+.ev-title{ display: block; font-size: 15px; font-weight: 700; line-height: 1.4; }
+.ev-src{ display: block; font-size: 13px; color: var(--faint); margin-top: 2px; }
+.confirm-box{ margin-top: 12px; padding: 14px; border-radius: var(--r-inner); background: var(--bad-soft); }
+.confirm-box p{ font-size: 14px; color: var(--text); line-height: 1.5; }
+.confirm-actions{ display: flex; gap: 8px; margin-top: 10px; }
+.disclaimer{ font-size: 14px; color: var(--quiet); line-height: 1.6; }
+.disclaimer + .disclaimer{ margin-top: 8px; }
+
+/* ── 하단 탭바 ── */
+.tabbar{ position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -2px 12px rgba(25, 31, 40, .05); }
+.tabbar-in{ max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); }
+.tab{ position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 62px; padding: 6px 4px; font-size: 12px; font-weight: 700; color: var(--faint); transition: color 160ms ease; }
+.tab svg{ width: 24px; height: 24px; }
+.tab[aria-selected="true"]{ color: var(--accent); }
+.tab[aria-selected="true"]::before{ content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 26px; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent); }
+
+/* ── 과학 근거 모달 ── */
+.modal{ border: 0; padding: 0; border-radius: var(--r-card); width: min(680px, calc(100vw - 24px)); max-height: min(86dvh, 820px); background: var(--card); color: var(--text); box-shadow: 0 20px 60px rgba(0, 0, 0, .28); overflow: hidden; }
+.modal[open]{ display: flex; flex-direction: column; }
+.modal::backdrop{ background: rgba(15, 18, 21, .58); }
+.modal-head{ display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 20px 20px 10px; }
+.modal-title{ font-size: 21px; font-weight: 800; letter-spacing: -0.01em; }
+.modal-sub{ font-size: 14px; color: var(--quiet); margin-top: 2px; }
+.modal-body{ padding: 4px 20px 24px; overflow-y: auto; overscroll-behavior: contain; }
+.paper{ padding: 16px 0; border-top: 1px solid var(--line); }
+.paper-tag{ font-size: 13px; font-weight: 700; color: var(--accent-on-soft); background: var(--accent-soft); display: inline-block; padding: 3px 10px; border-radius: 999px; }
+.paper-title{ font-size: 17px; font-weight: 800; line-height: 1.4; margin-top: 8px; }
+.paper-body{ font-size: 15px; color: var(--quiet); line-height: 1.6; margin-top: 6px; }
+.paper-cite{ font-size: 13px; color: var(--faint); margin-top: 6px; line-height: 1.5; overflow-wrap: anywhere; }
+.paper-cite a{ color: var(--accent); }
+.modal-subhead{ font-size: 17px; font-weight: 800; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.calc-notes{ margin-top: 8px; }
+.calc-notes li{ position: relative; padding-left: 14px; font-size: 14px; color: var(--quiet); line-height: 1.55; margin-top: 6px; }
+.calc-notes li::before{ content: ""; position: absolute; left: 0; top: 9px; width: 5px; height: 5px; border-radius: 50%; background: var(--faint); }
+.oss-list{ margin-top: 8px; }
+.oss-list li{ font-size: 14px; color: var(--quiet); line-height: 1.55; margin-top: 6px; overflow-wrap: anywhere; }
+.modal .disclaimer{ margin-top: 14px; padding: 12px 14px; background: var(--fill); border-radius: 12px; }
+
+/* ── 토스트 ── */
+.toast{ position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translate(-50%, 12px); max-width: calc(100vw - 32px); width: max-content; background: var(--toast-bg); color: var(--toast-fg); font-size: 14px; font-weight: 600; padding: 12px 16px; border-radius: 14px; opacity: 0; pointer-events: none; transition: opacity 200ms ease, transform 200ms var(--ease-out); z-index: 50; text-align: center; line-height: 1.45; }
+.toast.show{ opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 3.2l6 2.2v5.2c0 3.9-2.6 6.9-6 8.4-3.4-1.5-6-4.5-6-8.4V5.4z" fill="#fff"/><circle cx="12" cy="10.6" r="2.5" fill="#F59E0B"/></svg>
+      </span>
+      <div class="brand-text">
+        <div class="brand-name">선케어<span class="bn-extra"> · 저속노화 AI</span></div>
+        <div class="brand-sub">매일 5분, 자외선에서 피부를 지켜요</div>
+      </div>
+    </div>
+    <button type="button" class="pill-btn" id="btnScienceTop" aria-haspopup="dialog">과학 근거</button>
+  </div>
+</header>
+
+<main class="layout" id="main">
+  <h1 class="sr">선케어 · 저속노화 AI</h1>
+
+  <!-- ══════════ TAB 1 · 오늘 UV & 덧바르기 타이머 ══════════ -->
+  <section class="tab-panel" id="tab-uv" role="tabpanel" aria-labelledby="tabbtn-uv">
+    <article class="card uv-card" aria-labelledby="uvCardTitle">
+      <div class="uv-head">
+        <div>
+          <h2 class="card-title" id="uvCardTitle">오늘의 자외선</h2>
+          <p class="card-desc" id="uvPlaceLine">군포 · 불러오는 중</p>
+        </div>
+        <button type="button" class="icon-btn" id="btnRefresh" aria-label="자외선 지수 새로고침">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M20 4v7h-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div class="place-row">
+        <div class="chips" id="cityChips" role="group" aria-label="도시 선택">
+          <button type="button" class="chip chip-sm" data-city="gunpo" aria-pressed="true">군포</button>
+          <button type="button" class="chip chip-sm" data-city="seoul" aria-pressed="false">서울</button>
+          <button type="button" class="chip chip-sm" data-city="busan" aria-pressed="false">부산</button>
+          <button type="button" class="chip chip-sm" data-city="jeju" aria-pressed="false">제주</button>
+          <button type="button" class="chip chip-sm" data-city="tokyo" aria-pressed="false">도쿄</button>
+          <button type="button" class="chip chip-sm" data-city="newyork" aria-pressed="false">뉴욕</button>
+          <button type="button" class="chip chip-sm chip-loc" id="btnGeo" aria-pressed="false">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.4" stroke="currentColor" stroke-width="2"/></svg>
+            현재 위치
+          </button>
+        </div>
+      </div>
+
+      <div class="uv-main">
+        <div class="uv-now">
+          <p class="uv-label">지금 자외선 지수</p>
+          <div class="uv-value-row">
+            <span class="uv-value" id="uvValue">–</span>
+            <span class="uv-level" id="uvLevel" data-tone="low">불러오는 중</span>
+          </div>
+          <p class="uv-status" id="uvStatus">자외선 지수를 불러오고 있어요.</p>
+          <p class="uv-badge" id="uvBadge" hidden>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            지금 선크림 필수 시간대
+          </p>
+        </div>
+        <dl class="uv-facts">
+          <div><dt>오늘 최고</dt><dd id="uvPeak">–</dd></div>
+          <div><dt>UV 3 이상 시간대</dt><dd id="uvWindow">–</dd></div>
+          <div><dt>지금 시각</dt><dd id="uvHourNow">–</dd></div>
+        </dl>
+      </div>
+
+      <figure class="chart-wrap">
+        <div class="chart-head">
+          <span class="chart-title" id="chartCap">시간별 자외선 지수 (6시~20시)</span>
+          <span class="chart-legend"><i class="lg lg-sun"></i>UV 3 이상<i class="lg lg-base"></i>UV 3 미만</span>
+        </div>
+        <div class="chart" id="uvChart"></div>
+        <figcaption class="chart-foot" id="uvSource">Open-Meteo 실시간 데이터를 불러오는 중이에요.</figcaption>
+      </figure>
+
+      <div class="notice notice-warn" id="uvFallback" hidden>
+        <span id="uvFallbackText">실시간 데이터를 불러오지 못해 추정치를 보여드려요.</span>
+        <button type="button" class="link-btn" id="uvRetry">다시 시도</button>
+      </div>
+    </article>
+
+    <div class="grid-2">
+      <article class="card calc-card" aria-labelledby="calcTitle">
+        <h2 class="card-title" id="calcTitle">도포량 계산기</h2>
+        <p class="card-desc">오늘 어떻게 바를지 고르면 예상 차단력과 덧바르기 간격을 계산해 드려요.</p>
+
+        <div class="field">
+          <div class="field-label" id="lblSkin">피부 타입</div>
+          <div class="chips" role="group" aria-labelledby="lblSkin" id="skinChips">
+            <button type="button" class="chip" data-skin="oily" aria-pressed="false">지성·트러블</button>
+            <button type="button" class="chip" data-skin="dry" aria-pressed="false">건성·민감</button>
+            <button type="button" class="chip" data-skin="combo" aria-pressed="false">복합성</button>
+            <button type="button" class="chip" data-skin="pigment" aria-pressed="false">기미·잡티 고민</button>
+          </div>
+          <div class="hint-row">
+            <p class="field-hint" id="skinHint">피부 타입을 고르면 제형 힌트를 알려드려요.</p>
+            <button type="button" class="link-btn" id="toFind">맞춤 선크림 찾기 →</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label" id="lblActivity">오늘 활동</div>
+          <div class="chips" role="group" aria-labelledby="lblActivity" id="activityChips">
+            <button type="button" class="chip" data-activity="indoor" aria-pressed="true">실내·출퇴근</button>
+            <button type="button" class="chip" data-activity="outdoor" aria-pressed="false">야외 산책</button>
+            <button type="button" class="chip" data-activity="sweat" aria-pressed="false">땀·운동</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label" id="lblDose">바른 양</div>
+          <div class="chips" role="group" aria-labelledby="lblDose" id="doseChips">
+            <button type="button" class="chip" data-dose="full" aria-pressed="true">두 손가락 정량 · 2 mg/cm²</button>
+            <button type="button" class="chip" data-dose="half" aria-pressed="false">가볍게 절반 · 0.5~1 mg/cm²</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label" id="lblSpf">제품 SPF</div>
+          <div class="chips" role="group" aria-labelledby="lblSpf" id="spfChips">
+            <button type="button" class="chip" data-spf="30" aria-pressed="false">SPF 30</button>
+            <button type="button" class="chip" data-spf="50" aria-pressed="true">SPF 50</button>
+            <button type="button" class="chip" data-spf="60" aria-pressed="false">SPF 50+</button>
+          </div>
+        </div>
+
+        <div class="result-box" id="calcResult" data-warn="false">
+          <div class="result-top">
+            <div>
+              <p class="result-label">예상 실효 SPF</p>
+              <p class="result-value" id="effSpf">50</p>
+            </div>
+            <p class="result-note" id="effNote">표기 SPF 그대로 · 두 손가락 정량 2 mg/cm²</p>
+          </div>
+          <p class="result-detail" id="effDetail">표기 SPF 50. 2 mg/cm² 정량을 바르면 제품이 표기한 차단력을 그대로 받아요.</p>
+        </div>
+
+        <div class="finger-guide">
+          <div class="finger-svg" aria-hidden="true">
+            <svg viewBox="0 0 180 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="42" y="20" width="40" height="100" rx="20" fill="var(--card)" stroke="var(--line-strong)" stroke-width="2"/>
+              <rect x="98" y="12" width="40" height="108" rx="20" fill="var(--card)" stroke="var(--line-strong)" stroke-width="2"/>
+              <rect x="55" y="27" width="14" height="18" rx="7" fill="var(--fill)" stroke="var(--line-strong)" stroke-width="1.4"/>
+              <rect x="111" y="19" width="14" height="18" rx="7" fill="var(--fill)" stroke="var(--line-strong)" stroke-width="1.4"/>
+              <line x1="62" y1="54" x2="62" y2="108" stroke="var(--sun)" stroke-width="9" stroke-linecap="round"/>
+              <line x1="118" y1="46" x2="118" y2="108" stroke="var(--sun)" stroke-width="9" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <p class="fg-title">두 손가락, 두 줄 가이드</p>
+            <p class="fg-desc">검지와 중지에 손가락 길이만큼 선크림을 두 줄 짜서 얼굴과 목에 고루 펴 바르세요. 얼굴 기준 약 1~1.2 g으로 2 mg/cm²에 해당해요.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="card timer-card" aria-labelledby="timerTitle">
+        <h2 class="card-title" id="timerTitle">덧바르기 타이머</h2>
+        <p class="card-desc">지금 바른 시각을 기록하면 다음에 덧바를 때를 알려드려요.</p>
+        <p class="timer-interval" id="timerInterval">2시간 뒤 덧바르기</p>
+        <p class="timer-reason" id="timerReason">표준은 2시간마다 덧발라요 (2025 실무 가이드).</p>
+        <div class="timer-display" id="timerDisplay" data-state="idle">
+          <p class="timer-state" id="timerState">아직 시작 전</p>
+          <p class="timer-time" id="timerTime">--:--</p>
+          <div class="progress" role="progressbar" id="timerBar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="덧바르기까지 남은 시간"><span id="timerBarFill"></span></div>
+        </div>
+        <div class="timer-actions">
+          <button type="button" class="btn btn-primary btn-block" id="timerStart">지금 발랐어요 · 타이머 시작</button>
+          <button type="button" class="btn btn-ghost btn-block" id="timerStop" hidden>타이머 끄기</button>
+        </div>
+        <p class="timer-hint" id="notifyHint">알림을 켜면 화면을 꺼도 알려드려요.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ══════════ TAB 2 · 맞춤 선크림 찾기 ══════════ -->
+  <section class="tab-panel" id="tab-find" role="tabpanel" aria-labelledby="tabbtn-find" hidden>
+    <div class="grid-2">
+      <article class="card picker-card" aria-labelledby="findTitle">
+        <h2 class="card-title" id="findTitle">맞춤 선크림 찾기</h2>
+        <p class="card-desc">세 가지만 고르면 필터 종류, 차단 등급, 함께 쓰면 좋은 성분을 정리해 드려요.</p>
+
+        <fieldset class="pick-group">
+          <legend>1. 피부 타입</legend>
+          <div class="chips">
+            <label class="chip-radio"><input type="radio" name="findSkin" value="oily"><span>지성·트러블</span></label>
+            <label class="chip-radio"><input type="radio" name="findSkin" value="dry"><span>건성·민감</span></label>
+            <label class="chip-radio"><input type="radio" name="findSkin" value="combo"><span>복합성</span></label>
+            <label class="chip-radio"><input type="radio" name="findSkin" value="pigment"><span>기미·잡티 고민</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="pick-group">
+          <legend>2. 백탁·사용감 선호</legend>
+          <div class="chips">
+            <label class="chip-radio"><input type="radio" name="findPref" value="clear"><span>백탁 없는 촉촉한 에센스</span></label>
+            <label class="chip-radio"><input type="radio" name="findPref" value="light"><span>산뜻한 워터리·밀착</span></label>
+            <label class="chip-radio"><input type="radio" name="findPref" value="toneup"><span>무기자차 톤업 · 백탁 허용</span></label>
+            <label class="chip-radio"><input type="radio" name="findPref" value="any"><span>상관없음</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="pick-group">
+          <legend>3. 주요 환경·고민</legend>
+          <div class="chips">
+            <label class="chip-radio"><input type="radio" name="findEnv" value="daily"><span>매일 출퇴근·실내</span></label>
+            <label class="chip-radio"><input type="radio" name="findEnv" value="outdoor"><span>야외 활동·운동</span></label>
+            <label class="chip-radio"><input type="radio" name="findEnv" value="spot"><span>기미·잡티·블루라이트</span></label>
+            <label class="chip-radio"><input type="radio" name="findEnv" value="sensitive"><span>민감·붉어짐</span></label>
+          </div>
+        </fieldset>
+
+        <button type="button" class="link-btn" id="findReset" style="margin-top:14px">선택 다시 하기</button>
+      </article>
+
+      <article class="card rec-card" id="recCard" aria-live="polite">
+        <div id="recEmpty" class="rec-empty">
+          <span class="rec-empty-mark" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+          <p class="rec-empty-title">세 단계를 고르면 맞춤 조합이 나와요</p>
+          <p class="rec-empty-desc" id="recEmptyDesc">아직 0 / 3 선택했어요.</p>
+        </div>
+        <div id="recResult" hidden>
+          <p class="result-label">추천 조합</p>
+          <h2 class="rec-title" id="recTitle"></h2>
+          <p class="rec-summary" id="recSummary"></p>
+          <dl class="rec-list" id="recList"></dl>
+          <h3 class="rec-sub">성분표에서 확인할 것</h3>
+          <ul class="tips" id="recTips"></ul>
+          <button type="button" class="btn btn-soft btn-block" id="recSpeak">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            요약 읽어주기
+          </button>
+          <p class="fineprint">제품 추천은 필터와 제형 유형 안내이며 특정 브랜드를 지목하지 않아요. 피부 질환이 의심되면 피부과 전문의와 상의하세요.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ══════════ TAB 3 · 하루 5분 저속노화 루틴 ══════════ -->
+  <section class="tab-panel" id="tab-routine" role="tabpanel" aria-labelledby="tabbtn-routine" hidden>
+    <div class="grid-2">
+      <article class="card routine-card" aria-labelledby="routineTitle">
+        <div class="routine-head">
+          <div>
+            <h2 class="card-title" id="routineTitle">오늘의 루틴</h2>
+            <p class="card-desc" id="todayLine">오늘</p>
+          </div>
+          <div class="routine-count"><span id="routineCount">0 / 7</span><small>완료</small></div>
+        </div>
+        <div class="progress" role="progressbar" id="routineBar" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0" aria-label="오늘 루틴 완료 개수" style="margin-top:12px"><span id="routineBarFill"></span></div>
+        <p class="next-line" id="nextLine">다음: 세안</p>
+
+        <div class="routine-group">
+          <div class="group-head"><h3>아침</h3><span>3분</span></div>
+          <label class="check-item"><input type="checkbox" data-ri="0"><span class="box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ci"><span class="ci-title">세안</span><span class="ci-sub">1분 · 미온수로 부드럽게, 밤사이 피지를 씻어내요</span></span></label>
+          <label class="check-item"><input type="checkbox" data-ri="1"><span class="box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ci"><span class="ci-title">항산화 세럼</span><span class="ci-sub">1분 · 비타민C·나이아신아마이드 세럼으로 광노화 방어를 더해요</span></span></label>
+          <label class="check-item"><input type="checkbox" data-ri="2"><span class="box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ci"><span class="ci-title">선크림 두 손가락</span><span class="ci-sub">1분 · 외출 20분 전, 검지·중지 두 줄로 2 mg/cm²</span></span></label>
+        </div>
+
+        <div class="routine-group">
+          <div class="group-head"><h3>낮</h3><span>필요할 때</span></div>
+          <label class="check-item"><input type="checkbox" data-ri="3"><span class="box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ci"><span class="ci-title">모자·선글라스</span><span class="ci-sub">자외선 지수 3 이상이면 챙 넓은 모자·선글라스·그늘을 함께</span></span></label>
+          <label class="check-item"><input type="checkbox" data-ri="4"><span class="box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ci"><span class="ci-title">덧바르기</span><span class="ci-sub">2시간마다 · 땀을 흘렸으면 90분, 덜 발랐으면 30분 안에</span></span></label>
+        </div>
+
+        <div class="routine-group">
+          <div class="group-head"><h3>저녁</h3><span>2분</span></div>
+          <label class="check-item"><input type="checkbox" data-ri="5"><span class="box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ci"><span class="ci-title">이중세안</span><span class="ci-sub">1분 · 클렌징 오일로 녹인 뒤 폼클렌징으로 씻어내요</span></span></label>
+          <label class="check-item"><input type="checkbox" data-ri="6"><span class="box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ci"><span class="ci-title">레티놀·장벽 보습 + 7시간 수면</span><span class="ci-sub">1분 · 레티놀은 밤에만, 낮에는 선크림이 짝꿍이에요</span></span></label>
+        </div>
+      </article>
+
+      <div class="col">
+        <article class="card streak-card" aria-labelledby="streakTitle">
+          <span class="streak-mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 21c3.9 0 6.5-2.6 6.5-6.1 0-2.4-1.2-4.2-2.8-5.7-.4 1.6-1.2 2.5-2.1 3 .2-3.4-1.3-6.7-4.4-8.2.2 2.6-.7 4.1-2.1 5.7-1.2 1.4-1.6 2.9-1.6 5.2C5.5 18.4 8.1 21 12 21z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+          </span>
+          <div>
+            <h2 class="streak-num" id="streakTitle">연속 <span id="streakNum">0일</span></h2>
+            <p class="streak-desc" id="streakDesc">7개를 모두 체크한 날이 이어지면 연속 기록이 쌓여요.</p>
+          </div>
+        </article>
+
+        <article class="card heat-card" aria-labelledby="heatTitle">
+          <h2 class="card-title" id="heatTitle">최근 28일 실천 기록</h2>
+          <p class="card-desc" id="heatSummary">아직 기록이 없어요.</p>
+          <div class="heat-wrap" id="heatGrid" role="group" aria-label="최근 28일 루틴 기록"></div>
+          <p class="heat-legend" aria-hidden="true">적음 <i class="hl0"></i><i class="hl1"></i><i class="hl2"></i><i class="hl3"></i><i class="hl4"></i> 많음</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ TAB 4 · 설정 & 과학적 근거 ══════════ -->
+  <section class="tab-panel" id="tab-settings" role="tabpanel" aria-labelledby="tabbtn-settings" hidden>
+    <div class="grid-2">
+      <div class="col">
+        <article class="card" aria-labelledby="setPlaceTitle">
+          <h2 class="card-title" id="setPlaceTitle">위치</h2>
+          <p class="card-desc">자외선 지수를 불러올 기본 도시예요.</p>
+          <label class="select-label" for="setCity">기본 도시</label>
+          <select id="setCity" class="select">
+            <option value="gunpo">군포</option>
+            <option value="seoul">서울</option>
+            <option value="busan">부산</option>
+            <option value="jeju">제주</option>
+            <option value="tokyo">도쿄</option>
+            <option value="newyork">뉴욕</option>
+            <option value="geo" id="optGeo" hidden>현재 위치</option>
+          </select>
+          <button type="button" class="btn btn-soft btn-block" id="setGeo">현재 위치 사용</button>
+          <p class="field-hint" id="geoStatus">기본 도시를 사용하고 있어요.</p>
+        </article>
+
+        <article class="card" aria-labelledby="setSoundTitle">
+          <h2 class="card-title" id="setSoundTitle">소리·알림</h2>
+          <div class="switch-row">
+            <div><label class="sw-title" for="swSound">소리 알림</label><p class="sw-desc">타이머가 끝나면 차임 소리로 알려요.</p></div>
+            <input type="checkbox" id="swSound" class="switch" role="switch">
+          </div>
+          <div class="switch-row">
+            <div><label class="sw-title" for="swTts">음성 안내</label><p class="sw-desc">한국어 음성으로 덧바르기와 요약을 읽어 줘요.</p></div>
+            <input type="checkbox" id="swTts" class="switch" role="switch">
+          </div>
+          <div class="switch-row">
+            <div><label class="sw-title" for="btnNotifySetting">브라우저 알림</label><p class="sw-desc" id="notifySettingText">화면을 꺼도 알림을 받으려면 권한을 허용하세요.</p></div>
+            <button type="button" class="btn btn-sm btn-soft" id="btnNotifySetting">알림 켜기</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="col">
+        <article class="card" aria-labelledby="evTitle">
+          <h2 class="card-title" id="evTitle">과학적 근거</h2>
+          <p class="card-desc">이 앱의 계산과 안내는 다섯 편의 논문과 실무 가이드를 바탕으로 합니다.</p>
+          <ol class="ev-list">
+            <li><span class="ev-title">표기 SPF는 2 mg/cm²를 바르고 잰 값입니다</span><span class="ev-src">김상민 외, 건국대 · J Am Acad Dermatol 2010 · PMID 19962787</span></li>
+            <li><span class="ev-title">평소 바르는 양은 0.5~1.5 mg/cm², 표기 SPF의 1/3 수준</span><span class="ev-src">Taylor &amp; Diffey · BMJ 2002 · PMC1123459</span></li>
+            <li><span class="ev-title">매일 바르는 광범위 차단제와 항산화제가 노화를 늦춥니다</span><span class="ev-src">Krutmann 외 · Photodermatol Photoimmunol Photomed 2021 · PMID 33896049</span></li>
+            <li><span class="ev-title">아시아인 피부는 색소침착에 취약, UVA와 가시광선까지 막으세요</span><span class="ev-src">Passeron 외 · J Eur Acad Dermatol Venereol 2021 · PMC8252523</span></li>
+            <li><span class="ev-title">자외선 지수가 3 이상이면 계절과 상관없이 매일</span><span class="ev-src">Morriss &amp; Scardamaglia · Aust Prescr 2025 · PMC12566446</span></li>
+          </ol>
+          <button type="button" class="btn btn-soft btn-block" id="btnScience" aria-haspopup="dialog">5편 근거 자세히 보기</button>
+        </article>
+
+        <article class="card" aria-labelledby="dataTitle">
+          <h2 class="card-title" id="dataTitle">기록 관리</h2>
+          <p class="card-desc" id="dataSummary">아직 저장된 루틴 기록이 없어요.</p>
+          <button type="button" class="btn btn-ghost btn-block" id="btnReset">루틴 기록·타이머 초기화</button>
+          <div class="confirm-box" id="resetConfirm" hidden>
+            <p>정말 지울까요? 루틴 기록과 실행 중인 타이머가 이 기기에서 사라져요. 도시와 알림 설정은 그대로 남아요.</p>
+            <div class="confirm-actions">
+              <button type="button" class="btn btn-danger btn-sm" id="resetYes">초기화</button>
+              <button type="button" class="btn btn-sm" id="resetNo">취소</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card about-card" aria-labelledby="aboutTitle">
+          <h2 class="card-title" id="aboutTitle">면책·개인정보</h2>
+          <p class="disclaimer">이 앱은 일반적인 스킨케어 참고 정보를 제공하는 도구이며 의학적 진단이나 치료를 대신하지 않습니다. 피부 질환이 의심되거나 증상이 이어지면 피부과 전문의와 상담하세요.</p>
+          <p class="disclaimer">피부 타입과 루틴 기록은 이 기기의 브라우저(localStorage)에만 저장되고 서버로 보내지 않아요. 위치를 허용하면 좌표는 자외선 지수를 불러오는 데만 쓰이며, 그 좌표가 Open-Meteo에 전송돼요.</p>
+          <p class="fineprint">자외선 데이터: Open-Meteo (CC BY 4.0). 참고한 오픈소스: <a href="https://github.com/Sami-Gor/daymark" target="_blank" rel="noopener">daymark</a>, <a href="https://github.com/danielluca/solar-scout" target="_blank" rel="noopener">solar-scout</a>, <a href="https://github.com/jondcallahan/sunburntimer" target="_blank" rel="noopener">sunburntimer</a>.</p>
+          <p class="fineprint">선케어 · 저속노화 AI v1.0</p>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="화면 이동">
+  <div class="tabbar-in" role="tablist" aria-label="앱 화면">
+    <button type="button" class="tab" role="tab" id="tabbtn-uv" data-tab="uv" aria-controls="tab-uv" aria-selected="true" tabindex="0">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      <span>오늘 UV</span>
+    </button>
+    <button type="button" class="tab" role="tab" id="tabbtn-find" data-tab="find" aria-controls="tab-find" aria-selected="false" tabindex="-1">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.2c3.2 4.1 5.6 6.9 5.6 10.2a5.6 5.6 0 0 1-11.2 0c0-3.3 2.4-6.1 5.6-10.2z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9.4 13.6a2.7 2.7 0 0 0 2.4 2.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      <span>맞춤 선크림</span>
+    </button>
+    <button type="button" class="tab" role="tab" id="tabbtn-routine" data-tab="routine" aria-controls="tab-routine" aria-selected="false" tabindex="-1">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" stroke="currentColor" stroke-width="1.9"/><path d="M8 12.3l2.8 2.8L16.2 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>5분 루틴</span>
+    </button>
+    <button type="button" class="tab" role="tab" id="tabbtn-settings" data-tab="settings" aria-controls="tab-settings" aria-selected="false" tabindex="-1">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="15" cy="7" r="2.2" stroke="currentColor" stroke-width="1.9"/><circle cx="9" cy="17" r="2.2" stroke="currentColor" stroke-width="1.9"/></svg>
+      <span>설정</span>
+    </button>
+  </div>
+</nav>
+
+<dialog id="scienceModal" class="modal" aria-labelledby="scienceTitle">
+  <div class="modal-head">
+    <div>
+      <h2 id="scienceTitle" class="modal-title">과학적 근거</h2>
+      <p class="modal-sub">선케어 · 저속노화 AI가 기대는 다섯 편의 연구와 공개 자료</p>
+    </div>
+    <button type="button" class="icon-btn" id="scienceClose" aria-label="닫기">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="modal-body">
+    <ol class="paper-list">
+      <li class="paper">
+        <span class="paper-tag">도포량 · 2010 · PMID 19962787</span>
+        <h3 class="paper-title">표기 SPF는 2 mg/cm²를 바르고 잰 값입니다</h3>
+        <p class="paper-body">건국대 피부과 연구팀이 아시아인 15명의 등에 선크림을 0.5, 1.0, 1.5, 2.0 mg/cm²로 나눠 바르고 차단력을 측정했습니다. 2.0 mg/cm²에서만 표기한 SPF가 나왔고, 양이 줄수록 보호력은 기하급수적으로 떨어졌습니다. 평소처럼 1/4만 바르면 기대한 차단력을 받지 못한다는 뜻입니다.</p>
+        <p class="paper-cite">Kim SM, Oh BH, Lee YW, Choe YB, Ahn KJ. J Am Acad Dermatol 2010;62(2):218-222. <a href="https://pubmed.ncbi.nlm.nih.gov/19962787/" target="_blank" rel="noopener">pubmed.ncbi.nlm.nih.gov/19962787</a></p>
+      </li>
+      <li class="paper">
+        <span class="paper-tag">용량 가이드 · 2002 · PMC1123459</span>
+        <h3 class="paper-title">평소 바르는 양은 0.5~1.5 mg/cm², 표기 SPF의 1/3 수준</h3>
+        <p class="paper-body">BMJ에 실린 Taylor와 Diffey의 글은 소비자가 실제로 바르는 양이 표준 2 mg/cm²의 0.5~1.5 mg/cm² 사이라고 짚습니다. 이 정도면 기대하는 SPF의 3분의 1쯤에 그쳐요. 간단한 용량 가이드로 두 손가락 규칙을 권하고, 덜 발랐다면 30분 안에 다시 바르라고 안내합니다.</p>
+        <p class="paper-cite">Taylor S, Diffey B. BMJ 2002;324(7352):1526. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1123459/" target="_blank" rel="noopener">pmc.ncbi.nlm.nih.gov/articles/PMC1123459</a></p>
+      </li>
+      <li class="paper">
+        <span class="paper-tag">광노화 · 2021 · PMID 33896049</span>
+        <h3 class="paper-title">매일 바르는 광범위 차단제와 항산화제가 노화를 늦춥니다</h3>
+        <p class="paper-body">Krutmann 등은 매일 자외선 차단을 다룬 연구를 정리하며, UVB부터 UVA1, 가시광선, 적외선까지 막는 광범위 차단제에 항산화제와 항노화 성분을 더한 제품이 필요하다고 결론지었습니다. 매일 바른 군은 4.5년 동안 피부 노화 증가가 관찰되지 않았고, 필요할 때만 바른 군보다 광노화가 24% 적었습니다.</p>
+        <p class="paper-cite">Krutmann J, Schalka S, Watson REB, Wei L, Morita A. Photodermatol Photoimmunol Photomed 2021;37(6):482-489. <a href="https://pubmed.ncbi.nlm.nih.gov/33896049/" target="_blank" rel="noopener">pubmed.ncbi.nlm.nih.gov/33896049</a></p>
+      </li>
+      <li class="paper">
+        <span class="paper-tag">피부형 · 2021 · PMC8252523</span>
+        <h3 class="paper-title">아시아인 피부는 색소침착에 취약, UVA와 가시광선까지 막으세요</h3>
+        <p class="paper-body">Passeron 등 전문가 패널은 중간 피부형과 아시아 피부형이 기미와 멜라스마에 더 취약하다고 정리합니다. UVA는 PA++++로 꼼꼼히 막고, 철분산화물처럼 가시광선과 블루라이트를 막는 톤업 제형을 함께 쓰는 것이 도움이 됩니다.</p>
+        <p class="paper-cite">Passeron T, Lim HW, Goh CL, Kang HY, et al. J Eur Acad Dermatol Venereol 2021;35(7):1460-1469. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8252523/" target="_blank" rel="noopener">pmc.ncbi.nlm.nih.gov/articles/PMC8252523</a></p>
+      </li>
+      <li class="paper">
+        <span class="paper-tag">실무 가이드 · 2025 · PMC12566446</span>
+        <h3 class="paper-title">자외선 지수가 3 이상이면 계절과 상관없이 매일</h3>
+        <p class="paper-body">Morriss와 Scardamaglia의 실무 가이드는 자외선 지수가 3 이상이면 SPF 50+ 광범위 차단제와 모자, 선글라스, 그늘이 필요하다고 안내합니다. 외출 20분 전에 바르고 2시간마다 덧바르며, 땀을 흘리거나 수건으로 닦은 뒤에는 더 자주 덧바릅니다.</p>
+        <p class="paper-cite">Morriss S, Scardamaglia L. Aust Prescr 2025;48(5):173-178. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12566446/" target="_blank" rel="noopener">pmc.ncbi.nlm.nih.gov/articles/PMC12566446</a></p>
+      </li>
+    </ol>
+
+    <h3 class="modal-subhead">이 앱의 계산 방식</h3>
+    <ul class="calc-notes">
+      <li>예상 실효 SPF = 표기 SPF ^ (도포량 ÷ 2.0). 김상민 외(2010)의 기하급수 감소 경향을 단순화한 보수적 모델로, 0.5 mg/cm²면 SPF 50의 4제곱근(약 2.7), 1.0 mg/cm²면 제곱근(약 7.1)이 됩니다. 그래서 화면에는 3~7 범위로 보여 줘요.</li>
+      <li>덧바르기 간격은 덜 발랐으면 30분(BMJ 2002), 땀·운동 중이면 90분(가이드의 "땀나면 더 자주"), 평소에는 120분(2025 실무 가이드)으로 정합니다.</li>
+      <li>자외선 지수는 Open-Meteo의 무료 시간별 uv_index API를 씁니다(CC BY 4.0). 위치 권한을 허용한 경우에만 기기 위치 좌표를 사용하고, 연결이 안 되면 계절 평균으로 계산한 추정치를 보여 줍니다.</li>
+      <li>지수 등급은 기상청 기준(0~2 낮음, 3~5 보통, 6~7 높음, 8~10 매우 높음, 11 이상 위험)을 따릅니다.</li>
+    </ul>
+
+    <h3 class="modal-subhead">참고한 오픈소스</h3>
+    <ul class="oss-list">
+      <li><a href="https://github.com/Sami-Gor/daymark" target="_blank" rel="noopener">Sami-Gor/daymark</a> · Open-Meteo를 쓰는 날씨 PWA</li>
+      <li><a href="https://github.com/danielluca/solar-scout" target="_blank" rel="noopener">danielluca/solar-scout</a> · 키 없이 Open-Meteo 시간별 uv_index를 쓰는 UV 스카우트</li>
+      <li><a href="https://github.com/jondcallahan/sunburntimer" target="_blank" rel="noopener">jondcallahan/sunburntimer</a> · Fitzpatrick 피부형, SPF, 땀에 따른 보호 감소 모델링</li>
+    </ul>
+
+    <p class="disclaimer">이 앱은 일반적인 스킨케어 참고 정보를 제공하는 도구이며 의학적 진단이나 치료를 대신하지 않습니다. 피부 질환이 의심되거나 증상이 이어지면 피부과 전문의와 상담하세요.</p>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ───────────── 상수 ───────────── */
+  const STORAGE_KEY = 'suncare_ai_state_v1';
+  const APP_VERSION = 'v1.0';
+
+  const CITIES = {
+    gunpo:   { name: '군포',   lat: 37.3239, lon: 126.9454, tz: 9 },
+    seoul:   { name: '서울',   lat: 37.5665, lon: 126.9780, tz: 9 },
+    busan:   { name: '부산',   lat: 35.1796, lon: 129.0756, tz: 9 },
+    jeju:    { name: '제주',   lat: 33.4996, lon: 126.5312, tz: 9 },
+    tokyo:   { name: '도쿄',   lat: 35.6762, lon: 139.6503, tz: 9 },
+    newyork: { name: '뉴욕',   lat: 40.7128, lon: -74.0060, tz: -5 }
+  };
+
+  const SKIN = {
+    oily:    { label: '지성·트러블',   hint: '지성·트러블: 가볍고 백탁 없는 유기자차, 논코메도제닉 제형이 부담이 적어요.' },
+    dry:     { label: '건성·민감',     hint: '건성·민감: 보습 성분이 든 무기자차나 저자극 혼합자차가 잘 맞아요.' },
+    combo:   { label: '복합성',        hint: '복합성: 혼합자차로 T존은 산뜻하게, 건조한 곳은 촉촉하게 챙기세요.' },
+    pigment: { label: '기미·잡티 고민', hint: '기미·잡티 고민: PA++++와 철분산화물(톤업)로 UVA와 가시광선을 함께 막으세요.' }
+  };
+  const PREF = {
+    clear:  { label: '백탁 없는 촉촉한 에센스', title: '수분 에센스', texture: '촉촉한 에센스 제형, 백탁 거의 없음' },
+    light:  { label: '산뜻한 워터리·밀착',     title: '산뜻한 워터리', texture: '산뜻한 워터리 젤, 밀착 마무리' },
+    toneup: { label: '무기자차 톤업',           title: '톤업',         texture: '베이지 톤업, 백탁과 톤 보정을 허용' },
+    any:    { label: '상관없음',               title: '',             texture: '제형은 피부 타입에 맞춰 고르세요' }
+  };
+  const ENV = {
+    daily:     { label: '매일 출퇴근·실내' },
+    outdoor:   { label: '야외 활동·운동' },
+    spot:      { label: '기미·잡티·블루라이트' },
+    sensitive: { label: '민감·붉어짐' }
+  };
+  const FILTERS = {
+    organic:   { name: '유기자차', kind: '화학적 필터',  desc: '자외선을 흡수해 열로 바꿔요. 가볍고 백탁이 거의 없어 에센스·젤 제형이 많아요.' },
+    inorganic: { name: '무기자차', kind: '물리적 필터',  desc: '징크옥사이드·티타늄디옥사이드가 자외선을 반사·산란해요. 바르자마자 작용하고 민감한 피부에 잘 맞아요.' },
+    hybrid:    { name: '혼합자차', kind: '유기+무기 필터', desc: '유기 필터와 무기 필터를 섞어 백탁은 줄이고 차단력과 밀착은 높인 제형이에요.' }
+  };
+  const ROUTINE = [
+    { title: '세안', sub: '1분 · 미온수로 부드럽게, 밤사이 피지를 씻어내요' },
+    { title: '항산화 세럼', sub: '1분 · 비타민C·나이아신아마이드 세럼으로 광노화 방어를 더해요' },
+    { title: '선크림 두 손가락', sub: '1분 · 외출 20분 전, 검지·중지 두 줄로 2 mg/cm²' },
+    { title: '모자·선글라스', sub: '자외선 지수 3 이상이면 챙 넓은 모자·선글라스·그늘을 함께' },
+    { title: '덧바르기', sub: '2시간마다 · 땀을 흘렸으면 90분, 덜 발랐으면 30분 안에' },
+    { title: '이중세안', sub: '1분 · 클렌징 오일로 녹인 뒤 폼클렌징으로 씻어내요' },
+    { title: '레티놀·장벽 보습 + 7시간 수면', sub: '1분 · 레티놀은 밤에만, 낮에는 선크림이 짝꿍이에요' }
+  ];
+  const WEEKDAYS = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+  const MONTH_MAX_KOREA = [2.0, 3.2, 4.6, 6.2, 7.4, 8.3, 8.7, 7.6, 6.0, 4.2, 2.6, 2.0];
+  const CITY_FACTOR = { gunpo: 1, seoul: 1, busan: 0.98, jeju: 1.08, tokyo: 1.0, newyork: 0.92, geo: 1 };
+
+  /* ───────────── 상태 ───────────── */
+  function defaultState(){
+    return {
+      v: 1,
+      city: 'gunpo',
+      geo: null,
+      settings: { sound: true, tts: true },
+      profile: { skin: null, pref: null, env: null, activity: 'indoor', dose: 'full', spf: 50 },
+      timer: null,
+      routine: {},
+      uvCache: null
+    };
+  }
+  function normalize(raw){
+    const d = defaultState();
+    const s = (raw && typeof raw === 'object') ? raw : {};
+    const out = d;
+    if (typeof s.city === 'string' && (CITIES[s.city] || s.city === 'geo')) out.city = s.city;
+    if (s.geo && typeof s.geo.lat === 'number' && typeof s.geo.lon === 'number') out.geo = { lat: s.geo.lat, lon: s.geo.lon, label: '현재 위치' };
+    if (out.city === 'geo' && !out.geo) out.city = 'gunpo';
+    if (s.settings && typeof s.settings === 'object') {
+      out.settings.sound = s.settings.sound !== false;
+      out.settings.tts = s.settings.tts !== false;
+    }
+    if (s.profile && typeof s.profile === 'object') {
+      const p = s.profile;
+      if (p.skin && SKIN[p.skin]) out.profile.skin = p.skin;
+      if (p.pref && PREF[p.pref]) out.profile.pref = p.pref;
+      if (p.env && ENV[p.env]) out.profile.env = p.env;
+      if (['indoor', 'outdoor', 'sweat'].indexOf(p.activity) >= 0) out.profile.activity = p.activity;
+      if (['full', 'half'].indexOf(p.dose) >= 0) out.profile.dose = p.dose;
+      if ([30, 50, 60].indexOf(Number(p.spf)) >= 0) out.profile.spf = Number(p.spf);
+    }
+    if (s.timer && typeof s.timer === 'object' && typeof s.timer.endsAt === 'number' && typeof s.timer.startedAt === 'number') {
+      out.timer = { startedAt: s.timer.startedAt, endsAt: s.timer.endsAt, minutes: Number(s.timer.minutes) || 120, notified: !!s.timer.notified };
+    }
+    if (s.routine && typeof s.routine === 'object') {
+      const r = {};
+      Object.keys(s.routine).forEach(function(k){
+        if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(s.routine[k])) {
+          const arr = [];
+          for (let i = 0; i < ROUTINE.length; i++) arr.push(!!s.routine[k][i]);
+          if (arr.some(Boolean)) r[k] = arr;
+        }
+      });
+      out.routine = r;
+    }
+    if (s.uvCache && typeof s.uvCache === 'object' && s.uvCache.data && typeof s.uvCache.fetchedAt === 'number') {
+      out.uvCache = s.uvCache;
+    }
+    return out;
+  }
+  function loadState(){
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      return normalize(JSON.parse(raw));
+    } catch (e) { return defaultState(); }
+  }
+  let state = loadState();
+  function save(){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* ───────────── 유틸 ───────────── */
+  function $(id){ return document.getElementById(id); }
+  function pad2(n){ return String(n).padStart(2, '0'); }
+  function esc(s){ return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function todayKey(d){ d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function fmtDateLong(d){ return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + WEEKDAYS[d.getDay()]; }
+  function fmtUv(v){ if (v === null || v === undefined || isNaN(v)) return '–'; return (Math.round(v * 10) / 10).toFixed(1); }
+  function fmtLeft(ms){
+    ms = Math.max(0, ms);
+    const s = Math.ceil(ms / 1000);
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+    return h > 0 ? (h + ':' + pad2(m) + ':' + pad2(ss)) : (pad2(m) + ':' + pad2(ss));
+  }
+  function fmtClock(d){ return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+
+  let toastTimer = null;
+  function toast(msg){
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2800);
+  }
+
+  /* ───────────── 소리·음성·알림 ───────────── */
+  let audioCtx = null;
+  function ensureAudio(){
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  function chime(){
+    try {
+      const ctx = ensureAudio();
+      if (!ctx) return false;
+      const now = ctx.currentTime;
+      [880, 1108.73, 1318.51].forEach(function(f, i){
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.frequency.value = f;
+        const t0 = now + i * 0.18;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.22, t0 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.5);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t0); o.stop(t0 + 0.55);
+      });
+      return true;
+    } catch (e) { return false; }
+  }
+  function speak(text){
+    if (!('speechSynthesis' in window) || typeof speechSynthesis.speak !== 'function') return false;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(String(text).replace(/·/g, ','));
+      u.lang = 'ko-KR'; u.rate = 1; u.pitch = 1;
+      try {
+        const vs = speechSynthesis.getVoices() || [];
+        const ko = vs.filter(function(v){ return /^ko/i.test(v.lang); })[0];
+        if (ko) u.voice = ko;
+      } catch (e) {}
+      speechSynthesis.speak(u);
+      return true;
+    } catch (e) { return false; }
+  }
+  function requestNotify(){
+    try {
+      if (!('Notification' in window)) { toast('이 브라우저는 알림을 지원하지 않아요.'); return; }
+      const p = Notification.requestPermission(function(){ renderNotifyHint(); });
+      if (p && typeof p.then === 'function') p.then(function(){ renderNotifyHint(); });
+    } catch (e) { toast('이 브라우저에서는 알림을 켤 수 없어요.'); }
+  }
+  function notifyBrowser(title, body){
+    try {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(title, { body: body, icon: './icons/icon-192.png', tag: 'suncare-reapply' });
+      }
+    } catch (e) {}
+  }
+
+  /* ───────────── 탭 ───────────── */
+  const TABS = ['uv', 'find', 'routine', 'settings'];
+  let currentTab = 'uv';
+  function showTab(name, opts){
+    if (TABS.indexOf(name) < 0) name = 'uv';
+    currentTab = name;
+    TABS.forEach(function(t){
+      const on = t === name;
+      $('tab-' + t).hidden = !on;
+      const b = $('tabbtn-' + t);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+    });
+    try { history.replaceState(null, '', '#' + name); } catch (e) {}
+    if (!(opts && opts.noScroll)) window.scrollTo(0, 0);
+    if (name === 'routine') renderRoutine();
+    if (name === 'find') renderFind();
+    if (name === 'settings') renderSettings();
+    if (name === 'uv') { renderTimer(); }
+  }
+
+  /* ───────────── 위치·UV ───────────── */
+  function getLocation(){
+    if (state.city === 'geo' && state.geo) {
+      return { key: 'geo:' + state.geo.lat.toFixed(2) + ',' + state.geo.lon.toFixed(2), name: '현재 위치', lat: state.geo.lat, lon: state.geo.lon, tz: 9 };
+    }
+    const c = CITIES[state.city] || CITIES.gunpo;
+    return { key: state.city, name: c.name, lat: c.lat, lon: c.lon, tz: c.tz };
+  }
+  function uvLevel(v){
+    if (v >= 11) return { label: '위험', tone: 'extreme' };
+    if (v >= 8) return { label: '매우 높음', tone: 'very' };
+    if (v >= 6) return { label: '높음', tone: 'high' };
+    if (v >= 3) return { label: '보통', tone: 'mid' };
+    return { label: '낮음', tone: 'low' };
+  }
+  function hourWindow(hours){
+    const on = hours.filter(function(h){ return h.uv >= 2.95; });
+    if (!on.length) return null;
+    const first = on[0].hour, last = on[on.length - 1].hour;
+    return { start: first, end: last + 1, count: last - first + 1 };
+  }
+  function parseUV(j){
+    const cur = j.current || {};
+    const htt = (j.hourly && j.hourly.time) || [];
+    const huv = (j.hourly && j.hourly.uv_index) || [];
+    const all = htt.map(function(t, i){ return { time: t, hour: parseInt(t.slice(11, 13), 10), uv: Number(huv[i]) || 0 }; });
+    const curTime = cur.time || (all[0] ? all[0].time : '');
+    const curHour = curTime ? parseInt(curTime.slice(11, 13), 10) : new Date().getHours();
+    const dateStr = curTime.slice(0, 10);
+    let today = all.filter(function(h){ return h.time.slice(0, 10) === dateStr; });
+    if (!today.length) today = all.slice(0, 24);
+    const curFromHourly = today.filter(function(h){ return h.hour === curHour; })[0];
+    const curUv = (typeof cur.uv_index === 'number') ? cur.uv_index : (curFromHourly ? curFromHourly.uv : 0);
+    let maxUv = 0, maxHour = curHour;
+    today.forEach(function(h){ if (h.uv > maxUv) { maxUv = h.uv; maxHour = h.hour; } });
+    return {
+      curTime: curTime, curHour: curHour, curUv: curUv,
+      today: today, maxUv: maxUv, maxHour: maxHour,
+      win: hourWindow(today), dateStr: dateStr, tz: j.timezone || ''
+    };
+  }
+  function buildFallback(loc){
+    const nowMs = Date.now();
+    const utcMs = nowMs + new Date().getTimezoneOffset() * 60000;
+    const local = new Date(utcMs + (loc.tz || 9) * 3600000);
+    const month = local.getUTCMonth();
+    const peak = MONTH_MAX_KOREA[month] * (CITY_FACTOR[loc.key] || 1);
+    const today = [];
+    for (let h = 6; h <= 20; h++) {
+      const u = Math.max(0, peak * Math.exp(-Math.pow(h - 13, 2) / (2 * 2.6 * 2.6)));
+      today.push({ hour: h, uv: Math.round(u * 10) / 10, time: h });
+    }
+    const hourNow = local.getUTCHours() + local.getUTCMinutes() / 60;
+    let cur = 0;
+    if (hourNow >= 6 && hourNow <= 20) {
+      cur = Math.max(0, peak * Math.exp(-Math.pow(hourNow - 13, 2) / (2 * 2.6 * 2.6)));
+    }
+    let maxUv = 0, maxHour = 13;
+    today.forEach(function(h){ if (h.uv > maxUv) { maxUv = h.uv; maxHour = h.hour; } });
+    const curTime = local.getUTCFullYear() + '-' + pad2(local.getUTCMonth() + 1) + '-' + pad2(local.getUTCDate()) + 'T' + pad2(local.getUTCHours()) + ':' + pad2(local.getUTCMinutes());
+    return {
+      curTime: curTime, curHour: local.getUTCHours(), curUv: Math.round(cur * 10) / 10,
+      today: today, maxUv: maxUv, maxHour: maxHour, win: hourWindow(today),
+      dateStr: curTime.slice(0, 10), tz: 'fallback'
+    };
+  }
+
+  let uvData = null;
+  let uvSeq = 0;
+  let uvAbort = null;
+  function setUvLoading(loc){
+    $('uvValue').textContent = '–';
+    $('uvLevel').textContent = '불러오는 중';
+    $('uvLevel').dataset.tone = 'low';
+    $('uvStatus').textContent = '자외선 지수를 불러오고 있어요.';
+    $('uvPlaceLine').textContent = loc.name + ' · 불러오는 중';
+    $('uvSource').textContent = 'Open-Meteo 실시간 데이터를 불러오는 중이에요.';
+    $('uvBadge').hidden = true;
+  }
+  function loadUV(opts){
+    opts = opts || {};
+    const loc = getLocation();
+    const cache = state.uvCache;
+    if (!opts.force && cache && cache.key === loc.key && (Date.now() - cache.fetchedAt) < 10 * 60 * 1000) {
+      applyUV(cache.data, 'cache', cache.fetchedAt, loc, false);
+      return;
+    }
+    setUvLoading(loc);
+    const seq = ++uvSeq;
+    if (uvAbort) { try { uvAbort.abort(); } catch (e) {} }
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + loc.lat + '&longitude=' + loc.lon +
+      '&hourly=uv_index&current=uv_index,temperature_2m&daily=uv_index_max&timezone=auto&forecast_days=1';
+    let ctrl = null, timer = null;
+    try { ctrl = new AbortController(); uvAbort = ctrl; timer = setTimeout(function(){ try { ctrl.abort(); } catch (e) {} }, 8000); } catch (e) {}
+    fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(function(res){
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function(j){
+      if (seq !== uvSeq) return;
+      if (timer) clearTimeout(timer);
+      const data = parseUV(j);
+      state.uvCache = { key: loc.key, fetchedAt: Date.now(), data: data };
+      save();
+      applyUV(data, 'live', Date.now(), loc, false);
+    }).catch(function(){
+      if (seq !== uvSeq) return;
+      if (timer) clearTimeout(timer);
+      const c2 = state.uvCache;
+      if (c2 && c2.key === loc.key) {
+        applyUV(c2.data, 'cache', c2.fetchedAt, loc, true);
+        toast('실시간 자외선을 불러오지 못해 마지막 데이터를 보여드려요.');
+      } else {
+        applyUV(buildFallback(loc), 'fallback', Date.now(), loc, true);
+      }
+    });
+  }
+  function applyUV(data, source, fetchedAt, loc, failed){
+    uvData = data;
+    const v = data.curUv;
+    $('uvValue').textContent = fmtUv(v);
+    const lv = uvLevel(v);
+    $('uvLevel').textContent = lv.label;
+    $('uvLevel').dataset.tone = lv.tone;
+
+    const ymd = (data.dateStr || '').split('-');
+    const dObj = new Date(Number(ymd[0]), Number(ymd[1]) - 1, Number(ymd[2]));
+    $('uvPlaceLine').textContent = loc.name + ' · ' + fmtDateLong(dObj);
+
+    const w = data.win;
+    const winText = w ? (w.start + '시~' + w.end + '시 (' + w.count + '시간)') : '없음';
+    $('uvPeak').textContent = fmtUv(data.maxUv) + ' · ' + data.maxHour + '시';
+    $('uvWindow').textContent = winText;
+    $('uvHourNow').textContent = data.curTime ? data.curTime.slice(11, 16) : '–';
+
+    let status;
+    if (v >= 3) {
+      status = '지금은 자외선 지수가 3 이상인 선크림 필수 시간대예요. 외출 20분 전에 바르고 2시간마다 덧바르세요.';
+    } else if (w) {
+      status = '지금은 UV 3 미만이에요. ' + w.start + '시~' + w.end + '시에는 선크림이 필수예요.';
+    } else {
+      status = '오늘은 UV 3을 넘는 시간이 없어요. 야외에 오래 머문다면 선크림을 바르세요.';
+    }
+    $('uvStatus').textContent = status;
+    $('uvBadge').hidden = !(v >= 3);
+
+    const t = new Date(fetchedAt);
+    if (source === 'live') {
+      $('uvSource').textContent = 'Open-Meteo 실시간 데이터 · ' + fmtClock(t) + ' 업데이트';
+      $('uvFallback').hidden = true;
+    } else if (source === 'cache') {
+      $('uvSource').textContent = '마지막으로 불러온 데이터 · ' + (t.getMonth() + 1) + '월 ' + t.getDate() + '일 ' + fmtClock(t);
+      $('uvFallbackText').textContent = '지금은 실시간 데이터를 불러오지 못해 마지막으로 받은 값을 보여드려요.';
+      $('uvFallback').hidden = !failed;
+    } else {
+      $('uvSource').textContent = '오프라인 추정치 · Open-Meteo 연결 실패 · 계절 평균 기준';
+      $('uvFallbackText').textContent = '실시간 데이터를 불러오지 못해 계절 평균으로 계산한 추정치를 보여드려요. 연결되면 실제 값으로 바뀌어요.';
+      $('uvFallback').hidden = false;
+    }
+    renderChart(data);
+  }
+  function renderChart(d){
+    const hours = [];
+    for (let h = 6; h <= 20; h++) {
+      const e = (d.today || []).filter(function(x){ return x.hour === h; })[0];
+      hours.push({ hour: h, uv: e ? e.uv : 0 });
+    }
+    const maxV = Math.max(6, Math.ceil(Math.max.apply(null, hours.map(function(x){ return x.uv; }).concat([1]))));
+    const w = d.win;
+    const winText = w ? (w.start + '시~' + w.end + '시') : '없음';
+    const aria = '시간별 자외선 지수. 최고 ' + fmtUv(d.maxUv) + ' (' + d.maxHour + '시). UV 3 이상 시간대 ' + winText + '. 지금 ' + fmtUv(d.curUv) + '.';
+    let now = '', bars = '', axis = '';
+    hours.forEach(function(x){
+      const isNow = x.hour === d.curHour;
+      now += '<span' + (isNow ? ' class="on"' : '') + '>' + (isNow ? '지금' : '') + '</span>';
+      const pct = Math.max(0, Math.min(100, x.uv / maxV * 100));
+      bars += '<div class="cbar-col"><i class="cbar' + (x.uv >= 2.95 ? ' is-on' : '') + (isNow ? ' is-now' : '') + '" style="height:' + pct.toFixed(1) + '%" title="' + x.hour + '시 · UV ' + fmtUv(x.uv) + '"></i></div>';
+      axis += '<span>' + (x.hour % 3 === 0 ? x.hour + '시' : '') + '</span>';
+    });
+    const thresh = (3 / maxV * 100).toFixed(1);
+    $('uvChart').innerHTML =
+      '<div class="chart" role="img" aria-label="' + esc(aria) + '">' +
+        '<div class="chart-nowrow" aria-hidden="true">' + now + '</div>' +
+        '<div class="chart-plot" aria-hidden="true"><div class="chart-thresh" style="bottom:' + thresh + '%"><span>UV 3</span></div><div class="chart-bars">' + bars + '</div></div>' +
+        '<div class="chart-axis" aria-hidden="true">' + axis + '</div>' +
+      '</div>';
+  }
+  function requestGeo(){
+    if (!navigator.geolocation) { toast('이 브라우저는 위치 기능을 지원하지 않아요. 도시를 골라 주세요.'); return; }
+    toast('현재 위치를 확인하고 있어요.');
+    try {
+      navigator.geolocation.getCurrentPosition(function(pos){
+        const lat = Math.round(pos.coords.latitude * 10000) / 10000;
+        const lon = Math.round(pos.coords.longitude * 10000) / 10000;
+        state.city = 'geo';
+        state.geo = { lat: lat, lon: lon, label: '현재 위치' };
+        save();
+        syncPlaceUI();
+        loadUV({ force: true });
+        toast('현재 위치의 자외선 지수를 불러왔어요.');
+      }, function(){
+        toast('위치 권한이 없어요. 기본 도시로 이어서 볼게요. 브라우저 설정에서 위치를 허용할 수 있어요.');
+      }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 });
+    } catch (e) { toast('위치를 확인하지 못했어요. 도시를 골라 주세요.'); }
+  }
+  function syncPlaceUI(){
+    const isGeo = state.city === 'geo';
+    document.querySelectorAll('#cityChips .chip').forEach(function(b){
+      b.setAttribute('aria-pressed', (!isGeo && b.dataset.city === state.city) ? 'true' : 'false');
+    });
+    $('btnGeo').setAttribute('aria-pressed', isGeo ? 'true' : 'false');
+    const sel = $('setCity');
+    if (sel) {
+      if (isGeo) { $('optGeo').hidden = false; sel.value = 'geo'; }
+      else { $('optGeo').hidden = true; sel.value = state.city; }
+    }
+    const gs = $('geoStatus');
+    if (gs) {
+      gs.textContent = isGeo
+        ? '현재 위치 사용 중 (' + state.geo.lat.toFixed(2) + ', ' + state.geo.lon.toFixed(2) + ')'
+        : '기본 도시를 사용하고 있어요.';
+    }
+  }
+
+  /* ───────────── 계산기 ───────────── */
+  function effSPF(spf, dose){
+    if (dose === 'full') return { full: true, low: spf, high: spf };
+    return { full: false, low: Math.round(Math.pow(spf, 0.25)), high: Math.round(Math.pow(spf, 0.5)) };
+  }
+  function reapplyMinutes(dose, activity){
+    if (dose === 'half') return 30;
+    if (activity === 'sweat') return 90;
+    return 120;
+  }
+  function computeInterval(){ return reapplyMinutes(state.profile.dose, state.profile.activity); }
+  function intervalTitle(m){ return m === 30 ? '30분 뒤 덧바르기' : (m === 90 ? '1시간 30분 뒤 덧바르기' : '2시간 뒤 덧바르기'); }
+  function reasonText(m){
+    if (m === 30) return '덜 발랐을 때는 30분 안에 덧발라 정량을 채워요 (BMJ 2002).';
+    if (m === 90) return '땀·운동 중에는 90분마다, 수건으로 닦은 뒤에는 바로 덧발라요.';
+    return '표준은 2시간마다 덧발라요 (2025 실무 가이드).';
+  }
+  function spfLabel(n){ return n === 60 ? 'SPF 50+' : ('SPF ' + n); }
+
+  function renderCalc(){
+    const p = state.profile;
+    document.querySelectorAll('#skinChips .chip').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.skin === p.skin ? 'true' : 'false'); });
+    document.querySelectorAll('#activityChips .chip').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.activity === p.activity ? 'true' : 'false'); });
+    document.querySelectorAll('#doseChips .chip').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.dose === p.dose ? 'true' : 'false'); });
+    document.querySelectorAll('#spfChips .chip').forEach(function(b){ b.setAttribute('aria-pressed', Number(b.dataset.spf) === p.spf ? 'true' : 'false'); });
+
+    $('skinHint').textContent = p.skin ? SKIN[p.skin].hint : '피부 타입을 고르면 제형 힌트를 알려드려요.';
+
+    const e = effSPF(p.spf, p.dose);
+    const box = $('calcResult');
+    box.dataset.warn = p.dose === 'half' ? 'true' : 'false';
+    if (e.full) {
+      $('effSpf').textContent = String(p.spf);
+      $('effNote').textContent = '표기 SPF 그대로 · 두 손가락 정량 2 mg/cm²';
+      $('effDetail').textContent = '표기 ' + spfLabel(p.spf) + '. 2 mg/cm² 정량을 바르면 제품이 표기한 차단력을 그대로 받아요.';
+    } else {
+      $('effSpf').textContent = e.low + ' – ' + e.high;
+      $('effNote').textContent = '표기 ' + spfLabel(p.spf) + ' 기준 · 0.5~1 mg/cm²로 발랐을 때';
+      const pctL = Math.round(e.low / p.spf * 100), pctH = Math.round(e.high / p.spf * 100);
+      $('effDetail').textContent = '표기 ' + spfLabel(p.spf) + '의 약 ' + pctL + '~' + pctH + '% 수준이에요. 양이 줄면 차단력이 기하급수로 떨어져요. 30분 안에 덧발라 정량을 채우세요.';
+    }
+  }
+
+  /* ───────────── 타이머 ───────────── */
+  function updateTimerClock(left){
+    const t = state.timer; if (!t) return;
+    $('timerTime').textContent = fmtLeft(left);
+    const total = (t.endsAt - t.startedAt) || 1;
+    const pct = Math.max(0, Math.min(100, Math.round((1 - left / total) * 100)));
+    $('timerBarFill').style.width = pct + '%';
+    $('timerBar').setAttribute('aria-valuenow', String(pct));
+  }
+  function renderTimer(){
+    const t = state.timer;
+    const disp = $('timerDisplay');
+    const idleMin = computeInterval();
+    const startBtn = $('timerStart');
+    const stopBtn = $('timerStop');
+    if (!t) {
+      $('timerInterval').textContent = intervalTitle(idleMin);
+      $('timerReason').textContent = reasonText(idleMin);
+      disp.dataset.state = 'idle';
+      $('timerState').textContent = '아직 시작 전';
+      $('timerTime').textContent = '--:--';
+      $('timerBarFill').style.width = '0%';
+      $('timerBar').setAttribute('aria-valuenow', '0');
+      startBtn.textContent = '지금 발랐어요 · 타이머 시작';
+      stopBtn.hidden = true;
+    } else {
+      const left = t.endsAt - Date.now();
+      $('timerInterval').textContent = intervalTitle(t.minutes);
+      $('timerReason').textContent = reasonText(t.minutes);
+      if (left > 0) {
+        disp.dataset.state = 'running';
+        $('timerState').textContent = '덧바르기까지 남은 시간';
+        startBtn.textContent = '다시 발랐어요 · 새로 시작';
+        stopBtn.hidden = false;
+        updateTimerClock(left);
+      } else {
+        disp.dataset.state = 'done';
+        $('timerState').textContent = '덧바를 시간이에요';
+        $('timerTime').textContent = '00:00';
+        $('timerBarFill').style.width = '100%';
+        $('timerBar').setAttribute('aria-valuenow', '100');
+        startBtn.textContent = '다시 바르고 새 타이머';
+        stopBtn.hidden = false;
+      }
+    }
+    renderNotifyHint();
+  }
+  function startTimer(){
+    const minutes = computeInterval();
+    const now = Date.now();
+    state.timer = { startedAt: now, endsAt: now + minutes * 60000, minutes: minutes, notified: false };
+    save();
+    ensureAudio();
+    renderTimer();
+    tickTimer();
+    toast(intervalTitle(minutes) + ' 타이머를 시작했어요.');
+  }
+  function stopTimer(){
+    state.timer = null;
+    save();
+    renderTimer();
+    toast('타이머를 껐어요.');
+  }
+  function onTimerDone(){
+    renderTimer();
+    if (state.settings.sound) chime();
+    if (state.settings.tts) speak('선크림 덧바를 시간이에요. 두 손가락 정량으로 덧발라 주세요.');
+    notifyBrowser('선크림 덧바를 시간이에요', '두 손가락 정량으로 덧발라 주세요.');
+    try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+    toast('덧바를 시간이에요!');
+  }
+  function tickTimer(){
+    const t = state.timer; if (!t) return;
+    const left = t.endsAt - Date.now();
+    if (left > 0) { updateTimerClock(left); return; }
+    if (!t.notified) { t.notified = true; save(); onTimerDone(); }
+  }
+  function renderNotifyHint(){
+    const el = $('notifyHint');
+    let perm = 'unsupported';
+    try { if ('Notification' in window) perm = Notification.permission; } catch (e) {}
+    if (perm === 'granted') {
+      el.textContent = '브라우저 알림이 켜져 있어요. 화면을 꺼도 소리·음성·알림으로 알려드려요.';
+    } else if (perm === 'default') {
+      el.innerHTML = '알림을 켜면 화면을 꺼도 알려드려요. <button type="button" class="link-btn" id="btnNotifyInline">알림 켜기</button>';
+      const b = $('btnNotifyInline'); if (b) b.addEventListener('click', requestNotify);
+    } else if (perm === 'denied') {
+      el.textContent = '브라우저 알림이 꺼져 있어요. 화면을 열어 두면 소리와 음성으로 알려드려요.';
+    } else {
+      el.textContent = '이 브라우저는 알림을 지원하지 않아요. 화면을 열어 두면 소리와 음성으로 알려드려요.';
+    }
+    const stText = $('notifySettingText'), stBtn = $('btnNotifySetting');
+    if (stText && stBtn) {
+      if (perm === 'granted') { stText.textContent = '알림 권한이 허용돼 있어요.'; stBtn.hidden = true; }
+      else if (perm === 'default') { stText.textContent = '화면을 꺼도 알림을 받으려면 권한을 허용하세요.'; stBtn.hidden = false; }
+      else if (perm === 'denied') { stText.textContent = '브라우저 설정에서 이 사이트 알림을 허용으로 바꿔 주세요.'; stBtn.hidden = true; }
+      else { stText.textContent = '이 브라우저는 알림을 지원하지 않아요.'; stBtn.hidden = true; }
+    }
+  }
+
+  /* ───────────── 맞춤 선크림 추천 ───────────── */
+  function pickActives(skin, env){
+    const list = [];
+    function add(name, why){ if (!list.some(function(x){ return x.name === name; })) list.push({ name: name, why: why }); }
+    if (env === 'spot' || skin === 'pigment') {
+      add('나이아신아마이드', '색소침착과 장벽 개선에 도움');
+      add('비타민C', '항산화, 선크림과 함께 광노화 방어를 도와요');
+      add('비타민E', '항산화, 지질 산화를 줄여요');
+    } else if (skin === 'dry' || env === 'sensitive') {
+      add('판테놀', '진정·보습');
+      add('세라마이드', '장벽 보습');
+      add('비타민E', '항산화');
+    } else if (skin === 'oily') {
+      add('나이아신아마이드', '피지·모공과 색소침착에 도움');
+      add('비타민E', '항산화');
+      add('병풀(센텔라)', '진정');
+    } else {
+      add('나이아신아마이드', '색소침착과 장벽 개선에 도움');
+      add('비타민C', '항산화, 선크림과 함께 광노화 방어를 도와요');
+      add('비타민E', '항산화, 지질 산화를 줄여요');
+    }
+    if (env === 'outdoor') add('비타민E', '땀과 자외선으로 생기는 산화 스트레스를 줄여요');
+    return list.slice(0, 3);
+  }
+  function recommend(skin, pref, env){
+    const ironOxide = (env === 'spot' || skin === 'pigment' || pref === 'toneup');
+    let filter;
+    if (pref === 'toneup') filter = 'inorganic';
+    else if (env === 'sensitive') filter = 'inorganic';
+    else if (env === 'outdoor') filter = (pref === 'clear') ? 'hybrid' : 'inorganic';
+    else if (skin === 'pigment') filter = 'hybrid';
+    else if (skin === 'dry') filter = (pref === 'light') ? 'hybrid' : (pref === 'clear' ? 'organic' : 'inorganic');
+    else if (skin === 'oily') filter = (pref === 'any') ? 'hybrid' : 'organic';
+    else filter = 'hybrid';
+
+    const high = (env === 'outdoor' || env === 'spot' || env === 'sensitive' || skin === 'pigment');
+    const grade = high ? 'SPF 50+ · PA++++' : 'SPF 30 이상 · PA+++ 이상';
+    const gradeNote = high
+      ? '야외 활동과 자외선 지수 3 이상인 날에 맞춘 등급이에요.'
+      : '출퇴근과 실내 중심이면 이 등급으로 충분해요. 자외선 지수가 3 이상인 날은 SPF 50+ · PA++++로 올리세요.';
+
+    const actives = pickActives(skin, env);
+    const tips = [];
+    if (filter === 'inorganic' || filter === 'hybrid') tips.push('성분표 앞쪽에 징크옥사이드(Zinc Oxide)나 티타늄디옥사이드(Titanium Dioxide)가 있는지 확인하세요.');
+    if (filter === 'organic') tips.push('유기자차는 바른 뒤 20분쯤 지나 자외선 차단이 안정돼요. 외출 20분 전에 바르세요.');
+    if (ironOxide) tips.push('톤업 제품은 철분산화물(CI 77491·77492·77499) 표기가 있는지 확인하세요.');
+    if (skin === 'oily') tips.push('지성·트러블 피부는 논코메도제닉(Non-comedogenic), 무오일(Oil-free) 표기를 고르세요.');
+    if (skin === 'dry' || env === 'sensitive') tips.push('민감 피부는 무향(Fragrance-free)과 무알코올을 고르고, 알레르기 이력이 있는 성분은 피하세요.');
+    if (env === 'outdoor') tips.push('야외 활동과 운동에는 내수성(Water-resistant) 표기, 80분 내수성 제품이 잘 맞아요.');
+    if (pref === 'clear') tips.push('백탁이 싫다면 유기자차 또는 유기 비중이 높은 혼합자차를 고르세요.');
+    tips.push('표기 등급(' + grade + ')과 사용기한, 개봉 후 사용기간을 함께 확인하세요.');
+
+    const title = ((PREF[pref].title ? PREF[pref].title + ' ' : '') + FILTERS[filter].name + ' · ' + grade);
+    const ironLine = ironOxide
+      ? (pref === 'clear'
+          ? '가시광선 차단을 위해 철분산화물 톤업 제형을 함께 쓰면 좋아요. '
+          : '철분산화물 톤업으로 가시광선까지 막아 주세요. ')
+      : '';
+    const summary = SKIN[skin].label + ' 피부에 ' + PREF[pref].label + ' 조건, ' + ENV[env].label + ' 상황이면 ' + FILTERS[filter].name + ' ' + grade + '를 추천해요. '
+      + ironLine
+      + actives.map(function(a){ return a.name; }).join(', ') + '를 함께 쓰고, '
+      + (env === 'outdoor' ? '땀을 흘리면 90분마다' : '2시간마다') + ' 덧바르세요.';
+
+    return {
+      filter: filter, grade: grade, gradeNote: gradeNote, ironOxide: ironOxide,
+      actives: actives, tips: tips, title: title, summary: summary,
+      texture: PREF[pref].texture,
+      reapply: env === 'outdoor' ? '땀나면 90분, 평소 2시간마다' : '2시간마다 (덧바르기 타이머가 알려드려요)'
+    };
+  }
+  function renderFind(){
+    const p = state.profile;
+    document.querySelectorAll('input[name="findSkin"]').forEach(function(r){ r.checked = (p.skin === r.value); });
+    document.querySelectorAll('input[name="findPref"]').forEach(function(r){ r.checked = (p.pref === r.value); });
+    document.querySelectorAll('input[name="findEnv"]').forEach(function(r){ r.checked = (p.env === r.value); });
+    const picked = [p.skin, p.pref, p.env].filter(Boolean).length;
+    const complete = picked === 3;
+    $('recEmpty').hidden = complete;
+    $('recResult').hidden = !complete;
+    if (!complete) {
+      let next = '';
+      if (!p.skin) next = ' 1단계 피부 타입부터 골라 보세요.';
+      else if (!p.pref) next = ' 다음은 2단계 백탁·사용감 선호예요.';
+      else next = ' 마지막은 3단계 주요 환경·고민이에요.';
+      $('recEmptyDesc').textContent = '지금 ' + picked + ' / 3 선택했어요.' + next;
+      return;
+    }
+    const r = recommend(p.skin, p.pref, p.env);
+    $('recTitle').textContent = r.title;
+    $('recSummary').textContent = r.summary;
+    const f = FILTERS[r.filter];
+    const toneUp = r.ironOxide
+      ? (p.pref === 'clear'
+          ? '<strong>철분산화물 톤업을 함께 추천</strong><br>가시광선과 블루라이트 차단을 위해 철분산화물(CI 77491·77492·77499)이 든 제형이 도움이 돼요. 백탁이 부담되면 맑은 베이지 톤의 혼합자차를 고르세요.'
+          : '<strong>철분산화물 톤업 포함</strong><br>철분산화물(CI 77491·77492·77499)이 가시광선과 블루라이트로 인한 색소침착을 막는 데 도움이 돼요. 베이지 톤업 제형을 고르세요.')
+      : '<strong>톤업 없이 맑게</strong><br>백탁과 톤 보정이 없는 제형도 충분해요. 기미가 걱정되면 베이지 톤업(철분산화물)을 더해 보세요.';
+    $('recList').innerHTML =
+      '<div><dt>자차 종류</dt><dd><strong>' + esc(f.name) + ' (' + esc(f.kind) + ')</strong><br>' + esc(f.desc) + '</dd></div>' +
+      '<div><dt>차단 등급</dt><dd><strong>' + esc(r.grade) + '</strong><br>' + esc(r.gradeNote) + '</dd></div>' +
+      '<div><dt>가시광선·톤업</dt><dd>' + toneUp + '</dd></div>' +
+      '<div><dt>함께 쓰면 좋은 성분</dt><dd><strong>' + r.actives.map(function(a){ return esc(a.name); }).join(' · ') + '</strong><br>' + r.actives.map(function(a){ return esc(a.name) + ': ' + esc(a.why); }).join(' / ') + '</dd></div>' +
+      '<div><dt>사용감</dt><dd>' + esc(r.texture) + '</dd></div>' +
+      '<div><dt>덧바르기</dt><dd>' + esc(r.reapply) + '</dd></div>';
+    $('recTips').innerHTML = r.tips.map(function(t){
+      return '<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' + esc(t) + '</li>';
+    }).join('');
+    $('recCard').dataset.filter = r.filter;
+  }
+  function resetFind(){
+    state.profile.skin = null; state.profile.pref = null; state.profile.env = null;
+    save(); renderCalc(); renderFind();
+  }
+
+  /* ───────────── 루틴 ───────────── */
+  function getDayArr(key){ const a = state.routine[key]; return Array.isArray(a) ? a : []; }
+  function dayCount(arr){ let n = 0; for (let i = 0; i < ROUTINE.length; i++) if (arr && arr[i]) n++; return n; }
+  function dayComplete(arr){ return dayCount(arr) === ROUTINE.length; }
+  function setCheck(i, on){
+    const k = todayKey();
+    const arr = getDayArr(k).slice();
+    while (arr.length < ROUTINE.length) arr.push(false);
+    arr[i] = !!on;
+    if (arr.some(Boolean)) state.routine[k] = arr; else delete state.routine[k];
+    save();
+    renderRoutine();
+  }
+  function computeStreak(){
+    let streak = 0;
+    const now = new Date();
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (!dayComplete(getDayArr(todayKey(d)))) d.setDate(d.getDate() - 1);
+    for (let guard = 0; guard < 3660; guard++) {
+      if (dayComplete(getDayArr(todayKey(d)))) { streak++; d.setDate(d.getDate() - 1); }
+      else break;
+    }
+    return streak;
+  }
+  function renderHeatmap(){
+    const end = new Date(); end.setHours(0, 0, 0, 0);
+    const startRaw = new Date(end); startRaw.setDate(end.getDate() - 27);
+    const start = new Date(startRaw); start.setDate(startRaw.getDate() - startRaw.getDay());
+    const wd = ['일', '월', '화', '수', '목', '금', '토'];
+    const tk = todayKey(end);
+    let html = '<div class="heat-weekdays" aria-hidden="true">' + wd.map(function(w){ return '<span>' + w + '</span>'; }).join('') + '</div><div class="heat-cols">';
+    let total = 0, full = 0;
+    const cur = new Date(start);
+    for (let guard = 0; guard < 10; guard++) {
+      let colHtml = '';
+      let any = false;
+      for (let k = 0; k < 7; k++) {
+        const day = new Date(cur); day.setDate(cur.getDate() + k);
+        if (day > end) { colHtml += '<span class="heat-cell empty" aria-hidden="true"></span>'; continue; }
+        any = true;
+        const key = todayKey(day);
+        const arr = getDayArr(key);
+        const done = dayCount(arr);
+        let lv = 0;
+        if (done > 0) { const r = done / ROUTINE.length; lv = r >= 1 ? 4 : (r >= 0.67 ? 3 : (r >= 0.34 ? 2 : 1)); }
+        if (done > 0) total++;
+        if (done === ROUTINE.length) full++;
+        const label = (day.getMonth() + 1) + '월 ' + day.getDate() + '일 ' + wd[day.getDay()] + '요일 · ' + done + ' / ' + ROUTINE.length;
+        colHtml += '<span class="heat-cell lv' + lv + (key === tk ? ' today' : '') + '" role="img" aria-label="' + label + '" title="' + label + '"></span>';
+      }
+      if (any) html += '<div class="heat-col">' + colHtml + '</div>';
+      cur.setDate(cur.getDate() + 7);
+      if (cur > end) break;
+    }
+    html += '</div>';
+    $('heatGrid').innerHTML = html;
+    $('heatGrid').setAttribute('aria-label', '최근 28일 루틴 기록. 기록한 날 ' + total + '일, 7개 모두 완료한 날 ' + full + '일.');
+    $('heatSummary').textContent = total
+      ? '최근 4주 중 ' + total + '일에 기록했고, 그중 ' + full + '일은 7개를 모두 채웠어요.'
+      : '아직 기록이 없어요. 오늘 첫 칸을 채워 보세요.';
+  }
+  function renderRoutine(){
+    const key = todayKey();
+    const arr = getDayArr(key);
+    const done = dayCount(arr);
+    $('todayLine').textContent = fmtDateLong(new Date());
+    $('routineCount').textContent = done + ' / ' + ROUTINE.length;
+    $('routineBarFill').style.width = Math.round(done / ROUTINE.length * 100) + '%';
+    $('routineBar').setAttribute('aria-valuenow', String(done));
+    let nextIdx = -1;
+    for (let i = 0; i < ROUTINE.length; i++) if (!arr[i]) { nextIdx = i; break; }
+    $('nextLine').textContent = nextIdx === -1 ? '오늘 루틴을 다 채웠어요. 내일도 이어 가요.' : ('다음: ' + ROUTINE[nextIdx].title);
+    document.querySelectorAll('#tab-routine input[data-ri]').forEach(function(cb){
+      cb.checked = !!arr[Number(cb.dataset.ri)];
+    });
+    const st = computeStreak();
+    $('streakNum').textContent = st + '일';
+    $('streakDesc').textContent = st > 0
+      ? '7개 항목을 모두 채운 날이 ' + st + '일 이어지고 있어요. 오늘도 채워 이어 가세요.'
+      : '7개를 모두 체크한 날이 이어지면 연속 기록이 쌓여요. 오늘 첫 날을 채워 보세요.';
+    renderHeatmap();
+  }
+
+  /* ───────────── 설정 ───────────── */
+  function renderSettings(){
+    $('swSound').checked = !!state.settings.sound;
+    $('swTts').checked = !!state.settings.tts;
+    syncPlaceUI();
+    const keys = Object.keys(state.routine).filter(function(k){ return dayCount(state.routine[k]) > 0; }).sort();
+    if (keys.length) {
+      const last = keys[keys.length - 1].split('-');
+      $('dataSummary').textContent = '기록한 날 ' + keys.length + '일 · 마지막 기록 ' + Number(last[1]) + '월 ' + Number(last[2]) + '일 · 오늘 ' + dayCount(getDayArr(todayKey())) + ' / ' + ROUTINE.length;
+    } else {
+      $('dataSummary').textContent = '아직 저장된 루틴 기록이 없어요.';
+    }
+    $('resetConfirm').hidden = true;
+    renderNotifyHint();
+  }
+
+  /* ───────────── 과학 근거 모달 ───────────── */
+  function openScience(){
+    const m = $('scienceModal');
+    if (typeof m.showModal === 'function') { if (!m.open) m.showModal(); }
+    else m.setAttribute('open', '');
+  }
+  function closeScience(){
+    const m = $('scienceModal');
+    if (typeof m.close === 'function') m.close(); else m.removeAttribute('open');
+  }
+
+  /* ───────────── 이벤트 ───────────── */
+  $('cityChips').addEventListener('click', function(e){
+    const b = e.target.closest('[data-city]'); if (!b) return;
+    state.city = b.dataset.city; save(); syncPlaceUI(); loadUV({ force: true });
+  });
+  $('btnGeo').addEventListener('click', requestGeo);
+  $('btnRefresh').addEventListener('click', function(){ toast('자외선 지수를 다시 불러오는 중이에요.'); loadUV({ force: true }); });
+  $('uvRetry').addEventListener('click', function(){ loadUV({ force: true }); });
+
+  $('skinChips').addEventListener('click', function(e){
+    const b = e.target.closest('[data-skin]'); if (!b) return;
+    state.profile.skin = (state.profile.skin === b.dataset.skin) ? null : b.dataset.skin;
+    save(); renderCalc(); renderFind();
+  });
+  $('activityChips').addEventListener('click', function(e){
+    const b = e.target.closest('[data-activity]'); if (!b) return;
+    state.profile.activity = b.dataset.activity; save(); renderCalc(); renderTimer();
+  });
+  $('doseChips').addEventListener('click', function(e){
+    const b = e.target.closest('[data-dose]'); if (!b) return;
+    state.profile.dose = b.dataset.dose; save(); renderCalc(); renderTimer();
+  });
+  $('spfChips').addEventListener('click', function(e){
+    const b = e.target.closest('[data-spf]'); if (!b) return;
+    state.profile.spf = Number(b.dataset.spf); save(); renderCalc();
+  });
+  $('toFind').addEventListener('click', function(){ showTab('find'); });
+
+  $('timerStart').addEventListener('click', startTimer);
+  $('timerStop').addEventListener('click', stopTimer);
+
+  $('tab-find').addEventListener('change', function(e){
+    const t = e.target;
+    if (!t || !t.name) return;
+    if (t.name === 'findSkin') { state.profile.skin = t.value; renderCalc(); }
+    if (t.name === 'findPref') state.profile.pref = t.value;
+    if (t.name === 'findEnv') state.profile.env = t.value;
+    save(); renderFind();
+  });
+  $('findReset').addEventListener('click', resetFind);
+  $('recSpeak').addEventListener('click', function(){
+    const ok = speak($('recSummary').textContent);
+    if (!ok) toast('이 브라우저는 음성 안내를 지원하지 않아요.');
+  });
+
+  $('tab-routine').addEventListener('change', function(e){
+    const cb = e.target.closest ? e.target.closest('input[data-ri]') : null;
+    if (!cb) return;
+    setCheck(Number(cb.dataset.ri), cb.checked);
+  });
+
+  $('swSound').addEventListener('change', function(){ state.settings.sound = this.checked; save(); if (this.checked) { ensureAudio(); chime(); } });
+  $('swTts').addEventListener('change', function(){ state.settings.tts = this.checked; save(); });
+  $('btnNotifySetting').addEventListener('click', requestNotify);
+  $('setCity').addEventListener('change', function(){
+    const v = this.value;
+    if (v === 'geo') { requestGeo(); return; }
+    state.city = v; save(); syncPlaceUI(); loadUV({ force: true });
+  });
+  $('setGeo').addEventListener('click', requestGeo);
+
+  $('btnReset').addEventListener('click', function(){ $('resetConfirm').hidden = false; });
+  $('resetNo').addEventListener('click', function(){ $('resetConfirm').hidden = true; });
+  $('resetYes').addEventListener('click', function(){
+    state.routine = {}; state.timer = null; save();
+    $('resetConfirm').hidden = true;
+    renderRoutine(); renderTimer(); renderSettings();
+    toast('루틴 기록과 타이머를 초기화했어요.');
+  });
+
+  $('btnScienceTop').addEventListener('click', openScience);
+  $('btnScience').addEventListener('click', openScience);
+  $('scienceClose').addEventListener('click', closeScience);
+  $('scienceModal').addEventListener('click', function(e){ if (e.target === this) closeScience(); });
+
+  document.querySelectorAll('.tabbar .tab').forEach(function(b){
+    b.addEventListener('click', function(){ showTab(b.dataset.tab); });
+  });
+  document.querySelector('.tabbar-in').addEventListener('keydown', function(e){
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    const i = TABS.indexOf(currentTab);
+    const ni = (i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length;
+    showTab(TABS[ni]);
+    $('tabbtn-' + TABS[ni]).focus();
+    e.preventDefault();
+  });
+
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible') {
+      tickTimer();
+      if (!$('tab-routine').hidden) renderRoutine();
+      if (!$('tab-settings').hidden) renderSettings();
+    }
+  });
+
+  /* ───────────── 시작 ───────────── */
+  function init(){
+    syncPlaceUI();
+    renderCalc();
+    renderTimer();
+    renderRoutine();
+    renderFind();
+    renderSettings();
+    const h = (location.hash || '').replace('#', '');
+    showTab(TABS.indexOf(h) >= 0 ? h : 'uv', { noScroll: true });
+    loadUV({});
+    setInterval(tickTimer, 500);
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js').catch(function(){}); });
+    }
+  }
+
+  window.__suncare = {
+    version: APP_VERSION,
+    getState: function(){ return state; },
+    effSPF: effSPF, reapplyMinutes: reapplyMinutes, recommend: recommend, speak: speak, chime: chime, todayKey: todayKey,
+    showTab: showTab
+  };
+
+  init();
+})();
+</script>
+</body>
+</html>
