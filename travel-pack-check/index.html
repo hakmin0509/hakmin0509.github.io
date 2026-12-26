@@ -1,0 +1,1862 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>여행 짐 검사기 · 여행 종류와 박수에 맞춰 짐 목록 자동 생성</title>
+<meta name="description" content="여행 종류·박수·날씨에 맞춰 짐 목록과 수량을 자동으로 만들고, 가방별 체크·출발 전 집 단속·호텔 체크아웃 재확인·기내 반입 가이드·카톡 공유까지 한곳에서. 무료, 설치 없이 바로.">
+<meta name="theme-color" content="#F2F4F6">
+<meta name="color-scheme" content="light">
+<meta property="og:title" content="여행 짐 검사기 · 여행 종류와 박수에 맞춰 짐 목록 자동 생성">
+<meta property="og:description" content="2박 3일이면 양말·속옷·상의 3벌, 해외면 여권·유심·멀티어댑터까지. 가방별로 체크하고, 출발 전 집 단속과 귀국 날 호텔 체크아웃까지 한 번에.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hakmin0509.github.io/travel-pack-check/">
+<meta property="og:locale" content="ko_KR">
+<link rel="canonical" href="https://hakmin0509.github.io/travel-pack-check/">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563EB'/%3E%3Crect x='7' y='8' width='18' height='15' rx='3.5' fill='%23fff'/%3E%3Cpath d='M12 8V7a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M11.5 15.5l3 3 6-6.5' fill='none' stroke='%232563EB' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<style>
+:root{
+  --bg:#F2F4F6;
+  --card:#FFFFFF;
+  --ink:#191F28;
+  --ink-2:#4E5968;
+  --ink-3:#5B6675;
+  --placeholder:#5F6B7A;
+  --line:rgba(25,31,40,.09);
+  --line-2:rgba(25,31,40,.18);
+  --field:#F2F4F6;
+  --accent:#2563EB;
+  --accent-strong:#1D4ED8;
+  --accent-ink:#1E40AF;
+  --accent-tint:#E8F1FE;
+  --accent-tint-2:#D9E6FD;
+  --ok:#0F7B3F;
+  --ok-tint:#E5F5EB;
+  --warn:#8A5200;
+  --warn-tint:#FCEFD2;
+  --danger:#B42318;
+  --danger-tint:#FDE8E8;
+  --slate:#364152;
+  --slate-tint:#ECEFF3;
+  --r-card:22px;
+  --r-md:14px;
+  --shadow-card:0 1px 2px rgba(25,31,40,.04), 0 10px 24px rgba(25,31,40,.06);
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --sans:Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,sans-serif;
+  --pad-x:clamp(16px,4vw,24px);
+  --container:1120px;
+}
+*,*::before,*::after{ box-sizing:border-box; }
+html{
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+  -webkit-tap-highlight-color:transparent;
+  scroll-behavior:smooth;
+}
+body{
+  margin:0;
+  min-height:100dvh;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.55;
+  word-break:keep-all;
+  overflow-wrap:break-word;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(88px + env(safe-area-inset-bottom));
+}
+@media (min-width:960px){ body{ padding-bottom:48px; } }
+h1,h2,h3,p,ul,ol,figure{ margin:0; }
+ul,ol{ padding:0; list-style:none; }
+button,input,select{ font:inherit; color:inherit; }
+button{ cursor:pointer; touch-action:manipulation; -webkit-user-select:none; user-select:none; }
+a{ color:var(--accent-ink); text-decoration-thickness:1px; text-underline-offset:2px; }
+[hidden]{ display:none !important; }
+:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+::selection{ background:var(--accent-tint-2); color:var(--ink); }
+.sr-only{ position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+
+/* ── 상단 바 ── */
+.topbar{
+  max-width:var(--container); margin:0 auto;
+  padding:calc(12px + env(safe-area-inset-top)) var(--pad-x) 4px;
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+}
+@media (min-width:960px){
+  .topbar{ position:sticky; top:0; z-index:20; background:var(--bg); padding-top:14px; padding-bottom:10px; }
+}
+.brand{
+  display:inline-flex; align-items:center; gap:10px;
+  font-size:17px; font-weight:800; letter-spacing:-.01em;
+  text-decoration:none; color:var(--ink); border-radius:10px;
+}
+.brand-mark{
+  display:grid; place-items:center; flex-shrink:0;
+  width:34px; height:34px; border-radius:10px;
+  background:var(--accent); color:#fff;
+}
+.brand-mark svg{ width:20px; height:20px; }
+
+.tabnav{ display:none; }
+@media (min-width:960px){
+  .tabnav{
+    display:flex; gap:4px; padding:4px; border-radius:999px; background:#E3E8EF;
+  }
+  .tabnav button{
+    display:inline-flex; align-items:center; gap:8px;
+    min-height:44px; padding:0 18px; border:0; border-radius:999px;
+    background:transparent; color:var(--ink-2);
+    font-size:15px; font-weight:700; white-space:nowrap;
+    transition:background-color 160ms ease, color 160ms ease;
+  }
+  .tabnav button svg{ width:18px; height:18px; }
+  .tabnav button[aria-current="page"]{ background:#fff; color:var(--accent-ink); box-shadow:0 1px 2px rgba(25,31,40,.10); }
+  @media (hover:hover) and (pointer:fine){
+    .tabnav button:not([aria-current="page"]):hover{ color:var(--ink); }
+  }
+}
+
+/* ── 하단 탭 바 (모바일) ── */
+.btmnav{
+  position:fixed; left:0; right:0; bottom:0; z-index:30;
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+  background:#fff; border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);
+  box-shadow:0 -4px 16px rgba(25,31,40,.06);
+}
+.btmnav button{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  min-height:62px; border:0; background:none; color:var(--ink-3);
+  font-size:12.5px; font-weight:600; letter-spacing:-.01em;
+  transition:color 140ms ease;
+}
+.btmnav button svg{ width:22px; height:22px; }
+.btmnav button[aria-current="page"]{ color:var(--accent); font-weight:700; }
+.btmnav button:active{ transform:scale(.96); }
+@media (min-width:960px){ .btmnav{ display:none; } }
+
+/* ── 레이아웃 ── */
+.wrap{ max-width:var(--container); margin:0 auto; padding:8px var(--pad-x) 0; }
+@media (min-width:960px){ .wrap{ padding-top:14px; } }
+.panel{ display:grid; gap:16px; }
+@media (min-width:960px){ .panel{ gap:20px; } }
+
+.card{
+  min-width:0;
+  background:var(--card); border-radius:var(--r-card);
+  padding:20px; box-shadow:var(--shadow-card);
+}
+.pack-layout > *,.pack-side > *,.pack-main > *,.leave-grid > *,.guide-grid > *,.guide-side > *,.about-grid > *{ min-width:0; }
+@media (min-width:640px){ .card{ padding:24px; } }
+.card-title{ font-size:19px; font-weight:800; letter-spacing:-.02em; line-height:1.3; }
+.card-sub{ margin-top:4px; font-size:14.5px; color:var(--ink-3); text-wrap:pretty; }
+.hint{ margin-top:10px; font-size:13.5px; line-height:1.55; color:var(--ink-3); text-wrap:pretty; }
+
+/* ── 폼 ── */
+.lbl{ display:block; font-size:13.5px; font-weight:700; color:var(--ink-2); margin-bottom:8px; }
+.input{
+  width:100%; min-height:48px; padding:0 14px;
+  border-radius:var(--r-md); border:1.5px solid transparent; background:var(--field);
+  font-size:16px; color:var(--ink);
+  transition:border-color 160ms ease, background-color 160ms ease;
+}
+.input::placeholder{ color:var(--placeholder); opacity:1; }
+.input:focus{ outline:none; border-color:var(--accent); background:#fff; box-shadow:0 0 0 3px var(--accent-tint); }
+.select{
+  min-height:48px; padding:0 34px 0 12px; max-width:100%;
+  border-radius:var(--r-md); border:1.5px solid transparent; background:var(--field);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235B6675' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 12px center;
+  -webkit-appearance:none; appearance:none;
+  font-size:14.5px; font-weight:600; color:var(--ink-2);
+  text-overflow:ellipsis;
+}
+.select:focus{ outline:none; border-color:var(--accent); background-color:#fff; box-shadow:0 0 0 3px var(--accent-tint); }
+
+/* ── 버튼 ── */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:48px; padding:0 18px; border-radius:var(--r-md);
+  border:1.5px solid transparent;
+  font-size:15.5px; font-weight:700; line-height:1.2; text-decoration:none; white-space:nowrap;
+  transition:transform 140ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.btn:active{ transform:scale(.97); }
+.btn:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
+.btn svg{ width:18px; height:18px; flex-shrink:0; }
+.btn-primary{ background:var(--accent); color:#fff; }
+.btn-soft{ background:var(--accent-tint); color:var(--accent-ink); }
+.btn-line{ background:#fff; border-color:var(--line-2); color:var(--ink); }
+.btn-danger{ background:var(--danger); color:#fff; }
+.btn-block{ width:100%; }
+.btn-sm{ min-height:44px; padding:0 14px; font-size:14.5px; border-radius:12px; }
+@media (hover:hover) and (pointer:fine){
+  .btn-primary:hover{ background:var(--accent-strong); }
+  .btn-soft:hover{ background:var(--accent-tint-2); }
+  .btn-line:hover{ border-color:var(--accent); color:var(--accent-ink); }
+  .btn-danger:hover{ background:#9B1C1C; }
+}
+.icon-btn{
+  flex-shrink:0; display:grid; place-items:center;
+  width:40px; height:44px; border:0; border-radius:10px;
+  background:transparent; color:var(--ink-3);
+  transition:transform 120ms var(--ease-out), background-color 140ms ease, color 140ms ease;
+}
+.icon-btn:active{ transform:scale(.94); }
+.icon-btn svg{ width:19px; height:19px; }
+@media (hover:hover) and (pointer:fine){
+  .icon-btn:hover{ background:var(--danger-tint); color:var(--danger); }
+}
+
+/* ── 칩 ── */
+.chips{ display:grid; gap:8px; min-width:0; }
+.chips-3{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+.chips-4{ grid-template-columns:repeat(4,minmax(0,1fr)); }
+.chip{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:0; min-height:46px; padding:0 2px; border-radius:var(--r-md);
+  border:1.5px solid var(--line); background:#fff; color:var(--ink-2);
+  font-size:13.5px; font-weight:600; letter-spacing:-.03em; white-space:nowrap;
+  transition:transform 140ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.chip:active{ transform:scale(.97); }
+.chip[aria-pressed="true"]{ background:var(--accent-tint); border-color:var(--accent); color:var(--accent-ink); font-weight:700; }
+@media (hover:hover) and (pointer:fine){
+  .chip:hover{ border-color:var(--line-2); }
+  .chip[aria-pressed="true"]:hover{ border-color:var(--accent); }
+}
+
+/* ── 여행 설정 카드 ── */
+.trip-body{ display:grid; gap:16px; margin-top:16px; }
+.stepper{ display:inline-flex; align-items:center; gap:4px; padding:4px; border-radius:16px; background:var(--field); }
+.stepper button{
+  width:44px; height:44px; border:0; border-radius:12px;
+  background:#fff; font-size:20px; font-weight:700; line-height:1; color:var(--ink);
+  box-shadow:0 1px 2px rgba(25,31,40,.08);
+  transition:transform 140ms var(--ease-out), background-color 160ms ease;
+}
+.stepper button:active{ transform:scale(.95); }
+.stepper button:disabled{ opacity:.35; box-shadow:none; background:transparent; }
+.stepper-val{ min-width:88px; text-align:center; font-size:16px; font-weight:800; font-variant-numeric:tabular-nums; }
+
+/* ── 요약 카드 ── */
+.summary-card{ scroll-margin-top:84px; }
+.sum-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+.trip-title{ font-size:21px; font-weight:800; letter-spacing:-.02em; line-height:1.3; text-wrap:balance; overflow-wrap:anywhere; }
+.trip-sub{ margin-top:4px; font-size:14px; color:var(--ink-3); }
+.pct{
+  flex-shrink:0; font-size:34px; font-weight:800; line-height:1; letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums; color:var(--accent-ink);
+}
+.pct-sign{ font-size:18px; font-weight:700; margin-left:1px; }
+.bar{ margin-top:16px; height:10px; border-radius:999px; background:#E3E8EF; overflow:hidden; }
+.bar span{ display:block; height:100%; width:0; border-radius:999px; background:var(--accent); transition:width 320ms var(--ease-out); }
+.bar-sm{ height:8px; margin-top:0; flex:1 1 auto; }
+.sum-count{ margin-top:8px; font-size:14px; color:var(--ink-3); font-variant-numeric:tabular-nums; }
+.sum-count strong{ color:var(--ink); font-weight:800; }
+.sum-count .dot{ margin:0 4px; }
+
+.bag-chips{
+  display:flex; gap:8px; overflow-x:auto;
+  margin:14px -4px 0; padding:4px;
+  scrollbar-width:none; -webkit-overflow-scrolling:touch;
+}
+.bag-chips::-webkit-scrollbar{ display:none; }
+.fchip{
+  flex:0 0 auto; display:inline-flex; align-items:center; gap:6px;
+  min-height:44px; padding:0 14px; border-radius:999px;
+  border:1.5px solid var(--line); background:#fff; color:var(--ink-2);
+  font-size:14.5px; font-weight:600; white-space:nowrap;
+  transition:transform 140ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+.fchip:active{ transform:scale(.97); }
+.fchip .n{ font-size:12.5px; font-weight:700; color:var(--ink-3); font-variant-numeric:tabular-nums; }
+.fchip[aria-pressed="true"]{ background:var(--accent-tint); border-color:var(--accent); color:var(--accent-ink); font-weight:700; }
+.fchip[aria-pressed="true"] .n{ color:var(--accent-ink); }
+@media (hover:hover) and (pointer:fine){
+  .fchip:hover{ border-color:var(--line-2); }
+  .fchip[aria-pressed="true"]:hover{ border-color:var(--accent); }
+}
+
+.sum-tools{
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 12px;
+  margin-top:10px; padding-top:14px; border-top:1px solid var(--line);
+}
+.sum-actions{ display:flex; gap:8px; flex:1 1 auto; justify-content:flex-end; }
+.sum-actions .btn{ flex:1 1 auto; min-height:44px; padding:0 12px; font-size:14.5px; }
+.switch{
+  display:inline-flex; align-items:center; gap:10px; min-height:44px;
+  font-size:14.5px; font-weight:600; color:var(--ink-2); cursor:pointer;
+}
+.switch input{ position:absolute; opacity:0; width:1px; height:1px; }
+.switch-ui{
+  position:relative; flex-shrink:0; width:44px; height:26px; border-radius:999px;
+  background:#C3CBD5; transition:background-color 180ms ease;
+}
+.switch-ui::after{
+  content:""; position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%;
+  background:#fff; box-shadow:0 1px 2px rgba(25,31,40,.25);
+  transition:transform 180ms var(--ease-out);
+}
+.switch input:checked + .switch-ui{ background:var(--accent); }
+.switch input:checked + .switch-ui::after{ transform:translateX(18px); }
+.switch input:focus-visible + .switch-ui{ outline:3px solid var(--accent); outline-offset:2px; }
+
+/* ── 짐 체크 탭 레이아웃 ── */
+.pack-layout{ display:grid; gap:16px; }
+.pack-side{ display:grid; gap:16px; }
+.pack-main{ display:grid; gap:14px; align-content:start; }
+@media (min-width:1024px){
+  .pack-layout{ grid-template-columns:minmax(0,372px) minmax(0,1fr); gap:24px; align-items:start; }
+}
+.add-card{ display:grid; gap:10px; padding:16px 20px; }
+@media (min-width:640px){ .add-card{ padding:18px 22px; } }
+.add-row{ display:flex; gap:8px; }
+.add-row .select{ flex:0 0 auto; max-width:46%; }
+.add-row .input{ flex:1 1 auto; min-width:0; min-height:48px; }
+.add-btns{ display:flex; gap:8px; }
+.add-btns .btn{ flex:1 1 0; min-width:0; min-height:44px; padding:0 6px; font-size:14px; }
+.add-btns .btn svg{ width:16px; height:16px; }
+@media (max-width:359px){ .chips-3{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:359px){
+  .add-row{ flex-wrap:wrap; }
+  .add-row .select{ flex:1 1 100%; max-width:none; }
+}
+#btnVoice.is-listening{ background:var(--accent); border-color:var(--accent); color:#fff; }
+
+.list{ display:grid; gap:14px; }
+.group{ padding:16px 20px 8px; }
+@media (min-width:640px){ .group{ padding:20px 24px 10px; } }
+.group-head{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding-bottom:8px; }
+.group-name{ font-size:16.5px; font-weight:800; letter-spacing:-.01em; }
+.group-count{ font-size:13.5px; font-weight:600; color:var(--ink-3); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.items{ display:grid; }
+.item{ display:flex; align-items:center; gap:6px; min-height:56px; padding:6px 0; border-top:1px solid var(--line); }
+.check-wrap{ flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:12px; min-height:44px; cursor:pointer; }
+.check-input{ position:absolute; opacity:0; width:1px; height:1px; }
+.check-box{
+  flex-shrink:0; display:grid; place-items:center; width:26px; height:26px;
+  border-radius:9px; border:2px solid #AEB8C4; background:#fff;
+  transition:background-color 140ms ease, border-color 140ms ease;
+}
+.check-box svg{ width:16px; height:16px; opacity:0; transition:opacity 140ms ease; }
+.check-input:checked + .check-box{ background:var(--accent); border-color:var(--accent); }
+.check-input:checked + .check-box svg{ opacity:1; }
+.check-input:focus-visible + .check-box{ outline:3px solid var(--accent); outline-offset:2px; }
+.item-text{ min-width:0; display:grid; gap:1px; }
+.item-name{ font-size:15.5px; font-weight:600; line-height:1.4; overflow-wrap:anywhere; }
+.item-note{ font-size:13px; color:var(--ink-3); line-height:1.4; }
+.check-input:checked ~ .item-text .item-name{ color:var(--ink-3); text-decoration:line-through; font-weight:500; }
+@media (hover:hover) and (pointer:fine){
+  .check-wrap:hover .check-box{ border-color:var(--accent); }
+}
+.qty{ flex-shrink:0; display:inline-flex; align-items:center; gap:2px; }
+.qty-btn{
+  width:36px; height:44px; border:0; border-radius:10px;
+  background:var(--field); color:var(--ink); font-size:18px; font-weight:700; line-height:1;
+  transition:transform 120ms var(--ease-out), background-color 140ms ease;
+}
+.qty-btn:active{ transform:scale(.94); }
+.qty-btn:disabled{ opacity:.35; }
+.qty-n{ min-width:24px; text-align:center; font-size:15px; font-weight:800; font-variant-numeric:tabular-nums; }
+@media (hover:hover) and (pointer:fine){
+  .qty-btn:not(:disabled):hover{ background:#E3E8EF; }
+}
+.empty{
+  display:grid; gap:6px; justify-items:center; text-align:center;
+  padding:28px 16px; color:var(--ink-3); font-size:14.5px;
+}
+.empty strong{ font-size:16px; color:var(--ink); font-weight:700; }
+.empty span{ max-width:46ch; text-wrap:pretty; }
+.empty-simple{ padding:14px 2px; border-top:1px solid var(--line); font-size:14px; color:var(--ink-3); }
+
+/* ── 출발·귀국 탭 ── */
+.leave-grid{ display:grid; gap:16px; }
+@media (min-width:900px){
+  .leave-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; align-items:start; }
+}
+.leave-card .mini-row{ display:flex; align-items:center; gap:12px; margin-top:14px; }
+.mini-count{ flex-shrink:0; font-size:13.5px; font-weight:700; color:var(--ink-2); font-variant-numeric:tabular-nums; }
+.tip-line{
+  margin-top:12px; padding:12px 14px; border-radius:var(--r-md);
+  background:var(--accent-tint); color:var(--accent-ink);
+  font-size:14px; line-height:1.5; text-wrap:pretty;
+}
+.tip-line strong{ display:block; font-weight:800; margin-bottom:2px; }
+.add-inline{ display:flex; gap:8px; padding-top:12px; margin-top:4px; border-top:1px solid var(--line); }
+.add-inline .input{ flex:1 1 auto; min-width:0; min-height:44px; font-size:15px; }
+.add-inline .btn{ flex-shrink:0; min-height:44px; padding:0 14px; font-size:14.5px; }
+
+/* ── 기내·가이드 탭 ── */
+.guide-grid{ display:grid; gap:16px; }
+@media (min-width:1024px){
+  .guide-grid{ grid-template-columns:minmax(0,1fr) minmax(0,360px); gap:20px; align-items:start; }
+}
+.guide-side{ display:grid; gap:16px; }
+.search-box{ position:relative; }
+.search-box .input{ padding-left:42px; }
+.search-box svg{ position:absolute; left:14px; top:50%; width:19px; height:19px; color:var(--ink-3); transform:translateY(-50%); pointer-events:none; }
+.quick-row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.quick-row .fchip{ min-height:44px; padding:0 12px; font-size:13.5px; }
+.guide-status{ margin-top:12px; font-size:13.5px; font-weight:600; color:var(--ink-3); }
+.guides{ display:grid; margin-top:4px; }
+.g-item{ border-top:1px solid var(--line); }
+.g-item summary{
+  display:flex; align-items:center; gap:10px; min-height:60px; padding:10px 2px;
+  cursor:pointer; list-style:none;
+}
+.g-item summary::-webkit-details-marker{ display:none; }
+.g-name{ flex:1 1 auto; min-width:0; font-size:16px; font-weight:700; line-height:1.4; }
+.g-chev{ flex-shrink:0; width:18px; height:18px; color:var(--ink-3); transition:transform 180ms var(--ease-out); }
+.g-item[open] .g-chev{ transform:rotate(180deg); }
+.g-body{ padding:0 2px 16px; font-size:14.5px; line-height:1.68; color:var(--ink-2); text-wrap:pretty; }
+.badge{
+  flex-shrink:0; display:inline-flex; align-items:center;
+  min-height:26px; padding:0 9px; border-radius:999px;
+  font-size:12.5px; font-weight:700; white-space:nowrap;
+}
+.tone-blue{ background:var(--accent-tint); color:var(--accent-ink); }
+.tone-green{ background:var(--ok-tint); color:var(--ok); }
+.tone-amber{ background:var(--warn-tint); color:var(--warn); }
+.tone-red{ background:var(--danger-tint); color:var(--danger); }
+.tone-slate{ background:var(--slate-tint); color:var(--slate); }
+.caution-list{ display:grid; gap:8px; margin-top:14px; }
+.caution-list li{ position:relative; padding-left:14px; font-size:14.5px; line-height:1.6; color:var(--ink-2); text-wrap:pretty; }
+.caution-list li::before{ content:""; position:absolute; left:2px; top:9px; width:5px; height:5px; border-radius:50%; background:var(--accent); }
+.caution-title{ display:flex; align-items:center; gap:8px; font-size:15.5px; font-weight:800; }
+.caution-block + .caution-block{ margin-top:18px; padding-top:18px; border-top:1px solid var(--line); }
+.source-note{ margin-top:14px; font-size:13px; line-height:1.6; color:var(--ink-3); text-wrap:pretty; }
+
+/* ── 근거·설정 탭 ── */
+.about-grid{ display:grid; gap:16px; }
+@media (min-width:1024px){
+  .about-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; align-items:start; }
+  .about-grid .card-wide{ grid-column:1 / -1; }
+}
+.papers{ display:grid; gap:14px; margin-top:14px; }
+.paper{ padding-top:14px; border-top:1px solid var(--line); }
+.paper:first-child{ border-top:0; padding-top:0; }
+.paper h3{ font-size:15.5px; font-weight:700; line-height:1.45; text-wrap:pretty; }
+.paper h3 a{ color:var(--ink); text-decoration-color:var(--line-2); }
+@media (hover:hover) and (pointer:fine){ .paper h3 a:hover{ text-decoration-color:var(--accent); color:var(--accent-ink); } }
+.paper-meta{ margin-top:3px; font-size:13px; color:var(--ink-3); }
+.paper-find{ margin-top:6px; font-size:14.5px; line-height:1.6; color:var(--ink-2); text-wrap:pretty; }
+.paper-find strong{ color:var(--ink); font-weight:700; }
+.oss-list{ display:grid; gap:18px; margin-top:14px; }
+.oss-row h3{ font-size:15px; font-weight:700; }
+.oss-row h3 a{ color:var(--ink); text-decoration-color:var(--line-2); }
+.oss-row p{ margin-top:3px; font-size:14px; color:var(--ink-2); line-height:1.55; }
+.oss-meta{ font-size:13px !important; color:var(--ink-3) !important; }
+.btn-row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.tpl-list{ display:grid; margin-top:6px; }
+.tpl-item{
+  display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px;
+  padding:10px 0; border-top:1px solid var(--line);
+}
+.tpl-info{ flex:1 1 180px; min-width:0; display:grid; gap:1px; }
+.tpl-info strong{ font-size:15px; font-weight:700; overflow-wrap:anywhere; }
+.tpl-info span{ font-size:13px; color:var(--ink-3); font-variant-numeric:tabular-nums; }
+.tpl-acts{ display:flex; align-items:center; gap:4px; flex-shrink:0; }
+.tpl-empty{ padding:12px 0 2px; font-size:14px; color:var(--ink-3); border-top:1px solid var(--line); line-height:1.55; }
+.info-list{ display:grid; gap:10px; margin-top:12px; }
+.info-list li{ position:relative; padding-left:14px; font-size:14.5px; line-height:1.6; color:var(--ink-2); text-wrap:pretty; }
+.info-list li::before{ content:""; position:absolute; left:2px; top:9px; width:5px; height:5px; border-radius:50%; background:var(--accent); }
+.about-note{ margin-top:12px; font-size:13.5px; line-height:1.6; color:var(--ink-3); text-wrap:pretty; }
+
+/* ── 푸터 ── */
+.foot{ max-width:var(--container); margin:28px auto 0; padding:20px var(--pad-x) 8px; }
+.foot p{ font-size:13px; line-height:1.6; color:var(--ink-3); }
+
+/* ── 다이얼로그 ── */
+dialog.dlg{
+  border:0; padding:0; width:min(560px,calc(100vw - 32px));
+  max-height:min(760px,calc(100dvh - 48px));
+  border-radius:22px; background:#fff; color:var(--ink);
+  box-shadow:0 24px 60px rgba(16,24,40,.28);
+  opacity:0; transform:scale(.96);
+  transition:opacity 220ms var(--ease-out), transform 220ms var(--ease-out), overlay 220ms allow-discrete, display 220ms allow-discrete;
+}
+dialog.dlg[open]{ opacity:1; transform:none; }
+@starting-style{ dialog.dlg[open]{ opacity:0; transform:scale(.96); } }
+dialog.dlg::backdrop{
+  background:rgba(16,24,40,.46); opacity:0;
+  transition:opacity 220ms var(--ease-out), overlay 220ms allow-discrete, display 220ms allow-discrete;
+}
+dialog.dlg[open]::backdrop{ opacity:1; }
+@starting-style{ dialog.dlg[open]::backdrop{ opacity:0; } }
+.dlg-sm{ width:min(420px,calc(100vw - 32px)); }
+.dlg-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:20px 16px 0 24px; }
+.dlg-title{ font-size:19px; font-weight:800; letter-spacing:-.02em; line-height:1.35; padding:22px 24px 0; }
+.dlg-head .dlg-title{ padding:0; }
+.dlg-body{ padding:14px 24px 20px; font-size:15px; line-height:1.65; color:var(--ink-2); overflow-y:auto; max-height:calc(100dvh - 210px); }
+.dlg-text{ font-size:15px; line-height:1.65; }
+.dlg-foot{ display:flex; gap:8px; justify-content:flex-end; padding:0 24px 22px; }
+.dlg-foot .btn{ min-width:96px; }
+.dlg-sm .dlg-foot{ padding-top:4px; }
+.dlg-sm .dlg-foot .btn{ flex:1 1 0; }
+.oss-detail + .oss-detail{ margin-top:16px; padding-top:16px; border-top:1px solid var(--line); }
+.oss-detail h3{ font-size:16px; font-weight:800; }
+.oss-detail p{ margin-top:5px; font-size:14.5px; line-height:1.65; text-wrap:pretty; }
+
+/* ── 토스트 ── */
+.toast{
+  position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); z-index:60;
+  max-width:calc(100vw - 32px); padding:12px 16px; border-radius:14px;
+  background:#191F28; color:#fff; font-size:14.5px; font-weight:600; line-height:1.45; text-align:center;
+  opacity:0; transform:translate(-50%,12px); pointer-events:none;
+  transition:opacity 240ms ease, transform 240ms var(--ease-out);
+}
+.toast.show{ opacity:1; transform:translate(-50%,0); }
+@media (min-width:960px){ .toast{ bottom:28px; } }
+
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  .btn:active,.icon-btn:active,.chip:active,.fchip:active,.stepper button:active,.qty-btn:active,.btmnav button:active{ transform:none; }
+  dialog.dlg{ transform:none; }
+  dialog.dlg[open]{ transform:none; }
+  .toast{ transform:translate(-50%,0); }
+  .bar span{ transition:none; }
+  .switch-ui::after{ transition:none; }
+  .g-chev{ transition:none; }
+  @starting-style{ dialog.dlg[open]{ opacity:0; transform:none; } }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="./" aria-label="여행 짐 검사기 홈">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="3.2" fill="currentColor"/><path d="M9 7V5.6A1.6 1.6 0 0 1 10.6 4h2.8A1.6 1.6 0 0 1 15 5.6V7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M9 12.6l2.1 2.1 3.9-4" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </span>
+    여행 짐 검사기
+  </a>
+  <nav class="tabnav" aria-label="화면 이동">
+    <button type="button" data-act="tab" data-tab="pack" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M9 3.2h6v3H9z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.6 12.2l2.1 2.1 4.4-4.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      짐 체크
+    </button>
+    <button type="button" data-act="tab" data-tab="leave">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 20.5V5a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 17.5 5v15.5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 20.5h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="14.4" cy="12.6" r="1.1" fill="currentColor"/></svg>
+      출발·귀국
+    </button>
+    <button type="button" data-act="tab" data-tab="guide">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.5 3.5L10.5 13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20.5 3.5l-6.6 17-3.4-7-7-3.4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      기내·가이드
+    </button>
+    <button type="button" data-act="tab" data-tab="about">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.6" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor"/></svg>
+      근거·설정
+    </button>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <!-- ══════════ 1. 짐 체크 ══════════ -->
+  <section class="panel" id="panel-pack" aria-label="짐 체크">
+    <div class="pack-layout">
+      <div class="pack-side">
+
+        <section class="card trip-card" aria-labelledby="tripCardTitle">
+          <h2 class="card-title" id="tripCardTitle">여행 설정</h2>
+          <div class="trip-body">
+            <div>
+              <label class="lbl" for="tripName">여행 이름</label>
+              <input class="input" id="tripName" type="text" maxlength="40" placeholder="예: 제주 2박 3일 가족여행" autocomplete="off" enterkeyhint="done">
+            </div>
+            <div>
+              <span class="lbl" id="typeLbl">여행 종류</span>
+              <div class="chips chips-3" role="group" aria-labelledby="typeLbl" id="typeChips">
+                <button type="button" class="chip" data-act="type" data-type="domestic" aria-pressed="false">국내 여행</button>
+                <button type="button" class="chip" data-act="type" data-type="overseas" aria-pressed="false">해외 여행</button>
+                <button type="button" class="chip" data-act="type" data-type="business" aria-pressed="false">비즈니스 출장</button>
+                <button type="button" class="chip" data-act="type" data-type="camping" aria-pressed="false">캠핑·차박</button>
+                <button type="button" class="chip" data-act="type" data-type="water" aria-pressed="false">물놀이·휴양</button>
+                <button type="button" class="chip" data-act="type" data-type="kids" aria-pressed="false">아이 동반</button>
+              </div>
+            </div>
+            <div>
+              <span class="lbl" id="nightsLbl">몇 박 며칠</span>
+              <div class="stepper" role="group" aria-labelledby="nightsLbl">
+                <button type="button" id="nightsDec" data-act="nights-dec" aria-label="하루 줄이기">−</button>
+                <output class="stepper-val" id="nightsVal" aria-live="polite">2박 3일</output>
+                <button type="button" id="nightsInc" data-act="nights-inc" aria-label="하루 늘리기">+</button>
+              </div>
+            </div>
+            <div>
+              <span class="lbl" id="weatherLbl">날씨</span>
+              <div class="chips chips-4" role="group" aria-labelledby="weatherLbl" id="weatherChips">
+                <button type="button" class="chip" data-act="weather" data-weather="hot" aria-pressed="false">더움</button>
+                <button type="button" class="chip" data-act="weather" data-weather="cool" aria-pressed="false">선선함</button>
+                <button type="button" class="chip" data-act="weather" data-weather="cold" aria-pressed="false">추움</button>
+                <button type="button" class="chip" data-act="weather" data-weather="rain" aria-pressed="false">비 예보</button>
+              </div>
+            </div>
+            <div>
+              <button type="button" class="btn btn-primary btn-block" data-act="generate">짐 목록 자동 생성</button>
+              <p class="hint">여행 종류·박수·날씨로 수량을 계산합니다. 직접 추가한 항목은 그대로 남아요.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card summary-card" id="summaryCard" aria-labelledby="tripTitle">
+          <div class="sum-head">
+            <div>
+              <h2 class="trip-title" id="tripTitle">제주 2박 3일 가족여행</h2>
+              <p class="trip-sub" id="tripSub">국내 여행 · 2박 3일</p>
+            </div>
+            <p class="pct" aria-hidden="true"><span id="pctNum">0</span><span class="pct-sign">%</span></p>
+          </div>
+          <div class="bar" id="progressBar" role="progressbar" aria-label="짐 챙긴 비율" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="barFill"></span></div>
+          <p class="sum-count"><strong id="doneCount">0 / 0 완료</strong><span class="dot">·</span><span id="leftCount">0개 남음</span></p>
+          <div class="bag-chips" id="bagChips" role="group" aria-label="가방별로 보기"></div>
+          <div class="sum-tools">
+            <label class="switch"><input type="checkbox" id="hideDone"><span class="switch-ui" aria-hidden="true"></span><span>미완료만 보기</span></label>
+            <div class="sum-actions">
+              <button type="button" class="btn btn-soft" data-act="share">카톡으로 공유</button>
+              <button type="button" class="btn btn-line" data-act="copy" aria-label="체크리스트 텍스트만 복사">복사</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <div class="pack-main">
+        <form class="card add-card" id="addForm" aria-label="짐 직접 추가">
+          <div class="add-row">
+            <label class="sr-only" for="addBag">넣을 가방</label>
+            <select class="select" id="addBag"></select>
+            <label class="sr-only" for="addInput">짐 이름</label>
+            <input class="input" id="addInput" type="text" maxlength="30" placeholder="직접 추가 (예: 우비, 셀카봉)" autocomplete="off" enterkeyhint="done">
+          </div>
+          <div class="add-btns">
+            <button type="submit" class="btn btn-line">목록에 추가</button>
+            <button type="button" class="btn btn-line" id="btnVoice" data-act="voice" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span class="vo-label">말로 짐 추가</span>
+            </button>
+          </div>
+        </form>
+        <div class="list" id="packList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 2. 출발·귀국 ══════════ -->
+  <section class="panel" id="panel-leave" aria-label="출발·귀국 체크" hidden>
+    <div class="leave-grid">
+      <section class="card leave-card" aria-labelledby="houseTitle">
+        <h2 class="card-title" id="houseTitle">출발 전 집 단속</h2>
+        <p class="card-sub">문 잠그고 나서기 전에 하나씩 확인합니다.</p>
+        <div class="mini-row">
+          <div class="bar bar-sm" role="progressbar" aria-label="출발 전 집 단속 완료율" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="houseBar"><span id="houseFill"></span></div>
+          <p class="mini-count" id="houseCount">0 / 0 완료</p>
+        </div>
+        <ul class="items" id="houseList"></ul>
+        <form class="add-inline" id="houseForm">
+          <label class="sr-only" for="houseInput">집 단속 항목 추가</label>
+          <input class="input" id="houseInput" type="text" maxlength="30" placeholder="직접 추가 (예: 정수기 전원 끄기)" autocomplete="off" enterkeyhint="done">
+          <button type="submit" class="btn btn-line">추가</button>
+        </form>
+      </section>
+
+      <section class="card leave-card" aria-labelledby="hotelTitle">
+        <h2 class="card-title" id="hotelTitle">호텔 체크아웃 재확인</h2>
+        <p class="card-sub">귀국 날, 방 문을 닫기 전에 3분만 훑습니다.</p>
+        <p class="tip-line"><strong>가장 많이 두고 오는 다섯 가지</strong> 충전기 · 여권·지갑 · 세면파우치 · 금고 안 물건 · 수건 사이 옷</p>
+        <div class="mini-row">
+          <div class="bar bar-sm" role="progressbar" aria-label="호텔 체크아웃 재확인 완료율" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hotelBar"><span id="hotelFill"></span></div>
+          <p class="mini-count" id="hotelCount">0 / 0 완료</p>
+        </div>
+        <ul class="items" id="hotelList"></ul>
+        <form class="add-inline" id="hotelForm">
+          <label class="sr-only" for="hotelInput">호텔 체크아웃 항목 추가</label>
+          <input class="input" id="hotelInput" type="text" maxlength="30" placeholder="직접 추가 (예: 보조배터리 콘센트)" autocomplete="off" enterkeyhint="done">
+          <button type="submit" class="btn btn-line">추가</button>
+        </form>
+      </section>
+    </div>
+  </section>
+
+  <!-- ══════════ 3. 기내·가이드 ══════════ -->
+  <section class="panel" id="panel-guide" aria-label="기내 반입 가이드" hidden>
+    <div class="guide-grid">
+      <div class="guide-main">
+        <section class="card" aria-labelledby="guideTitle">
+          <h2 class="card-title" id="guideTitle">기내 반입 빠른 검색</h2>
+          <p class="card-sub">품목 이름을 넣으면 기내 휴대·위탁 가능 여부를 바로 보여 줍니다.</p>
+          <div class="search-box" style="margin-top:14px">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.6" stroke="currentColor" stroke-width="1.9"/><path d="M16 16l4.4 4.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            <label class="sr-only" for="guideSearch">기내 반입 품목 검색</label>
+            <input class="input" id="guideSearch" type="search" placeholder="예: 보조배터리, 치약, 가위" autocomplete="off" enterkeyhint="search">
+          </div>
+          <div class="quick-row" role="group" aria-label="빠른 검색어">
+            <button type="button" class="fchip" data-act="guide-q" data-q="보조배터리">보조배터리</button>
+            <button type="button" class="fchip" data-act="guide-q" data-q="액체">액체류</button>
+            <button type="button" class="fchip" data-act="guide-q" data-q="라이터">라이터</button>
+            <button type="button" class="fchip" data-act="guide-q" data-q="전자담배">전자담배</button>
+            <button type="button" class="fchip" data-act="guide-q" data-q="가위">가위</button>
+          </div>
+          <p class="guide-status" id="guideStatus" role="status" aria-live="polite"></p>
+          <div class="guides" id="guideList"></div>
+        </section>
+      </div>
+
+      <div class="guide-side">
+        <section class="card" aria-labelledby="cautionTitle">
+          <h2 class="card-title" id="cautionTitle">동계·해외 주의사항</h2>
+          <div class="caution-block" style="margin-top:14px">
+            <h3 class="caution-title"><span class="badge tone-blue">겨울·동계</span></h3>
+            <ul class="caution-list">
+              <li>두꺼운 외투는 기내에서 덮거나 베개로 쓸 수 있게 손에 들고 타면 캐리어 자리가 남습니다.</li>
+              <li>기내는 건조합니다. 립밤·보습제는 100ml 이하 용기로 지퍼백에 넣으세요.</li>
+              <li>핫팩을 부칠 때는 항공사 규정을 확인하세요. 항공사마다 위탁 허용 여부가 다릅니다.</li>
+              <li>패딩·기모 옷은 압축팩에 넣으면 부피를 절반 가까이 줄일 수 있습니다.</li>
+            </ul>
+          </div>
+          <div class="caution-block">
+            <h3 class="caution-title"><span class="badge tone-amber">해외 여행</span></h3>
+            <ul class="caution-list">
+              <li>여권 유효기간이 6개월 이상 남았는지 확인하세요. 나라마다 요구 기간이 다릅니다.</li>
+              <li>유심·eSIM은 출국 전에 개통 상태를 확인하세요.</li>
+              <li>보조배터리는 1인 2개, 개당 160Wh 이하까지만 기내에 들고 탈 수 있습니다.</li>
+              <li>면세점에서 산 액체류는 전용 봉투를 최종 목적지까지 열지 마세요.</li>
+              <li>귀국할 때 육류·과일·채소·가공식품은 검역 대상입니다. 신고 대상인지 확인하세요.</li>
+            </ul>
+          </div>
+          <p class="source-note">출처: 인천국제공항 제한물품 안내(airport.kr), 국토교통부 보도자료(2025-02-13, 2026-04-08), 항공보안365(avsec365.or.kr). 규정은 항공사와 공항에 따라 달라질 수 있으니 출발 전 이용 항공사 안내를 꼭 확인하세요.</p>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 4. 근거·설정 ══════════ -->
+  <section class="panel" id="panel-about" aria-label="근거와 설정" hidden>
+    <div class="about-grid">
+
+      <section class="card card-wide" aria-labelledby="papersTitle">
+        <h2 class="card-title" id="papersTitle">설계 근거 — 논문 6편</h2>
+        <p class="card-sub">목록을 외우지 않고 눈앞에 두는 일, 출발 전에 미리 아는 일이 왜 도움이 되는지 살펴본 연구들입니다.</p>
+        <ol class="papers">
+          <li class="paper">
+            <h3><a href="https://pubmed.ncbi.nlm.nih.gov/40500483/" target="_blank" rel="noopener">Meta-analytic investigations of the effect of cognitive offloading on memory-based task performance and interindividual variability</a></h3>
+            <p class="paper-meta">Burnett, L. K., &amp; Richmond, L. L. (2025) · Memory &amp; Cognition · PMID 40500483 · doi:10.3758/s13421-025-01743-8</p>
+            <p class="paper-find"><strong>기억해야 할 일을 밖으로 꺼내 두면</strong> 기억 과제 수행이 좋아지고 사람마다의 편차가 줄었습니다(메타분석). <strong>적용:</strong> 짐 목록을 머리에 두지 않고 화면에 띄워 체크합니다.</p>
+          </li>
+          <li class="paper">
+            <h3><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6889107/" target="_blank" rel="noopener">Confidence guides spontaneous cognitive offloading</a></h3>
+            <p class="paper-meta">Boldt, A., &amp; Gilbert, S. J. (2019) · Cognitive Research: Principles and Implications, 4, 45 · PMC6889107 · doi:10.1186/s41235-019-0195-y</p>
+            <p class="paper-find">외부 리마인더를 쓸 수 있게 된 뒤 지연된 할 일 수행률이 <strong>82.7%에서 88.1%</strong>로 올랐습니다(p&lt;0.001). 기억에 자신 없을수록 사람들은 더 자주 외부에 맡겼습니다. <strong>적용:</strong> 출발 전 집 단속과 호텔 체크아웃을 따로 떼어 체크리스트로 둡니다.</p>
+          </li>
+          <li class="paper">
+            <h3><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5963085/" target="_blank" rel="noopener">Providing Japanese health care information for international visitors: digital animation intervention</a></h3>
+            <p class="paper-meta">Nishikawa, M., Yamanaka, M., Kiriya, J., &amp; Jimba, M. (2018) · BMC Health Services Research, 18, 373 · PMC5963085 · doi:10.1186/s12913-018-3191-x</p>
+            <p class="paper-find">출국 전 4분짜리 안내를 본 국제 방문객은 불안 점수가 유의하게 내려갔습니다(Mari Meter-X 중앙값 −5 대 0, STAI-Y −3 대 0, p&lt;0.001). <strong>적용:</strong> 기내 반입 규정을 공항에서가 아니라 출발 전에 검색 한 번으로 봅니다.</p>
+          </li>
+          <li class="paper">
+            <h3><a href="https://www.kci.go.kr/kciportal/landing/article.kci?arti_id=ART003380450" target="_blank" rel="noopener">생성형AI 기반 여행계획수립이 여행계획 만족도와 지속사용의도에 미치는 영향: 의사결정 효율성과 인지적 과부하의 이중매개효과</a></h3>
+            <p class="paper-meta">정은유 (2026) · 호텔리조트연구, 25(4), 151–168 · 창신대학교 · KCI ART003380450</p>
+            <p class="paper-find">성인 320명 조사에서 AI 여행 계획은 의사결정 효율(β=.507)과 인지적 과부하(β=.338)를 함께 높였고, 효율은 만족도를 올렸지만(β=.569) 과부하는 만족도를 낮췄습니다(β=−.393). <strong>적용:</strong> 고르는 수고는 자동 생성으로 줄이고, 결과는 한 화면의 짧은 목록으로 보여 줍니다.</p>
+          </li>
+          <li class="paper">
+            <h3><a href="https://doi.org/10.1016/j.jhtm.2021.11.003" target="_blank" rel="noopener">The role of mobility apps in memorable tourism experiences of Korean tourists: Stress-coping theory perspective</a></h3>
+            <p class="paper-meta">Kim, H., Koo, C., &amp; Chung, N. (2021) · Journal of Hospitality and Tourism Management, 49, 548–557 · 경희대학교 · doi:10.1016/j.jhtm.2021.11.003</p>
+            <p class="paper-find">한국 관광객의 <strong>기억에 남는 여행 경험</strong>에서 모빌리티 앱의 역할을 스트레스 대처 이론으로 분석한 연구입니다. <strong>적용:</strong> 여행 전 짐뿐 아니라 귀국 날 호텔에서 두고 오는 물건과 출발 전 집 단속까지 한 앱에서 다룹니다.</p>
+          </li>
+          <li class="paper">
+            <h3><a href="https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003305900" target="_blank" rel="noopener">시니어 관광객의 관광 애플리케이션 사용 저해요인에 관한 연구</a></h3>
+            <p class="paper-meta">차남희 (2026) · 바른역사학술원, 10(1), 435–463 · 경기대 관광전문대학원 · KCI ART003305900</p>
+            <p class="paper-find">55세 이상 관광객 243명을 조사한 결과, 앱 사용을 가장 크게 막는 요인은 <strong>인지부하(β=−.490)</strong>였습니다. <strong>적용:</strong> 큰 버튼, 짧은 목록, 한 화면에 한 가지 일을 두었습니다.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="card" aria-labelledby="ossTitle">
+        <h2 class="card-title" id="ossTitle">참고한 오픈소스</h2>
+        <p class="card-sub">여행 종류·기간에 따른 자동 목록과 가방별 정리 구조를 세 오픈소스에서 참고했습니다. 코드는 그대로 쓰지 않았습니다.</p>
+        <div class="oss-list">
+          <div class="oss-row">
+            <h3><a href="https://github.com/Josh-Approved/packing-list" target="_blank" rel="noopener">Josh-Approved/packing-list</a></h3>
+            <p class="oss-meta">MIT License · TypeScript (Expo)</p>
+            <p>여행 기간과 종류를 고르면 수량이 붙은 짐 목록을 만들어 줍니다.</p>
+          </div>
+          <div class="oss-row">
+            <h3><a href="https://github.com/junkdrawerworks/carry-on" target="_blank" rel="noopener">junkdrawerworks/carry-on</a></h3>
+            <p class="oss-meta">MIT License · JavaScript</p>
+            <p>가방별로 나눈 목록과 ‘집을 나서기 전’, ‘호텔을 나설 때’ 두 가지 할 일 목록을 둡니다.</p>
+          </div>
+          <div class="oss-row">
+            <h3><a href="https://github.com/Steellow/pack-buddy" target="_blank" rel="noopener">Steellow/pack-buddy</a></h3>
+            <p class="oss-meta">라이선스 표기 없음 · JavaScript</p>
+            <p>카테고리별 체크리스트와 JSON 내보내기·불러오기 구조를 참고했습니다.</p>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-soft btn-sm" data-act="oss-open">3곳 자세히 보기</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="tplTitle">
+        <h2 class="card-title" id="tplTitle">내 템플릿</h2>
+        <p class="card-sub">지금 여행 설정과 짐 목록을 이름 붙여 저장해 두면 다음 여행에서 한 번에 불러옵니다.</p>
+        <form class="add-inline" id="tplForm" style="margin-top:14px">
+          <label class="sr-only" for="tplName">템플릿 이름</label>
+          <input class="input" id="tplName" type="text" maxlength="30" placeholder="템플릿 이름 (예: 제주 가족여행)" autocomplete="off" enterkeyhint="done">
+          <button type="submit" class="btn btn-soft">템플릿으로 저장</button>
+        </form>
+        <ul class="tpl-list" id="tplList"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="backupTitle">
+        <h2 class="card-title" id="backupTitle">백업·초기화</h2>
+        <p class="card-sub">기기를 바꾸거나 브라우저를 지우기 전에 JSON 파일로 내려받아 두세요.</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-line btn-sm" data-act="export">JSON 내보내기</button>
+          <button type="button" class="btn btn-line btn-sm" data-act="import">JSON 가져오기</button>
+          <input type="file" id="importFile" accept=".json,application/json" class="sr-only" aria-label="백업 JSON 파일 고르기">
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-danger btn-sm" data-act="reset">전체 초기화</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="privacyTitle">
+        <h2 class="card-title" id="privacyTitle">개인정보 안내</h2>
+        <ul class="info-list">
+          <li>여행 이름, 짐 목록, 체크 상태, 템플릿은 이 기기의 브라우저 저장소(localStorage)에만 저장됩니다. 서버로 보내지 않습니다.</li>
+          <li>회원가입도, 광고도, 이용 기록 수집도 없습니다.</li>
+          <li>‘카톡으로 공유’는 버튼을 누를 때만 공유 시트를 열거나 텍스트를 클립보드에 복사합니다.</li>
+          <li>‘말로 짐 추가’는 버튼을 누를 때만 브라우저 음성 인식을 쓰고, 브라우저가 지원하지 않으면 직접 입력으로 안내합니다.</li>
+        </ul>
+        <p class="about-note">기내 반입 규정은 참고용 안내입니다. 최종 기준은 출발 전 이용 항공사와 공항 안내를 확인하세요.</p>
+      </section>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <p>여행 짐 검사기 · 모든 기록은 이 기기에만 저장됩니다. · <a href="./intro.html">소개 페이지</a> · <a href="https://hakmin0509.github.io/apps/">앱 모음</a></p>
+</footer>
+
+<nav class="btmnav" aria-label="화면 이동">
+  <button type="button" data-act="tab" data-tab="pack" aria-current="page">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M9 3.2h6v3H9z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.6 12.2l2.1 2.1 4.4-4.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    짐 체크
+  </button>
+  <button type="button" data-act="tab" data-tab="leave">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 20.5V5a1.5 1.5 0 0 1 1.5-1.5h8A1.5 1.5 0 0 1 17.5 5v15.5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 20.5h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="14.4" cy="12.6" r="1.1" fill="currentColor"/></svg>
+    출발·귀국
+  </button>
+  <button type="button" data-act="tab" data-tab="guide">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.5 3.5L10.5 13.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20.5 3.5l-6.6 17-3.4-7-7-3.4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+    기내·가이드
+  </button>
+  <button type="button" data-act="tab" data-tab="about">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.6" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v5.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor"/></svg>
+    근거·설정
+  </button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 참고 오픈소스 상세 -->
+<dialog class="dlg" id="dlgOss" aria-labelledby="dlgOssTitle">
+  <div class="dlg-head">
+    <h2 class="dlg-title" id="dlgOssTitle">참고한 오픈소스 3곳</h2>
+    <button type="button" class="icon-btn" data-act="dlg-close" aria-label="닫기">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="dlg-body">
+    <div class="oss-detail">
+      <h3><a href="https://github.com/Josh-Approved/packing-list" target="_blank" rel="noopener">Josh-Approved/packing-list</a></h3>
+      <p class="paper-meta">MIT License · TypeScript(Expo) · iPhone·Android 앱</p>
+      <p>가는 기간과 여행 종류(해변·출장·등산·추위·아이 동반)를 고르면 “하루 한 켤레 양말”, “여권 하나”처럼 수량이 붙은 목록을 만들어 줍니다. 사람별로 짐을 나누고, 계정 없이 기기에만 저장하는 구조를 참고했습니다. 이 앱의 ‘여행 종류 6종 + 박수별 수량 자동 계산’이 같은 출발점입니다.</p>
+    </div>
+    <div class="oss-detail">
+      <h3><a href="https://github.com/junkdrawerworks/carry-on" target="_blank" rel="noopener">junkdrawerworks/carry-on</a></h3>
+      <p class="paper-meta">MIT License · JavaScript · 웹 앱</p>
+      <p>짐을 가방별로 묶어 두고, ‘집을 나서기 전 할 일’과 ‘호텔을 나설 때’ 두 가지 할 일 목록을 따로 둡니다. 보조배터리에 “기내 휴대만, 위탁 불가” 같은 짧은 메모를 붙여 두는 방식도 여기서 가져왔습니다. 이 앱의 ‘출발 전 집 단속·호텔 체크아웃 재확인’ 탭이 그 구조를 따랐습니다.</p>
+    </div>
+    <div class="oss-detail">
+      <h3><a href="https://github.com/Steellow/pack-buddy" target="_blank" rel="noopener">Steellow/pack-buddy</a></h3>
+      <p class="paper-meta">라이선스 표기 없음 · JavaScript · 웹 앱</p>
+      <p>카테고리별 체크리스트, 편집 모드와 사용 모드 전환, JSON 내보내기·불러오기를 갖춘 가벼운 웹 앱입니다. 라이선스 표기가 없어 코드는 쓰지 않았고, ‘카테고리로 나눈 목록 + JSON 백업’이라는 구성만 참고했습니다.</p>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn btn-soft" data-act="dlg-close">닫기</button>
+  </div>
+</dialog>
+
+<!-- 확인 -->
+<dialog class="dlg dlg-sm" id="dlgConfirm" aria-labelledby="cfTitle">
+  <h2 class="dlg-title" id="cfTitle">확인</h2>
+  <div class="dlg-body">
+    <p class="dlg-text" id="cfBody"></p>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn btn-line" data-act="dlg-close">취소</button>
+    <button type="button" class="btn btn-danger" id="cfOk">확인</button>
+  </div>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+
+var KEY = 'travel-pack-check-v1';
+var BAGS = [
+  { id:'docs', name:'서류·지갑' },
+  { id:'clothes', name:'의류·속옷' },
+  { id:'toilet', name:'세면·상비약' },
+  { id:'tech', name:'전자기기' },
+  { id:'etc', name:'기타·취미' }
+];
+var BAG_NAME = {}; BAGS.forEach(function(b){ BAG_NAME[b.id] = b.name; });
+var TYPES = [
+  { id:'domestic', name:'국내 여행' },
+  { id:'overseas', name:'해외 여행' },
+  { id:'business', name:'비즈니스 출장' },
+  { id:'camping', name:'캠핑·차박' },
+  { id:'water', name:'물놀이·휴양' },
+  { id:'kids', name:'아이 동반' }
+];
+var TYPE_NAME = {}; TYPES.forEach(function(t){ TYPE_NAME[t.id] = t.name; });
+var WEATHERS = [
+  { id:'hot', name:'더움' },
+  { id:'cool', name:'선선함' },
+  { id:'cold', name:'추움' },
+  { id:'rain', name:'비 예보' }
+];
+var WEATHER_NAME = {}; WEATHERS.forEach(function(w){ WEATHER_NAME[w.id] = w.name; });
+var TABS = ['pack','leave','guide','about'];
+
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+  });
+}
+var uidSeq = 0;
+function uid(){ uidSeq += 1; return 'id' + Date.now().toString(36) + uidSeq.toString(36); }
+function clampInt(v, min, max, dflt){
+  var n = parseInt(v, 10);
+  if(isNaN(n)) return dflt;
+  return Math.max(min, Math.min(max, n));
+}
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function reduceMotion(){ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+function normName(s){ return String(s || '').replace(/\s+/g, '').toLowerCase(); }
+
+/* ───────────── 데이터 ───────────── */
+function defaultTrip(){ return { name:'제주 2박 3일 가족여행', type:'domestic', nights:2, weather:['cool'] }; }
+
+function defaultHouse(){
+  return [
+    { key:'gas', name:'가스밸브 잠금', note:'가스레인지·보일러' },
+    { key:'door', name:'창문·현관문 잠금 확인', note:'' },
+    { key:'plug', name:'안 쓰는 콘센트 뽑기', note:'밥솥·다리미·충전기' },
+    { key:'trash', name:'음식물 쓰레기 버리기', note:'' },
+    { key:'fridge', name:'냉장고 상하기 쉬운 음식 정리', note:'' },
+    { key:'roaming', name:'로밍·eSIM 켜짐 확인', note:'해외 여행·출장이라면' },
+    { key:'final', name:'여권·지갑·휴대폰 최종 확인', note:'현관 나서기 전' }
+  ];
+}
+function defaultHotel(){
+  return [
+    { key:'charger', name:'충전기·케이블', note:'콘센트에 꽂힌 것' },
+    { key:'passport', name:'여권·지갑·현금', note:'금고에 넣어 둔 것까지' },
+    { key:'pouch', name:'세면파우치·화장품', note:'욕실 선반' },
+    { key:'safe', name:'금고 안 물건', note:'' },
+    { key:'towel', name:'수건 사이에 낀 옷·속옷', note:'욕실 수건·욕조' },
+    { key:'bed', name:'침대 밑·베개 밑·이불 속', note:'' },
+    { key:'closet', name:'옷장·옷걸이·서랍', note:'' },
+    { key:'fridge', name:'미니바·냉장고', note:'' },
+    { key:'bath', name:'세면대·샤워기 주변', note:'' },
+    { key:'shoes', name:'신발장·우산', note:'' }
+  ];
+}
+
+function genItems(trip){
+  var list = []; var seen = {};
+  function add(bag, key, name, qty, note){
+    var k = bag + ':' + key;
+    if(seen[k]){
+      var e = seen[k];
+      if(qty && qty > e.qty) e.qty = qty;
+      if(note && !e.note) e.note = note;
+      return;
+    }
+    var it = { key:k, bag:bag, name:name, qty:qty || 1, note:note || '' };
+    seen[k] = it; list.push(it);
+  }
+  var n = trip.nights, d = n + 1, t = trip.type, w = trip.weather || [];
+  var hot = w.indexOf('hot') !== -1, cool = w.indexOf('cool') !== -1,
+      cold = w.indexOf('cold') !== -1, rain = w.indexOf('rain') !== -1;
+
+  /* 서류·지갑 */
+  add('docs','wallet','지갑 (카드·현금)',1,'');
+  if(t === 'overseas'){
+    add('docs','passport','여권',1,'유효기간 6개월 이상 확인');
+    add('docs','passport-copy','여권 사본·휴대폰 사진',1,'분실 대비');
+    add('docs','ticket','탑승권·숙소 예약 확인서',1,'오프라인으로도 열리게 저장');
+    add('docs','insurance','여행자 보험 증서',1,'');
+    add('docs','cash','현지 통화 환전',1,'소액권 위주');
+    add('docs','entry','입국 서류·사전 신청 확인',1,'가는 나라 요건 확인');
+  } else {
+    add('docs','id','신분증 (운전면허증·주민등록증)',1,'');
+  }
+  if(t === 'business'){
+    add('docs','cards','명함',1,'');
+    add('docs','agenda','일정표·미팅 자료',1,'오프라인 사본도 저장');
+  }
+  if(t === 'kids'){
+    add('docs','kid-id','아이 신분증·여권',1,'해외라면 아이 여권도');
+  }
+
+  /* 의류·속옷 */
+  var topName = cold ? '긴팔·보온 상의' : (hot ? '반팔·숏소매 상의' : '상의');
+  add('clothes','underwear','속옷', d, '하루 1벌 × ' + d + '일');
+  add('clothes','socks','양말', d, '하루 1벌 × ' + d + '일');
+  add('clothes','top', topName, d, '하루 1벌 · ' + n + '+1벌');
+  add('clothes','bottom','하의 (바지·치마)', Math.max(1, Math.ceil(d/2)), '2일에 1벌');
+  add('clothes','pajama','잠옷', 1, '');
+  if(hot){ add('clothes','cap','모자',1,''); add('clothes','sunglasses','선글라스',1,''); }
+  if(cool){ add('clothes','cardigan','가디건·얇은 겉옷',1,''); }
+  if(cold){
+    add('clothes','outer','패딩·두꺼운 외투',1,'기내에서 입거나 덮을 수 있게');
+    add('clothes','longjohn','기모 내복',1,'');
+    add('clothes','scarf','목도리',1,'');
+    add('clothes','gloves','장갑',1,'');
+  }
+  if(rain){ add('clothes','extrasocks','여분 양말',1,'젖었을 때 갈아 신기'); }
+
+  /* 세면·상비약 */
+  add('toilet','toothbrush','칫솔·치약 (여행용)',1,'');
+  add('toilet','skincare','세안·스킨케어 여행용',1, t === 'overseas' ? '용기 100ml 이하' : '');
+  if(t !== 'camping') add('toilet','wash','샴푸·바디워시 (소분)',1,'');
+  add('toilet','meds','상비약 (진통제·소화제·밴드)',1,'');
+  if(hot || t === 'water') add('toilet','sunscreen','자외선차단제',1,'');
+  if(cold) add('toilet','lipbalm','립밤·보습제',1,'기내 100ml 이하 용기');
+
+  /* 전자기기 */
+  add('tech','phone','휴대폰',1,'');
+  add('tech','charger','휴대폰 충전기·케이블',1,'');
+  add('tech','earbuds','이어폰',1,'');
+  add('tech','powerbank','보조배터리',1,'기내 휴대만 · 위탁 금지');
+  if(t === 'overseas'){ add('tech','adapter','멀티어댑터',1,''); add('tech','sim','유심·eSIM 또는 로밍',1,'출국 전에 개통 확인'); }
+  if(t === 'business'){ add('tech','laptop','노트북',1,''); add('tech','laptop-charger','노트북 충전기',1,''); add('tech','mouse','마우스',1,''); add('tech','usb','USB·OTG 메모리',1,''); }
+  if(t === 'camping') add('tech','batteries','여분 건전지·충전지',1,'');
+
+  /* 기타·취미 */
+  add('etc','tissue','휴대용 티슈',1,'');
+  if(rain){ add('etc','umbrella','우산 (접이식)',1,''); add('etc','drypouch','방수 파우치·비닐백',1,''); }
+  if(hot){ add('etc','minifan','휴대용 손선풍기',1,''); add('etc','bottle','보냉 물병',1,''); }
+  if(cold){ add('etc','hotpack','핫팩',2,'위탁 시 항공사 규정 확인'); }
+
+  if(t === 'business'){
+    add('clothes','jacket','재킷·정장 상의',1,'');
+    add('clothes','shoes','구두',1,'');
+    add('clothes','belt','벨트',1,'');
+    add('etc','notebook','노트·펜',1,'');
+  }
+  if(t === 'water'){
+    add('clothes','swim','수영복', n >= 3 ? 2 : 1, n >= 3 ? '젖은 옷 대비 여분' : '');
+    add('clothes','rashguard','래시가드',1,'');
+    add('clothes','aquashoes','아쿠아슈즈',1,'');
+    add('clothes','towel','수건',2,'');
+    add('etc','drybag','방수팩',1,'');
+    add('etc','beachbag','비치백·큰 가방',1,'');
+  }
+  if(t === 'camping'){
+    add('etc','tent','텐트·타프',1,'');
+    add('etc','sleepingbag','침낭',1,'');
+    add('etc','mat','매트',1,'');
+    add('etc','lantern','랜턴',1,'');
+    add('etc','stove','버너·부탄가스',1,'');
+    add('etc','cookset','코펠·식기',1,'');
+    add('etc','chair','캠핑 의자·테이블',1,'');
+    add('etc','cooler','아이스박스',1,'');
+    add('etc','bugspray','모기퇴치제',1,'');
+    add('etc','trashbag','쓰레기봉투',1,'');
+    add('etc','waterjug','물통',1,'');
+    add('clothes','windbreaker','바람막이',1,'');
+    add('clothes','cap','모자',1,'');
+  }
+  if(t === 'kids'){
+    add('clothes','kid-underwear','아이 속옷', d, '하루 1벌 × ' + d + '일');
+    add('clothes','kid-socks','아이 양말', d, '하루 1벌 × ' + d + '일');
+    add('clothes','kid-top','아이 상의', d, '하루 1벌 · ' + n + '+1벌');
+    add('clothes','kid-bottom','아이 하의', Math.max(1, Math.ceil(d/2)), '');
+    add('clothes','kid-pajama','아이 잠옷',1,'');
+    add('toilet','wipes','물티슈',2,'');
+    add('toilet','kid-meds','아동 상비약 (해열제·체온계)',1,'');
+    add('toilet','diaper','기저귀', d * 5, '하루 5개 기준 · 어린아이일 때');
+    add('etc','stroller','유모차 또는 아기띠',1,'');
+    add('etc','kidsnack','아이 간식·물통',1,'');
+    add('etc','kidstoy','아이 장난감·책',2,'');
+  }
+  return list;
+}
+
+function mkItem(x){
+  return { id:uid(), key:x.key || '', bag:x.bag, name:x.name, qty:x.qty || 1, note:x.note || '', done:false, custom:!!x.custom };
+}
+function mkSimple(x){
+  return { id:uid(), key:x.key || '', name:x.name, note:x.note || '', done:false, custom:!!x.custom };
+}
+function defaultState(){
+  var trip = defaultTrip();
+  return {
+    v:1, trip:trip,
+    items: genItems(trip).map(mkItem),
+    house: defaultHouse().map(mkSimple),
+    hotel: defaultHotel().map(mkSimple),
+    templates: [],
+    filter:'all', hideDone:false
+  };
+}
+
+/* ───────────── 저장 ───────────── */
+var state = null;
+var saveTimer = null;
+
+function serialize(){
+  return {
+    v:1, trip:state.trip, items:state.items, house:state.house, hotel:state.hotel,
+    templates:state.templates, filter:state.filter, hideDone:state.hideDone
+  };
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(serialize())); }catch(e){}
+}
+function scheduleSave(){
+  if(saveTimer) return;
+  saveTimer = setTimeout(function(){ saveTimer = null; save(); }, 200);
+}
+function normalizeSimple(arr, defFn){
+  var src = Array.isArray(arr) ? arr : defFn();
+  return src.filter(function(x){ return x && typeof x.name === 'string'; }).map(function(x){
+    return { id:(typeof x.id === 'string' && x.id) ? x.id : uid(), key:x.key || '', name:x.name, note:typeof x.note === 'string' ? x.note : '', done:!!x.done, custom:!!x.custom };
+  });
+}
+function normalize(s){
+  var tripIn = (s && s.trip) || {};
+  var trip = {
+    name: typeof tripIn.name === 'string' ? tripIn.name.slice(0, 40) : '',
+    type: TYPE_NAME[tripIn.type] ? tripIn.type : 'domestic',
+    nights: clampInt(tripIn.nights, 1, 14, 2),
+    weather: Array.isArray(tripIn.weather) ? tripIn.weather.filter(function(w){ return !!WEATHER_NAME[w]; }) : []
+  };
+  var items = Array.isArray(s.items) ? s.items.filter(function(x){ return x && typeof x.name === 'string'; }).map(function(x){
+    return { id:(typeof x.id === 'string' && x.id) ? x.id : uid(), key:x.key || '', bag:BAG_NAME[x.bag] ? x.bag : 'etc', name:x.name, qty:clampInt(x.qty, 1, 99, 1), note:typeof x.note === 'string' ? x.note : '', done:!!x.done, custom:!!x.custom };
+  }) : [];
+  var templates = [];
+  if(Array.isArray(s.templates)){
+    s.templates.forEach(function(t){
+      if(!t || typeof t.name !== 'string' || !t.trip || !Array.isArray(t.items)) return;
+      var nt = normalize({ trip:t.trip, items:t.items, house:t.house, hotel:t.hotel });
+      templates.push({ id:(typeof t.id === 'string' && t.id) ? t.id : uid(), name:t.name.slice(0, 40), savedAt:typeof t.savedAt === 'string' ? t.savedAt : '', trip:nt.trip, items:nt.items, house:nt.house, hotel:nt.hotel });
+    });
+  }
+  return {
+    v:1, trip:trip, items:items,
+    house:normalizeSimple(s.house, defaultHouse),
+    hotel:normalizeSimple(s.hotel, defaultHotel),
+    templates:templates,
+    filter:(s.filter === 'all' || BAG_NAME[s.filter]) ? s.filter : 'all',
+    hideDone:!!s.hideDone
+  };
+}
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return false;
+    var s = JSON.parse(raw);
+    if(!s || !s.trip || !Array.isArray(s.items)) return false;
+    state = normalize(s);
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ───────────── 토스트 ───────────── */
+var toastTimer = null;
+function toast(msg){
+  var el = $('toast');
+  if(!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); toastTimer = null; }, 2800);
+}
+
+/* ───────────── 렌더 ───────────── */
+function counts(){
+  var total = state.items.length, done = 0;
+  state.items.forEach(function(x){ if(x.done) done += 1; });
+  return { total:total, done:done, pct: total ? Math.round(done / total * 100) : 0 };
+}
+function subText(){
+  var wt = state.trip.weather.map(function(w){ return WEATHER_NAME[w]; }).filter(Boolean).join(' · ');
+  return TYPE_NAME[state.trip.type] + ' · ' + state.trip.nights + '박 ' + (state.trip.nights + 1) + '일' + (wt ? ' · ' + wt : '');
+}
+function renderTripControls(){
+  $('tripName').value = state.trip.name || '';
+  Array.prototype.forEach.call(document.querySelectorAll('#typeChips .chip'), function(b){
+    b.setAttribute('aria-pressed', b.getAttribute('data-type') === state.trip.type ? 'true' : 'false');
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#weatherChips .chip'), function(b){
+    b.setAttribute('aria-pressed', state.trip.weather.indexOf(b.getAttribute('data-weather')) !== -1 ? 'true' : 'false');
+  });
+  $('nightsVal').textContent = state.trip.nights + '박 ' + (state.trip.nights + 1) + '일';
+  $('nightsDec').disabled = state.trip.nights <= 1;
+  $('nightsInc').disabled = state.trip.nights >= 14;
+}
+function renderSummary(){
+  var c = counts();
+  $('tripTitle').textContent = (state.trip.name || '').trim() || '이름 없는 여행';
+  $('tripSub').textContent = subText();
+  $('pctNum').textContent = c.pct;
+  $('barFill').style.width = c.pct + '%';
+  $('progressBar').setAttribute('aria-valuenow', String(c.pct));
+  $('doneCount').textContent = c.done + ' / ' + c.total + ' 완료';
+  $('leftCount').textContent = c.total ? (c.total - c.done) + '개 남음' : '목록 없음';
+
+  var html = '<button type="button" class="fchip" data-act="filter" data-filter="all" aria-pressed="' + (state.filter === 'all' ? 'true' : 'false') + '">전체<span class="n">' + c.total + '</span></button>';
+  BAGS.forEach(function(b){
+    var arr = state.items.filter(function(x){ return x.bag === b.id; });
+    var dn = arr.filter(function(x){ return x.done; }).length;
+    html += '<button type="button" class="fchip" data-act="filter" data-filter="' + b.id + '" aria-pressed="' + (state.filter === b.id ? 'true' : 'false') + '">' + esc(b.name) + '<span class="n">' + dn + '/' + arr.length + '</span></button>';
+  });
+  $('bagChips').innerHTML = html;
+  $('hideDone').checked = !!state.hideDone;
+}
+function itemRow(x){
+  var id = esc(x.id), name = esc(x.name);
+  var s = '<li class="item" data-id="' + id + '">';
+  s += '<label class="check-wrap"><input class="check-input" type="checkbox" data-check="' + id + '"' + (x.done ? ' checked' : '') + ' aria-label="' + name + ' 챙김"><span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.4 4.4L19 6.8" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="item-text"><span class="item-name">' + name + '</span>' + (x.note ? '<span class="item-note">' + esc(x.note) + '</span>' : '') + '</span></label>';
+  s += '<div class="qty" role="group" aria-label="' + name + ' 수량">';
+  s += '<button type="button" class="qty-btn" data-act="qty-dec" data-id="' + id + '"' + (x.qty <= 1 ? ' disabled' : '') + ' aria-label="' + name + ' 수량 줄이기">−</button>';
+  s += '<span class="qty-n" aria-label="수량 ' + x.qty + '">' + x.qty + '</span>';
+  s += '<button type="button" class="qty-btn" data-act="qty-inc" data-id="' + id + '"' + (x.qty >= 99 ? ' disabled' : '') + ' aria-label="' + name + ' 수량 늘리기">+</button>';
+  s += '</div>';
+  s += '<button type="button" class="icon-btn" data-act="del" data-id="' + id + '" aria-label="' + name + ' 삭제"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M9.5 7V5.2c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2V7M6.5 7l.9 12.2c.05.7.6 1.3 1.3 1.3h6.6c.7 0 1.25-.6 1.3-1.3L17.5 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+  s += '</li>';
+  return s;
+}
+function visibleGroups(){
+  var bags = state.filter === 'all' ? BAGS : BAGS.filter(function(b){ return b.id === state.filter; });
+  return bags.map(function(b){
+    var all = state.items.filter(function(x){ return x.bag === b.id; });
+    var shown = state.hideDone ? all.filter(function(x){ return !x.done; }) : all;
+    return { bag:b, all:all, shown:shown };
+  });
+}
+function emptyCard(title, text){
+  return '<div class="card empty"><strong>' + title + '</strong><span>' + text + '</span></div>';
+}
+function renderList(){
+  var box = $('packList');
+  if(!state.items.length){
+    box.innerHTML = emptyCard('아직 짐 목록이 없어요', '여행 설정을 고르고 ‘짐 목록 자동 생성’을 누르면 수량까지 맞춰 만듭니다.');
+    return;
+  }
+  var groups = visibleGroups();
+  var html = '', shownTotal = 0;
+  groups.forEach(function(g){
+    shownTotal += g.shown.length;
+    if(!g.shown.length) return;
+    var dn = g.shown.filter(function(x){ return x.done; }).length;
+    html += '<section class="card group" aria-labelledby="grp-' + g.bag.id + '">';
+    html += '<h3 class="group-head" id="grp-' + g.bag.id + '"><span class="group-name">' + esc(g.bag.name) + '</span><span class="group-count">' + dn + ' / ' + g.shown.length + ' 완료</span></h3>';
+    html += '<ul class="items">';
+    g.shown.forEach(function(x){ html += itemRow(x); });
+    html += '</ul></section>';
+  });
+  if(!shownTotal){
+    if(state.filter !== 'all'){
+      var g0 = groups[0];
+      if(!g0.all.length) html = emptyCard(esc(g0.bag.name) + '에는 아직 짐이 없어요', '위에서 직접 추가하거나 다른 가방을 골라 보세요.');
+      else html = emptyCard(esc(g0.bag.name) + '은 다 챙겼어요', '완료한 항목 ' + g0.all.length + '개를 숨겼습니다. ‘미완료만 보기’를 끄면 다시 볼 수 있어요.');
+    } else {
+      html = emptyCard('남은 짐이 없어요', '모든 항목을 다 챙겼습니다. 출발·귀국 탭에서 집 단속과 호텔 체크아웃도 확인하세요.');
+    }
+  }
+  box.innerHTML = html;
+}
+function leaveRow(x, kind){
+  var id = esc(x.id), name = esc(x.name);
+  return '<li class="item" data-id="' + id + '">' +
+    '<label class="check-wrap"><input class="check-input" type="checkbox" data-check-' + kind + '="' + id + '"' + (x.done ? ' checked' : '') + ' aria-label="' + name + ' 확인"><span class="check-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.4 4.4L19 6.8" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="item-text"><span class="item-name">' + name + '</span>' + (x.note ? '<span class="item-note">' + esc(x.note) + '</span>' : '') + '</span></label>' +
+    '<button type="button" class="icon-btn" data-act="del-leave" data-kind="' + kind + '" data-id="' + id + '" aria-label="' + name + ' 삭제"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M9.5 7V5.2c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2V7M6.5 7l.9 12.2c.05.7.6 1.3 1.3 1.3h6.6c.7 0 1.25-.6 1.3-1.3L17.5 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+    '</li>';
+}
+function renderLeave(kind){
+  var arr = state[kind];
+  var listEl = kind === 'house' ? $('houseList') : $('hotelList');
+  var fillEl = kind === 'house' ? $('houseFill') : $('hotelFill');
+  var barEl = kind === 'house' ? $('houseBar') : $('hotelBar');
+  var cntEl = kind === 'house' ? $('houseCount') : $('hotelCount');
+  var dn = arr.filter(function(x){ return x.done; }).length;
+  var pct = arr.length ? Math.round(dn / arr.length * 100) : 0;
+  fillEl.style.width = pct + '%';
+  barEl.setAttribute('aria-valuenow', String(pct));
+  cntEl.textContent = dn + ' / ' + arr.length + ' 완료';
+  listEl.innerHTML = arr.length ? arr.map(function(x){ return leaveRow(x, kind); }).join('') : '<li class="empty-simple">항목이 없어요. 아래에서 직접 추가해 보세요.</li>';
+}
+function renderTemplates(){
+  var box = $('tplList');
+  if(!state.templates.length){
+    box.innerHTML = '<li class="tpl-empty">저장한 템플릿이 아직 없어요. 지금 목록을 이름 붙여 저장해 두면 다음 여행에서 한 번에 불러옵니다.</li>';
+    return;
+  }
+  box.innerHTML = state.templates.map(function(tp){
+    var meta = TYPE_NAME[tp.trip.type] + ' · ' + tp.trip.nights + '박 ' + (tp.trip.nights + 1) + '일 · 짐 ' + tp.items.length + '개' + (tp.savedAt ? ' · ' + tp.savedAt : '');
+    return '<li class="tpl-item"><div class="tpl-info"><strong>' + esc(tp.name) + '</strong><span>' + esc(meta) + '</span></div><div class="tpl-acts"><button type="button" class="btn btn-line btn-sm" data-act="tpl-load" data-id="' + esc(tp.id) + '" aria-label="' + esc(tp.name) + ' 템플릿 불러오기">불러오기</button><button type="button" class="icon-btn" data-act="tpl-del" data-id="' + esc(tp.id) + '" aria-label="' + esc(tp.name) + ' 템플릿 삭제"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16M9.5 7V5.2c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2V7M6.5 7l.9 12.2c.05.7.6 1.3 1.3 1.3h6.6c.7 0 1.25-.6 1.3-1.3L17.5 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></li>';
+  }).join('');
+}
+
+/* ───────────── 기내 가이드 ───────────── */
+var GUIDES = [
+  { id:'powerbank', name:'보조배터리', badge:'기내 휴대만', tone:'blue',
+    keys:'보조배터리 보충배터리 배터리 powerbank 충전기 휴대폰 배터리팩',
+    body:'위탁수하물에는 넣을 수 없고 기내로만 들고 탑니다. 2026년 4월 20일부터는 1인당 최대 2개, 개당 160Wh 이하까지 반입할 수 있습니다. 160Wh를 넘으면 반입할 수 없습니다.<br>단자에 절연테이프를 붙이거나 비닐백·보호 파우치에 1개씩 넣어 단락을 막고, 기내 선반이 아니라 몸에 지니거나 좌석 앞주머니에 둡니다. 기내에서는 보조배터리 사용과 충전이 모두 금지입니다.<br>용량(Wh) = mAh × V ÷ 1000. 예: 20,000mAh × 3.7V ÷ 1000 = 74Wh.' },
+  { id:'liquid', name:'액체류 (화장품·세면용품)', badge:'조건부', tone:'slate',
+    keys:'액체 화장품 스킨 로션 샴푸 린스 컨디셔너 치약 젤 스프레이 향수 생수 음료수 김치 고추장 선크림 썬크림 세안제 바디워시',
+    body:'국제선은 개별 용기 100ml 이하, 1인당 1L 투명 지퍼백(20.5×20.5cm 또는 15×25cm) 1개에 담아야 기내에 반입할 수 있습니다. 내용물이 얼마나 남았느냐가 아니라 <strong>용기 용량</strong> 기준입니다. 큰 용량은 위탁수하물로 부칩니다.<br>국내선은 이 제한이 없습니다. 면세점에서 산 액체류는 액체물 전용 봉투에 밀봉한 채 최종 목적지까지 열지 않으면 용량과 관계없이 반입됩니다.' },
+  { id:'lighter', name:'라이터·성냥', badge:'기내 휴대만', tone:'blue',
+    keys:'라이터 성냥 불 라이터연료',
+    body:'흡연용 소형 라이터나 소형 안전성냥은 1인당 1개까지 몸에 지녀 기내에만 들고 탈 수 있습니다. 위탁수하물에는 넣을 수 없습니다. 라이터 연료와 가스 리필은 기내·위탁 모두 반입할 수 없습니다.' },
+  { id:'ecig', name:'전자담배', badge:'기내 휴대만', tone:'blue',
+    keys:'전자담배 베이프 vape 기화기 액상',
+    body:'기내 휴대만 가능하고 위탁수하물에는 넣을 수 없습니다. 기내에서의 사용과 충전은 금지입니다.' },
+  { id:'scissors', name:'칼·가위·공구류', badge:'위탁만', tone:'amber',
+    keys:'칼 가위 커터 칼날 버터칼 면도기 면도날 공구 망치 렌치 드라이버 공구류',
+    body:'칼·가위·커터칼, 망치·렌치 같은 공구류는 기내에 들고 탈 수 없고 위탁수하물로 부칩니다. 다만 둥근 날 버터칼, 안전날이 든 면도기, 안전면도날, 전기면도기는 기내 휴대가 가능합니다.' },
+  { id:'spray', name:'스프레이', badge:'조건부', tone:'slate',
+    keys:'스프레이 헤어스프레이 압축가스 분무기',
+    body:'인화성이 없는 스프레이류는 위탁수하물로 총 2kg(2L) 안에서 1개당 500g(500ml) 이하까지 부칠 수 있습니다. 기내에 들고 탈 때는 액체류 규정(용기 100ml 이하, 1L 지퍼백)을 따릅니다.' },
+  { id:'baby', name:'우유·이유식·물티슈', badge:'조건부', tone:'slate',
+    keys:'우유 분유 이유식 물티슈 아기 물 주스 아기용품',
+    body:'만 6세 이하 아이를 동반한 승객의 우유·물·주스·이유식·물티슈 등은 여행 중 쓸 분량만 기내에 들고 탈 수 있습니다.' },
+  { id:'medicine', name:'액체 의약품', badge:'조건부', tone:'slate',
+    keys:'약 의약품 인슐린 물약 처방전 주사기 알약',
+    body:'100ml를 넘는 액체 의약품(인슐린 등)은 처방전이나 의사 소견서를 보여 주면 기내에 들고 탈 수 있습니다. 기내에서 쓸 양만 들고 나머지는 위탁수하물로 보냅니다. 알약·가루약은 기내와 위탁 모두 가능합니다.' },
+  { id:'gas', name:'부탄가스·캠핑 연료', badge:'반입 불가', tone:'red',
+    keys:'부탄가스 가스 버너 연료 캠핑 휴대용 가스 카트리지',
+    body:'부탄가스통, 가스 카트리지, 라이터 연료 같은 인화성 가스·액체는 기내와 위탁수하물 모두 반입할 수 없습니다. 캠핑 장비를 부칠 때 연료가 남아 있지 않은지 확인하세요.' },
+  { id:'water', name:'생수·음료', badge:'조건부', tone:'slate',
+    keys:'생수 물 음료 커피 텀블러 물병',
+    body:'100ml를 넘는 물·음료는 기내에 들고 탈 수 없습니다. 보안검색대를 통과한 뒤 산 음료는 기내로 가져갈 수 있고, 빈 물통을 가져가 식수대에서 채우는 방법도 있습니다.' }
+];
+function renderGuides(){
+  var raw = $('guideSearch').value || '';
+  var q = raw.trim().toLowerCase();
+  var list = GUIDES.filter(function(g){
+    if(!q) return true;
+    return (g.name + ' ' + g.keys + ' ' + g.badge).toLowerCase().indexOf(q) !== -1;
+  });
+  $('guideStatus').textContent = q ? '‘' + raw.trim() + '’ 검색 결과 ' + list.length + '개' : '기내 반입 품목 ' + list.length + '개';
+  if(!list.length){
+    $('guideList').innerHTML = '<div class="empty"><strong>' + esc(raw.trim()) + '에 맞는 품목을 찾지 못했어요</strong><span>항공보안365(avsec365.or.kr)나 이용 항공사 안내에서 직접 확인해 보세요.</span></div>';
+    return;
+  }
+  var openAll = q && list.length <= 3;
+  $('guideList').innerHTML = list.map(function(g){
+    return '<details class="g-item"' + (openAll ? ' open' : '') + '><summary><span class="g-name">' + esc(g.name) + '</span><span class="badge tone-' + g.tone + '">' + esc(g.badge) + '</span><svg class="g-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><p class="g-body">' + g.body + '</p></details>';
+  }).join('');
+}
+
+/* ───────────── 동작 ───────────── */
+function findItem(id){ return state.items.filter(function(x){ return x.id === id; })[0] || null; }
+function refocus(sel){
+  var el = document.querySelector(sel);
+  if(el && el.focus) try{ el.focus({ preventScroll:true }); }catch(e){ el.focus(); }
+}
+
+function generate(){
+  var plan = genItems(state.trip);
+  var oldByKey = {};
+  state.items.forEach(function(x){ if(!x.custom && x.key) oldByKey[x.key] = x; });
+  var custom = state.items.filter(function(x){ return x.custom; });
+  var customNames = custom.map(function(x){ return normName(x.name); }).filter(Boolean);
+  function coveredByCustom(name){
+    var n = normName(name);
+    for(var i = 0; i < customNames.length; i++){
+      var cn = customNames[i];
+      if(cn === n) return true;
+      if(n.indexOf(cn) === 0){
+        var rest = String(name).replace(/\s+/g, '').slice(cn.length);
+        if(rest.charAt(0) === '(' || rest.charAt(0) === '·' || rest.charAt(0) === '-') return true;
+      }
+    }
+    return false;
+  }
+  var next = [];
+  plan.forEach(function(p){
+    if(coveredByCustom(p.name)) return;
+    var prev = oldByKey[p.key];
+    next.push({ id:uid(), key:p.key, bag:p.bag, name:p.name, qty:p.qty, note:p.note, done:!!(prev && prev.done && prev.qty === p.qty), custom:false });
+  });
+  next = next.concat(custom);
+  state.items = next;
+  if(state.filter !== 'all' && !state.items.some(function(x){ return x.bag === state.filter; })) state.filter = 'all';
+  save(); renderSummary(); renderList();
+  toast(state.trip.nights + '박 ' + (state.trip.nights + 1) + '일 · ' + TYPE_NAME[state.trip.type] + ' 기준 ' + next.length + '개 항목을 만들었어요.');
+  var card = $('summaryCard');
+  if(card && card.scrollIntoView){
+    try{ card.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block:'start' }); }catch(e){}
+  }
+}
+function addManual(){
+  var input = $('addInput');
+  var name = input.value.trim();
+  if(!name){ toast('추가할 짐 이름을 적어 주세요.'); input.focus(); return; }
+  var bag = $('addBag').value || 'etc';
+  state.items.push({ id:uid(), key:'', bag:bag, name:name, qty:1, note:'', done:false, custom:true });
+  input.value = '';
+  save(); renderSummary(); renderList();
+  toast('‘' + name + '’ 추가 · ' + BAG_NAME[bag]);
+  input.focus();
+}
+function qtyChange(id, delta){
+  var it = findItem(id); if(!it) return;
+  var q = Math.max(1, Math.min(99, it.qty + delta));
+  if(q === it.qty) return;
+  it.qty = q; save(); renderSummary(); renderList();
+  var sel = '[data-act="' + (delta > 0 ? 'qty-inc' : 'qty-dec') + '"][data-id="' + id + '"]';
+  var btn = document.querySelector(sel);
+  if(btn && btn.disabled){
+    btn = document.querySelector('[data-act="' + (delta > 0 ? 'qty-dec' : 'qty-inc') + '"][data-id="' + id + '"]');
+  }
+  if(btn) try{ btn.focus({ preventScroll:true }); }catch(e){}
+}
+function deleteItem(id){
+  var it = findItem(id); if(!it) return;
+  state.items = state.items.filter(function(x){ return x.id !== id; });
+  save(); renderSummary(); renderList();
+  toast('‘' + it.name + '’ 삭제');
+}
+function toggleSimple(kind, id, checked){
+  var it = state[kind].filter(function(x){ return x.id === id; })[0]; if(!it) return;
+  it.done = !!checked; save(); renderLeave(kind);
+  refocus('[data-check-' + kind + '="' + id + '"]');
+}
+function addLeave(kind){
+  var input = kind === 'house' ? $('houseInput') : $('hotelInput');
+  var name = input.value.trim();
+  if(!name){ toast('추가할 항목을 적어 주세요.'); input.focus(); return; }
+  state[kind].push({ id:uid(), key:'', name:name, note:'', done:false, custom:true });
+  input.value = '';
+  save(); renderLeave(kind);
+  toast('‘' + name + '’ 추가');
+  input.focus();
+}
+function deleteLeave(kind, id){
+  var it = state[kind].filter(function(x){ return x.id === id; })[0]; if(!it) return;
+  state[kind] = state[kind].filter(function(x){ return x.id !== id; });
+  save(); renderLeave(kind);
+  toast('‘' + it.name + '’ 삭제');
+}
+
+/* ───────────── 공유 ───────────── */
+function buildShareText(){
+  var c = counts();
+  var lines = [];
+  var wt = state.trip.weather.map(function(w){ return WEATHER_NAME[w]; }).filter(Boolean).join(', ');
+  lines.push('🧳 ' + ((state.trip.name || '').trim() || '여행') + ' (' + TYPE_NAME[state.trip.type] + ' · ' + state.trip.nights + '박 ' + (state.trip.nights + 1) + '일' + (wt ? ' · ' + wt : '') + ')');
+  lines.push('짐 체크 ' + c.done + ' / ' + c.total + ' 완료 (' + c.pct + '%)');
+  lines.push('');
+  var rem = state.items.filter(function(x){ return !x.done; });
+  if(!c.total){
+    lines.push('아직 짐 목록이 없어요.');
+    lines.push('');
+  } else if(!rem.length){
+    lines.push('짐은 모두 챙겼어요. ✔');
+    lines.push('');
+  } else {
+    lines.push('■ 아직 안 챙긴 짐 ' + rem.length + '개');
+    BAGS.forEach(function(b){
+      var r = rem.filter(function(x){ return x.bag === b.id; });
+      if(!r.length) return;
+      lines.push('[' + b.name + ']');
+      r.forEach(function(x){ lines.push('☐ ' + x.name + (x.qty > 1 ? ' ×' + x.qty : '')); });
+    });
+    lines.push('');
+  }
+  function simpleBlock(title, arr){
+    var left = arr.filter(function(x){ return !x.done; });
+    lines.push('■ ' + title + ' (' + (arr.length - left.length) + '/' + arr.length + ')');
+    if(!arr.length) lines.push('항목 없음');
+    else if(!left.length) lines.push('✔ 모두 확인');
+    else left.forEach(function(x){ lines.push('☐ ' + x.name); });
+    lines.push('');
+  }
+  simpleBlock('출발 전 집 단속', state.house);
+  simpleBlock('호텔 체크아웃 재확인', state.hotel);
+  return lines.join('\n').replace(/\n+$/, '');
+}
+function legacyCopy(text){
+  try{
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select(); ta.setSelectionRange(0, text.length);
+    var ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return !!ok;
+  }catch(e){ return false; }
+}
+function copyText(text){
+  if(navigator.clipboard && window.isSecureContext){
+    return navigator.clipboard.writeText(text).then(function(){ return true; }).catch(function(){ return legacyCopy(text); });
+  }
+  return Promise.resolve(legacyCopy(text));
+}
+function shareChecklist(useShare){
+  var text = buildShareText();
+  if(useShare && typeof navigator.share === 'function'){
+    navigator.share({ title: (state.trip.name || '여행 짐 체크리스트'), text: text }).then(function(){
+      toast('공유 창을 열었어요.');
+    }).catch(function(err){
+      if(err && err.name === 'AbortError') return;
+      copyText(text).then(function(ok){
+        toast(ok ? '공유 창 대신 체크리스트를 복사했어요. 카톡에 붙여넣으세요.' : '복사에 실패했어요. 브라우저에서 직접 복사해 주세요.');
+      });
+    });
+    return;
+  }
+  copyText(text).then(function(ok){
+    toast(ok ? '카톡에 붙여넣을 체크리스트를 복사했어요.' : '복사에 실패했어요. 브라우저에서 직접 복사해 주세요.');
+  });
+}
+
+/* ───────────── 음성 입력 ───────────── */
+var voiceRec = null, voiceListening = false;
+function setVoiceLabel(on){
+  var b = $('btnVoice');
+  if(!b) return;
+  var lab = b.querySelector('.vo-label');
+  if(lab) lab.textContent = on ? '듣는 중…' : '말로 짐 추가';
+}
+function stopVoiceUI(){
+  voiceListening = false;
+  var b = $('btnVoice');
+  if(b){ b.setAttribute('aria-pressed', 'false'); b.classList.remove('is-listening'); }
+  setVoiceLabel(false);
+}
+function startVoice(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ toast('이 브라우저는 음성 입력을 지원하지 않아요. 직접 입력해 주세요.'); return; }
+  if(voiceListening){ try{ voiceRec.stop(); }catch(e){} return; }
+  try{
+    voiceRec = new SR();
+    voiceRec.lang = 'ko-KR';
+    voiceRec.interimResults = false;
+    voiceRec.continuous = false;
+    voiceRec.maxAlternatives = 1;
+    voiceListening = true;
+    var btn = $('btnVoice');
+    btn.setAttribute('aria-pressed', 'true');
+    btn.classList.add('is-listening');
+    setVoiceLabel(true);
+    voiceRec.onresult = function(ev){
+      var text = '';
+      try{ text = ev.results[0][0].transcript || ''; }catch(e){}
+      handleVoiceText(text);
+    };
+    voiceRec.onerror = function(ev){
+      var code = ev && ev.error;
+      if(code === 'not-allowed' || code === 'service-not-allowed') toast('마이크 권한이 꺼져 있어요. 주소창 옆 사이트 설정에서 마이크를 허용해 주세요.');
+      else if(code === 'no-speech') toast('소리가 들리지 않았어요. 다시 눌러 말해 주세요.');
+      else toast('음성을 듣지 못했어요. 직접 입력해 주세요.');
+    };
+    voiceRec.onend = function(){ stopVoiceUI(); };
+    voiceRec.start();
+  }catch(e){ stopVoiceUI(); toast('음성 입력을 시작하지 못했어요. 직접 입력해 주세요.'); }
+}
+function handleVoiceText(text){
+  var t = String(text || '').trim();
+  if(!t){ toast('다시 한 번 말해 주세요.'); return; }
+  var parts = t.split(/[,，、]|그리고|이랑|랑\s|하고\s|\s및\s/)
+    .map(function(s){
+      return s.replace(/(을|를)?\s*(추가해줘|추가해|추가|챙겨줘|챙겨|넣어줘|넣어|해줘|줘)$/g, '')
+              .replace(/^(그리고|또)\s*/, '').trim();
+    })
+    .filter(function(s){ return s.length > 0 && s.length <= 30; });
+  var uniq = [];
+  parts.forEach(function(p){ if(uniq.indexOf(p) === -1) uniq.push(p); });
+  if(!uniq.length){ toast('짐 이름을 알아듣지 못했어요. 직접 입력해 주세요.'); return; }
+  var bag = $('addBag').value || 'etc';
+  uniq.forEach(function(name){
+    state.items.push({ id:uid(), key:'', bag:bag, name:name, qty:1, note:'음성으로 추가', done:false, custom:true });
+  });
+  save(); renderSummary(); renderList();
+  toast('음성으로 ' + uniq.length + '개 추가: ' + uniq.join(', '));
+}
+
+/* ───────────── 템플릿·백업 ───────────── */
+function saveTemplate(){
+  var input = $('tplName');
+  var name = input.value.trim();
+  if(!name){ toast('템플릿 이름을 적어 주세요.'); input.focus(); return; }
+  var snap = {
+    id: uid(), name: name, savedAt: new Date().toISOString().slice(0, 10),
+    trip: JSON.parse(JSON.stringify(state.trip)),
+    items: state.items.map(function(x){ return { key:x.key, bag:x.bag, name:x.name, qty:x.qty, note:x.note, custom:!!x.custom }; }),
+    house: state.house.map(function(x){ return { key:x.key, name:x.name, note:x.note, custom:!!x.custom }; }),
+    hotel: state.hotel.map(function(x){ return { key:x.key, name:x.name, note:x.note, custom:!!x.custom }; })
+  };
+  var idx = -1;
+  state.templates.forEach(function(t, i){ if(t.name === name) idx = i; });
+  if(idx >= 0) state.templates[idx] = snap; else state.templates.push(snap);
+  input.value = '';
+  save(); renderTemplates();
+  toast('‘' + name + '’ 템플릿을 저장했어요.');
+}
+function loadTemplate(id){
+  var tp = state.templates.filter(function(t){ return t.id === id; })[0]; if(!tp) return;
+  state.trip = { name:tp.trip.name, type:tp.trip.type, nights:tp.trip.nights, weather:tp.trip.weather.slice() };
+  state.items = tp.items.map(function(x){ return { id:uid(), key:x.key || '', bag:x.bag, name:x.name, qty:x.qty, note:x.note || '', done:false, custom:!!x.custom }; });
+  if(Array.isArray(tp.house) && tp.house.length) state.house = tp.house.map(mkSimple);
+  if(Array.isArray(tp.hotel) && tp.hotel.length) state.hotel = tp.hotel.map(mkSimple);
+  state.filter = 'all'; state.hideDone = false;
+  save(); renderAll(); setTab('pack');
+  toast('‘' + tp.name + '’ 템플릿을 불러왔어요.');
+}
+function askDeleteTemplate(id){
+  var tp = state.templates.filter(function(t){ return t.id === id; })[0]; if(!tp) return;
+  openConfirm({
+    title:'템플릿을 지울까요?',
+    body:'‘' + tp.name + '’ 템플릿을 지웁니다. 지금 화면의 짐 목록은 그대로 남아요.',
+    confirmLabel:'템플릿 삭제', danger:true,
+    onConfirm:function(){
+      state.templates = state.templates.filter(function(t){ return t.id !== id; });
+      save(); renderTemplates(); toast('‘' + tp.name + '’ 템플릿을 지웠어요.');
+    }
+  });
+}
+function exportJson(){
+  try{
+    var blob = new Blob([JSON.stringify(serialize(), null, 2)], { type:'application/json' });
+    var url = URL.createObjectURL(blob);
+    var d = new Date();
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '여행_짐_검사기_백업_' + d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + '.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    toast('백업 파일을 내려받았어요.');
+  }catch(e){ toast('백업 파일을 만들지 못했어요.'); }
+}
+function importJson(file, input){
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var parsed = JSON.parse(String(reader.result || ''));
+      if(!parsed || !parsed.trip || !Array.isArray(parsed.items)) throw new Error('shape');
+      state = normalize(parsed);
+      save(); renderAll();
+      toast('백업을 불러왔어요. 짐 ' + state.items.length + '개.');
+    }catch(err){
+      toast('백업 파일을 읽지 못했어요. 이 앱에서 내보낸 JSON인지 확인해 주세요.');
+    }
+    input.value = '';
+  };
+  reader.onerror = function(){ toast('파일을 읽지 못했어요.'); input.value = ''; };
+  reader.readAsText(file);
+}
+function askReset(){
+  openConfirm({
+    title:'전체 초기화할까요?',
+    body:'짐 목록, 출발·귀국 체크, 저장한 템플릿이 이 기기에서 모두 지워지고 처음 상태로 돌아갑니다.',
+    confirmLabel:'전체 초기화', danger:true,
+    onConfirm:function(){
+      state = defaultState(); save(); renderAll(); setTab('pack');
+      toast('처음 상태로 되돌렸어요.');
+    }
+  });
+}
+
+/* ───────────── 다이얼로그 ───────────── */
+var confirmAction = null;
+function openConfirm(opts){
+  $('cfTitle').textContent = opts.title;
+  $('cfBody').textContent = opts.body;
+  var ok = $('cfOk');
+  ok.textContent = opts.confirmLabel || '확인';
+  ok.className = 'btn ' + (opts.danger ? 'btn-danger' : 'btn-primary');
+  confirmAction = opts.onConfirm || null;
+  var d = $('dlgConfirm');
+  if(d && typeof d.showModal === 'function') d.showModal();
+  else openConfirmFallback(opts);
+}
+function openConfirmFallback(opts){
+  var ok = window.confirm(opts.title + '\n\n' + opts.body);
+  confirmAction = null;
+  if(ok && opts.onConfirm) opts.onConfirm();
+}
+function openDlg(id){
+  var d = $(id);
+  if(d && typeof d.showModal === 'function') d.showModal();
+}
+function bindDialogs(){
+  Array.prototype.forEach.call(document.querySelectorAll('dialog.dlg'), function(d){
+    d.addEventListener('click', function(e){ if(e.target === d) d.close(); });
+    d.addEventListener('close', function(){ if(d.id === 'dlgConfirm') confirmAction = null; });
+  });
+  $('cfOk').addEventListener('click', function(){
+    var fn = confirmAction; confirmAction = null;
+    $('dlgConfirm').close();
+    if(fn) fn();
+  });
+}
+
+/* ───────────── 탭 ───────────── */
+function setTab(tab, opts){
+  if(TABS.indexOf(tab) === -1) tab = 'pack';
+  TABS.forEach(function(t){
+    var p = $('panel-' + t);
+    if(p) p.hidden = t !== tab;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-act="tab"][data-tab="' + t + '"]'), function(b){
+      if(t === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+  });
+  try{ history.replaceState(null, '', '#' + tab); }catch(e){}
+  if(!(opts && opts.silent)){
+    try{ window.scrollTo({ top:0, behavior:'auto' }); }catch(e){ window.scrollTo(0, 0); }
+  }
+  if(tab === 'about') renderTemplates();
+}
+
+/* ───────────── 이벤트 ───────────── */
+function onClick(e){
+  var el = e.target.closest ? e.target.closest('[data-act]') : null;
+  if(!el) return;
+  var act = el.getAttribute('data-act');
+  if(act === 'tab'){ setTab(el.getAttribute('data-tab')); return; }
+  if(act === 'type'){
+    if(state.trip.type !== el.getAttribute('data-type')){ state.trip.type = el.getAttribute('data-type'); save(); renderTripControls(); }
+    return;
+  }
+  if(act === 'weather'){
+    var w = el.getAttribute('data-weather');
+    var i = state.trip.weather.indexOf(w);
+    if(i === -1) state.trip.weather.push(w); else state.trip.weather.splice(i, 1);
+    save(); renderTripControls();
+    return;
+  }
+  if(act === 'nights-dec' || act === 'nights-inc'){
+    var n = state.trip.nights + (act === 'nights-inc' ? 1 : -1);
+    state.trip.nights = Math.max(1, Math.min(14, n));
+    save(); renderTripControls();
+    return;
+  }
+  if(act === 'generate'){ generate(); return; }
+  if(act === 'filter'){
+    state.filter = el.getAttribute('data-filter');
+    if(state.filter !== 'all') $('addBag').value = state.filter;
+    save(); renderSummary(); renderList();
+    return;
+  }
+  if(act === 'share'){ shareChecklist(true); return; }
+  if(act === 'copy'){ shareChecklist(false); return; }
+  if(act === 'voice'){ startVoice(); return; }
+  if(act === 'qty-dec' || act === 'qty-inc'){ qtyChange(el.getAttribute('data-id'), act === 'qty-inc' ? 1 : -1); return; }
+  if(act === 'del'){ deleteItem(el.getAttribute('data-id')); return; }
+  if(act === 'del-leave'){ deleteLeave(el.getAttribute('data-kind'), el.getAttribute('data-id')); return; }
+  if(act === 'guide-q'){
+    $('guideSearch').value = el.getAttribute('data-q');
+    renderGuides();
+    $('guideSearch').focus();
+    return;
+  }
+  if(act === 'tpl-load'){ loadTemplate(el.getAttribute('data-id')); return; }
+  if(act === 'tpl-del'){ askDeleteTemplate(el.getAttribute('data-id')); return; }
+  if(act === 'export'){ exportJson(); return; }
+  if(act === 'import'){ $('importFile').click(); return; }
+  if(act === 'reset'){ askReset(); return; }
+  if(act === 'oss-open'){ openDlg('dlgOss'); return; }
+  if(act === 'dlg-close'){
+    var d = el.closest('dialog');
+    if(d) d.close();
+    return;
+  }
+}
+function onChange(e){
+  var t = e.target;
+  if(!t || !t.getAttribute) return;
+  if(t.id === 'hideDone'){ state.hideDone = !!t.checked; save(); renderSummary(); renderList(); return; }
+  var id;
+  if((id = t.getAttribute('data-check'))){
+    var it = findItem(id);
+    if(it){ it.done = !!t.checked; save(); renderSummary(); renderList(); refocus('[data-check="' + id + '"]'); }
+    return;
+  }
+  if((id = t.getAttribute('data-check-house'))){ toggleSimple('house', id, t.checked); return; }
+  if((id = t.getAttribute('data-check-hotel'))){ toggleSimple('hotel', id, t.checked); return; }
+}
+function bind(){
+  document.addEventListener('click', onClick);
+  document.addEventListener('change', onChange);
+  $('tripName').addEventListener('input', function(){
+    state.trip.name = this.value;
+    scheduleSave();
+    $('tripTitle').textContent = this.value.trim() || '이름 없는 여행';
+    $('tripSub').textContent = subText();
+  });
+  $('addForm').addEventListener('submit', function(e){ e.preventDefault(); addManual(); });
+  $('houseForm').addEventListener('submit', function(e){ e.preventDefault(); addLeave('house'); });
+  $('hotelForm').addEventListener('submit', function(e){ e.preventDefault(); addLeave('hotel'); });
+  $('tplForm').addEventListener('submit', function(e){ e.preventDefault(); saveTemplate(); });
+  $('guideSearch').addEventListener('input', renderGuides);
+  $('importFile').addEventListener('change', function(){
+    var f = this.files && this.files[0];
+    if(f) importJson(f, this);
+  });
+  bindDialogs();
+}
+
+/* ───────────── 시작 ───────────── */
+function renderAll(){
+  renderTripControls();
+  renderSummary();
+  renderList();
+  renderLeave('house');
+  renderLeave('hotel');
+  renderGuides();
+  renderTemplates();
+  $('addBag').value = state.filter !== 'all' ? state.filter : ($('addBag').value || 'etc');
+}
+function registerSW(){
+  var okProto = (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+  if('serviceWorker' in navigator && okProto){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('./sw.js').catch(function(){});
+    });
+  }
+}
+function init(){
+  if(!load()) state = defaultState();
+  $('addBag').innerHTML = BAGS.map(function(b){ return '<option value="' + b.id + '">' + esc(b.name) + '</option>'; }).join('');
+  $('addBag').value = state.filter !== 'all' ? state.filter : 'etc';
+  bind();
+  renderAll();
+  var h = (location.hash || '').replace('#', '');
+  setTab(TABS.indexOf(h) !== -1 ? h : 'pack', { silent:true });
+  registerSW();
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+})();
+</script>
+</body>
+</html>
