@@ -1,4 +1,4 @@
-# 임플란트 케어 노트 (Implant Care Note) v1.0
+# 임플란트 케어 노트 (Implant Care Note) v1.1
 
 임플란트 **상담 질문 체크리스트 · 병원별 견적 비교 · 시술 후 D+1~D+14 회복·복약 기록 · 3·6·9·12개월 평생 관리**를 한곳에 담은 무료 기록 노트. 단일 `index.html`(CSS·JS 내장, 외부 라이브러리 0) + `manifest.json` + `sw.js` + 아이콘 + `intro.html` 소개 페이지.
 
@@ -22,7 +22,7 @@
 2. **시술 후 회복 트래커 (D+1~D+14)**
    - 시술일 입력 또는 `오늘 시술함` / `시술 3일차 체험` 원탭 버튼. 오늘의 D-day, 회복 단계(당일 → D+1~2 지혈·냉찜질·유동식 → D+3~4 통증·붓기 피크 후 감소 → D+5~6 → D+7 실밥 제거 → D+8~13 → D+14 불편감 소실), 정상 범위, 오늘 챙길 것, 4단계 단계 지도, 근거 논문 표기.
    - **3일차 리마인드 배너**(D+0~D+4 표시, D+3 문구 분기) + **위험 신호 카드**(출혈 지속·38℃ 이상 발열·악화되는 통증·고름·악취 → 즉시 치과 연락).
-   - 오늘의 기록: 항생제·소염진통제 아침/점심/저녁 토글, 클로르헥시딘 가글, 부드러운 식사, 금주, 금연, 냉·온찜질, 통증 점수 NRS 0~10, 붓기 4단계, 붓기 메모 → 날짜별 localStorage 저장, 최근 기록 목록.
+   - 오늘의 기록: 항생제·소염진통제 아침/점심/저녁 토글, 클로르헥시딘 가글, 부드러운 식사, 금주, 금연, 냉·온찜질, 통증 점수 NRS 0~10, 붓기 4단계, 붓기 메모, **오늘 회복 메모** → 날짜별 localStorage 저장, 최근 기록 목록.
 3. **평생 관리·점검**
    - 3·6·9·12개월 점검(스케일링·방사선, 전문가 구강위생관리, 정기검진·보철 확인) 날짜와 D-Day 자동 계산 + 완료 체크.
    - 구강위생 보조용품 가이드(치간칫솔·워터픽·슈퍼플로스, 시작 시점과 사용법) + 날짜별 데일리 루틴 4항목 체크.
@@ -37,6 +37,12 @@
      6. 김영선·오미정 (2009) 치위생과학회지 — https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART001409931
    - 오픈소스 2건(MIT): `dentalcoverageguide/dental-plan-cost-calculator`, `hathix/medicompare`.
    - 개인 상담·관리 기록 도구이며 의료 진단·처방이 아닙니다. TTS 읽기 토글·지금 듣기, 모든 기록 지우기(확인 모달).
+5. **음성 입력(말로 적기, STT)** — Web Speech API(`SpeechRecognition`/`webkitSpeechRecognition`, `lang = ko-KR`)
+   - 마이크 버튼 4곳: **내 질문 추가** 입력칸, 견적 모달의 **병원 상담 메모**, 회복 탭 **붓기 메모**, **오늘 회복 메모**. 기존 글이 있으면 한 칸 띄어 이어 적습니다.
+   - 듣는 동안 버튼이 `그만 듣기`로 바뀌고 상태 줄에 `듣고 있어요…`와 말한 내용이 실시간으로 보입니다. 한 번 더 누르면 멈추고 확정합니다.
+   - **오늘 회복 메모 음성 명령**: `항생제 먹었음`(시간대에 맞는 아침/점심/저녁 칸), `가글 했음`, `찜질 했음`, `붓기 약간·뚜렷·심해·없음`, `통증 3점` 같은 말을 체크에 반영하고 토스트로 알려 줍니다. `안 먹었음` 같은 부정 문장과 `붓기 조금 빠짐` 같은 경향 표현은 체크하지 않습니다.
+   - 미지원 브라우저(Firefox·iOS WKWebView 등)에서는 버튼을 누르면 안내 문구를 보여 주고, 마이크 권한 거부·무음·네트워크 오류도 한국어로 안내합니다.
+   - 설정 탭의 `말로 적기(음성인식) 버튼` 스위치로 4곳 버튼을 한 번에 숨기거나 다시 보이게 할 수 있습니다(기본 켜짐, 설정 유지). 말소리는 브라우저 음성인식을 거쳐 글자로 바뀌고, 바뀐 글자만 이 기기에 저장됩니다.
 
 ## 파일
 
@@ -49,6 +55,7 @@
 ## 검수
 
 - `work/implant-care/tests/test_local.py` — 로컬 Playwright **212개 체크 통과**: 질문 체크·커스텀 질문·견적 추가/검증/총액 계산/수정/삭제/최종 선택/예시 지우기·복원·회복 단계(D+0·D+3·D+7·D+14)·3일차 리마인드·위험 신호·복약/가글/NRS/붓기 기록과 새로고침 유지·점검 D-Day/완료·루틴·요약 복사/JSON 다운로드·논문 6편 링크/다이얼로그·오픈소스·TTS·전체 지우기·320/390/1440/1024/768 넘침 0·라이트/다크 WCAG AA 위반 0·manifest/아이콘/SW·PWA installability errors `[]`·콘솔 에러 0
+- `work/implant-care/tests/test_stt_local.py` — 음성 입력(STT) Playwright **152개 체크 통과**: 모의 `SpeechRecognition`으로 `ko-KR`·듣고 있어요 상태·실시간 미리보기·확정 이어 적기를 4곳 모두 검증, 회복 메모 음성 명령(항생제 시간대·가글·붓기·통증·부정/경향 문장 무시), 미지원 브라우저 안내, 권한 거부/무음/빈 결과 안내, 설정 토글 숨김·유지, 320/390/1440/1024/768 넘침 0, 라이트·다크·듣는 중·오류 상태 WCAG AA 위반 0, 콘솔 오류 0
 - `work/implant-care/tests/test_intro_local.py` — intro 23개 체크(이미지 로드·링크·FAQ·섹션·h1 2줄·넘침 0·대비 0)
 - `work/implant-care/tests/test_standalone.py` — PC 단일 HTML(file://) 20개 체크
-- `work/implant-care/tests/test_live.py` — GitHub Pages 라이브 31개 체크 + 라이브 스크린샷(`work/implant-care/screenshots/live-desktop-1440.png`, `live-mobile-390.png`, `live-intro-1440.png`)
+- `work/implant-care/tests/test_live.py` — GitHub Pages 라이브 **42개 체크 통과** + 라이브 스크린샷(`work/implant-care/screenshots/live-desktop-1440.png`, `live-mobile-390.png`, `live-mobile-390-stt.png`, `live-mobile-390-recovery.png`, `live-intro-1440.png`) — 라이브 음성 버튼 4곳·듣고 있어요 상태·회복 메모 저장·음성 명령(gargle/swell) 반영·sw 캐시 `implant-care-v2` 확인 포함
