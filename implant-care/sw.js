@@ -1,10 +1,10 @@
-/* 임플란트 케어 노트 PWA 서비스워커 — implant-care-v1
+/* 임플란트 케어 노트 PWA 서비스워커 — implant-care-v2
    범위(scope)는 이 파일이 있는 /implant-care/ 폴더로 한정됩니다.
    같은 출처의 /implant-care/ 아래 GET 요청만 처리하고(루트·다른 앱 폴더는 가로채지 않음),
    네트워크 우선 전략으로 최신 파일을 받아 캐시에 저장해 오프라인에서도 앱 껍데기가 열리게 합니다.
    모든 기록은 사용자의 브라우저(localStorage)에만 있고 서버로 보내지 않습니다. */
 const CACHE_PREFIX = "implant-care-";
-const CACHE_NAME = "implant-care-v1";
+const CACHE_NAME = "implant-care-v2";
 const PRECACHE = [
   "./",
   "./index.html",
