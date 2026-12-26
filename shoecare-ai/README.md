@@ -47,11 +47,14 @@
 
 - `work/shoecare-ai/tests/test_local.py` — 로컬 Playwright 196개 체크 (빈 상태·샘플·걸음 수·판정 3단계·뒤굽 캔버스 드래그/방향 보정/굽 두께/수동 입력/파일 업로드·설정 검증·Gemini 스텁 200/400/429·리포트 1080×1350·공유·한영 전환(영어 모드 한글 잔여 0)·신발 등록/수정/삭제·새로고침 유지·320/390/1440 넘침 0·라이트/다크 대비 0·PWA(manifest·아이콘·SW)·데이터 지우기·콘솔 에러 0)
 - `work/shoecare-ai/tests/test_intro_local.py` — intro.html 검수 36개 체크
-- `work/shoecare-ai/tests/test_live.py`, `test_intro_live.py` — 라이브(GitHub Pages) 스모크
+- `work/shoecare-ai/tests/test_intro_live.py` — intro 라이브 검수 12개 체크(이미지 로드·CTA로 앱 이동·390/320 넘침 0)
+- `work/shoecare-ai/tests/test_live.py` — 라이브(GitHub Pages) 스모크 23개 체크
+- `work/shoecare-ai/tests/test_standalone.py` — PC용 단일 파일(`downloads/슈케어_AI.html`)을 file://로 열어 확인 11개 체크 (예시 사진 내장 base64 폴백 포함)
+- `work/shoecare-ai/tests/contrast_probe.py` — WCAG AA 대비 프로브
 - `work/shoecare-ai/tests/take_intro_shots.py` — intro 스크린샷·리포트 PNG 재생성
 - `impeccable detect work/shoecare-ai/app/index.html` → 0건, `intro.html` → 0건
 - 스크린샷: `work/shoecare-ai/screenshots/` (`local-*`, `intro-*`, `live-*`)
 
 ## 배포
 
-`work/shoecare-ai/app/` 파일을 `hakmin0509.github.io-repo/shoecare-ai/`에 복사 후 커밋·푸시. `downloads/슈케어_AI.html`은 `index.html`과 같은 단일 파일 사본.
+`work/shoecare-ai/app/` 파일을 `hakmin0509.github.io-repo/shoecare-ai/`에 복사 후 커밋·푸시. `downloads/슈케어_AI.html`은 `index.html`과 같은 단일 파일 사본에 예시 뒤굽 사진(base64)을 심어 file://에서도 '예시 사진으로 해 보기'가 동작한다.
