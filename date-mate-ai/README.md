@@ -59,4 +59,4 @@
 - impeccable detect **0건** — index.html · intro.html · 프로젝트 폴더 · 단독 HTML · 배포 폴더 · 허브 (`assets/test/detect-*.json`).
 - 라이브 검증 **55/55 PASS** (`assets/test/live-test.log`) — 자산 22개 HTTP 200, 허브·아이콘·sitemap 200, SW `date-mate-ai-v1` active·스코프 `/date-mate-ai/`·precache 7개, 점수 73·복사 클립보드 일치·코스·질문 찜·로그 유지·프로필·레드플래그, 5해상도×4탭 넘침 0, 모바일 390 하단 탭 fixed, 소개 이미지 14장 로드·[앱 열기] 이동, 허브 카드 41·유틸 21. 콘솔·요청 에러 0.
 - 라이브 스크린샷: `assets/live/live-desktop-1440.png`, `assets/live/live-mobile-390.png`, `assets/live/live-intro-1440.png` (+ full·mobile-course·hub-card).
-- 커밋: `7a9f107` (앱·허브·sitemap) → README·라이브 스크린샷·검수 로그 커밋 (hakmin0509.github.io-repo main).
+- 커밋: `7a9f107` (앱·허브·sitemap) → `102cbaa` (README·라이브 스크린샷·검수 로그) (hakmin0509.github.io-repo main)
