@@ -371,6 +371,65 @@ input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-i
 .slider-row output { flex-shrink: 0; min-width: 44px; text-align: right; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent-deep); }
 .align-stage .field-row, .align-stage .field { margin-top: 12px; }
 
+/* 카메라 촬영 · 실시간 고스트 */
+.camera-notice {
+  display: flex; flex-direction: column; gap: 10px;
+  margin-top: 12px; padding: 13px 15px; border-radius: 16px;
+  background: var(--amber-tint); color: var(--amber-deep);
+}
+.camera-notice p { font-size: 14px; line-height: 1.55; color: inherit; font-weight: 600; }
+.camera-notice-actions { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; }
+.camera-notice .hint { color: var(--amber-deep); font-weight: 500; }
+.camera-stage { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.cam-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.cam-head .align-title { margin-bottom: 0; }
+.camera-frame {
+  position: relative; width: 100%; max-width: 600px; margin: 0 auto; aspect-ratio: 4 / 3;
+  border-radius: 16px; overflow: hidden; background: #221E1B;
+}
+.camera-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; background: #221E1B; }
+.camera-ghost {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
+  pointer-events: none; transition: opacity 120ms var(--ease-out);
+}
+.camera-guides { position: absolute; inset: 0; pointer-events: none; transition: opacity 120ms var(--ease-out); }
+.camera-frame[data-ghost="1"] .camera-guides { opacity: .55; }
+.camera-guides svg { display: block; width: 100%; height: 100%; }
+.camera-badge {
+  position: absolute; top: 10px; left: 10px; z-index: 2; pointer-events: none; max-width: calc(100% - 20px);
+  padding: 4px 10px; border-radius: 999px; background: rgba(25, 31, 40, .72); color: #fff;
+  font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.35;
+}
+.camera-badge-r { left: auto; right: 10px; }
+.cam-ghost-row { flex-wrap: wrap; gap: 4px 8px; }
+.cam-toggle {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 44px; flex-shrink: 0;
+  font-size: 13.5px; font-weight: 700; color: var(--ink-2); cursor: pointer;
+}
+.cam-toggle input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.cam-toggle:has(input:disabled) { color: var(--ink-3); cursor: default; }
+.cam-ghost-row input[type="range"] { flex: 1 1 90px; min-width: 70px; }
+.cam-ghost-row output { min-width: 34px; }
+.camera-stage .field-row { margin-top: 12px; }
+.camera-controls { display: flex; justify-content: center; margin-top: 14px; }
+.shoot-btn {
+  appearance: none; -webkit-appearance: none; border: 0; padding: 0;
+  width: 70px; height: 70px; border-radius: 999px; background: var(--surface);
+  box-shadow: inset 0 0 0 3px var(--accent), 0 4px 14px rgba(25, 31, 40, .16);
+  display: grid; place-items: center;
+  transition: transform 130ms var(--ease-out);
+}
+.shoot-dot {
+  width: 52px; height: 52px; border-radius: 999px; background: var(--accent); display: block;
+  transition: transform 130ms var(--ease-out);
+}
+.shoot-btn:active { transform: scale(.96); }
+.shoot-btn:active .shoot-dot { transform: scale(.92); }
+.shoot-btn[disabled] { opacity: .55; }
+.camera-subcontrols { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.camera-subcontrols .btn { min-height: 44px; }
+#cameraSaveNote { margin-top: 10px; }
+
 /* 전/후 비교 */
 .cmp {
   position: relative; width: 100%; max-width: 600px; aspect-ratio: 4 / 3;
@@ -663,6 +722,9 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
   .score { width: 156px; }
   .tile-value .num { font-size: 25px; }
   .seg-item, .seg button { font-size: 12.5px; }
+  .cam-toggle { font-size: 13px; gap: 6px; }
+  .cam-ghost-row { gap: 4px 6px; }
+  .cam-ghost-row output { min-width: 30px; font-size: 13px; }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -688,7 +750,9 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
   .tab, .btn, .zone-tab, .seg-item, .seg button, .step-btn, .icon-btn, .score-item { transition-property: background-color, color; }
   .tab:active, .btn:active, .zone-tab:active, .seg-item:active, .seg button:active, .step-btn:active, .icon-btn:active { transform: none; }
   .toast { transition: opacity 200ms ease; transform: translateY(0); }
-  .ghost-frame img.ghost { transition: none; }
+  .ghost-frame img.ghost, .camera-ghost, .camera-guides { transition: none; }
+  .shoot-btn, .shoot-dot { transition: none; }
+  .shoot-btn:active, .shoot-btn:active .shoot-dot { transform: none; }
 }
 
 /* 인쇄: 리포트 한 장만 */
@@ -915,13 +979,74 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
         <h3>사진 추가</h3>
         <span class="muted" id="zoneLabel">M자(이마선)</span>
       </div>
-      <p class="hint">직전 사진이 흐리게 겹쳐 보이니 이마선·가르마 위치를 맞춰 찍어 주세요. 사진은 최대 640px로 줄여 저장합니다.</p>
+      <p class="hint">📷 카메라로 바로 찍으면 직전 사진이 반투명으로 겹쳐 보입니다. 사진 고르기로 이미 찍은 사진을 골라 각도를 맞춘 뒤 저장할 수도 있습니다. 사진은 최대 640px로 줄여 저장합니다.</p>
       <div class="photo-add-row">
-        <label class="btn btn-primary file-btn" for="photoInput">사진 고르기 / 찍기</label>
+        <button type="button" class="btn btn-primary" id="btnOpenCamera">📷 카메라로 찍기</button>
+        <label class="btn btn-soft file-btn" for="photoInput">사진 고르기</label>
         <input id="photoInput" type="file" accept="image/*" hidden>
+        <input id="photoInputCapture" type="file" accept="image/*" capture="environment" hidden>
         <span class="hint" id="photoFileNote">JPG·PNG·HEIC 등 브라우저가 읽는 사진</span>
       </div>
+      <div class="camera-notice" id="cameraNotice" role="alert" hidden>
+        <p id="cameraNoticeText"></p>
+        <div class="camera-notice-actions">
+          <label class="btn btn-white btn-sm file-btn" for="photoInputCapture">기기 카메라 앱으로 찍기</label>
+          <span class="hint">또는 위의 ‘사진 고르기’로 이미 찍은 사진을 골라 주세요.</span>
+        </div>
+      </div>
       <p class="err" id="photoErr" role="alert" hidden></p>
+
+      <div class="camera-stage" id="cameraStage" role="group" aria-labelledby="cameraTitle" hidden>
+        <div class="cam-head">
+          <p class="align-title" id="cameraTitle">카메라로 찍기</p>
+          <span class="pill method" id="cameraFacingLabel">후면 카메라</span>
+        </div>
+        <div class="camera-frame" id="cameraFrame" data-ghost="0">
+          <video id="cameraVideo" playsinline autoplay muted aria-label="카메라 미리보기 영상"></video>
+          <img id="cameraGhost" class="camera-ghost" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" hidden>
+          <div class="camera-guides" aria-hidden="true">
+            <svg viewBox="0 0 400 300" preserveAspectRatio="none" fill="none">
+              <path d="M133 0v300M267 0v300M0 100h400M0 200h400" stroke="#fff" stroke-opacity=".16" stroke-width="1"/>
+              <circle cx="200" cy="150" r="72" stroke="#fff" stroke-opacity=".42" stroke-width="1.5" stroke-dasharray="5 8"/>
+              <path d="M200 108v84M158 150h84" stroke="#fff" stroke-opacity=".62" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="camera-badge" id="cameraGhostTag" hidden></span>
+          <span class="camera-badge camera-badge-r" id="cameraGuideTag" hidden>첫 사진 · 십자 가이드선에 맞춰 찍어 보세요</span>
+        </div>
+        <div class="slider-row cam-ghost-row">
+          <label class="cam-toggle" for="cameraGhostOn">
+            <input type="checkbox" id="cameraGhostOn" checked>
+            <span>직전 사진 겹침</span>
+          </label>
+          <input type="range" id="cameraGhostOpacity" min="0" max="90" step="5" value="40" aria-label="겹침 진하기">
+          <output id="cameraGhostOpacityVal" for="cameraGhostOpacity">40%</output>
+        </div>
+        <p class="hint" id="cameraHint">직전 사진이 반투명으로 겹쳐 보입니다. 이마선·가르마 위치를 맞춘 뒤 촬영하면 오늘 날짜로 바로 저장됩니다.</p>
+        <div class="field-row cam-fields">
+          <div class="field">
+            <label class="lab" for="cameraStatus">신생모 상태 (선택)</label>
+            <select id="cameraStatus">
+              <option value="">아직 모르겠음</option>
+              <option value="vellus">솜털 올라옴</option>
+              <option value="thick">굵기 개선</option>
+              <option value="same">변화 없음</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="lab" for="cameraMemo">한 줄 메모 (선택)</label>
+            <input id="cameraMemo" type="text" maxlength="80" placeholder="예: 가르마 왼쪽에 짧은 새 털">
+          </div>
+        </div>
+        <div class="camera-controls">
+          <button type="button" class="shoot-btn" id="btnShoot" aria-label="사진 촬영"><span class="shoot-dot" aria-hidden="true"></span></button>
+        </div>
+        <div class="camera-subcontrols">
+          <button type="button" class="btn btn-soft btn-sm" id="btnSwitchCamera">🔄 카메라 전환</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnCloseCamera">카메라 닫기</button>
+        </div>
+        <p class="hint" id="cameraSaveNote">촬영하면 오늘 날짜로 바로 저장됩니다. 같은 날 같은 구역에 이미 사진이 있으면 새 사진으로 바뀝니다.</p>
+      </div>
 
       <div class="align-stage" id="alignStage" hidden>
         <p class="align-title" id="alignTitle">직전 사진과 겹쳐 각도 맞추기</p>
@@ -1278,7 +1403,7 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
       </div>
       <div class="guide-item">
         <h3>두피 사진 찍기</h3>
-        <p>같은 조명, 같은 거리, 같은 각도로 찍어요. 사진을 올리면 직전 사진이 흐리게 겹쳐 보이니 이마선·가르마·정수리 중심을 맞춰 찍으면 됩니다. 사진은 기기 안에서 최대 640px로 줄여 저장합니다.</p>
+        <p>같은 조명, 같은 거리, 같은 각도로 찍어요. 📷 카메라로 찍기를 누르면 직전 사진이 반투명으로 겹쳐 보이니 이마선·가르마·정수리 중심을 맞춰 촬영하세요. 사진 고르기로 올린 사진도 직전 사진과 겹쳐 저장할 수 있습니다. 사진은 기기 안에서 최대 640px로 줄여 저장합니다.</p>
       </div>
     </section>
 
@@ -1621,6 +1746,7 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
       if (on && focusIt) b.focus();
     });
     try { window.scrollTo(0, 0); } catch (e) { /* 무시 */ }
+    if (name !== 'photo') stopCamera();
     if (name === 'report') renderReport();
     if (name === 'routine') renderRoutines();
     if (name === 'photo') setZone(activeZone);
@@ -2105,6 +2231,7 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
     });
     $('zoneLabel').textContent = ZONES[zone];
     cancelAlign(true);
+    stopCamera();
     renderPhotoList();
     renderCompare();
   }
@@ -2208,6 +2335,8 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
     var file = input.files && input.files[0];
     input.value = '';
     if (!file) return;
+    stopCamera();
+    clearCameraNotice();
     clearPhotoErr();
     if (file.type && file.type.indexOf('image/') !== 0) {
       showPhotoErr('사진 파일이 아니에요. JPG·PNG 같은 이미지 파일을 골라 주세요.');
@@ -2224,26 +2353,19 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
     });
   }
 
-  function savePhoto() {
-    clearPhotoErr();
-    if (!pendingPhoto) { showPhotoErr('먼저 사진을 골라 주세요.'); return; }
-    var date = $('photoDate').value;
-    if (!isValidISO(date)) { showPhotoErr('찍은 날짜를 골라 주세요.'); return; }
-    if (date > todayISO()) { showPhotoErr('오늘 이후 날짜는 넣을 수 없어요.'); return; }
-
+  function commitPhoto(zone, data) {
     var snap = JSON.stringify(state);
-    var zone = activeZone;
     var arr = state.photos[zone].slice().sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
-    var same = arr.filter(function (p) { return p.date === date; })[0];
+    var same = arr.filter(function (p) { return p.date === data.date; })[0];
     var dropped = null;
     if (same) {
-      same.status = $('photoStatus').value;
-      same.memo = cleanText($('photoMemo').value, 80);
-      same.src = pendingPhoto.src; same.w = pendingPhoto.w; same.h = pendingPhoto.h;
+      same.status = data.status;
+      same.memo = data.memo;
+      same.src = data.src; same.w = data.w; same.h = data.h;
     } else {
       arr.push({
-        id: uid('ph'), date: date, status: $('photoStatus').value, memo: cleanText($('photoMemo').value, 80),
-        src: pendingPhoto.src, w: pendingPhoto.w, h: pendingPhoto.h
+        id: uid('ph'), date: data.date, status: data.status, memo: data.memo,
+        src: data.src, w: data.w, h: data.h
       });
       while (arr.length > MAX_PHOTOS_PER_ZONE) { dropped = arr.shift(); }
     }
@@ -2254,23 +2376,284 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
         state.photos[zone] = arr;
         if (!persist()) {
           state = JSON.parse(snap);
-          showPhotoErr('저장 공간이 부족해 사진을 저장하지 못했어요. 이 구역의 오래된 사진을 지운 뒤 다시 시도해 주세요.');
-          renderPhotoList(); renderCompare();
-          return;
+          return { ok: false, quota: true };
         }
       } else {
         state = JSON.parse(snap);
-        showPhotoErr('저장 공간이 부족해 사진을 저장하지 못했어요. 오래된 사진을 지운 뒤 다시 시도해 주세요.');
-        renderPhotoList(); renderCompare();
-        return;
+        return { ok: false, quota: true };
       }
     }
     if (!same && arr.length > MAX_PHOTOS_PER_ZONE - 1) {
       while (arr.length > MAX_PHOTOS_PER_ZONE) { dropped = arr.shift(); }
       state.photos[zone] = arr; persist();
     }
+    return { ok: true, same: !!same, dropped: dropped };
+  }
+
+  function savePhoto() {
+    clearPhotoErr();
+    if (!pendingPhoto) { showPhotoErr('먼저 사진을 골라 주세요.'); return; }
+    var date = $('photoDate').value;
+    if (!isValidISO(date)) { showPhotoErr('찍은 날짜를 골라 주세요.'); return; }
+    if (date > todayISO()) { showPhotoErr('오늘 이후 날짜는 넣을 수 없어요.'); return; }
+
+    var zone = activeZone;
+    var res = commitPhoto(zone, {
+      date: date, status: $('photoStatus').value, memo: cleanText($('photoMemo').value, 80),
+      src: pendingPhoto.src, w: pendingPhoto.w, h: pendingPhoto.h
+    });
+    if (!res.ok) {
+      showPhotoErr('저장 공간이 부족해 사진을 저장하지 못했어요. 오래된 사진을 지운 뒤 다시 시도해 주세요.');
+      renderPhotoList(); renderCompare();
+      return;
+    }
     cancelAlign(true);
-    toast(fmtMDLong(date) + ' ' + ZONES[zone] + ' 사진을 ' + (same ? '바꿨어요' : '저장했어요') + (dropped ? ' · 오래된 사진(' + fmtMD(dropped.date) + ')은 지웠어요' : ''));
+    toast(fmtMDLong(date) + ' ' + ZONES[zone] + ' 사진을 ' + (res.same ? '바꿨어요' : '저장했어요') + (res.dropped ? ' · 오래된 사진(' + fmtMD(res.dropped.date) + ')은 지웠어요' : ''));
+    renderPhotoList();
+    renderCompare();
+  }
+
+  /* ── 카메라 촬영: 실시간 미리보기 + 직전 사진 고스트 오버레이 ── */
+  var ZONE_FACING = { m: 'user', part: 'user', top: 'environment', back: 'environment' };
+  var cameraFacingByZone = {};
+  var cameraStream = null;
+  var cameraFacing = 'environment';
+  var cameraZone = 'm';
+  var cameraReqToken = 0;
+  var cameraOpening = false;
+
+  function cameraSupported() {
+    return window.isSecureContext !== false && !!(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function');
+  }
+  function stopStreamTracks(stream) {
+    if (!stream) return;
+    try {
+      stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) { /* 무시 */ } });
+    } catch (e) { /* 무시 */ }
+  }
+  function stopCamera() {
+    cameraReqToken++;
+    cameraOpening = false;
+    stopStreamTracks(cameraStream);
+    cameraStream = null;
+    var v = $('cameraVideo');
+    if (v) {
+      try { v.pause(); } catch (e) { /* 무시 */ }
+      try { v.srcObject = null; } catch (e) { /* 무시 */ }
+    }
+    var st = $('cameraStage');
+    if (st) st.hidden = true;
+    var b = $('btnOpenCamera');
+    if (b) { b.removeAttribute('aria-busy'); b.disabled = false; }
+    var note = $('photoFileNote');
+    if (note && note.textContent === '카메라를 여는 중…') note.textContent = 'JPG·PNG·HEIC 등 브라우저가 읽는 사진';
+  }
+  function closeCamera() {
+    stopCamera();
+    clearCameraNotice();
+    try { $('btnOpenCamera').focus(); } catch (e) { /* 무시 */ }
+  }
+  function cameraErrorText(err) {
+    var n = err && err.name ? err.name : '';
+    if (n === 'NotAllowedError' || n === 'PermissionDeniedError' || n === 'SecurityError') {
+      return '카메라 권한이 꺼져 있어요. 주소창 옆 사이트 설정에서 카메라를 ‘허용’으로 바꾼 뒤 다시 눌러 주세요. 지금은 아래 ‘기기 카메라 앱으로 찍기’나 ‘사진 고르기’로 이어갈 수 있어요.';
+    }
+    if (n === 'NotFoundError' || n === 'DevicesNotFoundError') {
+      return '이 기기에서 카메라를 찾지 못했어요. 아래 ‘기기 카메라 앱으로 찍기’를 누르거나 ‘사진 고르기’로 사진을 골라 주세요.';
+    }
+    if (n === 'NotReadableError' || n === 'TrackStartError') {
+      return '카메라가 다른 앱에서 쓰이고 있어요. 다른 앱을 닫고 다시 시도하거나, 아래 ‘기기 카메라 앱으로 찍기’를 눌러 주세요.';
+    }
+    if (n === 'OverconstrainedError') {
+      return '이 기기의 카메라 설정을 맞추지 못했어요. 아래 ‘기기 카메라 앱으로 찍기’나 ‘사진 고르기’로 사진을 골라 주세요.';
+    }
+    return '카메라를 열지 못했어요. 아래 ‘기기 카메라 앱으로 찍기’를 누르거나 ‘사진 고르기’로 이미 찍은 사진을 골라 주세요.';
+  }
+  function showCameraNotice(text) {
+    $('cameraNoticeText').textContent = text;
+    $('cameraNotice').hidden = false;
+  }
+  function clearCameraNotice() {
+    $('cameraNotice').hidden = true;
+    $('cameraNoticeText').textContent = '';
+  }
+  function facingLabel(f) { return f === 'user' ? '전면 카메라' : '후면 카메라'; }
+
+  function requestCameraStream(facing) {
+    var md = navigator.mediaDevices;
+    return md.getUserMedia({ video: { facingMode: { ideal: facing } }, audio: false }).catch(function (err) {
+      var n = err && err.name;
+      if (n === 'OverconstrainedError' || n === 'NotFoundError' || n === 'TypeError' || n === 'ConstraintNotSatisfiedError') {
+        return md.getUserMedia({ video: true, audio: false });
+      }
+      throw err;
+    });
+  }
+
+  function openCamera() {
+    clearCameraNotice();
+    clearPhotoErr();
+    if (!cameraSupported()) {
+      if (location.protocol === 'http:' && window.isSecureContext === false) {
+        showCameraNotice('지금 주소(http://)에서는 브라우저가 실시간 카메라를 막아요. HTTPS 주소에서 열거나, 아래 ‘기기 카메라 앱으로 찍기’ 또는 위의 ‘사진 고르기’로 사진을 골라 주세요.');
+      } else {
+        showCameraNotice('이 브라우저에서는 실시간 카메라를 열 수 없어요. 아래 ‘기기 카메라 앱으로 찍기’를 누르거나, 위의 ‘사진 고르기’로 이미 찍은 사진을 골라 주세요.');
+      }
+      return;
+    }
+    if (cameraOpening) return;
+    cancelAlign(true);
+    cameraZone = activeZone;
+    cameraFacing = cameraFacingByZone[activeZone] || ZONE_FACING[activeZone] || 'environment';
+    $('cameraStatus').value = '';
+    $('cameraMemo').value = '';
+    $('btnOpenCamera').disabled = true;
+    $('btnOpenCamera').setAttribute('aria-busy', 'true');
+    $('photoFileNote').textContent = '카메라를 여는 중…';
+    startCamera(cameraZone);
+  }
+
+  function startCamera(zone, revertFacing) {
+    cameraOpening = true;
+    var token = ++cameraReqToken;
+    stopStreamTracks(cameraStream);
+    cameraStream = null;
+    var v = $('cameraVideo');
+    try { v.srcObject = null; } catch (e) { /* 무시 */ }
+    requestCameraStream(cameraFacing).then(function (stream) {
+      if (token !== cameraReqToken) { stopStreamTracks(stream); return; }
+      cameraOpening = false;
+      cameraStream = stream;
+      v.srcObject = stream;
+      try {
+        var p = v.play();
+        if (p && p.catch) p.catch(function () { /* 무시 */ });
+      } catch (e) { /* 무시 */ }
+      setupCameraStage(zone);
+      $('btnOpenCamera').disabled = false;
+      $('btnOpenCamera').removeAttribute('aria-busy');
+      $('photoFileNote').textContent = 'JPG·PNG·HEIC 등 브라우저가 읽는 사진';
+    }).catch(function (err) {
+      if (token !== cameraReqToken) return;
+      cameraOpening = false;
+      $('btnOpenCamera').disabled = false;
+      $('btnOpenCamera').removeAttribute('aria-busy');
+      $('photoFileNote').textContent = 'JPG·PNG·HEIC 등 브라우저가 읽는 사진';
+      if (revertFacing) {
+        cameraFacing = revertFacing;
+        cameraFacingByZone[cameraZone] = revertFacing;
+        $('cameraFacingLabel').textContent = facingLabel(revertFacing);
+      }
+      stopCamera();
+      showCameraNotice(cameraErrorText(err));
+    });
+  }
+
+  function setupCameraStage(zone) {
+    cameraZone = zone;
+    $('cameraTitle').textContent = '카메라로 찍기 · ' + ZONES[zone];
+    $('cameraFacingLabel').textContent = facingLabel(cameraFacing);
+    var photos = zonePhotos(zone);
+    var prev = photos.length ? photos[photos.length - 1] : null;
+    var ghost = $('cameraGhost'), toggle = $('cameraGhostOn'), slider = $('cameraGhostOpacity');
+    if (prev) {
+      ghost.src = prev.src;
+      ghost.alt = '직전 사진(' + fmtMDLong(prev.date) + ') 반투명 겹침';
+      ghost.hidden = false;
+      $('cameraGhostTag').textContent = '직전 사진 · ' + fmtMDLong(prev.date);
+      $('cameraGhostTag').hidden = false;
+      $('cameraGuideTag').hidden = true;
+      toggle.disabled = false; toggle.checked = true;
+      slider.disabled = false;
+      $('cameraHint').textContent = '직전 사진이 반투명으로 겹쳐 보입니다. 이마선·가르마 위치를 맞춘 뒤 촬영하면 오늘 날짜로 바로 저장됩니다.';
+    } else {
+      ghost.hidden = true; ghost.removeAttribute('src');
+      $('cameraGhostTag').hidden = true;
+      $('cameraGuideTag').textContent = '첫 사진 · 십자 가이드선에 맞춰 찍어 보세요';
+      $('cameraGuideTag').hidden = false;
+      toggle.checked = false; toggle.disabled = true;
+      slider.disabled = true;
+      $('cameraHint').textContent = '이 구역의 첫 사진입니다. 십자 가이드선 가운데에 두피가 오게 맞춰 찍으면 기준 사진이 됩니다.';
+    }
+    applyCameraGhost();
+    $('cameraStage').hidden = false;
+    try { $('cameraStage').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { /* 무시 */ }
+  }
+
+  function applyCameraGhost() {
+    var slider = $('cameraGhostOpacity');
+    var toggle = $('cameraGhostOn');
+    var ghost = $('cameraGhost');
+    var v = clamp(toInt(slider.value, 40), 0, 90);
+    $('cameraGhostOpacityVal').textContent = v + '%';
+    var on = toggle.checked && !toggle.disabled && !ghost.hidden;
+    ghost.style.opacity = on ? String(v / 100) : '0';
+    $('cameraFrame').dataset.ghost = on ? '1' : '0';
+  }
+
+  function onCameraGhostToggle() {
+    var slider = $('cameraGhostOpacity');
+    var hasGhost = !$('cameraGhost').hidden && !$('cameraGhostOn').disabled;
+    slider.disabled = !(hasGhost && $('cameraGhostOn').checked);
+    applyCameraGhost();
+  }
+
+  function switchCamera() {
+    if (!cameraStream && !cameraOpening) return;
+    clearCameraNotice();
+    var prev = cameraFacing;
+    cameraFacing = cameraFacing === 'user' ? 'environment' : 'user';
+    cameraFacingByZone[cameraZone || activeZone] = cameraFacing;
+    $('cameraFacingLabel').textContent = facingLabel(cameraFacing);
+    startCamera(cameraZone || activeZone, prev);
+  }
+
+  function captureVideoFrame(video, maxDim, quality) {
+    try {
+      var vw = video.videoWidth, vh = video.videoHeight;
+      if (!vw || !vh) return null;
+      var aspect = 4 / 3;
+      var sw = vw, sh = Math.round(vw / aspect);
+      if (sh > vh) { sh = vh; sw = Math.round(vh * aspect); }
+      sw = Math.max(1, Math.min(vw, sw)); sh = Math.max(1, Math.min(vh, sh));
+      var sx = Math.max(0, Math.round((vw - sw) / 2)), sy = Math.max(0, Math.round((vh - sh) / 2));
+      var scale = Math.min(1, maxDim / Math.max(sw, sh));
+      var cw = Math.max(1, Math.round(sw * scale)), ch = Math.max(1, Math.round(sh * scale));
+      var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+      var g = c.getContext('2d');
+      if (!g) return null;
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, cw, ch);
+      g.drawImage(video, sx, sy, sw, sh, 0, 0, cw, ch);
+      var src = c.toDataURL('image/jpeg', quality);
+      if (src.indexOf('data:image/jpeg') !== 0) return null;
+      return { src: src, w: cw, h: ch };
+    } catch (e) { return null; }
+  }
+
+  function shootPhoto() {
+    if (cameraOpening) return;
+    var v = $('cameraVideo');
+    if (!cameraStream || !v.videoWidth || !v.videoHeight) {
+      showCameraNotice('카메라 영상이 아직 준비되지 않았어요. 잠깐 기다렸다가 다시 촬영해 주세요.');
+      return;
+    }
+    clearPhotoErr();
+    var shot = captureVideoFrame(v, PHOTO_MAX_DIM, PHOTO_QUALITY);
+    if (!shot) { showCameraNotice('사진을 캡처하지 못했어요. 다시 촬영해 주세요.'); return; }
+    var zone = cameraZone || activeZone;
+    var date = todayISO();
+    var statusVal = $('cameraStatus').value;
+    var res = commitPhoto(zone, {
+      date: date, status: STATUS_LABELS[statusVal] ? statusVal : '', memo: cleanText($('cameraMemo').value, 80),
+      src: shot.src, w: shot.w, h: shot.h
+    });
+    stopCamera();
+    if (!res.ok) {
+      showPhotoErr('저장 공간이 부족해 사진을 저장하지 못했어요. 이 구역의 오래된 사진을 지운 뒤 다시 시도해 주세요.');
+      renderPhotoList(); renderCompare();
+      return;
+    }
+    toast(fmtMDLong(date) + ' ' + ZONES[zone] + ' 사진을 ' + (res.same ? '바꿨어요' : '저장했어요') + (res.dropped ? ' · 오래된 사진(' + fmtMD(res.dropped.date) + ')은 지웠어요' : ''));
     renderPhotoList();
     renderCompare();
   }
@@ -2848,6 +3231,15 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
 
     // 사진
     $('photoInput').addEventListener('change', onPhotoPicked);
+    $('photoInputCapture').addEventListener('change', onPhotoPicked);
+    $('btnOpenCamera').addEventListener('click', openCamera);
+    $('btnShoot').addEventListener('click', shootPhoto);
+    $('btnSwitchCamera').addEventListener('click', switchCamera);
+    $('btnCloseCamera').addEventListener('click', closeCamera);
+    $('cameraGhostOn').addEventListener('change', onCameraGhostToggle);
+    $('cameraGhostOpacity').addEventListener('input', applyCameraGhost);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) stopCamera(); });
+    window.addEventListener('pagehide', stopCamera);
     $('ghostOpacity').addEventListener('input', applyGhostOpacity);
     $('btnSavePhoto').addEventListener('click', savePhoto);
     $('btnCancelPhoto').addEventListener('click', function () { cancelAlign(false); $('photoFileNote').textContent = 'JPG·PNG·HEIC 등 브라우저가 읽는 사진'; });
@@ -3034,6 +3426,8 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
   // 앱 내부 상태 접근(테스트·디버그용)
   window.hairCareNote = {
     get state() { return state; },
+    get cameraOpen() { return !!cameraStream; },
+    get cameraFacing() { return cameraFacing; },
     save: persist,
     reportText: reportText,
     reportData: reportData,

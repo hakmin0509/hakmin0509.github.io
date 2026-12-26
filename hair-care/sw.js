@@ -1,8 +1,8 @@
-/* 탈모 케어 노트 PWA 서비스워커 — hair-care-v1
+/* 탈모 케어 노트 PWA 서비스워커 — hair-care-v2
    같은 출처(이 사이트)의 GET 요청을 네트워크 우선으로 처리하고, 성공한 응답을 캐시에 저장해
    오프라인에서도 앱 껍데기(HTML·매니페스트·아이콘)가 열리게 합니다.
    다른 출처 요청은 가로채지 않고 그대로 네트워크로 보냅니다. */
-const CACHE_NAME = "hair-care-v1";
+const CACHE_NAME = "hair-care-v2";
 const CACHE_PREFIX = "hair-care-";
 const PRECACHE = [
   "./",

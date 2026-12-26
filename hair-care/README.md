@@ -31,6 +31,11 @@
    - 예시 데이터 14일치가 첫 방문에 채워지고(샴푸 시 탈락 64→34개, 연모 21→14%, 최근 3일 당김 검사 포함), `예시 데이터 지우기`(확인 모달) / `예시 데이터 채우기`(빈 날짜만 채움)로 초기화·복원. 최근 기록 목록 5개 + `전체 보기`, 기록별 삭제(확인 모달).
 2. **신생모 &amp; 부위별 두피 사진 비교**
    - 4구역 탭: `M자(이마선)` / `정수리` / `가르마` / `후두부`.
+   - **📷 카메라로 찍기**(실시간 미리보기): `navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal } }, audio: false })`로 `<video playsinline autoplay muted>` 프리뷰를 열어 그 자리에서 촬영합니다. 구역별 기본 카메라는 M자·가르마 **전면(`user`)**, 정수리·후두부 **후면(`environment`)**이고 `🔄 카메라 전환` 버튼으로 바꿀 수 있으며(구역별 마지막 선택 기억), 바꿀 때 이전 스트림 트랙은 바로 `stop()`합니다.
+   - **실시간 고스트 오버레이**: 해당 구역에 직전 사진이 있으면 프리뷰 위에 `object-fit: cover`로 반투명 겹침 — 투명도 슬라이더 0~90%(기본 40%), `직전 사진 겹침` 켜기/끄기 토글, `직전 사진 · 12월 24일` 배지. 직전 사진이 없으면 고스트·토글·슬라이더가 꺼지고 십자·원형 두피 가이드선과 `첫 사진 · 십자 가이드선에 맞춰 찍어 보세요` 배지만 보입니다(고스트가 켜지면 가이드선은 55%로 옅어짐).
+   - **셔터 &amp; 즉시 저장**: `#btnShoot` → `<canvas>`로 4:3 중앙 크롭 캡처(최대 640px·JPEG 0.72) → 오늘 날짜·선택한 신생모 상태·한 줄 메모로 **바로 저장**(기존 `commitPhoto` 로직 공유: localStorage, 구역당 10장 상한·오래된 사진 삭제 안내, 같은 날 같은 구역이면 덮어쓰기, QuotaExceeded 시 오래된 사진부터 덜어내거나 롤백 후 오류 문구) → 스트림 트랙 `stop()`으로 종료.
+   - **스트림 수명**: `카메라 닫기`, 다른 탭 이동, 다른 구역 탭 전환, 사진 선택(`사진 고르기`·폴백), `visibilitychange`(숨김), `pagehide`에서 모두 `track.stop()` + `srcObject` 해제(대기 중이던 `getUserMedia` 응답도 토큰 불일치로 즉시 stop).
+   - **예외·폴백**: `window.isSecureContext`가 거짓인 `http://` 환경, `navigator.mediaDevices`가 없는 브라우저, 권한 거부(`NotAllowedError`)·카메라 없음(`NotFoundError`)·사용 중(`NotReadableError`)·`OverconstrainedError`(이때 `{ video: true }`로 한 번 재시도)을 모두 크래시 없이 `#cameraNotice` 한국어 배너로 안내하고, 배너 안에 **기기 카메라 앱으로 찍기**(`<input type="file" accept="image/*" capture="environment">` → 기존 고스트 정렬·저장 단계) 버튼과 `사진 고르기` 안내를 둡니다.
    - 사진 업로드 → 브라우저 canvas로 최대 640px·JPEG 0.72로 줄여 data URL 저장(localStorage). 구역당 최근 10장 유지(넘으면 오래된 사진 삭제 안내), 저장 실패(QuotaExceeded) 시 오래된 사진부터 덜어내거나 되돌리고 오류 문구.
    - **고스트 오버레이**: 새 사진 위에 직전 사진을 반투명(겹침 진하기 0~90%, 기본 40%)으로 겹쳐 각도·거리를 맞춘 뒤 저장. 첫 사진은 겹침 없이 기준 사진으로 저장.
    - **전/후 비교 슬라이더**: 두 날짜를 고르면 이미지 2장이 겹치고, 가로 range를 좌우로 밀면 `clip-path`로 나뉘며 이전/이후 태그·날짜·간격 일수·이후 상태·메모가 바뀝니다. 같은 날짜·뒤집힌 날짜는 안내 문구.
@@ -46,7 +51,7 @@
    - `인쇄 / PDF 저장`: `@media print`에서 리포트 한 장만 A4로 출력. `텍스트 복사`: 같은 내용을 평문으로 Clipboard API(폴백 `execCommand`) 복사.
    - 리포트 하단 면책: “자가관리 참고 자료이며 의학적 진단이 아닙니다.”
    - **근거·가이드 탭**: 국내 3편·해외 3편 요약 + DOI/PMC 링크(새 창, `rel="noopener noreferrer"`), 측정 방법 가이드 4개(60초 빗질·RWT·당김 검사·두피 사진), 개인정보 안내(localStorage만·서버 없음·640px·10장), `모든 기록 지우기`.
-5. **PWA**: `manifest.json`(id `/hair-care/`, 테마 `#8A4B2A`, 아이콘 192·512·maskable 512), `sw.js` 캐시 `hair-care-v1` 프리캐시(index·intro·manifest·아이콘) + 네트워크 우선, `icon.svg`(구릿빛 타일 + 흰 모발 3가닥 + 새 털 점).
+5. **PWA**: `manifest.json`(id `/hair-care/`, 테마 `#8A4B2A`, 아이콘 192·512·maskable 512), `sw.js` 캐시 `hair-care-v2`(카메라 기능 추가로 v1→v2 상향) 프리캐시(index·intro·manifest·아이콘) + 네트워크 우선, `icon.svg`(구릿빛 타일 + 흰 모발 3가닥 + 새 털 점).
 
 ## 연구·근거 (앱 ‘근거·가이드’ 탭 + intro.html)
 
@@ -66,7 +71,7 @@
 - `template.html` + `styles.css` + `app.js` → `build.py` → `index.html` (앱 본체, 단일 파일, 외부 라이브러리 0, 약 152KB)
 - `intro.html` — 소개 페이지 (실제 앱 스크린샷 8장, 섹션 11개, 논문 6편·FAQ 6개)
 - `build_standalone.py` → `/workspace/downloads/탈모_케어_노트.html`
-- `manifest.json`, `sw.js` — PWA (`hair-care-v1`)
+- `manifest.json`, `sw.js` — PWA (`hair-care-v2`)
 - `icons/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `icon.svg` — `work/hair-care/make_icons.py`로 생성
 - `assets/intro/*.png` — 1440 데스크톱·390 모바일·요소 카드 실제 캡처 8장(사진 화면의 사진은 기능 설명용 합성 예시 그림)
 - `assets/live/*.png` — 라이브 스크린샷 4장(`live-desktop-1440`, `live-mobile-390`, `live-intro-1440`, `live-hub-card-1440`)
@@ -75,11 +80,12 @@
 
 ## 검수 (로컬·라이브)
 
-- `work/hair-care/local_test.py` — 로컬 Playwright **350개 체크 통과**: 로드·구조·접근성·PWA(SW 활성·캐시 `hair-care-v1`·아이콘 200), 다크 에뮬레이션 라이트 고정, 예시 14일·타일 4개(41.9/34/15.3%/정상), 주간·월간 그래프·표 7/30행·aria, 전체 보기, 입력 검증(빈 값·미래 날짜·연모>모발·%>100·당김>20), 단위 환산, 당김 3단계, 저장·수정·삭제·Esc, 예시 지우기/채우기(사용자 기록 유지), 사진 잘못된 파일 오류, 640×480 축소, 첫 사진/고스트 겹침(기본 40%→70%)·취소, 전/후 슬라이더(clip-path 70%)·같은 날짜/뒤집힌 날짜 안내, 사진 보기·삭제, 구역 전환, QuotaExceeded 롤백, 구역당 10장 상한과 오래된 사진 삭제, 루틴 6종·커스텀 추가/삭제·오늘 체크·이행률, 쉐딩기 4구간(0·21·70·100일·시작 전), 부작용 메모, 두피 0~3점·4구간 라벨·덮어쓰기·프리로드·삭제, 리포트 2/4/8주·통계·루틴·두피·사진·부작용·면책, 텍스트 복사 내용, 인쇄 호출·인쇄 미디어 CSS, 논문 6편 인용·링크 rel, 전체 초기화, 6뷰포트(320/390/768/1024/1280/1440) 넘침 0, 모바일 하단 탭 바·터치 타깃 40px·입력 16px·320 viewBox, 대비 위반 0, 콘솔 오류 0
+- `work/hair-care/local_test.py` — 로컬 Playwright **350개 체크 통과**: 로드·구조·접근성·PWA(SW 활성·캐시 `hair-care-v2`·아이콘 200), 다크 에뮬레이션 라이트 고정, 예시 14일·타일 4개(41.9/34/15.3%/정상), 주간·월간 그래프·표 7/30행·aria, 전체 보기, 입력 검증(빈 값·미래 날짜·연모>모발·%>100·당김>20), 단위 환산, 당김 3단계, 저장·수정·삭제·Esc, 예시 지우기/채우기(사용자 기록 유지), 사진 잘못된 파일 오류, 640×480 축소, 첫 사진/고스트 겹침(기본 40%→70%)·취소, 전/후 슬라이더(clip-path 70%)·같은 날짜/뒤집힌 날짜 안내, 사진 보기·삭제, 구역 전환, QuotaExceeded 롤백, 구역당 10장 상한과 오래된 사진 삭제, 루틴 6종·커스텀 추가/삭제·오늘 체크·이행률, 쉐딩기 4구간(0·21·70·100일·시작 전), 부작용 메모, 두피 0~3점·4구간 라벨·덮어쓰기·프리로드·삭제, 리포트 2/4/8주·통계·루틴·두피·사진·부작용·면책, 텍스트 복사 내용, 인쇄 호출·인쇄 미디어 CSS, 논문 6편 인용·링크 rel, 전체 초기화, 6뷰포트(320/390/768/1024/1280/1440) 넘침 0, 모바일 하단 탭 바·터치 타깃 40px·입력 16px·320 viewBox, 대비 위반 0, 콘솔 오류 0
+- `work/hair-care/camera_test.py` — 카메라 촬영 Playwright **100개 체크 통과**(Chromium 가짜 카메라 장치 `--use-fake-device-for-media-stream` + `--use-fake-ui-for-media-stream`): 카메라 버튼·기존 사진 고르기·`capture="environment"` 폴백 입력·안내 배너 구조, M자 첫 열기(전면 `facingMode ideal=user`·audio false·640×480 실시간 영상·싱글 플레이·고스트 숨김·가이드 배지·토글/슬라이더 비활성), 셔터 캡처(640×480·JPEG 0.72·오늘 날짜·신생모 상태·메모·localStorage 반영·토스트·모든 트랙 `ended`), 다시 열기(고스트·직전 사진 배지·기본 40%·70%·90%·0%·토글 끄기/켜기·같은 날 덮어쓰기 `바꿨어요`), 구역 기본 카메라(정수리 후면·가르마 전면·M자 전면)·`🔄 카메라 전환`(이전 스트림 종료·새 스트림 live·라벨)·닫기(포커스 복귀)·구역/탭 이동·`pagehide` 시 종료·기존 업로드 흐름 회귀, 폴백(권한 거부·NotFound·NotReadable·미지원·실제 `http://hair.local` 비보안 컨텍스트·폴백 `capture` 입력→정렬/저장), 390·320 카메라 열림·고스트 상태 가로 넘침 0·터치 타깃 40px·입력 16px·슬라이더 높이·콘솔 오류 0
 - `work/hair-care/intro_test.py` — intro **80개 체크 통과**: h1 2줄·40~64px, 섹션 ≥8, 앵커·외부 링크 5개 rel, 사실 수치(1개 미만·2개 미만·96.95·38.62·27.9±12.2·52.2±28.5·125.5±62.7·AUC 0.957 등)와 면책, 이미지 8장 실제 치수 일치·alt, 1440/1024/768/390/320 넘침 0, 390 h1 2줄·버튼 전체 너비, 대비 위반 0, 콘솔 오류 0
 - `work/hair-care/standalone_test.py` — PC 단독 HTML(file://) **35개 체크 통과**: standalone-file 메타, manifest 제거·아이콘 인라인·intro 절대주소, SW 미등록, 저장·새로고침 유지, 사진·고스트·슬라이더, 루틴·쉐딩기·부작용·두피, 리포트·복사 텍스트·인쇄, 320/390/1280 넘침 0, 콘솔 오류 0
 - `work/hair-care/hub_test.py` — 허브 **31개 체크 통과**: DOM 카드 36·건강/운동 10(학습/코칭 5·유틸/게임 16·사업 5), 칩=DOM, hero·og·meta 갱신, 새 카드 링크·아이콘 200, 건강 필터 10개 표시, sitemap 2항목, 서빙 파일 200, 390 넘침 0
 - `work/hair-care/live_test.py` — GitHub Pages 라이브 **63개 체크 통과**: 앱·소개·허브·아이콘·소개 이미지 HTTP 200, SW 활성·캐시 `hair-care-v1`, manifest, 예시 타일, 저장·새로고침 유지, 사진 고스트·비교 슬라이더, 쉐딩기 21일→쉐딩기, 두피 5/12 관리 필요, 리포트·루틴·사진·부작용·복사, 논문 6편, 초기화, 390 하단 탭 바·넘침 0, 소개 이미지 8장 로드·섹션·h1 2줄, 허브 36/10·필터, 콘솔 오류 0
 - 라이브 스크린샷: `projects/hair-care/assets/live/live-desktop-1440.png`, `live-mobile-390.png`, `live-intro-1440.png`, `live-hub-card-1440.png`
-- `impeccable detect --json`: index 0 · intro 0 · 폴더 0 · 단일 HTML 0
-- 커밋: `04ff4e3` (앱·소개·허브·sitemap 배포)
+- `impeccable detect --json`: index 0 · intro 0 · 폴더 0 · 단일 HTML 0 (카메라 UI 추가 후 재확인 0)
+- 커밋: `04ff4e3` (앱·소개·허브·sitemap 배포), 이후 카메라 촬영·고스트 기능 및 `hair-care-v2` 배포 커밋 참조
