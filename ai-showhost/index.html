@@ -1,0 +1,2882 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#F2F4F6">
+<meta name="color-scheme" content="light">
+<meta name="description" content="상품 브리프를 넣으면 15초 쇼츠 후킹부터 3분 라이브 오프닝까지 구어체 쇼호스트 대본을 만들고, 과장·금지 표현 점검, AI 음성 읽어 주기, 자동 스크롤 텔레프롬프터와 리허설 기록까지 한곳에서 돕는 무료 웹앱. 브리프와 대본은 이 기기에만 저장됩니다.">
+<meta name="app-version" content="v1.0">
+<title>AI 쇼호스트 스튜디오 — 상품 브리프로 쇼호스트 대본·과장 점검·프롬프터까지</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="쇼호스트 스튜디오">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23BE123C'/%3E%3Crect x='12' y='5' width='8' height='13' rx='4' fill='%23fff'/%3E%3Cpath d='M9 15a7 7 0 0 0 14 0M16 22v5M12 27h8' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --bg: #F2F4F6;
+  --surface: #FFFFFF;
+  --surface-2: #E9EDF2;
+  --line: #E3E8EE;
+  --ink: #191F28;
+  --ink-2: #4E5968;
+  --ink-3: #5B6675;
+  --placeholder: #6B7684;
+  --accent: #BE123C;
+  --accent-strong: #9F1239;
+  --accent-bright: #E11D48;
+  --accent-tint: #FDECEF;
+  --accent-tint-2: #F9D0D9;
+  --ok: #166534;
+  --ok-tint: #DCFCE7;
+  --warn: #92400E;
+  --warn-tint: #FEF3C7;
+  --bad: #B42318;
+  --bad-tint: #FDECEA;
+  --focus: #BE123C;
+  --r-card: 22px;
+  --shadow-soft: 0 1px 2px rgba(16, 24, 40, .04), 0 10px 30px rgba(16, 24, 40, .07);
+  --sans: "Pretendard", "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+*, *::before, *::after{ box-sizing: border-box; }
+html{
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: auto;
+}
+html, body{ margin: 0; }
+body{
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.55;
+  min-height: 100dvh;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ul, ol, li, dl, dd, dt, figure{ margin: 0; }
+ul, ol{ padding: 0; list-style: none; }
+button, input, select, textarea{ font: inherit; }
+button{ cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+a{ color: inherit; }
+:focus-visible{ outline: 3px solid var(--focus); outline-offset: 2px; }
+::selection{ background: #F9D0D9; color: var(--ink); }
+[hidden]{ display: none !important; }
+.sr-only{
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+body.modal-open{ overflow: hidden; }
+svg{ flex-shrink: 0; }
+
+/* ── 상단 바 ─────────────────────────────── */
+.appbar{ position: sticky; top: 0; z-index: 30; background: var(--bg); }
+.appbar-in{
+  max-width: 1040px; margin: 0 auto;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  display: flex; align-items: center; gap: 10px;
+}
+.brand-link{
+  display: inline-flex; align-items: center; gap: 8px; min-width: 0;
+  color: var(--ink); text-decoration: none; border-radius: 10px;
+}
+.brand-mark{
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 34px; height: 34px; border-radius: 10px;
+  background: var(--accent); color: #fff;
+}
+.brand-mark svg{ width: 20px; height: 20px; display: block; }
+.brand-text{
+  font-size: 16px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2;
+  white-space: nowrap;
+}
+.topnav{ display: none; margin-left: auto; gap: 2px; padding: 4px; border-radius: 999px; background: var(--surface-2); }
+.tab-btn{
+  min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--ink-2);
+  font-size: 15px; font-weight: 700; white-space: nowrap;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.tab-btn.is-active{ background: #fff; color: var(--accent-strong); box-shadow: 0 1px 3px rgba(16, 24, 40, .12); }
+.tab-btn:active{ transform: scale(.97); }
+.intro-link{
+  display: none; flex-shrink: 0; align-items: center; min-height: 40px; padding: 0 12px;
+  border-radius: 10px; color: var(--ink-2); font-size: 14px; font-weight: 700; text-decoration: none;
+}
+@media (min-width: 900px){
+  .appbar-in{ padding-left: 20px; padding-right: 20px; }
+  .topnav{ display: flex; }
+  .intro-link{ display: inline-flex; }
+  .brand-text{ font-size: 17px; }
+}
+
+/* ── 본문 ────────────────────────────────── */
+main{
+  max-width: 1040px; margin: 0 auto;
+  padding: 6px 16px calc(96px + env(safe-area-inset-bottom));
+}
+@media (min-width: 640px){ main{ padding-left: 20px; padding-right: 20px; } }
+@media (min-width: 900px){ main{ padding-bottom: 72px; } }
+.panel:not([hidden]){ display: grid; gap: 14px; }
+@media (min-width: 900px){ .panel:not([hidden]){ gap: 18px; } }
+.panel-head{ padding: 4px 4px 2px; }
+.panel-title{
+  font-size: clamp(22px, 3.4vw, 30px); font-weight: 800;
+  letter-spacing: -0.025em; line-height: 1.28; text-wrap: balance;
+}
+.panel-lead{
+  margin-top: 6px; max-width: 46em;
+  font-size: 15px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty;
+}
+.card{
+  background: var(--surface); border-radius: var(--r-card);
+  padding: 18px; min-width: 0; scroll-margin-top: 76px;
+}
+@media (min-width: 640px){ .card{ padding: 22px; } }
+.card-head{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.card-title{ font-size: 18px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.35; text-wrap: balance; }
+.card-sub{ margin-top: 4px; font-size: 14px; color: var(--ink-2); line-height: 1.55; max-width: 48em; }
+.field-note{ font-size: 13px; color: var(--ink-3); line-height: 1.5; }
+.hint{ margin-top: 10px; font-size: 13px; color: var(--ink-3); line-height: 1.55; }
+.error{
+  margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+  background: var(--bad-tint); color: var(--bad); font-size: 14px; font-weight: 600;
+}
+
+/* ── 버튼 ────────────────────────────────── */
+.btn-primary, .btn-soft, .mini{
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 0; font-weight: 700; line-height: 1.2; white-space: nowrap;
+  transition: transform 140ms var(--ease-out), background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+.btn-primary{
+  min-height: 48px; padding: 0 22px; border-radius: 14px;
+  background: var(--accent); color: #fff; font-size: 16px;
+}
+.btn-soft{
+  min-height: 44px; padding: 0 16px; border-radius: 12px;
+  background: var(--surface-2); color: var(--ink); font-size: 15px;
+}
+.mini{
+  min-height: 44px; padding: 0 12px; border-radius: 10px;
+  background: var(--surface-2); color: var(--ink-2); font-size: 14px;
+}
+.btn-primary:active, .btn-soft:active, .mini:active,
+.example-btn:active, .bn-btn:active, .icon-btn:active, .mic-btn:active{ transform: scale(.97); }
+.btn-primary:disabled, .btn-soft:disabled, .mini:disabled{ opacity: .45; cursor: default; transform: none; }
+.icon-btn{
+  display: inline-grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0;
+  border: 0; border-radius: 12px; background: var(--surface-2); color: var(--ink-2);
+  transition: transform 140ms var(--ease-out), background-color 160ms var(--ease-out);
+}
+.icon-btn svg{ width: 20px; height: 20px; }
+@media (hover: hover) and (pointer: fine){
+  .btn-primary:hover{ background: var(--accent-strong); }
+  .btn-soft:hover, .mini:hover, .icon-btn:hover{ background: #DCE2E9; }
+  .example-btn:hover{ border-color: var(--accent); }
+  .tab-btn:not(.is-active):hover{ color: var(--ink); }
+  .bn-btn:hover{ color: var(--ink); }
+}
+
+/* ── 예시 상품 ───────────────────────────── */
+.example-grid{ display: grid; gap: 10px; margin-top: 12px; }
+@media (min-width: 720px){ .example-grid{ grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.example-btn{
+  display: grid; gap: 3px; align-content: center; text-align: left;
+  min-height: 64px; padding: 13px 15px; border-radius: 16px;
+  border: 1.5px solid transparent; background: var(--bg); color: var(--ink);
+  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.example-btn.is-active{ border-color: var(--accent); background: var(--accent-tint); }
+.example-name{ font-size: 15px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.35; }
+.example-desc{ font-size: 13px; color: var(--ink-2); line-height: 1.45; }
+.example-grid + .field-note{ margin-top: 10px; }
+
+/* ── 폼 ──────────────────────────────────── */
+.form-grid{ display: grid; gap: 14px; margin-top: 14px; }
+.grid-2{ display: grid; gap: 14px; min-width: 0; }
+@media (min-width: 640px){ .grid-2{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.field{ display: grid; gap: 6px; min-width: 0; }
+.field-label{
+  display: flex; align-items: center; gap: 6px;
+  font-size: 14px; font-weight: 700; color: var(--ink);
+}
+.req{
+  font-size: 12px; font-weight: 700; color: var(--accent-strong); background: var(--accent-tint);
+  border-radius: 6px; padding: 1px 6px;
+}
+.field-input{
+  width: 100%; min-height: 48px; padding: 11px 14px;
+  border-radius: 12px; border: 1px solid #CBD3DC; background: #fff; color: var(--ink);
+  font-size: 16px; line-height: 1.5;
+  transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+}
+.field-input::placeholder{ color: var(--placeholder); opacity: 1; }
+.field-input:focus{ outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(190, 18, 60, .2); }
+textarea.field-input{ resize: vertical; min-height: 88px; }
+.price-preview{
+  padding: 10px 14px; border-radius: 12px; background: var(--accent-tint);
+  color: var(--accent-strong); font-size: 14px; font-weight: 700;
+  font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.price-preview.is-warn{ background: var(--warn-tint); color: var(--warn); }
+.label-row{ display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.mic-btn{
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px;
+  background: var(--accent-tint); color: var(--accent-strong);
+  font-size: 14px; font-weight: 700;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.mic-btn svg{ width: 16px; height: 16px; }
+.mic-btn[aria-pressed="true"]{ background: var(--accent); color: #fff; }
+
+/* 사진 첨부 */
+.photo-row{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.photo-btn{
+  position: relative; display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 0 14px; border-radius: 12px;
+  background: var(--bg); color: var(--ink); font-size: 14px; font-weight: 700;
+  cursor: pointer; border: 1.5px solid transparent;
+  transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+}
+.photo-btn svg{ width: 18px; height: 18px; }
+.photo-btn:focus-within{ outline: 3px solid var(--accent); outline-offset: 2px; }
+.photo-preview{ display: flex; align-items: center; gap: 8px; }
+.photo-preview img{ width: 64px; height: 64px; object-fit: cover; border-radius: 12px; background: var(--bg); }
+
+/* ── 선택지 ──────────────────────────────── */
+.choice-set{ margin: 0; padding: 0; border: 0; min-width: 0; }
+.choice-set + .choice-set{ margin-top: 16px; }
+.choice-set legend{ padding: 0; margin-bottom: 2px; font-size: 14px; font-weight: 700; color: var(--ink); }
+.choice-grid{ display: grid; gap: 10px; margin-top: 8px; }
+@media (min-width: 720px){ .choice-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.choice{ position: relative; display: block; cursor: pointer; min-width: 0; }
+.choice input{ position: absolute; opacity: 0; width: 1px; height: 1px; }
+.choice-body{
+  display: grid; gap: 2px; align-content: center; min-height: 56px; padding: 11px 14px;
+  border-radius: 14px; background: var(--bg); border: 1.5px solid transparent;
+  transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+}
+.choice-title{ font-size: 15px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.35; }
+.choice-desc{ font-size: 13px; color: var(--ink-2); line-height: 1.45; }
+.choice input:checked + .choice-body{ border-color: var(--accent); background: var(--accent-tint); }
+.choice input:checked + .choice-body .choice-title{ color: var(--accent-strong); }
+.choice input:focus-visible + .choice-body{ outline: 3px solid var(--accent); outline-offset: 2px; }
+.choice-row{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.choice-row .choice-body{ display: flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px; }
+.choice-row .choice-title{ font-size: 15px; font-weight: 700; }
+.gen-actions{ display: grid; gap: 4px; margin-top: 18px; }
+
+/* ── 완성 대본 ───────────────────────────── */
+.script-head{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.badges{ display: flex; flex-wrap: wrap; gap: 6px; }
+.pill{
+  display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px;
+  border-radius: 999px; background: var(--surface-2); color: var(--ink-2);
+  font-size: 13px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.pill-accent{ background: var(--accent-tint); color: var(--accent-strong); }
+.pill-ok{ background: var(--ok-tint); color: var(--ok); }
+.pill-bad{ background: var(--bad-tint); color: var(--bad); }
+.script-stats{ margin-top: 12px; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; line-height: 1.5; }
+.gauge{ margin-top: 8px; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.gauge span{ display: block; height: 100%; width: 0%; border-radius: 999px; background: var(--accent); transition: width 240ms var(--ease-out); }
+.gauge.is-warn span{ background: var(--warn); }
+.gauge.is-over span{ background: var(--accent-bright); }
+.cue-chips{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.cue-chip{
+  display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px;
+  border-radius: 8px; background: #F7F8FA; color: var(--ink-2);
+  font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.script-text{
+  display: block; width: 100%; min-height: 300px; margin-top: 12px; padding: 16px;
+  border-radius: 16px; border: 1px solid #CBD3DC; background: #FAFBFC; color: var(--ink);
+  font-size: 16px; line-height: 1.85; resize: vertical;
+  transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+}
+.script-text:focus{ outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(190, 18, 60, .2); }
+.script-actions{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.save-status{ margin-top: 8px; font-size: 13px; color: var(--ink-3); }
+@media (max-width: 639px){
+  .script-actions .btn-primary{ flex: 1 1 100%; }
+}
+
+/* ── 과장 표현 점검 ──────────────────────── */
+.check-list{ display: grid; gap: 10px; margin-top: 12px; }
+.check-item{ display: grid; gap: 6px; padding: 14px; border-radius: 14px; background: var(--bad-tint); }
+.check-item.is-banned{ background: var(--warn-tint); }
+.check-word{
+  display: inline-block; width: fit-content; padding: 2px 8px; border-radius: 6px;
+  background: #fff; color: var(--bad); font-size: 14px; font-weight: 800;
+}
+.check-item.is-banned .check-word{ color: var(--warn); }
+.check-ctx{ font-size: 14px; color: var(--ink); line-height: 1.55; overflow-wrap: anywhere; }
+.check-fix{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.check-arrow{ color: var(--ink-2); font-weight: 700; }
+.check-alt{ font-size: 14px; font-weight: 700; color: var(--ok); background: var(--ok-tint); border-radius: 6px; padding: 2px 8px; }
+.check-fix .mini{ margin-left: auto; background: #fff; }
+.check-reason{ font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+.check-ok{
+  margin-top: 12px; padding: 14px; border-radius: 14px; background: var(--ok-tint);
+  color: var(--ok); font-size: 14px; font-weight: 600; line-height: 1.55;
+}
+.check-actions{ margin-top: 12px; }
+
+/* ── 프롬프터 ────────────────────────────── */
+.tp-source-row{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.tp-source-row label{ font-size: 14px; font-weight: 700; }
+.tp-source-row select{
+  flex: 1 1 200px; min-width: 0; min-height: 44px; padding: 0 12px;
+  border-radius: 12px; border: 1px solid #CBD3DC; background: #fff; color: var(--ink);
+  font-size: 16px; font-weight: 600;
+}
+.tp-title{ margin-top: 8px; font-size: 14px; color: var(--ink-2); line-height: 1.5; font-variant-numeric: tabular-nums; }
+.tp-controls{ display: grid; gap: 12px; }
+.tp-btnrow{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tp-timer{ margin-left: auto; font-size: 22px; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.control-grid{ display: grid; gap: 14px; }
+@media (min-width: 720px){ .control-grid{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .ctrl-toggles{ grid-column: 1 / -1; } }
+.ctrl{ display: grid; gap: 4px; min-width: 0; }
+.ctrl-head{ display: flex; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 700; }
+.ctrl-head output{ color: var(--accent-strong); font-variant-numeric: tabular-nums; }
+input[type="range"]{ width: 100%; height: 32px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.toggles{ display: flex; flex-wrap: wrap; gap: 8px; }
+.switch{
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px;
+  border-radius: 12px; background: var(--bg); font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.switch input{ width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+
+/* 다크 스튜디오 무대 */
+.stage-card{ background: #0E1116; border-radius: var(--r-card); overflow: hidden; padding: 10px; }
+.tp-stage{
+  position: relative; height: clamp(340px, 58vh, 560px); border-radius: 14px;
+  overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+}
+.tp-stage::-webkit-scrollbar{ display: none; }
+.tp-stage:focus-visible{ outline: 3px solid #FB7185; outline-offset: -3px; }
+.tp-baseline{ position: absolute; left: 0; right: 0; top: 36%; z-index: 2; border-top: 2px dashed rgba(251, 113, 133, .8); pointer-events: none; }
+.tp-baseline span{
+  position: absolute; right: 12px; top: -24px; padding: 0 6px; border-radius: 6px;
+  background: #0E1116; color: #FDA4AF; font-size: 12px; font-weight: 700;
+}
+.tp-text{
+  padding: calc(clamp(340px, 58vh, 560px) * .36 - .78em) clamp(18px, 4vw, 48px) calc(clamp(340px, 58vh, 560px) * .7);
+  color: #F8FAFC; font-size: 40px; font-weight: 700; line-height: 1.55;
+  letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere;
+  transform-origin: center;
+}
+.tp-text.is-mirror{ transform: scaleX(-1); }
+.tp-sent{
+  border-radius: 10px; padding: 1px 3px; margin: 0 -3px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  transition: background-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+}
+.tp-sent.is-speaking{ background: rgba(244, 63, 94, .32); box-shadow: inset 0 0 0 2px rgba(251, 113, 133, .85); color: #fff; }
+.tp-sent.is-cueonly{ display: block; margin-top: .9em; }
+.cue{
+  display: inline-block; font-size: .56em; font-weight: 800; line-height: 1.3;
+  color: #FDA4AF; background: rgba(251, 113, 133, .16); border-radius: 8px;
+  padding: 2px 8px; margin: 0 4px; vertical-align: middle; white-space: nowrap;
+}
+.cue-sec{ display: block; width: fit-content; margin: 0 0 .5em; background: rgba(255, 255, 255, .1); color: #E2E8F0; }
+.tp-progress{ height: 4px; margin-top: 8px; border-radius: 999px; background: #1E2530; }
+.tp-progress span{ display: block; height: 100%; width: 0%; border-radius: 999px; background: #FB7185; }
+.tp-empty{
+  position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; gap: 12px;
+  padding: 24px; text-align: center; background: #0E1116; color: #E2E8F0; font-size: 15px; line-height: 1.6;
+}
+
+/* TTS */
+.tts-actions{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.tts-grid{ display: grid; gap: 12px; margin-top: 14px; }
+@media (min-width: 720px){ .tts-grid{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.tts-status{ margin-top: 10px; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+.rehearsal-row{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.rehearsal-row .hint{ margin-top: 0; }
+
+/* ── 대본함 ──────────────────────────────── */
+.lib-list{ display: grid; gap: 12px; }
+.lib-top{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.lib-name{ margin-right: auto; min-width: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.35; overflow-wrap: anywhere; }
+.lib-meta{ margin-top: 4px; font-size: 13px; color: var(--ink-3); line-height: 1.5; font-variant-numeric: tabular-nums; }
+.lib-excerpt{
+  margin-top: 8px; font-size: 14px; color: var(--ink-2); line-height: 1.6; white-space: pre-line;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.lib-actions{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.lib-actions .danger{ color: var(--bad); background: var(--bad-tint); }
+.empty-state{ display: grid; gap: 6px; justify-items: start; }
+.empty-title{ font-size: 16px; font-weight: 800; }
+.empty-desc{ font-size: 14px; color: var(--ink-2); line-height: 1.55; max-width: 56ch; }
+
+/* ── 근거·설정 ───────────────────────────── */
+.paper-list{ margin-top: 8px; }
+.paper-item{ display: flex; align-items: flex-start; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+.paper-item:first-child{ border-top: 0; padding-top: 4px; }
+.paper-body{ flex: 1 1 auto; min-width: 0; }
+.paper-tag{ font-size: 13px; font-weight: 700; color: var(--accent-strong); font-variant-numeric: tabular-nums; line-height: 1.45; }
+.paper-title{ margin-top: 2px; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.4; text-wrap: balance; }
+.paper-find{ margin-top: 4px; font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+.oss-list{ margin-top: 8px; }
+.oss-item{ padding: 14px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+.oss-item:first-child{ border-top: 0; padding-top: 4px; }
+.oss-item b{ color: var(--ink); font-weight: 800; }
+.oss-item a{ color: var(--accent-strong); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.key-row{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.key-row .field-input{ flex: 1 1 220px; min-width: 0; }
+.key-row .mini.danger{ color: var(--bad); background: var(--bad-tint); }
+.backup-row{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.backup-row .danger{ color: var(--bad); background: var(--bad-tint); }
+.info-list{ display: grid; gap: 8px; margin-top: 12px; }
+.info-list li{ position: relative; padding-left: 16px; font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+.info-list li::before{ content: ""; position: absolute; left: 0; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.info-list b{ color: var(--ink); font-weight: 700; }
+.about-foot{ padding: 4px 4px 0; font-size: 13px; color: var(--ink-3); line-height: 1.5; }
+
+/* ── 모달 ────────────────────────────────── */
+.modal{ position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; }
+.modal-backdrop{ position: absolute; inset: 0; background: rgba(15, 23, 42, .55); animation: fadeIn 220ms ease both; }
+.modal-dialog{
+  position: relative; display: flex; flex-direction: column;
+  width: min(680px, 100%); max-height: min(86dvh, 840px);
+  background: #fff; border-radius: 22px; box-shadow: 0 20px 60px rgba(15, 23, 42, .3);
+  outline: none; animation: modalIn 240ms var(--ease-out) both;
+}
+.modal-head{ display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px 12px; }
+.modal-head h2{ font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.modal-body{ padding: 0 20px 22px; overflow-y: auto; }
+.modal-body h3{ margin-top: 18px; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.4; }
+.modal-body h4{ margin: 14px 0 0; font-size: 15px; font-weight: 800; line-height: 1.4; }
+.modal-body p{ margin-top: 6px; font-size: 14px; color: var(--ink-2); line-height: 1.65; }
+.modal-body .cite-line{ font-size: 13px; color: var(--ink-3); }
+.modal-body a{ color: var(--accent-strong); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+.modal-body ul{ margin: 6px 0 0; display: grid; gap: 4px; }
+.modal-body ul li{ position: relative; padding-left: 14px; font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+.modal-body ul li::before{ content: ""; position: absolute; left: 0; top: .68em; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+@keyframes modalIn{ from{ opacity: 0; transform: scale(.96); } to{ opacity: 1; transform: none; } }
+@keyframes fadeIn{ from{ opacity: 0; } to{ opacity: 1; } }
+
+/* ── 토스트 ──────────────────────────────── */
+.toast{
+  position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 100;
+  max-width: min(92vw, 480px); padding: 12px 18px; border-radius: 14px;
+  background: #191F28; color: #fff; font-size: 14px; font-weight: 600; line-height: 1.45; text-align: center;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, .25);
+  opacity: 0; transform: translate(-50%, 12px); pointer-events: none;
+  transition: opacity 300ms ease, transform 300ms var(--ease-out);
+}
+.toast.is-show{ opacity: 1; transform: translate(-50%, 0); }
+@media (min-width: 900px){ .toast{ bottom: 32px; } }
+
+/* ── 하단 탭 바 ──────────────────────────── */
+.bottomnav{
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: #fff; border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.bn-btn{
+  display: grid; justify-items: center; align-content: center; gap: 2px;
+  min-height: 60px; border: 0; background: transparent; color: #6B7684;
+  font-size: 12px; font-weight: 700; line-height: 1.2;
+  transition: color 160ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.bn-btn svg{ width: 22px; height: 22px; }
+.bn-btn.is-active{ color: var(--accent-strong); }
+@media (min-width: 900px){ .bottomnav{ display: none; } }
+
+@media (prefers-reduced-motion: reduce){
+  .btn-primary:active, .btn-soft:active, .mini:active, .example-btn:active,
+  .bn-btn:active, .icon-btn:active, .mic-btn:active, .tab-btn:active{ transform: none; }
+  .modal-dialog, .modal-backdrop{ animation: none; }
+  .gauge span{ transition: none; }
+}
+</style>
+</head>
+<body>
+<header class="appbar">
+  <div class="appbar-in">
+    <a class="brand-link" href="./" aria-label="AI 쇼호스트 스튜디오 처음으로">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/>
+          <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand-text">AI 쇼호스트 스튜디오</span>
+    </a>
+    <nav class="topnav" aria-label="주요 메뉴">
+      <button type="button" class="tab-btn is-active" data-tab="studio" aria-current="page">상품·대본</button>
+      <button type="button" class="tab-btn" data-tab="prompter">프롬프터</button>
+      <button type="button" class="tab-btn" data-tab="library">대본함</button>
+      <button type="button" class="tab-btn" data-tab="about">근거·설정</button>
+    </nav>
+    <a class="intro-link" id="introLink" href="./intro.html">소개</a>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ══════════ 1. 상품·대본 ══════════ -->
+<section class="panel" id="panel-studio" aria-labelledby="studioTitle">
+  <header class="panel-head">
+    <h1 class="panel-title" id="studioTitle">오늘 팔 상품, 30초면 쇼호스트 대본이 나옵니다</h1>
+    <p class="panel-lead">상품명·가격·강점을 적고 포맷과 톤을 고르면, 억양·휴지·제스처 큐가 들어간 구어체 대본을 만들어 드려요. 과장 표현은 미리 잡아 주고, 프롬프터와 AI 음성으로 바로 리허설할 수 있어요.</p>
+  </header>
+
+  <section class="card" aria-labelledby="exTitle">
+    <div class="card-head">
+      <h2 class="card-title" id="exTitle">예시 상품으로 먼저 해 보기</h2>
+    </div>
+    <div class="example-grid">
+      <button type="button" class="example-btn" data-example="veranda">
+        <span class="example-name">하우스온 베란다 곰팡이·일라이트 시공</span>
+        <span class="example-desc">결로·곰팡이 제거와 일라이트 코팅, 25만 원~</span>
+      </button>
+      <button type="button" class="example-btn" data-example="chip">
+        <span class="example-name">몇도냥 반려묘 체온 마이크로칩</span>
+        <span class="example-desc">동물등록칩에 체온 센서를 결합, 동물병원 상담용</span>
+      </button>
+      <button type="button" class="example-btn" data-example="squid">
+        <span class="example-name">오장동 직화구이 오징어·건어물</span>
+        <span class="example-desc">91플러스 매장 한쪽, 외국인 관광객 대상</span>
+      </button>
+    </div>
+    <p class="field-note">예시는 하우스온의 실제 사업을 바탕으로 만든 샘플 브리프입니다. 가격과 조건은 실제 안내 전에 확인해 고쳐 쓰세요.</p>
+  </section>
+
+  <section class="card" aria-labelledby="briefTitle">
+    <div class="card-head">
+      <h2 class="card-title" id="briefTitle">상품 브리프</h2>
+      <button type="button" class="mini" id="clearBriefBtn">비우기</button>
+    </div>
+    <p class="card-sub">상품명만 적어도 대본이 나옵니다. 가격·강점·타깃을 채울수록 대본이 구체적으로 바뀝니다.</p>
+    <div class="form-grid">
+      <div class="field">
+        <label class="field-label" for="pName">상품명 <span class="req">필수</span></label>
+        <input class="field-input" id="pName" type="text" maxlength="60" autocomplete="off" placeholder="예: 하우스온 베란다 곰팡이·일라이트 시공">
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label class="field-label" for="pPriceOrig">정가 (원)</label>
+          <input class="field-input" id="pPriceOrig" type="number" inputmode="numeric" min="0" step="100" placeholder="예: 250000">
+        </div>
+        <div class="field">
+          <label class="field-label" for="pPriceSale">오늘 혜택가 (원)</label>
+          <input class="field-input" id="pPriceSale" type="number" inputmode="numeric" min="0" step="100" placeholder="예: 240000">
+        </div>
+      </div>
+      <p class="price-preview" id="pricePreview" aria-live="polite" hidden></p>
+      <div class="field">
+        <label class="field-label" for="pS1">핵심 강점 1</label>
+        <input class="field-input" id="pS1" type="text" maxlength="60" autocomplete="off" placeholder="예: 베란다 결로·곰팡이 원인부터 점검">
+      </div>
+      <div class="field">
+        <label class="field-label" for="pS2">핵심 강점 2</label>
+        <input class="field-input" id="pS2" type="text" maxlength="60" autocomplete="off" placeholder="예: 제거 후 일라이트 코팅까지 한 번에">
+      </div>
+      <div class="field">
+        <label class="field-label" for="pS3">핵심 강점 3</label>
+        <input class="field-input" id="pS3" type="text" maxlength="60" autocomplete="off" placeholder="예: 인테리어 13년, 수도권 출장 시공">
+      </div>
+      <div class="field">
+        <label class="field-label" for="pTarget">타깃 고객</label>
+        <input class="field-input" id="pTarget" type="text" maxlength="60" autocomplete="off" placeholder="예: 베란다 곰팡이로 고민하는 집주인">
+      </div>
+      <div class="field">
+        <label class="field-label" for="pBanned">금지·주의할 말</label>
+        <input class="field-input" id="pBanned" type="text" maxlength="120" autocomplete="off" placeholder="쉼표로 구분, 예: 완치, 영구, 살균, 치료">
+      </div>
+      <div class="photo-row">
+        <label class="photo-btn" id="photoBtn">
+          <input type="file" id="photoInput" accept="image/*" class="sr-only">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="3.5" stroke="currentColor" stroke-width="2"/><path d="M8 6l1.5-2h5L16 6" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span>상품 사진 첨부 (선택)</span>
+        </label>
+        <div class="photo-preview" id="photoPreview" hidden>
+          <img id="photoImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="첨부한 상품 사진 미리보기">
+          <button type="button" class="icon-btn" id="photoRemoveBtn" aria-label="첨부한 사진 빼기">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <p class="field-note" id="photoStatus" role="status">사진은 긴 변 1280px로 줄여 이 기기에만 저장됩니다.</p>
+      <div class="field">
+        <div class="label-row">
+          <label class="field-label" for="pNotes">말로 상품 설명 (선택)</label>
+          <button type="button" class="mic-btn" id="sttBtn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span id="sttBtnLabel">말로 설명</span>
+          </button>
+        </div>
+        <textarea class="field-input" id="pNotes" rows="3" maxlength="600" placeholder="마이크 버튼을 누르고 상품을 말로 설명하세요. 대본에 현장 설명으로 들어갑니다."></textarea>
+        <p class="field-note" id="sttStatus" role="status"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="genTitle">
+    <h2 class="card-title" id="genTitle">어떤 대본을 만들까요</h2>
+    <fieldset class="choice-set" style="margin-top:14px">
+      <legend>포맷</legend>
+      <div class="choice-grid">
+        <label class="choice">
+          <input type="radio" name="fmt" value="shorts15" checked>
+          <span class="choice-body">
+            <b class="choice-title">15초 쇼츠 후킹</b>
+            <small class="choice-desc">스크롤을 멈추는 첫 문장과 한 가지 강점, 가격까지</small>
+          </span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="fmt" value="reels60">
+          <span class="choice-body">
+            <b class="choice-title">60초 릴스·틱톡</b>
+            <small class="choice-desc">공감 스토리부터 강점 세 가지, 혜택, 행동 유도까지</small>
+          </span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="fmt" value="live3m">
+          <span class="choice-body">
+            <b class="choice-title">3분 라이브 오프닝</b>
+            <small class="choice-desc">도입·공감·소개·강점·가격·마감 6구간과 구간별 목표 시간</small>
+          </span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="fmt" value="qa5">
+          <span class="choice-body">
+            <b class="choice-title">댓글 Q&amp;A 즉답 5종</b>
+            <small class="choice-desc">가격·적합도·특징·신뢰 질문 5개와 한 줄 답</small>
+          </span>
+        </label>
+      </div>
+    </fieldset>
+    <fieldset class="choice-set">
+      <legend>톤</legend>
+      <div class="choice-row">
+        <label class="choice">
+          <input type="radio" name="tone" value="friendly" checked>
+          <span class="choice-body"><span class="choice-title">친근한 동네 전문가</span></span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="tone" value="calm">
+          <span class="choice-body"><span class="choice-title">차분한 신뢰형</span></span>
+        </label>
+        <label class="choice">
+          <input type="radio" name="tone" value="hype">
+          <span class="choice-body"><span class="choice-title">텐션 높은 홈쇼핑형</span></span>
+        </label>
+      </div>
+    </fieldset>
+    <div class="gen-actions">
+      <button type="button" class="btn-primary" id="generateBtn">대본 만들기</button>
+      <p class="error" id="genError" role="alert" hidden></p>
+      <p class="hint" id="genHint">대본에는 [강조] · [⏸️ 1초 쉬기] · [👀 제품 클로즈업] · [👉 가격판 가리키기] 큐가 자동으로 들어갑니다. Gemini 키를 넣으면 AI가 한 번 더 다듬습니다.</p>
+    </div>
+  </section>
+
+  <section class="card" id="scriptCard" aria-labelledby="scriptTitle" hidden>
+    <div class="script-head">
+      <h2 class="card-title" id="scriptTitle">완성 대본</h2>
+      <div class="badges">
+        <span class="pill pill-accent" id="badgeFormat"></span>
+        <span class="pill" id="badgeTone"></span>
+        <span class="pill" id="badgeTime"></span>
+      </div>
+    </div>
+    <p class="script-stats" id="scriptStats"></p>
+    <div class="gauge" id="scriptGauge" role="img" aria-label="예상 소요 시간과 목표 시간 비교"><span id="gaugeFill"></span></div>
+    <div class="cue-chips" id="cueChips" aria-label="큐 개수 요약"></div>
+    <label class="sr-only" for="scriptText">대본 편집</label>
+    <textarea class="script-text" id="scriptText" rows="14" spellcheck="false" placeholder="대본이 여기에 나옵니다. 직접 고쳐도 됩니다."></textarea>
+    <div class="script-actions">
+      <button type="button" class="btn-primary" id="prompterBtn">프롬프터로 보내기</button>
+      <button type="button" class="btn-soft" id="saveScriptBtn">대본함에 저장</button>
+      <button type="button" class="btn-soft" id="copyScriptBtn">복사</button>
+      <button type="button" class="btn-soft" id="regenBtn">다시 만들기</button>
+    </div>
+    <p class="save-status" id="saveStatus">아직 저장하지 않았습니다.</p>
+  </section>
+
+  <section class="card" id="checkCard" aria-labelledby="checkTitle" hidden>
+    <div class="script-head">
+      <h2 class="card-title" id="checkTitle">과장·금지 표현 점검</h2>
+      <span class="pill pill-ok" id="checkStatus">위험 0건</span>
+    </div>
+    <p class="card-sub">대본을 고치면 바로 다시 점검합니다. 근거 없는 최상급·단정·효능 표현은 안전한 말로 바꿔 보세요.</p>
+    <ul class="check-list" id="checkList"></ul>
+    <p class="check-ok" id="checkOk" hidden>위험한 표현이 없습니다. 브리프에 적은 사실만으로 말하고 있습니다.</p>
+    <div class="check-actions">
+      <button type="button" class="btn-soft" id="fixAllBtn" hidden>안전한 표현으로 모두 바꾸기</button>
+    </div>
+  </section>
+</section>
+
+<!-- ══════════ 2. 프롬프터 ══════════ -->
+<section class="panel" id="panel-prompter" aria-labelledby="prompterTitle" hidden>
+  <header class="panel-head">
+    <h2 class="panel-title" id="prompterTitle">프롬프터 · AI 음성 리허설</h2>
+    <p class="panel-lead">어두운 무대에 큰 글씨로 띄우고 자동으로 스크롤합니다. 미러 모드와 읽기 기준선으로 카메라 앞에서도 눈이 덜 흔들려요. AI 음성으로 읽어 주며 문장별 형광 표시를 따라가 보세요.</p>
+  </header>
+
+  <section class="card" aria-label="읽을 대본 선택">
+    <div class="tp-source-row">
+      <label for="tpSource">읽을 대본</label>
+      <select id="tpSource"><option value="current">현재 대본</option></select>
+    </div>
+    <p class="tp-title" id="tpTitle"></p>
+  </section>
+
+  <section class="card tp-controls" aria-label="텔레프롬프터 조작">
+    <div class="tp-btnrow">
+      <button type="button" class="btn-primary" id="tpPlayBtn">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+        <span id="tpPlayLabel">자동 스크롤 시작</span>
+      </button>
+      <button type="button" class="btn-soft" id="tpResetBtn">처음으로</button>
+      <span class="tp-timer" id="tpTimer" aria-label="경과 시간">00:00</span>
+    </div>
+    <div class="control-grid">
+      <div class="ctrl">
+        <label class="ctrl-head" for="tpSpeed"><span>스크롤 속도</span><output id="tpSpeedOut" for="tpSpeed">3단계 · 보통</output></label>
+        <input type="range" id="tpSpeed" min="1" max="5" step="1" value="3">
+      </div>
+      <div class="ctrl">
+        <label class="ctrl-head" for="tpFont"><span>글자 크기</span><output id="tpFontOut" for="tpFont">40px</output></label>
+        <input type="range" id="tpFont" min="26" max="76" step="2" value="40">
+      </div>
+      <div class="ctrl ctrl-toggles">
+        <div class="toggles">
+          <label class="switch"><input type="checkbox" id="tpMirror"><span>좌우 반전 (미러)</span></label>
+          <label class="switch"><input type="checkbox" id="tpBaseline" checked><span>읽기 기준선</span></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="stage-card">
+    <div class="tp-stage" id="tpStage" tabindex="0" aria-label="텔레프롬프터 무대. 자동 스크롤과 음성 읽기가 진행됩니다.">
+      <div class="tp-baseline" id="tpBaselineLine"><span>읽기 기준선</span></div>
+      <div class="tp-text" id="tpText"></div>
+      <div class="tp-empty" id="tpEmpty">
+        <p>아직 읽을 대본이 없습니다.<br>상품·대본 탭에서 대본을 만든 뒤 프롬프터로 보내 보세요.</p>
+        <button type="button" class="btn-primary" id="tpGoStudio">상품·대본으로 가기</button>
+      </div>
+    </div>
+    <div class="tp-progress" aria-hidden="true"><span id="tpProgress"></span></div>
+  </div>
+
+  <section class="card" aria-labelledby="ttsTitle">
+    <h3 class="card-title" id="ttsTitle">AI 쇼호스트 음성 읽어 주기</h3>
+    <p class="card-sub">기기에 설치된 한국어 음성으로 대본을 읽어 줍니다. 읽는 문장은 무대에서 형광 표시로 따라갑니다.</p>
+    <div class="tts-actions">
+      <button type="button" class="btn-primary" id="ttsPlayBtn">음성으로 읽기</button>
+      <button type="button" class="btn-soft" id="ttsStopBtn" disabled>정지</button>
+    </div>
+    <div class="tts-grid">
+      <div class="ctrl">
+        <label class="ctrl-head" for="ttsRate"><span>말 속도</span><output id="ttsRateOut" for="ttsRate">1.00x</output></label>
+        <input type="range" id="ttsRate" min="0.85" max="1.35" step="0.05" value="1">
+      </div>
+      <div class="ctrl">
+        <label class="ctrl-head" for="ttsPitch"><span>피치(목소리 높낮이)</span><output id="ttsPitchOut" for="ttsPitch">1.00</output></label>
+        <input type="range" id="ttsPitch" min="0.7" max="1.3" step="0.05" value="1">
+      </div>
+    </div>
+    <p class="tts-status" id="ttsStatus" role="status">음성은 이 기기의 브라우저가 제공합니다. 인터넷이나 기기 설정에 따라 목소리가 달라질 수 있어요.</p>
+  </section>
+
+  <section class="card rehearsal-row" aria-label="리허설 기록">
+    <button type="button" class="btn-soft" id="saveRehearsalBtn">이 리허설 기록 담기</button>
+    <p class="hint" id="rehearsalNote">타이머는 자동 스크롤이나 음성 읽기를 켠 동안 흐릅니다.</p>
+  </section>
+</section>
+
+<!-- ══════════ 3. 대본함 ══════════ -->
+<section class="panel" id="panel-library" aria-labelledby="libraryTitle" hidden>
+  <header class="panel-head">
+    <h2 class="panel-title" id="libraryTitle">대본함과 리허설 기록</h2>
+    <p class="panel-lead">저장한 대본을 다시 열거나 프롬프터로 보내고, 카톡·메모용 문구로 복사하거나 1080×1350 요약 카드 이미지로 내려받을 수 있어요.</p>
+  </header>
+
+  <p class="field-note" id="libCount" role="status"></p>
+  <div class="card empty-state" id="libEmpty">
+    <p class="empty-title">아직 저장한 대본이 없습니다</p>
+    <p class="empty-desc">상품·대본 탭에서 대본을 만든 뒤 「대본함에 저장」을 누르면 여기에 쌓입니다.</p>
+    <button type="button" class="btn-soft" id="libGoStudio">대본 만들러 가기</button>
+  </div>
+  <ul class="lib-list" id="libList"></ul>
+
+  <section class="card" aria-labelledby="rehearsalTitle">
+    <div class="script-head">
+      <h2 class="card-title" id="rehearsalTitle">리허설 기록</h2>
+    </div>
+    <p class="card-sub">프롬프터 탭에서 「이 리허설 기록 담기」를 누를 때마다 남습니다.</p>
+    <ul class="info-list" id="rehearsalList"></ul>
+    <p class="field-note" id="rehearsalEmpty">아직 리허설 기록이 없습니다.</p>
+  </section>
+</section>
+
+<!-- ══════════ 4. 근거·설정 ══════════ -->
+<section class="panel" id="panel-about" aria-labelledby="aboutTitle" hidden>
+  <header class="panel-head">
+    <h2 class="panel-title" id="aboutTitle">근거·설정</h2>
+    <p class="panel-lead">대본 규칙이 기대는 연구 6편과 오픈소스 3곳, 선택형 Gemini 키, JSON 백업과 개인정보 안내입니다.</p>
+  </header>
+
+  <section class="card" aria-labelledby="papersTitle">
+    <div class="card-head">
+      <h2 class="card-title" id="papersTitle">대본 규칙의 근거 — 연구 6편</h2>
+      <button type="button" class="mini" id="detailBtn">상세 다이얼로그</button>
+    </div>
+    <ul class="paper-list" id="paperList"></ul>
+  </section>
+
+  <section class="card" aria-labelledby="ossTitle">
+    <h2 class="card-title" id="ossTitle">참고한 오픈소스 3곳 (MIT)</h2>
+    <ul class="oss-list" id="ossList"></ul>
+  </section>
+
+  <section class="card" aria-labelledby="keyTitle">
+    <h2 class="card-title" id="keyTitle">Gemini API 키 (선택)</h2>
+    <p class="card-sub">무료 키를 넣으면 「대본 만들기」 때 Google Gemini가 대본을 한 번 더 다듬습니다. 키가 없어도 규칙 엔진이 바로 대본을 만듭니다. 키는 이 브라우저에만 저장되고 Google Gemini 요청 외에는 어디로도 보내지 않아요.</p>
+    <label class="field-label" for="geminiKey" style="margin-top:12px">API 키</label>
+    <div class="key-row">
+      <input class="field-input" id="geminiKey" type="password" placeholder="AIza… (aistudio.google.com/apikey 무료 발급)" autocomplete="off" spellcheck="false">
+      <button type="button" class="mini" id="keyToggle" aria-pressed="false">보기</button>
+      <button type="button" class="btn-soft" id="keySave">저장</button>
+      <button type="button" class="mini danger" id="keyClear">삭제</button>
+    </div>
+    <p class="field-note" id="keyStatus" role="status" style="margin-top:8px"></p>
+  </section>
+
+  <section class="card" aria-labelledby="backupTitle">
+    <h2 class="card-title" id="backupTitle">백업·초기화</h2>
+    <p class="card-sub">브리프·대본·리허설 기록·설정을 JSON 파일 하나로 내보내고 다른 기기에서 불러올 수 있어요. 사진도 함께 담기며, Gemini 키는 백업에 넣지 않습니다.</p>
+    <div class="backup-row">
+      <button type="button" class="btn-soft" id="exportBtn">JSON 내보내기</button>
+      <button type="button" class="btn-soft" id="importBtn">JSON 불러오기</button>
+      <input type="file" id="importInput" accept="application/json,.json" class="sr-only">
+      <button type="button" class="btn-soft danger" id="resetBtn">전체 초기화</button>
+    </div>
+    <p class="field-note" id="backupStatus" role="status" style="margin-top:8px"></p>
+  </section>
+
+  <section class="card" aria-labelledby="privacyTitle">
+    <h2 class="card-title" id="privacyTitle">개인정보 안내</h2>
+    <ul class="info-list">
+      <li><b>저장 위치</b>: 브리프·대본·리허설 기록·설정은 이 브라우저의 localStorage에, 상품 사진은 IndexedDB에 저장합니다.</li>
+      <li><b>서버 없음</b>: 계정·로그인·광고 스크립트가 없고, 대본과 사진을 어디로도 보내지 않습니다.</li>
+      <li><b>권한은 누를 때만</b>: 사진 선택과 마이크(STT) 권한은 그 버튼을 누른 순간에만 요청합니다. 음성 인식과 음성 읽기는 브라우저가 제공하는 기능을 이용합니다.</li>
+      <li><b>Gemini 키</b>: 키를 저장하고 「대본 만들기」를 누를 때만 Google Gemini API로 상품 브리프를 보냅니다. 키를 지우면 더 이상 전송하지 않습니다.</li>
+      <li><b>직접 백업</b>: JSON 내보내기로 기록과 사진을 한 파일에 담고, 다른 기기에서 JSON 불러오기로 되살립니다.</li>
+    </ul>
+  </section>
+
+  <p class="about-foot">AI 쇼호스트 스튜디오 v1.0 · 만든 사람 김학민 · <a href="./intro.html" style="color:var(--accent-strong)">소개 페이지</a></p>
+</section>
+
+</main>
+
+<nav class="bottomnav" aria-label="하단 메뉴">
+  <button type="button" class="bn-btn is-active" data-tab="studio" aria-current="page">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3" stroke="currentColor" stroke-width="2"/><path d="M9 8h6M9 12h6M9 16h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <span>상품·대본</span>
+  </button>
+  <button type="button" class="bn-btn" data-tab="prompter">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="3" stroke="currentColor" stroke-width="2"/><path d="M7 9h10M7 12.5h7M12 17v3M8 20h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <span>프롬프터</span>
+  </button>
+  <button type="button" class="bn-btn" data-tab="library">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h11l3 3v13H5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 11h6M9 15h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <span>대본함</span>
+  </button>
+  <button type="button" class="bn-btn" data-tab="about">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    <span>근거·설정</span>
+  </button>
+</nav>
+
+<div class="modal" id="detailModal" hidden>
+  <div class="modal-backdrop" data-modal-close="1"></div>
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle" tabindex="-1">
+    <div class="modal-head">
+      <h2 id="detailModalTitle">연구·오픈소스 상세</h2>
+      <button type="button" class="icon-btn" id="modalCloseBtn" aria-label="상세 닫기">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+'use strict';
+
+/* ══════════ 상수 ══════════ */
+var STORE_KEY = 'ai-showhost-v1';
+var PHOTO_LS_KEY = 'ai-showhost-photo';
+var DB_NAME = 'ai-showhost-db';
+var DB_STORE = 'kv';
+
+var FORMATS = {
+  shorts15: { label: '15초 쇼츠 후킹', target: 15 },
+  reels60: { label: '60초 릴스·틱톡', target: 60 },
+  live3m: { label: '3분 라이브 오프닝', target: 180 },
+  qa5: { label: '댓글 Q&A 즉답 5종', target: 75 }
+};
+var TONES = {
+  friendly: { label: '친근한 동네 전문가' },
+  calm: { label: '차분한 신뢰형' },
+  hype: { label: '텐션 높은 홈쇼핑형' }
+};
+var TABS = ['studio', 'prompter', 'library', 'about'];
+
+var EXAMPLES = {
+  veranda: {
+    brief: {
+      name: '하우스온 베란다 곰팡이·일라이트 시공',
+      priceOrig: '250000', priceSale: '240000',
+      s1: '베란다 결로·곰팡이 원인부터 점검',
+      s2: '제거 후 일라이트 코팅까지 한 번에',
+      s3: '인테리어 13년, 수도권 출장 시공',
+      target: '베란다 곰팡이로 고민하는 집주인',
+      banned: '완치, 영구, 살균, 치료', notes: ''
+    }
+  },
+  chip: {
+    brief: {
+      name: '몇도냥 반려묘 체온 마이크로칩',
+      priceOrig: '330000', priceSale: '280000',
+      s1: '동물등록칩에 체온 센서를 결합',
+      s2: '스캐너로 ID와 체온을 함께 확인',
+      s3: '1.4mm·2.12mm 두 규격, 상담 시 현장 데모',
+      target: '입원·수술 환자가 많은 동물병원 원장님',
+      banned: '완치, 치료, 무조건, 최저가', notes: ''
+    }
+  },
+  squid: {
+    brief: {
+      name: '오장동 직화구이 오징어·건어물',
+      priceOrig: '12000', priceSale: '9900',
+      s1: '주문 후 불 위에 바로 굽는 직화구이',
+      s2: '오장동 건어물 시장 옆, 91플러스 매장',
+      s3: '동대문역사문화공원역 7번 출구 50m',
+      target: '을지로·동대문을 찾는 외국인 관광객',
+      banned: '국산, 최고급, 100%', notes: ''
+    }
+  }
+};
+
+var PAPERS = [
+  {
+    id: 'p1',
+    tag: '해외 논문 · Cyberpsychology 19(2) · 355명 · doi:10.5817/CP2025-2-5',
+    title: '전문성·신뢰와 구어체 호칭이 구매 결정을 이끈다',
+    listFinding: '전문성 → 신뢰(β=.427) → 구매의도(β=.372), 구어체 메시지 호칭(β=.453). 호감도는 구매보다 시청 지속에 작용.',
+    authors: 'Huang, S.-L., & Chen, Y.-C. (2025)',
+    journal: 'Cyberpsychology: Journal of Psychosocial Research on Cyberspace, 19(2), Article 5',
+    sample: '355명 · doi:10.5817/CP2025-2-5',
+    finding: '라이브커머스 시청자 355명 조사에서 쇼호스트의 전문성은 신뢰(β=.427)를 거쳐 구매의도(β=.372)에, 구어체 메시지 호칭은 사회적 관계 형성(β=.453)에 유의한 영향을 미쳤습니다. 호감도는 구매의도(β=.082, 유의하지 않음)보다 시청 지속(β=.213)에 작용했습니다.',
+    applied: '대본이 "여러분", "원장님" 같은 구어체 호칭으로 시작하고, 시공 범위·규격·경력처럼 확인 가능한 전문성 근거를 함께 말하도록 구성했습니다.',
+    url: 'https://doi.org/10.5817/CP2025-2-5', urlLabel: 'doi:10.5817/CP2025-2-5'
+  },
+  {
+    id: 'p2',
+    tag: '해외 논문 · Frontiers in Psychology · 398명 · PMC12867904',
+    title: '상황 스토리텔링(β=.337)과 감성 설득(β=.188)이 몰입을 부른다',
+    listFinding: '내러티브 현존감 β=.337, 감성 설득 β=.188, 스펙 정확성 β=.272가 몰입을 높이고 충동구매(β=.488)로.',
+    authors: 'Wang, M., Zhang, W., & Li, Y. (2026)',
+    journal: 'Frontiers in Psychology',
+    sample: '398명 · PMC12867904 · doi:10.3389/fpsyg.2026.1746938',
+    finding: '398명 설문에서 내러티브 현존감(β=.337), 감성 설득(β=.188), 스펙 정확성(β=.272)이 몰입을 높였고, 몰입은 충동구매(β=.488)로 이어졌습니다. 시간 압박(-.016)은 몰입에 유의한 영향이 없었습니다.',
+    applied: '짧은 상황 스토리 한 문단을 넣고, 스펙은 브리프에 적은 사실만 사용하며, 과한 마감 압박 대신 정확한 조건을 안내합니다.',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12867904/', urlLabel: 'PMC12867904'
+  },
+  {
+    id: 'p3',
+    tag: '해외 논문 · Behavioral Sciences 14(3) · 330명 · PMC10968506',
+    title: '논리(β=.431)·진정성(β=.236)·실시간 Q&A 응대(β=.277)',
+    listFinding: '논리와 진정성은 인지적 신뢰를, 실시간 응대는 정서적 신뢰를 높여 구매의도에 작용.',
+    authors: 'Chen, J., Luo, J., & Zhou, T. (2024)',
+    journal: 'Behavioral Sciences, 14(3), 190',
+    sample: '330명 · PMC10968506 · doi:10.3390/bs14030190',
+    finding: '라이브커머스 이용자 330명 조사에서 논리(β=.431)와 진정성(β=.236)은 인지적 신뢰를, 실시간 응대(β=.277)는 정서적 거리·신뢰에 유의하게 작용했습니다.',
+    applied: '문제 → 근거 → 해결 순서의 논증형 문단, 과장하지 않는 한계 문장, 댓글 Q&A 즉답 5종 포맷.',
+    url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10968506/', urlLabel: 'PMC10968506'
+  },
+  {
+    id: 'p4',
+    tag: '국내 논문 · 한국산학기술학회논문지 10(10) · ART001386710',
+    title: '서술형보다 논증형·표출형 스피치를 선호한다',
+    listFinding: '구매의도에는 논증형과 표출형이 유의한 영향을 미치고, 서술형·설파형은 유의하지 않음.',
+    authors: '윤치영·이성환 (2009)',
+    journal: '한국산학기술학회논문지, 10(10), 2893–2899',
+    sample: 'ART001386710',
+    finding: '쇼핑호스트의 스피치 스타일을 나눠 분석한 결과, 구매의도에는 논증형과 표출형이 유의한 영향을 미쳤고 서술형·설파형은 유의하지 않았습니다. 논리적으로 설득하며 내용을 잘 드러내는 스타일이 선호됐습니다.',
+    applied: '주장 한 문장 뒤에 근거·예시를 붙이는 논증형 문단과 [강조] 큐로 표현을 드러내는 표출형 문장.',
+    url: 'https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART001386710', urlLabel: 'KCI ART001386710'
+  },
+  {
+    id: 'p5',
+    tag: '국내 논문 · 건국대학교 대학원 · DBpia T13557252',
+    title: '억양 변화와 휴지를 "중간"으로 나눌 때 설득력이 가장 크다',
+    listFinding: '억양 중간·휴지 중간 조합이 공신력·호감도·구매의도 모두에서 가장 유의. 지나치게 많거나 적으면 유의성 소멸.',
+    authors: '정은이 (2014)',
+    journal: '건국대학교 대학원 학위논문 · 비언어커뮤니케이션의 설득효과에 관한 연구: 쇼호스트의 스피치상황을 중심으로',
+    sample: 'DBpia T13557252',
+    finding: '억양 변화와 휴지를 적게·중간·많게로 나눈 실험에서 "억양 중간, 휴지 중간"이 공신력·호감도·구매의도 모두에 가장 유의하게 긍정적이었습니다. 억양과 휴지가 둘 다 많거나 둘 다 적으면 유의성이 사라졌습니다.',
+    applied: '⏸️ 쉬기 큐를 15초에 1회, 60초에 2~3회처럼 과하지 않게 배분하고, TTS 말 속도(0.85~1.35x)와 피치(0.7~1.3)로 억양을 조절해 리허설합니다.',
+    url: 'https://www.dbpia.co.kr/journal/detail?nodeId=T13557252', urlLabel: 'DBpia T13557252'
+  },
+  {
+    id: 'p6',
+    tag: '국내 논문 · 벤처창업연구 16(3) · 235명 · ART002731571 · doi:10.34274/krabe.2022.36.4.002',
+    title: '콘텐츠 몰입과 음성·제스처 전달력',
+    listFinding: '쇼호스트 특성과 콘텐츠 몰입이 구매의도로(2021, 235명). 음성 언어와 제스처·외양 모두 구매행동에 유의한 정(+)의 영향(2022).',
+    authors: '김성종·허철무 (2021), 황낙건 (2022)',
+    journal: '벤처창업연구 16(3), 177–191; 상업경영연구 36(4)',
+    sample: '235명 · ART002731571 · doi:10.34274/krabe.2022.36.4.002',
+    finding: '라이브커머스 구매자 235명 연구(김성종·허철무, 2021)에서 쇼호스트 특성과 콘텐츠 몰입이 구매의도에 유의하게 작용했습니다. 황낙건(2022)은 쇼호스트의 음성 언어와 비언어적 표현(제스처·외양) 모두 구매행동에 유의한 정(+)의 영향을 미친다고 보고했습니다.',
+    applied: '[👀 제품 클로즈업], [👉 가격판 가리키기] 같은 제스처 큐와 AI 음성 읽어 주기(TTS)로 말의 전달력을 함께 연습합니다.',
+    url: 'https://doi.org/10.34274/krabe.2022.36.4.002', urlLabel: 'doi:10.34274/krabe.2022.36.4.002'
+  }
+];
+
+var OSS = [
+  {
+    name: 'XY-code1/AI-Live-Copilot', license: 'MIT', url: 'https://github.com/XY-code1/AI-Live-Copilot',
+    note: 'AI 라이브 코파일럿. 상품 정보 → 판매 포인트 → 라이브 판매 대본 → 사실 검증(근거 없는 주장 표시) 순서의 구조를 참고했습니다.'
+  },
+  {
+    name: 'DonCiccy/script-studio', license: 'MIT', url: 'https://github.com/DonCiccy/script-studio',
+    note: '스크립트 스튜디오. 읽는 글이 아닌 "말하듯 쓰는" 구어체 영상 대본, 플랫폼·목적별 구조, 5단계 자동 스크롤 텔레프롬프터와 기록 구조를 참고했습니다.'
+  },
+  {
+    name: 'ozgurkurul/prompter', license: 'MIT', url: 'https://github.com/ozgurkurul/prompter',
+    note: '오프라인 브라우저 텔레프롬프터. 자동 스크롤·속도·글자 크기 조절, 프로필/콘텐츠 관리, JSON 내보내기 구조를 참고했습니다.'
+  }
+];
+
+var RISK_RULES = [
+  { word: '99.9%', re: /99\.9\s*%/g, alt: '대부분', kind: '단정', reason: '숫자로 결과를 단정하면 근거 자료가 필요해요.' },
+  { word: '100%', re: /100\s*%/g, alt: '대부분', kind: '단정', reason: '숫자로 결과를 단정하면 근거 자료가 필요해요.' },
+  { word: '부작용 없음', re: /부작용\s*없음/g, alt: '사용 전 안내 확인', kind: '단정', reason: '부작용이 없다고 단정할 수 없어요.' },
+  { word: '반영구', re: /반영구/g, alt: '오래가는', kind: '단정', reason: '지속 기간을 단정하는 표현이에요.' },
+  { word: '최저가', re: /최저가/g, alt: '합리적인 가격', kind: '최상급', reason: '비교 근거가 필요한 최상급 표현이에요.' },
+  { word: '최고급', re: /최고급/g, alt: '신중히 고른', kind: '최상급', reason: '객관적 근거가 필요한 최상급 표현이에요.' },
+  { word: '압도적', re: /압도적/g, alt: '두드러진', kind: '최상급', reason: '객관적 근거가 필요한 최상급 표현이에요.' },
+  { word: '무조건', re: /무조건/g, alt: '조건에 따라', kind: '단정', reason: '예외를 없애는 단정 표현이에요.' },
+  { word: '완치', re: /완치/g, alt: '관리', kind: '효능', reason: '치료·완치 표현은 의료광고로 읽힐 수 있어요.' },
+  { word: '치료', re: /치료/g, alt: '관리', kind: '효능', reason: '의학적 효능으로 읽힐 수 있어 의료광고 제한에 걸릴 수 있어요.' },
+  { word: '살균', re: /살균/g, alt: '청결 관리', kind: '효능', reason: '시험성적서 없이 쓰면 과장 광고로 보일 수 있어요.' },
+  { word: '영구', re: /영구/g, alt: '오래도록', kind: '단정', reason: '결과가 오래간다고 단정하는 표현이에요.' },
+  { word: '최고', re: /최고/g, alt: '높은 수준의', kind: '최상급', reason: '객관적 근거가 필요한 최상급 표현이에요.' },
+  { word: '기적', re: /기적/g, alt: '눈에 띄는 변화', kind: '단정', reason: '과장된 결과 약속으로 읽힐 수 있어요.' },
+  { word: '1위', re: /1\s*위/g, alt: '많이 찾는', kind: '최상급', reason: '집계 시점과 기준을 밝혀야 하는 순위 표현이에요.' },
+  { word: '제일', re: /제일/g, alt: '특히', kind: '최상급', reason: '객관적 근거가 필요한 최상급 표현이에요.' },
+  { word: '특효', re: /특효/g, alt: '도움이 되는', kind: '효능', reason: '효능을 단정하는 의약·의료 표현이에요.' },
+  { word: '만능', re: /만능/g, alt: '여러 상황에 쓰는', kind: '단정', reason: '모든 경우에 맞는다는 과장 표현이에요.' },
+  { word: '절대', re: /절대/g, alt: '가급적', kind: '단정', reason: '예외 없는 단정 표현이에요.' },
+  { word: '보장', re: /보장/g, alt: '확인 후 안내', kind: '단정', reason: '결과를 보장하는 표현은 근거가 필요해요.' },
+  { word: '완벽', re: /완벽/g, alt: '꼼꼼한', kind: '최상급', reason: '빈틈없다고 단정하는 과장 표현이에요.' },
+  { word: '유일', re: /유일/g, alt: '드문', kind: '최상급', reason: '객관적 근거가 필요한 최상급 표현이에요.' },
+  { word: '파격', re: /파격/g, alt: '눈에 띄는', kind: '최상급', reason: '할인 폭을 강조하는 과장 표현이에요.' },
+  { word: '혁명', re: /혁명/g, alt: '새로운 방식', kind: '단정', reason: '과장된 수식어로 읽힐 수 있어요.' }
+];
+
+var TP_SPEED_LABELS = ['1단계 · 아주 느림', '2단계 · 느림', '3단계 · 보통', '4단계 · 빠름', '5단계 · 아주 빠름'];
+var TP_PX_PER_SEC = [0, 10, 18, 28, 42, 60]; // 40px 글자 기준
+
+/* ══════════ DOM 도우미 ══════════ */
+function $(id) { return document.getElementById(id); }
+function escapeHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function escapeRe(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+function fmtDur(sec) { sec = Math.max(0, Math.round(Number(sec) || 0)); return pad2(Math.floor(sec / 60)) + ':' + pad2(sec % 60); }
+function fmtNum(n) { return (Math.round(n * 10) / 10).toString(); }
+function fmtDateTime(iso) {
+  var d = new Date(iso); if (isNaN(d.getTime())) return '';
+  return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '. ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+function fmtDate(d) { return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.'; }
+function truncate(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+function motionOk() { try { return !window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } }
+
+/* ══════════ 상태 ══════════ */
+function emptyBrief() { return { name: '', priceOrig: '', priceSale: '', s1: '', s2: '', s3: '', target: '', banned: '', notes: '' }; }
+var state = {
+  tab: 'studio',
+  brief: emptyBrief(),
+  format: 'shorts15', tone: 'friendly',
+  script: '', scriptMeta: null, editingId: null,
+  scripts: [], rehearsals: [],
+  settings: { tpSpeed: 3, tpFont: 40, tpMirror: false, tpBaseline: true, ttsRate: 1, ttsPitch: 1 },
+  tpSource: 'current',
+  geminiKey: '',
+  photo: null
+};
+var FIELDS = { pName: 'name', pPriceOrig: 'priceOrig', pPriceSale: 'priceSale', pS1: 's1', pS2: 's2', pS3: 's3', pTarget: 'target', pBanned: 'banned', pNotes: 'notes' };
+
+function saveState() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      brief: state.brief, format: state.format, tone: state.tone,
+      script: state.script, scriptMeta: state.scriptMeta, editingId: state.editingId,
+      scripts: state.scripts, rehearsals: state.rehearsals, settings: state.settings,
+      tpSource: state.tpSource, geminiKey: state.geminiKey, tab: state.tab
+    }));
+  } catch (e) { /* 저장 공간이 가득 차면 조용히 넘어간다 */ }
+}
+var saveTimer = null;
+function saveStateDebounced() { clearTimeout(saveTimer); saveTimer = setTimeout(saveState, 250); }
+
+function loadState() {
+  try {
+    var raw = localStorage.getItem(STORE_KEY); if (!raw) return;
+    var d = JSON.parse(raw); if (!d || typeof d !== 'object') return;
+    if (d.brief) state.brief = Object.assign(emptyBrief(), d.brief);
+    if (d.format && FORMATS[d.format]) state.format = d.format;
+    if (d.tone && TONES[d.tone]) state.tone = d.tone;
+    if (typeof d.script === 'string') state.script = d.script;
+    if (d.scriptMeta && FORMATS[d.scriptMeta.format] && TONES[d.scriptMeta.tone]) state.scriptMeta = d.scriptMeta;
+    if (typeof d.editingId === 'string' || d.editingId === null) state.editingId = d.editingId || null;
+    if (Array.isArray(d.scripts)) state.scripts = d.scripts.filter(function (s) { return s && s.id && typeof s.script === 'string'; });
+    if (Array.isArray(d.rehearsals)) state.rehearsals = d.rehearsals.filter(function (r) { return r && r.at; });
+    if (d.settings && typeof d.settings === 'object') state.settings = Object.assign(state.settings, d.settings);
+    if (typeof d.tpSource === 'string') state.tpSource = d.tpSource;
+    if (typeof d.geminiKey === 'string') state.geminiKey = d.geminiKey;
+    if (typeof d.tab === 'string' && TABS.indexOf(d.tab) >= 0) state.tab = d.tab;
+  } catch (e) { /* 손상된 기록은 무시 */ }
+}
+
+/* ══════════ IndexedDB (상품 사진) ══════════ */
+function idbOpen() {
+  return new Promise(function (res, rej) {
+    if (!('indexedDB' in window)) return rej(new Error('no-idb'));
+    var r;
+    try { r = indexedDB.open(DB_NAME, 1); } catch (e) { return rej(e); }
+    r.onupgradeneeded = function () { if (!r.result.objectStoreNames.contains(DB_STORE)) r.result.createObjectStore(DB_STORE); };
+    r.onsuccess = function () { res(r.result); };
+    r.onerror = function () { rej(r.error || new Error('idb-open')); };
+  });
+}
+function idbSet(k, v) {
+  return idbOpen().then(function (db) {
+    return new Promise(function (res, rej) {
+      var tx = db.transaction(DB_STORE, 'readwrite');
+      tx.objectStore(DB_STORE).put(v, k);
+      tx.oncomplete = function () { db.close(); res(); };
+      tx.onerror = function () { db.close(); rej(tx.error); };
+    });
+  });
+}
+function idbGet(k) {
+  return idbOpen().then(function (db) {
+    return new Promise(function (res, rej) {
+      var tx = db.transaction(DB_STORE, 'readonly');
+      var req = tx.objectStore(DB_STORE).get(k);
+      req.onsuccess = function () { db.close(); res(req.result || null); };
+      req.onerror = function () { db.close(); rej(req.error); };
+    });
+  });
+}
+function idbDel(k) {
+  return idbOpen().then(function (db) {
+    return new Promise(function (res, rej) {
+      var tx = db.transaction(DB_STORE, 'readwrite');
+      tx.objectStore(DB_STORE).delete(k);
+      tx.oncomplete = function () { db.close(); res(); };
+      tx.onerror = function () { db.close(); rej(tx.error); };
+    });
+  });
+}
+
+/* ══════════ 토스트 ══════════ */
+var toastTimer = null;
+function toast(msg) {
+  var el = $('toast'); el.textContent = msg; el.classList.add('is-show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove('is-show'); }, 2800);
+}
+function copyText(text, okMsg) {
+  function done() { toast(okMsg || '복사했습니다.'); }
+  function fallback() {
+    try {
+      var ta = document.createElement('textarea'); ta.value = text;
+      ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta);
+      ta.select(); var ok = document.execCommand('copy'); document.body.removeChild(ta); return ok;
+    } catch (e) { return false; }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () {
+      if (fallback()) done(); else toast('복사가 막혔어요. 대본을 길게 눌러 직접 복사해 주세요.');
+    });
+  } else if (fallback()) done(); else toast('복사가 막혔어요. 대본을 길게 눌러 직접 복사해 주세요.');
+}
+
+/* ══════════ 가격 계산 ══════════ */
+function toWon(v) { var n = parseInt(String(v == null ? '' : v).replace(/[^\d]/g, ''), 10); return isFinite(n) && n > 0 ? n : 0; }
+function won(n) { return Number(n).toLocaleString('ko-KR') + '원'; }
+function priceInfo(b) {
+  var orig = toWon(b.priceOrig), sale = toWon(b.priceSale);
+  if (orig > 0 && sale > 0) {
+    if (sale < orig) { var diff = orig - sale; return { type: 'disc', orig: orig, sale: sale, diff: diff, rate: Math.round(diff / orig * 100) }; }
+    if (sale === orig) return { type: 'same', orig: orig, sale: sale, diff: 0, rate: 0 };
+    return { type: 'up', orig: orig, sale: sale, diff: sale - orig, rate: 0 };
+  }
+  if (sale > 0) return { type: 'sale', sale: sale };
+  if (orig > 0) return { type: 'orig', orig: orig };
+  return { type: 'none' };
+}
+function updatePricePreview() {
+  var p = priceInfo(state.brief); var el = $('pricePreview');
+  if (p.type === 'none') { el.hidden = true; el.textContent = ''; return; }
+  el.hidden = false;
+  el.classList.toggle('is-warn', p.type === 'up' || p.type === 'same');
+  if (p.type === 'disc') el.textContent = '정가 ' + won(p.orig) + ' → 오늘 ' + won(p.sale) + ' · ' + won(p.diff) + ' (' + p.rate + '%) 할인';
+  else if (p.type === 'same') el.textContent = '정가와 혜택가가 같아요. 할인 없이 ' + won(p.sale) + '으로 안내합니다.';
+  else if (p.type === 'up') el.textContent = '혜택가가 정가보다 높아요. 숫자를 다시 확인해 주세요.';
+  else if (p.type === 'sale') el.textContent = '오늘 혜택가 ' + won(p.sale) + '으로 안내합니다.';
+  else el.textContent = '정가 ' + won(p.orig) + '만 있어 할인 문구 없이 안내합니다.';
+}
+
+/* ══════════ 대본 규칙 엔진 ══════════ */
+function cleanPhrase(s) { return String(s || '').trim().replace(/\s+/g, ' ').replace(/[.。]+$/, ''); }
+function briefCtx(b) {
+  var name = cleanPhrase(b.name);
+  var p = priceInfo(b);
+  var strengths = [b.s1, b.s2, b.s3].map(cleanPhrase).filter(function (s) { return s.length > 0; });
+  var target = cleanPhrase(b.target);
+  var notes = String(b.notes || '').trim().replace(/\s+/g, ' ').replace(/[.。]+$/, '');
+  var bans = String(b.banned || '').split(/[,，、\n]/).map(function (s) { return s.trim(); }).filter(Boolean);
+  var hasAddr = null;
+  if (/원장/.test(target)) hasAddr = '원장님';
+  else if (/보호자/.test(target)) hasAddr = '보호자님';
+  else if (/사장|대표/.test(target)) hasAddr = '사장님';
+  else if (/관광객|여행객|여행자/.test(target)) hasAddr = '여행자분들';
+  return {
+    name: name, orig: p.orig || 0, sale: p.sale || 0, diff: p.diff || 0, rate: p.rate || 0, disc: p.type === 'disc',
+    hasPrice: !!(p.sale || p.orig), strengths: strengths,
+    s1: strengths[0] || '', s2: strengths[1] || '', s3: strengths[2] || '',
+    target: target, notes: notes, bans: bans, hasAddr: hasAddr
+  };
+}
+function addrFor(x, tone) {
+  if (x.hasAddr) return x.hasAddr;
+  return tone === 'calm' ? '고객님' : '여러분';
+}
+function k1Fallback(tone) {
+  if (tone === 'calm') return '자세한 사양은 설명란에 정리해 두었습니다';
+  if (tone === 'hype') return '자세한 사양은 설명란 확인하세요';
+  return '자세한 사양은 설명란에 적어 두었어요';
+}
+function priceShort(x, tone) {
+  if (x.disc) {
+    if (tone === 'calm') return '정가 ' + won(x.orig) + '에서 오늘 ' + won(x.sale) + '입니다.';
+    if (tone === 'hype') return '정가 ' + won(x.orig) + '에서 오늘 ' + won(x.sale) + '!';
+    return '정가 ' + won(x.orig) + '에서 오늘 ' + won(x.sale) + '이에요!';
+  }
+  if (x.sale) {
+    if (tone === 'calm') return '가격은 ' + won(x.sale) + '입니다.';
+    if (tone === 'hype') return '가격은 ' + won(x.sale) + '!';
+    return '가격은 ' + won(x.sale) + '이에요!';
+  }
+  if (x.orig) {
+    if (tone === 'calm') return '정가는 ' + won(x.orig) + '입니다.';
+    if (tone === 'hype') return '정가 ' + won(x.orig) + '!';
+    return '정가는 ' + won(x.orig) + '이에요!';
+  }
+  if (tone === 'calm') return '가격과 조건은 설명란에 정리해 두었습니다.';
+  if (tone === 'hype') return '가격과 조건은 설명란 확인하세요!';
+  return '가격과 조건은 설명란에 있어요!';
+}
+function priceFull(x, tone) {
+  if (x.disc) {
+    if (tone === 'calm') return '정가 ' + won(x.orig) + '에서 오늘 ' + won(x.sale) + '입니다. ' + won(x.diff) + ', ' + x.rate + '% 할인된 가격입니다.';
+    if (tone === 'hype') return '정가 ' + won(x.orig) + '에서 오늘 ' + won(x.sale) + '! ' + won(x.diff) + ' 빼드립니다!';
+    return '정가 ' + won(x.orig) + '에서 오늘 ' + won(x.sale) + '이에요. ' + won(x.diff) + ' 빠진 가격이죠.';
+  }
+  if (x.sale) {
+    if (tone === 'calm') return '가격은 ' + won(x.sale) + '입니다. 오늘 안내 기준 그대로입니다.';
+    if (tone === 'hype') return '가격은 ' + won(x.sale) + '! 오늘 조건 그대로 안내드려요!';
+    return '가격은 ' + won(x.sale) + '이에요. 오늘 조건 그대로 안내드려요.';
+  }
+  if (x.orig) {
+    if (tone === 'calm') return '정가는 ' + won(x.orig) + '입니다. 오늘 조건은 설명란에 정리해 두었습니다.';
+    if (tone === 'hype') return '정가 ' + won(x.orig) + '! 오늘 조건은 설명란 확인하세요!';
+    return '정가는 ' + won(x.orig) + '이에요. 오늘 조건은 설명란에 적어 두었어요.';
+  }
+  if (tone === 'calm') return '가격과 조건은 설명란에 정리해 두었습니다.';
+  if (tone === 'hype') return '가격과 조건은 설명란 확인하세요!';
+  return '가격과 조건은 설명란에 적어 두었어요.';
+}
+
+function buildShorts(x, tone) {
+  var A = addrFor(x, tone);
+  var k = x.s1 || x.s2 || x.s3 || k1Fallback(tone);
+  var lines;
+  if (tone === 'calm') {
+    lines = [
+      '[⏸️ 1초 쉬기] ' + x.name + ', 핵심만 말씀드립니다.',
+      k + '.',
+      '[강조] ' + priceShort(x, 'calm'),
+      '[👀 제품 클로즈업] 자세한 조건은 댓글로 문의해 주세요.'
+    ];
+  } else if (tone === 'hype') {
+    lines = [
+      '[강조] 잠깐! ' + x.name + ' 보셔야 해요!',
+      '[👀 제품 클로즈업] ' + k + '!',
+      '[⏸️ 1초 쉬기] ' + priceShort(x, 'hype'),
+      '지금 바로 프로필 링크 확인하세요!'
+    ];
+  } else {
+    lines = [
+      '[👀 제품 클로즈업] ' + A + ', ' + x.name + ' 이거 꼭 보세요.',
+      '[⏸️ 1초 쉬기] ' + k + '.',
+      '[강조] ' + priceShort(x, 'friendly'),
+      '궁금한 건 댓글에 남겨 주세요.'
+    ];
+  }
+  return lines.join('\n');
+}
+
+function buildReels(x, tone) {
+  var A = addrFor(x, tone); var L = [];
+  if (tone === 'calm') {
+    L.push('[⏸️ 1초 쉬기] ' + x.name + ', 60초 안에 판단하실 수 있게 정리했습니다.');
+    L.push(x.target ? (x.target + ', 이런 분께 권해 드립니다.') : ('오늘은 ' + x.name + '의 핵심을 순서대로 말씀드립니다.'));
+    L.push('왜 그런지 근거부터 말씀드리겠습니다.');
+    if (x.s1) L.push('먼저, ' + x.s1 + '.');
+    if (x.s2) L.push(x.s2 + '.');
+    if (x.s3) L.push(x.s3 + '.');
+    if (!x.s1 && !x.s2 && !x.s3) L.push('세부 사양과 조건은 설명란에 정리해 두었습니다.');
+    L.push('처음에는 작은 차이처럼 보여도, 기준을 세워 두면 선택이 쉬워집니다.');
+    if (x.notes) L.push('직접 설명드린 내용입니다. ' + x.notes);
+    L.push('[👉 가격판 가리키기] [강조] ' + priceFull(x, 'calm'));
+    L.push('가격도 중요하지만, 어떤 조건에서 적용되는지가 더 중요합니다.');
+    L.push('조건은 상황에 따라 달라질 수 있습니다. [⏸️ 1초 쉬기] 오늘 설명드린 내용은 설명란에 그대로 정리해 두었습니다. 궁금한 점은 댓글로 남겨 주시면 하나씩 답변드리겠습니다. [👀 제품 클로즈업]');
+  } else if (tone === 'hype') {
+    L.push('[강조] ' + A + '! 오늘 ' + x.name + ' 하나만 보세요! [👀 제품 클로즈업]');
+    L.push(x.target ? (x.target + ', 기다리셨던 분들 다 모이셨어요? [⏸️ 1초 쉬기]') : ('오늘 보여 드릴 상품, 바로 ' + x.name + '입니다! [⏸️ 1초 쉬기]'));
+    L.push('오늘 이 자리에서 제대로 보여 드릴게요!');
+    if (x.s1) L.push('첫째, ' + x.s1 + '!');
+    if (x.s2) L.push('둘째, ' + x.s2 + '!');
+    if (x.s3) L.push('셋째, ' + x.s3 + '!');
+    if (!x.s1 && !x.s2 && !x.s3) L.push('세부 사양은 설명란 확인하세요!');
+    L.push('이 세 가지만 기억하시면 돼요!');
+    if (x.notes) L.push('직접 설명드리면요, ' + x.notes);
+    L.push('[👉 가격판 가리키기] 자, 이제 다들 궁금하셨던 가격 갑니다! [강조] ' + priceFull(x, 'hype'));
+    L.push('조건은 상황마다 다를 수 있으니 주문 전에 꼭 확인하세요! 화면 아래 설명란에 오늘 조건 다 적어 두었어요!');
+    L.push('댓글에 궁금한 거 남겨 주시면 바로 답장 드려요! 프로필 링크도 눌러 보시고, 오늘 조건 꼭 확인하고 가세요!');
+  } else {
+    L.push('[👀 제품 클로즈업] ' + A + ', ' + x.name + ' 궁금해서 들어오셨죠?');
+    L.push(x.target ? (x.target + ', 이런 상황 한 번쯤 겪어 보셨을 거예요. [⏸️ 1초 쉬기]') : ('오늘 소개할 상품, ' + x.name + '! 1분이면 충분해요. [⏸️ 1초 쉬기]'));
+    L.push('그래서 준비했어요. 바로 ' + x.name + '!');
+    if (x.s1) L.push('먼저, ' + x.s1 + '.');
+    if (x.s2) L.push('그다음, ' + x.s2 + '.');
+    if (x.s3) L.push('그리고, ' + x.s3 + '.');
+    if (!x.s1 && !x.s2 && !x.s3) L.push('세부 사양과 조건은 설명란에 정리해 두었어요.');
+    L.push('어떤 분께는 당연한 것일 수도 있는데, 막상 써 보면 이야기가 달라져요.');
+    if (x.notes) L.push('직접 설명드리면 이래요. ' + x.notes);
+    L.push('[⏸️ 1초 쉬기] 조건이 다르면 안내도 달라질 수 있어요. 상황을 알려주시면 맞춰서 설명드릴게요.');
+    L.push('[👉 가격판 가리키기] [강조] ' + priceFull(x, 'friendly'));
+    L.push('오늘 조건 그대로 안내드리는 거니까, 궁금한 점은 댓글로 남겨 주세요.');
+  }
+  return L.join('\n');
+}
+
+function buildLive(x, tone) {
+  var A = addrFor(x, tone); var L = [];
+  var lf = tone === 'calm' ? '\n' : '\n';
+  if (tone === 'calm') {
+    L.push('[도입 · 약 15초]');
+    L.push(A + ', 어서 오세요. 오늘 소개할 상품은 ' + x.name + '입니다. [강조] 3분 동안 특징, 가격, 조건을 순서대로 말씀드리겠습니다. 처음 보시는 분도 바로 따라오실 수 있게, 쉬운 말로 설명드리겠습니다. [⏸️ 1초 쉬기]');
+    L.push('');
+    L.push('[공감 · 약 30초]');
+    L.push(x.target ? (x.target + ', 이런 분께 필요한 제품입니다. [⏸️ 1초 쉬기]') : '오늘은 처음 보시는 분도 직접 판단하실 수 있게 정리했습니다. [⏸️ 1초 쉬기]');
+    L.push('대부분 비슷한 이유로 고민을 시작하시고, 기준 없이 고르면 나중에 다시 되돌아오게 됩니다.');
+    L.push('기준 없이 고르면 같은 실수를 반복하기 쉽고, 나중에 시간과 비용을 더 쓰게 됩니다. 그래서 오늘은 확인해야 할 순서부터 정리해 드리겠습니다. 어렵지 않게, 사실만 말씀드리겠습니다. [👀 제품 클로즈업]');
+    L.push('');
+    L.push('[소개 · 약 30초]');
+    L.push('먼저 ' + (x.s1 || '기본 사양') + '입니다.');
+    L.push('왜 이 부분이 중요한지 예를 들어 말씀드리겠습니다. 기준을 세우고 비교하면 나중에 후회하는 일을 줄일 수 있습니다.');
+    if (x.notes) L.push('직접 설명드린 내용입니다. ' + x.notes);
+    L.push('처음 고르시는 분들이 흔히 가격만 보고 결정하시는데, 조건을 함께 보셔야 합니다. 기준을 하나씩 맞춰 보시면 선택의 폭이 훨씬 좁혀집니다. 오늘 말씀드린 내용은 설명란에도 정리해 두겠습니다.');
+    L.push('');
+    L.push('[강점 · 약 45초]');
+    if (x.s2) L.push('두 번째, ' + x.s2 + '입니다. [강조]');
+    if (x.s3) L.push('세 번째, ' + x.s3 + '입니다. 이 두 가지가 실제로 차이를 만드는 부분입니다.');
+    if (!x.s2 && !x.s3) L.push('세부 사양은 설명란에 정리해 두었습니다.');
+    L.push('세 가지를 합치면, 어떤 상황에서 이 제품이 맞는지 분명해집니다. 실제로 확인하실 때는 이 순서대로 보시면 됩니다.');
+    L.push('[⏸️ 1초 쉬기] 조건이 다른 경우에는 안내가 달라질 수 있습니다. 채팅으로 상황을 알려주시면 맞춰 답변드리겠습니다. [👉 가격판 가리키기]');
+    L.push('');
+    L.push('[가격 · 약 35초]');
+    L.push('가격 말씀드리겠습니다. [강조] ' + priceFull(x, 'calm'));
+    L.push('정가와 오늘 가격을 나눠 말씀드리는 이유는 조건에 따라 숫자가 달라지기 때문입니다. [⏸️ 1초 쉬기]');
+    L.push('오늘 조건은 설명란에도 정리해 두었으니 주문 전에 확인해 주세요.');
+    L.push('가격만 보지 마시고, 조건과 포함되는 내용을 함께 확인하시는 편이 안전합니다. 가격이 부담되신다면 어떤 조건에서 혜택이 달라지는지도 함께 확인해 보시길 권해 드립니다.');
+    L.push('');
+    L.push('[마감 · 약 20초]');
+    L.push('정리하면 ' + (x.s1 ? x.s1 + ', ' : '') + (x.s2 ? x.s2 + ', ' : '') + '그리고 오늘 가격입니다. [👀 제품 클로즈업]');
+    L.push('궁금한 점은 채팅이나 댓글로 남겨 주시면 하나씩 답변드리겠습니다. 오늘 알려드린 내용은 설명란에 그대로 정리해 두었으니 나중에 다시 보셔도 됩니다. 끝까지 봐 주셔서 감사합니다.');
+  } else if (tone === 'hype') {
+    L.push('[도입 · 약 15초]');
+    L.push(A + '! 어서 오세요! 오늘 함께 볼 상품은 바로, ' + x.name + '입니다! [강조] 3분 동안 핵심만 쏙쏙 뽑아 드릴게요! 끝까지 보시면 다 이해되실 거예요! 오늘 처음 오신 분들도 3분만 보시면 바로 감 잡으실 거예요! [⏸️ 1초 쉬기]');
+    L.push('');
+    L.push('[공감 · 약 30초]');
+    L.push(x.target ? (x.target + ', 오늘 제대로 보셔야 해요! [⏸️ 1초 쉬기]') : '처음 보시는 분들도 오늘 3분이면 감 잡으실 거예요! [⏸️ 1초 쉬기]');
+    L.push('고민만 하다가 기회를 놓치는 분들, 정말 많습니다! 오늘은 확실하게 보여 드릴게요! [👀 제품 클로즈업]');
+    L.push('주변에서 써 봤다는 말만 듣고 뒤늦게 찾으시는 분들, 정말 많아요! 어렵게 생각하지 마시고요, 3분만 집중해 주세요! 하나씩 다 풀어 드립니다! 메모하실 준비 되셨죠?');
+    L.push('');
+    L.push('[소개 · 약 30초]');
+    L.push('첫째, ' + (x.s1 || '기본 사양') + '! 이거 하나만 기억하셔도 돼요!');
+    if (x.notes) L.push('직접 설명드리면요, ' + x.notes);
+    L.push('처음 고르실 때 가격만 보고 결정하시면 안 돼요! 무엇을 먼저 봐야 하는지 지금부터 알려 드릴게요! 화면 가까이에서 잘 보세요! [👀 제품 클로즈업]');
+    L.push('');
+    L.push('[강점 · 약 45초]');
+    if (x.s2) L.push('둘째, ' + x.s2 + '! [강조]');
+    if (x.s3) L.push('셋째, ' + x.s3 + '! 이게 핵심이에요!');
+    if (!x.s2 && !x.s3) L.push('세부 사양은 설명란 확인하세요!');
+    L.push('이 세 가지가 다 갖춰져야 제대로 고르신 거예요! 실제로 확인하실 때 이 순서대로 보시면 돼요! 하나라도 빠지면 다시 한번 생각해 보셔야 해요!');
+    L.push('[⏸️ 1초 쉬기] 조건은 상황마다 다를 수 있으니 꼭 확인하세요! 채팅에 남겨 주시면 바로 알려드려요! [👉 가격판 가리키기]');
+    L.push('');
+    L.push('[가격 · 약 35초]');
+    L.push('자, 가격 갑니다! [강조] ' + priceFull(x, 'hype'));
+    L.push('조건이 바뀌면 숫자도 달라질 수 있어요! [⏸️ 1초 쉬기]');
+    L.push('오늘 조건은 설명란에도 적어 두었으니까 주문 전에 한 번 더 확인하세요!');
+    L.push('가격이 부담되신다면 채팅으로 조건부터 물어보세요! 돈 쓰기 전에 조건부터 확인하는 게 진짜 절약이에요! 화면 아래 설명란, 지금 같이 확인해 보시죠!');
+    L.push('');
+    L.push('[마감 · 약 20초]');
+    L.push('정리하면 ' + (x.s1 ? x.s1 + '! ' : '') + (x.s2 ? x.s2 + '! ' : '') + '그리고 오늘 가격까지! [👀 제품 클로즈업]');
+    L.push('궁금한 거 있으면 채팅이나 댓글에 바로 남겨 주세요! 하나씩 다 답해 드릴게요!');
+    L.push('실제로 써 보신 분들이 다시 찾는 이유도 결국 이 세 가지예요! 3분만 투자하시면 고르실 기준이 확실히 잡히실 거예요!');
+    L.push('오늘 알려드린 내용은 설명란에 다 적어 두었어요! 나중에 다시 보셔도 돼요! 궁금한 점은 언제든 편하게 물어보세요! 오늘도 와 주셔서 감사합니다! 다음에 또 만나요!');
+  } else {
+    L.push('[도입 · 약 15초]');
+    L.push(A + ', 어서 오세요! 오늘 함께 볼 상품은 바로, ' + x.name + '! [강조] 3분 안에 뭐가 좋은지, 가격은 어떤지, 누구에게 맞는지까지 다 말씀드릴게요. 오늘 처음 오신 분들도 끝까지 보시면 바로 감이 오실 거예요. [⏸️ 1초 쉬기]');
+    L.push('');
+    L.push('[공감 · 약 30초]');
+    L.push(x.target ? (x.target + ', 마음 한번 쓰셨던 적 있으시죠? [⏸️ 1초 쉬기]') : '처음 보는 상품이라 고민되시는 분들 많으시죠? [⏸️ 1초 쉬기]');
+    L.push('"어디서부터 손대야 할지 모르겠다"는 말, 제가 정말 많이 들어요. 그냥 넘기면 나중에 더 큰 비용이 들더라고요.');
+    L.push('오늘은 그 고민을 처음부터 끝까지 같이 풀어 볼게요. 어렵게 설명하지 않고, 실제로 확인하는 순서대로 말씀드릴게요. 주변에서 한번 써 봤다는 말을 듣고 뒤늦게 찾으시는 분들도 정말 많아요. [👀 제품 클로즈업]');
+    L.push('');
+    L.push('[소개 · 약 30초]');
+    L.push('오늘 소개할 상품, ' + x.name + '. 한 줄로 말하면 이거예요. ' + (x.s1 ? x.s1 + '.' : '세부 사양은 설명란에 정리해 두었어요.'));
+    L.push('왜 이런 점이 중요한지 잠깐 짚어 볼게요. 처음 보시는 분들은 이 한 가지만 기억하셔도 절반은 이해하신 거예요.');
+    if (x.notes) L.push('직접 설명드리면 이래요. ' + x.notes);
+    L.push('특히 처음 고르시는 분들이 가장 많이 실수하는 게, 가격만 보고 결정하는 거예요. 조건이 어떻게 되는지, 실제로 어떤 차이가 있는지 지금부터 하나씩 보여 드릴게요.');
+    L.push('');
+    L.push('[강점 · 약 45초]');
+    if (x.s1) L.push('먼저 ' + x.s1 + '. 이건 기본이고요. [강조]');
+    if (x.s2) L.push('둘째, ' + x.s2 + '. 이 부분이 실제로 차이를 만드는 부분이에요.');
+    if (x.s3) L.push('그리고 ' + x.s3 + '. 여기까지가 오늘 준비한 세 가지 포인트예요.');
+    if (!x.s1 && !x.s2 && !x.s3) L.push('세부 사양은 설명란에 정리해 두었어요.');
+    L.push('세 가지를 다 합치면, 고르실 때 뭘 먼저 봐야 하는지 감이 오실 거예요. 실제로 써 보신 분들이 다시 찾는 이유도 결국 이 부분이에요.');
+    L.push('[⏸️ 1초 쉬기] 혹시 조건이 다르신 분들은 채팅으로 상황을 알려주세요. 맞춰서 설명드릴게요. [👉 가격판 가리키기]');
+    L.push('');
+    L.push('[가격 · 약 35초]');
+    L.push('이제 다들 기다리셨던 가격 말씀드릴게요. [강조] ' + priceFull(x, 'friendly'));
+    L.push('정가와 오늘 가격을 나눠서 말씀드리는 이유는, 조건이 바뀌면 숫자도 바뀌기 때문이에요. [⏸️ 1초 쉬기]');
+    L.push('그래서 주문 전에 꼭 한 번 더 확인해 주시고요, 오늘 조건은 화면 아래 설명란에도 똑같이 적어 두었어요.');
+    L.push('혹시 가격이 부담되신다면, 어떤 조건에서 혜택이 커지는지도 같이 여쭤보세요. 부담 갖지 마시고, 궁금한 점은 편하게 물어보세요.');
+    L.push('');
+    L.push('[마감 · 약 20초]');
+    L.push(x.s1 ? ('정리하면 이래요. ' + x.s1 + '.' + (x.s2 ? ' ' + x.s2 + '.' : '') + ' 그리고 오늘 가격까지. [👀 제품 클로즈업]') : '정리하면 오늘 가격과 조건까지 챙겨 가시면 돼요. [👀 제품 클로즈업]');
+    L.push('지금까지 말씀드린 것만 확인하셔도 충분하고요, 궁금한 점은 채팅이나 댓글로 남겨 주시면 하나씩 답해 드릴게요.');
+    L.push('오늘도 와 주셔서 고마워요! 다음에 또 뵐게요.');
+  }
+  return L.join('\n');
+}
+
+function buildQa(x, tone) {
+  var L = [];
+  var s1 = x.s1 || k1Fallback(tone);
+  if (tone === 'calm') {
+    L.push('Q1. "어떤 제품인가요?"');
+    L.push('A. ' + x.name + '입니다. [👀 제품 클로즈업] 이름 그대로의 제품이고, 핵심은 ' + s1 + '입니다.');
+    L.push('');
+    L.push('Q2. "가격과 혜택은 어떻게 되나요?"');
+    L.push('A. [강조] ' + priceFull(x, 'calm') + ' 가격은 조건에 따라 달라질 수 있으므로 주문 전에 확인하시는 편이 좋습니다.');
+    L.push('');
+    L.push('Q3. "어떤 분께 적합한가요?"');
+    L.push('A. ' + (x.target ? x.target + ', 이런 분께 권해 드립니다.' : '처음 보시는 분도 상담부터 차분히 확인하시면 됩니다.') + ' [⏸️ 1초 쉬기] 해당되지 않는다고 생각되시면 상담에서 먼저 확인하시는 편이 좋습니다.');
+    L.push('');
+    L.push('Q4. "다른 특징도 있나요?"');
+    L.push('A. ' + (x.s2 ? x.s2 + '. ' : '') + (x.s3 ? x.s3 + '. ' : '') + '[👉 가격판 가리키기] ' + (x.s2 || x.s3 ? '이 두 가지를 함께 봐 주세요.' : '세부 사양은 설명란에 정리해 두었습니다.'));
+    L.push('');
+    L.push('Q5. "믿어도 될까요?"');
+    L.push('A. [⏸️ 1초 쉬기] 할 수 없는 이야기는 하지 않겠습니다. 조건을 정확히 안내드리는 것이 먼저라고 생각합니다. 세부 조건은 상품마다 다르니 댓글로 상황을 알려주시면 확인해 답변드리겠습니다.');
+  } else if (tone === 'hype') {
+    L.push('Q1. "이게 뭐예요?"');
+    L.push('A. ' + x.name + '입니다! [👀 제품 클로즈업] 한 마디로 말하면 ' + s1 + '! 이거 하나만 기억하세요! 오늘 확실하게 보여 드릴게요!');
+    L.push('');
+    L.push('Q2. "가격 얼마예요?"');
+    L.push('A. [강조] ' + priceFull(x, 'hype') + ' 가격이 궁금하셨던 분들, 잘 보세요! 이게 오늘의 포인트예요!');
+    L.push('');
+    L.push('Q3. "저한테도 맞아요?"');
+    L.push('A. ' + (x.target ? x.target + ', 딱이세요!' : '처음 보셔도 부담 없어요!') + ' [⏸️ 1초 쉬기] 고민만 하지 마시고 채팅으로 먼저 물어보세요!');
+    L.push('');
+    L.push('Q4. "뭐가 좋아요?"');
+    L.push('A. ' + (x.s2 ? x.s2 + '! ' : '') + (x.s3 ? x.s3 + '! ' : '') + '[👉 가격판 가리키기] ' + (x.s2 || x.s3 ? '이거면 충분해요!' : '세부 사양은 설명란 확인하세요!'));
+    L.push('');
+    L.push('Q5. "믿어도 돼요?"');
+    L.push('A. [⏸️ 1초 쉬기] 정직하게 말씀드리는 게 오래 가는 거죠! 안 되는 건 안 된다고 말씀드려요! 조건은 꼭 확인하셔야 해요! 상황마다 다르니 댓글에 남겨 주시면 바로 확인해 드릴게요!');
+  } else {
+    L.push('Q1. "이거 뭐하는 거예요?"');
+    L.push('A. 오늘 소개할 상품, ' + x.name + '. 한 줄로 말하면 ' + s1 + '. [👀 제품 클로즈업]');
+    L.push('');
+    L.push('Q2. "가격은 얼마예요?"');
+    L.push('A. [강조] ' + priceFull(x, 'friendly') + ' 오늘 기준 조건이니까, 주문 전에 한 번 더 확인해 주세요. 돈 쓰기 전에 조건부터 보셔야 후회가 없어요.');
+    L.push('');
+    L.push('Q3. "저한테도 맞을까요?"');
+    L.push('A. ' + (x.target ? x.target + ', 이런 분께 맞아요.' : '처음 보시는 분도 상담부터 편하게 시작하세요.') + ' [⏸️ 1초 쉬기] 다른 상황이라면 먼저 상담해 보시고 결정하셔도 돼요.');
+    L.push('');
+    L.push('Q4. "뭐가 좋은데요?"');
+    L.push('A. ' + (x.s2 ? x.s2 + '. ' : '') + (x.s3 ? x.s3 + '. ' : '') + '[👉 가격판 가리키기] ' + (x.s2 || x.s3 ? '이 두 가지가 핵심이에요. 세 가지 다 설명하면 길어지니까 오늘은 여기까지 짚을게요.' : '세부 사양은 설명란에 정리해 두었어요.'));
+    L.push('');
+    L.push('Q5. "믿어도 돼요?"');
+    L.push('A. [⏸️ 1초 쉬기] 모르는 건 모른다고 말씀드리는 게 맞다고 생각해요. 안 되는 건 안 된다고 말씀드려요. 조건은 상황마다 다를 수 있으니, 댓글로 상황을 적어 주시면 정확하게 답해 드릴게요.');
+  }
+  return L.join('\n');
+}
+
+function buildScript(brief, format, tone) {
+  var x = briefCtx(brief);
+  if (format === 'reels60') return buildReels(x, tone);
+  if (format === 'live3m') return buildLive(x, tone);
+  if (format === 'qa5') return buildQa(x, tone);
+  return buildShorts(x, tone);
+}
+
+/* ══════════ 대본 분석·점검 ══════════ */
+var CUERE = /\[([^\]\n]+)\]/g;
+function isPauseCue(c) { return /⏸|쉬기/.test(c); }
+function isSectionCue(c) { return /·/.test(c) && /초/.test(c) && !isPauseCue(c); }
+function analyzeScript(text) {
+  text = String(text || '');
+  var cues = []; var m; var re = new RegExp(CUERE.source, 'g');
+  while ((m = re.exec(text))) cues.push(m[1]);
+  var pause = 0;
+  cues.forEach(function (c) { if (isPauseCue(c)) { var mm = c.match(/(\d+(?:\.\d+)?)\s*초/); if (mm) pause += parseFloat(mm[1]); } });
+  var plain = text.replace(/\[[^\]\n]+\]/g, ' ').replace(/[ \t]+/g, ' ').replace(/\n{2,}/g, '\n').trim();
+  var chars = plain.replace(/\s/g, '').length;
+  var sec = Math.round(chars / 5.4 + pause);
+  return {
+    cues: cues, pause: pause, plain: plain, chars: chars, sec: sec,
+    emph: cues.filter(function (c) { return /강조/.test(c); }).length,
+    closeup: cues.filter(function (c) { return /클로즈업/.test(c); }).length,
+    point: cues.filter(function (c) { return /가리키기/.test(c); }).length,
+    pauses: cues.filter(isPauseCue).length,
+    sections: cues.filter(isSectionCue).length
+  };
+}
+
+function findIssues(text, bannedRaw) {
+  var found = [];
+  var rules = RISK_RULES.slice().sort(function (a, b) { return b.word.length - a.word.length; });
+  rules.forEach(function (rule) {
+    var re = new RegExp(rule.re.source, rule.re.flags); var m;
+    while ((m = re.exec(text))) {
+      var s = m.index, e = s + m[0].length;
+      if (m[0].length === 0) { re.lastIndex++; continue; }
+      if (found.some(function (f) { return s < f.end && e > f.start; })) continue;
+      found.push({ start: s, end: e, word: m[0], rule: rule });
+    }
+  });
+  var bans = String(bannedRaw || '').split(/[,，、\n]/).map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+  bans.forEach(function (bw) {
+    var re = new RegExp(escapeRe(bw), 'gi'); var m;
+    while ((m = re.exec(text))) {
+      var s = m.index, e = s + m[0].length;
+      if (m[0].length === 0) { re.lastIndex++; continue; }
+      if (found.some(function (f) { return s < f.end && e > f.start; })) continue;
+      found.push({ start: s, end: e, word: m[0], rule: { word: bw, alt: '', kind: '금지', reason: '브리프에서 직접 금지한 표현이에요. 빼거나 사실 위주로 다시 써 보세요.' } });
+    }
+  });
+  found.sort(function (a, b) { return a.start - b.start; });
+  return found;
+}
+
+function replaceAllWord(text, word, alt) {
+  if (/^[\x00-\x7F]+$/.test(word)) return text.replace(new RegExp(escapeRe(word), 'gi'), alt);
+  return text.split(word).join(alt);
+}
+
+function applyFix(i) {
+  var f = state._issues && state._issues[i]; if (!f) return;
+  var ta = $('scriptText');
+  var next = replaceAllWord(ta.value, f.word, f.rule.alt);
+  if (next === ta.value) { toast('바꿀 부분을 찾지 못했어요.'); return; }
+  ta.value = next; state.script = next;
+  updateAnalysis(); renderCheck(); updateSaveStatus(); saveStateDebounced();
+  toast(f.rule.alt ? ('「' + f.word + '」를 「' + f.rule.alt + '」로 바꿨어요.') : ('「' + f.word + '」를 지웠어요.'));
+}
+function fixAllIssues() {
+  var ta = $('scriptText'); var text = ta.value; var issues = state._issues || []; var done = 0;
+  issues.forEach(function (f) {
+    if (f.rule.alt === undefined) return;
+    var next = replaceAllWord(text, f.word, f.rule.alt);
+    if (next !== text) { text = next; done++; }
+  });
+  if (!done) { toast('바꿀 표현이 없어요.'); return; }
+  ta.value = text; state.script = text;
+  updateAnalysis(); renderCheck(); updateSaveStatus(); saveStateDebounced();
+  toast('안전한 표현으로 ' + done + '곳을 바꿨어요.');
+}
+
+function renderCheck() {
+  var ta = $('scriptText'); var text = ta.value;
+  var issues = findIssues(text, state.brief.banned || '');
+  state._issues = issues;
+  var list = $('checkList'), status = $('checkStatus');
+  if (!issues.length) {
+    list.innerHTML = ''; $('checkOk').hidden = false; $('fixAllBtn').hidden = true;
+    status.textContent = '위험 0건'; status.className = 'pill pill-ok';
+    return;
+  }
+  $('checkOk').hidden = true; $('fixAllBtn').hidden = false;
+  status.textContent = '확인 필요 ' + issues.length + '건'; status.className = 'pill pill-bad';
+  list.innerHTML = issues.map(function (f, i) {
+    var pre = text.slice(Math.max(0, f.start - 14), f.start).replace(/\s+/g, ' ');
+    var post = text.slice(f.end, f.end + 14).replace(/\s+/g, ' ');
+    var ctx = (f.start > 14 ? '…' : '') + pre + '「' + f.word + '」' + post + (f.end + 14 < text.length ? '…' : '');
+    var altHtml = f.rule.alt ? '<span class="check-arrow" aria-hidden="true">→</span><span class="check-alt">' + escapeHtml(f.rule.alt) + '</span>' : '';
+    var btnLabel = f.rule.alt ? '바꾸기' : '지우기';
+    return '<li class="check-item' + (f.rule.kind === '금지' ? ' is-banned' : '') + '">' +
+      '<div class="check-fix"><span class="check-word">' + escapeHtml(f.word) + '</span>' + altHtml +
+      '<button type="button" class="mini" data-fix="' + i + '" aria-label="' + escapeHtml(f.word) + ' 표현 ' + btnLabel + '">' + btnLabel + '</button></div>' +
+      '<p class="check-ctx">' + escapeHtml(ctx) + '</p>' +
+      '<p class="check-reason">' + escapeHtml(f.rule.kind + ' · ' + f.rule.reason) + '</p></li>';
+  }).join('');
+}
+
+function updateAnalysis() {
+  var text = $('scriptText').value;
+  state.script = text;
+  var a = analyzeScript(text);
+  var fmt = (state.scriptMeta && state.scriptMeta.format) || state.format;
+  var tone = (state.scriptMeta && state.scriptMeta.tone) || state.tone;
+  $('badgeFormat').textContent = FORMATS[fmt].label;
+  $('badgeTone').textContent = TONES[tone].label;
+  $('badgeTime').textContent = text.trim() ? ('약 ' + a.sec + '초') : '빈 대본';
+  var target = FORMATS[fmt].target;
+  $('scriptStats').textContent = '목표 ' + target + '초 · 예상 ' + a.sec + '초 · ' + a.chars + '자 · 휴지 ' + (a.pause ? fmtNum(a.pause) + '초' : '없음');
+  var pct = Math.max(0, Math.min(100, Math.round(a.sec / target * 100)));
+  $('gaugeFill').style.width = pct + '%';
+  var gauge = $('scriptGauge');
+  gauge.classList.toggle('is-warn', pct < 75 || pct > 130);
+  gauge.classList.toggle('is-over', pct > 130);
+  gauge.setAttribute('aria-label', '예상 ' + a.sec + '초, 목표 ' + target + '초 (' + pct + '%)');
+  var chips = [
+    '강조 ' + a.emph,
+    '⏸️ 쉬기 ' + a.pauses + '회' + (a.pause ? ' (' + fmtNum(a.pause) + '초)' : ''),
+    '👀 클로즈업 ' + a.closeup,
+    '👉 가리키기 ' + a.point
+  ];
+  if (a.sections) chips.push('구간 ' + a.sections);
+  $('cueChips').innerHTML = chips.map(function (c) { return '<span class="cue-chip">' + escapeHtml(c) + '</span>'; }).join('');
+  return a;
+}
+
+/* ══════════ 폼 ══════════ */
+function fillForm() {
+  Object.keys(FIELDS).forEach(function (id) { var el = $(id); if (el) el.value = state.brief[FIELDS[id]] || ''; });
+  updatePricePreview();
+}
+function readForm() {
+  Object.keys(FIELDS).forEach(function (id) { var el = $(id); if (el) state.brief[FIELDS[id]] = el.value; });
+}
+function syncChoiceRadios() {
+  document.querySelectorAll('input[name="fmt"]').forEach(function (r) { r.checked = (r.value === state.format); });
+  document.querySelectorAll('input[name="tone"]').forEach(function (r) { r.checked = (r.value === state.tone); });
+}
+function setFormatTone(fmt, tone) {
+  if (FORMATS[fmt]) state.format = fmt;
+  if (TONES[tone]) state.tone = tone;
+  syncChoiceRadios();
+}
+function clearError() { var e = $('genError'); e.hidden = true; e.textContent = ''; }
+function showError(msg) { var e = $('genError'); e.textContent = msg; e.hidden = false; }
+function setGenHint(msg) { $('genHint').textContent = msg; }
+var GEN_HINT_DEFAULT = $('genHint') ? $('genHint').textContent : '';
+
+function updatePhotoUI() {
+  var has = !!state.photo;
+  $('photoPreview').hidden = !has;
+  if (has) $('photoImg').src = state.photo;
+  else $('photoImg').src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  var labelSpan = $('photoBtn').querySelector('span');
+  if (labelSpan) labelSpan.textContent = has ? '상품 사진 바꾸기' : '상품 사진 첨부 (선택)';
+}
+function handlePhotoFile(file) {
+  if (!file) return;
+  if (!/^image\//.test(file.type || '')) { $('photoStatus').textContent = '이미지 파일만 붙일 수 있어요.'; return; }
+  $('photoStatus').textContent = '사진을 줄이는 중…';
+  var reader = new FileReader();
+  reader.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var max = 1280; var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        var scale = Math.min(1, max / Math.max(w, h));
+        var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+        var canvas = document.createElement('canvas'); canvas.width = cw; canvas.height = ch;
+        var ctx = canvas.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch); ctx.drawImage(img, 0, 0, cw, ch);
+        var dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        state.photo = dataUrl; updatePhotoUI();
+        idbSet('photo:brief', dataUrl).then(function () {
+          $('photoStatus').textContent = '사진을 붙였어요 (' + cw + '×' + ch + '). 이 기기에만 저장됩니다.';
+        }).catch(function () {
+          try { localStorage.setItem(PHOTO_LS_KEY, dataUrl); $('photoStatus').textContent = '사진을 붙였어요 (' + cw + '×' + ch + '). 이 기기에만 저장됩니다.'; }
+          catch (e) { $('photoStatus').textContent = '사진을 붙였지만 이 브라우저에 저장하지 못했어요. 새로고침하면 사라질 수 있어요.'; }
+        });
+      } catch (e) { $('photoStatus').textContent = '사진을 줄이지 못했어요. 다른 이미지로 다시 시도해 주세요.'; }
+    };
+    img.onerror = function () { $('photoStatus').textContent = '사진을 읽지 못했어요. 다른 이미지로 다시 시도해 주세요.'; };
+    img.src = reader.result;
+  };
+  reader.onerror = function () { $('photoStatus').textContent = '사진을 읽지 못했어요. 다시 시도해 주세요.'; };
+  reader.readAsDataURL(file);
+}
+function removePhoto() {
+  state.photo = null; updatePhotoUI();
+  $('photoStatus').textContent = '사진은 긴 변 1280px로 줄여 이 기기에만 저장됩니다.';
+  idbDel('photo:brief').catch(function () {});
+  try { localStorage.removeItem(PHOTO_LS_KEY); } catch (e) {}
+  toast('첨부한 사진을 뺐어요.');
+}
+
+/* ══════════ 예시·초기화 ══════════ */
+function clearScript() {
+  state.script = ''; state.scriptMeta = null; state.editingId = null;
+  $('scriptText').value = '';
+  $('scriptCard').hidden = true; $('checkCard').hidden = true;
+  state._issues = [];
+}
+function applyExample(key) {
+  var ex = EXAMPLES[key]; if (!ex) return;
+  state.brief = Object.assign(emptyBrief(), ex.brief);
+  fillForm();
+  document.querySelectorAll('.example-btn').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-example') === key); });
+  clearScript();
+  clearError();
+  if (state.photo) removePhoto();
+  state.tpSource = 'current'; renderTpSourceOptions();
+  saveState(); updateSaveStatus();
+  toast('예시 상품 브리프를 채웠어요. 「대본 만들기」를 눌러 보세요.');
+  var btn = $('generateBtn');
+  if (btn && btn.scrollIntoView) btn.scrollIntoView({ behavior: motionOk() ? 'smooth' : 'auto', block: 'center' });
+}
+function clearBrief() {
+  state.brief = emptyBrief(); fillForm();
+  document.querySelectorAll('.example-btn').forEach(function (b) { b.classList.remove('is-active'); });
+  clearScript(); clearError(); updateSaveStatus();
+  if (state.photo) removePhoto();
+  saveState(); toast('브리프를 비웠어요.');
+}
+
+/* ══════════ 대본 생성 ══════════ */
+function setGenerating(on) {
+  var btn = $('generateBtn');
+  btn.disabled = !!on;
+  btn.textContent = on ? '대본 만드는 중…' : '대본 만들기';
+  $('regenBtn').disabled = !!on;
+}
+function applyScript(text, meta, source) {
+  state.script = text;
+  state.scriptMeta = { format: meta.format, tone: meta.tone, source: source || 'local' };
+  state.editingId = null;
+  $('scriptText').value = text;
+  $('scriptCard').hidden = false; $('checkCard').hidden = false;
+  updateAnalysis(); renderCheck(); updateSaveStatus();
+  state.tpSource = 'current'; renderTpSourceOptions();
+  saveState();
+}
+function onGenerate() {
+  readForm();
+  var name = (state.brief.name || '').trim();
+  if (!name) {
+    showError('상품명을 먼저 적어 주세요. 예: 하우스온 베란다 곰팡이·일라이트 시공');
+    $('pName').focus();
+    return;
+  }
+  clearError();
+  var format = getSelectedFormat(), tone = getSelectedTone();
+  state.format = format; state.tone = tone;
+  var snapshot = Object.assign({}, state.brief);
+  var key = (state.geminiKey || '').trim();
+  var local = buildScript(snapshot, format, tone);
+  function afterApply() {
+    saveStateDebounced();
+    var card = $('scriptCard');
+    if (card && card.scrollIntoView) card.scrollIntoView({ behavior: motionOk() ? 'smooth' : 'auto', block: 'start' });
+  }
+  if (!key) {
+    applyScript(local, { format: format, tone: tone }, 'local');
+    setGenHint(GEN_HINT_DEFAULT);
+    toast('대본을 만들었어요.');
+    afterApply();
+    return;
+  }
+  setGenerating(true);
+  setGenHint('Gemini가 대본을 다듬는 중…');
+  geminiGenerate(snapshot, format, tone).then(function (txt) {
+    applyScript(txt, { format: format, tone: tone }, 'gemini');
+    setGenHint(GEN_HINT_DEFAULT);
+    toast('Gemini가 대본을 다듬었어요.');
+  }).catch(function (err) {
+    applyScript(local, { format: format, tone: tone }, 'local');
+    var msg = err && err.message ? err.message : '연결하지 못했어요.';
+    setGenHint('Gemini 연결에 실패해 규칙 엔진 대본으로 만들었어요. (' + msg + ')');
+    toast('Gemini 연결에 실패해 기본 엔진으로 만들었어요.');
+  }).then(function () {
+    setGenerating(false);
+    afterApply();
+  });
+}
+function getSelectedFormat() { var el = document.querySelector('input[name="fmt"]:checked'); return el && FORMATS[el.value] ? el.value : 'shorts15'; }
+function getSelectedTone() { var el = document.querySelector('input[name="tone"]:checked'); return el && TONES[el.value] ? el.value : 'friendly'; }
+
+function geminiGenerate(b, format, tone) {
+  var key = (state.geminiKey || '').trim();
+  if (!key) return Promise.reject(new Error('키가 없습니다.'));
+  var models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+  var p = priceInfo(b);
+  var priceLines = [];
+  if (p.orig) priceLines.push('정가: ' + won(p.orig));
+  if (p.sale) priceLines.push('오늘 혜택가: ' + won(p.sale));
+  if (p.type === 'disc') priceLines.push('할인: ' + won(p.diff) + ' (' + p.rate + '%)');
+  var strengths = [b.s1, b.s2, b.s3].map(cleanPhrase).filter(Boolean);
+  var sys = '너는 한국어 라이브커머스·숏폼 쇼호스트 대본 작가다. 쇼호스트가 실제로 말하듯 구어체로 쓴다. ' +
+    '상품 브리프에 적힌 사실만 사용하고 없는 수치·후기·인증·순위를 지어내지 않는다. ' +
+    '과장·최상급·단정·의료 효능 표현(100%, 완치, 영구, 무조건, 최고, 최고급, 기적, 최저가, 1위, 보장, 절대 등)을 쓰지 않는다. 금지어가 있으면 절대 쓰지 않는다. ' +
+    '대본 곳곳에 [강조], [⏸️ 1초 쉬기], [👀 제품 클로즈업], [👉 가격판 가리키기] 큐를 자연스럽게 넣는다. ' +
+    '제목·설명·머리말 없이 대본 본문만 출력한다.';
+  var formatHints = {
+    shorts15: '15초 분량(공백 제외 70~90자). 훅 1문장 → 핵심 강점 1개 → 오늘 가격 → 짧은 행동 유도. [강조] 1개, [⏸️ 1초 쉬기] 1개, [👀 제품 클로즈업] 1개.',
+    reels60: '60초 분량(공백 제외 270~320자). 훅 → 타깃 공감 스토리 → 강점 세 가지 → 가격·혜택 → 댓글 유도. [⏸️ 1초 쉬기] 2개, [강조] 2개, [👀 제품 클로즈업] 1~2개, [👉 가격판 가리키기] 1개.',
+    live3m: '3분 라이브 오프닝(공백 제외 780~900자). [도입 · 약 15초], [공감 · 약 30초], [소개 · 약 30초], [강점 · 약 45초], [가격 · 약 35초], [마감 · 약 20초] 구간 표기를 각 구간 줄 앞에 넣고 6구간을 쓴다. [⏸️ 1초 쉬기] 4개 안팎, [강조] 4개 안팎, [👀 제품 클로즈업] 2개, [👉 가격판 가리키기] 1개.',
+    qa5: '댓글 Q&A 즉답 5종(공백 제외 350~430자). 각 항목을 Q1. "질문" / A. 답 형식으로 5개. 질문 주제: 정체, 가격·혜택, 타깃 적합도, 추가 특징, 신뢰·조건. [⏸️ 1초 쉬기] 2개, [강조] 2개, [👀 제품 클로즈업] 1개, [👉 가격판 가리키기] 1개.'
+  };
+  var toneHints = {
+    friendly: '"~요/~세요" 말투. 다정하고 친근한 동네 전문가 느낌. 호칭은 "여러분" 또는 타깃에 맞는 호칭(원장님 등).',
+    calm: '"~습니다/~입니다" 말투. 차분하고 근거 중심. 과한 감탄은 쓰지 않는다.',
+    hype: '짧고 리듬감 있는 높은 텐션의 홈쇼핑 말투. 느낌표를 쓰되 과장·허위 표현은 금지.'
+  };
+  var userParts = [
+    '포맷: ' + FORMATS[format].label + ' — ' + formatHints[format],
+    '톤: ' + TONES[tone].label + ' — ' + toneHints[tone],
+    '상품명: ' + cleanPhrase(b.name),
+    priceLines.join(' / '),
+    '핵심 강점: ' + (strengths.length ? strengths.join(' / ') : '(없음)'),
+    '타깃 고객: ' + (cleanPhrase(b.target) || '(없음)'),
+    '금지·주의할 말: ' + (String(b.banned || '').trim() || '(없음)'),
+    '말로 적은 상품 설명: ' + (String(b.notes || '').trim() || '(없음)'),
+    '이제 위 조건에 맞는 대본 본문만 출력하라.'
+  ].filter(function (s) { return s && s.trim().length > 0; });
+  var idx = 0; var lastErr = null;
+  function next() {
+    if (idx >= models.length) return Promise.reject(lastErr || new Error('요청에 실패했어요.'));
+    var model = models[idx++];
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var to = setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
+    return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: sys }] },
+        contents: [{ role: 'user', parts: [{ text: userParts.join('\n') }] }],
+        generationConfig: { temperature: 0.8, maxOutputTokens: 2048 }
+      }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      clearTimeout(to);
+      if (res.ok) {
+        return res.json().then(function (data) {
+          var cand = data && data.candidates && data.candidates[0];
+          var text = cand && cand.content && Array.isArray(cand.content.parts) ? cand.content.parts.map(function (pp) { return pp && pp.text ? pp.text : ''; }).join('') : '';
+          text = cleanGeminiText(text);
+          if (text) return text;
+          var block = data && data.promptFeedback && data.promptFeedback.blockReason;
+          lastErr = new Error(block ? '이 내용은 안전 필터에 걸려 다듬지 못했어요.' : '모델이 빈 답을 보냈어요.');
+          return next();
+        }, function () { lastErr = new Error('응답을 해석하지 못했어요.'); return next(); });
+      }
+      return res.text().then(function (t) { return t || ''; }, function () { return ''; }).then(function (errText) {
+        if (res.status === 400 && /API_KEY_INVALID|API key not valid|API key expired|invalid api key/i.test(errText)) throw new Error('API 키가 올바르지 않아요. 근거·설정 탭에서 키를 다시 확인해 주세요.');
+        if (res.status === 401 || res.status === 403) throw new Error('API 키 권한 문제로 요청이 거부됐어요. 키를 확인해 주세요.');
+        if (res.status === 429) throw new Error('무료 사용량 한도에 닿았어요. 잠시 뒤 다시 시도해 주세요.');
+        if (res.status === 404 || res.status >= 500) { lastErr = new Error('Gemini 요청에 실패했어요 (' + res.status + ').'); return next(); }
+        throw new Error('Gemini 요청에 실패했어요 (' + res.status + ').');
+      });
+    }, function (err) {
+      clearTimeout(to);
+      lastErr = new Error(err && err.name === 'AbortError' ? '응답이 늦어 시간이 초과됐어요.' : '인터넷 연결을 확인해 주세요.');
+      return next();
+    });
+  }
+  return next();
+}
+function cleanGeminiText(t) {
+  t = String(t || '').trim();
+  t = t.replace(/^```[a-zA-Z]*\s*/, '').replace(/```\s*$/, '').trim();
+  t = t.replace(/^(대본|쇼호스트 대본|완성 대본)\s*[:：]\s*/, '');
+  t = t.replace(/\n{3,}/g, '\n\n');
+  return t.trim();
+}
+
+/* ══════════ 대본함 ══════════ */
+function updateSaveStatus() {
+  var el = $('saveStatus'); if (!el) return;
+  var text = $('scriptText').value;
+  if (!text.trim()) { el.textContent = '아직 저장하지 않았습니다.'; return; }
+  var item = state.editingId ? state.scripts.filter(function (s) { return s.id === state.editingId; })[0] : null;
+  if (item && item.script === text) el.textContent = '저장됨 · ' + fmtDateTime(item.updatedAt || item.createdAt);
+  else if (item) el.textContent = '수정한 내용이 아직 저장되지 않았습니다. 「대본함에 저장」을 눌러 주세요.';
+  else el.textContent = '아직 저장하지 않았습니다.';
+}
+function onSaveScript() {
+  var text = $('scriptText').value.trim();
+  if (!text) { toast('먼저 대본을 만들어 주세요.'); return; }
+  readForm();
+  var now = new Date().toISOString();
+  var meta = state.scriptMeta || { format: state.format, tone: state.tone };
+  var item = state.editingId ? state.scripts.filter(function (s) { return s.id === state.editingId; })[0] : null;
+  if (item) {
+    item.script = $('scriptText').value; item.format = meta.format; item.tone = meta.tone;
+    item.brief = Object.assign({}, state.brief); item.updatedAt = now;
+    toast('대본을 다시 저장했어요.');
+  } else {
+    var id = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    state.scripts.unshift({ id: id, script: $('scriptText').value, format: meta.format, tone: meta.tone, brief: Object.assign({}, state.brief), createdAt: now, updatedAt: now });
+    state.editingId = id;
+    toast('대본함에 저장했어요.');
+  }
+  saveState(); updateSaveStatus(); renderLibrary();
+}
+function latestRehearsalFor(id) {
+  if (!id) return null;
+  var list = state.rehearsals.filter(function (r) { return r.scriptId === id; });
+  return list.length ? list[0] : null;
+}
+function libraryCopyText(item) {
+  var a = analyzeScript(item.script); var b = item.brief || {}; var lines = [];
+  var fm = FORMATS[item.format] ? FORMATS[item.format].label : item.format;
+  var tn = TONES[item.tone] ? TONES[item.tone].label : item.tone;
+  lines.push('[' + fm + ' · ' + tn + '] ' + (b.name || ''));
+  var p = priceInfo(b);
+  if (p.type === 'disc') lines.push('가격: ' + won(p.orig) + ' → 오늘 ' + won(p.sale) + ' (' + won(p.diff) + ' 할인)');
+  else if (p.sale || p.orig) lines.push('가격: ' + won(p.sale || p.orig));
+  lines.push(''); lines.push(item.script); lines.push('');
+  lines.push('— 약 ' + a.sec + '초 · AI 쇼호스트 스튜디오');
+  return lines.join('\n');
+}
+function renderLibrary() {
+  var list = $('libList'); var items = state.scripts;
+  $('libCount').textContent = items.length ? ('저장한 대본 ' + items.length + '개') : '';
+  $('libEmpty').hidden = items.length > 0;
+  list.innerHTML = items.map(function (s) {
+    var a = analyzeScript(s.script);
+    var latest = latestRehearsalFor(s.id);
+    var meta = '저장 ' + fmtDateTime(s.createdAt) + (s.updatedAt && s.updatedAt !== s.createdAt ? ' · 수정 ' + fmtDateTime(s.updatedAt) : '') +
+      ' · 예상 ' + a.sec + '초 · ' + a.chars + '자' + (latest ? ' · 최근 리허설 ' + fmtDur(latest.seconds) : '');
+    var excerpt = truncate(a.plain.replace(/\n+/g, ' '), 130);
+    return '<li class="card lib-item" data-id="' + s.id + '">' +
+      '<div class="lib-top"><h3 class="lib-name">' + escapeHtml((s.brief && s.brief.name) || '이름 없는 상품') + '</h3>' +
+      '<span class="pill pill-accent">' + escapeHtml(FORMATS[s.format] ? FORMATS[s.format].label : s.format) + '</span>' +
+      '<span class="pill">' + escapeHtml(TONES[s.tone] ? TONES[s.tone].label : s.tone) + '</span></div>' +
+      '<p class="lib-meta">' + escapeHtml(meta) + '</p>' +
+      '<p class="lib-excerpt">' + escapeHtml(excerpt) + '</p>' +
+      '<div class="lib-actions">' +
+      '<button type="button" class="btn-soft" data-act="open">불러오기</button>' +
+      '<button type="button" class="btn-soft" data-act="prompter">프롬프터로</button>' +
+      '<button type="button" class="btn-soft" data-act="copy">문구 복사</button>' +
+      '<button type="button" class="btn-soft" data-act="card">요약 카드 PNG</button>' +
+      '<button type="button" class="mini danger" data-act="delete">삭제</button>' +
+      '</div></li>';
+  }).join('');
+  renderRehearsals();
+}
+function renderRehearsals() {
+  var ul = $('rehearsalList'); var items = state.rehearsals || [];
+  $('rehearsalEmpty').hidden = items.length > 0;
+  ul.innerHTML = items.slice(0, 12).map(function (r) {
+    var f = FORMATS[r.format] ? FORMATS[r.format].label : r.format;
+    var diff = r.seconds - r.est;
+    var rel = diff === 0 ? '예상과 같음' : (diff > 0 ? '예상보다 ' + diff + '초 길게' : '예상보다 ' + Math.abs(diff) + '초 짧게');
+    return '<li><b>' + escapeHtml(r.label || '대본') + '</b> · ' + escapeHtml(f) + ' · ' + escapeHtml(fmtDateTime(r.at)) + ' · ' + fmtDur(r.seconds) + ' (' + escapeHtml(rel) + ')</li>';
+  }).join('');
+}
+function loadLibraryItem(item) {
+  state.script = item.script; state.scriptMeta = { format: item.format, tone: item.tone };
+  state.editingId = item.id;
+  state.brief = Object.assign(emptyBrief(), item.brief || {}); fillForm();
+  setFormatTone(item.format, item.tone);
+  $('scriptText').value = item.script;
+  $('scriptCard').hidden = false; $('checkCard').hidden = false;
+  updateAnalysis(); renderCheck(); updateSaveStatus(); saveState();
+  setTab('studio'); toast('대본을 불러왔어요.');
+}
+
+function wrapCanvas(ctx, text, maxWidth) {
+  var lines = []; var line = '';
+  for (var i = 0; i < text.length; i++) {
+    var ch = text[i];
+    if (ch === '\n') { lines.push(line); line = ''; continue; }
+    var test = line + ch;
+    if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = ch; } else line = test;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+function canvasFont(weight, size) { return weight + ' ' + size + 'px "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif'; }
+function exportSummaryCard(item) {
+  try {
+    var W = 1080, H = 1350;
+    var canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    var b = item.brief || {}; var a = analyzeScript(item.script);
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#BE123C'; ctx.fillRect(0, 0, W, 320);
+    ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.font = canvasFont(700, 28);
+    ctx.fillText('AI 쇼호스트 스튜디오', 64, 54);
+    var fmtLabel = (FORMATS[item.format] ? FORMATS[item.format].label : item.format) + ' · ' + (TONES[item.tone] ? TONES[item.tone].label : item.tone);
+    ctx.fillText(fmtLabel, 64, 98);
+    ctx.fillStyle = '#FFFFFF';
+    var name = b.name || '이름 없는 상품';
+    var nameSize = name.length > 22 ? 54 : 64;
+    ctx.font = canvasFont(800, nameSize);
+    var nameLines = wrapCanvas(ctx, name, W - 128).slice(0, 2);
+    nameLines.forEach(function (line, i) { ctx.fillText(line, 64, 164 + i * (nameSize + 12)); });
+    var y = 368;
+    var p = priceInfo(b);
+    var priceLine = '';
+    if (p.type === 'disc') priceLine = '정가 ' + won(p.orig) + '  →  오늘 ' + won(p.sale) + '  (' + won(p.diff) + ' · ' + p.rate + '% 할인)';
+    else if (p.sale) priceLine = '오늘 혜택가 ' + won(p.sale);
+    else if (p.orig) priceLine = '정가 ' + won(p.orig);
+    if (priceLine) {
+      var psize = 40;
+      ctx.font = canvasFont(800, psize);
+      while (psize > 26 && ctx.measureText(priceLine).width > W - 128) { psize -= 2; ctx.font = canvasFont(800, psize); }
+      ctx.fillStyle = '#9F1239'; ctx.fillText(priceLine, 64, y); y += 64;
+    }
+    ctx.fillStyle = '#4E5968'; ctx.font = canvasFont(600, 30);
+    ctx.fillText('목표 ' + FORMATS[item.format].target + '초 · 예상 ' + a.sec + '초 · ' + a.chars + '자', 64, y); y += 54;
+    ctx.fillStyle = '#E3E8EE'; ctx.fillRect(64, y, W - 128, 2); y += 30;
+    var strengths = [b.s1, b.s2, b.s3].map(cleanPhrase).filter(Boolean);
+    if (strengths.length) {
+      ctx.fillStyle = '#191F28'; ctx.font = canvasFont(800, 32); ctx.fillText('핵심 강점', 64, y); y += 50;
+      ctx.font = canvasFont(600, 32);
+      strengths.forEach(function (s) {
+        var ls = wrapCanvas(ctx, '· ' + s, W - 128).slice(0, 2);
+        ls.forEach(function (l) { if (y < 760) { ctx.fillText(l, 64, y); y += 46; } });
+      });
+      y += 16;
+    }
+    if (y < H - 260) {
+      ctx.fillStyle = '#191F28'; ctx.font = canvasFont(800, 32); ctx.fillText('대본 미리보기', 64, y); y += 52;
+      ctx.font = canvasFont(500, 32); ctx.fillStyle = '#3F4A59';
+      var plainLines = a.plain.split(/\n+/).filter(function (s) { return s.trim(); });
+      var full = false;
+      for (var i = 0; i < plainLines.length && !full; i++) {
+        var ls2 = wrapCanvas(ctx, plainLines[i].trim(), W - 128);
+        for (var j = 0; j < ls2.length; j++) {
+          if (y > H - 156) { full = true; break; }
+          ctx.fillText(ls2[j], 64, y); y += 50;
+        }
+        y += 14;
+      }
+      if (full) { ctx.fillStyle = '#5B6675'; ctx.font = canvasFont(600, 28); ctx.fillText('…', 64, y - 42); }
+    }
+    ctx.fillStyle = '#E3E8EE'; ctx.fillRect(64, H - 104, W - 128, 2);
+    ctx.fillStyle = '#5B6675'; ctx.font = canvasFont(600, 26);
+    ctx.fillText('AI 쇼호스트 스튜디오 · ' + fmtDate(new Date()), 64, H - 76);
+    ctx.textAlign = 'right'; ctx.fillText('ai-showhost', W - 64, H - 76); ctx.textAlign = 'left';
+    var fileName = ((b.name || '쇼호스트').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40)) + '_대본카드.png';
+    canvas.toBlob(function (blob) {
+      if (!blob) { toast('카드 이미지를 만들지 못했어요.'); return; }
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a'); link.href = url; link.download = fileName;
+      document.body.appendChild(link); link.click(); document.body.removeChild(link);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      toast('요약 카드 이미지를 저장했어요.');
+    }, 'image/png');
+  } catch (e) { toast('카드 이미지를 만들지 못했어요.'); }
+}
+
+/* ══════════ 프롬프터 ══════════ */
+var tp = {
+  text: '', sentences: [], renderedFor: null,
+  playing: false, raf: 0, lastTs: 0, pos: 0,
+  elapsedMs: 0, timerRunning: false, timerStart: 0, uiInt: 0,
+  ttsActive: false, ttsIdx: -1, ttsSeq: 0, ttsTimer: 0
+};
+function currentElapsedMs() { return tp.elapsedMs + (tp.timerRunning ? (performance.now() - tp.timerStart) : 0); }
+function updateTimerText() { var el = $('tpTimer'); if (el) el.textContent = fmtDur(currentElapsedMs() / 1000); }
+function syncTimer() {
+  var active = tp.playing || tp.ttsActive;
+  if (active && !tp.timerRunning) { tp.timerRunning = true; tp.timerStart = performance.now(); }
+  else if (!active && tp.timerRunning) { tp.elapsedMs += performance.now() - tp.timerStart; tp.timerRunning = false; }
+  updateTimerText();
+}
+function resetTimer() { tp.elapsedMs = 0; tp.timerRunning = false; updateTimerText(); }
+
+function stripCues(s) { return String(s).replace(/\[[^\]\n]+\]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function pauseAfterSec(raw) {
+  var sum = 0; var re = /\[([^\]\n]+)\]/g; var m;
+  while ((m = re.exec(raw))) { if (isPauseCue(m[1])) { var mm = m[1].match(/(\d+(?:\.\d+)?)\s*초/); if (mm) sum += parseFloat(mm[1]); } }
+  return sum;
+}
+function splitSentences(text) {
+  var out = []; var buf = '';
+  function push() { var t = buf.trim(); if (t) out.push(t); buf = ''; }
+  for (var i = 0; i < text.length; i++) {
+    var ch = text[i]; buf += ch;
+    if (ch === '\n') { push(); continue; }
+    if (ch === '.' || ch === '!' || ch === '?' || ch === '…') {
+      var nx = text[i + 1] || '';
+      if (ch === '.' && /\d/.test(text[i - 1] || '') && /\d/.test(nx)) continue;
+      if (nx === '[') {
+        var mm = text.slice(i + 1).match(/^\[[^\]\n]+\]/);
+        if (mm) { buf += mm[0]; i += mm[0].length; }
+        push(); continue;
+      }
+      if (nx === '' || nx === ' ' || nx === '\n') { push(); continue; }
+    }
+  }
+  push();
+  return out;
+}
+function renderCueHtml(raw) {
+  var out = ''; var re = /\[([^\]\n]+)\]/g; var last = 0; var m;
+  while ((m = re.exec(raw))) {
+    out += escapeHtml(raw.slice(last, m.index));
+    var c = m[1];
+    out += '<span class="cue' + (isSectionCue(c) ? ' cue-sec' : '') + '">' + escapeHtml('[' + c + ']') + '</span>';
+    last = m.index + m[0].length;
+  }
+  out += escapeHtml(raw.slice(last));
+  return out;
+}
+function renderTpBody(text) {
+  tp.sentences = splitSentences(text);
+  var html = tp.sentences.map(function (raw, i) {
+    var onlyCue = !stripCues(raw);
+    return '<span class="tp-sent' + (onlyCue ? ' is-cueonly' : '') + '" data-i="' + i + '">' + renderCueHtml(raw) + (onlyCue ? '' : ' ') + '</span>';
+  }).join('');
+  $('tpText').innerHTML = html;
+  tp.renderedFor = text;
+}
+function getSourceText(src) {
+  if (src && src !== 'current') {
+    var it = state.scripts.filter(function (s) { return s.id === src; })[0];
+    if (it) return it.script;
+  }
+  return $('scriptText').value || state.script || '';
+}
+function renderTpSourceOptions() {
+  var sel = $('tpSource'); if (!sel) return;
+  var cur = getSourceText('current').trim();
+  var curA = cur ? analyzeScript(cur) : null;
+  var html = '<option value="current">현재 대본' + (curA ? ' (' + (curA.sec) + '초)' : '') + '</option>';
+  state.scripts.forEach(function (s) {
+    var a = analyzeScript(s.script);
+    html += '<option value="' + escapeHtml(s.id) + '">' + escapeHtml(truncate((s.brief && s.brief.name) || '저장 대본', 26)) + ' · ' + escapeHtml(FORMATS[s.format] ? FORMATS[s.format].label : s.format) + ' (' + a.sec + '초)</option>';
+  });
+  sel.innerHTML = html;
+  var exists = state.tpSource === 'current' || state.scripts.some(function (s) { return s.id === state.tpSource; });
+  if (!exists) state.tpSource = 'current';
+  sel.value = state.tpSource;
+}
+function updateTpTitle() {
+  var el = $('tpTitle'); if (!el) return;
+  var text = tp.text;
+  if (!text) { el.textContent = '아직 읽을 대본이 없습니다. 상품·대본 탭에서 대본을 만들어 주세요.'; return; }
+  var a = analyzeScript(text);
+  var head = '';
+  if (state.tpSource !== 'current') {
+    var it = state.scripts.filter(function (s) { return s.id === state.tpSource; })[0];
+    if (it) head = '저장 대본 · ' + ((it.brief && it.brief.name) || '이름 없음') + ' · ' + FORMATS[it.format].label + ' · ';
+  } else {
+    var fmt = (state.scriptMeta && state.scriptMeta.format) || state.format;
+    var tone = (state.scriptMeta && state.scriptMeta.tone) || state.tone;
+    head = FORMATS[fmt].label + ' · ' + TONES[tone].label + ' · ';
+  }
+  el.textContent = head + '예상 ' + a.sec + '초 · ' + a.chars + '자 · 문장 ' + tp.sentences.filter(function (s) { return !!stripCues(s); }).length + '개';
+}
+function updateTpProgress() {
+  var stage = $('tpStage'); var bar = $('tpProgress'); if (!stage || !bar) return;
+  var max = stage.scrollHeight - stage.clientHeight;
+  var pct = max > 0 ? Math.max(0, Math.min(100, Math.round(stage.scrollTop / max * 100))) : 0;
+  bar.style.width = pct + '%';
+}
+function updateTpPlayLabel() { $('tpPlayLabel').textContent = tp.playing ? '일시정지' : '자동 스크롤 시작'; }
+function tpPxPerSec() { var f = state.settings.tpFont || 40; return TP_PX_PER_SEC[state.settings.tpSpeed || 3] * (f / 40); }
+
+function loadPrompterSource(src, reset) {
+  if (src !== 'current' && !state.scripts.some(function (s) { return s.id === src; })) src = 'current';
+  state.tpSource = src;
+  var sel = $('tpSource'); if (sel) { renderTpSourceOptions(); sel.value = src; }
+  stopAuto(false); stopTts(false); cancelAnimationFrame(tp.raf);
+  if (reset) resetTimer();
+  var text = getSourceText(src).trim();
+  tp.text = text;
+  $('tpEmpty').hidden = !!text;
+  $('tpText').hidden = !text;
+  renderTpBody(text);
+  syncTpControls();
+  $('tpStage').scrollTop = 0;
+  updateTpTitle(); updateTpProgress(); updateTpPlayLabel();
+  saveState();
+}
+function syncTpControls() {
+  var s = state.settings;
+  $('tpSpeed').value = s.tpSpeed; $('tpSpeedOut').textContent = TP_SPEED_LABELS[s.tpSpeed - 1] || '';
+  $('tpFont').value = s.tpFont; $('tpFontOut').textContent = s.tpFont + 'px';
+  $('tpMirror').checked = !!s.tpMirror; $('tpBaseline').checked = !!s.tpBaseline;
+  $('ttsRate').value = s.ttsRate; $('ttsRateOut').textContent = Number(s.ttsRate).toFixed(2) + 'x';
+  $('ttsPitch').value = s.ttsPitch; $('ttsPitchOut').textContent = Number(s.ttsPitch).toFixed(2);
+  $('tpText').style.fontSize = (s.tpFont || 40) + 'px';
+  $('tpText').classList.toggle('is-mirror', !!s.tpMirror);
+  $('tpBaselineLine').hidden = !s.tpBaseline || !tp.text;
+}
+function showPrompter() {
+  renderTpSourceOptions();
+  var text = getSourceText(state.tpSource).trim();
+  if (text !== tp.renderedFor) loadPrompterSource(state.tpSource, true);
+  else { syncTpControls(); updateTpTitle(); updateTpPlayLabel(); updateTpProgress(); }
+}
+
+function startAuto() {
+  if (!tp.text) { toast('먼저 대본을 만들어 주세요.'); return; }
+  if (tp.ttsActive) stopTts(false);
+  var stage = $('tpStage');
+  var max = stage.scrollHeight - stage.clientHeight;
+  if (max <= 0) { toast('대본이 짧아 스크롤할 내용이 없어요.'); return; }
+  if (stage.scrollTop >= max - 2) stage.scrollTop = 0;
+  tp.pos = stage.scrollTop;
+  tp.playing = true; tp.lastTs = 0;
+  syncTimer(); updateTpPlayLabel();
+  cancelAnimationFrame(tp.raf);
+  tp.raf = requestAnimationFrame(tpTick);
+}
+function tpTick(ts) {
+  if (!tp.playing) return;
+  var stage = $('tpStage');
+  if (!tp.lastTs) tp.lastTs = ts;
+  var dt = Math.min(0.1, Math.max(0, (ts - tp.lastTs) / 1000)); tp.lastTs = ts;
+  var max = stage.scrollHeight - stage.clientHeight;
+  tp.pos = Math.min(max, tp.pos + tpPxPerSec() * dt);
+  stage.scrollTop = tp.pos;
+  updateTpProgress(); updateTimerText();
+  if (tp.pos >= max - 0.5) {
+    stopAuto(false); toast('대본 끝까지 스크롤했어요.'); return;
+  }
+  tp.raf = requestAnimationFrame(tpTick);
+}
+function stopAuto() {
+  if (!tp.playing) return;
+  tp.playing = false; cancelAnimationFrame(tp.raf);
+  tp.pos = $('tpStage').scrollTop;
+  syncTimer(); updateTpPlayLabel();
+}
+function onResetPrompter() {
+  stopAuto(); stopTts(false);
+  $('tpStage').scrollTop = 0; tp.pos = 0; resetTimer(); updateTpProgress(); updateTpPlayLabel();
+}
+
+/* ── TTS ── */
+function ttsSupported() { return typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined'; }
+function pickKoreanVoice() {
+  try {
+    var vs = window.speechSynthesis.getVoices() || [];
+    var ko = vs.filter(function (v) { return /^ko/i.test(v.lang || ''); });
+    return ko.filter(function (v) { return /ko[-_]KR/i.test(v.lang); })[0] || ko[0] || null;
+  } catch (e) { return null; }
+}
+function clearHighlight() {
+  var prev = $('tpText').querySelectorAll('.tp-sent.is-speaking');
+  Array.prototype.forEach.call(prev, function (el) { el.classList.remove('is-speaking'); });
+}
+function highlightSent(i) { clearHighlight(); var el = $('tpText').querySelector('.tp-sent[data-i="' + i + '"]'); if (el) el.classList.add('is-speaking'); }
+function scrollToSent(i) {
+  var stage = $('tpStage'); var el = $('tpText').querySelector('.tp-sent[data-i="' + i + '"]'); if (!el) return;
+  var top = el.offsetTop - stage.clientHeight * 0.28;
+  if (stage.scrollTo) stage.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); else stage.scrollTop = Math.max(0, top);
+}
+function startTts() {
+  if (!tp.text) { toast('먼저 대본을 만들어 주세요.'); return; }
+  if (!ttsSupported()) {
+    $('ttsStatus').textContent = '이 브라우저는 음성 읽기를 지원하지 않아요. 크롬·엣지·사파리 최신 버전에서 써 보세요.';
+    toast('음성 읽기를 지원하지 않는 브라우저예요.'); return;
+  }
+  if (tp.playing) stopAuto();
+  stopTts(false);
+  cancelAnimationFrame(tp.raf);
+  tp.ttsActive = true; tp.ttsSeq++;
+  $('ttsPlayBtn').disabled = true; $('ttsStopBtn').disabled = false;
+  $('ttsStatus').textContent = '읽고 있어요… 정지 버튼으로 멈출 수 있어요.';
+  syncTimer();
+  speakNext(tp.ttsSeq, 0);
+}
+function speakNext(seq, fromIdx) {
+  if (!tp.ttsActive || seq !== tp.ttsSeq) return;
+  var i = fromIdx;
+  while (i < tp.sentences.length && !stripCues(tp.sentences[i])) i++;
+  if (i >= tp.sentences.length) { finishTts(seq); return; }
+  var raw = tp.sentences[i]; var spoken = stripCues(raw); var pause = pauseAfterSec(raw);
+  tp.ttsIdx = i;
+  var u;
+  try { u = new window.SpeechSynthesisUtterance(spoken); } catch (e) { finishTts(seq); return; }
+  u.lang = 'ko-KR'; u.rate = Number(state.settings.ttsRate) || 1; u.pitch = Number(state.settings.ttsPitch) || 1;
+  var v = pickKoreanVoice(); if (v) u.voice = v;
+  u.onstart = function () {
+    if (seq !== tp.ttsSeq) return;
+    highlightSent(i); scrollToSent(i);
+    $('ttsStatus').textContent = '읽는 중: ' + truncate(spoken, 40);
+  };
+  u.onend = function () {
+    if (seq !== tp.ttsSeq) return;
+    clearHighlight();
+    var wait = pause > 0 ? pause * 1000 : 40;
+    clearTimeout(tp.ttsTimer); tp.ttsTimer = setTimeout(function () { speakNext(seq, i + 1); }, wait);
+  };
+  u.onerror = function (ev) {
+    if (seq !== tp.ttsSeq) return;
+    if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return;
+    clearHighlight();
+    clearTimeout(tp.ttsTimer); tp.ttsTimer = setTimeout(function () { speakNext(seq, i + 1); }, 40);
+  };
+  try { window.speechSynthesis.speak(u); }
+  catch (e) { finishTts(seq); }
+}
+function finishTts(seq) {
+  if (seq !== tp.ttsSeq) return;
+  tp.ttsActive = false; tp.ttsIdx = -1;
+  clearHighlight(); syncTimer();
+  $('ttsPlayBtn').disabled = false; $('ttsStopBtn').disabled = true;
+  $('ttsStatus').textContent = '읽어 주기가 끝났습니다.';
+  toast('음성 읽어 주기가 끝났어요.');
+}
+function stopTts(showToast) {
+  var was = tp.ttsActive;
+  tp.ttsActive = false; tp.ttsSeq++;
+  clearTimeout(tp.ttsTimer);
+  try { if (ttsSupported()) window.speechSynthesis.cancel(); } catch (e) {}
+  clearHighlight(); syncTimer();
+  $('ttsPlayBtn').disabled = false; $('ttsStopBtn').disabled = true;
+  if (was) {
+    $('ttsStatus').textContent = '음성 읽기를 멈췄어요.';
+    if (showToast) toast('음성 읽기를 멈췄어요.');
+  }
+}
+function onSaveRehearsal() {
+  var ms = currentElapsedMs();
+  if (ms < 1000) { toast('자동 스크롤이나 음성 읽기를 1초 이상 켠 뒤 담아 주세요.'); return; }
+  var text = tp.text || getSourceText(state.tpSource);
+  var a = analyzeScript(text);
+  var it = state.tpSource !== 'current' ? state.scripts.filter(function (s) { return s.id === state.tpSource; })[0] : null;
+  var label = it ? ((it.brief && it.brief.name) || '저장 대본') : (cleanPhrase(state.brief.name) || '현재 대본');
+  var fmt = it ? it.format : ((state.scriptMeta && state.scriptMeta.format) || state.format);
+  var sec = Math.round(ms / 1000);
+  var linkedId = it ? it.id : (state.editingId || null);
+  if (!linkedId) {
+    var match = state.scripts.filter(function (s) { return s.script === text; })[0];
+    if (match) linkedId = match.id;
+  }
+  var entry = {
+    id: 'r' + Date.now().toString(36), scriptId: linkedId,
+    label: label, format: fmt, seconds: sec, est: a.sec, at: new Date().toISOString()
+  };
+  state.rehearsals.unshift(entry);
+  if (state.rehearsals.length > 30) state.rehearsals.length = 30;
+  saveState(); renderRehearsals();
+  var diff = sec - a.sec;
+  var rel = diff === 0 ? '예상과 같아요' : (diff > 0 ? '예상보다 ' + diff + '초 길어요' : '예상보다 ' + Math.abs(diff) + '초 짧아요');
+  $('rehearsalNote').textContent = '방금 담음 · ' + fmtDur(sec) + ' (' + rel + ') · 대본함에서 볼 수 있어요.';
+  toast('리허설 기록을 대본함에 담았어요.');
+}
+
+/* ══════════ 탭 ══════════ */
+function setTab(name, opts) {
+  if (TABS.indexOf(name) < 0) name = 'studio';
+  state.tab = name;
+  TABS.forEach(function (t) { var p = $('panel-' + t); if (p) p.hidden = (t !== name); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (btn) {
+    var on = btn.getAttribute('data-tab') === name;
+    btn.classList.toggle('is-active', on);
+    if (on) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
+  });
+  if (name === 'prompter') showPrompter();
+  if (name === 'library') renderLibrary();
+  if (!opts || !opts.keepScroll) window.scrollTo(0, 0);
+  saveState();
+}
+
+/* ══════════ 근거·설정 ══════════ */
+function renderAbout() {
+  $('paperList').innerHTML = PAPERS.map(function (p) {
+    return '<li class="paper-item"><div class="paper-body">' +
+      '<p class="paper-tag">' + escapeHtml(p.tag) + '</p>' +
+      '<h3 class="paper-title">' + escapeHtml(p.title) + '</h3>' +
+      '<p class="paper-find">' + escapeHtml(p.listFinding) + '</p></div>' +
+      '<button type="button" class="mini" data-paper="' + escapeHtml(p.id) + '" aria-label="' + escapeHtml(p.title) + ' 상세 보기">상세</button></li>';
+  }).join('');
+  $('ossList').innerHTML = OSS.map(function (o) {
+    return '<li class="oss-item"><b>' + escapeHtml(o.name) + '</b> (' + escapeHtml(o.license) + '): ' + escapeHtml(o.note) +
+      ' <a href="' + escapeHtml(o.url) + '" target="_blank" rel="noopener">' + escapeHtml(o.url.replace('https://', '')) + '</a></li>';
+  }).join('');
+}
+function buildDetailHtml() {
+  var h = '<p>각 연구의 원문 정보와 이 앱에서 어떻게 반영했는지 정리했습니다. 수치는 원문 초록과 본문에서 확인한 값입니다.</p>';
+  h += '<h3>연구 6편</h3>';
+  PAPERS.forEach(function (p, i) {
+    h += '<h4 data-detail-id="' + escapeHtml(p.id) + '">' + (i + 1) + '. ' + escapeHtml(p.title) + '</h4>' +
+      '<p class="cite-line">' + escapeHtml(p.authors) + ' · ' + escapeHtml(p.journal) + ' · ' + escapeHtml(p.sample) + '</p>' +
+      '<p>' + escapeHtml(p.finding) + '</p>' +
+      '<p><b>앱에 반영</b>: ' + escapeHtml(p.applied) + '</p>' +
+      (p.url ? '<p><a href="' + escapeHtml(p.url) + '" target="_blank" rel="noopener">' + escapeHtml(p.urlLabel || p.url) + '</a></p>' : '');
+  });
+  h += '<h3>참고한 오픈소스 3곳</h3>';
+  OSS.forEach(function (o) {
+    h += '<h4>' + escapeHtml(o.name) + ' <span style="font-weight:600;color:var(--ink-3)">(' + escapeHtml(o.license) + ')</span></h4>' +
+      '<p>' + escapeHtml(o.note) + '</p>' +
+      '<p><a href="' + escapeHtml(o.url) + '" target="_blank" rel="noopener">' + escapeHtml(o.url) + '</a></p>';
+  });
+  return h;
+}
+var modalReturnFocus = null;
+function openDetailModal(paperId) {
+  modalReturnFocus = document.activeElement;
+  $('detailBody').innerHTML = buildDetailHtml();
+  $('detailModal').hidden = false;
+  document.body.classList.add('modal-open');
+  $('detailModal').querySelector('.modal-body').scrollTop = 0;
+  if (paperId) {
+    var target = $('detailBody').querySelector('[data-detail-id="' + paperId + '"]');
+    if (target) {
+      var body = $('detailBody');
+      body.scrollTop = Math.max(0, target.offsetTop - 8);
+    }
+  }
+  $('modalCloseBtn').focus();
+}
+function closeDetailModal() {
+  if ($('detailModal').hidden) return;
+  $('detailModal').hidden = true;
+  document.body.classList.remove('modal-open');
+  if (modalReturnFocus && modalReturnFocus.focus) modalReturnFocus.focus();
+  modalReturnFocus = null;
+}
+function setKeyStatus(msg, bad) { var el = $('keyStatus'); el.textContent = msg; el.style.color = bad ? 'var(--bad)' : ''; el.style.fontWeight = bad ? '700' : ''; }
+function setBackupStatus(msg) { $('backupStatus').textContent = msg; }
+
+function exportBackup() {
+  try {
+    var payload = {
+      app: 'ai-showhost', version: 1, exportedAt: new Date().toISOString(),
+      brief: state.brief, format: state.format, tone: state.tone,
+      script: state.script, scriptMeta: state.scriptMeta, editingId: state.editingId,
+      scripts: state.scripts, rehearsals: state.rehearsals, settings: state.settings,
+      tpSource: state.tpSource, photo: state.photo || null
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var d = new Date();
+    var name = 'AI_쇼호스트_백업_' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '.json';
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a'); a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    setBackupStatus('백업 파일을 내보냈습니다 (' + name + '). Gemini 키는 포함하지 않았습니다.');
+    toast('JSON 백업을 내보냈어요.');
+  } catch (e) { setBackupStatus('백업 파일을 만들지 못했어요. 다시 시도해 주세요.'); }
+}
+function importBackupText(txt) {
+  var d;
+  try { d = JSON.parse(txt); } catch (e) { setBackupStatus('JSON 파일을 읽지 못했어요. 이 앱에서 내보낸 파일인지 확인해 주세요.'); toast('백업 파일을 읽지 못했어요.'); return; }
+  if (!d || d.app !== 'ai-showhost') { setBackupStatus('이 앱에서 내보낸 백업 파일이 아니에요.'); toast('이 앱의 백업 파일이 아니에요.'); return; }
+  stopAuto(); stopTts(false);
+  if (d.brief) state.brief = Object.assign(emptyBrief(), d.brief);
+  if (FORMATS[d.format]) state.format = d.format;
+  if (TONES[d.tone]) state.tone = d.tone;
+  state.script = typeof d.script === 'string' ? d.script : '';
+  state.scriptMeta = (d.scriptMeta && FORMATS[d.scriptMeta.format] && TONES[d.scriptMeta.tone]) ? d.scriptMeta : null;
+  state.editingId = typeof d.editingId === 'string' ? d.editingId : null;
+  state.scripts = Array.isArray(d.scripts) ? d.scripts.filter(function (s) { return s && s.id && typeof s.script === 'string'; }) : [];
+  state.rehearsals = Array.isArray(d.rehearsals) ? d.rehearsals.filter(function (r) { return r && r.at; }) : [];
+  if (d.settings && typeof d.settings === 'object') state.settings = Object.assign({ tpSpeed: 3, tpFont: 40, tpMirror: false, tpBaseline: true, ttsRate: 1, ttsPitch: 1 }, d.settings);
+  state.tpSource = typeof d.tpSource === 'string' ? d.tpSource : 'current';
+  if (typeof d.photo === 'string' && d.photo) {
+    state.photo = d.photo; updatePhotoUI();
+    idbSet('photo:brief', d.photo).catch(function () {});
+  } else if (state.photo) {
+    state.photo = null; updatePhotoUI(); idbDel('photo:brief').catch(function () {});
+  }
+  fillForm(); syncChoiceRadios(); syncTpControls();
+  if (state.script.trim()) {
+    $('scriptText').value = state.script; $('scriptCard').hidden = false; $('checkCard').hidden = false;
+    if (!state.scriptMeta) state.scriptMeta = { format: state.format, tone: state.tone };
+    updateAnalysis(); renderCheck();
+  } else {
+    $('scriptText').value = ''; $('scriptCard').hidden = true; $('checkCard').hidden = true;
+  }
+  updateSaveStatus(); renderTpSourceOptions(); renderLibrary();
+  tp.renderedFor = null; loadPrompterSource(state.tpSource, true);
+  saveState();
+  setBackupStatus('백업을 불러왔습니다. 대본 ' + state.scripts.length + '개, 리허설 기록 ' + state.rehearsals.length + '개.');
+  toast('백업을 불러왔어요.');
+}
+function resetAll() {
+  stopAuto(); stopTts(false);
+  try { localStorage.removeItem(STORE_KEY); localStorage.removeItem(PHOTO_LS_KEY); } catch (e) {}
+  idbDel('photo:brief').catch(function () {});
+  state.brief = emptyBrief(); state.format = 'shorts15'; state.tone = 'friendly';
+  state.script = ''; state.scriptMeta = null; state.editingId = null;
+  state.scripts = []; state.rehearsals = []; state.photo = null;
+  state.settings = { tpSpeed: 3, tpFont: 40, tpMirror: false, tpBaseline: true, ttsRate: 1, ttsPitch: 1 };
+  state.tpSource = 'current'; state.geminiKey = ''; state._issues = [];
+  fillForm(); syncChoiceRadios(); updatePhotoUI();
+  document.querySelectorAll('.example-btn').forEach(function (b) { b.classList.remove('is-active'); });
+  $('scriptText').value = ''; $('scriptCard').hidden = true; $('checkCard').hidden = true;
+  $('geminiKey').value = ''; $('geminiKey').type = 'password'; $('keyToggle').textContent = '보기'; $('keyToggle').setAttribute('aria-pressed', 'false');
+  setKeyStatus('', false); setBackupStatus('모든 기록을 초기화했습니다.'); setGenHint(GEN_HINT_DEFAULT);
+  resetTimer(); renderTpSourceOptions(); loadPrompterSource('current', true); renderLibrary(); updateSaveStatus();
+  toast('모두 초기화했어요.');
+}
+
+/* ══════════ 음성 인식 (STT) ══════════ */
+var stt = { recog: null, listening: false, baseText: '' };
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function initStt() {
+  if (!SR) {
+    $('sttBtn').disabled = true;
+    $('sttStatus').textContent = '이 브라우저는 음성 인식을 지원하지 않아요. 크롬이나 안드로이드 크롬에서 써 보세요.';
+    return;
+  }
+  $('sttBtn').addEventListener('click', toggleStt);
+}
+function setSttUi(listening) {
+  stt.listening = listening;
+  $('sttBtn').setAttribute('aria-pressed', listening ? 'true' : 'false');
+  $('sttBtnLabel').textContent = listening ? '멈추기' : '말로 설명';
+}
+function toggleStt() {
+  if (stt.listening) { try { if (stt.recog) stt.recog.stop(); } catch (e) {} return; }
+  try {
+    var recog = new SR(); stt.recog = recog; stt.baseText = $('pNotes').value.trim();
+    recog.lang = 'ko-KR'; recog.interimResults = true; recog.continuous = false; recog.maxAlternatives = 1;
+    recog.onstart = function () {
+      setSttUi(true);
+      $('sttStatus').textContent = '듣고 있어요… 말씀해 주세요.';
+    };
+    recog.onresult = function (ev) {
+      var finalText = '', interim = '';
+      for (var i = ev.resultIndex || 0; i < ev.results.length; i++) {
+        var r = ev.results[i];
+        if (r.isFinal) finalText += r[0].transcript; else interim += r[0].transcript;
+      }
+      if (finalText) {
+        var next = (stt.baseText ? stt.baseText + ' ' : '') + finalText.trim();
+        $('pNotes').value = next; state.brief.notes = next; saveStateDebounced();
+      }
+      $('sttStatus').textContent = interim ? ('듣는 중: ' + interim) : (finalText ? '받아 적었어요.' : '듣고 있어요…');
+    };
+    recog.onerror = function (ev) {
+      var code = ev && ev.error;
+      var msg = (code === 'not-allowed' || code === 'service-not-allowed') ? '마이크 권한이 거부됐어요. 주소창의 마이크 권한을 허용해 주세요.' :
+        code === 'no-speech' ? '소리가 들리지 않았어요. 다시 눌러 말해 주세요.' :
+        code === 'network' ? '음성 인식 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.' :
+        '음성 인식을 하지 못했어요. 다시 시도해 주세요.';
+      $('sttStatus').textContent = msg;
+    };
+    recog.onend = function () {
+      stt.recog = null; setSttUi(false);
+      var st = $('sttStatus').textContent;
+      if (/듣고 있어요|듣는 중|마이크를 켜는 중/.test(st)) $('sttStatus').textContent = '듣기를 멈췄습니다.';
+    };
+    recog.start();
+    $('sttStatus').textContent = '마이크를 켜는 중…';
+  } catch (e) {
+    setSttUi(false);
+    $('sttStatus').textContent = '음성 인식을 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요.';
+  }
+}
+
+/* ══════════ 이벤트 연결 ══════════ */
+function bindEvents() {
+  /* 탭 */
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (btn) {
+    btn.addEventListener('click', function () { setTab(btn.getAttribute('data-tab')); });
+  });
+  $('tpGoStudio').addEventListener('click', function () { setTab('studio'); });
+  $('libGoStudio').addEventListener('click', function () { setTab('studio'); });
+
+  /* 예시 */
+  Array.prototype.forEach.call(document.querySelectorAll('.example-btn'), function (btn) {
+    btn.addEventListener('click', function () { applyExample(btn.getAttribute('data-example')); });
+  });
+
+  /* 브리프 필드 */
+  Object.keys(FIELDS).forEach(function (id) {
+    var el = $(id); if (!el) return;
+    el.addEventListener('input', function () {
+      readForm(); updatePricePreview(); clearError(); saveStateDebounced();
+      Array.prototype.forEach.call(document.querySelectorAll('.example-btn.is-active'), function (b) { b.classList.remove('is-active'); });
+    });
+  });
+  $('clearBriefBtn').addEventListener('click', function () {
+    var btn = this;
+    if (btn.dataset.confirm !== '1') {
+      btn.dataset.confirm = '1'; btn.textContent = '한 번 더 누르면 비움';
+      clearTimeout(btn._t); btn._t = setTimeout(function () { btn.dataset.confirm = ''; btn.textContent = '비우기'; }, 3000);
+      return;
+    }
+    btn.dataset.confirm = ''; btn.textContent = '비우기'; clearBrief();
+  });
+
+  /* 사진 */
+  $('photoInput').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (f) handlePhotoFile(f);
+    this.value = '';
+  });
+  $('photoRemoveBtn').addEventListener('click', removePhoto);
+
+  /* 포맷·톤 */
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="fmt"]'), function (r) {
+    r.addEventListener('change', function () { if (r.checked) { state.format = r.value; saveState(); clearError(); } });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('input[name="tone"]'), function (r) {
+    r.addEventListener('change', function () { if (r.checked) { state.tone = r.value; saveState(); clearError(); } });
+  });
+
+  /* 생성 */
+  $('generateBtn').addEventListener('click', onGenerate);
+  $('regenBtn').addEventListener('click', onGenerate);
+  $('prompterBtn').addEventListener('click', function () {
+    var text = $('scriptText').value.trim();
+    if (!text) { toast('먼저 대본을 만들어 주세요.'); return; }
+    state.script = $('scriptText').value; saveState();
+    state.tpSource = 'current'; renderTpSourceOptions();
+    loadPrompterSource('current', true);
+    setTab('prompter');
+  });
+  $('saveScriptBtn').addEventListener('click', onSaveScript);
+  $('copyScriptBtn').addEventListener('click', function () {
+    var text = $('scriptText').value.trim();
+    if (!text) { toast('먼저 대본을 만들어 주세요.'); return; }
+    copyText(text, '대본을 복사했어요. 어디에나 붙여 넣을 수 있어요.');
+  });
+  $('scriptText').addEventListener('input', function () {
+    state.script = $('scriptText').value;
+    updateAnalysis(); renderCheck(); updateSaveStatus(); saveStateDebounced();
+  });
+  $('checkList').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-fix]') : null;
+    if (!btn) return;
+    applyFix(parseInt(btn.getAttribute('data-fix'), 10));
+  });
+  $('fixAllBtn').addEventListener('click', fixAllIssues);
+
+  /* 프롬프터 */
+  $('tpSource').addEventListener('change', function () { loadPrompterSource(this.value, true); });
+  $('tpPlayBtn').addEventListener('click', function () { if (tp.playing) stopAuto(); else startAuto(); });
+  $('tpResetBtn').addEventListener('click', onResetPrompter);
+  $('tpSpeed').addEventListener('input', function () {
+    state.settings.tpSpeed = Math.max(1, Math.min(5, parseInt(this.value, 10) || 3));
+    $('tpSpeedOut').textContent = TP_SPEED_LABELS[state.settings.tpSpeed - 1];
+    saveStateDebounced();
+  });
+  $('tpFont').addEventListener('input', function () {
+    state.settings.tpFont = Math.max(26, Math.min(76, parseInt(this.value, 10) || 40));
+    $('tpFontOut').textContent = state.settings.tpFont + 'px';
+    $('tpText').style.fontSize = state.settings.tpFont + 'px';
+    updateTpProgress(); saveStateDebounced();
+  });
+  $('tpMirror').addEventListener('change', function () {
+    state.settings.tpMirror = !!this.checked;
+    $('tpText').classList.toggle('is-mirror', state.settings.tpMirror); saveStateDebounced();
+  });
+  $('tpBaseline').addEventListener('change', function () {
+    state.settings.tpBaseline = !!this.checked;
+    $('tpBaselineLine').hidden = !state.settings.tpBaseline || !tp.text; saveStateDebounced();
+  });
+  $('tpStage').addEventListener('wheel', function () { if (tp.playing) stopAuto(); }, { passive: true });
+  $('tpStage').addEventListener('touchmove', function () { if (tp.playing) stopAuto(); }, { passive: true });
+  $('tpStage').addEventListener('scroll', function () { updateTpProgress(); }, { passive: true });
+  $('ttsPlayBtn').addEventListener('click', startTts);
+  $('ttsStopBtn').addEventListener('click', function () { stopTts(true); });
+  $('ttsRate').addEventListener('input', function () {
+    state.settings.ttsRate = Math.max(0.85, Math.min(1.35, parseFloat(this.value) || 1));
+    $('ttsRateOut').textContent = Number(state.settings.ttsRate).toFixed(2) + 'x'; saveStateDebounced();
+  });
+  $('ttsPitch').addEventListener('input', function () {
+    state.settings.ttsPitch = Math.max(0.7, Math.min(1.3, parseFloat(this.value) || 1));
+    $('ttsPitchOut').textContent = Number(state.settings.ttsPitch).toFixed(2); saveStateDebounced();
+  });
+  $('saveRehearsalBtn').addEventListener('click', onSaveRehearsal);
+
+  /* 대본함 */
+  $('libList').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-act]') : null; if (!btn) return;
+    var li = btn.closest('.lib-item'); var id = li && li.getAttribute('data-id');
+    var item = state.scripts.filter(function (s) { return s.id === id; })[0]; if (!item) return;
+    var act = btn.getAttribute('data-act');
+    if (act === 'open') loadLibraryItem(item);
+    else if (act === 'prompter') {
+      state.tpSource = item.id; renderTpSourceOptions();
+      loadPrompterSource(item.id, true);
+      setTab('prompter');
+    } else if (act === 'copy') copyText(libraryCopyText(item), '대본을 문구로 복사했어요. 카톡이나 메모에 붙여 넣으세요.');
+    else if (act === 'card') exportSummaryCard(item);
+    else if (act === 'delete') {
+      if (btn.dataset.confirm !== '1') {
+        btn.dataset.confirm = '1'; btn.textContent = '한 번 더 누르면 삭제';
+        clearTimeout(btn._t); btn._t = setTimeout(function () { if (document.body.contains(btn)) { btn.dataset.confirm = ''; btn.textContent = '삭제'; } }, 3500);
+        return;
+      }
+      state.scripts = state.scripts.filter(function (s) { return s.id !== item.id; });
+      if (state.editingId === item.id) state.editingId = null;
+      if (state.tpSource === item.id) { state.tpSource = 'current'; loadPrompterSource('current', true); }
+      saveState(); renderTpSourceOptions(); renderLibrary(); updateSaveStatus();
+      toast('대본을 삭제했어요.');
+    }
+  });
+
+  /* 근거·설정 */
+  $('detailBtn').addEventListener('click', function () { openDetailModal(null); });
+  $('paperList').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-paper]') : null; if (!btn) return;
+    openDetailModal(btn.getAttribute('data-paper'));
+  });
+  $('modalCloseBtn').addEventListener('click', closeDetailModal);
+  $('detailModal').addEventListener('click', function (e) {
+    if (e.target && e.target.getAttribute && e.target.getAttribute('data-modal-close')) closeDetailModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    var modal = $('detailModal'); if (modal.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeDetailModal(); return; }
+    if (e.key === 'Tab') {
+      var nodes = modal.querySelectorAll('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      var list = Array.prototype.filter.call(nodes, function (el) { return !el.disabled && el.offsetParent !== null; });
+      if (!list.length) return;
+      var first = list[0], last = list[list.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      else if (!modal.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    }
+  });
+  $('keyToggle').addEventListener('click', function () {
+    var inp = $('geminiKey'); var show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    this.setAttribute('aria-pressed', show ? 'true' : 'false');
+    this.textContent = show ? '숨기기' : '보기';
+  });
+  $('keySave').addEventListener('click', function () {
+    var v = $('geminiKey').value.trim();
+    if (!v) { setKeyStatus('키를 입력해 주세요.', true); return; }
+    if (!/^AIza[0-9A-Za-z_\-]{10,}/.test(v)) { setKeyStatus('Gemini API 키는 보통 AIza로 시작해요. 복사한 키를 다시 확인해 주세요.', true); return; }
+    state.geminiKey = v; saveState();
+    setKeyStatus('키를 이 브라우저에 저장했습니다. 「대본 만들기」 때 Gemini가 한 번 더 다듬습니다.', false);
+    toast('Gemini 키를 저장했어요.');
+  });
+  $('keyClear').addEventListener('click', function () {
+    state.geminiKey = ''; $('geminiKey').value = ''; $('geminiKey').type = 'password';
+    $('keyToggle').textContent = '보기'; $('keyToggle').setAttribute('aria-pressed', 'false');
+    saveState(); setKeyStatus('키를 지웠습니다. 이제 규칙 엔진만으로 대본을 만듭니다.', false);
+    toast('Gemini 키를 삭제했어요.');
+  });
+  $('exportBtn').addEventListener('click', exportBackup);
+  $('importBtn').addEventListener('click', function () { $('importInput').click(); });
+  $('importInput').addEventListener('change', function () {
+    var f = this.files && this.files[0]; this.value = '';
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () { importBackupText(String(reader.result || '')); };
+    reader.onerror = function () { setBackupStatus('파일을 읽지 못했어요. 다시 시도해 주세요.'); };
+    reader.readAsText(f, 'utf-8');
+  });
+  $('resetBtn').addEventListener('click', function () {
+    var btn = this;
+    if (btn.dataset.confirm !== '1') {
+      btn.dataset.confirm = '1'; btn.textContent = '한 번 더 누르면 전체 초기화';
+      clearTimeout(btn._t); btn._t = setTimeout(function () { btn.dataset.confirm = ''; btn.textContent = '전체 초기화'; }, 4000);
+      return;
+    }
+    btn.dataset.confirm = ''; btn.textContent = '전체 초기화'; resetAll();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    if (stt.listening && stt.recog) { try { stt.recog.stop(); } catch (e) {} }
+    try { if (ttsSupported()) window.speechSynthesis.cancel(); } catch (e) {}
+  });
+  window.addEventListener('hashchange', function () {
+    var h = (location.hash || '').replace('#', '');
+    if (TABS.indexOf(h) >= 0 && h !== state.tab) setTab(h, { keepScroll: true });
+  });
+}
+
+/* ══════════ PWA ══════════ */
+function registerSW() {
+  if (!('serviceWorker' in navigator)) return;
+  if (!/^https?:$/.test(location.protocol)) return;
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+
+/* ══════════ 시작 ══════════ */
+function init() {
+  loadState();
+  fillForm(); syncChoiceRadios();
+  renderAbout(); renderTpSourceOptions(); renderLibrary(); updatePhotoUI();
+  if (state.geminiKey) { $('geminiKey').value = state.geminiKey; setKeyStatus('저장된 키가 있어요. 「대본 만들기」 때 Gemini가 한 번 더 다듬습니다.', false); }
+  if (state.script && state.script.trim()) {
+    $('scriptText').value = state.script;
+    $('scriptCard').hidden = false; $('checkCard').hidden = false;
+    if (!state.scriptMeta) state.scriptMeta = { format: state.format, tone: state.tone };
+    updateAnalysis(); renderCheck(); updateSaveStatus();
+  }
+  syncTpControls();
+  bindEvents();
+  initStt();
+  var standalone = !!document.querySelector('meta[name="standalone-file"]');
+  if (standalone) {
+    var il = $('introLink'); if (il) il.hidden = true;
+    Array.prototype.forEach.call(document.querySelectorAll('.about-foot a'), function (a) { a.hidden = true; });
+  }
+  var hash = (location.hash || '').replace('#', '');
+  var startTab = TABS.indexOf(hash) >= 0 ? hash : (TABS.indexOf(state.tab) >= 0 ? state.tab : 'studio');
+  setTab(startTab, { keepScroll: true });
+  /* 사진 복원 */
+  try { var lp = localStorage.getItem(PHOTO_LS_KEY); if (lp && !state.photo) { state.photo = lp; updatePhotoUI(); } } catch (e) {}
+  idbGet('photo:brief').then(function (d) { if (d && !state.photo) { state.photo = d; updatePhotoUI(); } }).catch(function () {});
+  registerSW();
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
+</script>
+</body>
+</html>
