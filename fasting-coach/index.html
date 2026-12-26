@@ -1,0 +1,1764 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F2F4F6">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0F1215">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="구독료 0원 간헐적 단식·OMAD 코치. 실시간 원형 타이머, 5단계 몸 상태, 야식 참기 SOS, 한 끼 단백질·물 체크, 체중 추이, 단식 인증 카드, 한국어·English.">
+<meta name="app-version" content="v1.0">
+<title>OMAD · 단식 코치</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="단식코치">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B6E64'/%3E%3Ccircle cx='16' cy='16' r='9.5' fill='none' stroke='%23fff' stroke-width='2.6' stroke-dasharray='45 15' stroke-linecap='round' transform='rotate(-90 16 16)'/%3E%3Cpath d='M16 11.5v5l3 2' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme: light dark;
+  --sans: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ground: #F2F4F6; --card: #FFFFFF; --fill: #EAEDF0; --fill-2: #D6DBE0;
+  --text: #191F28; --quiet: #4E5968; --faint: #66707C;
+  --line: rgba(25, 31, 40, .10);
+  --accent: #0B6E64; --accent-strong: #07564E; --accent-ink: #FFFFFF; --accent-soft: #DEF2EF; --accent-on-soft: #07564E;
+  --ok: #0B7A4B; --ok-soft: #E1F4EA; --warn: #8A5200; --warn-soft: #FFF0D2; --bad: #B3261E; --bad-soft: #FBEAE8;
+  --shadow: 0 1px 2px rgba(25, 31, 40, .04), 0 6px 20px rgba(25, 31, 40, .05);
+  --r-card: 20px; --r-inner: 14px; --r-btn: 14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ground: #0F1215; --card: #181C21; --fill: #232930; --fill-2: #343C46;
+    --text: #F2F4F6; --quiet: #C3C9D3; --faint: #9AA3B0;
+    --line: rgba(255, 255, 255, .12);
+    --accent: #63D2C1; --accent-strong: #8AE0D3; --accent-ink: #052A26; --accent-soft: rgba(99, 210, 193, .16); --accent-on-soft: #8AE0D3;
+    --ok: #57D19B; --ok-soft: rgba(87, 209, 155, .14); --warn: #F0B657; --warn-soft: rgba(240, 182, 87, .14); --bad: #FF8A7A; --bad-soft: rgba(255, 138, 122, .14);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px rgba(0, 0, 0, .25);
+  }
+}
+*, *::before, *::after{ box-sizing: border-box; }
+html{ -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+body{ margin: 0; background: var(--ground); color: var(--text); font-family: var(--sans); font-size: 16px; line-height: 1.55; min-height: 100dvh; }
+h1, h2, h3, p, ol, ul{ margin: 0; }
+button{ font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+input{ font: inherit; font-size: 16px; color: var(--text); }
+:focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px; }
+[hidden]{ display: none !important; }
+.sr{ position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ── 셸 ── */
+.topbar{ position: sticky; top: 0; z-index: 20; background: var(--ground); padding-top: env(safe-area-inset-top); }
+.topbar-in{ max-width: 960px; margin: 0 auto; padding: 12px 16px 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand{ display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-mark{ width: 36px; height: 36px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex-shrink: 0; }
+.brand-name{ font-size: 17px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
+.brand-sub{ font-size: 13px; color: var(--faint); line-height: 1.2; }
+.lang-btn{ min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--card); box-shadow: 0 1px 2px rgba(25,31,40,.06); font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; transition: transform 140ms var(--ease-out); }
+.lang-btn:active{ transform: scale(.96); }
+.layout{ max-width: 960px; margin: 0 auto; padding: 6px 16px calc(92px + env(safe-area-inset-bottom)); }
+.tab-panel{ padding-top: 4px; }
+
+/* ── 카드 ── */
+.card{ background: var(--card); border-radius: var(--r-card); padding: 20px; box-shadow: var(--shadow); }
+.card + .card{ margin-top: 14px; }
+.card-title{ font-size: 18px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.35; }
+.card-desc{ font-size: 14px; color: var(--quiet); margin-top: 4px; }
+.grid-2{ display: grid; gap: 14px; }
+@media (min-width: 900px){
+  .grid-2{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .grid-2 > .col > .card + .card{ margin-top: 14px; }
+  #tab-log .grid-2 > .card + .card{ margin-top: 0; }
+}
+
+/* ── 버튼 ── */
+.btn{ display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: var(--r-btn); font-size: 16px; font-weight: 600; background: var(--fill); color: var(--text); text-align: center; transition: transform 140ms var(--ease-out), background-color 160ms ease; }
+.btn:active{ transform: scale(.97); }
+.btn-primary{ background: var(--accent); color: var(--accent-ink); }
+.btn-soft{ background: var(--accent-soft); color: var(--accent-on-soft); }
+.btn-ghost{ background: transparent; color: var(--quiet); }
+.btn-block{ display: flex; width: 100%; }
+.btn-sm{ min-height: 40px; padding: 0 14px; font-size: 14px; border-radius: 12px; }
+.btn[disabled]{ opacity: .45; cursor: default; }
+@media (hover: hover) and (pointer: fine){
+  .btn:hover{ background: var(--fill-2); }
+  .btn-primary:hover{ background: var(--accent-strong); }
+  .btn-soft:hover{ background: var(--accent-soft); }
+  .btn-ghost:hover{ background: var(--fill); }
+  .lang-btn:hover{ background: var(--fill); }
+}
+.link-btn{ font-size: 14px; font-weight: 600; color: var(--accent); min-height: 40px; padding: 0 6px; border-radius: 8px; }
+.link-btn:active{ opacity: .6; }
+
+/* ── 타이머 탭 ── */
+.plan-row{ display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 2px 10px; }
+.plan-chip{ display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-on-soft); font-size: 14px; font-weight: 700; }
+.proto-card{ margin-bottom: 14px; padding: 16px 20px; }
+.custom-row{ display: flex; gap: 8px; align-items: end; margin-top: 10px; }
+.custom-row .field{ flex: 1; margin-top: 0; }
+.custom-row .btn{ flex-shrink: 0; }
+a.btn{ text-decoration: none; }
+.chips{ display: flex; flex-wrap: wrap; gap: 8px; }
+.chip{ min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--fill); color: var(--quiet); font-size: 14px; font-weight: 600; transition: transform 140ms var(--ease-out), background-color 160ms ease, color 160ms ease; }
+.chip:active{ transform: scale(.96); }
+.chip[aria-pressed="true"], .chip[aria-checked="true"]{ background: var(--accent); color: var(--accent-ink); }
+.timer-card{ text-align: center; }
+.ring-wrap{ position: relative; width: min(280px, 76vw); margin: 4px auto 6px; }
+.ring{ width: 100%; height: auto; display: block; }
+.ring circle{ fill: none; }
+.ring .track{ stroke: var(--fill); stroke-width: 16; }
+.ring .arc{ stroke: var(--accent); stroke-width: 16; stroke-linecap: round; transition: stroke-dashoffset .6s linear; }
+.ring-center{ position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 30px; }
+.ring-label{ font-size: 14px; font-weight: 600; color: var(--quiet); }
+.ring-time{ font-size: clamp(34px, 10vw, 44px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.ring-sub{ font-size: 13px; color: var(--faint); margin-top: 2px; font-variant-numeric: tabular-nums; line-height: 1.35; }
+.elapsed-line{ font-size: 14px; color: var(--quiet); font-variant-numeric: tabular-nums; margin: 0 0 6px; }
+.phase-now{ margin-top: 12px; padding: 14px 16px; border-radius: var(--r-inner); background: var(--accent-soft); text-align: left; }
+.phase-now-head{ display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.phase-now-label{ font-size: 13px; font-weight: 600; color: var(--accent-on-soft); }
+.phase-pill{ font-size: 12px; font-weight: 700; color: var(--accent-on-soft); background: transparent; border: 1px solid currentColor; border-radius: 999px; padding: 1px 8px; font-variant-numeric: tabular-nums; }
+.phase-now-name{ font-size: 20px; font-weight: 800; letter-spacing: -0.01em; margin-top: 4px; color: var(--accent-on-soft); }
+.phase-now-desc{ font-size: 14px; color: var(--text); margin-top: 2px; }
+.tip-badge{ display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--warn-soft); color: var(--text); font-size: 13px; text-align: left; }
+.tip-badge svg{ flex-shrink: 0; margin-top: 2px; color: var(--warn); }
+.timer-actions{ display: grid; gap: 8px; margin-top: 14px; }
+.done-banner{ padding: 14px 16px; border-radius: var(--r-inner); background: var(--ok-soft); text-align: left; }
+.done-title{ font-size: 17px; font-weight: 800; color: var(--ok); }
+.done-sub{ font-size: 14px; color: var(--text); margin-top: 2px; }
+
+.phases-card{ margin-top: 14px; }
+.phase-list{ list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 4px; }
+.phase-item{ display: flex; align-items: flex-start; gap: 12px; padding: 10px 10px; border-radius: 12px; }
+.phase-item[data-current="true"]{ background: var(--accent-soft); }
+.phase-mark{ width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--fill-2); display: grid; place-items: center; flex-shrink: 0; margin-top: 1px; font-size: 12px; font-weight: 700; color: var(--faint); font-variant-numeric: tabular-nums; }
+.phase-item[data-current="true"] .phase-mark{ border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.phase-item[data-passed="true"] .phase-mark{ border-color: var(--accent); color: var(--accent); }
+.phase-body{ min-width: 0; flex: 1; }
+.phase-name{ font-size: 15px; font-weight: 700; line-height: 1.35; }
+.phase-item[data-current="true"] .phase-name{ color: var(--accent-on-soft); }
+.phase-desc{ font-size: 13px; color: var(--quiet); line-height: 1.45; margin-top: 1px; }
+.phase-range{ font-size: 13px; color: var(--faint); white-space: nowrap; font-variant-numeric: tabular-nums; padding-top: 1px; }
+.phase-item[data-current="true"] .phase-range{ color: var(--accent-on-soft); font-weight: 600; }
+
+.sos-card{ margin-top: 14px; }
+.sos-card .btn{ margin-top: 12px; }
+.sos-stats{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.stat{ background: var(--fill); border-radius: 12px; padding: 10px 12px; text-align: left; }
+.stat-label{ display: block; font-size: 12px; color: var(--quiet); }
+.stat-val{ display: block; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.3; }
+
+/* ── 기록 탭 ── */
+.page-title{ font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin: 6px 2px 2px; }
+.page-lead{ font-size: 14px; color: var(--quiet); margin: 2px 2px 12px; max-width: 65ch; }
+.figure{ font-size: 30px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.figure .unit{ font-size: 15px; font-weight: 600; color: var(--quiet); letter-spacing: 0; }
+.bar{ height: 10px; border-radius: 999px; background: var(--fill); overflow: hidden; margin-top: 10px; }
+.bar-fill{ height: 100%; width: 0%; border-radius: 999px; background: var(--accent); transition: width 240ms var(--ease-out); }
+.quick-row{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.quick-row .btn{ padding: 0 8px; font-variant-numeric: tabular-nums; }
+.field{ display: block; margin-top: 12px; }
+.field-label{ display: block; font-size: 13px; font-weight: 600; color: var(--quiet); margin-bottom: 6px; }
+.input{ width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--ground); color: var(--text); }
+.input:focus{ outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.check-btn{ display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 14px; border-radius: 12px; background: var(--fill); font-size: 15px; font-weight: 600; text-align: left; transition: transform 140ms var(--ease-out); }
+.check-btn:active{ transform: scale(.98); }
+.check-box{ width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--fill-2); display: grid; place-items: center; flex-shrink: 0; color: transparent; }
+.check-btn[aria-checked="true"]{ background: var(--accent-soft); color: var(--accent-on-soft); }
+.check-btn[aria-checked="true"] .check-box{ background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.score-row{ display: flex; align-items: baseline; justify-content: space-between; margin-top: 14px; font-size: 14px; color: var(--quiet); }
+.score-row b{ font-size: 18px; color: var(--text); font-variant-numeric: tabular-nums; }
+.btn-row{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.feedback{ margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--fill); font-size: 14px; color: var(--text); line-height: 1.5; }
+.feedback:empty{ display: none; }
+.feedback[data-kind="error"]{ background: var(--bad-soft); color: var(--bad); }
+.hint{ font-size: 13px; color: var(--faint); margin-top: 8px; }
+.weight-row{ display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+.weight-row .field{ margin-top: 0; }
+.weight-delta{ margin-top: 10px; font-size: 15px; font-weight: 700; color: var(--accent-on-soft); background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; }
+.weight-delta[data-empty="true"]{ background: var(--fill); color: var(--quiet); font-weight: 500; }
+.chart-wrap{ margin-top: 12px; }
+.chart{ width: 100%; height: auto; display: block; }
+.chart-empty{ font-size: 14px; color: var(--faint); padding: 14px 0 2px; text-align: center; }
+.heatmap{ display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+.heat-cell{ aspect-ratio: 1 / 1; border-radius: 9px; background: var(--fill); display: grid; place-items: center; font-size: 12px; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.heat-cell[data-lvl="1"]{ background: var(--accent-soft); color: var(--accent-on-soft); font-weight: 700; }
+.heat-cell[data-lvl="2"]{ background: var(--accent-soft); color: var(--accent-on-soft); font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--accent); }
+.heat-cell[data-lvl="3"]{ background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.heat-cell[data-today="true"]{ box-shadow: inset 0 0 0 2px var(--text); }
+.heat-legend{ display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; font-size: 13px; color: var(--quiet); }
+.heat-legend span{ display: inline-flex; align-items: center; gap: 6px; }
+.legend-swatch{ width: 14px; height: 14px; border-radius: 4px; background: var(--accent); display: inline-block; }
+.legend-swatch.soft{ background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.heat-stats{ margin-top: 10px; font-size: 14px; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.heat-stats b{ color: var(--text); }
+
+/* ── 근거 탭 ── */
+.paper-meta{ font-size: 13px; font-weight: 600; color: var(--accent-on-soft); }
+.paper h2{ font-size: 17px; font-weight: 700; line-height: 1.4; margin-top: 4px; letter-spacing: -0.01em; }
+.paper p.sum{ font-size: 15px; color: var(--quiet); margin-top: 6px; }
+.paper a{ display: inline-flex; align-items: center; min-height: 40px; margin-top: 6px; font-size: 14px; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.disclaimer{ border-radius: var(--r-card); background: var(--warn-soft); padding: 18px 20px; margin-top: 14px; }
+.disclaimer h2{ font-size: 16px; font-weight: 800; color: var(--text); }
+.disclaimer p{ font-size: 14px; color: var(--text); margin-top: 6px; }
+
+/* ── 설정 탭 ── */
+.set-row{ display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+.set-row:first-of-type{ border-top: 0; padding-top: 4px; }
+.set-row + .set-row{ margin-top: 0; }
+.set-title{ font-size: 16px; font-weight: 700; }
+.set-desc{ font-size: 13px; color: var(--quiet); margin-top: 2px; }
+.switch{ width: 52px; height: 32px; border-radius: 999px; background: var(--fill-2); position: relative; flex-shrink: 0; transition: background-color 180ms ease; }
+.switch .knob{ position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform 180ms var(--ease-out); }
+.switch[aria-checked="true"]{ background: var(--accent); }
+.switch[aria-checked="true"] .knob{ transform: translateX(20px); }
+.plan-box{ background: var(--accent-soft); border-radius: var(--r-inner); padding: 14px 16px; }
+.plan-box .plan-main{ font-size: 17px; font-weight: 800; color: var(--accent-on-soft); }
+.plan-box .plan-sub{ font-size: 14px; color: var(--text); margin-top: 2px; }
+.set-actions{ display: grid; gap: 8px; margin-top: 12px; }
+.notice{ font-size: 14px; color: var(--quiet); line-height: 1.6; }
+.notice + .notice{ margin-top: 8px; }
+.about-url{ font-size: 13px; color: var(--faint); word-break: break-all; }
+.reset-confirm{ margin-top: 10px; padding: 12px; border-radius: 12px; background: var(--bad-soft); }
+.reset-confirm p{ font-size: 14px; color: var(--bad); font-weight: 600; }
+.reset-confirm .btn-row{ margin-top: 8px; }
+
+/* ── 하단 탭바 ── */
+.tabbar{ position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.tabbar-in{ max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tab-btn{ display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 58px; font-size: 12px; font-weight: 600; color: var(--faint); transition: color 140ms ease; }
+.tab-btn svg{ width: 24px; height: 24px; }
+.tab-btn[aria-selected="true"]{ color: var(--accent); font-weight: 700; }
+.tab-btn:active{ transform: scale(.96); }
+
+/* ── 모달 ── */
+.modal{ position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(15, 18, 21, .55); padding: 0; }
+.modal.open{ animation: fadeIn 200ms var(--ease-out); }
+@keyframes fadeIn{ from{ opacity: 0; } to{ opacity: 1; } }
+.modal-card{ width: 100%; max-width: 520px; max-height: 92dvh; overflow-y: auto; background: var(--card); border-radius: 24px 24px 0 0; padding: 22px 20px calc(20px + env(safe-area-inset-bottom)); animation: sheetUp 260ms var(--ease-out); overscroll-behavior: contain; }
+@keyframes sheetUp{ from{ transform: translateY(24px); opacity: .6; } to{ transform: translateY(0); opacity: 1; } }
+@media (min-width: 600px){
+  .modal{ align-items: center; padding: 24px; }
+  .modal-card{ border-radius: 24px; padding-bottom: 22px; }
+  @keyframes sheetUp{ from{ transform: scale(.97); opacity: 0; } to{ transform: scale(1); opacity: 1; } }
+}
+.modal-card h2{ font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+.modal-lead{ font-size: 14px; color: var(--quiet); margin-top: 6px; }
+.modal-card fieldset{ border: 0; padding: 0; margin: 16px 0 0; min-width: 0; }
+.modal-card legend{ font-size: 14px; font-weight: 700; color: var(--text); padding: 0; margin-bottom: 8px; }
+.modal-actions{ display: grid; gap: 8px; margin-top: 16px; }
+.modal-close-x{ position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--quiet); }
+#modalOnboard .modal-card, #modalSos .modal-card, #modalEdit .modal-card, #modalCert .modal-card{ position: relative; }
+.plan-result{ margin-top: 16px; padding: 14px 16px; border-radius: var(--r-inner); background: var(--accent-soft); }
+.plan-result .rec-title{ font-size: 18px; font-weight: 800; color: var(--accent-on-soft); }
+.plan-result .rec-meta{ font-size: 14px; color: var(--text); margin-top: 2px; font-weight: 600; }
+.plan-result .rec-note{ font-size: 13px; color: var(--text); margin-top: 4px; }
+
+/* SOS 모달 */
+.sos-modal{ text-align: center; }
+.breath-wrap{ position: relative; width: 190px; height: 190px; margin: 18px auto 6px; display: grid; place-items: center; }
+.breath-circle{ position: absolute; inset: 14px; border-radius: 50%; background: var(--accent-soft); border: 3px solid var(--accent); transform: scale(.72); transition: transform 4s ease-in-out; }
+.breath-circle.out{ transform: scale(1); transition-duration: 6s; }
+.breath-count{ position: relative; font-size: 48px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; color: var(--accent-on-soft); }
+.breath-cue{ font-size: 17px; font-weight: 700; min-height: 28px; }
+.sos-water{ margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--fill); display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; }
+.sos-water span{ font-size: 14px; color: var(--text); }
+.sos-water .btn{ flex-shrink: 0; white-space: nowrap; }
+.sos-cheer{ margin-top: 12px; font-size: 15px; font-weight: 600; color: var(--accent-on-soft); min-height: 24px; }
+
+/* 인증 카드 */
+.cert-modal{ text-align: center; }
+.cert-preview{ width: min(300px, 72vw); height: auto; border-radius: 16px; margin: 14px auto 4px; display: block; box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
+
+/* 시작 시각 수정 */
+.ago-chips{ display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* 토스트 */
+.toast{ position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translate(-50%, 16px); z-index: 80; max-width: min(420px, calc(100vw - 32px)); padding: 12px 18px; border-radius: 14px; background: #191F28; color: #fff; font-size: 14px; font-weight: 600; text-align: center; opacity: 0; pointer-events: none; transition: opacity 220ms ease, transform 220ms var(--ease-out); }
+.toast.show{ opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-color-scheme: dark){ .toast{ background: #E8ECF1; color: #191F28; } }
+body.modal-open{ overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{ animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .breath-circle{ transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="8" stroke-dasharray="38 13" transform="rotate(-90 12 12)"/><path d="M12 8v4l2.6 1.6"/></svg>
+      </span>
+      <div>
+        <p class="brand-name">OMAD</p>
+        <p class="brand-sub" data-i18n="brandSub">단식 코치</p>
+      </div>
+    </div>
+    <button id="btnLang" class="lang-btn" type="button" aria-label="Switch language">🇺🇸 English</button>
+  </div>
+</div>
+
+<main class="layout">
+  <!-- ══════════ 단식 탭 ══════════ -->
+  <section id="tab-timer" class="tab-panel" role="tabpanel" aria-labelledby="navTimer">
+    <div class="plan-row">
+      <span id="planChip" class="plan-chip">16:8</span>
+      <button id="btnEditPlan" class="link-btn" type="button" data-i18n="editPlan">맞춤 플랜 다시 설정</button>
+    </div>
+    <div class="card proto-card">
+      <h2 class="card-title" data-i18n="protoTitle">단식 프로토콜</h2>
+      <div id="protoChips" class="chips" style="margin-top:10px"></div>
+      <div id="customRow" class="custom-row" hidden>
+        <label class="field"><span class="field-label" data-i18n="customHoursLabel">단식 시간 (1~72시간)</span>
+          <input id="customHours" class="input" type="number" inputmode="numeric" min="1" max="72" step="1" value="14">
+        </label>
+        <button id="customApply" class="btn btn-primary" type="button" data-i18n="customApply">적용</button>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="col">
+        <div class="card timer-card">
+          <div class="ring-wrap">
+            <svg class="ring" viewBox="0 0 280 280" aria-hidden="true">
+              <circle class="track" cx="140" cy="140" r="120"></circle>
+              <circle class="arc" id="ringArc" cx="140" cy="140" r="120" transform="rotate(-90 140 140)" stroke-dasharray="753.98" stroke-dashoffset="753.98"></circle>
+            </svg>
+            <div class="ring-center">
+              <p id="ringLabel" class="ring-label">남은 단식 시간</p>
+              <p id="ringTime" class="ring-time">16:00:00</p>
+              <p id="ringSub" class="ring-sub">16:8 · 16시간 단식 · 8시간 식사</p>
+            </div>
+          </div>
+          <p id="elapsedLine" class="elapsed-line" hidden></p>
+          <div class="phase-now">
+            <div class="phase-now-head">
+              <p class="phase-now-label" data-i18n="nowBody">지금 몸 상태</p>
+              <span id="phasePill" class="phase-pill">1 / 5</span>
+            </div>
+            <p id="phaseNowName" class="phase-now-name"></p>
+            <p id="phaseNowDesc" class="phase-now-desc"></p>
+          </div>
+          <p id="circadianBadge" class="tip-badge"></p>
+          <div id="timerActions" class="timer-actions"></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card phases-card">
+          <h2 class="card-title" data-i18n="phasesTitle">단식 5단계 몸 상태</h2>
+          <p class="card-desc" data-i18n="phasesLead">단식 시간이 쌓이면 몸에서 일어나는 변화예요. 개인차가 있어요.</p>
+          <ol id="phaseList" class="phase-list"></ol>
+        </div>
+        <div class="card sos-card">
+          <h2 class="card-title" data-i18n="sosTitle">야식·간식이 당길 때</h2>
+          <p class="card-desc" data-i18n="sosLead">버튼을 누르면 60초 호흡과 물 한 잔으로 넘길 수 있어요.</p>
+          <button id="btnSos" class="btn btn-soft btn-block" type="button">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>
+            <span data-i18n="sosBtn">SOS · 지금 배고파요</span>
+          </button>
+          <div class="sos-stats">
+            <div class="stat"><span class="stat-label" data-i18n="sosTodayLabel">오늘 참은 횟수</span><span id="sosTodayVal" class="stat-val">0번</span></div>
+            <div class="stat"><span class="stat-label" data-i18n="sosStreakLabel">연속 성공일</span><span id="sosStreakVal" class="stat-val">0일</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 기록 탭 ══════════ -->
+  <section id="tab-log" class="tab-panel" role="tabpanel" aria-labelledby="navLog" hidden>
+    <h1 class="page-title" data-i18n="logTitle">오늘의 기록</h1>
+    <p class="page-lead" data-i18n="logLead">물, 한 끼 단백질, 체중을 남겨 두면 매일의 변화가 보여요.</p>
+    <div class="grid-2">
+      <div class="card" id="waterCard">
+        <h2 class="card-title" data-i18n="waterTitle">물 섭취</h2>
+        <p id="waterSub" class="card-desc"></p>
+        <p class="figure" style="margin-top:10px"><span id="waterNow">0</span><span class="unit"> / <span id="waterGoal">2,000</span> ml</span></p>
+        <div class="bar"><div id="waterBar" class="bar-fill"></div></div>
+        <div class="quick-row">
+          <button class="btn" type="button" data-water="250">+250ml</button>
+          <button class="btn" type="button" data-water="500">+500ml</button>
+          <button class="btn" type="button" data-water="-250">−250ml</button>
+        </div>
+      </div>
+
+      <div class="card" id="proteinCard">
+        <h2 class="card-title" data-i18n="protTitle">OMAD 한 끼 단백질</h2>
+        <p id="protTargetLine" class="card-desc"></p>
+        <button id="protDone" class="check-btn" type="button" role="checkbox" aria-checked="false" style="margin-top:12px">
+          <span class="check-box" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+          <span data-i18n="protDoneLabel">오늘 한 끼 단백질 챙김</span>
+        </button>
+        <label class="field"><span class="field-label" data-i18n="protGLabel">먹은 단백질 (g)</span>
+          <input id="protG" class="input" type="number" inputmode="numeric" min="0" max="400" step="1" placeholder="예: 60">
+        </label>
+        <label class="field"><span class="field-label" data-i18n="protMemoLabel">오늘 한 끼 메모</span>
+          <input id="protMemo" class="input" type="text" maxlength="120" data-i18n-ph="protMemoPh" placeholder="예: 닭가슴살 200g, 계란 3개, 샐러드">
+        </label>
+        <div class="score-row"><span data-i18n="protScoreLabel">단백질 스코어</span><b id="protScore">0%</b></div>
+        <div class="bar"><div id="protBar" class="bar-fill"></div></div>
+        <div class="btn-row">
+          <button id="protSave" class="btn btn-primary" type="button" data-i18n="protSave">한 끼 기록 저장</button>
+          <button id="protAi" class="btn" type="button" data-i18n="protAi">AI 피드백 받기</button>
+        </div>
+        <p id="protFeedback" class="feedback" aria-live="polite"></p>
+        <p id="protAiHint" class="hint" data-i18n="protAiHint">Gemini 키를 설정에 넣으면 AI 피드백을 받을 수 있어요.</p>
+      </div>
+
+      <div class="card" id="weightCard">
+        <h2 class="card-title" data-i18n="weightTitle">체중 기록</h2>
+        <div class="weight-row" style="margin-top:12px">
+          <label class="field"><span class="field-label" data-i18n="weightTodayLabel">오늘 체중 (kg)</span>
+            <input id="weightInput" class="input" type="number" inputmode="decimal" min="30" max="250" step="0.1" placeholder="예: 72.4">
+          </label>
+          <button id="weightSave" class="btn btn-primary" type="button" data-i18n="weightSave">기록</button>
+        </div>
+        <label class="field"><span class="field-label" data-i18n="weightGoalLabel">목표 체중 (kg)</span>
+          <input id="goalWeightInput" class="input" type="number" inputmode="decimal" min="30" max="250" step="0.1" placeholder="예: 68">
+        </label>
+        <p id="weightDelta" class="weight-delta" data-empty="true"></p>
+        <div class="chart-wrap">
+          <svg id="weightChart" class="chart" viewBox="0 0 320 160" role="img" aria-label="체중 추이 그래프" hidden></svg>
+          <p id="weightEmpty" class="chart-empty" data-i18n="weightEmpty">체중을 두 번 이상 기록하면 여기에 추이가 그려져요.</p>
+        </div>
+      </div>
+
+      <div class="card" id="heatCard">
+        <h2 class="card-title" data-i18n="heatTitle">28일 기록</h2>
+        <div id="heatmap" class="heatmap"></div>
+        <div class="heat-legend">
+          <span><i class="legend-swatch"></i><span data-i18n="heatLegendDone">단식 완료</span></span>
+          <span><i class="legend-swatch soft"></i><span data-i18n="heatLegendSos">야식 참기</span></span>
+        </div>
+        <p id="heatStats" class="heat-stats"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 근거 탭 ══════════ -->
+  <section id="tab-science" class="tab-panel" role="tabpanel" aria-labelledby="navScience" hidden>
+    <h1 class="page-title" data-i18n="sciTitle">논문으로 보는 근거</h1>
+    <p class="page-lead" data-i18n="sciLead">앱의 5단계 몸 상태와 생체리듬 팁은 아래 연구들을 참고해 만들었어요. 개인마다 몸 상태는 달라요.</p>
+    <article class="card paper">
+      <p class="paper-meta" data-i18n="p1meta">2025. 05 · The Journal of Physiology · PMID 40345145</p>
+      <h2 data-i18n="p1title">Intermittent time-restricted eating may increase autophagic flux in humans: an exploratory analysis</h2>
+      <p class="sum" data-i18n="p1sum">비만 성인 121명을 6개월간 표준 관리·칼로리 제한·간헐적 시간제한식(iTRE)으로 나눠 비교했어요. iTRE군에서 자가포식 흐름(autophagic flux)이 표준 관리군보다 유의하게 늘었습니다(P=0.04, 사후 분석).</p>
+      <a href="https://pubmed.ncbi.nlm.nih.gov/40345145/" target="_blank" rel="noopener" data-i18n="viewPubmed">PubMed에서 보기</a>
+    </article>
+    <article class="card paper">
+      <p class="paper-meta" data-i18n="p2meta">2024 · iScience 27(2):109000 · PMC10865403</p>
+      <h2 data-i18n="p2title">Time-restricted eating improves health because of energy deficit and circadian rhythm: A systematic review and meta-analysis</h2>
+      <p class="sum" data-i18n="p2sum">과체중·비만 성인 대상 시간제한식(TRE) 임상시험을 모아 메타분석했어요. 체중, 복부둘레, 공복혈당, HbA1c가 좋아졌고, 그 효과가 에너지 적자와 생체리듬에서 왔다고 설명합니다.</p>
+      <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10865403/" target="_blank" rel="noopener" data-i18n="viewPmc">PMC에서 보기</a>
+    </article>
+    <article class="card paper">
+      <p class="paper-meta" data-i18n="p3meta">2023 · BioScience Trends · PMID 37722875</p>
+      <h2 data-i18n="p3title">A circadian rhythm-restricted diet regulates autophagy to improve cognitive function and prolong lifespan</h2>
+      <p class="sum" data-i18n="p3sum">아침을 거르거나 늦게 먹고 과식하는 습관은 대사에 나쁘고, 생체리듬에 맞춘 식사는 AMPK·mTOR·케톤체 같은 경로를 거쳐 자가포식을 돕는다고 정리했어요. 그래서 이 앱은 낮 시간대 식사 창을 권장합니다.</p>
+      <a href="https://pubmed.ncbi.nlm.nih.gov/37722875/" target="_blank" rel="noopener" data-i18n="viewPubmed">PubMed에서 보기</a>
+    </article>
+    <div class="disclaimer">
+      <h2 data-i18n="disclaimerTitle">의료 면책 고지</h2>
+      <p data-i18n="disclaimerBody">이 앱은 건강 관리 보조용이며 의학적 진단·치료·처방이 아닙니다. 당뇨·저혈당·임신·수유·저체중·섭식장애·만성질환이 있거나 약을 복용 중이라면 단식을 시작하기 전에 반드시 전문의와 상담하세요. 어지럼증, 가슴 두근거림, 심한 피로가 느껴지면 즉시 단식을 멈추고 드세요.</p>
+    </div>
+  </section>
+
+  <!-- ══════════ 설정 탭 ══════════ -->
+  <section id="tab-settings" class="tab-panel" role="tabpanel" aria-labelledby="navSettings" hidden>
+    <h1 class="page-title" data-i18n="setTitle">설정</h1>
+    <div class="card" style="margin-top:8px">
+      <h2 class="card-title" data-i18n="setPlanTitle">내 맞춤 플랜</h2>
+      <div class="plan-box" style="margin-top:10px">
+        <p id="planMain" class="plan-main"></p>
+        <p id="planSub" class="plan-sub"></p>
+      </div>
+      <div class="set-actions">
+        <button id="btnEditPlan2" class="btn btn-soft btn-block" type="button" data-i18n="editPlan">맞춤 플랜 다시 설정</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="set-row">
+        <div><p class="set-title" data-i18n="setTtsTitle">음성 안내</p><p class="set-desc" data-i18n="setTtsDesc">단식 시작·완료, 단계 진입, SOS 응원을 소리로 알려 드려요.</p></div>
+        <button id="ttsSwitch" class="switch" type="button" role="switch" aria-checked="true" aria-label="Voice guidance"><span class="knob"></span></button>
+      </div>
+      <div class="set-row">
+        <div><p class="set-title" data-i18n="setLangTitle">언어</p><p class="set-desc" data-i18n="setLangDesc">한국어와 English를 한 번에 바꿔요.</p></div>
+        <button id="setLangBtn" class="btn btn-sm" type="button">🇺🇸 English</button>
+      </div>
+      <div class="set-row" style="display:block">
+        <p class="set-title" data-i18n="setKeyTitle">Gemini API 키 (선택)</p>
+        <p class="set-desc" data-i18n="setKeyDesc">한 끼 식단 피드백에만 써요. 키는 이 기기에만 저장되고, AI 피드백을 누를 때만 Google Gemini로 직접 전송돼요.</p>
+        <label class="sr" for="keyInput" data-i18n="setKeyTitle">Gemini API 키</label>
+        <input id="keyInput" class="input" type="password" autocomplete="off" data-i18n-ph="setKeyPh" placeholder="AIza..." style="margin-top:8px">
+        <div class="btn-row">
+          <button id="keySave" class="btn btn-primary" type="button" data-i18n="setKeySave">키 저장</button>
+          <button id="keyClear" class="btn" type="button" data-i18n="setKeyClear">키 삭제</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title" data-i18n="privacyTitle">개인정보 처리 안내</h2>
+      <p class="notice" style="margin-top:8px" data-i18n="privacyBody">입력한 단식·물·단백질·체중 기록은 모두 이 기기의 브라우저 저장소(localStorage)에만 저장되며 외부 서버로 전송되지 않습니다. 회원가입·계정·추적이 없습니다. Gemini API 키를 직접 넣은 경우에만 'AI 피드백 받기'를 누를 때 식단 메모가 Google Gemini API로 전송됩니다. 그 밖의 다른 외부 전송은 없습니다.</p>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title" data-i18n="disclaimerTitle">의료 면책 고지</h2>
+      <p class="notice" style="margin-top:8px" data-i18n="disclaimerBody">이 앱은 건강 관리 보조용이며 의학적 진단·치료·처방이 아닙니다. 당뇨·저혈당·임신·수유·저체중·섭식장애·만성질환이 있거나 약을 복용 중이라면 단식을 시작하기 전에 반드시 전문의와 상담하세요. 어지럼증, 가슴 두근거림, 심한 피로가 느껴지면 즉시 단식을 멈추고 드세요.</p>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title" data-i18n="setAboutTitle">앱 정보</h2>
+      <p class="notice" style="margin-top:8px" data-i18n="setAboutBody">OMAD · 단식 코치 v1.0 · 구독료 0원 · 기록은 이 기기에만 저장됩니다.</p>
+      <p class="about-url" style="margin-top:4px">https://hakmin0509.github.io/fasting-coach/</p>
+      <div class="set-actions">
+        <a class="btn btn-soft btn-block" href="./intro.html" data-i18n="setIntroLink">소개 페이지 보기</a>
+        <button id="btnInstall" class="btn btn-block" type="button" hidden data-i18n="setInstall">앱으로 설치</button>
+        <button id="btnReset" class="btn btn-ghost btn-block" type="button" data-i18n="setReset" style="color:var(--bad)">모든 기록 지우기</button>
+      </div>
+      <div id="resetConfirm" class="reset-confirm" hidden>
+        <p data-i18n="setResetConfirm">정말 지울까요? 되돌릴 수 없어요.</p>
+        <div class="btn-row">
+          <button id="resetYes" class="btn" type="button" style="background:var(--bad);color:#fff" data-i18n="setResetYes">지우기</button>
+          <button id="resetNo" class="btn" type="button" data-i18n="setResetNo">취소</button>
+        </div>
+      </div>
+      <p class="hint" data-i18n="setInstallHint">홈 화면에 추가하면 앱처럼 열려요. 브라우저 메뉴에서 '홈 화면에 추가'를 고르세요.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="주요 화면">
+  <div class="tabbar-in" role="tablist">
+    <button id="navTimer" class="tab-btn" role="tab" type="button" data-tab="timer" aria-selected="true" aria-controls="tab-timer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.6 1.7M9 2.5h6"/></svg>
+      <span data-i18n="navTimer">단식</span>
+    </button>
+    <button id="navLog" class="tab-btn" role="tab" type="button" data-tab="log" aria-selected="false" aria-controls="tab-log">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5z"/><path d="M8.5 9h7M8.5 13h7M8.5 17h4"/></svg>
+      <span data-i18n="navLog">기록</span>
+    </button>
+    <button id="navScience" class="tab-btn" role="tab" type="button" data-tab="science" aria-selected="false" aria-controls="tab-science">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5A2.5 2.5 0 017.5 3H19v15H7.5A2.5 2.5 0 005 20.5z"/><path d="M5 20.5A2.5 2.5 0 017.5 18H19v3H7.5A2.5 2.5 0 015 20.5zM9.5 7.5h5M9.5 11h5"/></svg>
+      <span data-i18n="navScience">근거</span>
+    </button>
+    <button id="navSettings" class="tab-btn" role="tab" type="button" data-tab="settings" aria-selected="false" aria-controls="tab-settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 13.5l1.5 1.2-1.8 3.1-1.9-.6a7.6 7.6 0 01-2.2 1.3L14.6 21h-3.6l-.4-2.5a7.6 7.6 0 01-2.2-1.3l-1.9.6-1.8-3.1 1.5-1.2a7.8 7.8 0 010-2.6L4.7 9.7l1.8-3.1 1.9.6a7.6 7.6 0 012.2-1.3L11 3.4h3.6l.4 2.5a7.6 7.6 0 012.2 1.3l1.9-.6 1.8 3.1-1.5 1.2a7.8 7.8 0 010 2.6z"/></svg>
+      <span data-i18n="navSettings">설정</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ══════════ 온보딩 모달 ══════════ -->
+<div id="modalOnboard" class="modal" role="dialog" aria-modal="true" aria-labelledby="obTitle" hidden>
+  <div class="modal-card">
+    <h2 id="obTitle" data-i18n="obTitle">30초 맞춤 플랜</h2>
+    <p class="modal-lead" data-i18n="obLead">목표와 식사 시간만 고르면 단식 시간표와 하루 단백질 목표를 바로 정해 드려요.</p>
+    <fieldset>
+      <legend data-i18n="obGoalLegend">목표</legend>
+      <div class="chips" id="obGoal">
+        <button class="chip" type="button" data-goal="weight" aria-pressed="true" data-i18n="goalWeight">체중 감량</button>
+        <button class="chip" type="button" data-goal="metabolic" aria-pressed="false" data-i18n="goalMetabolic">대사·혈당 관리</button>
+        <button class="chip" type="button" data-goal="autophagy" aria-pressed="false" data-i18n="goalAutophagy">집중력·자가포식</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend data-i18n="obMealLegend">선호 식사 시간</legend>
+      <div class="chips" id="obMeal">
+        <button class="chip" type="button" data-meal="day" aria-pressed="true" data-i18n="mealDay">낮 중심 (추천)</button>
+        <button class="chip" type="button" data-meal="evening" aria-pressed="false" data-i18n="mealEvening">저녁 중심</button>
+      </div>
+    </fieldset>
+    <label class="field"><span class="field-label" data-i18n="obWeightLabel">체중 (kg)</span>
+      <input id="obWeight" class="input" type="number" inputmode="decimal" min="30" max="250" step="0.1" value="70">
+    </label>
+    <div class="plan-result" aria-live="polite">
+      <p id="obRecTitle" class="rec-title"></p>
+      <p id="obRecMeta" class="rec-meta"></p>
+      <p id="obRecNote" class="rec-note"></p>
+    </div>
+    <div class="modal-actions">
+      <button id="obApply" class="btn btn-primary btn-block" type="button" data-i18n="obApply">이 플랜으로 시작</button>
+      <button id="obClose" class="btn btn-ghost btn-block" type="button" data-i18n="obClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 시작 시각 수정 모달 ══════════ -->
+<div id="modalEdit" class="modal" role="dialog" aria-modal="true" aria-labelledby="editTitle" hidden>
+  <div class="modal-card">
+    <h2 id="editTitle" data-i18n="editTitle">아까부터 시작했어요</h2>
+    <p class="modal-lead" data-i18n="editLead">실제로 단식하기 시작한 시각을 알려 주세요. 남은 시간과 몸 상태를 다시 계산해요.</p>
+    <fieldset>
+      <legend data-i18n="editQuickLabel">아까부터</legend>
+      <div class="ago-chips" id="agoChips"></div>
+    </fieldset>
+    <label class="field"><span class="field-label" data-i18n="editCustomLabel">정확한 시각</span>
+      <input id="editStartAt" class="input" type="datetime-local">
+    </label>
+    <p id="editError" class="hint" style="color:var(--bad)" hidden></p>
+    <div class="modal-actions">
+      <button id="editApply" class="btn btn-primary btn-block" type="button" data-i18n="editApply">적용</button>
+      <button id="editClose" class="btn btn-ghost btn-block" type="button" data-i18n="editClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ SOS 모달 ══════════ -->
+<div id="modalSos" class="modal" role="dialog" aria-modal="true" aria-labelledby="sosmTitle" hidden>
+  <div class="modal-card sos-modal">
+    <h2 id="sosmTitle" data-i18n="sosmTitle">잠깐, 60초만 숨을 고르세요</h2>
+    <p class="modal-lead" data-i18n="sosmLead">배고픔은 대개 15~20분이면 지나가요.</p>
+    <div class="breath-wrap">
+      <div id="breathCircle" class="breath-circle" aria-hidden="true"></div>
+      <p id="breathCount" class="breath-count">60</p>
+    </div>
+    <p id="breathCue" class="breath-cue" aria-live="polite"></p>
+    <div class="sos-water">
+      <span data-i18n="sosWaterText">물 한 잔 250ml를 먼저 마셔 보세요</span>
+      <button id="sosWater" class="btn btn-sm" type="button" data-i18n="sosWaterBtn">+250ml 마셨어요</button>
+    </div>
+    <p id="sosCheer" class="sos-cheer"></p>
+    <div class="modal-actions">
+      <button id="sosResisted" class="btn btn-primary btn-block" type="button" data-i18n="sosResisted">방금 참았어요!</button>
+      <button id="sosClose" class="btn btn-ghost btn-block" type="button" data-i18n="sosClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ 인증 카드 모달 ══════════ -->
+<div id="modalCert" class="modal" role="dialog" aria-modal="true" aria-labelledby="certTitle" hidden>
+  <div class="modal-card cert-modal">
+    <h2 id="certTitle" data-i18n="certTitle">오늘의 단식 인증 카드</h2>
+    <p class="modal-lead" data-i18n="certLead">1080×1350 · 인스타그램·스레드에 올리기 좋은 크기</p>
+    <img id="certPreview" class="cert-preview" alt="오늘의 단식 인증 카드 미리보기" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1080' height='1350'/%3E">
+    <div class="modal-actions">
+      <a id="certDownload" class="btn btn-primary btn-block" download="omad-fasting-card.png" data-i18n="certDownload">PNG로 저장</a>
+      <button id="certShare" class="btn btn-block" type="button" data-i18n="certShare">공유하기</button>
+      <button id="certClose" class="btn btn-ghost btn-block" type="button" data-i18n="certClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ══════════════════ 저장소 ══════════════════ */
+var K = {
+  plan: 'fc_plan_v1', fast: 'fc_fast_v1', hist: 'fc_hist_v1', water: 'fc_water_v1',
+  meals: 'fc_meals_v1', weights: 'fc_weights_v1', sos: 'fc_sos_v1',
+  lang: 'fc_lang_v1', tts: 'fc_tts_v1', key: 'fc_key_v1'
+};
+function rd(key, def){ try{ var v = localStorage.getItem(key); return v == null ? def : JSON.parse(v); }catch(e){ return def; } }
+function wr(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
+
+/* ══════════════════ 언어 사전 ══════════════════ */
+var DICT = {
+  ko: {
+    brandSub: '단식 코치',
+    navTimer: '단식', navLog: '기록', navScience: '근거', navSettings: '설정',
+    editPlan: '맞춤 플랜 다시 설정',
+    nowBody: '지금 몸 상태', phasesTitle: '단식 5단계 몸 상태',
+    phasesLead: '단식 시간이 쌓이면 몸에서 일어나는 변화예요. 개인차가 있어요.',
+    ph0_name: '혈당 소화', ph0_desc: '마지막 식사를 소화하며 혈당이 오르내려요.', ph0_range: '0–4시간',
+    ph1_name: '혈당·인슐린 안정', ph1_desc: '혈당과 인슐린이 내려가고 몸이 지방을 꺼낼 준비를 해요.', ph1_range: '4–12시간',
+    ph2_name: '지방 연소 시작', ph2_desc: '글리코겐이 줄고 지방을 에너지로 쓰기 시작해요.', ph2_range: '12–16시간',
+    ph3_name: '케토시스 가속', ph3_desc: '케톤체가 늘며 지방 연소가 빨라져요.', ph3_range: '16–18시간',
+    ph4_name: '자가포식 ON', ph4_desc: '세포가 낡은 성분을 정리하는 자가포식이 켜지는 구간이에요.', ph4_range: '18시간+',
+    ringLabelIdle: '단식 시간', ringLabelFasting: '남은 단식 시간', ringLabelEating: '식사 창 남은 시간',
+    ringIdleSub: '{p} · {h}시간 단식 · {e}시간 식사',
+    ringSubFasting: '{p} · 식사 창 {s}–{e}',
+    ringSubEating: '단식 완료 · 목표보다 +{t}',
+    elapsedFmt: '단식 경과 {t}',
+    circadianDay: '낮 시간대 식사 창 — 생체리듬에 가장 잘 맞아요.',
+    circadianEvening: '저녁 식사 창이면 최대한 이른 시간(오후 7시 전)에 드세요.',
+    btnStartNow: '지금부터 단식 시작', btnStartedAgo: '아까부터 시작했어요', btnEditStart: '시작 시간 수정',
+    btnEndEarly: '지금 단식 끝내기', btnMakeCert: '오늘의 단식 인증 카드 만들기', btnNewFast: '새 단식 시작',
+    completeBannerTitle: '단식 완료! {h}시간 채웠어요',
+    completeBannerSub: '식사 창이 {t} 뒤에 끝나요. 단백질부터 챙겨 드세요.',
+    sosTitle: '야식·간식이 당길 때', sosLead: '버튼을 누르면 60초 호흡과 물 한 잔으로 넘길 수 있어요.',
+    sosBtn: 'SOS · 지금 배고파요', sosTodayLabel: '오늘 참은 횟수', sosStreakLabel: '연속 성공일',
+    logTitle: '오늘의 기록', logLead: '물, 한 끼 단백질, 체중을 남겨 두면 매일의 변화가 보여요.',
+    waterTitle: '물 섭취', waterGoalFmt: '목표 {g} ml', waterDone: '물 섭취 목표를 채웠어요.',
+    protTitle: 'OMAD 한 끼 단백질', protTargetFmt: '권장 {g}g · 체중 {w}kg × 1.2g',
+    protDoneLabel: '오늘 한 끼 단백질 챙김', protGLabel: '먹은 단백질 (g)', protMemoLabel: '오늘 한 끼 메모',
+    protMemoPh: '예: 닭가슴살 200g, 계란 3개, 샐러드', protScoreLabel: '단백질 스코어',
+    protSave: '한 끼 기록 저장', protAi: 'AI 피드백 받기',
+    protAiHint: 'Gemini 키를 설정에 넣으면 AI 피드백을 받을 수 있어요.',
+    scoreLow: '부족', scoreFair: '보통', scoreGood: '좋아요', scorePerfect: '완벽',
+    weightTitle: '체중 기록', weightTodayLabel: '오늘 체중 (kg)', weightGoalLabel: '목표 체중 (kg)',
+    weightSave: '기록', weightEmpty: '체중을 두 번 이상 기록하면 여기에 추이가 그려져요.',
+    weightToGoal: '목표까지 {d} kg', weightOverGoal: '목표보다 {d} kg 아래예요', weightReached: '목표 체중에 도달했어요!',
+    weightNoGoal: '목표 체중을 넣으면 목표와의 차이를 보여 드려요.', weightNoData: '오늘 체중을 기록해 보세요.',
+    heatTitle: '28일 기록', heatLegendDone: '단식 완료', heatLegendSos: '야식 참기',
+    heatStatDone: '단식 완료 {n}회', heatStatSos: '야식 참기 {n}회', heatStatStreak: '연속 {n}일',
+    sciTitle: '논문으로 보는 근거',
+    sciLead: '앱의 5단계 몸 상태와 생체리듬 팁은 아래 연구들을 참고해 만들었어요. 개인마다 몸 상태는 달라요.',
+    p1meta: '2025. 05 · The Journal of Physiology · PMID 40345145',
+    p1title: 'Intermittent time-restricted eating may increase autophagic flux in humans: an exploratory analysis',
+    p1sum: '비만 성인 121명을 6개월간 표준 관리·칼로리 제한·간헐적 시간제한식(iTRE)으로 나눠 비교했어요. iTRE군에서 자가포식 흐름(autophagic flux)이 표준 관리군보다 유의하게 늘었습니다(P=0.04, 사후 분석).',
+    p2meta: '2024 · iScience 27(2):109000 · PMC10865403',
+    p2title: 'Time-restricted eating improves health because of energy deficit and circadian rhythm: A systematic review and meta-analysis',
+    p2sum: '과체중·비만 성인 대상 시간제한식(TRE) 임상시험을 모아 메타분석했어요. 체중, 복부둘레, 공복혈당, HbA1c가 좋아졌고, 그 효과가 에너지 적자와 생체리듬에서 왔다고 설명합니다.',
+    p3meta: '2023 · BioScience Trends · PMID 37722875',
+    p3title: 'A circadian rhythm-restricted diet regulates autophagy to improve cognitive function and prolong lifespan',
+    p3sum: '아침을 거르거나 늦게 먹고 과식하는 습관은 대사에 나쁘고, 생체리듬에 맞춘 식사는 AMPK·mTOR·케톤체 같은 경로를 거쳐 자가포식을 돕는다고 정리했어요. 그래서 이 앱은 낮 시간대 식사 창을 권장합니다.',
+    viewPubmed: 'PubMed에서 보기', viewPmc: 'PMC에서 보기',
+    disclaimerTitle: '의료 면책 고지',
+    disclaimerBody: '이 앱은 건강 관리 보조용이며 의학적 진단·치료·처방이 아닙니다. 당뇨·저혈당·임신·수유·저체중·섭식장애·만성질환이 있거나 약을 복용 중이라면 단식을 시작하기 전에 반드시 전문의와 상담하세요. 어지럼증, 가슴 두근거림, 심한 피로가 느껴지면 즉시 단식을 멈추고 드세요.',
+    setTitle: '설정', setPlanTitle: '내 맞춤 플랜',
+    setTtsTitle: '음성 안내', setTtsDesc: '단식 시작·완료, 단계 진입, SOS 응원을 소리로 알려 드려요.',
+    setLangTitle: '언어', setLangDesc: '한국어와 English를 한 번에 바꿔요.',
+    setKeyTitle: 'Gemini API 키 (선택)',
+    setKeyDesc: '한 끼 식단 피드백에만 써요. 키는 이 기기에만 저장되고, AI 피드백을 누를 때만 Google Gemini로 직접 전송돼요.',
+    setKeyPh: 'AIza... 무료 키', setKeySave: '키 저장', setKeyClear: '키 삭제',
+    privacyTitle: '개인정보 처리 안내',
+    privacyBody: '입력한 단식·물·단백질·체중 기록은 모두 이 기기의 브라우저 저장소(localStorage)에만 저장되며 외부 서버로 전송되지 않습니다. 회원가입·계정·추적이 없습니다. Gemini API 키를 직접 넣은 경우에만 \'AI 피드백 받기\'를 누를 때 식단 메모가 Google Gemini API로 전송됩니다. 그 밖의 다른 외부 전송은 없습니다.',
+    setAboutTitle: '앱 정보', setAboutBody: 'OMAD · 단식 코치 v1.0 · 구독료 0원 · 기록은 이 기기에만 저장됩니다.',
+    setIntroLink: '소개 페이지 보기', setInstall: '앱으로 설치',
+    setReset: '모든 기록 지우기', setResetConfirm: '정말 지울까요? 되돌릴 수 없어요.', setResetYes: '지우기', setResetNo: '취소', setResetDone: '모든 기록을 지웠어요.',
+    setInstallHint: '홈 화면에 추가하면 앱처럼 열려요. 브라우저 메뉴에서 \'홈 화면에 추가\'를 고르세요.',
+    planMainFmt: '{p} 플랜', planMainCustom: '직접 설정 · {h}시간 단식',
+    planSubFmt: '{goal} · {meal} 식사 · 단백질 {g}g · 물 {w}ml',
+    goalWeight: '체중 감량', goalMetabolic: '대사·혈당 관리', goalAutophagy: '집중력·자가포식',
+    mealDay: '낮 중심 (추천)', mealEvening: '저녁 중심', mealDayShort: '낮 중심', mealEveningShort: '저녁 중심',
+    obTitle: '30초 맞춤 플랜', obLead: '목표와 식사 시간만 고르면 단식 시간표와 하루 단백질 목표를 바로 정해 드려요.',
+    obGoalLegend: '목표', obMealLegend: '선호 식사 시간', obWeightLabel: '체중 (kg)',
+    obRecTitle: '추천 플랜 · {p}', obRecMeta: '식사 창 {s}–{e} · 단백질 {g}g/일',
+    rec_w_d: '18시간 단식으로 매일 지방 연소 구간을 지나가요. 식사 창은 6시간, 낮에 몰아 드세요.',
+    rec_w_e: '16시간 단식을 저녁 식사 중심으로 맞춰요. 저녁은 최대한 이르게, 8시 전에 끝내요.',
+    rec_m_d: '아침 8시~오후 4시 식사 창. 생체리듬에 맞춘 이른 시간제한식(eTRE)이에요.',
+    rec_m_e: '12시~20시 식사 창으로 혈당 변동을 줄여요. 늦은 야식은 피하세요.',
+    rec_a_d: '20시간 단식으로 18시간 자가포식 구간까지 매일 닿아요. 식사 창은 4시간이에요.',
+    rec_a_e: '23:1 OMAD. 저녁 한 끼에 단백질을 몰아 담아 근손실을 막아요.',
+    obApply: '이 플랜으로 시작', obClose: '닫기',
+    editTitle: '아까부터 시작했어요', editLead: '실제로 단식하기 시작한 시각을 알려 주세요. 남은 시간과 몸 상태를 다시 계산해요.',
+    editQuickLabel: '아까부터', agoFmt: '{n}시간 전', editCustomLabel: '정확한 시각', editApply: '적용', editClose: '닫기',
+    editInvalid: '시작 시각은 지금보다 빨라야 해요.',
+    sosmTitle: '잠깐, 60초만 숨을 고르세요', sosmLead: '배고픔은 대개 15~20분이면 지나가요.',
+    breathIn: '코로 천천히 들이마시세요', breathOut: '입으로 길게 내쉬세요', breathDone: '60초 버텼어요. 잘했어요!',
+    sosWaterText: '물 한 잔 250ml를 먼저 마셔 보세요', sosWaterBtn: '+250ml 마셨어요',
+    sosCheer1: '야식은 5분만 지나면 생각이 작아져요.', sosCheer2: '지금 참은 게 내일 아침을 가볍게 해요.',
+    sosCheer3: '물 한 모금이면 배고픔이 절반은 가셔요.', sosCheer4: '지금의 1분이 케토시스를 한 걸음 앞당겨요.',
+    sosResisted: '방금 참았어요!', sosClose: '닫기',
+    certTitle: '오늘의 단식 인증 카드', certLead: '1080×1350 · 인스타그램·스레드에 올리기 좋은 크기',
+    certDownload: 'PNG로 저장', certShare: '공유하기', certClose: '닫기',
+    /* 토스트·음성 */
+    toastStarted: '단식 시작! 남은 시간을 세기 시작해요.', toastComplete: '단식 완료! 인증 카드를 만들어 보세요.',
+    toastEnded: '단식 기록을 저장했어요.', toastEndedEarly: '목표에는 못 미쳤지만 기록했어요. 내일 다시 이어가요.',
+    toastPhase: '{phase} 단계에 들어왔어요', toastPlan: '맞춤 플랜을 저장했어요.', toastStartEdited: '시작 시간을 바꿨어요.',
+    toastWaterGoal: '오늘 물 목표를 채웠어요!', toastWater: '+{n}ml 기록했어요.', toastWaterMinus: '{n}ml 줄였어요.',
+    toastMealSaved: '한 끼 기록을 저장했어요.', toastWeightSaved: '체중을 기록했어요.', toastKeySaved: '키를 저장했어요.', toastKeyCleared: '키를 삭제했어요.',
+    toastSos: '오늘 {n}번 참았어요 · 연속 {d}일', toastCopied: '카드 문구를 복사했어요. 저장한 이미지와 함께 올려 보세요.',
+    toastCertSaved: '인증 카드를 저장했어요.', toastShareNo: '공유를 지원하지 않는 브라우저예요. PNG로 저장해 올려 주세요.',
+    ttsStart: '단식을 시작합니다. {h}시간 뒤에 완료예요.', ttsComplete: '단식 완료! {h}시간을 채웠어요. 수고했어요.',
+    ttsPhase: '{phase} 단계에 들어왔어요.', ttsSos: '괜찮아요. 60초만 숨을 고르세요. 물 한 잔을 마셔 보세요.',
+    rulePerfect: '목표 단백질을 채웠어요. 근손실 걱정 없이 좋은 한 끼예요.',
+    ruleGood: '거의 다 왔어요. 두유나 그릭요거트 한 개면 목표를 채워요.',
+    ruleFair: '조금 부족해요. 계란·두부·닭가슴살처럼 단백질 반찬을 하나 더 챙겨요.',
+    ruleLow: '단백질이 많이 부족해요. 한 끼의 절반은 단백질로 채워요. 근손실을 막는 게 OMAD의 핵심이에요.',
+    ruleVeg: ' 채소가 들어가 좋아요.', ruleCarb: ' 밥·면·빵은 줄이고 단백질을 먼저 드세요.',
+    aiNeedKey: '설정에서 Gemini API 키를 먼저 넣어 주세요.', aiLoading: 'AI 코치가 한 끼를 살펴보는 중…',
+    aiFail: 'AI 피드백을 받지 못했어요. 잠시 뒤 다시 눌러 주세요.', aiBadKey: 'Gemini 키가 올바르지 않아요. 설정에서 키를 확인해 주세요.',
+    certHead: 'OMAD · FASTING COACH', certTitleKo: '오늘의 단식 인증', certTitleEn: 'FASTING COMPLETE',
+    certHoursUnit: '시간 단식', certStageLabel: '도달 단계', certStreakLabel: '연속 성공', certTotalLabel: '총 완료',
+    certDayUnit: '일', certCountUnit: '회', certFoot1: 'OMAD · 단식 코치 · 구독료 0원',
+    certFoot2: '건강 관리 보조용 · 의료 진단·치료가 아닙니다',
+    certShareText: '오늘 {h}시간 단식 완료! 도달 단계: {phase} · 연속 {d}일째',
+    dayUnit: '일', timeUnit: '번', countUnit: '회', unitHour: '시간', unitMin: '분',
+    customHoursLabel: '단식 시간 (1~72시간)', customApply: '적용', protoCustom: '직접 설정', protoTitle: '단식 프로토콜',
+    loading: '불러오는 중'
+  },
+  en: {
+    brandSub: 'Fasting Coach',
+    navTimer: 'Fast', navLog: 'Log', navScience: 'Science', navSettings: 'Settings',
+    editPlan: 'Reset my plan',
+    nowBody: 'Your body right now', phasesTitle: '5 stages of your fast',
+    phasesLead: 'What happens as fasting hours add up. Everyone is different.',
+    ph0_name: 'Digesting', ph0_desc: 'Your last meal is digesting and blood sugar rises and falls.', ph0_range: '0–4 h',
+    ph1_name: 'Blood sugar settles', ph1_desc: 'Blood sugar and insulin drop; your body gets ready to use stored fat.', ph1_range: '4–12 h',
+    ph2_name: 'Fat burning starts', ph2_desc: 'Glycogen runs low and your body starts burning fat for energy.', ph2_range: '12–16 h',
+    ph3_name: 'Ketosis accelerates', ph3_desc: 'Ketones rise and fat burning speeds up.', ph3_range: '16–18 h',
+    ph4_name: 'Autophagy ON', ph4_desc: 'Cellular cleanup (autophagy) switches on to clear out old parts.', ph4_range: '18 h+',
+    ringLabelIdle: 'Fasting time', ringLabelFasting: 'Fasting left', ringLabelEating: 'Eating window left',
+    ringIdleSub: '{p} · {h}h fast · {e}h eat',
+    ringSubFasting: '{p} · eat {s}–{e}',
+    ringSubEating: 'Fast complete · +{t} past goal',
+    elapsedFmt: 'Elapsed {t}',
+    circadianDay: 'Daytime eating window — best aligned with your circadian rhythm.',
+    circadianEvening: 'Evening window: eat as early as you can (before 7 pm).',
+    btnStartNow: 'Start fasting now', btnStartedAgo: 'I started earlier', btnEditStart: 'Edit start time',
+    btnEndEarly: 'End fast now', btnMakeCert: "Make today's fasting card", btnNewFast: 'Start a new fast',
+    completeBannerTitle: 'Fast complete! You hit {h} hours',
+    completeBannerSub: 'Eating window ends in {t}. Start with protein.',
+    sosTitle: 'When cravings hit', sosLead: 'Tap it for 60 seconds of breathing and a glass of water.',
+    sosBtn: "SOS · I'm hungry now", sosTodayLabel: 'Resisted today', sosStreakLabel: 'Day streak',
+    logTitle: "Today's log", logLead: 'Log water, your one-meal protein and weight to see the change.',
+    waterTitle: 'Water', waterGoalFmt: 'Goal {g} ml', waterDone: 'Water goal reached.',
+    protTitle: 'OMAD one-meal protein', protTargetFmt: 'Target {g}g · {w}kg weight × 1.2g',
+    protDoneLabel: "Protein covered in today's meal", protGLabel: 'Protein eaten (g)', protMemoLabel: 'Meal note',
+    protMemoPh: 'e.g. chicken breast 200g, 3 eggs, salad', protScoreLabel: 'Protein score',
+    protSave: 'Save meal', protAi: 'Get AI feedback',
+    protAiHint: 'Add a Gemini key in Settings to get AI feedback.',
+    scoreLow: 'Low', scoreFair: 'Fair', scoreGood: 'Good', scorePerfect: 'Perfect',
+    weightTitle: 'Weight', weightTodayLabel: "Today's weight (kg)", weightGoalLabel: 'Goal weight (kg)',
+    weightSave: 'Log', weightEmpty: 'Log your weight twice and the trend appears here.',
+    weightToGoal: '{d} kg to goal', weightOverGoal: '{d} kg below goal', weightReached: 'Goal weight reached!',
+    weightNoGoal: 'Set a goal weight to see the gap.', weightNoData: 'Log today’s weight.',
+    heatTitle: '28-day log', heatLegendDone: 'Fast done', heatLegendSos: 'Craving resisted',
+    heatStatDone: '{n} fasts done', heatStatSos: '{n} resisted', heatStatStreak: '{n}-day streak',
+    sciTitle: 'The evidence',
+    sciLead: 'The 5 body stages and circadian tip are based on the studies below. Every body is different.',
+    p1meta: 'May 2025 · The Journal of Physiology · PMID 40345145',
+    p1title: 'Intermittent time-restricted eating may increase autophagic flux in humans: an exploratory analysis',
+    p1sum: '121 adults with obesity were randomised to standard care, calorie restriction or intermittent fasting plus time-restricted eating (iTRE) for 6 months. Autophagic flux increased significantly in iTRE versus standard care (P = 0.04, post hoc).',
+    p2meta: '2024 · iScience 27(2):109000 · PMC10865403',
+    p2title: 'Time-restricted eating improves health because of energy deficit and circadian rhythm: A systematic review and meta-analysis',
+    p2sum: 'A meta-analysis of time-restricted eating trials in adults with overweight or obesity. Weight, waist circumference, fasting glucose and HbA1c improved, explained by energy deficit and circadian rhythm.',
+    p3meta: '2023 · BioScience Trends · PMID 37722875',
+    p3title: 'A circadian rhythm-restricted diet regulates autophagy to improve cognitive function and prolong lifespan',
+    p3sum: 'Skipping breakfast, eating late and overeating harm metabolism. A diet aligned with circadian rhythm supports autophagy through AMPK, mTOR and ketone pathways — which is why this app recommends a daytime eating window.',
+    viewPubmed: 'View on PubMed', viewPmc: 'View on PMC',
+    disclaimerTitle: 'Medical disclaimer',
+    disclaimerBody: 'This app is a wellness aid, not medical diagnosis, treatment or prescription. If you have diabetes, hypoglycemia, are pregnant or breastfeeding, underweight, have an eating disorder or a chronic condition, or take medication, talk to your doctor before fasting. Stop fasting and eat if you feel dizzy, have palpitations or feel severely fatigued.',
+    setTitle: 'Settings', setPlanTitle: 'My plan',
+    setTtsTitle: 'Voice guidance', setTtsDesc: 'Speaks when you start, finish, reach a new stage, and during SOS.',
+    setLangTitle: 'Language', setLangDesc: 'Switch between 한국어 and English in one tap.',
+    setKeyTitle: 'Gemini API key (optional)',
+    setKeyDesc: 'Used only for meal feedback. The key stays on this device and is sent directly to Google Gemini only when you tap AI feedback.',
+    setKeyPh: 'AIza... free key', setKeySave: 'Save key', setKeyClear: 'Remove key',
+    privacyTitle: 'Privacy',
+    privacyBody: 'Your fasting, water, protein and weight records are stored only in this device’s browser storage (localStorage) and are never sent to a server. No sign-up, account or tracking. Only if you enter a Gemini API key, your meal note is sent to the Google Gemini API when you tap AI feedback. Nothing else leaves your device.',
+    setAboutTitle: 'About', setAboutBody: 'OMAD · Fasting Coach v1.0 · Free, no subscription · Records stay on this device.',
+    setIntroLink: 'Open intro page', setInstall: 'Install app',
+    setReset: 'Erase all data', setResetConfirm: 'Really erase everything? This cannot be undone.', setResetYes: 'Erase', setResetNo: 'Cancel', setResetDone: 'All data erased.',
+    setInstallHint: "Add to Home Screen to open it like an app. Choose 'Add to Home screen' in your browser menu.",
+    planMainFmt: '{p} plan', planMainCustom: 'Custom · {h}h fast',
+    planSubFmt: '{goal} · {meal} meals · protein {g}g · water {w}ml',
+    goalWeight: 'Weight loss', goalMetabolic: 'Metabolic & blood sugar', goalAutophagy: 'Focus & autophagy',
+    mealDay: 'Daytime (recommended)', mealEvening: 'Evening', mealDayShort: 'Daytime', mealEveningShort: 'Evening',
+    obTitle: 'Your plan in 30 seconds', obLead: "Pick a goal and when you like to eat — we'll set your fasting schedule and daily protein target.",
+    obGoalLegend: 'Goal', obMealLegend: 'Preferred meal time', obWeightLabel: 'Weight (kg)',
+    obRecTitle: 'Recommended · {p}', obRecMeta: 'Eat {s}–{e} · protein {g}g/day',
+    rec_w_d: 'An 18-hour fast takes you through the fat-burning stage every day. Keep the 6-hour eating window in daytime.',
+    rec_w_e: 'A 16-hour fast built around dinner. Make dinner as early as you can, before 8 pm.',
+    rec_m_d: 'Eating window 8 am–4 pm. Early time-restricted eating aligned with your circadian rhythm.',
+    rec_m_e: 'Eating window 12–8 pm to smooth blood sugar swings. Skip late-night snacks.',
+    rec_a_d: 'A 20-hour fast reaches the 18-hour autophagy stage every day. Eating window is 4 hours.',
+    rec_a_e: '23:1 OMAD. Put your protein into that one dinner to protect muscle.',
+    obApply: 'Use this plan', obClose: 'Close',
+    editTitle: 'I started earlier', editLead: 'Tell me when you actually started. Remaining time and body stage recalculate.',
+    editQuickLabel: 'Started', agoFmt: '{n} h ago', editCustomLabel: 'Exact time', editApply: 'Apply', editClose: 'Close',
+    editInvalid: 'Start time must be earlier than now.',
+    sosmTitle: 'Hold on — breathe for 60 seconds', sosmLead: 'Hunger usually passes in 15–20 minutes.',
+    breathIn: 'Breathe in slowly through your nose', breathOut: 'Breathe out slowly through your mouth', breathDone: '60 seconds done. Well done!',
+    sosWaterText: 'Drink a glass of water (250ml) first', sosWaterBtn: 'I drank 250ml',
+    sosCheer1: 'A craving gets smaller after 5 minutes.', sosCheer2: 'What you resist now makes tomorrow morning lighter.',
+    sosCheer3: 'A sip of water takes half the edge off.', sosCheer4: 'This minute brings ketosis a step closer.',
+    sosResisted: 'I resisted!', sosClose: 'Close',
+    certTitle: "Today's fasting card", certLead: '1080×1350 — ready for Instagram and Threads',
+    certDownload: 'Download PNG', certShare: 'Share', certClose: 'Close',
+    toastStarted: 'Fast started. Counting down.', toastComplete: 'Fast complete! Make your card.',
+    toastEnded: 'Fast saved.', toastEndedEarly: 'Logged under goal. Pick it up again tomorrow.',
+    toastPhase: "You've entered: {phase}", toastPlan: 'Plan saved.', toastStartEdited: 'Start time updated.',
+    toastWaterGoal: 'Water goal reached!', toastWater: '+{n}ml logged.', toastWaterMinus: '{n}ml removed.',
+    toastMealSaved: 'Meal saved.', toastWeightSaved: 'Weight logged.', toastKeySaved: 'Key saved.', toastKeyCleared: 'Key removed.',
+    toastSos: 'Resisted {n} time(s) today · {d}-day streak', toastCopied: 'Caption copied. Post it with your saved image.',
+    toastCertSaved: 'Card saved.', toastShareNo: 'Sharing is not supported here. Download the PNG and post it.',
+    ttsStart: 'Fasting started. Complete in {h} hours.', ttsComplete: 'Fast complete! You hit {h} hours. Well done.',
+    ttsPhase: "You've entered {phase}.", ttsSos: 'It is okay. Breathe for 60 seconds and drink a glass of water.',
+    rulePerfect: 'You hit your protein target. A great meal that protects muscle.',
+    ruleGood: 'Almost there. One soy milk or Greek yogurt closes the gap.',
+    ruleFair: 'A little short. Add one protein side such as eggs, tofu or chicken.',
+    ruleLow: 'Protein is well short. Fill half the meal with protein — protecting muscle is the core of OMAD.',
+    ruleVeg: ' Good that vegetables are in.', ruleCarb: ' Cut back on rice, noodles and bread; eat protein first.',
+    aiNeedKey: 'Add a Gemini API key in Settings first.', aiLoading: 'AI coach is looking at your meal…',
+    aiFail: 'Could not get AI feedback. Try again in a moment.', aiBadKey: 'That Gemini key is not valid. Check it in Settings.',
+    certHead: 'OMAD · FASTING COACH', certTitleKo: '오늘의 단식 인증', certTitleEn: 'FASTING COMPLETE',
+    certHoursUnit: 'hour fast', certStageLabel: 'Reached stage', certStreakLabel: 'Streak', certTotalLabel: 'Total done',
+    certDayUnit: 'd', certCountUnit: '×', certFoot1: 'OMAD · Fasting Coach · 0 won, no subscription',
+    certFoot2: 'Wellness aid only · Not medical advice',
+    certShareText: 'Completed a {h}-hour fast today! Stage: {phase} · {d}-day streak',
+    dayUnit: 'd', timeUnit: '×', countUnit: '×', unitHour: 'h', unitMin: 'm',
+    customHoursLabel: 'Fasting hours (1–72)', customApply: 'Apply', protoCustom: 'Custom', protoTitle: 'Fasting protocol',
+    loading: 'Loading'
+  }
+};
+
+var lang = rd(K.lang, 'ko'); if(lang !== 'ko' && lang !== 'en') lang = 'ko';
+function t(key, vars){
+  var s = (DICT[lang] && DICT[lang][key]);
+  if(s == null) s = (DICT.ko[key] != null ? DICT.ko[key] : key);
+  if(vars){ s = s.replace(/\{(\w+)\}/g, function(m, k){ return vars[k] != null ? vars[k] : m; }); }
+  return s;
+}
+
+/* ══════════════════ 상태 ══════════════════ */
+var DEFAULT_PLAN = { goal:'weight', mealTime:'day', protocol:'16:8', fastHours:16, eatStart:12, eatEnd:20,
+  weightKg:70, proteinTargetG:84, waterGoalMl:2000, goalWeightKg:null, onboarded:false, customHours:14 };
+var plan = Object.assign({}, DEFAULT_PLAN, rd(K.plan, {}));
+var session = rd(K.fast, null);
+var history = rd(K.hist, []); if(!Array.isArray(history)) history = [];
+var water = rd(K.water, null);
+var meals = rd(K.meals, {}); if(!meals || typeof meals !== 'object') meals = {};
+var weights = rd(K.weights, []); if(!Array.isArray(weights)) weights = [];
+var sosList = rd(K.sos, []); if(!Array.isArray(sosList)) sosList = [];
+var ttsOn = rd(K.tts, '1') !== '0';
+var apiKey = rd(K.key, '') || '';
+var lastPhase = null;
+var activeTab = 'timer';
+var deferredInstall = null;
+
+/* ══════════════════ 유틸 ══════════════════ */
+function $(id){ return document.getElementById(id); }
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function dateKey(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function todayKey(){ return dateKey(new Date()); }
+function fmtHMS(ms){
+  var s = Math.max(0, Math.floor(ms / 1000));
+  return pad2(Math.floor(s / 3600)) + ':' + pad2(Math.floor((s % 3600) / 60)) + ':' + pad2(s % 60);
+}
+function fmtClock(ms){ var d = new Date(ms); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function fmtDur(ms){
+  var m = Math.max(0, Math.round(ms / 60000)); var h = Math.floor(m / 60), mm = m % 60;
+  if(lang === 'ko') return h ? (h + '시간' + (mm ? ' ' + mm + '분' : '')) : (mm + '분');
+  return h ? (h + 'h' + (mm ? ' ' + mm + 'm' : '')) : (mm + 'm');
+}
+function fmtNum(n){ return Number(n || 0).toLocaleString(lang === 'ko' ? 'ko-KR' : 'en-US'); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function savePlan(){ wr(K.plan, plan); }
+function saveHist(){ if(history.length > 500) history = history.slice(-500); wr(K.hist, history); }
+function saveSos(){ if(sosList.length > 1000) sosList = sosList.slice(-1000); wr(K.sos, sosList); }
+
+function phaseFor(hours){
+  if(hours < 4) return 0; if(hours < 12) return 1; if(hours < 16) return 2; if(hours < 18) return 3; return 4;
+}
+function protoLabel(){
+  if(plan.protocol === 'custom') return t('protoCustom') + ' ' + plan.fastHours + 'h';
+  return plan.protocol;
+}
+
+/* ══════════════════ 토스트·음성 ══════════════════ */
+var toastTimer = null;
+function toast(msg){
+  var el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+}
+function speak(text){
+  if(!ttsOn) return;
+  try{
+    if(!('speechSynthesis' in window) || !window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = lang === 'ko' ? 'ko-KR' : 'en-US'; u.rate = 0.95;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ══════════════════ 탭 ══════════════════ */
+function switchTab(name){
+  activeTab = name;
+  ['timer','log','science','settings'].forEach(function(n){
+    $('tab-' + n).hidden = (n !== name);
+    var b = $('nav' + n.charAt(0).toUpperCase() + n.slice(1));
+    b.setAttribute('aria-selected', n === name ? 'true' : 'false');
+  });
+  window.scrollTo(0, 0);
+  if(name === 'log'){ renderLog(); }
+  if(name === 'settings'){ renderSettings(); }
+}
+
+/* ══════════════════ 모달 ══════════════════ */
+function openModal(id){ var m = $(id); m.hidden = false; m.classList.add('open'); document.body.classList.add('modal-open'); }
+function closeModal(id){ var m = $(id); m.hidden = true; m.classList.remove('open'); if(!document.querySelector('.modal:not([hidden])')) document.body.classList.remove('modal-open'); }
+function anyModalOpen(){ return !!document.querySelector('.modal:not([hidden])'); }
+
+/* ══════════════════ 세션 상태 ══════════════════ */
+function getState(now){
+  if(!session) return { st: 'idle' };
+  var targetMs = session.targetH * 3600000;
+  var end = session.startAt + targetMs;
+  var cycleEnd = session.startAt + 24 * 3600000;
+  if(now < end) return { st: 'fasting', end: end, elapsed: now - session.startAt, remain: end - now };
+  if(now < cycleEnd) return { st: 'complete', end: end, extra: now - end, windowEnd: cycleEnd, windowRemain: cycleEnd - now };
+  return { st: 'expired', end: end, cycleEnd: cycleEnd };
+}
+function addHistory(entry){
+  if(history.some(function(h){ return h.endAt === entry.endAt; })) return false;
+  history.push(entry); saveHist(); return true;
+}
+function startFast(startAt){
+  session = { startAt: startAt, targetH: plan.fastHours, recorded: false, id: Date.now() };
+  wr(K.fast, session);
+  lastPhase = phaseFor(Math.max(0, (Date.now() - startAt) / 3600000));
+  tick();
+  renderAll();
+  var st = getState(Date.now());
+  if(st.st === 'fasting'){
+    toast(t('toastStarted'));
+    speak(t('ttsStart', { h: plan.fastHours }));
+  }
+}
+function endFastNow(){
+  if(!session) return;
+  var now = Date.now();
+  var elapsedH = Math.max(0, (now - session.startAt) / 3600000);
+  var done = elapsedH >= session.targetH - 0.001;
+  addHistory({ date: dateKey(new Date(now)), endAt: now, hours: Math.round(elapsedH * 100) / 100, target: session.targetH, completed: done });
+  session = null; wr(K.fast, null); lastPhase = null;
+  if(done){ toast(t('toastComplete')); speak(t('ttsComplete', { h: Math.round(elapsedH) })); }
+  else toast(t('toastEndedEarly'));
+  renderAll();
+}
+
+/* ══════════════════ 렌더: 타이머 ══════════════════ */
+var CIRC = 2 * Math.PI * 120;
+function renderPlanChip(){
+  var label = plan.protocol === 'custom' ? t('planMainCustom', { h: plan.fastHours }) : t('planMainFmt', { p: plan.protocol });
+  $('planChip').textContent = label;
+}
+function renderTimer(st, now){
+  st = st || getState(now || Date.now()); now = now || Date.now();
+  var arc = $('ringArc');
+  arc.setAttribute('stroke-dasharray', CIRC.toFixed(2));
+  var label, time, sub, pIdx = -1, elapsedLine = '';
+  if(st.st === 'idle'){
+    arc.setAttribute('stroke-dashoffset', CIRC.toFixed(2));
+    label = t('ringLabelIdle');
+    time = fmtHMS(plan.fastHours * 3600000);
+    sub = t('ringIdleSub', { p: protoLabel(), h: plan.fastHours, e: Math.max(0, 24 - plan.fastHours) });
+  } else if(st.st === 'fasting'){
+    var prog = Math.min(1, Math.max(0, st.elapsed / (session.targetH * 3600000)));
+    arc.setAttribute('stroke-dashoffset', (CIRC * (1 - prog)).toFixed(2));
+    label = t('ringLabelFasting'); time = fmtHMS(st.remain);
+    sub = t('ringSubFasting', { p: protoLabel(), s: fmtClock(st.end), e: fmtClock(session.startAt + 24 * 3600000) });
+    pIdx = phaseFor(st.elapsed / 3600000);
+  } else { /* complete */
+    arc.setAttribute('stroke-dashoffset', '0');
+    label = t('ringLabelEating'); time = fmtHMS(st.windowRemain);
+    sub = t('ringSubEating', { t: fmtDur(st.extra) });
+    pIdx = phaseFor((now - session.startAt) / 3600000);
+    elapsedLine = t('elapsedFmt', { t: fmtHMS(now - session.startAt) });
+  }
+  $('ringLabel').textContent = label;
+  $('ringTime').textContent = time;
+  $('ringSub').textContent = sub;
+  var elLine = $('elapsedLine');
+  if(elapsedLine){ elLine.textContent = elapsedLine; elLine.hidden = false; } else { elLine.hidden = true; }
+
+  // 지금 몸 상태
+  var showIdx = pIdx < 0 ? 0 : pIdx;
+  $('phaseNowName').textContent = t('ph' + showIdx + '_name');
+  $('phaseNowDesc').textContent = t('ph' + showIdx + '_desc');
+  $('phasePill').textContent = (showIdx + 1) + ' / 5';
+
+  // 생체리듬 배지
+  var badge = $('circadianBadge');
+  var isDay = plan.mealTime !== 'evening';
+  badge.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg><span>' + esc(t(isDay ? 'circadianDay' : 'circadianEvening')) + '</span>';
+
+  // 버튼
+  var acts = $('timerActions');
+  var html = '';
+  if(st.st === 'idle'){
+    html = '<button class="btn btn-primary btn-block" type="button" data-act="start">' + esc(t('btnStartNow')) + '</button>' +
+           '<button class="btn btn-block" type="button" data-act="editStart">' + esc(t('btnStartedAgo')) + '</button>';
+  } else if(st.st === 'fasting'){
+    html = '<button class="btn btn-block" type="button" data-act="editStart">' + esc(t('btnEditStart')) + '</button>' +
+           '<button class="btn btn-ghost btn-block" type="button" data-act="endNow">' + esc(t('btnEndEarly')) + '</button>';
+  } else {
+    html = '<div class="done-banner"><p class="done-title">' + esc(t('completeBannerTitle', { h: session.targetH })) + '</p>' +
+           '<p class="done-sub">' + esc(t('completeBannerSub', { t: fmtDur(st.windowRemain) })) + '</p></div>' +
+           '<button class="btn btn-primary btn-block" type="button" data-act="cert">' + esc(t('btnMakeCert')) + '</button>' +
+           '<button class="btn btn-block" type="button" data-act="newFast">' + esc(t('btnNewFast')) + '</button>';
+  }
+  if(acts.getAttribute('data-state') !== st.st || acts.getAttribute('data-lang') !== lang){ acts.innerHTML = html; acts.setAttribute('data-state', st.st); acts.setAttribute('data-lang', lang); }
+  renderPhases(pIdx);
+}
+function renderPhases(curIdx){
+  var list = $('phaseList');
+  var h = '';
+  for(var i = 0; i < 5; i++){
+    var cur = (curIdx === i), passed = curIdx >= 0 && i < curIdx;
+    var mark = passed
+      ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+      : String(i + 1);
+    h += '<li class="phase-item" data-current="' + cur + '" data-passed="' + passed + '" data-i="' + i + '">' +
+         '<span class="phase-mark" aria-hidden="true">' + mark + '</span>' +
+         '<div class="phase-body"><p class="phase-name">' + esc(t('ph' + i + '_name')) + '</p>' +
+         '<p class="phase-desc">' + esc(t('ph' + i + '_desc')) + '</p></div>' +
+         '<span class="phase-range">' + esc(t('ph' + i + '_range')) + '</span></li>';
+  }
+  if(list.getAttribute('data-cur') !== String(curIdx) || list.getAttribute('data-lang') !== lang){ list.innerHTML = h; list.setAttribute('data-cur', String(curIdx)); list.setAttribute('data-lang', lang); }
+}
+
+/* ══════════════════ 렌더: SOS 통계 ══════════════════ */
+function successSets(){
+  var set = {};
+  history.forEach(function(h){ if(h.completed) set[h.date] = 3; });
+  sosList.forEach(function(s){ if(set[s.date] !== 3) set[s.date] = 1; });
+  return set;
+}
+function streakDays(){
+  var set = successSets();
+  var d = new Date(); var n = 0;
+  if(!set[dateKey(d)]) d.setDate(d.getDate() - 1);
+  while(set[dateKey(d)]){ n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function sosTodayCount(){ var tk = todayKey(); return sosList.filter(function(s){ return s.date === tk; }).length; }
+function renderSosStats(){
+  var n = sosTodayCount(), d = streakDays();
+  $('sosTodayVal').textContent = lang === 'ko' ? (n + '번') : (n + (n === 1 ? ' time' : ' times'));
+  $('sosStreakVal').textContent = lang === 'ko' ? (d + '일') : (d + (d === 1 ? ' day' : ' days'));
+}
+
+/* ══════════════════ 렌더: 기록 탭 ══════════════════ */
+function getWater(){
+  var tk = todayKey();
+  if(!water || water.date !== tk){ water = { date: tk, ml: 0 }; wr(K.water, water); }
+  return water;
+}
+function addWater(delta){
+  var w = getWater(); var before = w.ml;
+  w.ml = Math.max(0, w.ml + delta); wr(K.water, w);
+  renderWater();
+  if(delta > 0 && before < plan.waterGoalMl && w.ml >= plan.waterGoalMl) toast(t('toastWaterGoal'));
+  else toast(delta > 0 ? t('toastWater', { n: delta }) : t('toastWaterMinus', { n: Math.abs(delta) }));
+}
+function renderWater(){
+  var w = getWater();
+  $('waterNow').textContent = fmtNum(w.ml);
+  $('waterGoal').textContent = fmtNum(plan.waterGoalMl);
+  var pct = Math.min(100, Math.round(w.ml / plan.waterGoalMl * 100));
+  $('waterBar').style.width = pct + '%';
+  $('waterSub').textContent = w.ml >= plan.waterGoalMl ? t('waterDone') : t('waterGoalFmt', { g: fmtNum(plan.waterGoalMl) });
+}
+function getMeal(){
+  var tk = todayKey();
+  if(!meals[tk]) meals[tk] = { g: 0, memo: '', done: false, feedback: '', feedbackKind: '' };
+  return meals[tk];
+}
+function scoreLabel(score){
+  if(score >= 100) return t('scorePerfect'); if(score >= 80) return t('scoreGood'); if(score >= 50) return t('scoreFair'); return t('scoreLow');
+}
+function ruleFeedback(g, memo){
+  var target = plan.proteinTargetG || 1;
+  var score = g / target * 100;
+  var txt = score >= 100 ? t('rulePerfect') : score >= 80 ? t('ruleGood') : score >= 50 ? t('ruleFair') : t('ruleLow');
+  var m = (memo || '');
+  if(/채소|야채|샐러드|나물|veg|salad/i.test(m)) txt += t('ruleVeg');
+  if(/밥|면|빵|떡|rice|noodle|bread/i.test(m)) txt += t('ruleCarb');
+  return txt;
+}
+function renderProtein(fillInputs){
+  var m = getMeal();
+  $('protTargetLine').textContent = t('protTargetFmt', { g: plan.proteinTargetG, w: plan.weightKg });
+  $('protDone').setAttribute('aria-checked', m.done ? 'true' : 'false');
+  if(fillInputs){
+    $('protG').value = m.g ? String(m.g) : '';
+    $('protMemo').value = m.memo || '';
+  }
+  var gNow = Number($('protG').value || 0);
+  var score = Math.round(gNow / (plan.proteinTargetG || 1) * 100);
+  $('protScore').textContent = score + '% · ' + scoreLabel(score);
+  $('protBar').style.width = Math.min(100, score) + '%';
+  var fb = $('protFeedback');
+  fb.textContent = m.feedback || '';
+  fb.setAttribute('data-kind', m.feedbackKind || '');
+  $('protAiHint').hidden = !!apiKey;
+  if(!m.feedback && !m.ts) $('protFeedback').textContent = '';
+}
+function saveMeal(){
+  var m = getMeal();
+  m.g = Math.max(0, Number($('protG').value || 0));
+  m.memo = $('protMemo').value.trim();
+  m.ts = Date.now();
+  if(!m.feedback || m.feedbackKind === 'rule' || !m.feedbackKind){ m.feedback = ruleFeedback(m.g, m.memo); m.feedbackKind = 'rule'; }
+  meals[todayKey()] = m; wr(K.meals, meals);
+  renderProtein(false);
+  toast(t('toastMealSaved'));
+}
+function geminiMealFeedback(){
+  if(!apiKey){ $('protFeedback').textContent = t('aiNeedKey'); $('protFeedback').setAttribute('data-kind', 'error'); return; }
+  var m = getMeal();
+  var g = Math.max(0, Number($('protG').value || 0));
+  var memo = $('protMemo').value.trim();
+  var fb = $('protFeedback');
+  fb.textContent = t('aiLoading'); fb.setAttribute('data-kind', '');
+  $('protAi').disabled = true;
+  var sys = lang === 'ko'
+    ? '당신은 간헐적 단식(OMAD·시간제한식) 코치입니다. 사용자의 한 끼 식단 메모와 단백질 양을 보고 2~3문장으로 짧고 따뜻하게 피드백하세요. 단백질 목표 달성 여부, 근손실 방지, 물·채소·천천히 먹기 중 해당하는 한 가지를 짚으세요. 진단·치료·약 조언은 하지 말고, 필요하면 전문의 상담을 권하세요.'
+    : 'You are an intermittent fasting (OMAD / time-restricted eating) coach. Give short, warm feedback in 2-3 sentences on the user\'s one-meal note and protein amount. Mention protein target progress, muscle protection, and one of water, vegetables or eating slowly. No diagnosis, treatment or medication advice; suggest a doctor when relevant.';
+  var userTxt = lang === 'ko'
+    ? ('플랜: ' + protoLabel() + ' / 한 끼 메모: ' + (memo || '(없음)') + ' / 단백질 약 ' + g + 'g, 목표 ' + plan.proteinTargetG + 'g / 체중 ' + plan.weightKg + 'kg / 물 오늘 ' + getWater().ml + 'ml')
+    : ('Plan: ' + protoLabel() + ' / Meal note: ' + (memo || '(none)') + ' / Protein about ' + g + 'g, target ' + plan.proteinTargetG + 'g / Weight ' + plan.weightKg + 'kg / Water today ' + getWater().ml + 'ml');
+  var models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+  var idx = 0;
+  function next(){
+    if(idx >= models.length){ fb.textContent = t('aiFail'); fb.setAttribute('data-kind', 'error'); $('protAi').disabled = false; return; }
+    var model = models[idx++];
+    var body = { contents: [{ role: 'user', parts: [{ text: userTxt }] }], systemInstruction: { parts: [{ text: sys }] }, generationConfig: { temperature: 0.4, maxOutputTokens: 300 } };
+    if(model.indexOf('gemini-2.5') === 0) body.generationConfig.thinkingConfig = { thinkingBudget: 0 };
+    fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey }, body: JSON.stringify(body)
+    }).then(function(res){
+      if(!res.ok) return res.text().then(function(et){
+        if(res.status === 400 && /API_KEY_INVALID|API key not valid|API key expired/i.test(et)) throw new Error('badkey');
+        if(res.status === 403) throw new Error('badkey');
+        if(res.status === 404 || res.status === 429 || res.status >= 500){ next(); return; }
+        throw new Error('fail');
+      });
+      return res.json().then(function(data){
+        var c = data && data.candidates && data.candidates[0];
+        var txt = c && c.content && Array.isArray(c.content.parts) ? c.content.parts.map(function(p){ return p && p.text ? p.text : ''; }).join('').trim() : '';
+        if(!txt){ next(); return; }
+        m.g = g; m.memo = memo; m.feedback = txt; m.feedbackKind = 'ai'; m.ts = Date.now();
+        meals[todayKey()] = m; wr(K.meals, meals);
+        fb.textContent = txt; fb.setAttribute('data-kind', ''); $('protAi').disabled = false;
+      });
+    }).catch(function(err){
+      if(err && err.message === 'badkey'){ fb.textContent = t('aiBadKey'); fb.setAttribute('data-kind', 'error'); $('protAi').disabled = false; }
+      else if(err && err.message === 'fail'){ fb.textContent = t('aiFail'); fb.setAttribute('data-kind', 'error'); $('protAi').disabled = false; }
+      else next();
+    });
+  }
+  next();
+}
+function renderWeight(){
+  var sorted = weights.slice().sort(function(a, b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+  var tk = todayKey();
+  var todayRec = sorted.filter(function(x){ return x.date === tk; })[0];
+  // 입력칸은 포커스가 없을 때만 채움
+  if(document.activeElement !== $('weightInput')) $('weightInput').value = todayRec ? String(todayRec.kg) : '';
+  if(document.activeElement !== $('goalWeightInput')) $('goalWeightInput').value = plan.goalWeightKg ? String(plan.goalWeightKg) : '';
+  var delta = $('weightDelta');
+  var latest = sorted.length ? sorted[sorted.length - 1].kg : null;
+  if(latest == null){
+    delta.textContent = t('weightNoData'); delta.setAttribute('data-empty', 'true');
+  } else if(!plan.goalWeightKg){
+    delta.textContent = t('weightNoGoal'); delta.setAttribute('data-empty', 'true');
+  } else {
+    var diff = Math.round((latest - plan.goalWeightKg) * 10) / 10;
+    delta.setAttribute('data-empty', 'false');
+    if(diff <= 0) delta.textContent = (diff < 0 ? t('weightOverGoal', { d: Math.abs(diff) }) : '') + (diff === 0 ? ' ' : ' ') + t('weightReached');
+    else delta.textContent = t('weightToGoal', { d: diff });
+  }
+  var svg = $('weightChart'), empty = $('weightEmpty');
+  if(sorted.length < 2){ svg.setAttribute('hidden', ''); svg.innerHTML = ''; empty.hidden = false; empty.textContent = t('weightEmpty'); return; }
+  empty.hidden = true; svg.removeAttribute('hidden');
+  var pts = sorted.slice(-14);
+  var vals = pts.map(function(x){ return x.kg; });
+  var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+  if(plan.goalWeightKg){ min = Math.min(min, plan.goalWeightKg); max = Math.max(max, plan.goalWeightKg); }
+  if(max - min < 1){ max += 0.5; min -= 0.5; }
+  var padL = 40, padR = 14, padT = 14, padB = 26, W = 320, H = 160;
+  function X(i){ return padL + (W - padL - padR) * (pts.length === 1 ? 0.5 : i / (pts.length - 1)); }
+  function Y(v){ return padT + (H - padT - padB) * (1 - (v - min) / (max - min)); }
+  var poly = pts.map(function(p, i){ return X(i).toFixed(1) + ',' + Y(p.kg).toFixed(1); }).join(' ');
+  var s = '';
+  s += '<text x="' + (padL - 8) + '" y="' + (Y(max) + 4).toFixed(1) + '" text-anchor="end" font-size="12" fill="var(--faint)">' + max.toFixed(1) + '</text>';
+  s += '<text x="' + (padL - 8) + '" y="' + (Y(min) + 4).toFixed(1) + '" text-anchor="end" font-size="12" fill="var(--faint)">' + min.toFixed(1) + '</text>';
+  if(plan.goalWeightKg){
+    var yg = Y(plan.goalWeightKg).toFixed(1);
+    s += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + yg + '" y2="' + yg + '" stroke="var(--faint)" stroke-width="1.5" stroke-dasharray="4 4"/>';
+    s += '<text x="' + (W - padR) + '" y="' + (Y(plan.goalWeightKg) - 5).toFixed(1) + '" text-anchor="end" font-size="12" fill="var(--faint)">' + esc(t('weightGoalLabel').replace(/\s*\(kg\)/, '')) + '</text>';
+  }
+  s += '<polyline points="' + poly + '" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  pts.forEach(function(p, i){
+    var last = i === pts.length - 1;
+    s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(p.kg).toFixed(1) + '" r="' + (last ? 5 : 3.5) + '" fill="' + (last ? 'var(--accent)' : 'var(--card)') + '" stroke="var(--accent)" stroke-width="2"/>';
+  });
+  function dLbl(dk){ return dk.slice(5).replace('-', '.'); }
+  s += '<text x="' + padL + '" y="' + (H - 6) + '" font-size="12" fill="var(--faint)">' + dLbl(pts[0].date) + '</text>';
+  s += '<text x="' + (W - padR) + '" y="' + (H - 6) + '" text-anchor="end" font-size="12" fill="var(--faint)">' + dLbl(pts[pts.length - 1].date) + '</text>';
+  svg.innerHTML = s;
+  svg.setAttribute('aria-label', lang === 'ko' ? '체중 추이 그래프' : 'Weight trend chart');
+}
+function renderHeat(){
+  var cells = ''; var now = new Date(); var set = successSets();
+  for(var i = 27; i >= 0; i--){
+    var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    var dk = dateKey(d); var lvl = set[dk] || 0;
+    cells += '<div class="heat-cell" data-lvl="' + lvl + '" data-today="' + (i === 0) + '" title="' + dk + '" aria-label="' + dk + '">' + d.getDate() + '</div>';
+  }
+  $('heatmap').innerHTML = cells;
+  var doneCount = history.filter(function(h){ return h.completed; }).length;
+  $('heatStats').innerHTML = esc(t('heatStatDone', { n: doneCount })) + ' · ' + esc(t('heatStatSos', { n: sosList.length })) + ' · ' + esc(t('heatStatStreak', { n: streakDays() }));
+}
+function renderLog(){
+  renderWater(); renderProtein(true); renderWeight(); renderHeat(); renderSosStats();
+}
+
+/* ══════════════════ 렌더: 설정 ══════════════════ */
+function renderSettings(){
+  $('planMain').textContent = plan.protocol === 'custom' ? t('planMainCustom', { h: plan.fastHours }) : t('planMainFmt', { p: plan.protocol });
+  $('planSub').textContent = t('planSubFmt', { goal: t(plan.goal === 'weight' ? 'goalWeight' : plan.goal === 'metabolic' ? 'goalMetabolic' : 'goalAutophagy'),
+    meal: t(plan.mealTime === 'evening' ? 'mealEveningShort' : 'mealDayShort'), g: plan.proteinTargetG, w: fmtNum(plan.waterGoalMl) });
+  $('ttsSwitch').setAttribute('aria-checked', ttsOn ? 'true' : 'false');
+  $('ttsSwitch').setAttribute('aria-label', t('setTtsTitle'));
+  var langLabel = lang === 'ko' ? '🇺🇸 English' : '🇰🇷 한국어';
+  $('setLangBtn').textContent = langLabel;
+  $('btnLang').textContent = langLabel;
+  $('btnLang').setAttribute('aria-label', lang === 'ko' ? 'Switch to English' : '한국어로 전환');
+  if(document.activeElement !== $('keyInput')) $('keyInput').value = apiKey || '';
+  $('btnInstall').hidden = !deferredInstall;
+}
+
+/* ══════════════════ 전체 렌더 ══════════════════ */
+function applyI18n(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = t(el.getAttribute('data-i18n')); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(function(el){ el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
+}
+function renderAll(){
+  applyI18n();
+  renderPlanChip();
+  renderProtoChips();
+  renderAgoChips();
+  renderTimer();
+  renderSosStats();
+  renderLog();
+  renderSettings();
+  var meta = document.querySelector('meta[name="description"]');
+  if(meta && lang === 'en') meta.setAttribute('content', 'Free intermittent fasting & OMAD coach. Live ring timer, 5 body stages, craving SOS, one-meal protein & water, weight trend, fasting card.');
+}
+
+/* ══════════════════ 틱 ══════════════════ */
+function tick(){
+  var now = Date.now();
+  var st = getState(now);
+  if(st.st === 'complete' && session && !session.recorded){
+    session.recorded = true; wr(K.fast, session);
+    addHistory({ date: dateKey(new Date(st.end)), endAt: st.end, hours: session.targetH, target: session.targetH, completed: true });
+    toast(t('toastComplete'));
+    speak(t('ttsComplete', { h: session.targetH }));
+    renderLog(); renderSosStats();
+  }
+  if(st.st === 'expired' && session){
+    if(!session.recorded){
+      addHistory({ date: dateKey(new Date(st.end)), endAt: st.end, hours: session.targetH, target: session.targetH, completed: true });
+    }
+    session = null; wr(K.fast, null); lastPhase = null;
+    renderAll();
+    return;
+  }
+  if(st.st === 'fasting'){
+    var pi = phaseFor(st.elapsed / 3600000);
+    if(lastPhase === null) lastPhase = pi;
+    if(pi !== lastPhase){
+      lastPhase = pi;
+      toast(t('toastPhase', { phase: t('ph' + pi + '_name') }));
+      speak(t('ttsPhase', { phase: t('ph' + pi + '_name') }));
+      renderPhases(pi);
+    }
+  }
+  renderTimer(st, now);
+}
+
+/* ══════════════════ 온보딩 ══════════════════ */
+var ob = { goal: 'weight', mealTime: 'day', weight: 70 };
+function recommend(goal, mealTime){
+  if(goal === 'weight') return mealTime === 'day' ? { proto: '18:6', h: 18, eatStart: 12, eatEnd: 18, note: 'rec_w_d' } : { proto: '16:8', h: 16, eatStart: 13, eatEnd: 21, note: 'rec_w_e' };
+  if(goal === 'metabolic') return mealTime === 'day' ? { proto: '16:8', h: 16, eatStart: 8, eatEnd: 16, note: 'rec_m_d' } : { proto: '16:8', h: 16, eatStart: 12, eatEnd: 20, note: 'rec_m_e' };
+  return mealTime === 'day' ? { proto: '20:4', h: 20, eatStart: 13, eatEnd: 17, note: 'rec_a_d' } : { proto: '23:1', h: 23, eatStart: 18, eatEnd: 19, note: 'rec_a_e' };
+}
+function setObPressed(){
+  document.querySelectorAll('#obGoal .chip').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-goal') === ob.goal ? 'true' : 'false'); });
+  document.querySelectorAll('#obMeal .chip').forEach(function(b){ b.setAttribute('aria-pressed', b.getAttribute('data-meal') === ob.mealTime ? 'true' : 'false'); });
+}
+function updateObResult(){
+  var rec = recommend(ob.goal, ob.mealTime);
+  var prot = Math.round((ob.weight || 70) * 1.2);
+  $('obRecTitle').textContent = t('obRecTitle', { p: rec.proto });
+  $('obRecMeta').textContent = t('obRecMeta', { s: pad2(rec.eatStart) + ':00', e: pad2(rec.eatEnd) + ':00', g: prot });
+  $('obRecNote').textContent = t(rec.note);
+}
+function openOnboard(){
+  ob.goal = plan.goal || 'weight'; ob.mealTime = plan.mealTime || 'day'; ob.weight = plan.weightKg || 70;
+  $('obWeight').value = String(ob.weight);
+  setObPressed(); updateObResult();
+  $('obClose').hidden = !plan.onboarded;
+  openModal('modalOnboard');
+}
+function applyOnboard(){
+  var w = Number($('obWeight').value || 70); if(!(w >= 30 && w <= 250)) w = 70;
+  ob.weight = w;
+  var rec = recommend(ob.goal, ob.mealTime);
+  plan.goal = ob.goal; plan.mealTime = ob.mealTime;
+  plan.protocol = rec.proto; plan.fastHours = rec.h; plan.eatStart = rec.eatStart; plan.eatEnd = rec.eatEnd;
+  plan.weightKg = w; plan.proteinTargetG = Math.round(w * 1.2); plan.onboarded = true;
+  savePlan();
+  if(session){ session.targetH = rec.h; wr(K.fast, session); }
+  closeModal('modalOnboard');
+  renderAll();
+  toast(t('toastPlan'));
+}
+
+/* ══════════════════ 프로토콜 칩 ══════════════════ */
+var PROTOS = [ { p: '12:12', h: 12 }, { p: '16:8', h: 16 }, { p: '18:6', h: 18 }, { p: '20:4', h: 20 }, { p: '23:1', h: 23 } ];
+function renderProtoChips(){
+  var box = $('protoChips'); if(!box) return;
+  var h = '';
+  PROTOS.forEach(function(x){
+    var label = x.p === '23:1' ? (lang === 'ko' ? '23:1 (OMAD)' : '23:1 OMAD') : x.p;
+    h += '<button class="chip" type="button" data-proto="' + x.p + '" data-h="' + x.h + '" aria-pressed="' + (plan.protocol === x.p ? 'true' : 'false') + '">' + label + '</button>';
+  });
+  h += '<button class="chip" type="button" data-proto="custom" aria-pressed="' + (plan.protocol === 'custom' ? 'true' : 'false') + '">' + esc(t('protoCustom')) + '</button>';
+  box.innerHTML = h;
+  var cr = $('customRow');
+  cr.hidden = plan.protocol !== 'custom';
+  if(plan.protocol === 'custom') $('customHours').value = String(plan.customHours || plan.fastHours || 14);
+}
+function setProtocol(p, h){
+  if(p === 'custom'){
+    plan.protocol = 'custom';
+    var v = Math.round(Number($('customHours').value || plan.customHours || 14));
+    v = Math.max(1, Math.min(72, v)); plan.customHours = v; plan.fastHours = v;
+  } else {
+    plan.protocol = p; plan.fastHours = h;
+  }
+  savePlan();
+  if(session){ session.targetH = plan.fastHours; wr(K.fast, session); }
+  renderProtoChips(); renderAll();
+}
+
+/* ══════════════════ 시작 시각 수정 ══════════════════ */
+var AGO = [1, 2, 4, 8, 12, 16, 18, 20];
+function renderAgoChips(){
+  $('agoChips').innerHTML = AGO.map(function(n){ return '<button class="chip" type="button" data-ago="' + n + '">' + esc(t('agoFmt', { n: n })) + '</button>'; }).join('');
+}
+function openEditStart(){
+  $('editError').hidden = true;
+  var base = session ? session.startAt : Date.now();
+  if(!session) base = Date.now();
+  var d = new Date(base);
+  $('editStartAt').value = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + 'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  $('editStartAt').max = toLocalInput(new Date());
+  openModal('modalEdit');
+}
+function toLocalInput(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + 'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function applyEditStart(ts){
+  if(!(ts > 0) || ts > Date.now()){ $('editError').textContent = t('editInvalid'); $('editError').hidden = false; return; }
+  closeModal('modalEdit');
+  if(!session){ startFast(ts); }
+  else {
+    session.startAt = ts; session.recorded = false; wr(K.fast, session);
+    lastPhase = null; tick(); renderAll();
+    if(getState(Date.now()).st === 'fasting') toast(t('toastStartEdited'));
+  }
+}
+
+/* ══════════════════ SOS ══════════════════ */
+var sosTimer = null, sosStart = 0, sosBreathState = null;
+function openSos(){
+  openModal('modalSos');
+  sosStart = Date.now(); sosBreathState = null;
+  $('breathCount').textContent = '60';
+  $('breathCue').textContent = t('breathIn');
+  $('breathCircle').className = 'breath-circle';
+  var cheers = ['sosCheer1', 'sosCheer2', 'sosCheer3', 'sosCheer4'];
+  $('sosCheer').textContent = t(cheers[Math.floor(Math.random() * cheers.length)]);
+  speak(t('ttsSos'));
+  clearInterval(sosTimer);
+  sosTimer = setInterval(sosStep, 200);
+}
+function sosStep(){
+  var el = Date.now() - sosStart;
+  var left = Math.max(0, 60 - Math.floor(el / 1000));
+  $('breathCount').textContent = String(left);
+  if(el >= 60000){
+    $('breathCue').textContent = t('breathDone');
+    $('breathCircle').className = 'breath-circle';
+    clearInterval(sosTimer); sosTimer = null; return;
+  }
+  var phaseT = (el % 10000) / 1000; // 4s in, 6s out
+  var inhale = phaseT < 4;
+  if(inhale !== sosBreathState){
+    sosBreathState = inhale;
+    $('breathCue').textContent = inhale ? t('breathIn') : t('breathOut');
+    $('breathCircle').className = inhale ? 'breath-circle out' : 'breath-circle';
+  }
+}
+function closeSos(){ clearInterval(sosTimer); sosTimer = null; closeModal('modalSos'); }
+function recordSos(){
+  sosList.push({ ts: Date.now(), date: todayKey() }); saveSos();
+  closeSos(); renderSosStats(); renderLog();
+  toast(t('toastSos', { n: sosTodayCount(), d: streakDays() }));
+}
+
+/* ══════════════════ 인증 카드 ══════════════════ */
+function certData(){
+  var now = Date.now(); var st = getState(now);
+  if(st.st === 'complete' && session){
+    return { hours: session.targetH, elapsedH: (now - session.startAt) / 3600000, streak: streakDays(),
+      total: history.filter(function(h){ return h.completed; }).length, date: new Date(now) };
+  }
+  var last = null;
+  for(var i = history.length - 1; i >= 0; i--){ if(history[i].completed){ last = history[i]; break; } }
+  if(last){
+    return { hours: last.hours, elapsedH: last.hours, streak: streakDays(), total: history.filter(function(h){ return h.completed; }).length, date: new Date(last.endAt) };
+  }
+  return { hours: plan.fastHours, elapsedH: plan.fastHours, streak: streakDays(), total: history.filter(function(h){ return h.completed; }).length, date: new Date(now) };
+}
+function drawCert(canvas, d){
+  var W = 1080, H = 1350, ctx = canvas.getContext('2d');
+  canvas.width = W; canvas.height = H;
+  var FONT = '"Pretendard","Noto Sans CJK KR","Noto Sans KR","Malgun Gothic",sans-serif';
+  ctx.fillStyle = '#0C4A44'; ctx.fillRect(0, 0, W, H);
+  // deco rings
+  ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 2;
+  [400, 500].forEach(function(r){ ctx.beginPath(); ctx.arc(540, 520, r, 0, Math.PI * 2); ctx.stroke(); });
+  // header
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#9FD9CE'; ctx.font = '700 30px ' + FONT;
+  if('letterSpacing' in ctx) ctx.letterSpacing = '6px';
+  ctx.fillText('OMAD · FASTING COACH', 540, 118);
+  if('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  ctx.fillStyle = '#FFFFFF'; ctx.font = '800 68px ' + FONT;
+  ctx.fillText(lang === 'ko' ? t('certTitleKo') : t('certTitleEn'), 540, 208);
+  // ring
+  var cx = 540, cy = 530, r = 245, lw = 34;
+  ctx.lineWidth = lw; ctx.strokeStyle = 'rgba(255,255,255,.14)';
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+  var pIdx = phaseFor(d.elapsedH);
+  var frac = Math.min(1, Math.max(0.08, d.elapsedH / 18));
+  ctx.strokeStyle = '#7CE3CF'; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac); ctx.stroke();
+  // hours in ring
+  var hh = Math.floor(d.hours), mm = Math.round((d.hours - hh) * 60);
+  ctx.fillStyle = '#FFFFFF'; ctx.font = '800 150px ' + FONT;
+  ctx.fillText(pad2(hh) + ':' + pad2(mm), cx, cy + 26);
+  ctx.fillStyle = '#CBE9E3'; ctx.font = '600 38px ' + FONT;
+  ctx.fillText(t('certHoursUnit'), cx, cy + 88);
+  // phase
+  ctx.fillStyle = '#9FD9CE'; ctx.font = '600 28px ' + FONT;
+  ctx.fillText(t('certStageLabel'), cx, 880);
+  ctx.fillStyle = '#7CE3CF'; ctx.font = '800 58px ' + FONT;
+  var phaseName = t('ph' + pIdx + '_name');
+  ctx.fillText(phaseName, cx, 948);
+  ctx.fillStyle = '#CBE9E3'; ctx.font = '600 28px ' + FONT;
+  var phaseEn = (lang === 'ko' ? DICT.en : DICT.ko)['ph' + pIdx + '_name'];
+  ctx.fillText(phaseEn, cx, 992);
+  // phase dots
+  for(var i = 0; i < 5; i++){
+    var px = cx - 44 + i * 22;
+    ctx.beginPath(); ctx.arc(px, 1034, i === pIdx ? 7 : 5, 0, Math.PI * 2);
+    ctx.fillStyle = i <= pIdx ? '#7CE3CF' : 'rgba(255,255,255,.25)'; ctx.fill();
+  }
+  // stats
+  var sy = 1100;
+  ctx.fillStyle = '#9FD9CE'; ctx.font = '600 26px ' + FONT;
+  ctx.fillText(t('certStreakLabel'), 320, sy);
+  ctx.fillText(t('certTotalLabel'), 760, sy);
+  ctx.fillStyle = '#FFFFFF'; ctx.font = '800 46px ' + FONT;
+  ctx.fillText(lang === 'ko' ? (d.streak + '일') : (d.streak + ' days'), 320, sy + 54);
+  ctx.fillText(lang === 'ko' ? (d.total + '회') : (d.total + '×'), 760, sy + 54);
+  ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(540, sy - 8); ctx.lineTo(540, sy + 56); ctx.stroke();
+  // date
+  var dd = d.date;
+  ctx.fillStyle = '#9FD9CE'; ctx.font = '600 26px ' + FONT;
+  ctx.fillText(dd.getFullYear() + '. ' + pad2(dd.getMonth() + 1) + '. ' + pad2(dd.getDate()) + '.', cx, 1196);
+  // bottom band
+  ctx.fillStyle = 'rgba(255,255,255,.09)'; ctx.fillRect(0, 1228, W, 122);
+  ctx.fillStyle = '#FFFFFF'; ctx.font = '700 31px ' + FONT;
+  ctx.fillText(t('certFoot1'), cx, 1282);
+  ctx.fillStyle = '#7CE3CF'; ctx.font = '600 28px ' + FONT;
+  ctx.fillText('hakmin0509.github.io/fasting-coach', cx, 1324);
+}
+var certBlob = null, certCaption = '';
+function openCert(){
+  var d = certData();
+  var canvas = document.createElement('canvas');
+  drawCert(canvas, d);
+  var url = canvas.toDataURL('image/png');
+  $('certPreview').src = url;
+  var dl = $('certDownload');
+  dl.href = url;
+  var dk = dateKey(d.date);
+  dl.setAttribute('download', 'omad-fasting-card-' + dk + '.png');
+  certCaption = t('certShareText', { h: d.hours, phase: t('ph' + phaseFor(d.elapsedH) + '_name'), d: d.streak });
+  certBlob = null;
+  try{ canvas.toBlob(function(b){ certBlob = b; }, 'image/png'); }catch(e){}
+  openModal('modalCert');
+}
+function shareCert(){
+  if(navigator.share && certBlob && navigator.canShare && navigator.canShare({ files: [new File([certBlob], 'omad-fasting-card.png', { type: 'image/png' })] })){
+    navigator.share({ files: [new File([certBlob], 'omad-fasting-card.png', { type: 'image/png' })], text: certCaption }).catch(function(){});
+    return;
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(certCaption).then(function(){ toast(t('toastCopied')); }, function(){ toast(t('toastShareNo')); });
+  } else toast(t('toastShareNo'));
+}
+
+/* ══════════════════ 언어 ══════════════════ */
+function toggleLang(){
+  lang = lang === 'ko' ? 'en' : 'ko';
+  wr(K.lang, lang);
+  renderAll();
+  if(activeTab === 'log') renderLog();
+  if(!$('modalOnboard').hidden) updateObResult();
+  if(!$('modalSos').hidden && sosBreathState !== null) $('breathCue').textContent = sosBreathState ? t('breathIn') : t('breathOut');
+}
+
+/* ══════════════════ 초기화·이벤트 ══════════════════ */
+function init(){
+  $('protoChips').innerHTML = '';
+  renderProtoChips();
+  renderAgoChips();
+  renderAll();
+  tick();
+
+  $('btnLang').addEventListener('click', toggleLang);
+  $('setLangBtn').addEventListener('click', toggleLang);
+
+  document.querySelectorAll('.tab-btn').forEach(function(b){
+    b.addEventListener('click', function(){ switchTab(b.getAttribute('data-tab')); });
+  });
+
+  $('btnEditPlan').addEventListener('click', openOnboard);
+  $('btnEditPlan2').addEventListener('click', openOnboard);
+
+  // 타이머 버튼
+  $('timerActions').addEventListener('click', function(e){
+    var b = e.target.closest('[data-act]'); if(!b) return;
+    var act = b.getAttribute('data-act');
+    if(act === 'start') startFast(Date.now());
+    else if(act === 'editStart') openEditStart();
+    else if(act === 'endNow'){ endFastNow(); }
+    else if(act === 'cert') openCert();
+    else if(act === 'newFast') startFast(Date.now());
+  });
+
+  // 프로토콜 칩
+  $('protoChips').addEventListener('click', function(e){
+    var b = e.target.closest('[data-proto]'); if(!b) return;
+    if(b.getAttribute('data-proto') === 'custom'){
+      var was = plan.protocol === 'custom';
+      $('customRow').hidden = was;
+      if(was){ setProtocol('16:8', 16); } else {
+        plan.protocol = 'custom'; $('customRow').hidden = false; $('customHours').value = String(plan.customHours || plan.fastHours || 14);
+        $('customHours').focus();
+      }
+      return;
+    }
+    setProtocol(b.getAttribute('data-proto'), Number(b.getAttribute('data-h')));
+  });
+  $('customApply').addEventListener('click', function(){ setProtocol('custom', 0); });
+
+  // SOS
+  $('btnSos').addEventListener('click', openSos);
+  $('sosWater').addEventListener('click', function(){ addWater(250); $('sosWater').textContent = t('sosWaterBtn') + ' ✓'; });
+  $('sosResisted').addEventListener('click', recordSos);
+  $('sosClose').addEventListener('click', closeSos);
+
+  // 온보딩
+  $('obGoal').addEventListener('click', function(e){ var b = e.target.closest('[data-goal]'); if(!b) return; ob.goal = b.getAttribute('data-goal'); setObPressed(); updateObResult(); });
+  $('obMeal').addEventListener('click', function(e){ var b = e.target.closest('[data-meal]'); if(!b) return; ob.mealTime = b.getAttribute('data-meal'); setObPressed(); updateObResult(); });
+  $('obWeight').addEventListener('input', function(){ var w = Number($('obWeight').value); if(w > 0) { ob.weight = w; updateObResult(); } });
+  $('obApply').addEventListener('click', applyOnboard);
+  $('obClose').addEventListener('click', function(){ closeModal('modalOnboard'); });
+
+  // 시작 시각 수정
+  $('agoChips').addEventListener('click', function(e){ var b = e.target.closest('[data-ago]'); if(!b) return; applyEditStart(Date.now() - Number(b.getAttribute('data-ago')) * 3600000); });
+  $('editApply').addEventListener('click', function(){ var v = $('editStartAt').value; var ts = v ? new Date(v).getTime() : NaN; applyEditStart(ts); });
+  $('editClose').addEventListener('click', function(){ closeModal('modalEdit'); });
+
+  // 인증 카드
+  $('certClose').addEventListener('click', function(){ closeModal('modalCert'); });
+  $('certShare').addEventListener('click', shareCert);
+  $('certDownload').addEventListener('click', function(){ toast(t('toastCertSaved')); });
+
+  // 기록 (물)
+  document.querySelectorAll('[data-water]').forEach(function(b){ b.addEventListener('click', function(){ addWater(Number(b.getAttribute('data-water'))); }); });
+
+  // 단백질
+  $('protG').addEventListener('input', function(){
+    var gNow = Number($('protG').value || 0);
+    var score = Math.round(gNow / (plan.proteinTargetG || 1) * 100);
+    $('protScore').textContent = score + '% · ' + scoreLabel(score);
+    $('protBar').style.width = Math.min(100, score) + '%';
+  });
+  $('protDone').addEventListener('click', function(){
+    var m = getMeal(); m.done = !m.done; m.ts = Date.now(); meals[todayKey()] = m; wr(K.meals, meals);
+    $('protDone').setAttribute('aria-checked', m.done ? 'true' : 'false');
+  });
+  $('protSave').addEventListener('click', saveMeal);
+  $('protAi').addEventListener('click', geminiMealFeedback);
+
+  // 체중
+  $('weightSave').addEventListener('click', function(){
+    var v = Number($('weightInput').value); if(!(v >= 30 && v <= 250)) return;
+    var tk = todayKey(); var found = false;
+    weights = weights.map(function(x){ if(x.date === tk){ found = true; return { date: tk, kg: v }; } return x; });
+    if(!found) weights.push({ date: tk, kg: v });
+    wr(K.weights, weights); renderWeight(); toast(t('toastWeightSaved'));
+  });
+  $('goalWeightInput').addEventListener('change', function(){
+    var v = Number($('goalWeightInput').value);
+    plan.goalWeightKg = (v >= 30 && v <= 250) ? v : null; savePlan(); renderWeight();
+  });
+  $('weightInput').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); $('weightSave').click(); } });
+
+  // 설정
+  $('ttsSwitch').addEventListener('click', function(){ ttsOn = !ttsOn; wr(K.tts, ttsOn ? '1' : '0'); $('ttsSwitch').setAttribute('aria-checked', ttsOn ? 'true' : 'false'); });
+  $('keySave').addEventListener('click', function(){
+    var v = $('keyInput').value.trim(); apiKey = v; wr(K.key, v); toast(t('toastKeySaved')); renderProtein(false);
+  });
+  $('keyClear').addEventListener('click', function(){ apiKey = ''; wr(K.key, ''); $('keyInput').value = ''; toast(t('toastKeyCleared')); renderProtein(false); });
+  $('btnReset').addEventListener('click', function(){ $('resetConfirm').hidden = false; });
+  $('resetNo').addEventListener('click', function(){ $('resetConfirm').hidden = true; });
+  $('resetYes').addEventListener('click', function(){
+    [K.plan, K.fast, K.hist, K.water, K.meals, K.weights, K.sos, K.tts, K.key].forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} });
+    plan = Object.assign({}, DEFAULT_PLAN); session = null; history = []; water = null; meals = {}; weights = []; sosList = []; ttsOn = true; apiKey = ''; lastPhase = null;
+    $('resetConfirm').hidden = true;
+    renderAll(); tick(); closeModal('modalOnboard'); openOnboard();
+    toast(t('setResetDone'));
+  });
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredInstall = e; $('btnInstall').hidden = false; });
+  $('btnInstall').addEventListener('click', function(){ if(deferredInstall){ deferredInstall.prompt(); deferredInstall = null; $('btnInstall').hidden = true; } });
+
+  // 모달 바깥 클릭·Esc 닫기
+  ['modalOnboard', 'modalEdit', 'modalSos', 'modalCert'].forEach(function(id){
+    $(id).addEventListener('click', function(e){
+      if(e.target !== $(id)) return;
+      if(id === 'modalOnboard' && !plan.onboarded) return;
+      if(id === 'modalSos') closeSos(); else closeModal(id);
+    });
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'Escape') return;
+    if(!$('modalSos').hidden){ closeSos(); return; }
+    if(!$('modalCert').hidden){ closeModal('modalCert'); return; }
+    if(!$('modalEdit').hidden){ closeModal('modalEdit'); return; }
+    if(!$('modalOnboard').hidden && plan.onboarded) closeModal('modalOnboard');
+  });
+
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) tick(); });
+  setInterval(tick, 500);
+
+  // 첫 실행: 30초 맞춤 설정
+  if(!plan.onboarded){ setTimeout(openOnboard, 250); }
+
+  // 서비스워커
+  if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  }
+}
+
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+})();
+</script>
+</body>
+</html>
