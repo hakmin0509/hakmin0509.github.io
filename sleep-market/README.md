@@ -81,6 +81,6 @@
 - **impeccable detect 0건**: index.html · intro.html · 프로젝트 폴더 · 단독 HTML (`assets/test/detect-*.json` 모두 `[]`).
 - **라이브 검증 57/57 PASS** (`live-test.log`): HTTP 200 25개 URL(앱·소개·manifest·sw·아이콘 4·소개 스크린샷 16·허브 아이콘·허브), SW `sleep-market-v1` activated·scope `/sleep-market/`·캐시, 카탈로그 44·필터 12·검색 2·CSV 45줄·목록표 44행, 판매글 생성·복사, 진단 66→71, 사운드 재생(running)·타이머 감소·정지, 일기 91%→예시 4일 87%·그래프 4점·JSON 백업·새로고침 유지, 5해상도×4탭 넘침 0, 설치 다이얼로그, 소개 이미지 전수 로드·5해상도 넘침 0, 허브 카드·칩=DOM(전체 44·건강/운동 11), 콘솔·페이지·요청 에러 0.
 - 라이브 스크린샷: `assets/live/live-desktop-1440.png`, `assets/live/live-mobile-390.png`, `assets/live/live-intro-1440.png` (+ `live-mobile-diary-390.png`, `live-hub-card-1440.png`).
-- 커밋: `cbbcf4a` (앱·소개·아이콘·허브·sitemap) → README·검수 로그·라이브 스크린샷 커밋 (hakmin0509.github.io-repo main).
+- 커밋: `cbbcf4a` (앱·소개·아이콘·허브·sitemap) → `de41b02` (README·검수 로그·라이브 스크린샷) → README 커밋 해시 기록 (hakmin0509.github.io-repo main).
 
 [^1]: https://doi.org/10.14401/kasmed.2020.27.2.51 — 대한수면의학회 「수면·정신생리」 2020;27(2):51, 이유진·김다정·이하영, “수면 제품 실증을 위한 수면-각성 평가에 대한 고찰”.
