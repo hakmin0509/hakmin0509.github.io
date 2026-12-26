@@ -353,9 +353,11 @@ svg.glyph{ width: 22px; height: 22px; flex: none; }
 .about-list strong{ color: var(--text); font-weight: 700; }
 .thresh-table{ width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
 .thresh-table th, .thresh-table td{ text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+@media (max-width: 420px){ .thresh-table th, .thresh-table td{ padding: 9px 4px; font-size: 13.5px; } }
 .thresh-table th{ font-size: 12.5px; color: var(--faint); font-weight: 700; }
 .thresh-table td:first-child{ font-weight: 700; color: var(--text); white-space: nowrap; }
-.thresh-table td:last-child{ text-align: right; white-space: nowrap; font-weight: 700; }
+.thresh-table td:last-child{ text-align: right; font-weight: 700; }
+.thresh-table th:last-child{ text-align: right; }
 .ref-list li{ padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.55; }
 .ref-list li:first-child{ border-top: 0; }
 .ref-title{ font-weight: 700; color: var(--text); }
@@ -741,7 +743,7 @@ svg.glyph{ width: 22px; height: 22px; flex: none; }
             <li><strong>어깨 기울기</strong>: 왼쪽·오른쪽 어깨(11·12)를 이은 선이 수평에서 기운 각도입니다.</li>
             <li><strong>좌우 편위 (LPI)</strong>: 귀 중심이 어깨 중앙에서 좌우로 벗어난 거리를 어깨너비로 나눈 비율입니다.</li>
             <li><strong>골반 기울기</strong>: 왼쪽·오른쪽 골반(23·24)을 이은 선이 수평에서 기운 각도로, 짝다리·다리 꼬기 같은 습관을 살펴보는 참고 지표입니다.</li>
-            <li><strong>등·허리 굽힘</strong>: 실시간 카메라에서는 골반–어깨 높이가 기준보다 줄어든 비율로, 사진에서는 귀–어깨–골반이 이룬 각도가 180°에서 벗어난 정도로 봅니다.</li>
+            <li><strong>등·허리 굽힘</strong>: 실시간 카메라에서는 골반–어깨 높이가 기준보다 줄어든 비율과 귀–어깨–골반 각도가 180°에서 벗어난 정도를 함께 보고, 사진에서는 귀–어깨–골반 각도로 봅니다.</li>
             <li><strong>전신 수직 정렬선 (Plumb Line)</strong>: 사진 스캔에서는 발목(또는 골반) 중앙을 지나는 수직선을 그어 귀·어깨·골반·무릎·발목이 이 선에서 얼마나 벗어났는지 한눈에 보여 줍니다.</li>
             <li><strong>화면 접근·고개 숙임</strong>: 어깨너비가 기준보다 커진 비율(과접근)과 코–귀 높이차가 커진 정도(고개 숙임)로 살핍니다.</li>
           </ul>
@@ -764,7 +766,7 @@ svg.glyph{ width: 22px; height: 22px; flex: none; }
               <tr><td>어깨 기울기</td><td>5° 이상</td></tr>
               <tr><td>골반 기울기</td><td>4° 이상</td></tr>
               <tr><td>좌우 편위 (LPI)</td><td>10% 이상</td></tr>
-              <tr><td>등·허리 굽힘</td><td>8% 이상</td></tr>
+              <tr><td>등·허리 굽힘</td><td>8% 이상 (또는 척추각 12° 이상)</td></tr>
               <tr><td>화면 접근</td><td>기준보다 12% 이상</td></tr>
               <tr><td>고개 숙임</td><td>코–귀 높이차 0.10 이상</td></tr>
             </tbody>
@@ -924,6 +926,7 @@ var TH = {
   pelvis: { enter: 4.0, exit: 2.5 },
   lpi: { enter: 10.0, exit: 6.0 },
   spine: { enter: 8.0, exit: 4.0 },
+  spineAngle: { enter: 12.0, exit: 6.0 },
   approach: { enter: 12.0, exit: 6.0 },
   headDown: { enter: 0.10, exit: 0.05 }
 };
@@ -939,7 +942,7 @@ var CHECK_INFO = {
   approach: { label: '화면 접근', voice: '화면에서 조금 뒤로 물러나 주세요', unit: '%' },
   headDown: { label: '고개 숙임', voice: '고개를 살짝 들어 주세요', unit: '' }
 };
-var DEFAULT_BASE = { earGapRatio: 0.5513, torsoRatio: 0.8326, shoulderWn: 0.28, noseDropRatio: 0.0833, tilt: 0, hipTilt: 0, lpi: 0, cvaBase: 52, isDefault: true };
+var DEFAULT_BASE = { earGapRatio: 0.5513, torsoRatio: 0.8326, shoulderWn: 0.28, noseDropRatio: 0.0833, tilt: 0, hipTilt: 0, lpi: 0, spineDev: 0, cvaBase: 52, isDefault: true };
 
 var POSE = {
   version: '0.10.14',
@@ -1091,6 +1094,7 @@ function computeRaw(lm, W, H){
     hipTilt: hipTilt, torsoRatio: torsoRatio,
     lpi: (ears.x - sh.x) / shW * 100,
     noseDropRatio: (nose.y - ears.y) / shW,
+    spineDev: hip ? Math.max(0, 180 - angleAt(ears, sh, hip)) : null,
     side: Math.abs(((lm[11].z || 0) - (lm[12].z || 0))) * W / shW > 1.2,
     lm: lm, W: W, H: H
   };
@@ -1103,6 +1107,7 @@ function relativeMetrics(raw, base){
   out.hipTilt = raw.hipTilt != null ? raw.hipTilt - (base.hipTilt || 0) : null;
   out.lpi = raw.lpi != null ? raw.lpi - (base.lpi || 0) : null;
   out.slouch = (raw.torsoRatio != null && base.torsoRatio) ? (1 - raw.torsoRatio / base.torsoRatio) * 100 : null;
+  out.spineDev = raw.spineDev != null ? Math.max(0, raw.spineDev - (base.spineDev || 0)) : null;
   out.approach = (raw.shoulderWn != null && base.shoulderWn) ? (raw.shoulderWn / base.shoulderWn - 1) * 100 : null;
   out.headDown = (raw.noseDropRatio != null && base.noseDropRatio != null) ? raw.noseDropRatio - base.noseDropRatio : null;
   return out;
@@ -1115,7 +1120,7 @@ function evalCheck(id, m, cvaTh){
     case 'tilt': if (m.tilt == null) return null; a = Math.abs(m.tilt); return { enter: a >= TH.tilt.enter, stay: a >= TH.tilt.exit };
     case 'pelvis': if (m.hipTilt == null) return null; a = Math.abs(m.hipTilt); return { enter: a >= TH.pelvis.enter, stay: a >= TH.pelvis.exit };
     case 'lpi': if (m.lpi == null) return null; a = Math.abs(m.lpi); return { enter: a >= TH.lpi.enter, stay: a >= TH.lpi.exit };
-    case 'spine': if (m.slouch == null) return null; return { enter: m.slouch >= TH.spine.enter, stay: m.slouch >= TH.spine.exit };
+    case 'spine': if (m.slouch == null && m.spineDev == null) return null; return { enter: (m.slouch != null && m.slouch >= TH.spine.enter) || (m.spineDev != null && m.spineDev >= TH.spineAngle.enter), stay: (m.slouch != null && m.slouch >= TH.spine.exit) || (m.spineDev != null && m.spineDev >= TH.spineAngle.exit) };
     case 'approach': if (m.approach == null) return null; return { enter: m.approach >= TH.approach.enter, stay: m.approach >= TH.approach.exit };
     case 'headDown': if (m.headDown == null) return null; return { enter: m.headDown >= TH.headDown.enter, stay: m.headDown >= TH.headDown.exit };
   }
@@ -1427,8 +1432,8 @@ function renderMetrics(m){
   document.getElementById('val-lpi').textContent = has(m && m.lpi) ? Math.abs(m.lpi).toFixed(1) : '–';
   document.getElementById('sub-lpi').textContent = has(m && m.lpi) ? ((Math.abs(m.lpi) < 0.5 ? '가운데' : (m.lpi > 0 ? '화면 오른쪽' : '화면 왼쪽'))) + ' · 기준 10% 미만' : '기준 10% 미만';
 
-  document.getElementById('val-spine').textContent = has(m && m.slouch) ? Math.max(0, m.slouch).toFixed(1) : '–';
-  document.getElementById('sub-spine').textContent = '상체 높이 변화 · 기준 8% 미만';
+  document.getElementById('val-spine').textContent = has(m && m.slouch) ? Math.max(0, m.slouch).toFixed(1) : (has(m && m.spineDev) ? m.spineDev.toFixed(1) : '–');
+  document.getElementById('sub-spine').textContent = has(m && m.spineDev) ? ('상체 높이 변화 · 척추각 ' + m.spineDev.toFixed(1) + '° · 기준 8%·12° 미만') : '상체 높이 변화 · 기준 8% 미만';
 
   document.getElementById('val-approach').textContent = has(m && m.approach) ? sign1(m.approach) : '–';
   document.getElementById('sub-approach').textContent = (eng.mode === 'camera' && m && m.approach == null) ? '카메라 기준 자세를 등록하면 측정돼요' : '기준 +12% 미만';
@@ -1439,7 +1444,7 @@ function renderMetrics(m){
   var active = monitoringActive() && !eng.calib.on && !(eng.mode === 'camera' && eng.raw && eng.raw.side);
   CHECK_ORDER.forEach(function(id){
     var key = ({ cva: 'cva', tilt: 'tilt', pelvis: 'hipTilt', lpi: 'lpi', spine: 'slouch', approach: 'approach', headDown: 'headDown' })[id];
-    var avail = m && m[key] != null;
+    var avail = m && (id === 'spine' ? (m.slouch != null || m.spineDev != null) : m[key] != null);
     if (!active || !m) { setChip(id, 'off', '대기'); return; }
     if (!avail) { setChip(id, 'off', '제외'); return; }
     setChip(id, chipOf(id));
@@ -1789,6 +1794,7 @@ function finishCalib(now){
     torsoRatio: avg(function(r){ return r.torsoRatio; }),
     shoulderWn: avg(function(r){ return r.shoulderWn; }),
     noseDropRatio: avg(function(r){ return r.noseDropRatio; }),
+    spineDev: avg(function(r){ return r.spineDev; }) || 0,
     tilt: avg(function(r){ return r.tilt; }) || 0,
     hipTilt: avg(function(r){ return r.hipTilt; }) || 0,
     lpi: avg(function(r){ return r.lpi; }) || 0
