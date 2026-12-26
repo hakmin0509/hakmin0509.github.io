@@ -1,0 +1,1962 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>주차 기둥 · 무료주차 타이머 · 무료주차 종료 10분 전 알림</title>
+<meta name="description" content="지하주차장 기둥 사진과 층·번호를 한 화면에서 남기고, 무료주차 종료 10분 전에 화면 배너·소리·음성·캘린더(.ics)로 알려 주는 무료 타이머. 10분당 요금으로 예상 초과 요금을 계산하고, 사진과 기록은 기기 안에만 저장됩니다.">
+<meta name="theme-color" content="#F2F4F6">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://hakmin0509.github.io/parking-timer/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="주차 기둥 · 무료주차 타이머 — 기둥 사진 한 장, 10분 전 알림">
+<meta property="og:description" content="기둥 사진·층·번호를 남기면 무료주차 종료 10분 전에 알려 드려요. 초과 요금 계산, 캘린더 알림(.ics), 카톡 공유까지.">
+<meta property="og:url" content="https://hakmin0509.github.io/parking-timer/">
+<meta property="og:locale" content="ko_KR">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563EB'/%3E%3Crect x='9' y='5' width='13' height='20' rx='2.5' fill='%23fff'/%3E%3Cpath d='M13 9.5h3.4a3.4 3.4 0 0 1 0 6.8H13V9.5Z' fill='none' stroke='%231D4ED8' stroke-width='2.2'/%3E%3Crect x='9' y='20.4' width='13' height='2.8' fill='%23FACC15'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+:root{
+  --sans: Pretendard, "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", system-ui, sans-serif;
+  --bg:#F2F4F6; --surface:#FFFFFF; --surface-2:#F5F7F9;
+  --ink:#191F28; --ink-2:#4E5968; --ink-3:#5B6675;
+  --line:rgba(25,31,40,.09); --line-2:rgba(25,31,40,.18);
+  --accent:#2563EB; --accent-strong:#1D4ED8; --accent-deep:#1E40AF; --accent-soft:#DBEAFE; --accent-tint:#EFF6FF; --on-accent:#FFFFFF;
+  --ok:#065F46; --ok-soft:#E3F4EC;
+  --warn:#9A4A00; --warn-soft:#FDEBD2;
+  --danger:#B42318; --danger-soft:#FDECEA;
+  --muted-soft:#EBEEF2;
+  --r-card:22px; --r-inner:16px; --r-btn:14px; --r-pill:999px;
+  --shadow-card:0 1px 2px rgba(25,31,40,.04), 0 10px 24px rgba(25,31,40,.05);
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --ease-in-out:cubic-bezier(.77,0,.175,1);
+  --dur-press:140ms;
+  --container:1080px; --pad:clamp(16px,4vw,32px);
+  --tabbar-h:62px;
+}
+*,*::before,*::after{ box-sizing:border-box; }
+[hidden]{ display:none !important; }
+html{
+  -webkit-text-size-adjust:100%; text-size-adjust:100%;
+  -webkit-tap-highlight-color:transparent;
+  overscroll-behavior-y:none;
+}
+body{
+  margin:0; min-height:100dvh;
+  background:var(--bg); color:var(--ink);
+  font-family:var(--sans); font-size:16px; line-height:1.55;
+  word-break:keep-all; overflow-wrap:break-word;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(var(--tabbar-h) + 28px + env(safe-area-inset-bottom));
+}
+h1,h2,h3,p,ul,ol,figure,dl,dd,dt,fieldset,pre{ margin:0; }
+ul,ol{ padding:0; list-style:none; }
+img{ max-width:100%; display:block; }
+a{ color:inherit; }
+button,input,select,textarea{ font:inherit; color:inherit; }
+button{ cursor:pointer; touch-action:manipulation; }
+button,.chip,.tabbtn,.segbtn{ user-select:none; -webkit-user-select:none; }
+input[type="checkbox"]{ accent-color:var(--accent); width:20px; height:20px; flex-shrink:0; }
+:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+::selection{ background:#CFE2FB; color:var(--ink); }
+.sr-only{ position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+.skip{ position:absolute; left:16px; top:-64px; z-index:60; padding:12px 16px; border-radius:12px; background:var(--ink); color:#fff; font-size:15px; font-weight:600; transition:top 160ms var(--ease-out); }
+.skip:focus{ top:10px; }
+
+/* ── 앱 바 ─────────────────────────────── */
+.appbar{ position:sticky; top:0; z-index:30; background:var(--bg); padding-top:env(safe-area-inset-top); }
+.appbar-in{ max-width:var(--container); margin:0 auto; padding:10px var(--pad); display:flex; align-items:center; gap:16px; min-height:60px; }
+.brand{ display:inline-flex; align-items:center; gap:10px; font-size:17px; font-weight:800; letter-spacing:-.015em; white-space:nowrap; text-decoration:none; border-radius:10px; }
+.brand-mark{ width:32px; height:32px; border-radius:9px; flex-shrink:0; }
+.pillnav{ display:flex; gap:4px; margin-left:auto; padding:4px; border-radius:999px; background:#E4E8EC; }
+.tabbtn{ display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0 16px; border:0; border-radius:999px; background:transparent; color:var(--ink-2); font-size:15px; font-weight:600; white-space:nowrap; transition:background-color 160ms var(--ease-out), color 160ms var(--ease-out); }
+.tabbtn svg{ flex-shrink:0; }
+.tabbtn[aria-current="page"]{ background:var(--surface); color:var(--ink); box-shadow:0 1px 2px rgba(25,31,40,.10); }
+.tabbtn:active{ transform:scale(.97); }
+
+/* ── 모바일 하단 탭바 ───────────────────── */
+.tabbar{ display:none; position:fixed; left:0; right:0; bottom:0; z-index:40; background:var(--surface); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); }
+.tabbar-nav{ display:grid; grid-template-columns:repeat(4,1fr); }
+.tabbar .tabbtn{ flex-direction:column; gap:3px; min-height:var(--tabbar-h); padding:6px 4px 4px; border-radius:0; font-size:12px; font-weight:600; color:var(--ink-3); background:transparent; box-shadow:none; width:100%; }
+.tabbar .tabbtn[aria-current="page"]{ color:var(--accent-strong); background:transparent; box-shadow:none; }
+.tabbar .tabbtn:active{ transform:none; background:var(--surface-2); }
+
+/* ── 본문 ─────────────────────────────── */
+main{ max-width:var(--container); margin:0 auto; padding:8px var(--pad) 8px; }
+.panel{ padding-top:8px; }
+.panel.is-narrow{ max-width:780px; margin:0 auto; }
+.page-head{ display:grid; gap:6px; margin-bottom:16px; }
+h1{ font-size:clamp(24px,3vw,30px); font-weight:800; line-height:1.25; letter-spacing:-.022em; text-wrap:balance; }
+.page-sub{ font-size:15px; color:var(--ink-2); max-width:62ch; text-wrap:pretty; }
+h2.sec{ font-size:18px; font-weight:700; letter-spacing:-.015em; margin:28px 0 10px; text-wrap:balance; }
+h2.sec:first-child{ margin-top:0; }
+.sec-note{ font-size:13px; color:var(--ink-3); margin-top:10px; max-width:70ch; }
+
+/* ── 카드 ─────────────────────────────── */
+.card{ background:var(--surface); border-radius:var(--r-card); box-shadow:var(--shadow-card); padding:22px 22px 20px; margin-top:14px; min-width:0; }
+.card:first-child{ margin-top:0; }
+.card-title{ font-size:19px; font-weight:800; letter-spacing:-.015em; margin-bottom:12px; text-wrap:balance; }
+
+/* ── 버튼 ─────────────────────────────── */
+.btn{ display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:48px; padding:0 20px; border:0; border-radius:var(--r-btn); font-size:15px; font-weight:700; line-height:1.2; text-decoration:none; white-space:nowrap; transition:transform 140ms var(--ease-out), background-color 160ms ease, color 160ms ease; }
+.btn svg{ flex-shrink:0; }
+.btn:active{ transform:scale(.97); }
+.btn:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
+.btn-primary{ background:var(--accent); color:var(--on-accent); }
+.btn-quiet{ background:var(--surface-2); color:var(--ink-2); }
+.btn-sub{ background:var(--surface-2); color:var(--ink-2); min-height:44px; padding:0 14px; font-size:14px; font-weight:600; border-radius:12px; }
+.btn-danger{ background:var(--danger-soft); color:var(--danger); }
+.btn-sm{ min-height:44px; padding:0 14px; font-size:14px; border-radius:12px; }
+.btn-block{ width:100%; }
+.btn-text{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 12px; border:0; border-radius:12px; background:transparent; color:var(--accent-strong); font-size:14px; font-weight:700; text-decoration:underline; text-decoration-color:rgba(29,78,216,.45); text-underline-offset:3px; white-space:nowrap; transition:background-color 160ms ease, transform 140ms var(--ease-out); }
+.btn-text:active{ transform:scale(.97); }
+.icon-btn{ display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; flex-shrink:0; border:0; border-radius:12px; background:transparent; color:var(--ink-2); transition:background-color 160ms ease, transform 140ms var(--ease-out); }
+.icon-btn:active{ transform:scale(.94); }
+
+/* ── 칩 · 배지 ────────────────────────── */
+.chips{ display:flex; flex-wrap:wrap; gap:8px; }
+.chip{ display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 15px; border:0; border-radius:999px; background:var(--surface-2); color:var(--ink-2); font-size:14px; font-weight:600; transition:background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms var(--ease-out); }
+.chip[aria-pressed="true"]{ background:var(--accent); color:#fff; }
+.chip:active{ transform:scale(.97); }
+.badge{ display:inline-flex; align-items:center; height:30px; padding:0 12px; border-radius:999px; font-size:13px; font-weight:700; white-space:nowrap; }
+.badge-ok{ background:var(--ok-soft); color:var(--ok); }
+.badge-soon{ background:var(--warn-soft); color:var(--warn); }
+.badge-over{ background:var(--danger-soft); color:var(--danger); }
+.pill{ display:inline-flex; align-items:center; height:28px; padding:0 10px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.pill-ok{ background:var(--ok-soft); color:var(--ok); }
+.pill-soon{ background:var(--warn-soft); color:var(--warn); }
+.pill-muted{ background:var(--muted-soft); color:var(--ink-2); }
+.pill-accent{ background:var(--accent-soft); color:var(--accent-strong); }
+
+/* ── 필드 ─────────────────────────────── */
+.field{ display:grid; gap:6px; min-width:0; padding:0; border:0; margin:0; }
+.field + .field, fieldset.field{ margin-top:18px; }
+.field > label,.field > legend,.field-label{ padding:0; font-size:13px; font-weight:600; color:var(--ink-2); }
+fieldset.field > legend{ padding:0; margin-bottom:6px; }
+.req,.opt{ font-weight:500; color:var(--ink-3); margin-left:4px; font-size:12px; }
+.field input[type="text"],.field input[type="number"],.field input[type="datetime-local"],.field select,.field textarea{ width:100%; min-height:48px; padding:10px 14px; border:1.5px solid transparent; border-radius:14px; background:var(--bg); font-size:16px; line-height:1.4; }
+.field input::placeholder,.field textarea::placeholder{ color:var(--ink-3); }
+.field :is(input,select,textarea):focus{ outline:none; border-color:var(--accent); background-color:#fff; box-shadow:0 0 0 3px rgba(37,99,235,.18); }
+.field input:disabled{ color:var(--ink-3); }
+.field .err{ font-size:13px; font-weight:600; color:var(--danger); }
+.row2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:18px; }
+.row2 .field + .field{ margin-top:0; }
+.hint{ font-size:13px; line-height:1.5; color:var(--ink-3); }
+.hint strong{ color:var(--ink-2); font-weight:700; font-variant-numeric:tabular-nums; }
+.custom-inline{ display:flex; align-items:center; gap:8px; margin-top:2px; }
+.custom-inline input{ width:130px; }
+.custom-inline span{ font-size:14px; color:var(--ink-2); font-weight:600; }
+
+/* ── 기록 폼 ──────────────────────────── */
+.rec-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.rec-head h2{ font-size:19px; font-weight:800; letter-spacing:-.015em; }
+.photo-drop{ position:relative; width:100%; aspect-ratio:16/9; max-height:250px; border-radius:16px; background:var(--surface-2); overflow:hidden; }
+.photo-drop img{ width:100%; height:100%; object-fit:cover; }
+.photo-empty{ position:absolute; inset:0; display:grid; place-content:center; justify-items:center; gap:6px; padding:12px; color:var(--ink-3); font-size:13px; font-weight:600; text-align:center; }
+.photo-empty svg{ color:var(--ink-3); }
+.photo-ctl{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; }
+.photo-ctl .btn-rm{ color:var(--danger); }
+.check-inline{ display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 4px; font-size:13px; font-weight:600; color:var(--ink-2); cursor:pointer; white-space:nowrap; }
+.pillar-row{ display:flex; gap:8px; }
+.pillar-row input{ flex:1; min-width:0; min-height:58px; padding:6px 16px; border:1.5px solid transparent; border-radius:16px; background:var(--bg); font-size:26px; font-weight:800; letter-spacing:-.01em; text-transform:uppercase; }
+.pillar-row input::placeholder{ font-size:17px; font-weight:500; letter-spacing:0; text-transform:none; }
+.mic-btn{ flex-shrink:0; min-height:58px; padding:0 16px; border-radius:16px; background:var(--accent-tint); color:var(--accent-strong); }
+.mic-btn.is-listening{ background:var(--accent); color:#fff; }
+.mic-btn:disabled{ opacity:.5; }
+.time-row{ display:flex; flex-wrap:wrap; gap:8px; }
+.time-row input{ flex:1 1 170px; width:auto; min-width:0; }
+.time-row .btn{ flex:1 0 auto; min-height:48px; padding:0 16px; border-radius:14px; }
+.form-actions{ display:grid; gap:8px; margin-top:20px; }
+
+/* ── 현재 주차 카드 ───────────────────── */
+.active-top{ display:flex; align-items:center; gap:16px; }
+.mini-shot{ width:96px; height:96px; flex-shrink:0; padding:0; border:0; border-radius:16px; overflow:hidden; background:var(--surface-2); color:var(--ink-3); display:grid; place-items:center; font-size:12px; font-weight:600; line-height:1.3; text-align:center; }
+.mini-shot img{ width:100%; height:100%; object-fit:cover; }
+.loc{ min-width:0; }
+.floor-pill{ display:inline-flex; align-items:center; height:26px; padding:0 10px; border-radius:999px; background:var(--accent-tint); color:var(--accent-strong); font-size:13px; font-weight:700; }
+.pillar-big{ font-size:34px; font-weight:800; letter-spacing:-.02em; line-height:1.15; margin-top:4px; overflow-wrap:anywhere; }
+.loc-sub{ font-size:14px; color:var(--ink-2); margin-top:2px; overflow-wrap:anywhere; }
+.timer{ margin-top:18px; padding:18px 18px 16px; border-radius:18px; background:var(--surface-2); display:grid; gap:4px; }
+.timer-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.timer-num{ font-size:clamp(42px,12vw,62px); font-weight:800; line-height:1.08; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+.timer.is-soon .timer-num{ color:var(--warn); }
+.timer.is-critical .timer-num{ color:var(--danger); }
+.timer.is-over .timer-num{ color:var(--danger); }
+.timer-cap{ font-size:13px; font-weight:500; color:var(--ink-3); }
+.timer .bar{ margin-top:8px; }
+.timer-meta{ display:flex; justify-content:space-between; gap:10px; margin-top:4px; font-size:13px; color:var(--ink-3); font-variant-numeric:tabular-nums; }
+.timer-meta strong{ color:var(--ink); font-weight:700; }
+.bar{ height:10px; border-radius:999px; background:#E3E7EC; overflow:hidden; }
+.bar i{ display:block; height:100%; width:0%; border-radius:999px; background:var(--accent); transition:width 1s linear; }
+.active-actions{ display:flex; gap:8px; margin-top:16px; }
+.active-actions .btn{ flex:1; min-width:0; }
+
+/* ── 요금·알림 ────────────────────────── */
+.fee-hero{ display:grid; gap:4px; margin-top:12px; padding:18px; border-radius:18px; background:var(--accent-tint); }
+.fee-num{ font-size:40px; font-weight:800; line-height:1.15; letter-spacing:-.02em; font-variant-numeric:tabular-nums; color:var(--accent-strong); }
+.fee-num.is-over{ color:var(--danger); }
+.fee-desc{ font-size:14px; color:var(--ink-2); line-height:1.55; text-wrap:pretty; }
+.fee-rows{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-top:12px; }
+.fee-rows div{ display:grid; gap:2px; padding:10px 12px; border-radius:14px; background:var(--surface-2); min-width:0; }
+.fee-rows span{ font-size:12px; color:var(--ink-3); font-weight:600; }
+.fee-rows strong{ font-size:15px; font-weight:700; font-variant-numeric:tabular-nums; }
+.alert-time{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:14px; color:var(--ink-2); }
+.alert-time strong{ font-size:17px; font-weight:800; color:var(--ink); font-variant-numeric:tabular-nums; }
+.alert-list{ display:grid; gap:8px; margin-top:12px; }
+.alert-list li{ display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; padding:12px 14px; border-radius:14px; background:var(--surface-2); font-size:14px; font-weight:600; color:var(--ink-2); }
+.alert-list li > svg{ flex-shrink:0; color:var(--accent-strong); }
+.alert-list .al-text{ flex:1 1 130px; min-width:0; }
+.alert-list .al-right{ display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.alert-list .al-state{ font-size:13px; font-weight:600; color:var(--ink-3); }
+.toggle-group{ display:flex; flex-wrap:wrap; gap:4px 18px; margin-top:12px; }
+.switch-row{ display:inline-flex; align-items:center; gap:8px; min-height:44px; font-size:14px; font-weight:600; color:var(--ink-2); cursor:pointer; }
+.btn-row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+.btn-row .btn{ flex:1 1 200px; }
+.share-preview{ white-space:pre-wrap; word-break:break-word; overflow-wrap:anywhere; margin:0; padding:14px 16px; border-radius:16px; background:var(--surface-2); color:var(--ink); font-family:inherit; font-size:15px; line-height:1.6; }
+
+/* ── 빈 상태 ──────────────────────────── */
+.empty{ display:grid; justify-items:center; gap:10px; padding:36px 20px; background:var(--surface); border-radius:var(--r-card); box-shadow:var(--shadow-card); text-align:center; margin-top:14px; }
+.empty-title{ display:flex; align-items:center; justify-content:center; gap:8px; font-size:17px; font-weight:700; }
+.empty-title svg{ color:var(--accent); flex-shrink:0; }
+.empty p{ font-size:14px; color:var(--ink-2); max-width:42ch; }
+
+/* ── 주차 이력 ────────────────────────── */
+.hist-sum{ font-size:13px; font-weight:600; color:var(--ink-3); margin-top:4px; font-variant-numeric:tabular-nums; }
+.history-list{ display:grid; gap:10px; margin-top:12px; }
+.h-item{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:14px; padding:16px; background:var(--surface); border-radius:22px; box-shadow:var(--shadow-card); min-width:0; }
+.h-thumb{ width:64px; height:64px; flex-shrink:0; padding:0; border:0; border-radius:14px; overflow:hidden; background:var(--surface-2); display:grid; place-items:center; color:var(--ink-3); }
+.h-thumb img{ width:100%; height:100%; object-fit:cover; }
+.h-main{ min-width:0; display:grid; gap:4px; }
+.h-loc{ font-size:17px; font-weight:700; letter-spacing:-.01em; line-height:1.35; overflow-wrap:anywhere; }
+.h-sub{ font-size:13px; color:var(--ink-2); overflow-wrap:anywhere; }
+.h-meta{ font-size:13px; color:var(--ink-3); font-variant-numeric:tabular-nums; }
+.h-tags{ display:flex; flex-wrap:wrap; gap:6px; margin-top:2px; }
+.h-actions{ display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.h-actions .btn-sub{ min-height:44px; padding:0 12px; }
+.btn-del{ color:var(--danger); }
+
+/* ── 다이얼로그 ───────────────────────── */
+dialog.sheet{ padding:0; border:0; width:min(580px, calc(100vw - 24px)); max-height:min(90dvh, 920px); border-radius:24px; background:var(--surface); color:var(--ink); box-shadow:0 24px 64px rgba(25,31,40,.26); overflow:hidden; }
+dialog.sheet::backdrop{ background:rgba(25,31,40,.46); }
+dialog.sheet[open]{ display:flex; flex-direction:column; animation:dlgIn 220ms var(--ease-out); }
+@keyframes dlgIn{ from{ opacity:0; transform:translateY(8px) scale(.97); } to{ opacity:1; transform:none; } }
+.sheet-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 20px 8px 22px; }
+.sheet-head h2{ font-size:20px; font-weight:800; letter-spacing:-.02em; text-wrap:balance; }
+.sheet-body{ display:grid; gap:14px; padding:8px 22px 24px; overflow-y:auto; overscroll-behavior:contain; }
+dialog.confirm{ width:min(400px, calc(100vw - 32px)); border:0; padding:0; border-radius:24px; background:var(--surface); color:var(--ink); box-shadow:0 24px 64px rgba(25,31,40,.26); }
+dialog.confirm::backdrop{ background:rgba(25,31,40,.46); }
+dialog.confirm[open]{ animation:dlgIn 200ms var(--ease-out); }
+.confirm-in{ display:grid; gap:8px; padding:24px 24px 18px; }
+.confirm-in h2{ font-size:18px; font-weight:800; letter-spacing:-.015em; }
+.confirm-in p{ font-size:14px; color:var(--ink-2); line-height:1.55; }
+.confirm-btns{ display:flex; gap:8px; padding:0 24px 20px; }
+.confirm-btns .btn{ flex:1; min-height:46px; }
+dialog.photo-view{ width:min(760px, calc(100vw - 24px)); border:0; padding:0; border-radius:22px; background:var(--ink); color:#fff; overflow:hidden; }
+dialog.photo-view::backdrop{ background:rgba(25,31,40,.72); }
+.pv-in{ display:grid; }
+.pv-in img{ width:100%; max-height:76dvh; object-fit:contain; background:#111; }
+.pv-bar{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px 10px 18px; font-size:14px; font-weight:600; }
+.pv-bar .icon-btn{ color:#fff; }
+
+/* ── 알림 배너 · 토스트 ───────────────── */
+.alert-banner{ position:fixed; left:0; right:0; top:0; z-index:80; background:var(--danger); color:#fff; padding-top:env(safe-area-inset-top); box-shadow:0 10px 30px rgba(25,31,40,.28); animation:bannerIn 260ms var(--ease-out); }
+@keyframes bannerIn{ from{ opacity:0; transform:translateY(-12px); } to{ opacity:1; transform:none; } }
+.alert-in{ max-width:780px; margin:0 auto; display:flex; align-items:center; gap:12px; padding:12px var(--pad); }
+.alert-ico{ flex-shrink:0; display:grid; place-items:center; width:36px; height:36px; border-radius:12px; background:rgba(255,255,255,.18); }
+.alert-text{ flex:1; min-width:0; display:grid; gap:1px; }
+.alert-text strong{ font-size:16px; font-weight:800; line-height:1.35; }
+.alert-text span{ font-size:13px; line-height:1.45; color:#FFE4E0; font-variant-numeric:tabular-nums; }
+.alert-ok{ flex-shrink:0; background:#fff; color:var(--danger); min-height:44px; }
+.toast{ position:fixed; left:50%; bottom:calc(var(--tabbar-h) + 18px + env(safe-area-inset-bottom)); z-index:70; transform:translate(-50%, 12px); max-width:calc(100vw - 32px); width:max-content; padding:12px 18px; border-radius:14px; background:var(--ink); color:#fff; font-size:14px; font-weight:600; line-height:1.45; text-align:center; opacity:0; pointer-events:none; transition:opacity 220ms ease, transform 260ms var(--ease-out); box-shadow:0 10px 30px rgba(25,31,40,.24); }
+.toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+/* ── 근거·설정 ────────────────────────── */
+.paper-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px; }
+.paper{ display:flex; flex-direction:column; gap:8px; padding:18px; background:var(--surface); border-radius:var(--r-card); box-shadow:var(--shadow-card); min-width:0; }
+.paper-meta{ font-size:13px; font-weight:600; color:var(--ink-3); }
+.paper-title{ font-size:16px; font-weight:700; line-height:1.45; letter-spacing:-.01em; overflow-wrap:anywhere; }
+.paper-find{ font-size:14px; color:var(--ink-2); line-height:1.55; flex:1; }
+.paper .btn{ align-self:flex-start; }
+.linkrow{ display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; font-size:13px; color:var(--ink-3); }
+.linkrow a{ color:var(--accent-strong); font-weight:600; text-underline-offset:3px; overflow-wrap:anywhere; }
+.settings{ display:grid; gap:2px; padding:4px 20px; background:var(--surface); border-radius:var(--r-card); box-shadow:var(--shadow-card); }
+.set-row{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px; padding:16px 0; }
+.set-row + .set-row{ border-top:1px solid var(--line); }
+.set-text{ flex:1 1 220px; min-width:0; }
+.set-text h3{ font-size:15px; font-weight:700; }
+.set-text p{ font-size:13px; color:var(--ink-2); line-height:1.5; margin-top:2px; }
+.set-msg{ flex-basis:100%; font-size:13px; font-weight:600; color:var(--danger); }
+.settings label.btn{ cursor:pointer; }
+.prose-card p{ font-size:15px; color:var(--ink-2); line-height:1.65; max-width:70ch; }
+.prose-card p + p{ margin-top:10px; }
+.foot-note{ margin-top:22px; font-size:13px; color:var(--ink-3); }
+.foot-note a{ color:var(--accent-strong); font-weight:600; text-underline-offset:3px; }
+.ev-cite{ font-size:14px; line-height:1.6; color:var(--ink-2); overflow-wrap:anywhere; }
+.ev-cite strong{ color:var(--ink); font-weight:700; }
+.ev-block{ display:grid; gap:6px; }
+.ev-block h3{ font-size:14px; font-weight:700; color:var(--ink); }
+.ev-block ul{ display:grid; gap:6px; padding-left:18px; list-style:disc; }
+.ev-block li{ font-size:14px; line-height:1.62; color:var(--ink-2); }
+.ev-link{ display:inline-flex; align-items:center; gap:6px; font-size:14px; font-weight:700; color:var(--accent-strong); text-underline-offset:3px; overflow-wrap:anywhere; }
+
+/* ── 호버·축소모션·반응형 ──────────────── */
+@media (hover:hover) and (pointer:fine){
+  .btn-primary:hover{ background:var(--accent-strong); }
+  .btn-quiet:hover,.btn-sub:hover{ background:#E9EDF1; color:var(--ink); }
+  .btn-danger:hover{ background:#FBDCD8; }
+  .btn-text:hover{ background:var(--accent-tint); }
+  .icon-btn:hover{ background:var(--surface-2); color:var(--ink); }
+  .chip[aria-pressed="false"]:hover{ background:#E6EAEE; color:var(--ink); }
+  .chip[aria-pressed="true"]:hover{ background:var(--accent-strong); }
+  .tabbtn[aria-current="page"]:hover{ background:var(--surface); }
+  .tabbar .tabbtn:hover{ background:var(--surface-2); }
+  .alert-ok:hover{ background:#FFE4E0; }
+  .btn:disabled:hover{ background:var(--accent); }
+}
+@media (max-width:899px){
+  .pillnav{ display:none; }
+  .tabbar{ display:block; }
+  .toast{ bottom:calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom)); }
+}
+@media (max-width:639px){
+  .card{ padding:18px 16px 16px; border-radius:20px; }
+  h2.sec{ margin-top:24px; }
+  .paper-grid{ grid-template-columns:1fr; gap:12px; }
+  dialog.sheet{ width:100%; max-width:100%; margin:0; inset:auto 0 0 0; border-radius:24px 24px 0 0; max-height:92dvh; }
+  .sheet-body{ padding-left:16px; padding-right:16px; }
+  .sheet-head{ padding-left:16px; }
+  .fee-hero{ padding:16px; }
+  .fee-num{ font-size:34px; }
+  .timer{ padding:16px 14px 14px; }
+  .pillar-big{ font-size:30px; }
+  .mini-shot{ width:84px; height:84px; }
+  .active-top{ gap:12px; }
+}
+@media (max-width:359px){
+  .chip{ padding:0 12px; font-size:13px; }
+  .row2{ grid-template-columns:1fr; }
+  .fee-rows{ grid-template-columns:1fr; }
+  .pillar-row input{ font-size:22px; }
+}
+@media (prefers-reduced-motion:reduce){
+  html{ scroll-behavior:auto; }
+  .btn,.chip,.icon-btn,.tabbtn,.skip,.btn-text{ transition-duration:1ms; }
+  .btn:active,.chip:active,.icon-btn:active,.tabbtn:active,.btn-text:active{ transform:none; }
+  dialog.sheet[open],dialog.confirm[open],.alert-banner{ animation:none; }
+  .toast{ transition:opacity 1ms; }
+  .bar i{ transition:none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<div class="alert-banner" id="alertBanner" role="alert" hidden>
+  <div class="alert-in">
+    <span class="alert-ico" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6Z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>
+    </span>
+    <div class="alert-text">
+      <strong id="abTitle">무료주차 종료 10분 전입니다</strong>
+      <span id="abSub">지하 2층 C14 기둥으로 이동하세요.</span>
+    </div>
+    <button type="button" class="btn btn-sm alert-ok" id="btnAlertOk">확인</button>
+  </div>
+</div>
+
+<header class="appbar">
+  <div class="appbar-in">
+    <a class="brand" href="./" aria-label="주차 기둥 · 무료주차 타이머 처음 화면">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#2563EB"/><rect x="19" y="11" width="25" height="38" rx="5" fill="#fff"/><path d="M26 19h5.6a6.4 6.4 0 0 1 0 12.8H26V19Z" fill="none" stroke="#1D4ED8" stroke-width="4.6"/><rect x="19" y="40" width="25" height="5.4" fill="#FACC15"/><path d="M19 42.7h25" stroke="#111827" stroke-width="2.2" stroke-dasharray="4 4"/><circle cx="46" cy="46" r="9.5" fill="#fff" stroke="#1D4ED8" stroke-width="3"/><path d="M46 46V40M46 46l4 2.6" fill="none" stroke="#1D4ED8" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span>주차 기둥</span>
+    </a>
+    <nav class="pillnav" aria-label="화면 이동">
+      <button type="button" class="tabbtn" data-tab="now" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M9 8h3.2a2.8 2.8 0 0 1 0 5.6H9V8ZM9 17h4"/></svg>지금 주차</button>
+      <button type="button" class="tabbtn" data-tab="fee"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.8 1.8M9.5 2.5h5"/></svg>요금·알림</button>
+      <button type="button" class="tabbtn" data-tab="history"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.4"/><path d="M3.5 4v4.4H8M12 8v4.4l3 1.8"/></svg>주차 이력</button>
+      <button type="button" class="tabbtn" data-tab="about"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z"/><path d="M8 7.5h8M8 11h6"/></svg>근거·설정</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ═══ 지금 주차 ═══ -->
+  <section class="panel is-narrow" data-panel="now" aria-label="지금 주차">
+    <div class="page-head">
+      <h1>지금 주차</h1>
+      <p class="page-sub">기둥 사진과 층·번호를 한 화면에서 남기고, 무료 시간이 끝나기 10분 전에 알려 드려요.</p>
+    </div>
+
+    <section class="card active" id="activeCard" aria-labelledby="activeTitle" hidden>
+      <h2 class="sr-only" id="activeTitle">현재 주차 타이머</h2>
+      <div class="active-top">
+        <button type="button" class="mini-shot" id="activeShot" aria-label="기둥 사진 크게 보기"><span>사진<br>없음</span></button>
+        <div class="loc">
+          <span class="floor-pill" id="aFloor">지하 2층</span>
+          <p class="pillar-big" id="aPillar">C14</p>
+          <p class="loc-sub" id="aLotLine" hidden></p>
+        </div>
+      </div>
+      <div class="timer is-ok" id="activeTimer">
+        <div class="timer-head">
+          <span class="badge badge-ok" id="aStatus">여유 있음</span>
+          <span class="timer-cap" id="aTimerCap">무료 종료 15:04까지 남은 시간</span>
+        </div>
+        <p class="timer-num" id="aCountdown">02:00:00</p>
+        <div class="bar" aria-hidden="true"><i id="aBarFill"></i></div>
+        <div class="timer-meta">
+          <span>입차 <strong id="aEntry">13:04</strong></span>
+          <span>무료 종료 <strong id="aFreeEnd">15:04</strong></span>
+        </div>
+      </div>
+      <div class="active-actions">
+        <button type="button" class="btn btn-quiet" id="btnEditCurrent">기록 수정</button>
+        <button type="button" class="btn btn-primary" id="btnExit">출차 완료</button>
+      </div>
+    </section>
+
+    <section class="card record" id="recordCard" aria-labelledby="formTitle">
+      <div class="rec-head">
+        <h2 id="formTitle">주차 기록</h2>
+        <button type="button" class="btn-text" id="btnSample">예시 주차 채우기</button>
+      </div>
+      <form id="recordForm" novalidate>
+        <div class="field">
+          <span class="field-label">기둥 사진 <span class="opt">선택</span></span>
+          <div class="photo-drop" id="photoBox">
+            <img id="photoPreview" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="기둥 사진 미리보기" hidden>
+            <div class="photo-empty" id="photoEmpty">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2 2 0 0 1 6 6.5h1.6l1.2-2h6.4l1.2 2H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9Z"/><circle cx="12" cy="12.8" r="3.4"/></svg>
+              <span>기둥 번호가 잘 보이게 찍어 두세요</span>
+            </div>
+          </div>
+          <div class="photo-ctl">
+            <label class="btn btn-sub btn-sm" for="photoInput">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2 2 0 0 1 6 6.5h1.6l1.2-2h6.4l1.2 2H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9Z"/><circle cx="12" cy="12.8" r="3.4"/></svg>
+              사진 찍기 · 고르기
+            </label>
+            <input type="file" id="photoInput" accept="image/*" capture="environment" class="sr-only">
+            <button type="button" class="btn btn-sub btn-sm" id="btnPhotoView" hidden>크게 보기</button>
+            <button type="button" class="btn btn-sub btn-sm btn-rm" id="btnPhotoRemove" hidden>사진 빼기</button>
+            <label class="check-inline" for="wmInline"><input type="checkbox" id="wmInline" checked><span>입차 시각 워터마크</span></label>
+          </div>
+          <p class="hint">사진은 긴 변 1280px 이하로 줄여 이 기기에만 저장합니다.</p>
+        </div>
+
+        <fieldset class="field">
+          <legend>층</legend>
+          <div class="chips" id="floorChips" role="group" aria-label="층 선택">
+            <button type="button" class="chip" data-floor="B1" aria-pressed="false" aria-label="지하 1층">B1</button>
+            <button type="button" class="chip" data-floor="B2" aria-pressed="false" aria-label="지하 2층">B2</button>
+            <button type="button" class="chip" data-floor="B3" aria-pressed="false" aria-label="지하 3층">B3</button>
+            <button type="button" class="chip" data-floor="B4" aria-pressed="false" aria-label="지하 4층">B4</button>
+            <button type="button" class="chip" data-floor="1F" aria-pressed="false" aria-label="지상 1층">1F</button>
+            <button type="button" class="chip" data-floor="ROOF" aria-pressed="false" aria-label="옥상">옥상</button>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="pillarInput">기둥 · 구역 번호</label>
+          <div class="pillar-row">
+            <input id="pillarInput" type="text" inputmode="text" autocomplete="off" placeholder="예: C14" maxlength="12" aria-describedby="pillarErr sttHint">
+            <button type="button" class="btn mic-btn" id="btnMic" aria-label="음성으로 층과 기둥 말하기">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg>
+              <span id="micLabel">음성</span>
+            </button>
+          </div>
+          <p class="err" id="pillarErr" hidden></p>
+          <p class="hint" id="sttHint">마이크 버튼을 누르고 “지하 2층 C14번 기둥”처럼 말하세요.</p>
+        </div>
+
+        <div class="field">
+          <label for="entryInput">입차 시간</label>
+          <div class="time-row">
+            <input id="entryInput" type="datetime-local" aria-describedby="entryErr entryHint">
+            <button type="button" class="btn btn-sub" id="btnNow">지금으로</button>
+          </div>
+          <p class="err" id="entryErr" hidden></p>
+          <p class="hint" id="entryHint">기본은 지금 시각(한국 시간)입니다. 필요하면 직접 고치세요.</p>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="lotInput">주차장 이름 <span class="opt">선택</span></label>
+            <input id="lotInput" type="text" placeholder="예: 이마트 산본점" maxlength="40" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="vehicleInput">차량 메모 <span class="opt">선택</span></label>
+            <input id="vehicleInput" type="text" placeholder="예: 젠트라 러8391" maxlength="30" autocomplete="off">
+          </div>
+        </div>
+
+        <fieldset class="field">
+          <legend>무료 주차 시간</legend>
+          <div class="chips" id="freeChips" role="group" aria-label="무료 시간 선택">
+            <button type="button" class="chip" data-free="30" aria-pressed="false">30분</button>
+            <button type="button" class="chip" data-free="60" aria-pressed="false">1시간</button>
+            <button type="button" class="chip" data-free="120" aria-pressed="true">2시간</button>
+            <button type="button" class="chip" data-free="180" aria-pressed="false">3시간</button>
+            <button type="button" class="chip" data-free="240" aria-pressed="false">4시간</button>
+            <button type="button" class="chip" data-free="custom" aria-pressed="false">직접입력</button>
+          </div>
+          <div class="custom-inline" id="freeCustomWrap" hidden>
+            <label class="sr-only" for="freeCustom">무료 시간 직접 입력(분)</label>
+            <input id="freeCustom" type="number" inputmode="numeric" min="1" max="1440" step="1" placeholder="분">
+            <span>분</span>
+          </div>
+          <p class="err" id="freeErr" hidden></p>
+        </fieldset>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary btn-block" id="btnSaveRecord">주차 기록 시작</button>
+          <button type="button" class="btn btn-quiet btn-block" id="btnCancelEdit" hidden>수정 취소</button>
+        </div>
+      </form>
+    </section>
+  </section>
+
+  <!-- ═══ 요금·알림 ═══ -->
+  <section class="panel is-narrow" data-panel="fee" aria-label="요금과 알림" hidden>
+    <div class="page-head">
+      <h1>요금 · 알림</h1>
+      <p class="page-sub">무료 시간이 지난 뒤 예상 요금을 세고, 종료 10분 전 알림을 준비합니다.</p>
+    </div>
+
+    <div class="empty" id="feeEmpty">
+      <p class="empty-title">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.8 1.8M9.5 2.5h5"/></svg>
+        아직 주차 기록이 없어요
+      </p>
+      <p>「지금 주차」에서 기둥과 무료 시간을 넣고 기록을 시작하면, 예상 초과 요금과 10분 전 알림이 여기에 나와요.</p>
+      <button type="button" class="btn btn-primary" id="goNow">지금 주차로 가기</button>
+    </div>
+
+    <div id="feeBody" hidden>
+      <section class="card" aria-labelledby="feeTitle">
+        <h2 class="card-title" id="feeTitle">예상 초과 요금</h2>
+        <div class="fee-hero">
+          <p class="fee-num" id="feeAmount">0원</p>
+          <p class="fee-desc" id="feeDesc">무료 시간이 남아 있어요.</p>
+        </div>
+        <div class="fee-rows">
+          <div><span>입차</span><strong id="feeEntry">13:04</strong></div>
+          <div><span>무료 종료</span><strong id="feeFreeEnd">15:04</strong></div>
+          <div><span>지금</span><strong id="feeNow">13:04</strong></div>
+        </div>
+        <fieldset class="field">
+          <legend>무료 시간</legend>
+          <div class="chips" id="feeFreeChips" role="group" aria-label="무료 시간 선택">
+            <button type="button" class="chip" data-free="30" aria-pressed="false">30분</button>
+            <button type="button" class="chip" data-free="60" aria-pressed="false">1시간</button>
+            <button type="button" class="chip" data-free="120" aria-pressed="false">2시간</button>
+            <button type="button" class="chip" data-free="180" aria-pressed="false">3시간</button>
+            <button type="button" class="chip" data-free="240" aria-pressed="false">4시간</button>
+            <button type="button" class="chip" data-free="custom" aria-pressed="false">직접입력</button>
+          </div>
+          <div class="custom-inline" id="feeFreeCustomWrap" hidden>
+            <label class="sr-only" for="feeFreeCustom">무료 시간 직접 입력(분)</label>
+            <input id="feeFreeCustom" type="number" inputmode="numeric" min="1" max="1440" step="1" placeholder="분">
+            <span>분</span>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend>무료 종료 후 10분당 요금</legend>
+          <div class="chips" id="rateChips" role="group" aria-label="10분당 요금 선택">
+            <button type="button" class="chip" data-rate="500" aria-pressed="false">500원</button>
+            <button type="button" class="chip" data-rate="1000" aria-pressed="true">1,000원</button>
+            <button type="button" class="chip" data-rate="1500" aria-pressed="false">1,500원</button>
+            <button type="button" class="chip" data-rate="custom" aria-pressed="false">직접입력</button>
+          </div>
+          <div class="custom-inline" id="rateCustomWrap" hidden>
+            <label class="sr-only" for="rateCustom">10분당 요금 직접 입력(원)</label>
+            <input id="rateCustom" type="number" inputmode="numeric" min="10" max="100000" step="10" placeholder="원">
+            <span>원</span>
+          </div>
+          <p class="hint">무료 시간이 끝난 뒤 10분이 지날 때마다 이 요금이 붙는다고 보고 계산합니다. 실제 주차장 요금표와 다를 수 있어요.</p>
+        </fieldset>
+      </section>
+
+      <section class="card" aria-labelledby="alertTitle">
+        <h2 class="card-title" id="alertTitle">종료 10분 전 알림</h2>
+        <p class="alert-time">알림 시각 <strong id="alertAt">14:54</strong> <span class="pill pill-accent" id="alertFreePill">무료 종료 15:04</span></p>
+        <ul class="alert-list">
+          <li>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h3l5 4V6l-5 4H4ZM16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/></svg>
+            <span class="al-text">화면 배너 · 소리 차임 · 음성 안내</span>
+            <span class="pill pill-muted" id="alertState">대기</span>
+          </li>
+          <li>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6ZM10 19a2 2 0 0 0 4 0"/></svg>
+            <span class="al-text">브라우저 알림</span>
+            <span class="al-right"><span class="al-state" id="notifState">권한 필요</span><button type="button" class="btn btn-sub btn-sm" id="btnNotif">알림 허용</button></span>
+          </li>
+          <li>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3.5v3M15 3.5v3"/></svg>
+            <span class="al-text">폰 캘린더(.ics) 알림 파일</span>
+            <span class="pill pill-ok">10분 전 · 만료</span>
+          </li>
+        </ul>
+        <div class="toggle-group">
+          <label class="switch-row" for="setSound"><input type="checkbox" id="setSound" checked><span>소리 차임</span></label>
+          <label class="switch-row" for="setTts"><input type="checkbox" id="setTts" checked><span>음성 안내</span></label>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-quiet" id="btnTestAlert">알림 미리보기</button>
+          <button type="button" class="btn btn-primary" id="btnIcs">캘린더 알림 파일(.ics)</button>
+        </div>
+        <p class="hint" style="margin-top:10px">화면을 닫아 둔 동안 브라우저는 알림을 못 보낼 수 있어요. .ics 파일을 폰 달력에 한 번 넣어 두면 무료 종료 10분 전과 만료 시각에 달력이 직접 알려 줘요.</p>
+      </section>
+
+      <section class="card" aria-labelledby="shareTitle">
+        <h2 class="card-title" id="shareTitle">동행자에게 공유</h2>
+        <pre class="share-preview" id="sharePreview"></pre>
+        <div class="btn-row">
+          <button type="button" class="btn btn-quiet" id="btnCopyShare">카톡 문구 복사</button>
+          <button type="button" class="btn btn-primary" id="btnWebShare" hidden>공유하기</button>
+        </div>
+        <p class="hint" style="margin-top:10px">복사한 문구를 카카오톡 나와의 채팅이나 동행자에게 붙여 넣으세요.</p>
+      </section>
+    </div>
+  </section>
+
+  <!-- ═══ 주차 이력 ═══ -->
+  <section class="panel" data-panel="history" aria-label="주차 이력" hidden>
+    <div class="page-head">
+      <h1>주차 이력</h1>
+      <p class="page-sub">최근 주차 20건까지 이 기기에 남습니다. 같은 주차장이면 「다시 사용」으로 새 타이머를 바로 시작할 수 있어요.</p>
+      <p class="hist-sum" id="histSummary"></p>
+    </div>
+    <div class="empty" id="historyEmpty">
+      <p class="empty-title">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.4"/><path d="M3.5 4v4.4H8M12 8v4.4l3 1.8"/></svg>
+        아직 출차한 주차 기록이 없어요
+      </p>
+      <p>「지금 주차」에서 기록을 시작하고 「출차 완료」를 누르면 여기에 쌓여요.</p>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </section>
+
+  <!-- ═══ 근거·설정 ═══ -->
+  <section class="panel" data-panel="about" id="about" aria-label="근거와 설정" hidden>
+    <div class="page-head">
+      <h1>근거 · 설정</h1>
+      <p class="page-sub">왜 기둥 사진과 10분 전 알림인지, 참고한 논문과 오픈소스를 그대로 적어 두었습니다.</p>
+    </div>
+
+    <h2 class="sec">해외 논문 3편</h2>
+    <div class="paper-grid" id="papersForeign"></div>
+    <h2 class="sec">국내 논문 3편</h2>
+    <div class="paper-grid" id="papersDomestic"></div>
+    <h2 class="sec">오픈소스 3건</h2>
+    <div class="paper-grid" id="ossList"></div>
+
+    <h2 class="sec">데이터 · 백업</h2>
+    <div class="settings">
+      <div class="set-row">
+        <div class="set-text">
+          <h3>백업 파일 만들기</h3>
+          <p>지금 주차·이력·설정을 JSON 파일 하나로 내려받아요. 사진도 함께 들어갑니다.</p>
+        </div>
+        <button type="button" class="btn btn-sub" id="btnExport">JSON 내보내기</button>
+      </div>
+      <div class="set-row">
+        <div class="set-text">
+          <h3>백업 불러오기</h3>
+          <p>다른 기기에서 내보낸 JSON 파일을 이 기기에 되돌립니다. 지금 기록은 백업 내용으로 바뀝니다.</p>
+        </div>
+        <label class="btn btn-sub" for="importInput">JSON 가져오기</label>
+        <input type="file" id="importInput" accept="application/json,.json" class="sr-only">
+      </div>
+      <div class="set-row">
+        <div class="set-text">
+          <h3>전체 지우기</h3>
+          <p>지금 주차, 이력, 사진, 설정을 이 기기에서 모두 지웁니다. 되돌릴 수 없어요.</p>
+        </div>
+        <button type="button" class="btn btn-danger" id="btnReset">전체 지우기</button>
+      </div>
+      <p class="set-msg" id="dataMsg" role="status" hidden></p>
+    </div>
+
+    <h2 class="sec">개인정보 안내</h2>
+    <div class="card prose-card">
+      <p>주차 기록과 기둥 사진은 이 기기의 브라우저 저장소(IndexedDB, 쓸 수 없으면 localStorage)에만 저장됩니다. 서버·계정·광고·분석 도구가 없고, 어떤 기록도 밖으로 보내지 않습니다.</p>
+      <p>사진은 긴 변 1280px 이하 JPEG로 줄여 저장합니다. 브라우저를 지우면 기록도 함께 지워지니, 필요하면 JSON 백업이나 캘린더 알림 파일을 따로 받아 두세요.</p>
+    </div>
+    <p class="foot-note">주차 기둥 · 무료주차 타이머 v1.0 · 2026-12-26 · <a href="intro.html">소개 페이지</a></p>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="화면 이동">
+  <div class="tabbar-nav">
+    <button type="button" class="tabbtn" data-tab="now" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="3"/><path d="M9 8h3.2a2.8 2.8 0 0 1 0 5.6H9V8ZM9 17h4"/></svg>지금 주차</button>
+    <button type="button" class="tabbtn" data-tab="fee"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.8 1.8M9.5 2.5h5"/></svg>요금·알림</button>
+    <button type="button" class="tabbtn" data-tab="history"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.4"/><path d="M3.5 4v4.4H8M12 8v4.4l3 1.8"/></svg>주차 이력</button>
+    <button type="button" class="tabbtn" data-tab="about"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z"/><path d="M8 7.5h8M8 11h6"/></svg>근거·설정</button>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog class="confirm" id="confirmDialog" aria-labelledby="confirmTitle">
+  <div class="confirm-in">
+    <h2 id="confirmTitle">확인</h2>
+    <p id="confirmBody"></p>
+  </div>
+  <div class="confirm-btns">
+    <button type="button" class="btn btn-quiet" id="confirmCancel">취소</button>
+    <button type="button" class="btn btn-primary" id="confirmOk">확인</button>
+  </div>
+</dialog>
+
+<dialog class="photo-view" id="photoDialog" aria-labelledby="photoCap">
+  <div class="pv-in">
+    <img id="photoImg" alt="기둥 사진 크게 보기">
+    <div class="pv-bar">
+      <span id="photoCap"></span>
+      <button type="button" class="icon-btn" id="photoClose" aria-label="사진 닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="evidenceDialog" aria-labelledby="evTitle">
+  <div class="sheet-head">
+    <h2 id="evTitle">근거</h2>
+    <button type="button" class="icon-btn" id="evClose" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="sheet-body" id="evBody"></div>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+
+/* ── 유틸 ─────────────────────────────── */
+var $ = function(s, r){ return (r||document).querySelector(s); };
+var $$ = function(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function pad2(n){ return String(n).padStart(2,'0'); }
+function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+function uid(){ return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+var FLOORS = { B1:'지하 1층', B2:'지하 2층', B3:'지하 3층', B4:'지하 4층', '1F':'지상 1층', ROOF:'옥상' };
+var FREE_PRESETS = [30, 60, 120, 180, 240];
+var RATE_PRESETS = [500, 1000, 1500];
+var ALERT_BEFORE_MS = 10 * 60000;
+var DB_NAME = 'parking_timer_db_v1', DB_STORE = 'state', LS_KEY = 'parking_timer_state_v1';
+var WEEKDAYS = ['일','월','화','수','목','금','토'];
+
+function fmtClock(ms){ var d = new Date(ms); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function fmtDate(ms){ var d = new Date(ms); return d.getFullYear() + '.' + pad2(d.getMonth()+1) + '.' + pad2(d.getDate()) + ' (' + WEEKDAYS[d.getDay()] + ')'; }
+function fmtDateTime(ms){ return fmtDate(ms) + ' ' + fmtClock(ms); }
+function fmtDur(ms){
+  var s = Math.max(0, Math.round(ms / 1000));
+  var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+  return h > 0 ? pad2(h) + ':' + pad2(m) + ':' + pad2(ss) : pad2(m) + ':' + pad2(ss);
+}
+function humanDur(ms){
+  var totalMin = Math.floor(Math.max(0, ms) / 60000);
+  if(totalMin >= 60){ var h = Math.floor(totalMin / 60), m = totalMin % 60; return m ? h + '시간 ' + m + '분' : h + '시간'; }
+  if(totalMin >= 1) return totalMin + '분';
+  return Math.max(0, Math.ceil(ms / 1000)) + '초';
+}
+function toLocalInput(ms){ var d = new Date(ms); return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()) + 'T' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+function fromLocalInput(v){ if(!v) return null; var t = new Date(v).getTime(); return isFinite(t) ? t : null; }
+function ymd(d){ return d.getFullYear() + pad2(d.getMonth()+1) + pad2(d.getDate()); }
+function locPhrase(c){ return (c.floor && FLOORS[c.floor] ? FLOORS[c.floor] + ' ' : '') + c.pillar + ' 기둥'; }
+
+/* ── 상태 ─────────────────────────────── */
+function defaultState(){
+  return { v:1, current:null, history:[], prefs:{ freeMin:120, per10Min:1000, sound:true, tts:true, watermark:true } };
+}
+function normalizeState(raw){
+  var s = defaultState();
+  if(!raw || typeof raw !== 'object') return s;
+  if(raw.prefs && typeof raw.prefs === 'object'){
+    var p = raw.prefs;
+    if(isFinite(+p.freeMin) && +p.freeMin >= 1 && +p.freeMin <= 1440) s.prefs.freeMin = Math.round(+p.freeMin);
+    if(isFinite(+p.per10Min) && +p.per10Min >= 1) s.prefs.per10Min = Math.round(+p.per10Min);
+    s.prefs.sound = p.sound !== false;
+    s.prefs.tts = p.tts !== false;
+    s.prefs.watermark = p.watermark !== false;
+  }
+  function cleanRec(r){
+    if(!r || typeof r !== 'object') return null;
+    var pillar = String(r.pillar || '').trim().toUpperCase();
+    if(!pillar) return null;
+    var entryAt = +r.entryAt;
+    if(!isFinite(entryAt)) return null;
+    var rec = {
+      id: String(r.id || uid()),
+      parkingLot: String(r.parkingLot || '').slice(0, 60),
+      vehicle: String(r.vehicle || '').slice(0, 40),
+      floor: (r.floor && FLOORS[r.floor]) ? r.floor : '',
+      pillar: pillar.slice(0, 12),
+      entryAt: entryAt,
+      freeMin: clamp(Math.round(+r.freeMin || 120), 1, 1440),
+      per10Min: Math.max(1, Math.round(+r.per10Min || 1000)),
+      photo: (typeof r.photo === 'string' && r.photo.indexOf('data:image/') === 0) ? r.photo : '',
+      createdAt: +r.createdAt || Date.now()
+    };
+    if(isFinite(+r.exitAt)) rec.exitAt = +r.exitAt;
+    return rec;
+  }
+  s.current = cleanRec(raw.current);
+  if(Array.isArray(raw.history)) s.history = raw.history.map(cleanRec).filter(Boolean).slice(0, 20);
+  return s;
+}
+var state = defaultState();
+
+/* ── 저장 (IndexedDB + localStorage 대체) ── */
+var db = null, useIDB = false;
+function openDB(){
+  return new Promise(function(res){
+    if(!('indexedDB' in window)) return res(false);
+    var rq;
+    try { rq = indexedDB.open(DB_NAME, 1); } catch(e){ return res(false); }
+    rq.onupgradeneeded = function(){ try { if(!rq.result.objectStoreNames.contains(DB_STORE)) rq.result.createObjectStore(DB_STORE); } catch(e){} };
+    rq.onsuccess = function(){ db = rq.result; useIDB = true; res(true); };
+    rq.onerror = function(){ res(false); };
+    rq.onblocked = function(){ res(false); };
+  });
+}
+function idbGet(){
+  return new Promise(function(res){
+    if(!db) return res(null);
+    try { var g = db.transaction(DB_STORE, 'readonly').objectStore(DB_STORE).get('app'); g.onsuccess = function(){ res(g.result || null); }; g.onerror = function(){ res(null); }; }
+    catch(e){ res(null); }
+  });
+}
+function idbPut(obj){
+  return new Promise(function(res){
+    if(!db) return res(false);
+    try { var tx = db.transaction(DB_STORE, 'readwrite'); tx.objectStore(DB_STORE).put(obj, 'app'); tx.oncomplete = function(){ res(true); }; tx.onerror = function(){ res(false); }; tx.onabort = function(){ res(false); }; }
+    catch(e){ res(false); }
+  });
+}
+function lsPut(obj){ try { localStorage.setItem(LS_KEY, JSON.stringify(obj)); return true; } catch(e){ return false; } }
+function lsGet(){ try { return JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch(e){ return null; } }
+function persist(){
+  var snap = JSON.parse(JSON.stringify(state));
+  if(useIDB){ idbPut(snap).then(function(ok){ if(!ok) lsPut(snap); }); }
+  else lsPut(snap);
+}
+
+/* ── 토스트 ───────────────────────────── */
+var toastTimer = null;
+function toast(msg){
+  var el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2800);
+}
+
+/* ── 탭 ───────────────────────────────── */
+var activeTab = 'now';
+function switchTab(name, silent){
+  if(['now','fee','history','about'].indexOf(name) < 0) name = 'now';
+  activeTab = name;
+  $$('.panel').forEach(function(p){ p.hidden = p.getAttribute('data-panel') !== name; });
+  $$('.tabbtn').forEach(function(b){
+    if(b.getAttribute('data-tab') === name) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+  try { history.replaceState(null, '', location.pathname + location.search + '#' + name); } catch(e){}
+  if(!silent) window.scrollTo(0, 0);
+  if(name === 'fee') renderFee(Date.now(), { syncChips:true });
+  if(name === 'history') renderHistory();
+}
+
+/* ── 폼 상태 ──────────────────────────── */
+var editing = false, draftFloor = null, draftPhoto = null;
+var formFreeValue = 120, formFreeCustom = false;
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+var recog = null, listening = false;
+
+function showErr(id, msg){ var el = $(id); el.textContent = msg; el.hidden = false; }
+function hideErr(id){ var el = $(id); el.textContent = ''; el.hidden = true; }
+
+function updateFloorChips(){
+  $$('#floorChips .chip').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-floor') === draftFloor)); });
+}
+function updateFormFreeUi(){
+  $$('#freeChips .chip').forEach(function(b){
+    var v = b.getAttribute('data-free');
+    var on = v === 'custom' ? formFreeCustom : (!formFreeCustom && Number(v) === formFreeValue);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  $('#freeCustomWrap').hidden = !formFreeCustom;
+  if(formFreeCustom && !$('#freeCustom').value) $('#freeCustom').value = formFreeValue || '';
+}
+function setPhotoUi(){
+  var has = !!draftPhoto;
+  var img = $('#photoPreview');
+  if(has){ img.src = draftPhoto; img.hidden = false; } else { img.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='; img.hidden = true; }
+  $('#photoEmpty').hidden = has;
+  $('#btnPhotoView').hidden = !has;
+  $('#btnPhotoRemove').hidden = !has;
+}
+function resetForm(){
+  editing = false; draftFloor = null; draftPhoto = null;
+  formFreeValue = state.prefs.freeMin;
+  formFreeCustom = FREE_PRESETS.indexOf(formFreeValue) < 0;
+  $('#pillarInput').value = '';
+  $('#lotInput').value = '';
+  $('#vehicleInput').value = '';
+  $('#entryInput').value = toLocalInput(Date.now());
+  $('#freeCustom').value = formFreeCustom ? String(formFreeValue) : '';
+  $('#photoInput').value = '';
+  hideErr('#pillarErr'); hideErr('#entryErr'); hideErr('#freeErr');
+  setPhotoUi();
+  updateFloorChips(); updateFormFreeUi();
+  $('#formTitle').textContent = '주차 기록';
+  $('#btnSaveRecord').textContent = '주차 기록 시작';
+  $('#btnCancelEdit').hidden = true;
+  $('#btnSample').hidden = false;
+  $('#wmInline').checked = state.prefs.watermark !== false;
+  $('#sttHint').textContent = SR ? '마이크 버튼을 누르고 “지하 2층 C14번 기둥”처럼 말하세요.' : '이 브라우저는 음성 입력을 지원하지 않아요. 기둥 번호를 직접 입력해 주세요.';
+  updateMicUi();
+}
+function loadFormFrom(rec){
+  draftFloor = rec.floor || null;
+  draftPhoto = rec.photo || '';
+  formFreeValue = rec.freeMin;
+  formFreeCustom = FREE_PRESETS.indexOf(rec.freeMin) < 0;
+  $('#pillarInput').value = rec.pillar;
+  $('#lotInput').value = rec.parkingLot || '';
+  $('#vehicleInput').value = rec.vehicle || '';
+  $('#entryInput').value = toLocalInput(rec.entryAt);
+  $('#freeCustom').value = formFreeCustom ? String(rec.freeMin) : '';
+  hideErr('#pillarErr'); hideErr('#entryErr'); hideErr('#freeErr');
+  setPhotoUi(); updateFloorChips(); updateFormFreeUi();
+  $('#wmInline').checked = state.prefs.watermark !== false;
+}
+
+/* ── 사진 처리 ────────────────────────── */
+function fileToDataURL(file){
+  return new Promise(function(res, rej){
+    var fr = new FileReader();
+    fr.onload = function(){ res(String(fr.result)); };
+    fr.onerror = function(){ rej(new Error('read')); };
+    fr.readAsDataURL(file);
+  });
+}
+function loadImage(src){
+  return new Promise(function(res, rej){
+    var img = new Image();
+    img.onload = function(){ res(img); };
+    img.onerror = function(){ rej(new Error('image')); };
+    img.src = src;
+  });
+}
+function drawWatermark(ctx, w, h, text){
+  var fs = Math.max(15, Math.round(w / 30));
+  var bandH = Math.round(fs * 2.6);
+  ctx.save();
+  ctx.fillStyle = 'rgba(15,23,42,0.66)';
+  ctx.fillRect(0, h - bandH, w, bandH);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 ' + fs + 'px system-ui, -apple-system, "Noto Sans KR", sans-serif';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, Math.round(fs * 0.9), h - bandH / 2, w - fs * 1.8);
+  ctx.restore();
+}
+function watermarkText(entryAt, floor, pillar){
+  var loc = (floor && FLOORS[floor] ? FLOORS[floor] + ' ' : '') + (pillar ? pillar + ' 기둥' : '');
+  return '입차 ' + fmtDateTime(entryAt) + (loc ? ' · ' + loc : '');
+}
+function processPhotoFile(file){
+  if(!file || (file.type && file.type.indexOf('image/') !== 0)){ toast('이미지 파일만 넣을 수 있어요.'); return; }
+  if(file.size > 25 * 1024 * 1024){ toast('사진이 너무 커요. 25MB 이하로 골라 주세요.'); return; }
+  fileToDataURL(file).then(function(dataUrl){ return loadImage(dataUrl); }).then(function(img){
+    var maxSide = 1280;
+    var scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+    var w = Math.max(1, Math.round(img.width * scale)), h = Math.max(1, Math.round(img.height * scale));
+    var canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+    var ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, w, h);
+    if(state.prefs.watermark !== false){
+      var entryAt = fromLocalInput($('#entryInput').value) || Date.now();
+      drawWatermark(ctx, w, h, watermarkText(entryAt, draftFloor, $('#pillarInput').value.trim().toUpperCase()));
+    }
+    draftPhoto = canvas.toDataURL('image/jpeg', 0.82);
+    setPhotoUi();
+    toast('기둥 사진을 넣었어요. 긴 변 1280px 이하로 줄여 저장합니다.');
+  }).catch(function(){ toast('사진을 읽지 못했어요. 다른 사진으로 다시 해 주세요.'); });
+}
+
+/* 예시 기둥 사진을 캔버스로 그린다 (외부 이미지 없이 동작) */
+function makeSamplePillarPhoto(entryAt, floor, pillar){
+  var W = 1200, H = 900;
+  var c = document.createElement('canvas'); c.width = W; c.height = H;
+  var x = c.getContext('2d');
+  // 배경: 지하 주차장 벽과 바닥
+  var bg = x.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#1E2631'); bg.addColorStop(0.32, '#2A3441'); bg.addColorStop(0.68, '#3B4654'); bg.addColorStop(1, '#2E3742');
+  x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  // 천장
+  x.fillStyle = '#1A222C'; x.fillRect(0, 0, W, 150);
+  x.fillStyle = '#4B5868';
+  x.fillRect(0, 60, W, 12); x.fillRect(0, 92, W, 7);
+  x.fillStyle = '#6B7A8C';
+  for(var i = 0; i < 5; i++) x.fillRect(90 + i * 260, 34, 12, 90);
+  // 천장 등
+  for(var l = 0; l < 3; l++){
+    var lx = 180 + l * 380, ly = 108;
+    var g = x.createRadialGradient(lx, ly, 4, lx, ly, 110);
+    g.addColorStop(0, 'rgba(255,244,214,0.85)'); g.addColorStop(0.35, 'rgba(255,236,190,0.28)'); g.addColorStop(1, 'rgba(255,236,190,0)');
+    x.fillStyle = g; x.fillRect(lx - 110, ly - 40, 220, 180);
+    x.fillStyle = '#FFF6DC'; x.fillRect(lx - 42, ly - 7, 84, 14);
+  }
+  // 먼 벽 + 주차선
+  x.fillStyle = '#333E4C'; x.fillRect(0, 470, W, 240);
+  x.strokeStyle = 'rgba(226,232,240,0.42)'; x.lineWidth = 8;
+  x.beginPath(); x.moveTo(0, 708); x.lineTo(W, 708); x.stroke();
+  for(var p = 0; p < 6; p++){ x.beginPath(); x.moveTo(760 + p * 90, 708); x.lineTo(700 + p * 108, 900); x.stroke(); }
+  // 뒤쪽 차 그림자
+  x.fillStyle = '#1B232D';
+  x.beginPath(); x.roundRect(800, 500, 300, 190, 38); x.fill();
+  x.fillStyle = '#25303C'; x.beginPath(); x.roundRect(835, 470, 230, 110, 40); x.fill();
+  x.fillStyle = '#7F1D1D'; x.fillRect(822, 560, 52, 22); x.fillRect(1026, 560, 52, 22);
+
+  // 기둥 그림자
+  x.fillStyle = 'rgba(0,0,0,0.35)';
+  x.beginPath(); x.ellipse(500, 792, 250, 36, 0, 0, Math.PI * 2); x.fill();
+  // 기둥 몸통
+  var pg = x.createLinearGradient(330, 0, 650, 0);
+  pg.addColorStop(0, '#B9BFC7'); pg.addColorStop(0.5, '#D7DBE0'); pg.addColorStop(1, '#9DA4AE');
+  x.fillStyle = pg; x.beginPath(); x.roundRect(345, 150, 310, 620, 18); x.fill();
+  // 기둥 윗면
+  x.fillStyle = '#E7EAEE'; x.beginPath(); x.roundRect(345, 150, 310, 46, 18); x.fill();
+  // 층 표지판 (파랑)
+  x.fillStyle = '#1D4ED8'; x.beginPath(); x.roundRect(380, 206, 240, 104, 16); x.fill();
+  x.fillStyle = '#FFFFFF'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = '800 62px system-ui, -apple-system, "Noto Sans KR", "Liberation Sans", sans-serif';
+  x.fillText(floor === 'ROOF' ? '옥상' : (floor === '1F' ? '1F' : floor || 'B2'), 500, 250);
+  x.font = '600 20px system-ui, -apple-system, "Noto Sans KR", sans-serif';
+  x.fillStyle = '#DBEAFE'; x.fillText(floor && FLOORS[floor] ? FLOORS[floor] : '지하', 500, 290);
+  // 기둥 번호 표지 (흰 판)
+  x.fillStyle = '#F8FAFC'; x.beginPath(); x.roundRect(368, 336, 264, 178, 14); x.fill();
+  x.fillStyle = '#0F172A'; x.font = '800 108px system-ui, -apple-system, "Liberation Sans", sans-serif';
+  x.fillText(pillar || 'C14', 500, 428);
+  // 아래 안전띠
+  x.save();
+  x.beginPath(); x.roundRect(345, 640, 310, 96, 4); x.clip();
+  x.fillStyle = '#111827'; x.fillRect(345, 640, 310, 96);
+  x.fillStyle = '#FACC15';
+  for(var s = -120; s < 420; s += 68){ x.beginPath(); x.moveTo(345 + s, 736); x.lineTo(345 + s + 34, 736); x.lineTo(345 + s + 34 + 96, 640); x.lineTo(345 + s + 96, 640); x.closePath(); x.fill(); }
+  x.restore();
+  // 작은 차량 일부 (오른쪽)
+  x.fillStyle = '#0F172A'; x.beginPath(); x.roundRect(960, 610, 240, 170, 30); x.fill();
+  x.fillStyle = '#94A3B8'; x.fillRect(960, 700, 240, 8);
+  // 비네트
+  var vg = x.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.85);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.38)');
+  x.fillStyle = vg; x.fillRect(0, 0, W, H);
+  // 워터마크
+  if(state.prefs.watermark !== false) drawWatermark(x, W, H, watermarkText(entryAt, floor, pillar));
+  return c.toDataURL('image/jpeg', 0.82);
+}
+
+/* ── 음성 입력 ────────────────────────── */
+function parseSpeech(text){
+  var s = String(text || '').replace(/\s+/g, ' ').trim();
+  var floor = null, pillar = '', rest = s;
+  if(/옥상/.test(s)){ floor = 'ROOF'; rest = s.replace(/옥상/, ' '); }
+  else {
+    var mf = s.match(/지하\s*([1-4])\s*층|B\s*([1-4])|비\s*([1-4])/i);
+    if(mf){ floor = 'B' + (mf[1] || mf[2] || mf[3]); rest = s.replace(mf[0], ' '); }
+    else {
+      var gf = s.match(/지상\s*1\s*층|1\s*층|일\s*층/);
+      if(gf){ floor = '1F'; rest = s.replace(gf[0], ' '); }
+    }
+  }
+  var km = rest.match(/(씨|비|이|디|에이|에프|지)\s*-?\s*(\d{1,4})/);
+  var mp = rest.match(/([A-Za-z]{1,2})\s*(-?)\s*(\d{1,4})/);
+  if(km){ var k2l = { '씨':'C', '비':'B', '이':'E', '디':'D', '에이':'A', '에프':'F', '지':'G' }; pillar = k2l[km[1]] + km[2]; }
+  else if(mp){ pillar = (mp[1] + (mp[2] ? '-' : '') + mp[3]).toUpperCase(); }
+  else {
+    var m2 = rest.match(/(\d{1,4})\s*번?\s*기둥/);
+    if(m2) pillar = m2[1];
+  }
+  return { floor: floor, pillar: pillar, raw: s };
+}
+function updateMicUi(){
+  var btn = $('#btnMic');
+  btn.classList.toggle('is-listening', listening);
+  $('#micLabel').textContent = listening ? '듣는 중' : '음성';
+  btn.setAttribute('aria-pressed', String(listening));
+}
+function applySpeech(text){
+  var p = parseSpeech(text);
+  var gotFloor = false, gotPillar = false;
+  if(p.floor){ draftFloor = p.floor; updateFloorChips(); gotFloor = true; }
+  if(p.pillar){ $('#pillarInput').value = p.pillar; hideErr('#pillarErr'); gotPillar = true; }
+  $('#sttHint').textContent = '들으신 내용: “' + p.raw + '”' + (gotPillar ? '' : ' · 기둥 번호를 못 알아들었어요. 다시 말하거나 직접 넣어 주세요.');
+  if(gotPillar) toast('음성으로 ' + (gotFloor ? FLOORS[draftFloor] + ' ' : '') + p.pillar + ' 을(를) 채웠어요.');
+  else if(gotFloor) toast(FLOORS[draftFloor] + ' 을(를) 채웠어요. 기둥 번호는 다시 말해 주세요.');
+  else toast('층과 기둥 번호를 못 알아들었어요. “지하 2층 C14”처럼 말해 주세요.');
+}
+function startListening(){
+  if(!recog) return;
+  if(listening){ try { recog.stop(); } catch(e){} return; }
+  try {
+    recog.lang = 'ko-KR'; recog.interimResults = false; recog.maxAlternatives = 1; recog.continuous = false;
+    recog.start(); listening = true; updateMicUi();
+  } catch(e){ listening = false; updateMicUi(); toast('마이크를 켜지 못했어요. 잠시 뒤 다시 눌러 주세요.'); }
+}
+function setupSpeech(){
+  if(!SR){
+    $('#btnMic').disabled = true;
+    $('#btnMic').title = '이 브라우저는 음성 입력을 지원하지 않아요';
+    $('#sttHint').textContent = '이 브라우저는 음성 입력을 지원하지 않아요. 기둥 번호를 직접 입력해 주세요.';
+    return;
+  }
+  recog = new SR();
+  recog.onresult = function(e){
+    try { applySpeech(e.results[0][0].transcript); } catch(err){}
+  };
+  recog.onerror = function(e){
+    listening = false; updateMicUi();
+    var code = e && e.error;
+    if(code === 'not-allowed' || code === 'service-not-allowed') toast('마이크 권한이 필요해요. 브라우저 설정에서 마이크를 허용해 주세요.');
+    else if(code !== 'aborted' && code !== 'no-speech') toast('음성을 듣지 못했어요. 다시 눌러 말해 주세요.');
+    else if(code === 'no-speech') toast('말소리를 못 들었어요. 다시 눌러 말해 주세요.');
+  };
+  recog.onend = function(){ listening = false; updateMicUi(); };
+}
+
+/* ── 저장(기록) ───────────────────────── */
+function onSaveRecord(e){
+  if(e) e.preventDefault();
+  var pillar = $('#pillarInput').value.trim().toUpperCase();
+  hideErr('#pillarErr'); hideErr('#entryErr'); hideErr('#freeErr');
+  if(!pillar){ showErr('#pillarErr', '기둥 번호나 구역을 넣어 주세요. 예: C14'); $('#pillarInput').focus(); return; }
+  if(pillar.length > 12){ showErr('#pillarErr', '기둥 번호는 12자 안으로 줄여 주세요.'); $('#pillarInput').focus(); return; }
+  var entryAt = fromLocalInput($('#entryInput').value);
+  if(!entryAt){ showErr('#entryErr', '입차 시간을 넣어 주세요.'); $('#entryInput').focus(); return; }
+  if(entryAt > Date.now() + 60000){ showErr('#entryErr', '입차 시간이 지금보다 늦어요. 지금이나 그 이전 시각으로 넣어 주세요.'); $('#entryInput').focus(); return; }
+  var freeMin;
+  if(formFreeCustom){
+    freeMin = parseInt($('#freeCustom').value, 10);
+    if(!isFinite(freeMin) || freeMin < 1 || freeMin > 1440){ showErr('#freeErr', '무료 시간을 1분에서 1440분 사이로 넣어 주세요.'); $('#freeCustom').focus(); return; }
+  } else freeMin = formFreeValue;
+  var now = Date.now();
+  var base = {
+    parkingLot: $('#lotInput').value.trim().slice(0, 60),
+    vehicle: $('#vehicleInput').value.trim().slice(0, 40),
+    floor: draftFloor || '',
+    pillar: pillar,
+    entryAt: entryAt,
+    freeMin: freeMin,
+    photo: draftPhoto || ''
+  };
+  if(editing && state.current){
+    state.current = Object.assign({}, state.current, base);
+    var rem = (state.current.entryAt + state.current.freeMin * 60000) - now;
+    alertFired = rem <= ALERT_BEFORE_MS;
+    toast('주차 기록을 고쳤어요.');
+  } else {
+    state.current = Object.assign({ id:uid(), per10Min: state.prefs.per10Min, createdAt: now }, base);
+    alertFired = false;
+    resetAlertPill();
+    toast('주차 기록을 시작했어요. 무료 종료는 ' + fmtClock(entryAt + freeMin * 60000) + '입니다.');
+  }
+  state.prefs.freeMin = freeMin;
+  editing = false; lastSessionId = null;
+  persist();
+  resetForm();
+  renderAll();
+  switchTab('now', true);
+  window.scrollTo(0, 0);
+  startTicker();
+}
+function startEdit(){
+  if(!state.current) return;
+  editing = true;
+  loadFormFrom(state.current);
+  $('#formTitle').textContent = '주차 기록 수정';
+  $('#btnSaveRecord').textContent = '수정 저장';
+  $('#btnCancelEdit').hidden = false;
+  $('#btnSample').hidden = true;
+  $('#activeCard').hidden = true;
+  $('#recordCard').hidden = false;
+  window.scrollTo(0, 0);
+  $('#pillarInput').focus();
+}
+function cancelEdit(){
+  editing = false;
+  resetForm();
+  renderCurrent();
+}
+
+/* ── 타이머 ───────────────────────────── */
+var tickTimer = null, lastSessionId = null, alertFired = false, lastAlertAt = 0;
+function startTicker(){ if(tickTimer){ tick(); return; } tickTimer = setInterval(tick, 1000); tick(); }
+function stopTicker(){ if(tickTimer){ clearInterval(tickTimer); tickTimer = null; } }
+
+function feeInfo(c, now){
+  var freeEnd = c.entryAt + c.freeMin * 60000;
+  var rem = freeEnd - now;
+  var rate = c.per10Min || 1000;
+  var units = 0, fee = 0, overMs = 0;
+  if(rem < 0){ overMs = -rem; units = Math.ceil(overMs / 600000); fee = units * rate; }
+  return { freeEnd: freeEnd, rem: rem, overMs: overMs, units: units, fee: fee, rate: rate };
+}
+
+function tick(){
+  var c = state.current;
+  if(!c) return;
+  var now = Date.now();
+  if(lastSessionId !== c.id){ lastSessionId = c.id; alertFired = false; resetAlertPill(); }
+  var freeEnd = c.entryAt + c.freeMin * 60000;
+  var rem = freeEnd - now;
+  var timer = $('#activeTimer');
+  var cls, statusText, badgeCls;
+  if(rem > ALERT_BEFORE_MS){ cls = 'is-ok'; statusText = '여유 있음'; badgeCls = 'badge-ok'; }
+  else if(rem > 0){ if(rem <= 5 * 60000){ cls = 'is-critical'; } else { cls = 'is-soon'; } statusText = '10분 이내 임박!'; badgeCls = 'badge-soon'; }
+  else { cls = 'is-over'; statusText = '무료 시간 초과'; badgeCls = 'badge-over'; }
+  timer.className = 'timer ' + cls;
+  var badge = $('#aStatus');
+  badge.className = 'badge ' + badgeCls;
+  badge.textContent = statusText;
+  $('#aCountdown').textContent = rem > 0 ? fmtDur(Math.ceil(rem / 1000) * 1000) : fmtDur(-rem);
+  $('#aTimerCap').textContent = rem > 0 ? ('무료 종료 ' + fmtClock(freeEnd) + '까지 남은 시간') : ('무료 종료 ' + fmtClock(freeEnd) + '를 지났어요');
+  var elapsed = Math.max(0, now - c.entryAt);
+  var pct = clamp(elapsed / (c.freeMin * 60000) * 100, 0, 100);
+  var fill = $('#aBarFill');
+  fill.style.width = pct.toFixed(1) + '%';
+  fill.style.backgroundColor = cls === 'is-over' ? 'var(--danger)' : (cls === 'is-ok' ? 'var(--accent)' : 'var(--warn)');
+  $('#aEntry').textContent = fmtClock(c.entryAt);
+  $('#aFreeEnd').textContent = fmtClock(freeEnd);
+  if(activeTab === 'fee') renderFeeLive(now);
+  if(!alertFired && rem <= ALERT_BEFORE_MS){
+    alertFired = true;
+    fireAlert(rem <= 0 ? 'over' : 'soon');
+  }
+}
+
+function resetAlertPill(){
+  var st = $('#alertState');
+  if(st){ st.textContent = '대기'; st.className = 'pill pill-muted'; }
+}
+
+function renderCurrent(){
+  var c = state.current;
+  if(c){
+    $('#activeCard').hidden = false;
+    if(!editing) $('#recordCard').hidden = true;
+    var floorEl = $('#aFloor');
+    if(c.floor && FLOORS[c.floor]){ floorEl.textContent = FLOORS[c.floor]; floorEl.hidden = false; } else floorEl.hidden = true;
+    $('#aPillar').textContent = c.pillar;
+    var subParts = [];
+    if(c.parkingLot) subParts.push(c.parkingLot);
+    if(c.vehicle) subParts.push(c.vehicle);
+    var sub = $('#aLotLine');
+    if(subParts.length){ sub.textContent = subParts.join(' · '); sub.hidden = false; }
+    else { sub.textContent = ''; sub.hidden = true; }
+    var shot = $('#activeShot');
+    if(c.photo){
+      shot.innerHTML = '<img src="' + c.photo + '" alt="' + esc(locPhrase(c)) + ' 기둥 사진">';
+      shot.setAttribute('data-has-photo', '1');
+      shot.setAttribute('aria-label', locPhrase(c) + ' 기둥 사진 크게 보기');
+    } else {
+      shot.innerHTML = '<span>사진<br>없음</span>';
+      shot.removeAttribute('data-has-photo');
+      shot.setAttribute('aria-label', '기둥 사진 없음');
+    }
+  } else {
+    $('#activeCard').hidden = true;
+    if(!editing) $('#recordCard').hidden = false;
+  }
+  renderFee(Date.now(), { syncChips:true });
+}
+
+/* ── 알림 (배너 · 차임 · TTS · 브라우저 알림) ── */
+var audioCtx = null;
+function getAudio(){
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return null;
+    if(!audioCtx) audioCtx = new AC();
+    if(audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  } catch(e){ return null; }
+}
+function playChime(){
+  var ac = getAudio(); if(!ac) return false;
+  try {
+    var t0 = ac.currentTime;
+    var notes = [[880, 0], [1108.73, 0.18], [1318.51, 0.36], [880, 0.62]];
+    for(var i = 0; i < notes.length; i++){
+      (function(f, off){
+        var o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t0 + off);
+        g.gain.exponentialRampToValueAtTime(0.22, t0 + off + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + off + 0.32);
+        o.connect(g); g.connect(ac.destination);
+        o.start(t0 + off); o.stop(t0 + off + 0.36);
+      })(notes[i][0], notes[i][1]);
+    }
+    return true;
+  } catch(e){ return false; }
+}
+function speak(text){
+  if(!('speechSynthesis' in window)) return false;
+  try {
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ko-KR'; u.rate = 1; u.pitch = 1;
+    try {
+      var voices = window.speechSynthesis.getVoices();
+      var ko = voices.filter(function(v){ return v.lang && v.lang.toLowerCase().indexOf('ko') === 0; })[0];
+      if(ko) u.voice = ko;
+    } catch(e){}
+    window.speechSynthesis.speak(u);
+    return true;
+  } catch(e){ return false; }
+}
+function fireAlert(kind){
+  var c = state.current; if(!c) return;
+  var freeEnd = c.entryAt + c.freeMin * 60000;
+  var loc = locPhrase(c);
+  var title = kind === 'over' ? '무료주차 시간이 끝났습니다' : '무료주차 종료 10분 전입니다';
+  var sub = loc + '으로 이동하세요. 무료 종료 ' + fmtClock(freeEnd);
+  var spoken = kind === 'over' ? ('무료주차 시간이 끝났습니다. ' + loc + '으로 이동하세요.') : ('무료주차 종료 10분 전입니다. ' + loc + '으로 이동하세요.');
+  $('#abTitle').textContent = title;
+  $('#abSub').textContent = sub;
+  $('#alertBanner').hidden = false;
+  var chimeOk = false, ttsOk = false, notifOk = false;
+  if(state.prefs.sound !== false) chimeOk = playChime();
+  if(state.prefs.tts !== false) ttsOk = speak(spoken);
+  if('Notification' in window && Notification.permission === 'granted'){
+    try { new Notification(title, { body: sub, tag: 'parking-timer-' + c.id }); notifOk = true; } catch(e){}
+  }
+  lastAlertAt = Date.now();
+  var st = $('#alertState');
+  if(st){ st.textContent = '알림 보냄 ' + fmtClock(lastAlertAt); st.className = 'pill pill-accent'; }
+  window.__lastAlert = { kind: kind, title: title, sub: sub, spoken: spoken, at: lastAlertAt, chime: chimeOk, tts: ttsOk, notif: notifOk };
+}
+function refreshNotifUi(){
+  var el = $('#notifState'), btn = $('#btnNotif');
+  if(!el || !btn) return;
+  if(!('Notification' in window)){ el.textContent = '이 브라우저는 지원하지 않아요'; btn.hidden = true; return; }
+  var perm = Notification.permission;
+  if(perm === 'granted'){ el.textContent = '허용됨'; btn.hidden = true; }
+  else if(perm === 'denied'){ el.textContent = '브라우저 설정에서 차단됨'; btn.hidden = true; }
+  else { el.textContent = '권한 필요'; btn.hidden = false; btn.textContent = '알림 허용'; }
+}
+
+/* ── 요금·알림 탭 ─────────────────────── */
+var feeFreeCustomMode = false, rateCustomMode = false;
+
+function updateFeeTexts(c, now){
+  var f = feeInfo(c, now);
+  var amountEl = $('#feeAmount');
+  amountEl.textContent = f.fee.toLocaleString('ko-KR') + '원';
+  amountEl.classList.toggle('is-over', f.fee > 0);
+  var desc = $('#feeDesc');
+  if(f.rem > 0) desc.textContent = '무료 시간이 ' + humanDur(f.rem) + ' 남아 있어요. 지금 출차하면 초과 요금은 0원입니다.';
+  else desc.textContent = '무료 시간이 ' + humanDur(f.overMs) + ' 지났어요. 10분당 ' + f.rate.toLocaleString('ko-KR') + '원씩 ' + f.units + '구간으로 계산했어요.';
+  $('#feeEntry').textContent = fmtClock(c.entryAt);
+  $('#feeFreeEnd').textContent = fmtClock(f.freeEnd);
+  $('#feeNow').textContent = fmtClock(now);
+  $('#alertAt').textContent = fmtClock(f.freeEnd - ALERT_BEFORE_MS);
+  $('#alertFreePill').textContent = '무료 종료 ' + fmtClock(f.freeEnd);
+  $('#sharePreview').textContent = shareText(c);
+  var ws = $('#btnWebShare');
+  if(ws) ws.hidden = !(navigator.share && typeof navigator.share === 'function');
+}
+function syncFeeChips(){
+  var c = state.current; if(!c) return;
+  var isPreset = FREE_PRESETS.indexOf(c.freeMin) >= 0;
+  $$('#feeFreeChips .chip').forEach(function(b){
+    var v = b.getAttribute('data-free');
+    var on = v === 'custom' ? (feeFreeCustomMode || !isPreset) : (!feeFreeCustomMode && !(!isPreset) && Number(v) === c.freeMin);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  var fcw = $('#feeFreeCustomWrap');
+  fcw.hidden = !(feeFreeCustomMode || !isPreset);
+  if(!fcw.hidden && document.activeElement !== $('#feeFreeCustom')) $('#feeFreeCustom').value = c.freeMin;
+  var isRate = RATE_PRESETS.indexOf(c.per10Min) >= 0;
+  $$('#rateChips .chip').forEach(function(b){
+    var v = b.getAttribute('data-rate');
+    var on = v === 'custom' ? (rateCustomMode || !isRate) : (!rateCustomMode && isRate && Number(v) === c.per10Min);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  var rcw = $('#rateCustomWrap');
+  rcw.hidden = !(rateCustomMode || !isRate);
+  if(!rcw.hidden && document.activeElement !== $('#rateCustom')) $('#rateCustom').value = c.per10Min;
+}
+function renderFee(now, opts){
+  now = now || Date.now();
+  var c = state.current;
+  $('#feeEmpty').hidden = !!c;
+  $('#feeBody').hidden = !c;
+  if(!c) return;
+  updateFeeTexts(c, now);
+  if(!opts || opts.syncChips !== false) syncFeeChips();
+}
+function renderFeeLive(now){
+  var c = state.current; if(!c) return;
+  updateFeeTexts(c, now);
+}
+function onFeeFreeChange(newMin){
+  var c = state.current; if(!c) return;
+  c.freeMin = clamp(Math.round(newMin), 1, 1440);
+  if(c.entryAt + c.freeMin * 60000 - Date.now() > ALERT_BEFORE_MS) alertFired = false;
+  persist();
+  renderFee(Date.now(), { syncChips:true });
+  tick();
+  toast('무료 시간을 ' + humanDur(c.freeMin * 60000) + '으로 바꿨어요.');
+}
+function onRateChange(newRate){
+  var c = state.current; if(!c) return;
+  c.per10Min = clamp(Math.round(newRate), 1, 1000000);
+  persist();
+  renderFee(Date.now(), { syncChips:true });
+  toast('10분당 요금을 ' + c.per10Min.toLocaleString('ko-KR') + '원으로 바꿨어요.');
+}
+
+/* ── 공유 ─────────────────────────────── */
+function shareText(c){
+  var freeEnd = c.entryAt + c.freeMin * 60000;
+  var lines = [];
+  lines.push('[주차 위치 공유] ' + (c.parkingLot ? c.parkingLot + ' · ' : '') + locPhrase(c));
+  lines.push('입차 ' + fmtClock(c.entryAt) + ' · 무료 종료 ' + fmtClock(freeEnd) + ' (' + humanDur(c.freeMin * 60000) + ')');
+  if(c.vehicle) lines.push('차량 ' + c.vehicle);
+  return lines.join('\n');
+}
+function legacyCopy(text){
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+    var ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch(e){ return false; }
+}
+function copyText(text){
+  if(navigator.clipboard && window.isSecureContext){
+    return navigator.clipboard.writeText(text).then(function(){ return true; }).catch(function(){ return legacyCopy(text); });
+  }
+  return Promise.resolve(legacyCopy(text));
+}
+
+/* ── 캘린더(.ics) ─────────────────────── */
+function icsStamp(ms){ return new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z'); }
+function icsEsc(s){ return String(s).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;'); }
+function buildIcs(c){
+  var freeEnd = c.entryAt + c.freeMin * 60000;
+  var warnAt = freeEnd - ALERT_BEFORE_MS;
+  var loc = locPhrase(c);
+  var titleWarn = '무료주차 종료 10분 전 · ' + loc;
+  var titleEnd = '무료주차 종료 · ' + loc;
+  var desc = ['입차 ' + fmtDateTime(c.entryAt), '무료 종료 ' + fmtDateTime(freeEnd)];
+  if(c.parkingLot) desc.push('주차장 ' + c.parkingLot);
+  if(c.vehicle) desc.push('차량 ' + c.vehicle);
+  desc = desc.join('\n');
+  var stamp = icsStamp(Date.now());
+  function ev(suffix, start, durMin, title){
+    return ['BEGIN:VEVENT',
+      'UID:' + c.id + '-' + suffix + '@parking-timer.hakmin0509.github.io',
+      'DTSTAMP:' + stamp,
+      'DTSTART:' + icsStamp(start),
+      'DTEND:' + icsStamp(start + durMin * 60000),
+      'SUMMARY:' + icsEsc(title),
+      'LOCATION:' + icsEsc(loc),
+      'DESCRIPTION:' + icsEsc(desc),
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:-PT0M', 'DESCRIPTION:' + icsEsc(title), 'END:VALARM',
+      'END:VEVENT'].join('\r\n');
+  }
+  var out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//HouseOn//Parking Timer//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  if(c.freeMin > 10) out.push(ev('warn', warnAt, 5, titleWarn));
+  out.push(ev('end', freeEnd, 10, titleEnd));
+  out.push('END:VCALENDAR');
+  return out.join('\r\n') + '\r\n';
+}
+function downloadBlob(blob, filename){
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = filename; a.style.display = 'none';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+}
+function downloadIcs(){
+  var c = state.current; if(!c){ toast('먼저 주차 기록을 시작해 주세요.'); return; }
+  var ics = buildIcs(c);
+  var safePillar = c.pillar.replace(/[^\w가-힣-]/g, '') || '기둥';
+  downloadBlob(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), '무료주차_알림_' + safePillar + '.ics');
+  toast('.ics 파일을 내려받았어요. 열어서 폰 달력에 추가하세요.');
+}
+
+/* ── 출차 · 이력 ──────────────────────── */
+function onExitClick(){
+  var c = state.current; if(!c) return;
+  var total = Math.max(0, Date.now() - c.entryAt);
+  askConfirm({
+    title: '출차 완료할까요?',
+    body: '지금 주차 기록이 이력으로 옮겨집니다. 주차 시간은 ' + humanDur(total) + '입니다.',
+    okLabel: '출차 완료',
+    onOk: doExit
+  });
+}
+function doExit(){
+  var c = state.current; if(!c) return;
+  var exitAt = Date.now();
+  var rec = Object.assign({}, c, { exitAt: exitAt });
+  state.history.unshift(rec);
+  if(state.history.length > 20) state.history.length = 20;
+  state.current = null;
+  editing = false; alertFired = false; lastSessionId = null;
+  stopTicker();
+  $('#alertBanner').hidden = true;
+  resetAlertPill();
+  persist();
+  resetForm();
+  renderAll();
+  switchTab('now', true);
+  window.scrollTo(0, 0);
+  toast('출차를 기록했어요. 총 ' + humanDur(Math.max(0, exitAt - c.entryAt)) + ' 주차했어요.');
+}
+function reuseHistory(h){
+  var now = Date.now();
+  state.current = {
+    id: uid(), parkingLot: h.parkingLot || '', vehicle: h.vehicle || '', floor: h.floor || '',
+    pillar: h.pillar, entryAt: now, freeMin: h.freeMin, per10Min: h.per10Min || state.prefs.per10Min,
+    photo: h.photo || '', createdAt: now
+  };
+  editing = false; alertFired = false; lastSessionId = null;
+  $('#alertBanner').hidden = true;
+  resetAlertPill();
+  persist();
+  resetForm();
+  renderAll();
+  switchTab('now', true);
+  window.scrollTo(0, 0);
+  startTicker();
+  toast('이전 주차 자리로 새 타이머를 시작했어요. 무료 종료는 ' + fmtClock(now + h.freeMin * 60000) + '입니다.');
+}
+function renderHistory(){
+  var list = $('#historyList'), empty = $('#historyEmpty');
+  var items = state.history || [];
+  empty.hidden = items.length > 0;
+  $('#histSummary').textContent = items.length ? ('최근 ' + items.length + '건 · 최대 20건까지 남아요') : '';
+  list.innerHTML = items.map(function(h, idx){
+    var exitAt = h.exitAt || Date.now();
+    var total = Math.max(0, exitAt - h.entryAt);
+    var freeMs = h.freeMin * 60000;
+    var tagLine, tagCls;
+    if(total > freeMs){
+      var over = total - freeMs;
+      var units = Math.ceil(over / 600000);
+      var fee = units * (h.per10Min || 1000);
+      tagLine = '무료 ' + humanDur(freeMs) + ' · 초과 ' + humanDur(over) + ' · 예상 ' + fee.toLocaleString('ko-KR') + '원';
+      tagCls = 'pill pill-soon';
+    } else {
+      tagLine = '무료 ' + humanDur(freeMs) + ' 안에 출차';
+      tagCls = 'pill pill-ok';
+    }
+    var thumb = h.photo
+      ? '<button type="button" class="h-thumb" data-act="photo" data-idx="' + idx + '" aria-label="' + esc(locPhrase(h)) + ' 기둥 사진 크게 보기"><img src="' + h.photo + '" alt=""></button>'
+      : '<div class="h-thumb" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 8h3a2.4 2.4 0 0 1 0 4.8H9V8Z"/></svg></div>';
+    var subLine = [h.parkingLot, h.vehicle].filter(Boolean).join(' · ');
+    return '<article class="h-item">' + thumb +
+      '<div class="h-main">' +
+        '<p class="h-loc">' + esc(locPhrase(h)) + '</p>' +
+        (subLine ? '<p class="h-sub">' + esc(subLine) + '</p>' : '') +
+        '<p class="h-meta">' + esc(fmtDate(h.entryAt)) + ' · ' + fmtClock(h.entryAt) + ' → ' + fmtClock(exitAt) + ' · ' + humanDur(total) + '</p>' +
+        '<div class="h-tags"><span class="' + tagCls + '">' + esc(tagLine) + '</span></div>' +
+        '<div class="h-actions">' +
+          '<button type="button" class="btn btn-sub" data-act="reuse" data-idx="' + idx + '" aria-label="' + esc(locPhrase(h)) + ' 기록으로 새 주차 시작">다시 사용</button>' +
+          '<button type="button" class="btn btn-sub btn-del" data-act="delete" data-idx="' + idx + '" aria-label="' + esc(locPhrase(h)) + ' 주차 이력 삭제">삭제</button>' +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }).join('');
+}
+
+/* ── 근거 데이터 ──────────────────────── */
+var EVIDENCE = {
+  f1: { group:'해외 논문', meta:'해외 논문 · 2024 · Springer EIMAD', title:'Photography, Memory, and the Car Park Image',
+    cite:'Feinstein, K. (2024). In: Advances in Design, Music and Arts III (EIMAD 2024), Springer Series in Design and Innovation vol. 48, pp. 700-710.',
+    short:'지하주차장은 똑같이 생긴 층이 이어져 기억이 어렵고, 운전자들은 스마트폰 카메라로 기둥을 찍어 두는 방법을 가장 많이 쓴다.',
+    points:[
+      '주차장은 최대한 많은 차를 세우도록 정형화된 공간이라 사람 기억에는 오히려 불리하다. 층마다 생김새가 비슷해 몇 층인지조차 구분하기 어렵다.',
+      '주차 사진은 차 자체보다 “그 자리에 서 있던 시점의 공간 관계”를 남기는 장치다. 성공적인 주차 사진에는 차가 꼭 나오지 않아도 된다.',
+      '그래서 이 앱은 차보다 기둥 번호와 층 표지가 잘 보이는 1인칭 사진을 먼저 권하고, 옆에 층과 기둥 번호를 함께 적는다.'
+    ], url:'https://doi.org/10.1007/978-3-031-74975-9_53', urlLabel:'Springer에서 보기' },
+  f2: { group:'해외 논문', meta:'해외 논문 · 2024 · Psychological Inquiry', title:'Remembering Digitally: Unpacking the Impact of Technology on Autobiographical Memory',
+    cite:'Henkel, L. A., & St. Jacques, P. L. (2024). Psychological Inquiry, 35(2), 117-123.',
+    short:'사진은 기억을 대신하는 저장소라기보다 나중에 기억을 되살리는 단서이고, 찍는 시점(viewpoint)이 떠올리는 방식에 영향을 준다.',
+    points:[
+      '디지털 기록은 기억을 보존하는 것이 아니라, 마음속 기억과 함께 작동하는 외부 단서다.',
+      '사진의 시점이 나중에 떠올리는 방식에 영향을 준다. 1인칭 시점 사진은 그 장면을 다시 눈으로 보는 기억과 잘 맞는다.',
+      '주차장 기둥 사진처럼 “나중에 찾기 위한” 사진은 기념사진과 쓰임이 다르다. 그래서 이 앱은 사진을 예쁘게 꾸미기보다 그 자리에서 보이는 각도와 시각 워터마크를 남긴다.'
+    ], url:'https://doi.org/10.1080/1047840X.2024.2384134', urlLabel:'Taylor & Francis에서 보기' },
+  f3: { group:'해외 논문', meta:'해외 논문 · 2016 · ACM CHI', title:'The Impact of the Encoding View in Location-Based Reminders: Improving Prospective Remembering',
+    cite:'Wang, Y., Schlager, M. S., & Pérez-Quiñones, M. A. (2016). Proceedings of the 2016 CHI Conference on Human Factors in Computing Systems.',
+    short:'위치 기반 알림은 입력할 때 본 화면과 나중에 찾을 때 보는 화면이 비슷할수록 기억이 잘 난다. 지도보다 1인칭 거리 사진이 훨씬 나았다.',
+    points:[
+      '참가자 60명을 거리 사진(1인칭), 지도(조감도), 사진 없음으로 나눠 위치 기반 과제를 기억하게 했다.',
+      '사흘 뒤 완전 회상 평균은 1인칭 5.20, 지도 3.20, 사진 없음 2.75였다. 위치 재인도 1인칭이 가장 높았다.',
+      '그래서 위치는 지도 핀 대신, 실제로 서 있는 자리에서 기둥 표지를 1인칭으로 찍어 남긴다.'
+    ], url:'https://dl.acm.org/doi/10.1145/2858036.2858197', urlLabel:'ACM Digital Library에서 보기' },
+  d1: { group:'국내 논문', meta:'국내 논문 · 2025 · JKIIT', title:'모바일 센서 데이터를 활용한 실내 주차 위치 서비스의 사용자 수용도 분석',
+    cite:'강안나, 정태양, 김주희, 김규석, 전문선 (2025). 한국정보기술학회논문지(JKIIT), 23(11), 127-138.',
+    short:'카메라·센서 설치가 필요한 기존 시스템은 비용이 높고, 스마트폰만 쓰는 서비스에서 “주차 위치를 자주 잊는 운전자”가 주요 사용자층으로 확인됐다.',
+    points:[
+      '기존 실내 주차 위치 시스템은 카메라와 센서 설치·유지 비용이 높다는 한계가 있다.',
+      '스마트폰 센서만 쓰는 방식의 사용자 설문에서 주차 위치를 자주 잊는 운전자가 주요 사용자층이었다.',
+      '필수 기능으로 자동 위치 기록, 다차량 관리, 개인화 화면이 꼽혔다. 이 앱은 입차 시각 자동 기록과 최근 20건 이력(다시 사용)으로 이를 단순하게 구현한다.'
+    ], url:'https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003265352', urlLabel:'KCI에서 보기' },
+  d2: { group:'국내 논문', meta:'국내 논문 · 2021 · 한국정보기술학회', title:'옥내 주차장 차량 위치 인식 시스템',
+    cite:'정윤영, 김보경, 서예진, 김순태, 유철중 (2021). 한국정보기술학회 2021년도 하계종합학술대회 논문집, 573-577.',
+    short:'GPS와 NFC 기반 주차 위치 서비스는 실내에서 정확하지 않다. 카메라로 차량 번호판을 인식해 위치를 확인하는 방법을 제안했다.',
+    points:[
+      'GPS와 NFC 기반 주차 위치 서비스는 실내에서 정확하지 않거나 직접 태그를 대야 해 불편하다.',
+      'OpenCV와 RESTful API로 번호판을 자동 인식해 주차 위치를 알려 주는 방법을 제안했다.',
+      '번호판 인식 같은 장치 없이도 스마트폰 기본 카메라로 기둥 표지를 찍는 방법부터 시작할 수 있다는 근거다.'
+    ], url:'https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE10569036', urlLabel:'DBpia에서 보기' },
+  d3: { group:'국내 논문', meta:'국내 논문 · 2015 · 한국정보통신학회', title:'비콘의 푸쉬알림기능을 활용한 주차위치 확인 시스템',
+    cite:'송인혜, 이홍래, 김지윤, 문미경 (2015). 한국정보통신학회 2015년도 춘계종합학술대회 논문집, 766-767.',
+    short:'지하 주차장에서는 GPS가 잡히지 않고 NFC는 직접 태그를 찍어야 한다. 비콘을 구역마다 설치해 자동으로 알려 주는 시스템을 제안했다.',
+    points:[
+      '대형 마트·백화점 주차장의 NFC 방식은 직접 태그를 인식시켜야 하고, GPS 방식은 실내에서 수신이 어렵다.',
+      '구역별 비콘의 푸시 알림으로 주차 위치를 자동으로 저장·확인하는 시스템을 제안했다.',
+      '비콘 인프라가 없는 주차장에서는 여전히 사람이 남기는 “기둥 사진 + 층·번호”가 가장 확실한 대안이다.'
+    ], url:'https://www.koreascience.kr/article/CFKO201531751944773.page', urlLabel:'KoreaScience에서 보기' },
+  o1: { group:'오픈소스', meta:'오픈소스 · GitHub · 공개 저장소', title:'pieterjanscheir/parking-ghent',
+    cite:'Pieter-Jan Scheir · Ghent시 공개 데이터 기반 주차 안내 · GitHub 공개 저장소',
+    short:'브라우저에만 “어디에 주차했는지”를 저장하고 1주일 뒤 지우며, 주차권 만료 시각을 10분 전 알림이 든 캘린더 파일(.ics)로 내려받는 구조를 참고했다.',
+    points:[
+      '“Where did I park?”은 주차장, 시각, 메모를 브라우저에만 저장하고 1주일이 지나면 지운다. 계정과 개인정보가 없다.',
+      '주차권·주차디스크 만료 시각을 카운트다운으로 보여 주고, 15분 전부터 주황색으로 바꾼다.',
+      '“캘린더에 알림 추가”를 누르면 10분 전 경보(alert)가 든 일정 파일(.ics)을 내려받아, 사이트를 닫아 둬도 폰 달력이 알려 준다. 이 앱의 .ics 알림이 같은 방식이다.'
+    ], url:'https://github.com/pieterjanscheir/parking-ghent', urlLabel:'GitHub에서 보기' },
+  o2: { group:'오픈소스', meta:'오픈소스 · GitHub · React', title:'sk5s/parking-go-web',
+    cite:'sk5s · “Save photo to help you remember where the car is.” · GitHub 공개 저장소',
+    short:'차 위치를 기억하려고 사진을 저장하는 원버튼 흐름을 참고했다.',
+    points:[
+      '차를 어디에 세웠는지 기억하도록 사진을 찍어 저장하는 것이 이 앱의 출발점이다.',
+      '이 앱은 거기에 층·기둥 번호, 무료 종료 시각, 10분 전 알림, 예상 초과 요금을 더했다.'
+    ], url:'https://github.com/sk5s/parking-go-web', urlLabel:'GitHub에서 보기' },
+  o3: { group:'오픈소스', meta:'오픈소스 · GitHub · 브라우저 단독', title:'kaheichanturtle/ParkEase',
+    cite:'Shellcraft Studios · “Take a photo of the parking sign, get a timer to avoid parking fines!” · GitHub 공개 저장소',
+    short:'표지판을 찍어 타이머를 걸고 알림 시각을 정하며, LocalStorage에만 저장하고 계정·서버가 없는 구조를 참고했다.',
+    points:[
+      '주차 표지판을 찍으면 규칙을 해석해 타이머를 걸고, 만료 전 알림 시각(기본 15분 전)을 정한다.',
+      '모든 정보는 기기의 LocalStorage에만 저장하고 계정·회원가입·서버 전송이 없다.',
+      '이 앱은 무료 종료 “10분 전”을 기본으로 하고, 기둥 번호·층·사진을 IndexedDB에 함께 보관한다.'
+    ], url:'https://github.com/kaheichanturtle/ParkEase', urlLabel:'GitHub에서 보기' }
+};
+
+function renderEvidence(){
+  function card(id){
+    var p = EVIDENCE[id];
+    return '<article class="paper"><p class="paper-meta">' + esc(p.meta) + '</p><h3 class="paper-title">' + esc(p.title) + '</h3><p class="paper-find">' + esc(p.short) + '</p><div class="linkrow"><button type="button" class="btn btn-sub" data-evidence="' + id + '">자세히 보기</button></div></article>';
+  }
+  $('#papersForeign').innerHTML = ['f1','f2','f3'].map(card).join('');
+  $('#papersDomestic').innerHTML = ['d1','d2','d3'].map(card).join('');
+  $('#ossList').innerHTML = ['o1','o2','o3'].map(card).join('');
+}
+function openEvidence(id){
+  var p = EVIDENCE[id]; if(!p) return;
+  $('#evTitle').textContent = p.title;
+  var html = '<p class="ev-cite"><strong>' + esc(p.meta) + '</strong><br>' + esc(p.cite) + '</p>';
+  html += '<div class="ev-block"><h3>이 앱에 반영한 점</h3><ul>' + p.points.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
+  if(p.url) html += '<div><a class="ev-link" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.urlLabel) + ' <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></div>';
+  $('#evBody').innerHTML = html;
+  $('#evidenceDialog').showModal();
+}
+
+/* ── 다이얼로그 ───────────────────────── */
+var confirmCb = null;
+function askConfirm(opt){
+  confirmCb = opt.onOk || null;
+  $('#confirmTitle').textContent = opt.title || '확인';
+  $('#confirmBody').textContent = opt.body || '';
+  var ok = $('#confirmOk');
+  ok.textContent = opt.okLabel || '확인';
+  ok.className = 'btn ' + (opt.danger ? 'btn-danger' : 'btn-primary');
+  $('#confirmDialog').showModal();
+}
+function closeConfirm(run){
+  var dlg = $('#confirmDialog');
+  if(dlg.open) dlg.close();
+  var cb = confirmCb; confirmCb = null;
+  if(run && cb) cb();
+}
+function openPhoto(src, caption){
+  if(!src) return;
+  $('#photoImg').src = src;
+  $('#photoCap').textContent = caption || '';
+  $('#photoDialog').showModal();
+}
+
+/* ── 설정: 내보내기·가져오기·전체 지우기 ── */
+function exportJson(){
+  var data = { app: 'parking-timer', version: 1, exportedAt: new Date().toISOString(), state: state };
+  var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  downloadBlob(blob, '주차_기둥_백업_' + ymd(new Date()) + '.json');
+  toast('백업 파일을 내려받았어요.');
+}
+function importJsonFile(file){
+  if(!file) return;
+  var fr = new FileReader();
+  fr.onload = function(){
+    var obj = null;
+    try { obj = JSON.parse(String(fr.result)); } catch(e){ obj = null; }
+    var raw = null;
+    if(obj && typeof obj === 'object'){
+      if(obj.state && typeof obj.state === 'object') raw = obj.state;
+      else if(('history' in obj) || ('current' in obj) || ('prefs' in obj)) raw = obj;
+    }
+    if(!raw || typeof raw !== 'object'){ toast('백업 파일을 읽지 못했어요. 이 앱에서 내보낸 JSON인지 확인해 주세요.'); return; }
+    var next = normalizeState(raw);
+    askConfirm({
+      title: '백업을 불러올까요?',
+      body: '지금 기록과 설정이 이 파일의 내용으로 바뀝니다.',
+      okLabel: '불러오기',
+      onOk: function(){
+        state = next;
+        editing = false; alertFired = false; lastSessionId = null;
+        $('#alertBanner').hidden = true;
+        resetAlertPill();
+        persist();
+        resetForm();
+        renderAll();
+        switchTab('now', true);
+        toast('백업을 불러왔어요.');
+      }
+    });
+  };
+  fr.onerror = function(){ toast('백업 파일을 읽지 못했어요. 다시 시도해 주세요.'); };
+  fr.readAsText(file);
+}
+function resetAll(){
+  askConfirm({
+    title: '전체 지우기',
+    body: '지금 주차, 이력, 사진, 설정을 이 기기에서 모두 지웁니다. 되돌릴 수 없어요.',
+    okLabel: '전체 지우기',
+    danger: true,
+    onOk: function(){
+      state = defaultState();
+      editing = false; alertFired = false; lastSessionId = null;
+      stopTicker();
+      $('#alertBanner').hidden = true;
+      resetAlertPill();
+      try { localStorage.removeItem(LS_KEY); } catch(e){}
+      if(db){ try { db.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).delete('app'); } catch(e){} }
+      resetForm();
+      renderAll();
+      switchTab('now', true);
+      toast('모든 기록을 지웠어요.');
+    }
+  });
+}
+
+/* ── 이벤트 연결 ──────────────────────── */
+function bindEvents(){
+  $$('.tabbtn').forEach(function(b){ b.addEventListener('click', function(){ switchTab(b.getAttribute('data-tab')); }); });
+
+  // 폼: 층 칩
+  $('#floorChips').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.chip') : null; if(!b) return;
+    var f = b.getAttribute('data-floor');
+    draftFloor = (draftFloor === f) ? null : f;
+    updateFloorChips();
+  });
+  // 폼: 무료 시간 칩
+  $('#freeChips').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.chip') : null; if(!b) return;
+    var v = b.getAttribute('data-free');
+    hideErr('#freeErr');
+    if(v === 'custom'){ formFreeCustom = true; $('#freeCustom').value = String(formFreeValue || ''); updateFormFreeUi(); $('#freeCustom').focus(); }
+    else { formFreeCustom = false; formFreeValue = Number(v); updateFormFreeUi(); }
+  });
+  $('#freeCustom').addEventListener('input', function(){ hideErr('#freeErr'); formFreeValue = parseInt(this.value, 10) || formFreeValue; });
+  $('#entryInput').addEventListener('input', function(){ hideErr('#entryErr'); });
+  $('#pillarInput').addEventListener('input', function(){ hideErr('#pillarErr'); });
+  $('#pillarInput').addEventListener('blur', function(){ this.value = this.value.trim().toUpperCase(); });
+  $('#btnNow').addEventListener('click', function(){ $('#entryInput').value = toLocalInput(Date.now()); hideErr('#entryErr'); toast('입차 시간을 지금으로 맞췄어요.'); });
+  $('#btnMic').addEventListener('click', startListening);
+
+  // 사진
+  $('#photoInput').addEventListener('change', function(){ var f = this.files && this.files[0]; if(f) processPhotoFile(f); this.value = ''; });
+  $('#btnPhotoRemove').addEventListener('click', function(){ draftPhoto = null; setPhotoUi(); toast('사진을 뺐어요.'); });
+  $('#btnPhotoView').addEventListener('click', function(){ if(draftPhoto) openPhoto(draftPhoto, watermarkText(fromLocalInput($('#entryInput').value) || Date.now(), draftFloor, $('#pillarInput').value.trim().toUpperCase())); });
+  $('#wmInline').addEventListener('change', function(){ state.prefs.watermark = !!this.checked; persist(); });
+  $('#photoPreview').addEventListener('click', function(){ if(draftPhoto) openPhoto(draftPhoto, watermarkText(fromLocalInput($('#entryInput').value) || Date.now(), draftFloor, $('#pillarInput').value.trim().toUpperCase())); });
+
+  // 예시 채우기
+  $('#btnSample').addEventListener('click', function(){
+    var now = Date.now();
+    draftFloor = 'B2'; draftPhoto = null;
+    formFreeValue = 120; formFreeCustom = false;
+    $('#pillarInput').value = 'C14';
+    $('#lotInput').value = '이마트 산본점';
+    $('#vehicleInput').value = '젠트라 러8391';
+    $('#entryInput').value = toLocalInput(now);
+    $('#freeCustom').value = '';
+    $('#wmInline').checked = state.prefs.watermark !== false;
+    hideErr('#pillarErr'); hideErr('#entryErr'); hideErr('#freeErr');
+    draftPhoto = makeSamplePillarPhoto(now, 'B2', 'C14');
+    setPhotoUi(); updateFloorChips(); updateFormFreeUi();
+    toast('예시 주차를 채웠어요. “주차 기록 시작”을 누르면 타이머가 돌아가요.');
+  });
+
+  // 기록 저장·수정
+  $('#recordForm').addEventListener('submit', onSaveRecord);
+  $('#btnEditCurrent').addEventListener('click', startEdit);
+  $('#btnCancelEdit').addEventListener('click', cancelEdit);
+  $('#btnExit').addEventListener('click', onExitClick);
+  $('#activeShot').addEventListener('click', function(){
+    var c = state.current; if(c && c.photo) openPhoto(c.photo, locPhrase(c) + ' · ' + fmtDateTime(c.entryAt));
+  });
+
+  // 요금·알림
+  $('#goNow').addEventListener('click', function(){ switchTab('now'); });
+  $('#feeFreeChips').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.chip') : null; if(!b) return;
+    var v = b.getAttribute('data-free');
+    if(v === 'custom'){ feeFreeCustomMode = true; syncFeeChips(); $('#feeFreeCustom').value = state.current ? state.current.freeMin : ''; $('#feeFreeCustom').focus(); $('#feeFreeCustom').select(); }
+    else { feeFreeCustomMode = false; onFeeFreeChange(Number(v)); }
+  });
+  $('#feeFreeCustom').addEventListener('change', function(){
+    var v = parseInt(this.value, 10);
+    if(!isFinite(v) || v < 1 || v > 1440){ toast('무료 시간을 1분에서 1440분 사이로 넣어 주세요.'); if(state.current) this.value = state.current.freeMin; return; }
+    feeFreeCustomMode = false;
+    onFeeFreeChange(v);
+  });
+  $('#rateChips').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('.chip') : null; if(!b) return;
+    var v = b.getAttribute('data-rate');
+    if(v === 'custom'){ rateCustomMode = true; syncFeeChips(); $('#rateCustom').value = state.current ? state.current.per10Min : ''; $('#rateCustom').focus(); $('#rateCustom').select(); }
+    else { rateCustomMode = false; onRateChange(Number(v)); }
+  });
+  $('#rateCustom').addEventListener('change', function(){
+    var v = parseInt(this.value, 10);
+    if(!isFinite(v) || v < 1 || v > 1000000){ toast('10분당 요금을 1원에서 1,000,000원 사이로 넣어 주세요.'); if(state.current) this.value = state.current.per10Min; return; }
+    rateCustomMode = false;
+    onRateChange(v);
+  });
+  $('#setSound').addEventListener('change', function(){ state.prefs.sound = !!this.checked; persist(); });
+  $('#setTts').addEventListener('change', function(){ state.prefs.tts = !!this.checked; persist(); });
+  $('#btnTestAlert').addEventListener('click', function(){ if(state.current) fireAlert('soon'); });
+  $('#btnIcs').addEventListener('click', downloadIcs);
+  $('#btnNotif').addEventListener('click', function(){
+    if(!('Notification' in window)) return;
+    try {
+      var p = Notification.requestPermission();
+      if(p && p.then) p.then(function(res){ refreshNotifUi(); toast(res === 'granted' ? '브라우저 알림을 허용했어요.' : '브라우저 알림이 허용되지 않았어요.'); }).catch(function(){ toast('알림 권한을 요청하지 못했어요. 브라우저 설정에서 알림을 켜 주세요.'); });
+      else { refreshNotifUi(); }
+    } catch(e){ toast('알림 권한을 요청하지 못했어요. 브라우저 설정에서 알림을 켜 주세요.'); }
+  });
+  $('#btnCopyShare').addEventListener('click', function(){
+    if(!state.current) return;
+    copyText(shareText(state.current)).then(function(ok){ toast(ok ? '카톡 문구를 복사했어요. 붙여 넣기만 하면 됩니다.' : '복사가 막혔어요. 미리보기 문구를 길게 눌러 복사해 주세요.'); });
+  });
+  $('#btnWebShare').addEventListener('click', function(){
+    var c = state.current; if(!c || !navigator.share) return;
+    try { navigator.share({ title: '주차 위치', text: shareText(c) }).catch(function(){}); } catch(e){}
+  });
+  $('#btnAlertOk').addEventListener('click', function(){ $('#alertBanner').hidden = true; });
+
+  // 이력
+  $('#historyList').addEventListener('click', function(e){
+    var btn = e.target.closest ? e.target.closest('button[data-act]') : null; if(!btn) return;
+    var idx = Number(btn.getAttribute('data-idx'));
+    var h = state.history[idx]; if(!h) return;
+    var act = btn.getAttribute('data-act');
+    if(act === 'photo'){ openPhoto(h.photo, locPhrase(h) + ' · ' + fmtDateTime(h.entryAt)); return; }
+    if(act === 'delete'){
+      askConfirm({ title:'주차 이력을 지울까요?', body: fmtDate(h.entryAt) + ' ' + locPhrase(h) + ' 기록을 이 기기에서 지웁니다.', okLabel:'삭제', danger:true, onOk: function(){ state.history.splice(idx, 1); persist(); renderHistory(); toast('주차 이력을 지웠어요.'); } });
+      return;
+    }
+    if(act === 'reuse'){
+      if(state.current){
+        askConfirm({ title:'지금 주차를 바꿀까요?', body:'지금 주차 기록은 이력에 남기지 않은 채 새 기록으로 바뀝니다.', okLabel:'바꾸기', onOk: function(){ reuseHistory(h); } });
+      } else reuseHistory(h);
+    }
+  });
+
+  // 근거
+  $('#about').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button[data-evidence]') : null;
+    if(!b) return;
+    openEvidence(b.getAttribute('data-evidence'));
+  });
+  $('#evClose').addEventListener('click', function(){ $('#evidenceDialog').close(); });
+  $('#evidenceDialog').addEventListener('click', function(e){ if(e.target === this) this.close(); });
+
+  // 다이얼로그 공통
+  $('#confirmOk').addEventListener('click', function(){ closeConfirm(true); });
+  $('#confirmCancel').addEventListener('click', function(){ closeConfirm(false); });
+  $('#confirmDialog').addEventListener('cancel', function(){ confirmCb = null; });
+  $('#confirmDialog').addEventListener('click', function(e){ if(e.target === this) closeConfirm(false); });
+  $('#photoClose').addEventListener('click', function(){ $('#photoDialog').close(); });
+  $('#photoDialog').addEventListener('click', function(e){ if(e.target === this) this.close(); });
+
+  // 설정
+  $('#btnExport').addEventListener('click', exportJson);
+  $('#importInput').addEventListener('change', function(){ var f = this.files && this.files[0]; this.value = ''; if(f) importJsonFile(f); });
+  $('#btnReset').addEventListener('click', resetAll);
+
+  // 탭 복귀 시 즉시 계산
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden && state.current) tick(); });
+}
+
+/* ── 시작 ─────────────────────────────── */
+function renderAll(){
+  renderCurrent();
+  renderHistory();
+  refreshNotifUi();
+  if(state.prefs){
+    var s = $('#setSound'), t = $('#setTts');
+    if(s) s.checked = state.prefs.sound !== false;
+    if(t) t.checked = state.prefs.tts !== false;
+  }
+  if(state.current){ startTicker(); } else { stopTicker(); }
+}
+
+async function boot(){
+  var raw = null;
+  var ok = await openDB();
+  if(ok){ raw = await idbGet(); if(!raw) raw = lsGet(); }
+  else raw = lsGet();
+  state = normalizeState(raw);
+  setupSpeech();
+  bindEvents();
+  renderEvidence();
+  resetForm();
+  renderAll();
+  var h = (location.hash || '').replace('#', '');
+  if(['now','fee','history','about'].indexOf(h) >= 0) switchTab(h, true);
+  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+    var regSW = function(){ navigator.serviceWorker.register('./sw.js').catch(function(){}); };
+    if(document.readyState === 'complete') regSW(); else window.addEventListener('load', regSW);
+  }
+}
+
+window.__parkingTimer = {
+  getState: function(){ return JSON.parse(JSON.stringify(state)); },
+  parseSpeech: parseSpeech,
+  applySpeech: applySpeech,
+  buildIcs: function(){ return state.current ? buildIcs(state.current) : ''; },
+  feeInfo: function(){ return state.current ? feeInfo(state.current, Date.now()) : null; },
+  fireAlertPreview: function(){ fireAlert('soon'); },
+  switchTab: switchTab
+};
+
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
+})();
+</script>
+</body>
+</html>
