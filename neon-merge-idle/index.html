@@ -1,0 +1,1744 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>네온 머지 공방 — 합치고, 모으고, 불려요</title>
+<meta name="description" content="같은 숫자 블록을 밀어 합치면 점수와 코인이 쌓이고, 공방 업그레이드가 쉬는 동안에도 코인을 모아 주는 무료 머지 퍼즐 + 방치형 게임. 결제·광고 없음.">
+<meta name="app-version" content="v1.0">
+<meta name="theme-color" content="#0b1016">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://hakmin0509.github.io/neon-merge-idle/">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1016'/%3E%3Crect x='5' y='7' width='9' height='9' rx='2.5' fill='%232dd4bf'/%3E%3Crect x='5' y='18' width='9' height='9' rx='2.5' fill='%232dd4bf'/%3E%3Crect x='17' y='12' width='10' height='10' rx='3' fill='%23ff8a3d'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="네온 머지 공방 — 합치고, 모으고, 불려요">
+<meta property="og:description" content="같은 숫자 블록을 합쳐 점수와 코인을 모으고, 공방 업그레이드로 쉬는 동안에도 코인이 쌓이는 무료 머지 퍼즐 + 방치형 게임.">
+<meta property="og:url" content="https://hakmin0509.github.io/neon-merge-idle/">
+<meta property="og:locale" content="ko_KR">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"네온 머지 공방","alternateName":"Neon Merge Idle","url":"https://hakmin0509.github.io/neon-merge-idle/","description":"같은 숫자 블록을 밀어 합치고, 공방 업그레이드로 방치 수익을 모으는 무료 웹 게임. 결제와 광고가 없습니다.","genre":["퍼즐","방치형"],"gamePlatform":["Web browser"],"applicationCategory":"Game","inLanguage":"ko","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"}}
+</script>
+<style>
+:root{
+  --bg:#0b1016;
+  --panel:#141d28;
+  --panel-2:#1b2735;
+  --cell:#182331;
+  --line:#27384d;
+  --ink:#f2f7fc;
+  --ink-2:#c2cfdd;
+  --ink-3:#93a6ba;
+  --accent:#ff8a3d;
+  --accent-hi:#ffa15f;
+  --accent-text:#ffb27d;
+  --accent-ink:#1d1005;
+  --good:#5eead4;
+  --bad:#ff8a8a;
+  --r-sm:8px;
+  --r-md:12px;
+  --r-lg:18px;
+  --r-xl:24px;
+  --ease-out:cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out:cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press:120ms;
+  --sans:"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans CJK KR", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --shadow-soft:0 2px 6px rgba(0, 0, 0, .28), 0 16px 36px rgba(0, 0, 0, .34);
+}
+*, *::before, *::after{ box-sizing:border-box; }
+html{
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+  -webkit-tap-highlight-color:transparent;
+  background:var(--bg);
+}
+body{
+  margin:0;
+  min-height:100dvh;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.55;
+  word-break:keep-all;
+  overflow-wrap:break-word;
+  -webkit-font-smoothing:antialiased;
+}
+h1, h2, h3, p, ul, ol, dl, dd, figure{ margin:0; }
+ul, ol{ padding:0; list-style:none; }
+a{ color:inherit; }
+button{ font:inherit; color:inherit; }
+img, svg{ display:block; }
+:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+::selection{ background:#ffb27d; color:#1d1005; }
+.sr-only{
+  position:absolute; width:1px; height:1px; margin:-1px; padding:0;
+  overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+}
+[hidden]{ display:none !important; }
+
+/* 상단 바 */
+.topbar{
+  max-width:1120px; margin:0 auto;
+  padding:calc(12px + env(safe-area-inset-top)) 16px 4px;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+}
+.brand{ display:inline-flex; align-items:center; gap:10px; min-width:0; }
+.brand-mark{ flex-shrink:0; width:34px; height:34px; border-radius:10px; }
+.brand-name{
+  font-size:clamp(17px, 2.2vw, 21px); font-weight:800; letter-spacing:-0.02em; line-height:1.2;
+  white-space:nowrap;
+}
+.top-actions{ display:flex; align-items:center; gap:6px; flex-shrink:0; }
+.icon-btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-height:44px; min-width:44px; padding:0 12px;
+  border:1px solid var(--line); border-radius:12px;
+  background:var(--panel); color:var(--ink-2);
+  font-size:14px; font-weight:700; cursor:pointer;
+  touch-action:manipulation; user-select:none; -webkit-user-select:none;
+  transition:background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform var(--dur-press) var(--ease-out);
+}
+.icon-btn:active{ transform:scale(.97); }
+.icon-btn[aria-pressed="false"]{ color:var(--ink-3); }
+.icon-btn .ico-off{ display:none; }
+.icon-btn[aria-pressed="false"] .ico-on{ display:none; }
+.icon-btn[aria-pressed="false"] .ico-off{ display:block; }
+.intro-link{
+  display:inline-flex; align-items:center; min-height:44px; padding:0 12px;
+  border-radius:12px; font-size:14px; font-weight:700; color:var(--ink-2);
+  text-decoration:underline; text-decoration-color:var(--line); text-underline-offset:4px;
+  touch-action:manipulation;
+}
+html[data-standalone] .intro-only{ display:none; }
+
+/* 본문 배치 */
+.shell{
+  max-width:1120px; margin:0 auto;
+  padding:8px 16px calc(36px + env(safe-area-inset-bottom));
+  display:grid; grid-template-columns:minmax(0, 1fr); gap:18px;
+}
+@media (min-width: 1000px){
+  .shell{
+    grid-template-columns:minmax(0, 560px) minmax(0, 1fr);
+    gap:24px; padding-top:12px; align-items:start;
+  }
+}
+.game{ display:flex; flex-direction:column; gap:12px; min-width:0; }
+
+/* 점수판 */
+.hud{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+@media (min-width: 560px){ .hud{ grid-template-columns:repeat(4, minmax(0, 1fr)); } }
+.stat{
+  min-width:0; padding:10px 12px; border-radius:var(--r-md);
+  background:var(--panel); border:1px solid var(--line);
+  display:flex; flex-direction:column; gap:2px;
+}
+.stat-label{ font-size:12px; font-weight:600; color:var(--ink-3); line-height:1.3; }
+.stat-val{
+  font-size:clamp(17px, 2.4vw, 21px); font-weight:800; letter-spacing:-0.02em; line-height:1.25;
+  font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.stat-val-accent{ color:var(--accent-text); }
+
+/* 보드 */
+.board-wrap{ position:relative; }
+.board{
+  position:relative;
+  display:grid; grid-template-columns:repeat(5, minmax(0, 1fr));
+  gap:clamp(6px, 1.7vw, 10px);
+  font-variant-numeric:tabular-nums;
+  padding:clamp(8px, 2vw, 12px);
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--r-lg);
+  touch-action:none; user-select:none; -webkit-user-select:none;
+  container-type:inline-size;
+}
+.board.is-targeting{ border-color:var(--accent); }
+.cell{
+  position:relative; aspect-ratio:1 / 1; min-width:0;
+  display:flex; align-items:center; justify-content:center;
+  background:var(--cell); border-radius:var(--r-md);
+}
+.board.is-targeting .cell[data-lv]:not([data-lv="0"]){ cursor:pointer; }
+.tile{
+  width:100%; height:100%; border-radius:var(--r-md);
+  display:flex; align-items:center; justify-content:center;
+  background:var(--c, #2dd4bf); color:#071018;
+  box-shadow:inset 0 -3px 0 rgba(0, 0, 0, .2);
+  font-weight:800; letter-spacing:-0.02em; line-height:1;
+  font-size:clamp(13px, 5.2cqw, 24px);
+  font-variant-numeric:tabular-nums;
+}
+.tile[data-lv="11"]{ box-shadow:inset 0 0 0 3px #fbbf24, inset 0 -3px 0 rgba(0, 0, 0, .2); }
+.tile.is-new{ animation:tileIn 170ms var(--ease-out); }
+.tile.is-merged{ animation:tilePop 230ms var(--ease-out); }
+@keyframes tileIn{ from{ opacity:0; transform:scale(.9); } to{ opacity:1; transform:scale(1); } }
+@keyframes tilePop{ 0%{ transform:scale(1); } 45%{ transform:scale(1.13); } 100%{ transform:scale(1); } }
+.board.is-targeting .tile{ animation:targetPulse 900ms var(--ease-in-out) infinite alternate; }
+@keyframes targetPulse{ from{ transform:scale(1); } to{ transform:scale(.94); } }
+
+.over{
+  position:absolute; inset:0; z-index:5;
+  display:grid; place-items:center; padding:16px;
+  background:rgba(6, 11, 17, .94); border-radius:var(--r-lg);
+  animation:fadeIn 200ms var(--ease-out);
+}
+.over-card{ text-align:center; max-width:280px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+.over-card h2{ font-size:22px; font-weight:800; letter-spacing:-0.02em; text-wrap:balance; }
+.over-score{ font-size:34px; font-weight:800; color:var(--accent-text); font-variant-numeric:tabular-nums; line-height:1.15; }
+.over-note{ font-size:14px; color:var(--ink-2); text-wrap:pretty; }
+
+/* 보드 아래 조작부 */
+.under{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.dpad{ display:grid; grid-template-columns:repeat(3, 48px); grid-template-rows:repeat(2, 48px); gap:6px; flex-shrink:0; }
+.dbtn{
+  display:grid; place-items:center;
+  border:1px solid var(--line); border-radius:12px;
+  background:var(--panel-2); color:var(--ink);
+  cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none;
+  transition:background-color 140ms var(--ease-out), transform var(--dur-press) var(--ease-out);
+}
+.dbtn:active{ transform:scale(.94); background:var(--line); }
+.dbtn-up{ grid-column:2; grid-row:1; }
+.dbtn-left{ grid-column:1; grid-row:2; }
+.dbtn-down{ grid-column:2; grid-row:2; }
+.dbtn-right{ grid-column:3; grid-row:2; }
+.dbtn-right svg{ transform:rotate(90deg); }
+.dbtn-down svg{ transform:rotate(180deg); }
+.dbtn-left svg{ transform:rotate(-90deg); }
+.under-right{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+.combo-badge{
+  display:inline-flex; align-items:center; min-height:28px; padding:0 12px;
+  border-radius:999px; background:var(--accent); color:var(--accent-ink);
+  font-size:14px; font-weight:800; font-variant-numeric:tabular-nums;
+  animation:tilePop 230ms var(--ease-out);
+}
+.under-hint{ font-size:13px; font-weight:700; color:var(--accent-text); text-align:right; }
+.item-row{ display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+.item-btn{
+  display:inline-flex; align-items:center; gap:6px;
+  min-height:48px; padding:0 14px;
+  border:1px solid var(--line); border-radius:12px;
+  background:var(--panel-2); color:var(--ink);
+  font-size:14px; font-weight:700; cursor:pointer;
+  touch-action:manipulation; user-select:none; -webkit-user-select:none;
+  transition:background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform var(--dur-press) var(--ease-out);
+}
+.item-btn:active{ transform:scale(.97); }
+.item-btn[aria-pressed="true"]{ border-color:var(--accent); background:var(--accent); color:var(--accent-ink); }
+.item-btn b{ font-variant-numeric:tabular-nums; font-weight:800; min-width:1ch; }
+.hint{ font-size:13px; line-height:1.55; color:var(--ink-3); text-wrap:pretty; }
+
+/* 패널(상점·미션·기록) */
+.side{ display:flex; flex-direction:column; gap:16px; min-width:0; }
+.panel{
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--r-lg);
+  padding:18px 16px 16px;
+  display:flex; flex-direction:column; gap:12px; min-width:0;
+}
+@media (min-width: 480px){ .panel{ padding:20px; } }
+.panel h2{ font-size:19px; font-weight:800; letter-spacing:-0.02em; line-height:1.3; text-wrap:balance; }
+.panel-note{ font-size:13px; line-height:1.55; color:var(--ink-3); text-wrap:pretty; }
+
+.upg-list, .mission-list{ display:flex; flex-direction:column; }
+.upg-list > li, .mission-list > li{ padding:12px 0; border-top:1px solid var(--line); }
+.upg{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.upg-info{ min-width:0; flex:1; }
+.upg-name{ font-size:15px; font-weight:700; line-height:1.4; display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 8px; }
+.upg-lv{ font-size:12px; font-weight:700; color:var(--accent-text); font-variant-numeric:tabular-nums; }
+.upg-desc{ margin-top:2px; font-size:13px; line-height:1.5; color:var(--ink-3); font-variant-numeric:tabular-nums; text-wrap:pretty; }
+.buy{
+  flex-shrink:0; min-height:44px; padding:0 12px; min-width:92px;
+  border:1px solid var(--line); border-radius:12px;
+  background:var(--panel-2); color:var(--accent-text);
+  font-size:13px; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap;
+  cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none;
+  transition:background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform var(--dur-press) var(--ease-out);
+}
+.buy:active:not(:disabled){ transform:scale(.97); }
+.buy:disabled{ cursor:not-allowed; color:var(--ink-3); background:var(--panel); border-color:var(--line); }
+
+.mission{ display:flex; flex-direction:column; gap:6px; }
+.mission-top{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.mission h3{ font-size:15px; font-weight:700; line-height:1.4; }
+.mission .m-prog{ font-size:13px; font-weight:700; color:var(--ink-3); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.mission[data-done="1"] .m-prog{ color:var(--good); }
+.mission[data-claimed="1"] .m-prog{ color:var(--ink-3); }
+.m-bar{ height:8px; border-radius:999px; background:var(--panel-2); overflow:hidden; }
+.m-bar span{ display:block; height:100%; width:0%; border-radius:999px; background:var(--accent); transition:width 260ms var(--ease-out); }
+.mission[data-claimed="1"] .m-bar span{ background:var(--ink-3); }
+.mission-foot{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.m-desc{ font-size:13px; line-height:1.5; color:var(--ink-3); text-wrap:pretty; }
+.m-claim{
+  flex-shrink:0; min-height:40px; padding:0 12px;
+  border:1px solid var(--line); border-radius:12px;
+  background:var(--panel-2); color:var(--ink-3);
+  font-size:13px; font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap;
+  cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none;
+  transition:background-color 140ms var(--ease-out), color 140ms var(--ease-out), transform var(--dur-press) var(--ease-out);
+}
+.m-claim:active:not(:disabled){ transform:scale(.97); }
+.m-claim:disabled{ cursor:default; }
+.mission[data-done="1"][data-claimed="0"] .m-claim{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); cursor:pointer; }
+
+.rec-list{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px 12px; }
+.rec{ min-width:0; padding:10px 12px; border-radius:var(--r-md); background:var(--panel-2); }
+.rec dt{ font-size:12px; font-weight:600; color:var(--ink-3); line-height:1.3; }
+.rec dd{ font-size:17px; font-weight:800; letter-spacing:-0.01em; font-variant-numeric:tabular-nums; line-height:1.35; }
+.rec-actions{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:8px; }
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-height:46px; padding:0 14px; width:100%;
+  border:1px solid var(--line); border-radius:12px;
+  background:var(--panel-2); color:var(--ink);
+  font-size:14px; font-weight:700; text-align:center;
+  cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none;
+  transition:background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), color 140ms var(--ease-out), transform var(--dur-press) var(--ease-out);
+}
+.btn:active{ transform:scale(.97); }
+.btn-card{ grid-column:1 / -1; background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:800; }
+.btn-quiet{ color:var(--ink-2); }
+.btn-danger{ color:var(--bad); border-color:var(--line); background:var(--panel); }
+.file-btn{ position:relative; overflow:hidden; }
+.file-btn input{
+  position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; font-size:16px;
+}
+.file-btn:focus-within{ outline:3px solid var(--accent); outline-offset:2px; }
+
+/* 푸터 */
+.foot{
+  max-width:1120px; margin:0 auto; padding:4px 16px calc(24px + env(safe-area-inset-bottom));
+  font-size:13px; color:var(--ink-3); line-height:1.6;
+  display:flex; flex-wrap:wrap; gap:6px 14px; justify-content:space-between;
+}
+.foot a{ display:inline-block; padding:6px 4px; text-underline-offset:4px; text-decoration-color:var(--line); }
+
+/* 토스트 */
+.toast{
+  position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom)); z-index:60;
+  max-width:min(420px, calc(100vw - 32px));
+  padding:12px 18px; border-radius:14px;
+  background:#f2f7fc; color:#0b1016; font-size:14px; font-weight:700; line-height:1.45;
+  box-shadow:var(--shadow-soft);
+  transform:translate(-50%, 14px); opacity:0; pointer-events:none;
+  transition:transform 280ms var(--ease-out), opacity 280ms var(--ease-out);
+}
+.toast[data-show="1"]{ transform:translate(-50%, 0); opacity:1; }
+
+/* 모달 */
+.modal{
+  position:fixed; inset:0; z-index:50;
+  display:grid; place-items:center; padding:20px;
+  background:rgba(4, 8, 13, .78);
+  animation:fadeIn 200ms var(--ease-out);
+}
+.dialog{
+  width:100%; max-width:400px;
+  display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center;
+  padding:24px 20px 20px; border-radius:var(--r-xl);
+  background:var(--panel-2); border:1px solid var(--line); box-shadow:var(--shadow-soft);
+  animation:dialogIn 230ms var(--ease-out);
+}
+.dialog h2{ font-size:21px; font-weight:800; letter-spacing:-0.02em; line-height:1.3; text-wrap:balance; }
+.dialog-big{ font-size:34px; font-weight:800; color:var(--accent-text); font-variant-numeric:tabular-nums; line-height:1.15; }
+.dialog-text{ font-size:14px; line-height:1.6; color:var(--ink-2); text-wrap:pretty; }
+.dialog-actions{ display:flex; gap:8px; width:100%; margin-top:6px; }
+.dialog-actions .btn{ flex:1; }
+.dialog .btn-primary{ width:100%; margin-top:6px; }
+.btn-primary{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-height:50px; padding:0 20px;
+  border:1px solid var(--accent); border-radius:12px;
+  background:var(--accent); color:var(--accent-ink);
+  font-size:16px; font-weight:800;
+  cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none;
+  transition:background-color 140ms var(--ease-out), transform var(--dur-press) var(--ease-out);
+}
+.btn-primary:active{ transform:scale(.97); }
+@keyframes fadeIn{ from{ opacity:0; } to{ opacity:1; } }
+@keyframes dialogIn{ from{ opacity:0; transform:scale(.96); } to{ opacity:1; transform:scale(1); } }
+
+@media (hover: hover) and (pointer: fine){
+  .icon-btn:hover{ background:var(--panel-2); color:var(--ink); }
+  .intro-link:hover{ color:var(--accent-text); }
+  .dbtn:hover{ background:var(--line); }
+  .item-btn:hover{ border-color:#3a4f69; }
+  .item-btn[aria-pressed="true"]:hover{ background:var(--accent-hi); }
+  .buy:hover:not(:disabled){ background:var(--line); color:var(--accent-text); }
+  .m-claim:hover:not(:disabled){ background:var(--line); }
+  .mission[data-done="1"][data-claimed="0"] .m-claim:hover{ background:var(--accent-hi); }
+  .btn:hover{ border-color:#3a4f69; }
+  .btn-card:hover, .btn-primary:hover{ background:var(--accent-hi); border-color:var(--accent-hi); }
+}
+@media (prefers-reduced-motion: reduce){
+  .tile.is-new, .tile.is-merged, .board.is-targeting .tile, .over, .modal, .dialog, .combo-badge, .toast{ animation:none; }
+  .m-bar span{ transition:none; }
+  .dbtn:active, .icon-btn:active, .item-btn:active, .btn:active, .btn-primary:active, .buy:active:not(:disabled), .m-claim:active:not(:disabled){ transform:none; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+      <rect width="40" height="40" rx="11" fill="#141d28"/>
+      <rect x="6" y="8" width="11" height="11" rx="3" fill="#2dd4bf"/>
+      <rect x="6" y="21" width="11" height="11" rx="3" fill="#2dd4bf"/>
+      <rect x="20" y="14" width="14" height="14" rx="4" fill="#ff8a3d"/>
+      <text x="27" y="25" text-anchor="middle" font-size="11" font-weight="800" fill="#1d1005" font-family="sans-serif">2</text>
+    </svg>
+    <h1 class="brand-name">네온 머지 공방</h1>
+  </div>
+  <div class="top-actions">
+    <a class="intro-link intro-only" href="./intro.html">소개 보기</a>
+    <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="효과음 끄기">
+      <svg class="ico-on" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/>
+        <path d="M15.5 9.2a4 4 0 010 5.6M18 6.6a7.6 7.6 0 010 10.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>
+      <svg class="ico-off" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z" fill="currentColor"/>
+        <path d="M15.5 9.5l5 5M20.5 9.5l-5 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main class="shell">
+  <section class="game" aria-label="머지 보드">
+    <div class="hud">
+      <div class="stat"><span class="stat-label">점수</span><strong class="stat-val" id="hudScore" data-raw="0">0</strong></div>
+      <div class="stat"><span class="stat-label">최고 점수</span><strong class="stat-val" id="hudBest" data-raw="0">0</strong></div>
+      <div class="stat"><span class="stat-label">코인</span><strong class="stat-val stat-val-accent" id="hudCoins" data-raw="0">0</strong></div>
+      <div class="stat"><span class="stat-label">자동 수익</span><strong class="stat-val" id="hudRate">0/초</strong></div>
+    </div>
+
+    <div class="board-wrap">
+      <div class="board" id="board" role="group" aria-label="5×5 머지 보드"></div>
+      <div class="over" id="overOverlay" hidden>
+        <div class="over-card">
+          <h2 id="overTitle">보드가 가득 찼어요</h2>
+          <p class="over-score"><span id="overScore">0</span>점</p>
+          <p class="over-note" id="overNote">코인과 업그레이드는 그대로 남아 있어요.</p>
+          <button class="btn-primary" type="button" id="retryBtn">다시 도전</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="under">
+      <div class="dpad" role="group" aria-label="방향 버튼">
+        <button class="dbtn dbtn-up" type="button" data-dir="up" aria-label="위로 밀기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5l-7 8.5h4.2V19h5.6v-5.5H19z" fill="currentColor"/></svg></button>
+        <button class="dbtn dbtn-left" type="button" data-dir="left" aria-label="왼쪽으로 밀기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5l-7 8.5h4.2V19h5.6v-5.5H19z" fill="currentColor"/></svg></button>
+        <button class="dbtn dbtn-down" type="button" data-dir="down" aria-label="아래로 밀기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5l-7 8.5h4.2V19h5.6v-5.5H19z" fill="currentColor"/></svg></button>
+        <button class="dbtn dbtn-right" type="button" data-dir="right" aria-label="오른쪽으로 밀기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5l-7 8.5h4.2V19h5.6v-5.5H19z" fill="currentColor"/></svg></button>
+      </div>
+      <div class="under-right">
+        <span class="combo-badge" id="comboBadge" hidden>콤보 ×1.5</span>
+        <span class="under-hint" id="bombHint" hidden>없앨 블록을 누르세요 · Esc 취소</span>
+        <div class="item-row">
+          <button class="item-btn" id="btnShuffle" type="button" aria-label="셔플 사용">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h3.2c4.3 0 5.4 10 9.6 10H20M4 17h3.2c1.3 0 2.3-.9 3.1-2.1M20 7h-3.2c-1.3 0-2.3.9-3.1 2.1M17.2 4.2L20 7l-2.8 2.8M17.2 14.2L20 17l-2.8 2.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>셔플</span><b id="shuffleCount">0</b>
+          </button>
+          <button class="item-btn" id="btnBomb" type="button" aria-pressed="false" aria-label="폭탄 사용">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="14" r="6.5" stroke="currentColor" stroke-width="1.9"/><path d="M15.6 9.4l2-2M17.5 4.3c1.6 0 2.6 1 2.6 2.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            <span>폭탄</span><b id="bombCount">0</b>
+          </button>
+        </div>
+      </div>
+    </div>
+    <p class="hint">보드를 스와이프하거나 방향키·WASD·방향 버튼으로 밀어요. 같은 숫자 블록이 만나면 한 단계 위로 합쳐집니다.</p>
+  </section>
+
+  <aside class="side" aria-label="공방">
+    <section class="panel" aria-labelledby="shopTitle">
+      <h2 id="shopTitle">공방 업그레이드</h2>
+      <p class="panel-note">코인은 블록을 합칠 때와 자동 생성기로 모입니다.</p>
+      <ul class="upg-list">
+        <li class="upg">
+          <div class="upg-info">
+            <p class="upg-name">자동 코인 생성기 <span class="upg-lv" id="genLv">Lv.0</span></p>
+            <p class="upg-desc" id="genDesc">아직 없음 → 초당 +1코인</p>
+          </div>
+          <button class="buy" id="buy-gen" type="button" data-upg="gen">구매 · 25</button>
+        </li>
+        <li class="upg">
+          <div class="upg-info">
+            <p class="upg-name">머지 코인 배수 <span class="upg-lv" id="multLv">Lv.0</span></p>
+            <p class="upg-desc" id="multDesc">배수 ×1 → 배수 ×1.25</p>
+          </div>
+          <button class="buy" id="buy-mult" type="button" data-upg="mult">구매 · 60</button>
+        </li>
+        <li class="upg">
+          <div class="upg-info">
+            <p class="upg-name">시작 블록 레벨 <span class="upg-lv" id="startLv">Lv.0</span></p>
+            <p class="upg-desc" id="startDesc">새 블록 Lv.1 → 새 블록 Lv.2</p>
+          </div>
+          <button class="buy" id="buy-start" type="button" data-upg="start">구매 · 150</button>
+        </li>
+        <li class="upg">
+          <div class="upg-info">
+            <p class="upg-name">긴급 셔플 <span class="upg-lv" id="shuffleOwned">보유 0</span></p>
+            <p class="upg-desc">블록 자리를 무작위로 섞어 새 수를 만듭니다.</p>
+          </div>
+          <button class="buy" id="buy-shuffle" type="button">구매 · 40</button>
+        </li>
+        <li class="upg">
+          <div class="upg-info">
+            <p class="upg-name">폭탄 <span class="upg-lv" id="bombOwned">보유 0</span></p>
+            <p class="upg-desc">원하는 블록 하나를 골라 없앱니다.</p>
+          </div>
+          <button class="buy" id="buy-bomb" type="button">구매 · 80</button>
+        </li>
+      </ul>
+    </section>
+
+    <section class="panel" aria-labelledby="missionTitle">
+      <h2 id="missionTitle">오늘의 미션</h2>
+      <p class="panel-note" id="missionNote">자정에 새로 시작됩니다. 모두 받으면 보너스 +200코인.</p>
+      <ul class="mission-list">
+        <li class="mission" id="m-combo" data-done="0" data-claimed="0">
+          <div class="mission-top"><h3>콤보 ×2.0 만들기 3회</h3><span class="m-prog">진행 0/3</span></div>
+          <div class="m-bar"><span></span></div>
+          <div class="mission-foot">
+            <p class="m-desc">한 수에서 연속으로 세 번 합치면 콤보 배수가 ×2.0까지 오릅니다.</p>
+            <button class="m-claim" type="button" data-claim="combo">+120 코인</button>
+          </div>
+        </li>
+        <li class="mission" id="m-level" data-done="0" data-claimed="0">
+          <div class="mission-top"><h3>Lv.6 블록 만들기</h3><span class="m-prog">진행 0/1</span></div>
+          <div class="m-bar"><span></span></div>
+          <div class="mission-foot">
+            <p class="m-desc">Lv.5 블록 두 개를 합치면 Lv.6이 됩니다.</p>
+            <button class="m-claim" type="button" data-claim="level">+200 코인</button>
+          </div>
+        </li>
+        <li class="mission" id="m-upg" data-done="0" data-claimed="0">
+          <div class="mission-top"><h3>업그레이드 2회 구매</h3><span class="m-prog">진행 0/2</span></div>
+          <div class="m-bar"><span></span></div>
+          <div class="mission-foot">
+            <p class="m-desc">자동 생성기·코인 배수·시작 레벨 중 아무거나 좋아요.</p>
+            <button class="m-claim" type="button" data-claim="upg">+150 코인</button>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="panel" aria-labelledby="recordTitle">
+      <h2 id="recordTitle">기록과 자랑 카드</h2>
+      <dl class="rec-list">
+        <div class="rec"><dt>최고 점수</dt><dd id="recBest">0점</dd></div>
+        <div class="rec"><dt>최고 레벨</dt><dd id="recLevel">Lv.1</dd></div>
+        <div class="rec"><dt>누적 합치기</dt><dd id="recMerges">0회</dd></div>
+        <div class="rec"><dt>플레이</dt><dd id="recPlays">0판</dd></div>
+      </dl>
+      <div class="rec-actions">
+        <button class="btn btn-card" id="cardBtn" type="button">자랑 카드 PNG 저장 (1080×1350)</button>
+        <button class="btn" id="exportBtn" type="button">JSON 백업 저장</button>
+        <label class="btn file-btn" for="importFile">백업 복원
+          <input type="file" id="importFile" accept="application/json,.json" aria-label="JSON 백업 파일 고르기">
+        </label>
+        <button class="btn btn-danger" id="resetBtn" type="button" style="grid-column:1 / -1">기록 초기화</button>
+      </div>
+      <p class="panel-note">기록은 이 기기 브라우저에만 저장됩니다. 결제·광고·서버 없음.</p>
+    </section>
+  </aside>
+</main>
+
+<footer class="foot">
+  <p>네온 머지 공방 · 무료 캐주얼 퍼즐 + 방치형 게임</p>
+  <p><a class="intro-only" href="./intro.html">게임 소개 보기</a></p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" data-show="0"></div>
+<p class="sr-only" id="liveStatus" aria-live="polite"></p>
+
+<div class="modal" id="offlineModal" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="offlineTitle" aria-describedby="offlineText">
+    <h2 id="offlineTitle">오프라인 방치 보상</h2>
+    <p class="dialog-big" id="offlineCoins">+0 코인</p>
+    <p class="dialog-text" id="offlineText">자리를 비운 동안 자동 생성기가 코인을 모았습니다. (최대 8시간)</p>
+    <button class="btn-primary" id="offlineClaim" type="button">보상 받기</button>
+  </div>
+</div>
+
+<div class="modal" id="resetModal" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="resetTitle" aria-describedby="resetText">
+    <h2 id="resetTitle">모든 기록을 지울까요?</h2>
+    <p class="dialog-text" id="resetText">코인·업그레이드·최고 기록·오늘의 미션이 처음 상태로 돌아갑니다.</p>
+    <div class="dialog-actions">
+      <button class="btn btn-quiet" id="resetCancel" type="button">취소</button>
+      <button class="btn btn-danger" id="resetConfirm" type="button">초기화</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── 상수 ───────────────────────────────────────── */
+  var SIZE = 5;
+  var CELLS = SIZE * SIZE;
+  var MAX_LEVEL = 11;
+  var STORE_KEY = 'neon-merge-idle-v1';
+  var OFFLINE_CAP = 8 * 3600;
+  var SHUFFLE_COST = 40;
+  var BOMB_COST = 80;
+  var ALL_BONUS = 200;
+  var TILE_COLORS = {
+    1: '#2dd4bf', 2: '#34d399', 3: '#a3e635', 4: '#facc15', 5: '#fbbf24',
+    6: '#fb923c', 7: '#f97316', 8: '#ef4444', 9: '#f43f5e', 10: '#fb7185', 11: '#f8fafc'
+  };
+  var MISSION_DEFS = [
+    { key: 'combo', target: 3, reward: 120, title: '콤보 ×2.0 만들기 3회' },
+    { key: 'level', target: 1, reward: 200, title: 'Lv.6 블록 만들기' },
+    { key: 'upg', target: 2, reward: 150, title: '업그레이드 2회 구매' }
+  ];
+  var UPGRADES = {
+    gen: {
+      name: '자동 코인 생성기', max: 40,
+      cost: function (n) { return Math.round(25 * Math.pow(1.55, n)); },
+      now: function (n) { return n <= 0 ? '아직 없음' : '초당 +' + fmt(n) + '코인'; },
+      next: function (n) { return '초당 +' + fmt(n + 1) + '코인'; }
+    },
+    mult: {
+      name: '머지 코인 배수', max: 10,
+      cost: function (n) { return Math.round(60 * Math.pow(2.1, n)); },
+      now: function (n) { return '배수 ×' + multStr(1 + 0.25 * n); },
+      next: function (n) { return '배수 ×' + multStr(1 + 0.25 * (n + 1)); }
+    },
+    start: {
+      name: '시작 블록 레벨', max: 4,
+      cost: function (n) { return Math.round(150 * Math.pow(4, n)); },
+      now: function (n) { return '새 블록 Lv.' + (1 + n); },
+      next: function (n) { return '새 블록 Lv.' + (2 + n); }
+    }
+  };
+
+  /* ── 유틸 ───────────────────────────────────────── */
+  var nf = new Intl.NumberFormat('ko-KR');
+  function fmt(n) {
+    n = Math.floor(Number(n) || 0);
+    if (n < 100000) return nf.format(n);
+    if (n < 100000000) {
+      var man = n / 10000;
+      return (man >= 100 ? Math.round(man) : Math.round(man * 10) / 10) + '만';
+    }
+    var eok = n / 100000000;
+    return (eok >= 100 ? Math.round(eok) : Math.round(eok * 10) / 10) + '억';
+  }
+  function multStr(v) {
+    return (Math.round(v * 100) / 100).toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+  }
+  function comboMult(c) { return c <= 0 ? 1 : Math.min(5, 1 + 0.5 * (c - 1)); }
+  function tileValue(lv) { return Math.pow(2, lv - 1); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function dateCompact() { return todayStr().replace(/-/g, ''); }
+  function clampLevel(lv) { lv = Math.floor(Number(lv) || 0); return lv < 0 ? 0 : (lv > MAX_LEVEL ? MAX_LEVEL : lv); }
+
+  function freshMissions() {
+    return { date: todayStr(), p: { combo: 0, level: 0, upg: 0 }, c: { combo: false, level: false, upg: false }, bonus: false };
+  }
+  function freshState() {
+    return {
+      v: 1,
+      board: new Array(CELLS).fill(0),
+      score: 0, bestScore: 0, bestLevel: 0, runMax: 0,
+      coins: 0, frac: 0,
+      gen: 0, mult: 0, start: 0,
+      items: { shuffle: 0, bomb: 0 },
+      merges: 0, plays: 0,
+      combo: 0, over: false,
+      muted: false,
+      missions: freshMissions(),
+      lastSeen: Date.now()
+    };
+  }
+  function validState(st) {
+    if (!st || typeof st !== 'object') return false;
+    if (!Array.isArray(st.board) || st.board.length !== CELLS) return false;
+    for (var i = 0; i < CELLS; i++) {
+      var v = st.board[i];
+      if (typeof v !== 'number' || !isFinite(v) || v < 0 || v > MAX_LEVEL || Math.floor(v) !== v) return false;
+    }
+    if (typeof st.coins !== 'number' || !isFinite(st.coins) || st.coins < 0) return false;
+    return true;
+  }
+  function normalizeState(st) {
+    var base = freshState();
+    var out = Object.assign(base, st);
+    out.v = 1;
+    out.board = st.board.map(clampLevel);
+    ['score', 'bestScore', 'bestLevel', 'runMax', 'coins', 'frac', 'merges', 'plays', 'combo'].forEach(function (k) {
+      var n = Number(st[k]);
+      out[k] = (isFinite(n) && n >= 0) ? Math.floor(n) : (k === 'frac' ? 0 : 0);
+    });
+    out.gen = Math.max(0, Math.min(UPGRADES.gen.max, Math.floor(Number(st.gen) || 0)));
+    out.mult = Math.max(0, Math.min(UPGRADES.mult.max, Math.floor(Number(st.mult) || 0)));
+    out.start = Math.max(0, Math.min(UPGRADES.start.max, Math.floor(Number(st.start) || 0)));
+    var it = st.items || {};
+    out.items = {
+      shuffle: Math.max(0, Math.floor(Number(it.shuffle) || 0)),
+      bomb: Math.max(0, Math.floor(Number(it.bomb) || 0))
+    };
+    var ms = st.missions || {};
+    if (ms.date !== todayStr() || !ms.p || !ms.c) {
+      out.missions = freshMissions();
+    } else {
+      out.missions = {
+        date: ms.date,
+        p: {
+          combo: Math.max(0, Math.floor(Number(ms.p.combo) || 0)),
+          level: Math.max(0, Math.floor(Number(ms.p.level) || 0)),
+          upg: Math.max(0, Math.floor(Number(ms.p.upg) || 0))
+        },
+        c: { combo: !!ms.c.combo, level: !!ms.c.level, upg: !!ms.c.upg },
+        bonus: !!ms.bonus
+      };
+    }
+    out.muted = !!st.muted;
+    out.over = !!st.over;
+    out.lastSeen = typeof st.lastSeen === 'number' ? st.lastSeen : Date.now();
+    if (st.bestLevel < out.bestLevel) out.bestLevel = Math.max.apply(null, out.board.concat([0]));
+    return out;
+  }
+
+  /* ── 상태 ───────────────────────────────────────── */
+  var state = null;
+  var pendingOffline = null;
+  var bombMode = false;
+  var lastTick = Date.now();
+  var saveCounter = 0;
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return null;
+      var obj = JSON.parse(raw);
+      if (!validState(obj)) return null;
+      return normalizeState(obj);
+    } catch (e) { return null; }
+  }
+  function save() {
+    try {
+      state.lastSeen = Date.now();
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    } catch (e) { /* 저장소가 막혀 있으면 이번 세션만 동작 */ }
+  }
+  function genRate() { return state ? state.gen : 0; }
+  function coinMultNow() { return 1 + 0.25 * state.mult; }
+  function spawnLevel() { return Math.min(MAX_LEVEL, 1 + state.start); }
+
+  /* ── DOM ───────────────────────────────────────── */
+  var $ = function (id) { return document.getElementById(id); };
+  var boardEl = $('board');
+  var cells = [];
+  var hudScore = $('hudScore'), hudBest = $('hudBest'), hudCoins = $('hudCoins'), hudRate = $('hudRate');
+  var comboBadge = $('comboBadge'), bombHint = $('bombHint');
+  var shuffleCount = $('shuffleCount'), bombCount = $('bombCount');
+  var btnShuffle = $('btnShuffle'), btnBomb = $('btnBomb');
+  var overOverlay = $('overOverlay'), overScore = $('overScore'), overNote = $('overNote'), retryBtn = $('retryBtn');
+  var soundBtn = $('soundBtn');
+  var toastEl = $('toast'), liveStatus = $('liveStatus');
+  var offlineModal = $('offlineModal'), offlineCoins = $('offlineCoins'), offlineText = $('offlineText'), offlineClaim = $('offlineClaim');
+  var resetModal = $('resetModal'), resetCancel = $('resetCancel'), resetConfirm = $('resetConfirm');
+  var resetBtn = $('resetBtn'), cardBtn = $('cardBtn'), exportBtn = $('exportBtn'), importFile = $('importFile');
+  var missionNote = $('missionNote');
+
+  (function buildCells() {
+    for (var i = 0; i < CELLS; i++) {
+      var c = document.createElement('div');
+      c.className = 'cell';
+      c.dataset.idx = String(i);
+      c.dataset.lv = '0';
+      c.setAttribute('aria-hidden', 'true');
+      boardEl.appendChild(c);
+      cells.push(c);
+    }
+  })();
+
+  /* ── 소리 (Web Audio) ──────────────────────────── */
+  var audioCtx = null;
+  var audioProbe = null;
+  function probeAudio() {
+    if (audioProbe !== null) return;
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) { audioProbe = true; return; }
+      navigator.mediaDevices.enumerateDevices().then(function (list) {
+        audioProbe = list.some(function (d) { return d && d.kind === 'audiooutput'; });
+      }).catch(function () { audioProbe = true; });
+    } catch (e) { audioProbe = true; }
+  }
+  function ac() {
+    if (state.muted) return null;
+    if (audioProbe === null) { probeAudio(); return null; }
+    if (audioProbe === false) return null;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  function tone(freq, start, dur, type, vol) {
+    var ctx = ac();
+    if (!ctx) return;
+    try {
+      var t0 = ctx.currentTime + (start || 0);
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.type = type || 'triangle';
+      o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol || 0.08, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t0); o.stop(t0 + dur + 0.03);
+    } catch (e) { /* 소리는 실패해도 게임은 계속 */ }
+  }
+  var NOTES = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0];
+  function sfxMerge(lv, combo) {
+    var idx = Math.max(0, Math.min(NOTES.length - 1, (lv - 2)));
+    tone(NOTES[idx], 0, 0.11, 'triangle', 0.085);
+    if (combo >= 2) tone(NOTES[Math.min(NOTES.length - 1, idx + 2)] * 1.25, 0.05, 0.12, 'sine', 0.055);
+  }
+  function sfxCoin() { tone(880, 0, 0.06, 'square', 0.025); tone(1318.5, 0.05, 0.09, 'square', 0.025); }
+  function sfxClick() { tone(523.25, 0, 0.045, 'sine', 0.04); }
+  function sfxDeny() { tone(140, 0, 0.14, 'sawtooth', 0.035); }
+  function sfxBuy() { tone(523.25, 0, 0.08, 'triangle', 0.06); tone(659.25, 0.06, 0.08, 'triangle', 0.06); tone(783.99, 0.12, 0.12, 'triangle', 0.06); }
+  function sfxOver() {
+    [392.0, 329.63, 261.63, 196.0].forEach(function (f, i) { tone(f, i * 0.11, 0.16, 'triangle', 0.075); });
+  }
+  function sfxSparkle() {
+    [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { tone(f, i * 0.07, 0.14, 'sine', 0.06); });
+  }
+  function sfxBomb() { tone(110, 0, 0.2, 'sawtooth', 0.06); tone(70, 0.05, 0.24, 'square', 0.04); }
+  function sfxShuffle() { tone(659.25, 0, 0.05, 'sine', 0.045); tone(440, 0.05, 0.05, 'sine', 0.045); tone(587.33, 0.1, 0.06, 'sine', 0.045); }
+
+  /* ── 토스트·낭독 ────────────────────────────────── */
+  var toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.dataset.show = '1';
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.dataset.show = '0'; }, 2400);
+  }
+  function say(msg) { liveStatus.textContent = msg; }
+
+  /* ── 보드 로직 ─────────────────────────────────── */
+  function hasMoves(board) {
+    for (var i = 0; i < CELLS; i++) if (board[i] === 0) return true;
+    for (var r = 0; r < SIZE; r++) {
+      for (var c = 0; c < SIZE; c++) {
+        var v = board[r * SIZE + c];
+        if (c < SIZE - 1 && v === board[r * SIZE + c + 1]) return true;
+        if (r < SIZE - 1 && v === board[(r + 1) * SIZE + c]) return true;
+      }
+    }
+    return false;
+  }
+  function maxOnBoard(board) {
+    var m = 0;
+    for (var i = 0; i < CELLS; i++) if (board[i] > m) m = board[i];
+    return m;
+  }
+  function emptyCells(board) {
+    var out = [];
+    for (var i = 0; i < CELLS; i++) if (board[i] === 0) out.push(i);
+    return out;
+  }
+  function lineIndices(dir) {
+    var lines = [];
+    for (var k = 0; k < SIZE; k++) {
+      var line = [];
+      for (var j = 0; j < SIZE; j++) {
+        var r, c;
+        if (dir === 'left') { r = k; c = j; }
+        else if (dir === 'right') { r = k; c = SIZE - 1 - j; }
+        else if (dir === 'up') { r = j; c = k; }
+        else { r = SIZE - 1 - j; c = k; }
+        line.push(r * SIZE + c);
+      }
+      lines.push(line);
+    }
+    return lines;
+  }
+
+  function spawnTile(level) {
+    var empties = emptyCells(state.board);
+    if (!empties.length) return null;
+    var idx = empties[Math.floor(Math.random() * empties.length)];
+    var lv = clampLevel(level === undefined ? spawnLevel() : level);
+    if (lv < 1) lv = 1;
+    state.board[idx] = lv;
+    if (lv > state.bestLevel) state.bestLevel = lv;
+    if (lv > state.runMax) state.runMax = lv;
+    return { idx: idx, lv: lv };
+  }
+
+  function newRun() {
+    state.board = new Array(CELLS).fill(0);
+    state.score = 0;
+    state.combo = 0;
+    state.over = false;
+    state.plays += 1;
+    state.runMax = 0;
+    var lv = spawnLevel();
+    var placed = 0, guard = 0;
+    while (placed < 2 && guard++ < 300) {
+      var horiz = Math.random() < 0.5;
+      var r = Math.floor(Math.random() * SIZE);
+      var c = Math.floor(Math.random() * SIZE);
+      var r2 = horiz ? r : r + 1;
+      var c2 = horiz ? c + 1 : c;
+      if (r2 >= SIZE || c2 >= SIZE) continue;
+      var a = r * SIZE + c, b = r2 * SIZE + c2;
+      if (state.board[a] || state.board[b]) continue;
+      state.board[a] = lv;
+      state.board[b] = lv;
+      placed++;
+    }
+    if (placed === 0) { state.board[0] = lv; state.board[1] = lv; }
+    state.bestLevel = Math.max(state.bestLevel, lv);
+    state.runMax = lv;
+    var extra = 1 + Math.floor(Math.random() * 2);
+    for (var i = 0; i < extra; i++) spawnTile(lv + (Math.random() < 0.45 ? 1 : 0));
+  }
+
+  function startFreshRun(fullReset) {
+    newRun();
+    bombMode = false;
+    renderBombMode();
+    var newSet = {};
+    for (var i = 0; i < CELLS; i++) if (state.board[i]) newSet[i] = true;
+    renderBoard({ newSet: newSet });
+    updateHud();
+    save();
+  }
+
+  function move(dir) {
+    if (!state || state.over || bombMode) return { moved: false };
+    var lines = lineIndices(dir);
+    var oldBoard = state.board;
+    var next = oldBoard.slice();
+    var mergedSet = {};
+    var merges = [];
+    var changed = false;
+    for (var li = 0; li < lines.length; li++) {
+      var line = lines[li];
+      var vals = [];
+      for (var a = 0; a < line.length; a++) if (oldBoard[line[a]] > 0) vals.push(oldBoard[line[a]]);
+      var out = [];
+      var mergedOut = [];
+      var k = 0;
+      while (k < vals.length) {
+        if (k + 1 < vals.length && vals[k] === vals[k + 1]) {
+          var nl = Math.min(MAX_LEVEL, vals[k] + 1);
+          out.push(nl);
+          mergedOut.push(true);
+          merges.push(nl);
+          k += 2;
+        } else {
+          out.push(vals[k]);
+          mergedOut.push(false);
+          k += 1;
+        }
+      }
+      for (var b = 0; b < line.length; b++) {
+        next[line[b]] = b < out.length ? out[b] : 0;
+        if (next[line[b]] !== oldBoard[line[b]]) changed = true;
+        if (b < out.length && mergedOut[b]) mergedSet[line[b]] = true;
+      }
+    }
+    if (!changed) {
+      return { moved: false };
+    }
+    state.board = next;
+    var gainedScore = 0, gainedCoins = 0;
+    if (merges.length === 0) {
+      state.combo = 0;
+    } else {
+      var cmul = coinMultNow();
+      for (var m = 0; m < merges.length; m++) {
+        var lv = merges[m];
+        state.combo += 1;
+        var mult = comboMult(state.combo);
+        var val = tileValue(lv);
+        var s = Math.round(10 * val * mult);
+        var c = Math.max(1, Math.round(val * cmul * mult));
+        state.score += s;
+        state.coins += c;
+        gainedScore += s;
+        gainedCoins += c;
+        state.merges += 1;
+        if (lv > state.bestLevel) state.bestLevel = lv;
+        if (lv > state.runMax) state.runMax = lv;
+        if (lv >= 6) bumpMission('level', 1);
+      }
+      if (state.combo >= 3) bumpMission('combo', 1);
+      if (state.score > state.bestScore) state.bestScore = state.score;
+      sfxMerge(merges[merges.length - 1], state.combo);
+    }
+    var sp = spawnTile();
+    var newSet = {};
+    if (sp) newSet[sp.idx] = true;
+    if (!hasMoves(state.board)) {
+      state.over = true;
+      state.bestScore = Math.max(state.bestScore, state.score);
+      sfxOver();
+    }
+    renderBoard({ mergedSet: mergedSet, newSet: newSet });
+    updateHud();
+    save();
+    if (state.over) {
+      overScore.textContent = fmt(state.score);
+      overNote.textContent = '최고 레벨 Lv.' + Math.max(1, state.bestLevel) + ' · 코인과 업그레이드는 그대로 남아 있어요.';
+      overOverlay.hidden = false;
+      say('보드가 가득 찼습니다. ' + fmt(state.score) + '점. 다시 도전 버튼을 누르면 새 보드가 열립니다.');
+      if (typeof overOverlay.focus === 'function') { try { retryBtn.focus(); } catch (e) {} }
+    } else {
+      var parts = [];
+      if (merges.length) {
+        parts.push('합치기 성공. 점수 +' + fmt(gainedScore) + ', 코인 +' + fmt(gainedCoins));
+        if (state.combo >= 2) parts.push('콤보 ×' + comboMult(state.combo).toFixed(1));
+      }
+      if (sp) parts.push('새 블록 Lv.' + sp.lv);
+      say(parts.join('. '));
+    }
+    return { moved: true, merges: merges, gainedScore: gainedScore, gainedCoins: gainedCoins, combo: state.combo, over: state.over };
+  }
+
+  /* ── 미션 ──────────────────────────────────────── */
+  function ensureMissionDay() {
+    if (state.missions.date !== todayStr()) {
+      state.missions = freshMissions();
+    }
+  }
+  function bumpMission(key, n) {
+    ensureMissionDay();
+    var def = null;
+    for (var i = 0; i < MISSION_DEFS.length; i++) if (MISSION_DEFS[i].key === key) def = MISSION_DEFS[i];
+    if (!def) return;
+    var cur = state.missions.p[key] || 0;
+    var nextP = Math.min(def.target, cur + n);
+    if (nextP !== cur) {
+      state.missions.p[key] = nextP;
+      if (nextP >= def.target && !state.missions.c[key]) {
+        toast('미션 달성: ' + def.title + ' · 보상을 받아 가세요');
+      }
+    }
+  }
+  function claimMission(key) {
+    ensureMissionDay();
+    var def = null;
+    for (var i = 0; i < MISSION_DEFS.length; i++) if (MISSION_DEFS[i].key === key) def = MISSION_DEFS[i];
+    if (!def || state.missions.c[key]) return;
+    if ((state.missions.p[key] || 0) < def.target) { sfxDeny(); return; }
+    state.missions.c[key] = true;
+    state.coins += def.reward;
+    sfxCoin();
+    var msg = '미션 보상 +' + fmt(def.reward) + '코인';
+    var all = MISSION_DEFS.every(function (m) { return state.missions.c[m.key]; });
+    if (all && !state.missions.bonus) {
+      state.missions.bonus = true;
+      state.coins += ALL_BONUS;
+      msg += ' · 3종 완주 보너스 +' + fmt(ALL_BONUS) + '코인';
+      sfxSparkle();
+    }
+    toast(msg);
+    say(msg);
+    updateHud();
+    save();
+  }
+
+  /* ── 상점 ──────────────────────────────────────── */
+  function buyUpgrade(key) {
+    var u = UPGRADES[key];
+    if (!u || !state) return false;
+    var lv = state[key];
+    if (lv >= u.max) { toast(u.name + '은(는) 최고 단계예요'); sfxDeny(); return false; }
+    var cost = u.cost(lv);
+    if (state.coins < cost) { toast('코인이 부족해요. 블록을 합치거나 생성기를 올려 보세요'); sfxDeny(); return false; }
+    state.coins -= cost;
+    state[key] = lv + 1;
+    bumpMission('upg', 1);
+    sfxBuy();
+    toast(u.name + ' Lv.' + (lv + 1) + ' 구매 완료');
+    say(u.name + ' 업그레이드 완료');
+    updateHud();
+    save();
+    return true;
+  }
+  function buyItem(kind) {
+    var cost = kind === 'shuffle' ? SHUFFLE_COST : BOMB_COST;
+    var label = kind === 'shuffle' ? '셔플' : '폭탄';
+    if (state.coins < cost) { toast('코인이 부족해요. ' + label + '은(는) ' + cost + '코인이에요'); sfxDeny(); return false; }
+    state.coins -= cost;
+    state.items[kind] += 1;
+    sfxBuy();
+    toast(label + ' 1개 충전 완료');
+    updateHud();
+    save();
+    return true;
+  }
+
+  /* ── 아이템: 셔플·폭탄 ─────────────────────────── */
+  function useShuffle() {
+    if (!state) return false;
+    if (state.over) { toast('게임이 끝난 상태예요. 다시 도전을 눌러 주세요'); sfxDeny(); return false; }
+    if (state.items.shuffle <= 0) { toast('셔플이 없어요. 상점에서 40코인에 충전하세요'); sfxDeny(); return false; }
+    if (bombMode) { bombMode = false; renderBombMode(); }
+    var b = state.board.slice();
+    for (var tries = 0; tries < 40; tries++) {
+      for (var i = CELLS - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = b[i]; b[i] = b[j]; b[j] = tmp;
+      }
+      if (hasMoves(b)) break;
+    }
+    state.board = b;
+    state.items.shuffle -= 1;
+    state.combo = 0;
+    sfxShuffle();
+    toast('블록 자리를 섞었어요');
+    say('블록 자리를 섞었습니다. 남은 셔플 ' + state.items.shuffle + '개');
+    var newSet = {};
+    for (var k = 0; k < CELLS; k++) if (b[k] > 0) newSet[k] = true;
+    renderBoard({ newSet: newSet });
+    updateHud();
+    save();
+    return true;
+  }
+  function renderBombMode() {
+    boardEl.classList.toggle('is-targeting', bombMode);
+    btnBomb.setAttribute('aria-pressed', bombMode ? 'true' : 'false');
+    bombHint.hidden = !bombMode;
+    for (var i = 0; i < CELLS; i++) {
+      var occ = state && state.board[i] > 0;
+      cells[i].setAttribute('aria-hidden', bombMode && occ ? 'false' : 'true');
+      cells[i].setAttribute('role', bombMode && occ ? 'button' : 'presentation');
+      cells[i].setAttribute('tabindex', bombMode && occ ? '0' : '-1');
+      if (bombMode && occ) cells[i].setAttribute('aria-label', 'Lv.' + state.board[i] + ' 블록 없애기');
+      else cells[i].removeAttribute('aria-label');
+    }
+  }
+  function toggleBomb() {
+    if (!state) return;
+    if (state.over) { toast('게임이 끝난 상태예요. 다시 도전을 눌러 주세요'); sfxDeny(); return; }
+    if (bombMode) { bombMode = false; renderBombMode(); sfxClick(); return; }
+    if (state.items.bomb <= 0) { toast('폭탄이 없어요. 상점에서 80코인에 충전하세요'); sfxDeny(); return; }
+    bombMode = true;
+    renderBombMode();
+    sfxClick();
+    say('없앨 블록을 고르세요. 취소하려면 Esc를 누릅니다.');
+  }
+  function cancelBomb() {
+    if (!bombMode) return;
+    bombMode = false;
+    renderBombMode();
+  }
+  function useBombAt(idx) {
+    if (!bombMode || !state.board[idx] || state.board[idx] <= 0) return false;
+    var lv = state.board[idx];
+    state.board[idx] = 0;
+    state.items.bomb -= 1;
+    state.combo = 0;
+    bombMode = false;
+    sfxBomb();
+    toast('Lv.' + lv + ' 블록을 없앴어요');
+    say('Lv.' + lv + ' 블록을 없앴습니다. 남은 폭탄 ' + state.items.bomb + '개');
+    renderBombMode();
+    renderBoard({});
+    updateHud();
+    save();
+    return true;
+  }
+
+  /* ── 렌더 ──────────────────────────────────────── */
+  function renderBoard(opts) {
+    opts = opts || {};
+    for (var i = 0; i < CELLS; i++) {
+      var lv = state.board[i];
+      var cell = cells[i];
+      var prev = Number(cell.dataset.lv || 0);
+      var isNew = !!(opts.newSet && opts.newSet[i]);
+      var isMerged = !!(opts.mergedSet && opts.mergedSet[i]);
+      if (prev === lv && !isNew && !isMerged) continue;
+      cell.dataset.lv = String(lv);
+      cell.textContent = '';
+      if (lv > 0) {
+        var t = document.createElement('div');
+        t.className = 'tile';
+        t.dataset.lv = String(lv);
+        t.style.setProperty('--c', TILE_COLORS[lv] || TILE_COLORS[1]);
+        t.textContent = 'Lv.' + lv;
+        if (isNew) t.classList.add('is-new');
+        if (isMerged) t.classList.add('is-merged');
+        cell.appendChild(t);
+      }
+    }
+    var aria = bombMode ? '머지 보드, 폭탄으로 없앨 블록을 고르는 중' : '머지 보드, 5행 5열';
+    boardEl.setAttribute('aria-label', aria);
+  }
+
+  function renderShop() {
+    ['gen', 'mult', 'start'].forEach(function (key) {
+      var u = UPGRADES[key];
+      var lv = state[key];
+      var lvEl = $(key + 'Lv'), descEl = $(key + 'Desc'), btn = $('buy-' + key);
+      var cost = u.cost(lv);
+      if (lv >= u.max) {
+        lvEl.textContent = '최고 단계';
+        descEl.textContent = u.now(lv);
+        btn.disabled = true;
+        btn.textContent = '최고 단계';
+        btn.setAttribute('aria-label', u.name + ' 최고 단계');
+        btn.dataset.cost = '';
+      } else {
+        lvEl.textContent = 'Lv.' + lv;
+        descEl.textContent = u.now(lv) + ' → ' + u.next(lv);
+        btn.disabled = state.coins < cost;
+        btn.textContent = '구매 · ' + fmt(cost);
+        btn.setAttribute('aria-label', u.name + ' ' + fmt(cost) + '코인에 구매');
+        btn.dataset.cost = String(cost);
+      }
+    });
+    var bS = $('buy-shuffle'), bB = $('buy-bomb');
+    bS.disabled = state.coins < SHUFFLE_COST;
+    bS.textContent = '구매 · ' + fmt(SHUFFLE_COST);
+    bS.setAttribute('aria-label', '셔플 ' + SHUFFLE_COST + '코인에 충전');
+    bB.disabled = state.coins < BOMB_COST;
+    bB.textContent = '구매 · ' + fmt(BOMB_COST);
+    bB.setAttribute('aria-label', '폭탄 ' + BOMB_COST + '코인에 충전');
+    $('shuffleOwned').textContent = '보유 ' + state.items.shuffle;
+    $('bombOwned').textContent = '보유 ' + state.items.bomb;
+  }
+
+  function renderMissions() {
+    MISSION_DEFS.forEach(function (m) {
+      var p = Math.min(m.target, state.missions.p[m.key] || 0);
+      var claimed = !!state.missions.c[m.key];
+      var li = $('m-' + m.key);
+      li.querySelector('.m-prog').textContent = claimed ? '완료' : ('진행 ' + p + '/' + m.target);
+      li.querySelector('.m-bar span').style.width = (claimed ? 100 : Math.round(100 * p / m.target)) + '%';
+      li.dataset.done = p >= m.target ? '1' : '0';
+      li.dataset.claimed = claimed ? '1' : '0';
+      var btn = li.querySelector('.m-claim');
+      if (claimed) {
+        btn.disabled = true;
+        btn.textContent = '받음';
+        btn.setAttribute('aria-label', m.title + ' 보상 받음');
+      } else if (p >= m.target) {
+        btn.disabled = false;
+        btn.textContent = '받기 · +' + fmt(m.reward);
+        btn.setAttribute('aria-label', m.title + ' 보상 ' + m.reward + '코인 받기');
+      } else {
+        btn.disabled = true;
+        btn.textContent = '+' + fmt(m.reward) + ' 코인';
+        btn.setAttribute('aria-label', m.title + ' 보상 ' + m.reward + '코인, 아직 미완료');
+      }
+    });
+    var all = MISSION_DEFS.every(function (m) { return state.missions.c[m.key]; });
+    missionNote.textContent = all
+      ? '오늘 미션 3종을 모두 받았어요. 내일 자정에 새 미션이 열립니다.'
+      : '자정에 새로 시작됩니다. 모두 받으면 보너스 +' + ALL_BONUS + '코인.';
+  }
+
+  function renderRecords() {
+    $('recBest').textContent = fmt(state.bestScore) + '점';
+    $('recLevel').textContent = 'Lv.' + Math.max(1, state.bestLevel);
+    $('recMerges').textContent = fmt(state.merges) + '회';
+    $('recPlays').textContent = fmt(state.plays) + '판';
+  }
+
+  function updateHud() {
+    ensureMissionDay();
+    hudScore.textContent = fmt(state.score);
+    hudScore.dataset.raw = String(state.score);
+    hudBest.textContent = fmt(Math.max(state.bestScore, state.score));
+    hudBest.dataset.raw = String(Math.max(state.bestScore, state.score));
+    hudCoins.textContent = fmt(state.coins);
+    hudCoins.dataset.raw = String(state.coins);
+    hudCoins.title = nf.format(state.coins) + ' 코인';
+    hudRate.textContent = (state.gen > 0 ? '+' + fmt(state.gen) : '0') + '/초';
+    if (state.combo >= 2) {
+      comboBadge.hidden = false;
+      comboBadge.textContent = '콤보 ×' + comboMult(state.combo).toFixed(1);
+    } else {
+      comboBadge.hidden = true;
+    }
+    shuffleCount.textContent = String(state.items.shuffle);
+    bombCount.textContent = String(state.items.bomb);
+    soundBtn.setAttribute('aria-pressed', state.muted ? 'false' : 'true');
+    soundBtn.setAttribute('aria-label', state.muted ? '효과음 켜기' : '효과음 끄기');
+    if (!state.over) overOverlay.hidden = true;
+    renderShop();
+    renderMissions();
+    renderRecords();
+  }
+
+  /* ── 오프라인 보상 ─────────────────────────────── */
+  function fmtDuration(sec) {
+    var h = Math.floor(sec / 3600);
+    var m = Math.floor((sec % 3600) / 60);
+    if (h > 0) return h + '시간' + (m > 0 ? ' ' + m + '분' : '');
+    if (m > 0) return m + '분';
+    return Math.max(1, sec) + '초';
+  }
+  function showOfflineModal() {
+    offlineCoins.textContent = '+' + fmt(pendingOffline.coins) + ' 코인';
+    var t = fmtDuration(pendingOffline.secs) + ' 동안 자동 생성기(초당 +' + fmt(state.gen) + '코인)가 모았어요.';
+    if (pendingOffline.capped) t += ' 최대 8시간까지 쌓입니다.';
+    offlineText.textContent = t;
+    offlineModal.hidden = false;
+    try { offlineClaim.focus(); } catch (e) {}
+  }
+  function claimOffline() {
+    if (!pendingOffline) { offlineModal.hidden = true; return; }
+    var reward = pendingOffline.coins;
+    state.coins += reward;
+    pendingOffline = null;
+    lastTick = Date.now();
+    offlineModal.hidden = true;
+    sfxSparkle();
+    toast('오프라인 보상 +' + fmt(reward) + '코인을 받았어요');
+    say('오프라인 방치 보상 ' + fmt(reward) + '코인을 받았습니다.');
+    updateHud();
+    save();
+  }
+
+  /* ── 자랑 카드 1080×1350 ───────────────────────── */
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+  function cardFont(weight, size) {
+    return weight + ' ' + size + 'px "Pretendard Variable", Pretendard, "Noto Sans CJK KR", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+  }
+  function drawCard() {
+    var W = 1080, H = 1350;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var x = cv.getContext('2d');
+    x.fillStyle = '#0b1016';
+    x.fillRect(0, 0, W, H);
+    roundRectPath(x, 48, 48, W - 96, H - 96, 48);
+    x.fillStyle = '#141d28';
+    x.fill();
+    x.strokeStyle = '#27384d';
+    x.lineWidth = 4;
+    x.stroke();
+    // 위쪽 액센트 바
+    roundRectPath(x, 48, 48, W - 96, 20, 10);
+    x.fillStyle = '#ff8a3d';
+    x.fill();
+    // 브랜드 타일 마크
+    roundRectPath(x, 108, 120, 62, 62, 16); x.fillStyle = '#2dd4bf'; x.fill();
+    roundRectPath(x, 108, 196, 62, 62, 16); x.fillStyle = '#2dd4bf'; x.fill();
+    roundRectPath(x, 190, 158, 76, 76, 20); x.fillStyle = '#ff8a3d'; x.fill();
+    x.fillStyle = '#1d1005';
+    x.font = cardFont(800, 38);
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('2', 228, 198);
+    x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+    x.fillStyle = '#f2f7fc';
+    x.font = cardFont(800, 52);
+    x.fillText('네온 머지 공방', 296, 168);
+    x.fillStyle = '#93a6ba';
+    x.font = cardFont(500, 30);
+    x.fillText('Neon Merge Idle · ' + todayStr().replace(/-/g, '. '), 296, 218);
+
+    // 최고 점수
+    x.fillStyle = '#93a6ba';
+    x.font = cardFont(600, 38);
+    x.fillText('최고 점수', 112, 372);
+    var bestStr = fmt(state.bestScore);
+    x.fillStyle = '#ffb27d';
+    x.font = cardFont(800, 154);
+    x.fillText(bestStr, 108, 516);
+    var bestW = x.measureText(bestStr).width;
+    x.fillStyle = '#93a6ba';
+    x.font = cardFont(600, 46);
+    x.fillText('점', 108 + bestW + 14, 512);
+
+    // 통계 3칸
+    var stats = [
+      ['최고 레벨', 'Lv.' + Math.max(1, state.bestLevel)],
+      ['모은 코인', fmt(state.coins)],
+      ['자동 생성기', state.gen > 0 ? '초당 +' + fmt(state.gen) : '없음']
+    ];
+    var sx = 112, sy = 580, sw = 268, sh = 148, gap = 22;
+    for (var i = 0; i < stats.length; i++) {
+      var bx = sx + i * (sw + gap);
+      roundRectPath(x, bx, sy, sw, sh, 26);
+      x.fillStyle = '#1b2735';
+      x.fill();
+      x.fillStyle = '#93a6ba';
+      x.font = cardFont(600, 28);
+      x.fillText(stats[i][0], bx + 26, sy + 56);
+      x.fillStyle = '#f2f7fc';
+      x.font = cardFont(800, 44);
+      x.fillText(stats[i][1], bx + 26, sy + 114);
+    }
+
+    // 도달한 블록 타일 줄 (최고 레벨 기준 최근 5단계)
+    var top = Math.max(1, state.bestLevel);
+    var startLv = Math.max(1, top - 4);
+    x.fillStyle = '#93a6ba';
+    x.font = cardFont(600, 32);
+    x.fillText('여기까지 만든 블록', 112, 812);
+    var ts = 148, tg = 26, ty = 846;
+    for (var t = 0; t < 5; t++) {
+      var tl = Math.min(MAX_LEVEL, startLv + t);
+      var tx = 112 + t * (ts + tg);
+      roundRectPath(x, tx, ty, ts, ts, 30);
+      x.fillStyle = TILE_COLORS[tl] || '#2dd4bf';
+      x.fill();
+      x.fillStyle = '#071018';
+      x.font = cardFont(800, 46);
+      x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText('Lv.' + tl, tx + ts / 2, ty + ts / 2 + 2);
+      x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+    }
+
+    // 누적 기록
+    x.fillStyle = '#c2cfdd';
+    x.font = cardFont(600, 34);
+    x.fillText('누적 합치기 ' + fmt(state.merges) + '회 · 플레이 ' + fmt(state.plays) + '판', 112, 1108);
+    x.fillStyle = '#93a6ba';
+    x.font = cardFont(500, 30);
+    x.fillText('같은 숫자 블록을 합치면 공방이 돌아갑니다', 112, 1164);
+
+    // 푸터
+    roundRectPath(x, 112, 1212, W - 224, 2, 1);
+    x.fillStyle = '#27384d';
+    x.fill();
+    x.fillStyle = '#93a6ba';
+    x.font = cardFont(600, 28);
+    x.fillText('hakmin0509.github.io/neon-merge-idle', 112, 1268);
+    x.textAlign = 'right';
+    x.fillText('무료 · 결제 없음', W - 112, 1268);
+    x.textAlign = 'left';
+    return cv;
+  }
+  function downloadBlob(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2500);
+  }
+  function saveCard() {
+    try {
+      var cv = drawCard();
+      if (cv.toBlob) {
+        cv.toBlob(function (blob) {
+          if (!blob) { toast('카드를 만들지 못했어요. 다시 시도해 주세요'); return; }
+          downloadBlob(blob, 'neon-merge-idle-card-' + dateCompact() + '.png');
+          toast('자랑 카드 PNG를 저장했어요');
+          sfxCoin();
+        }, 'image/png');
+      } else {
+        var a = document.createElement('a');
+        a.href = cv.toDataURL('image/png');
+        a.download = 'neon-merge-idle-card-' + dateCompact() + '.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        toast('자랑 카드 PNG를 저장했어요');
+      }
+    } catch (e) {
+      toast('카드를 만들지 못했어요. 다시 시도해 주세요');
+    }
+  }
+  function exportJson() {
+    var data = { app: 'neon-merge-idle', v: 1, exportedAt: new Date().toISOString(), state: state };
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    downloadBlob(blob, 'neon-merge-idle-backup-' + dateCompact() + '.json');
+    toast('JSON 백업 파일을 저장했어요');
+  }
+  function importJson(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var obj = JSON.parse(String(reader.result));
+        var st = obj && obj.state ? obj.state : obj;
+        if (!validState(st)) throw new Error('invalid');
+        state = normalizeState(st);
+        state.lastSeen = Date.now();
+        pendingOffline = null;
+        lastTick = Date.now();
+        bombMode = false;
+        renderBombMode();
+        renderBoard({ newSet: (function () { var s = {}; for (var i = 0; i < CELLS; i++) if (state.board[i]) s[i] = true; return s; })() });
+        if (state.over || !hasMoves(state.board)) {
+          if (!state.over && emptyCells(state.board).length === 0) { state.over = true; }
+        }
+        if (state.over) {
+          overScore.textContent = fmt(state.score);
+          overNote.textContent = '최고 레벨 Lv.' + Math.max(1, state.bestLevel) + ' · 코인과 업그레이드는 그대로 남아 있어요.';
+          overOverlay.hidden = false;
+        }
+        updateHud();
+        save();
+        sfxSparkle();
+        toast('백업을 복원했어요');
+        say('백업을 복원했습니다.');
+      } catch (e) {
+        sfxDeny();
+        toast('백업 파일을 읽지 못했어요. 이 게임에서 저장한 JSON인지 확인해 주세요');
+      }
+      try { importFile.value = ''; } catch (e2) {}
+    };
+    reader.onerror = function () { toast('파일을 읽지 못했어요'); };
+    reader.readAsText(file);
+  }
+
+  /* ── 초기화 ────────────────────────────────────── */
+  function openReset() {
+    resetModal.hidden = false;
+    try { resetCancel.focus(); } catch (e) {}
+  }
+  function closeReset() { resetModal.hidden = true; }
+  function confirmReset() {
+    state = freshState();
+    pendingOffline = null;
+    lastTick = Date.now();
+    bombMode = false;
+    renderBombMode();
+    offlineModal.hidden = true;
+    resetModal.hidden = true;
+    startFreshRun(true);
+    sfxClick();
+    toast('처음 상태로 돌아갔어요');
+    say('모든 기록을 지우고 처음 상태로 돌아갔습니다.');
+  }
+
+  /* ── 이벤트 연결 ───────────────────────────────── */
+  boardEl.addEventListener('pointerdown', function (e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    swipe.id = e.pointerId;
+    swipe.x = e.clientX;
+    swipe.y = e.clientY;
+  });
+  var swipe = { id: null, x: 0, y: 0 };
+  boardEl.addEventListener('pointerup', function (e) {
+    if (swipe.id !== e.pointerId) return;
+    swipe.id = null;
+    if (bombMode) return;
+    var dx = e.clientX - swipe.x;
+    var dy = e.clientY - swipe.y;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 'right' : 'left');
+    else move(dy > 0 ? 'down' : 'up');
+  });
+  boardEl.addEventListener('pointercancel', function () { swipe.id = null; });
+  boardEl.addEventListener('click', function (e) {
+    var cell = e.target && e.target.closest ? e.target.closest('.cell') : null;
+    if (!cell) return;
+    if (bombMode) useBombAt(Number(cell.dataset.idx));
+  });
+  boardEl.addEventListener('keydown', function (e) {
+    if (!bombMode) return;
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var cell = e.target && e.target.closest ? e.target.closest('.cell') : null;
+    if (!cell) return;
+    e.preventDefault();
+    useBombAt(Number(cell.dataset.idx));
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    if (!offlineModal.hidden || !resetModal.hidden) {
+      if (e.key === 'Escape') { e.preventDefault(); if (!offlineModal.hidden) claimOffline(); else closeReset(); }
+      return;
+    }
+    var keyMap = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', a: 'left', s: 'down', d: 'right', W: 'up', A: 'left', S: 'down', D: 'right' };
+    var codeMap = { KeyW: 'up', KeyA: 'left', KeyS: 'down', KeyD: 'right' };
+    var dir = keyMap[e.key] || codeMap[e.code];
+    if (dir) { e.preventDefault(); move(dir); return; }
+    if (e.key === 'Escape' && bombMode) { cancelBomb(); }
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('.dbtn'), function (btn) {
+    btn.addEventListener('click', function () { sfxClick(); move(btn.dataset.dir); });
+  });
+  btnShuffle.addEventListener('click', function () { useShuffle(); });
+  btnBomb.addEventListener('click', function () { toggleBomb(); });
+  retryBtn.addEventListener('click', function () {
+    sfxClick();
+    startFreshRun(false);
+    say('새 보드로 다시 시작합니다.');
+    try { document.querySelector('.dbtn-up').focus({ preventScroll: true }); } catch (e) {}
+  });
+  soundBtn.addEventListener('click', function () {
+    state.muted = !state.muted;
+    updateHud();
+    save();
+    if (!state.muted) sfxClick();
+    toast(state.muted ? '효과음을 껐어요' : '효과음을 켰어요');
+  });
+  document.querySelectorAll('.buy[data-upg]').forEach(function (btn) {
+    btn.addEventListener('click', function () { buyUpgrade(btn.dataset.upg); });
+  });
+  $('buy-shuffle').addEventListener('click', function () { buyItem('shuffle'); });
+  $('buy-bomb').addEventListener('click', function () { buyItem('bomb'); });
+  $('m-combo').querySelector('.m-claim').addEventListener('click', function () { claimMission('combo'); });
+  $('m-level').querySelector('.m-claim').addEventListener('click', function () { claimMission('level'); });
+  $('m-upg').querySelector('.m-claim').addEventListener('click', function () { claimMission('upg'); });
+  cardBtn.addEventListener('click', saveCard);
+  exportBtn.addEventListener('click', exportJson);
+  importFile.addEventListener('change', function () { if (importFile.files && importFile.files[0]) importJson(importFile.files[0]); });
+  resetBtn.addEventListener('click', openReset);
+  resetCancel.addEventListener('click', closeReset);
+  resetConfirm.addEventListener('click', confirmReset);
+  offlineClaim.addEventListener('click', claimOffline);
+  document.querySelectorAll('.modal').forEach(function (m) {
+    m.addEventListener('click', function (e) {
+      if (e.target !== m) return;
+      if (m === offlineModal) claimOffline(); else closeReset();
+    });
+  });
+
+  /* ── 방치 수익 틱 ──────────────────────────────── */
+  function tick() {
+    if (!state) return;
+    var now = Date.now();
+    if (pendingOffline) { lastTick = now; return; }
+    var rate = genRate();
+    if (rate > 0) {
+      var dt = Math.min(5, Math.max(0, (now - lastTick) / 1000));
+      state.frac = (state.frac || 0) + rate * dt;
+      if (state.frac >= 1) {
+        var add = Math.floor(state.frac);
+        state.frac -= add;
+        state.coins += add;
+        updateHud();
+      }
+    }
+    lastTick = now;
+    state.lastSeen = now;
+    saveCounter += 1;
+    if (saveCounter % 4 === 0) save();
+  }
+  setInterval(tick, 250);
+
+  document.addEventListener('visibilitychange', function () {
+    if (!state) return;
+    if (document.visibilityState === 'hidden') {
+      state.lastSeen = Date.now();
+      save();
+    } else {
+      var now = Date.now();
+      var elapsed = Math.max(0, Math.floor((now - (state.lastSeen || now)) / 1000));
+      if (state.gen > 0 && elapsed >= 60 && !pendingOffline) {
+        var secs = Math.min(OFFLINE_CAP, elapsed);
+        var reward = Math.floor(state.gen * secs);
+        if (reward >= 1) {
+          state.coins += reward;
+          sfxSparkle();
+          toast('자리를 비운 동안 +' + fmt(reward) + '코인');
+          updateHud();
+        }
+      }
+      lastTick = now;
+      state.lastSeen = now;
+      save();
+    }
+  });
+  window.addEventListener('pagehide', function () {
+    if (!state) return;
+    state.lastSeen = Date.now();
+    save();
+  });
+
+  /* ── 시작 ──────────────────────────────────────── */
+  function boot() {
+    var standalone = !!document.querySelector('meta[name="standalone-file"]');
+    if (standalone) document.documentElement.setAttribute('data-standalone', '1');
+    probeAudio();
+
+    var loaded = load();
+    var now = Date.now();
+    if (loaded) {
+      state = loaded;
+      ensureMissionDay();
+      if (state.gen > 0) {
+        var elapsed = Math.max(0, Math.floor((now - state.lastSeen) / 1000));
+        if (elapsed >= 60) {
+          var secs = Math.min(OFFLINE_CAP, elapsed);
+          var reward = Math.floor(state.gen * secs);
+          if (reward >= 1) pendingOffline = { secs: secs, capped: elapsed > OFFLINE_CAP, coins: reward };
+        }
+      }
+      if (!state.over && !hasMoves(state.board)) {
+        if (emptyCells(state.board).length === 0) state.over = true;
+      }
+    } else {
+      state = freshState();
+      newRun();
+    }
+    lastTick = now;
+    state.lastSeen = now;
+
+    for (var i = 0; i < CELLS; i++) cells[i].dataset.lv = '0';
+    var newSet = {};
+    for (var k = 0; k < CELLS; k++) if (state.board[k]) newSet[k] = true;
+    renderBoard({ newSet: newSet });
+    renderBombMode();
+    if (state.over) {
+      overScore.textContent = fmt(state.score);
+      overNote.textContent = '최고 레벨 Lv.' + Math.max(1, state.bestLevel) + ' · 코인과 업그레이드는 그대로 남아 있어요.';
+      overOverlay.hidden = false;
+    }
+    updateHud();
+    save();
+
+    if (pendingOffline) {
+      showOfflineModal();
+    }
+
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+
+    window.neonMerge = {
+      version: '1.0',
+      snapshot: function () { return JSON.parse(JSON.stringify(state)); },
+      move: move,
+      hasMoves: hasMoves,
+      costs: function (key) { return key === 'shuffle' ? SHUFFLE_COST : key === 'bomb' ? BOMB_COST : UPGRADES[key].cost(state[key]); },
+      rate: function () { return genRate(); },
+      comboMult: comboMult
+    };
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
