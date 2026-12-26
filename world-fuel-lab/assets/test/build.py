@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""세계 주유소 기름값 랩 — index.html 조립 + PC용 단독 HTML 생성"""
+import base64
+import re
+from pathlib import Path
+
+PARTS = Path('/workspace/tmp-fuel')
+PROJ = Path('/workspace/projects/world-fuel-lab')
+DL = Path('/workspace/downloads')
+STANDALONE = DL / '세계_주유소_기름값_랩.html'
+LIVE_INTRO = 'https://hakmin0509.github.io/world-fuel-lab/intro.html'
+
+
+def read(name):
+    return (PARTS / name).read_text(encoding='utf-8')
+
+
+def build_index():
+    html = (read('01_head.html') + read('style.css') + read('02_body.html')
+            + read('app-data.js') + '\n' + read('app-logic.js') + '\n' + read('03_tail.html'))
+    (PROJ / 'index.html').write_text(html, encoding='utf-8')
+    return html
+
+
+def build_standalone(html):
+    png = base64.b64encode((PROJ / 'icons/icon-192.png').read_bytes()).decode('ascii')
+    out = html
+    out = out.replace('<link rel="manifest" href="./manifest.json">\n', '')
+    out = out.replace('<link rel="apple-touch-icon" href="./icons/icon-192.png">',
+                      '<link rel="apple-touch-icon" href="data:image/png;base64,' + png + '">')
+    assert '<link rel="manifest"' not in out
+    assert './icons/' not in out, 'standalone must not reference external icons'
+    out = out.replace('href="./intro.html"',
+                      'href="' + LIVE_INTRO + '" target="_blank" rel="noopener"')
+    assert './intro.html' not in out
+    # file:// 에서는 서비스워커 등록이 이미 건너뛰어지지만, 단독 파일에서는 등록 코드 자체를 뺀다
+    out = re.sub(r'\n\s*function registerSW\(\) \{.*?\n  \}\n',
+                 '\n  function registerSW() { /* PC용 단독 HTML: 서비스워커 없음 */ }\n', out, flags=re.S)
+    assert 'navigator.serviceWorker.register' not in out
+    out = out.replace('<!doctype html>\n',
+                      '<!doctype html>\n<!-- 세계 주유소 기름값 랩 (World Fuel Price Lab) PC용 단독 HTML. '
+                      '파일을 더블클릭해 열면 바로 동작하고, 주유 기록은 이 브라우저에만 저장됩니다. -->\n', 1)
+    DL.mkdir(parents=True, exist_ok=True)
+    STANDALONE.write_text(out, encoding='utf-8')
+    return out
+
+
+if __name__ == '__main__':
+    html = build_index()
+    build_standalone(html)
+    print('index.html', len(html.encode('utf-8')), 'bytes')
+    print('standalone', STANDALONE.stat().st_size, 'bytes')
