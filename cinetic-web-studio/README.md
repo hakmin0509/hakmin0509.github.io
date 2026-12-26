@@ -1,6 +1,6 @@
 # 키네틱 런칭 영상 스튜디오 (Cinetic Web Studio) v1.0
 
-> GitHub Pages 배포: `d0480c5`·`e6f3011` · 검수 로컬 117/117 · 소개 20/20 · 단독 HTML 33/33 · 허브 23/23 · 라이브 52/52 · impeccable 0건 (허브 DOM 재집계: 내 커밋 시점 전체 49 · 유틸/게임 26 → 동시 작업 시네마틱 3D 씬 스튜디오 합류 후 라이브 전체 50 · 유틸/게임 27)
+> GitHub Pages 배포: `d0480c5` → `43f0f72`·`541d835` · 검수 로컬 117/117 · 소개 20/20 · 단독 HTML 33/33 · 허브 23/23 · 라이브 52/52 · impeccable 0건 (허브 DOM 재집계: 내 커밋 시점 전체 49 · 유틸/게임 26 → 동시 작업 시네마틱 3D 씬 스튜디오 합류 후 라이브 전체 50 · 유틸/게임 27)
 
 `Leonxlnx/cinetic`(Cinetic v3)의 키네틱 타이포그래피·잉크 스플래시·비트 컷 모션 디자인 원리를 브라우저에서 문구와 잉크 팔레트만 바꿔 바로 재생하고 MP4/WebM/PNG로 저장하는 **「키네틱 런칭 영상 스튜디오 (Cinetic Web Studio)」** — 외부 라이브러리 0의 단일 `index.html` + PWA. **피클 미니앱에는 등록하지 않음.**
 
@@ -65,7 +65,7 @@ projects/cinetic-web-studio/
   src/part2_body.html      앱바·상단/하단 탭·4개 패널(스튜디오·대본·내보내기·가이드)·토스트
   src/part3_js.html        Canvas 5컷 렌더러·Web Audio 신디사이저·상태/저장·녹화·코드·디버그 API
   build.py                 index.html 조립 + 단독 HTML + --deploy
-  index.html               배포 앱(138,087 bytes)
+  index.html               배포 앱(138,161 bytes)
   intro.html               소개 페이지(실제 앱 스크린샷 17장 사용)
   manifest.json / sw.js    PWA(cinetic-web-studio-v1)
   icons/                   icon-192.png·icon-512.png·icon-maskable-512.png·icon.svg
@@ -73,7 +73,7 @@ projects/cinetic-web-studio/
   assets/live/             라이브 스크린샷(필수 3장 포함)·라이브 녹화 샘플(live-sample.webm)·live-test.log
   assets/test/             Playwright 테스트 스크립트·로그·detect JSON·다운로드 산출물
 hakmin0509.github.io-repo/cinetic-web-studio/  배포본(동일 구조)
-downloads/키네틱_런칭_영상_스튜디오.html           PC용 단독 HTML(148,095 bytes)
+downloads/키네틱_런칭_영상_스튜디오.html           PC용 단독 HTML(148,169 bytes)
 ```
 
 - 빌드: `python3 projects/cinetic-web-studio/build.py` (index.html + 단독 HTML)
