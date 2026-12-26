@@ -387,6 +387,10 @@ input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-i
   position: relative; width: 100%; max-width: 600px; margin: 0 auto; aspect-ratio: 4 / 3;
   border-radius: 16px; overflow: hidden; background: #221E1B;
 }
+.camera-media {
+  position: absolute; inset: 0; transform-origin: center center;
+  transition: transform 160ms var(--ease-out); will-change: transform;
+}
 .camera-frame video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; background: #221E1B; }
 .camera-ghost {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block;
@@ -395,12 +399,87 @@ input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-i
 .camera-guides { position: absolute; inset: 0; pointer-events: none; transition: opacity 120ms var(--ease-out); }
 .camera-frame[data-ghost="1"] .camera-guides { opacity: .55; }
 .camera-guides svg { display: block; width: 100%; height: 100%; }
+.camera-overlay-top {
+  position: absolute; inset: 0; z-index: 2; pointer-events: none; padding: 10px;
+  display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; gap: 6px;
+}
 .camera-badge {
-  position: absolute; top: 10px; left: 10px; z-index: 2; pointer-events: none; max-width: calc(100% - 20px);
-  padding: 4px 10px; border-radius: 999px; background: rgba(25, 31, 40, .72); color: #fff;
+  pointer-events: none; max-width: 100%;
+  padding: 4px 10px; border-radius: 999px; background: rgba(25, 31, 40, .82); color: #fff;
   font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.35;
 }
-.camera-badge-r { left: auto; right: 10px; }
+.camera-quality {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; pointer-events: none;
+  padding: 4px 10px; border-radius: 999px; background: rgba(25, 31, 40, .86); color: #fff;
+  font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.35;
+}
+.cq-dot { width: 9px; height: 9px; border-radius: 50%; background: #4ADE80; flex-shrink: 0; }
+.camera-quality[data-level="amber"] .cq-dot { background: #FACC15; }
+.camera-quality[data-level="warn"] .cq-dot { background: #FB923C; }
+.focus-ring {
+  position: absolute; z-index: 3; width: 76px; height: 76px; margin: -38px 0 0 -38px;
+  border: 2.5px solid #FFD166; border-radius: 50%; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 0 1.5px rgba(25, 31, 40, .45);
+}
+.focus-ring.show { animation: focusPulse 760ms var(--ease-out) forwards; }
+@keyframes focusPulse {
+  0% { transform: scale(1.45); opacity: 0; }
+  25% { transform: scale(1); opacity: 1; }
+  70% { transform: scale(.94); opacity: 1; }
+  100% { transform: scale(.88); opacity: 0; }
+}
+.cam-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+.zoom-group {
+  display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--surface-2);
+}
+.cam-chip {
+  appearance: none; -webkit-appearance: none; border: 0; min-height: 40px; min-width: 48px; padding: 0 14px;
+  border-radius: 999px; background: transparent; color: var(--ink-2);
+  font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.zoom-group .cam-chip[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.cam-chip-torch { background: var(--surface); color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--input-line); }
+.cam-chip-torch[aria-pressed="true"] { background: var(--amber-tint); color: var(--amber-deep); box-shadow: inset 0 0 0 1.5px var(--amber); }
+.cam-focus-badge {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 11px; border-radius: 999px;
+  background: var(--accent-tint); color: var(--accent-deep); font-size: 12.5px; font-weight: 700;
+}
+#cameraToolHint { margin-top: 6px; }
+
+/* AI 두피·모발 비교 분석 */
+.ai-pair { font-size: 13.5px; font-weight: 700; color: var(--ink-2); margin-top: 12px; font-variant-numeric: tabular-nums; }
+.ai-metrics { margin: 10px 0 0; display: grid; gap: 8px; }
+.ai-metric {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap;
+  padding: 10px 12px; border-radius: 14px; background: var(--surface-2);
+}
+.ai-metric dt { font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
+.ai-metric dd { display: flex; align-items: baseline; gap: 6px 8px; flex-wrap: wrap; margin: 0; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ai-metric .ai-arrow { color: var(--ink-3); font-weight: 600; }
+.ai-metric .ai-delta { font-style: normal; font-size: 12.5px; padding: 2px 8px; border-radius: 999px; background: var(--accent-tint); color: var(--accent-deep); }
+.ai-metric .ai-delta[data-dir="flat"] { background: var(--surface); color: var(--ink-3); }
+.ai-notes { list-style: none; margin: 10px 0 0; display: grid; gap: 6px; }
+.ai-notes li { position: relative; padding-left: 16px; font-size: 14px; line-height: 1.6; color: var(--ink); }
+.ai-notes li::before { content: ""; position: absolute; left: 3px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.ai-disclaim { margin-top: 10px; font-size: 12.5px; line-height: 1.55; color: var(--ink-3); font-weight: 600; }
+.gemini-box { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+.gemini-box summary {
+  min-height: 44px; display: flex; align-items: center; cursor: pointer;
+  font-size: 14.5px; font-weight: 700; color: var(--accent-deep);
+}
+.gemini-box[open] summary { margin-bottom: 6px; }
+.gemini-box .field { margin-top: 10px; }
+.gemini-key-actions { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; margin-top: 8px; }
+.gemini-key-actions .btn { min-height: 40px; }
+.gemini-run { margin-top: 12px; }
+.gemini-run .btn { width: 100%; min-height: 46px; }
+.gemini-result { margin-top: 10px; padding: 12px 14px; border-radius: 14px; font-size: 14px; line-height: 1.6; }
+.gemini-result[hidden] { display: none; }
+.gemini-result.loading { background: var(--surface-2); color: var(--ink-2); font-weight: 600; }
+.gemini-result.ok { background: var(--accent-tint); color: var(--ink); }
+.gemini-result.ok p + p { margin-top: 8px; }
+.gemini-result.err { background: var(--amber-tint); color: var(--amber-deep); font-weight: 600; }
+.gemini-result .gemini-foot { font-size: 12.5px; color: var(--accent-deep); font-weight: 600; }
 .cam-ghost-row { flex-wrap: wrap; gap: 4px 8px; }
 .cam-toggle {
   display: inline-flex; align-items: center; gap: 7px; min-height: 44px; flex-shrink: 0;
@@ -725,6 +804,7 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
   .cam-toggle { font-size: 13px; gap: 6px; }
   .cam-ghost-row { gap: 4px 6px; }
   .cam-ghost-row output { min-width: 30px; font-size: 13px; }
+  .cam-chip { padding: 0 11px; min-width: 44px; }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -751,6 +831,8 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
   .tab:active, .btn:active, .zone-tab:active, .seg-item:active, .seg button:active, .step-btn:active, .icon-btn:active { transform: none; }
   .toast { transition: opacity 200ms ease; transform: translateY(0); }
   .ghost-frame img.ghost, .camera-ghost, .camera-guides { transition: none; }
+  .camera-media { transition: none; }
+  .focus-ring.show { animation: none; opacity: .9; }
   .shoot-btn, .shoot-dot { transition: none; }
   .shoot-btn:active, .shoot-btn:active .shoot-dot { transform: none; }
 }
@@ -1001,9 +1083,11 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
           <p class="align-title" id="cameraTitle">카메라로 찍기</p>
           <span class="pill method" id="cameraFacingLabel">후면 카메라</span>
         </div>
-        <div class="camera-frame" id="cameraFrame" data-ghost="0">
-          <video id="cameraVideo" playsinline autoplay muted aria-label="카메라 미리보기 영상"></video>
-          <img id="cameraGhost" class="camera-ghost" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" hidden>
+        <div class="camera-frame" id="cameraFrame" data-ghost="0" data-zoom="1" data-zoom-mode="digital">
+          <div class="camera-media" id="cameraMedia">
+            <video id="cameraVideo" playsinline autoplay muted aria-label="카메라 미리보기 영상"></video>
+            <img id="cameraGhost" class="camera-ghost" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" hidden>
+          </div>
           <div class="camera-guides" aria-hidden="true">
             <svg viewBox="0 0 400 300" preserveAspectRatio="none" fill="none">
               <path d="M133 0v300M267 0v300M0 100h400M0 200h400" stroke="#fff" stroke-opacity=".16" stroke-width="1"/>
@@ -1011,9 +1095,23 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
               <path d="M200 108v84M158 150h84" stroke="#fff" stroke-opacity=".62" stroke-width="1.5" stroke-linecap="round"/>
             </svg>
           </div>
-          <span class="camera-badge" id="cameraGhostTag" hidden></span>
-          <span class="camera-badge camera-badge-r" id="cameraGuideTag" hidden>첫 사진 · 십자 가이드선에 맞춰 찍어 보세요</span>
+          <div class="focus-ring" id="focusRing" hidden aria-hidden="true"></div>
+          <div class="camera-overlay-top">
+            <span class="camera-badge" id="cameraGhostTag" hidden></span>
+            <span class="camera-badge" id="cameraGuideTag" hidden>첫 사진 · 십자 가이드선에 맞춰 찍어 보세요</span>
+            <span class="camera-quality" id="cameraQuality" data-level="good" role="status" aria-live="polite" hidden><span class="cq-dot" aria-hidden="true"></span><span id="cameraQualityText"></span></span>
+          </div>
         </div>
+        <div class="cam-tools" role="group" aria-label="카메라 렌즈 도구">
+          <div class="zoom-group" role="group" aria-label="줌 배율">
+            <button type="button" class="cam-chip" data-zoom="1" aria-pressed="true">1.0x</button>
+            <button type="button" class="cam-chip" data-zoom="1.5" aria-pressed="false">1.5x</button>
+            <button type="button" class="cam-chip" data-zoom="2" aria-pressed="false">2.0x</button>
+          </div>
+          <button type="button" class="cam-chip cam-chip-torch" id="btnTorch" aria-pressed="false" hidden>🔦 조명</button>
+          <span class="cam-focus-badge" id="cameraFocusBadge" hidden></span>
+        </div>
+        <p class="hint" id="cameraToolHint">미리보기를 탭하면 그 위치에 초점을 맞춥니다. 줌·조명은 기기가 지원할 때만 켜지고, 지원하지 않으면 중앙 크롭 확대나 브라우저 기본 초점으로 동작해요.</p>
         <div class="slider-row cam-ghost-row">
           <label class="cam-toggle" for="cameraGhostOn">
             <input type="checkbox" id="cameraGhostOn" checked>
@@ -1110,6 +1208,39 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
         </div>
         <p class="cmp-info" id="cmpInfo"></p>
       </div>
+    </div>
+
+    <div class="card" id="aiCard">
+      <div class="card-head">
+        <h3>AI 두피·모발 비교 분석</h3>
+        <span class="pill method">온디바이스</span>
+      </div>
+      <p class="hint">저장된 사진에서 어두운 모발이 덮인 면적, 두피 붉은기(R/G), 선명도를 계산해 직전 사진과 비교합니다. 키 없이 바로 동작하는 참고용 자가 비교 지표입니다.</p>
+      <p class="hint" id="aiEmpty">사진을 1장 이상 저장하면 이 구역 사진의 지표를 분석해 보여 줍니다.</p>
+      <div id="aiContent" hidden>
+        <p class="ai-pair" id="aiPair"></p>
+        <dl class="ai-metrics" id="aiMetrics"></dl>
+        <ul class="ai-notes" id="aiNotes"></ul>
+      </div>
+      <p class="ai-disclaim">참고용 자가 비교 지표이며 의학적 진단이 아닙니다. 조명·각도·머리를 감은 상태에 따라 값이 크게 달라집니다.</p>
+      <details class="gemini-box" id="geminiBox">
+        <summary>✨ Gemini AI 정밀 비교 (선택 · 내 무료 API 키)</summary>
+        <p class="hint">내 Gemini API 키를 넣으면 직전 사진과 최신 사진을 함께 보내 가르마 폭·모발 밀도 느낌·두피 상태를 한국어 코멘트로 받아볼 수 있어요. 키를 넣지 않아도 위의 온디바이스 비교는 그대로 동작합니다.</p>
+        <div class="field">
+          <label class="lab" for="geminiKeyInput">Gemini API 키</label>
+          <input type="password" id="geminiKeyInput" autocomplete="off" spellcheck="false" placeholder="AIza…">
+        </div>
+        <div class="gemini-key-actions">
+          <button type="button" class="btn btn-soft btn-sm" id="btnSaveGeminiKey">키 저장</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnClearGeminiKey" hidden>키 지우기</button>
+          <span class="hint" id="geminiKeyState">아직 키 없음</span>
+        </div>
+        <p class="hint">키는 이 브라우저(localStorage)에만 저장되고, 분석할 때 Google Gemini API로만 전송됩니다. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">무료 키 발급 (Google AI Studio)</a></p>
+        <div class="gemini-run">
+          <button type="button" class="btn btn-primary" id="btnGeminiAnalyze" disabled>🤖 Gemini로 정밀 비교</button>
+        </div>
+        <div class="gemini-result" id="geminiResult" role="status" aria-live="polite" hidden></div>
+      </details>
     </div>
 
     <div class="card">
@@ -2421,6 +2552,19 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
   var cameraZone = 'm';
   var cameraReqToken = 0;
   var cameraOpening = false;
+  var cameraTrack = null;
+  var cameraCaps = {};
+  var cameraZoom = 1;
+  var cameraZoomMode = 'digital';
+  var cameraHwZoomApplied = 1;
+  var cameraTorchOn = false;
+  var cameraQualityTimer = null;
+  var lastCameraQuality = null;
+  var cameraQualityTicks = 0;
+  var focusRingTimer = null;
+  var focusRevertTimer = null;
+  var METRIC_W = 160, METRIC_H = 120;
+  var QUALITY_DARK_MEAN = 75, QUALITY_BRIGHT_MEAN = 205, QUALITY_SHARP_OK = 240, QUALITY_SHARP_LOW = 60;
 
   function cameraSupported() {
     return window.isSecureContext !== false && !!(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function');
@@ -2436,6 +2580,7 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
     cameraOpening = false;
     stopStreamTracks(cameraStream);
     cameraStream = null;
+    resetCameraLens();
     var v = $('cameraVideo');
     if (v) {
       try { v.pause(); } catch (e) { /* 무시 */ }
@@ -2530,6 +2675,7 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
         if (p && p.catch) p.catch(function () { /* 무시 */ });
       } catch (e) { /* 무시 */ }
       setupCameraStage(zone);
+      setupCameraLens();
       $('btnOpenCamera').disabled = false;
       $('btnOpenCamera').removeAttribute('aria-busy');
       $('photoFileNote').textContent = 'JPG·PNG·HEIC 등 브라우저가 읽는 사진';
@@ -2608,16 +2754,287 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
     startCamera(cameraZone || activeZone, prev);
   }
 
-  function captureVideoFrame(video, maxDim, quality) {
+  /* ── 렌즈 제어: 연속·탭 초점, 줌(하드웨어/디지털), 후면 조명(torch) ── */
+  function getVideoTrack(stream) {
+    try { return stream && stream.getVideoTracks ? (stream.getVideoTracks()[0] || null) : null; } catch (e) { return null; }
+  }
+  function readTrackCaps(track) {
+    try { return (track && typeof track.getCapabilities === 'function' && track.getCapabilities()) || {}; } catch (e) { return {}; }
+  }
+  function applyTrackConstraints(constraints) {
+    var t = cameraTrack;
+    if (!t || typeof t.applyConstraints !== 'function') return Promise.resolve(false);
+    try {
+      var p = t.applyConstraints(constraints);
+      if (p && typeof p.then === 'function') return p.then(function () { return true; }).catch(function () { return false; });
+      return Promise.resolve(true);
+    } catch (e) { return Promise.resolve(false); }
+  }
+  function setFocusBadge(text) {
+    var el = $('cameraFocusBadge');
+    if (!el) return;
+    el.textContent = text;
+    el.hidden = false;
+  }
+  function resetLensTimers() {
+    if (cameraQualityTimer) { clearInterval(cameraQualityTimer); cameraQualityTimer = null; }
+    if (focusRingTimer) { clearTimeout(focusRingTimer); focusRingTimer = null; }
+    if (focusRevertTimer) { clearTimeout(focusRevertTimer); focusRevertTimer = null; }
+  }
+  function setupCameraLens() {
+    resetLensTimers();
+    cameraTrack = getVideoTrack(cameraStream);
+    cameraCaps = readTrackCaps(cameraTrack);
+    cameraZoom = 1; cameraZoomMode = 'digital'; cameraHwZoomApplied = 1; cameraTorchOn = false;
+    lastCameraQuality = null;
+    var frame = $('cameraFrame');
+    frame.dataset.zoom = '1'; frame.dataset.zoomMode = 'digital';
+    $('cameraMedia').style.transform = '';
+    paintZoomButtons();
+    var torchBtn = $('btnTorch');
+    var canTorch = !!cameraCaps.torch;
+    torchBtn.hidden = !canTorch;
+    torchBtn.disabled = !canTorch;
+    torchBtn.setAttribute('aria-pressed', 'false');
+    var modes = Array.isArray(cameraCaps.focusMode) ? cameraCaps.focusMode : [];
+    var canCont = modes.indexOf('continuous') >= 0;
+    if (canCont) {
+      setFocusBadge('자동 초점');
+      applyTrackConstraints({ advanced: [{ focusMode: 'continuous' }] }).then(function (ok) {
+        if (!cameraStream) return;
+        if (!ok) setFocusBadge('브라우저 기본 초점');
+      });
+    } else {
+      setFocusBadge('브라우저 기본 초점');
+    }
+    startQualityLoop();
+  }
+  function resetCameraLens() {
+    resetLensTimers();
+    cameraTrack = null; cameraCaps = {}; cameraZoom = 1; cameraZoomMode = 'digital'; cameraHwZoomApplied = 1; cameraTorchOn = false;
+    lastCameraQuality = null;
+    cameraQualityTicks = 0;
+    var frame = $('cameraFrame');
+    if (frame) { frame.dataset.zoom = '1'; frame.dataset.zoomMode = 'digital'; }
+    var media = $('cameraMedia'); if (media) media.style.transform = '';
+    var ring = $('focusRing'); if (ring) { ring.hidden = true; ring.classList.remove('show'); }
+    var q = $('cameraQuality'); if (q) q.hidden = true;
+    var fb = $('cameraFocusBadge'); if (fb) { fb.hidden = true; fb.textContent = ''; }
+    var tb = $('btnTorch'); if (tb) { tb.hidden = true; tb.disabled = true; tb.setAttribute('aria-pressed', 'false'); }
+    paintZoomButtons();
+  }
+  function paintZoomButtons() {
+    document.querySelectorAll('.zoom-group .cam-chip[data-zoom]').forEach(function (b) {
+      var z = parseFloat(b.getAttribute('data-zoom'));
+      b.setAttribute('aria-pressed', Math.abs(z - cameraZoom) < 0.01 ? 'true' : 'false');
+    });
+  }
+  function paintZoomTransform() {
+    var frame = $('cameraFrame');
+    frame.dataset.zoom = String(cameraZoom);
+    frame.dataset.zoomMode = cameraZoomMode;
+    var z = cameraZoomMode === 'digital' && cameraZoom > 1 ? cameraZoom : 1;
+    $('cameraMedia').style.transform = z === 1 ? '' : 'scale(' + z + ')';
+  }
+  function setCameraZoom(z) {
+    if (!cameraStream) return;
+    z = (z === 1.5 || z === 2) ? z : 1;
+    cameraZoom = z;
+    var zc = cameraCaps && cameraCaps.zoom;
+    var canHw = z > 1 && zc && typeof zc.max === 'number' && z <= zc.max + 1e-6 &&
+      (typeof zc.min !== 'number' || z >= zc.min - 1e-6);
+    paintZoomButtons();
+    if (canHw) {
+      var target = clamp(z, typeof zc.min === 'number' ? zc.min : 1, zc.max);
+      cameraZoomMode = 'hardware';
+      paintZoomTransform();
+      applyTrackConstraints({ advanced: [{ zoom: target }] }).then(function (ok) {
+        if (!cameraStream) return;
+        if (ok) { cameraHwZoomApplied = target; }
+        else { cameraZoomMode = 'digital'; cameraHwZoomApplied = 1; paintZoomTransform(); }
+      });
+    } else {
+      if (cameraHwZoomApplied !== 1 && cameraTrack && zc) {
+        applyTrackConstraints({ advanced: [{ zoom: (typeof zc.min === 'number' ? zc.min : 1) }] });
+        cameraHwZoomApplied = 1;
+      }
+      cameraZoomMode = 'digital';
+      paintZoomTransform();
+    }
+  }
+  function toggleTorch() {
+    if (!cameraStream || !cameraTrack || !cameraCaps || !cameraCaps.torch) return;
+    var next = !cameraTorchOn;
+    var btn = $('btnTorch');
+    applyTrackConstraints({ advanced: [{ torch: next }] }).then(function (ok) {
+      if (!cameraStream) return;
+      if (!ok) { toast('이 카메라에서는 조명을 켤 수 없어요'); return; }
+      cameraTorchOn = next;
+      btn.setAttribute('aria-pressed', next ? 'true' : 'false');
+      toast(next ? '후면 조명을 켰어요' : '후면 조명을 껐어요');
+    });
+  }
+  function showFocusRing(rx, ry) {
+    var ring = $('focusRing');
+    ring.style.left = (rx * 100).toFixed(2) + '%';
+    ring.style.top = (ry * 100).toFixed(2) + '%';
+    ring.hidden = false;
+    ring.classList.remove('show');
+    void ring.offsetWidth;
+    ring.classList.add('show');
+    if (focusRingTimer) clearTimeout(focusRingTimer);
+    focusRingTimer = setTimeout(function () { ring.hidden = true; ring.classList.remove('show'); }, 850);
+  }
+  function onCameraFrameTap(e) {
+    if (!cameraStream) return;
+    var frame = $('cameraFrame');
+    var rect = frame.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    var rx = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+    var ry = clamp((e.clientY - rect.top) / rect.height, 0, 1);
+    showFocusRing(rx, ry);
+    attemptTapFocus(rx, ry);
+  }
+  function attemptTapFocus(rx, ry) {
+    var caps = cameraCaps || {};
+    var modes = Array.isArray(caps.focusMode) ? caps.focusMode : [];
+    var hasPoi = !!caps.pointsOfInterest;
+    var canSingle = modes.indexOf('single-shot') >= 0;
+    var canCont = modes.indexOf('continuous') >= 0;
+    if (!cameraTrack || (!canSingle && !hasPoi && !canCont)) {
+      setFocusBadge('브라우저 기본 초점');
+      return;
+    }
+    var adv = {};
+    if (hasPoi) adv.pointsOfInterest = [{ x: Math.round(rx * 1000) / 1000, y: Math.round(ry * 1000) / 1000 }];
+    if (canSingle) adv.focusMode = 'single-shot';
+    else if (canCont) adv.focusMode = 'continuous';
+    var run = applyTrackConstraints({ advanced: [adv] });
+    var usedFallback = false;
+    if (canSingle) {
+      run = run.then(function (ok) {
+        if (ok) return true;
+        usedFallback = true;
+        var fb = {};
+        if (hasPoi) fb.pointsOfInterest = adv.pointsOfInterest;
+        if (canCont) fb.focusMode = 'continuous';
+        if (!fb.focusMode && !fb.pointsOfInterest) return false;
+        return applyTrackConstraints({ advanced: [fb] });
+      });
+    }
+    run.then(function (ok) {
+      if (!cameraStream) return;
+      if (!ok) { setFocusBadge(canCont ? '자동 초점' : '브라우저 기본 초점'); return; }
+      if (canSingle && !usedFallback) {
+        setFocusBadge('탭 초점 적용');
+        if (focusRevertTimer) clearTimeout(focusRevertTimer);
+        focusRevertTimer = setTimeout(function () {
+          if (!cameraStream) return;
+          applyTrackConstraints({ advanced: [{ focusMode: 'continuous' }] }).then(function () {
+            if (cameraStream) setFocusBadge('자동 초점');
+          });
+        }, 1600);
+      } else {
+        setFocusBadge(canCont ? '자동 초점' : '브라우저 기본 초점');
+      }
+    });
+  }
+  function computeFrameStats(data, w, h) {
+    var n = w * h, lum = new Float32Array(n), sum = 0;
+    for (var i = 0; i < n; i++) {
+      var j = i * 4;
+      var l = 0.299 * data[j] + 0.587 * data[j + 1] + 0.114 * data[j + 2];
+      lum[i] = l; sum += l;
+    }
+    var mean = sum / n;
+    var s1 = 0, s2 = 0, cnt = 0;
+    for (var y = 1; y < h - 1; y++) {
+      for (var x = 1; x < w - 1; x++) {
+        var k = y * w + x;
+        var lap = 4 * lum[k] - lum[k - 1] - lum[k + 1] - lum[k - w] - lum[k + w];
+        s1 += lap; s2 += lap * lap; cnt++;
+      }
+    }
+    var lm = cnt ? s1 / cnt : 0;
+    var sharp = cnt ? Math.max(0, s2 / cnt - lm * lm) : 0;
+    var th = Math.min(95, Math.max(45, mean * 0.62));
+    var dark = 0, rSum = 0, gSum = 0, skin = 0;
+    for (var i2 = 0; i2 < n; i2++) {
+      var j2 = i2 * 4;
+      if (lum[i2] < th) dark++;
+      else { rSum += data[j2]; gSum += data[j2 + 1]; skin++; }
+    }
+    var darkPct = dark / n * 100;
+    var redRatio = (skin > n * 0.05 && gSum > 0) ? (rSum / gSum) : null;
+    return { mean: mean, sharp: sharp, darkPct: darkPct, redRatio: redRatio };
+  }
+  function judgeQuality(st) {
+    if (!st) return { level: 'amber', text: '조금 더 밝게' };
+    var veryBlurry = st.sharp < QUALITY_SHARP_LOW;
+    var blurry = st.sharp < QUALITY_SHARP_OK;
+    var dark = st.mean < QUALITY_DARK_MEAN;
+    var bright = st.mean > QUALITY_BRIGHT_MEAN;
+    if (veryBlurry) {
+      return { level: 'warn', text: '흔들림·초점 흐림 주의' + (dark ? ' · 조금 더 밝게' : bright ? ' · 너무 밝아요' : '') };
+    }
+    if (dark) return { level: 'amber', text: '조금 더 밝게' };
+    if (bright) return { level: 'amber', text: '너무 밝아요 · 빛을 가려 주세요' };
+    if (blurry) return { level: 'amber', text: '살짝 흐려요 · 손을 고정해 주세요' };
+    return { level: 'good', text: '초점 선명 · 밝기 적정' };
+  }
+  function centerCropRect(vw, vh, zoom) {
+    var aspect = 4 / 3;
+    var sw = vw, sh = Math.round(vw / aspect);
+    if (sh > vh) { sh = vh; sw = Math.round(vh * aspect); }
+    sw = Math.max(1, Math.min(vw, sw)); sh = Math.max(1, Math.min(vh, sh));
+    var z = (zoom && zoom > 1) ? zoom : 1;
+    if (z > 1) { sw = Math.max(1, Math.round(sw / z)); sh = Math.max(1, Math.round(sh / z)); }
+    var sx = Math.max(0, Math.round((vw - sw) / 2)), sy = Math.max(0, Math.round((vh - sh) / 2));
+    return { sx: sx, sy: sy, sw: sw, sh: sh };
+  }
+  function analyzeVideoQuality(video, digitalZoom) {
+    var vw = video.videoWidth, vh = video.videoHeight;
+    if (!vw || !vh) return null;
+    var r = centerCropRect(vw, vh, digitalZoom);
+    var c = document.createElement('canvas'); c.width = METRIC_W; c.height = METRIC_H;
+    var g = c.getContext('2d', { willReadFrequently: true });
+    if (!g) return null;
+    g.drawImage(video, r.sx, r.sy, r.sw, r.sh, 0, 0, METRIC_W, METRIC_H);
+    var d = g.getImageData(0, 0, METRIC_W, METRIC_H).data;
+    return computeFrameStats(d, METRIC_W, METRIC_H);
+  }
+  function paintQualityBadge(stats) {
+    var j = judgeQuality(stats);
+    var el = $('cameraQuality');
+    el.dataset.level = j.level;
+    $('cameraQualityText').textContent = j.text;
+    el.hidden = false;
+    cameraQualityTicks++;
+    lastCameraQuality = { mean: Math.round(stats.mean * 10) / 10, sharp: Math.round(stats.sharp), level: j.level, text: j.text };
+  }
+  function cameraQualityTick() {
+    if (!cameraStream) return;
+    var v = $('cameraVideo');
+    if (!v || v.readyState < 2) return;
+    var st = null;
+    try { st = analyzeVideoQuality(v, cameraZoomMode === 'digital' ? cameraZoom : 1); } catch (e) { st = null; }
+    if (st) paintQualityBadge(st);
+  }
+  function startQualityLoop() {
+    if (cameraQualityTimer) clearInterval(cameraQualityTimer);
+    $('cameraQuality').hidden = true;
+    cameraQualityTick();
+    cameraQualityTimer = setInterval(cameraQualityTick, 600);
+  }
+
+  function captureVideoFrame(video, maxDim, quality, digitalZoom) {
     try {
       var vw = video.videoWidth, vh = video.videoHeight;
       if (!vw || !vh) return null;
-      var aspect = 4 / 3;
-      var sw = vw, sh = Math.round(vw / aspect);
-      if (sh > vh) { sh = vh; sw = Math.round(vh * aspect); }
-      sw = Math.max(1, Math.min(vw, sw)); sh = Math.max(1, Math.min(vh, sh));
-      var sx = Math.max(0, Math.round((vw - sw) / 2)), sy = Math.max(0, Math.round((vh - sh) / 2));
-      var scale = Math.min(1, maxDim / Math.max(sw, sh));
+      var r = centerCropRect(vw, vh, digitalZoom);
+      var sw = r.sw, sh = r.sh, sx = r.sx, sy = r.sy;
+      var scale = maxDim / Math.max(sw, sh);
+      if (!(digitalZoom && digitalZoom > 1)) scale = Math.min(1, scale);
       var cw = Math.max(1, Math.round(sw * scale)), ch = Math.max(1, Math.round(sh * scale));
       var c = document.createElement('canvas'); c.width = cw; c.height = ch;
       var g = c.getContext('2d');
@@ -2638,7 +3055,7 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
       return;
     }
     clearPhotoErr();
-    var shot = captureVideoFrame(v, PHOTO_MAX_DIM, PHOTO_QUALITY);
+    var shot = captureVideoFrame(v, PHOTO_MAX_DIM, PHOTO_QUALITY, cameraZoomMode === 'digital' ? cameraZoom : 1);
     if (!shot) { showCameraNotice('사진을 캡처하지 못했어요. 다시 촬영해 주세요.'); return; }
     var zone = cameraZone || activeZone;
     var date = todayISO();
@@ -2718,6 +3135,7 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
 
   function renderCompare(preserve) {
     var photos = zonePhotos(activeZone);
+    renderAiCard();
     var empty = $('compareEmpty'), body = $('compareBody');
     if (photos.length < 2) {
       empty.hidden = false; body.hidden = true;
@@ -2759,6 +3177,295 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
       $('cmpInfo').textContent = fmtMDLong(a.date) + ' → ' + fmtMDLong(b.date) + ' · ' + gap + '일 간격' +
         (st ? ' · 이후 상태: ' + st : '') + (b.memo ? ' · 메모: ' + b.memo : '');
     }
+  }
+
+  /* ═══════════════════════════════════════════
+     AI 두피·모발 비교 분석 (온디바이스 + 선택 Gemini)
+     ═══════════════════════════════════════════ */
+  var photoMetricCache = {};
+  var aiCardToken = 0;
+  var aiPhotoSig = '';
+  var GEMINI_KEY_STORAGE = 'hair-care-gemini-key-v1';
+  var GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+  var GEMINI_SYSTEM = '너는 탈모 관리 자가 기록 앱의 사진 비교 도우미야. 의학적 진단·처방·약 추천은 하지 말고, 두 사진에서 보이는 것만 조심스럽게 설명해. 반드시 세 항목을 한국어로 나눠 말해: (1) 가르마 폭·이마선 변화 느낌, (2) 모발 밀도 느낌(어두운 모발이 덮인 정도), (3) 두피 상태(붉은기·각질 의심). 사진의 조명·각도·초점 차이가 결과에 크게 영향을 준다는 점을 꼭 언급하고, 확신할 수 없으면 단정하지 마. 각 항목은 1~2문장, 전체 5문장 이내로 짧게 써. 마지막 줄에 "참고용이며 의학적 진단이 아닙니다."를 붙여.';
+  var geminiBusy = false;
+  var geminiToken = 0;
+
+  function loadImageFromSrc(src) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error('decode')); };
+      img.src = src;
+    });
+  }
+  function statsFromDataURL(src) {
+    return loadImageFromSrc(src).then(function (img) {
+      var c = document.createElement('canvas'); c.width = METRIC_W; c.height = METRIC_H;
+      var g = c.getContext('2d', { willReadFrequently: true });
+      if (!g) throw new Error('canvas');
+      g.fillStyle = '#ffffff'; g.fillRect(0, 0, METRIC_W, METRIC_H);
+      g.drawImage(img, 0, 0, METRIC_W, METRIC_H);
+      var d = g.getImageData(0, 0, METRIC_W, METRIC_H).data;
+      return computeFrameStats(d, METRIC_W, METRIC_H);
+    });
+  }
+  function photoSig(p) { return p.src.length + ':' + p.src.slice(-48); }
+  function photoMetrics(p) {
+    var sig = photoSig(p);
+    var hit = photoMetricCache[p.id];
+    if (hit && hit.sig === sig) return Promise.resolve(hit.stats);
+    return statsFromDataURL(p.src).then(function (stats) {
+      photoMetricCache[p.id] = { sig: sig, stats: stats };
+      return stats;
+    }).catch(function () { return null; });
+  }
+  function fmtPct1(v) { return (Math.round(v * 10) / 10).toFixed(1) + '%'; }
+  function fmtDelta1(v) { return (v > 0 ? '+' : '') + fmt1(v); }
+  function fmtDelta2(v) { var r = Math.round(v * 100) / 100; return (r > 0 ? '+' : '') + r.toFixed(2); }
+  function buildAiComments(prev, curr) {
+    var notes = [];
+    var dDark = curr.darkPct - prev.darkPct;
+    var sigDark = Math.abs(dDark) >= 2 || (Math.abs(dDark) >= 0.4 && Math.abs(dDark) / Math.max(prev.darkPct, 0.5) >= 0.3);
+    if (!sigDark) {
+      notes.push('어두운 모발로 덮인 면적은 ' + fmtPct1(prev.darkPct) + ' → ' + fmtPct1(curr.darkPct) + '로 거의 비슷해요.');
+    } else if (dDark > 0) {
+      notes.push('어두운 모발로 덮인 면적이 ' + fmtPct1(prev.darkPct) + ' → ' + fmtPct1(curr.darkPct) + '로 넓어 보여요 (+' + fmt1(dDark) + '%p). 모발 밀도가 좋아 보인다는 참고 신호지만 조명·각도 차이도 크게 작용해요.');
+    } else {
+      notes.push('어두운 모발로 덮인 면적이 ' + fmtPct1(prev.darkPct) + ' → ' + fmtPct1(curr.darkPct) + '로 좁아 보여요 (' + fmt1(dDark) + '%p). 조명이 더 밝았거나 각도가 달랐는지 먼저 확인해 보세요.');
+    }
+    if (prev.redRatio != null && curr.redRatio != null) {
+      var dRed = curr.redRatio - prev.redRatio;
+      if (dRed >= 0.05) notes.push('두피 붉은기(R/G)가 ' + prev.redRatio.toFixed(2) + ' → ' + curr.redRatio.toFixed(2) + '로 조금 올라가 보여요. 가려움·각질 기록과 함께 지켜보고 계속 이어지면 피부과 상담 때 보여 주세요.');
+      else if (dRed <= -0.05) notes.push('두피 붉은기(R/G)가 ' + prev.redRatio.toFixed(2) + ' → ' + curr.redRatio.toFixed(2) + '로 조금 내려갔어요.');
+      else notes.push('두피 붉은기(R/G)는 ' + prev.redRatio.toFixed(2) + ' → ' + curr.redRatio.toFixed(2) + '로 비슷해요.');
+    } else {
+      notes.push('두피 붉은기 지표는 계산하지 못했어요. 사진이 너무 어둡거나 밝으면 값이 비게 돼요.');
+    }
+    var ratio = prev.sharp > 0 ? curr.sharp / prev.sharp : 1;
+    if (curr.sharp < QUALITY_SHARP_LOW) notes.push('이번 사진은 선명도가 낮아요(점수 ' + Math.round(curr.sharp) + '). 흔들렸을 수 있으니 같은 각도로 한 장 더 찍어 비교해 보세요.');
+    else if (ratio < 0.6) notes.push('이번 사진의 선명도 점수가 지난 사진보다 낮아요(' + Math.round(prev.sharp) + ' → ' + Math.round(curr.sharp) + '). 초점이 덜 맞았을 수 있어요.');
+    else notes.push('선명도 점수 ' + Math.round(curr.sharp) + '로 비교에 쓸 만해요.');
+    if (Math.abs(curr.mean - prev.mean) >= 25) notes.push('두 사진의 평균 밝기가 ' + Math.round(prev.mean) + ' → ' + Math.round(curr.mean) + '로 달라요. 밝기가 다르면 모발 덮임·붉은기 수치도 함께 움직이니 같은 조명에서 다시 찍으면 더 정확해요.');
+    var st = STATUS_LABELS[curr.status];
+    if (st) notes.push('이번 사진의 신생모 상태 기록은 ‘' + st + '’예요.');
+    return notes;
+  }
+  function aiDelta(dir, text) { return '<em class="ai-delta" data-dir="' + dir + '">' + esc(text) + '</em>'; }
+  function aiRow(metric, label, prevText, currText, delta) {
+    var dd;
+    if (prevText === null) {
+      dd = '<span>' + esc(currText) + '</span>';
+    } else {
+      dd = '<span>' + esc(prevText) + '</span><span class="ai-arrow" aria-hidden="true">→</span><span>' + esc(currText) + '</span>' + (delta || '');
+    }
+    return '<div class="ai-metric" data-metric="' + metric + '"><dt>' + esc(label) + '</dt><dd>' + dd + '</dd></div>';
+  }
+  function paintAiCard(prev, curr, curStats, prevStats) {
+    var content = $('aiContent'), empty = $('aiEmpty');
+    var stCurr = STATUS_LABELS[curr.status];
+    if (!curStats) {
+      content.hidden = true; empty.hidden = false;
+      empty.textContent = '이 사진은 분석하지 못했어요. JPG·PNG 사진으로 다시 시도해 주세요.';
+      return;
+    }
+    empty.hidden = true; content.hidden = false;
+    var rows = [];
+    if (prev && prevStats) {
+      var gap = diffDays(curr.date, prev.date);
+      $('aiPair').textContent = '비교: ' + fmtMDLong(prev.date) + ' → ' + fmtMDLong(curr.date) + (gap > 0 ? ' · ' + gap + '일 간격' : '');
+      var dDark = curStats.darkPct - prevStats.darkPct;
+      rows.push(aiRow('dark', '모발 덮임 (어두운 픽셀)', fmtPct1(prevStats.darkPct), fmtPct1(curStats.darkPct),
+        aiDelta(Math.abs(dDark) < 0.1 ? 'flat' : (dDark > 0 ? 'up' : 'down'), Math.abs(dDark) < 0.1 ? '변화 없음' : fmtDelta1(dDark) + '%p')));
+      if (prevStats.redRatio != null && curStats.redRatio != null) {
+        var dRed = curStats.redRatio - prevStats.redRatio;
+        rows.push(aiRow('red', '두피 붉은기 (R/G)', prevStats.redRatio.toFixed(2), curStats.redRatio.toFixed(2),
+          aiDelta(Math.abs(dRed) < 0.01 ? 'flat' : (dRed > 0 ? 'up' : 'down'), Math.abs(dRed) < 0.01 ? '변화 없음' : fmtDelta2(dRed))));
+      } else {
+        rows.push(aiRow('red', '두피 붉은기 (R/G)', '–', curStats.redRatio != null ? curStats.redRatio.toFixed(2) : '–', aiDelta('flat', '계산 안 됨')));
+      }
+      var dSharp = prevStats.sharp > 0 ? Math.round((curStats.sharp - prevStats.sharp) / prevStats.sharp * 100) : 0;
+      rows.push(aiRow('sharp', '선명도 (라플라시안)', String(Math.round(prevStats.sharp)), String(Math.round(curStats.sharp)),
+        aiDelta(Math.abs(dSharp) < 5 ? 'flat' : (dSharp > 0 ? 'up' : 'down'), Math.abs(dSharp) < 5 ? '비슷' : (dSharp > 0 ? '+' : '') + dSharp + '%')));
+      var dMeanPct = prevStats.mean > 0 ? Math.round((curStats.mean - prevStats.mean) / prevStats.mean * 100) : 0;
+      rows.push(aiRow('mean', '평균 밝기', String(Math.round(prevStats.mean)), String(Math.round(curStats.mean)),
+        aiDelta(Math.abs(dMeanPct) < 5 ? 'flat' : (dMeanPct > 0 ? 'up' : 'down'), Math.abs(dMeanPct) < 5 ? '비슷' : (dMeanPct > 0 ? '+' : '') + dMeanPct + '%')));
+      $('aiNotes').innerHTML = buildAiComments(prevStats, curStats).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+    } else {
+      $('aiPair').textContent = '최신 사진 · ' + fmtMDLong(curr.date) + ' (첫 사진' + (stCurr ? ' · ' + stCurr : '') + ')';
+      rows.push(aiRow('dark', '모발 덮임 (어두운 픽셀)', null, fmtPct1(curStats.darkPct), ''));
+      rows.push(aiRow('red', '두피 붉은기 (R/G)', null, curStats.redRatio != null ? curStats.redRatio.toFixed(2) : '–', ''));
+      rows.push(aiRow('sharp', '선명도 (라플라시안)', null, String(Math.round(curStats.sharp)), ''));
+      rows.push(aiRow('mean', '평균 밝기', null, String(Math.round(curStats.mean)), ''));
+      $('aiNotes').innerHTML = '<li>' + esc('사진이 2장 이상 모이면 직전 사진과 모발 덮임·붉은기·선명도를 비교해 드려요. 지금은 이 사진 1장의 지표입니다.') + '</li>';
+    }
+    $('aiMetrics').innerHTML = rows.join('');
+  }
+  function renderAiCard() {
+    var token = ++aiCardToken;
+    var photos = zonePhotos(activeZone);
+    var sig = activeZone + ':' + photos.map(function (p) { return p.id; }).join(',');
+    if (sig !== aiPhotoSig) {
+      aiPhotoSig = sig;
+      geminiToken++;
+      geminiBusy = false;
+      var gr = $('geminiResult');
+      gr.hidden = true; gr.className = 'gemini-result'; gr.innerHTML = '';
+      var gb = $('btnGeminiAnalyze'); if (gb) gb.removeAttribute('aria-busy');
+    }
+    renderGeminiKeyState();
+    if (!photos.length) {
+      $('aiEmpty').hidden = false;
+      $('aiEmpty').textContent = '사진을 1장 이상 저장하면 이 구역 사진의 모발 덮임·두피 붉은기·선명도를 분석해 보여 줍니다.';
+      $('aiContent').hidden = true;
+      return;
+    }
+    var curr = photos[photos.length - 1];
+    var prev = photos.length >= 2 ? photos[photos.length - 2] : null;
+    var curHit = photoMetricCache[curr.id], prevHit = prev ? photoMetricCache[prev.id] : null;
+    var allCached = curHit && curHit.sig === photoSig(curr) && (!prev || (prevHit && prevHit.sig === photoSig(prev)));
+    if (allCached) {
+      paintAiCard(prev, curr, curHit.stats, prevHit ? prevHit.stats : null);
+      return;
+    }
+    $('aiEmpty').hidden = true;
+    $('aiContent').hidden = false;
+    $('aiPair').textContent = prev ? '두 사진을 분석하는 중…' : '사진을 분석하는 중…';
+    $('aiMetrics').innerHTML = '';
+    $('aiNotes').innerHTML = '';
+    Promise.all([photoMetrics(curr), prev ? photoMetrics(prev) : Promise.resolve(null)]).then(function (res) {
+      if (token !== aiCardToken) return;
+      paintAiCard(prev, curr, res[0], res[1]);
+    });
+  }
+
+  /* ── 선택: Gemini 무료 API 정밀 비교 ── */
+  function getGeminiKey() { try { return (localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim(); } catch (e) { return ''; } }
+  function maskKey(k) { return k.length <= 8 ? '••••' : '••••' + k.slice(-4); }
+  function renderGeminiKeyState() {
+    var key = getGeminiKey();
+    var st = $('geminiKeyState');
+    if (st) st.textContent = key ? '키 저장됨 (' + maskKey(key) + ')' : '아직 키 없음 · 온디바이스 비교는 키 없이 바로 동작해요';
+    var clr = $('btnClearGeminiKey'); if (clr) clr.hidden = !key;
+    var save = $('btnSaveGeminiKey'); if (save) save.textContent = key ? '키 바꾸기' : '키 저장';
+    var inp = $('geminiKeyInput'); if (inp) inp.placeholder = key ? '새 키를 넣고 저장 (현재 ' + maskKey(key) + ')' : 'AIza…';
+    var btn = $('btnGeminiAnalyze');
+    if (btn) btn.disabled = geminiBusy || zonePhotos(activeZone).length < 2;
+  }
+  function setGeminiResult(kind, text, multiline) {
+    var box = $('geminiResult');
+    box.hidden = false;
+    box.className = 'gemini-result ' + kind;
+    box.innerHTML = '';
+    if (kind === 'ok' && multiline) {
+      String(text).split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (line) {
+        var p = document.createElement('p'); p.textContent = line; box.appendChild(p);
+      });
+      var foot = document.createElement('p'); foot.className = 'gemini-foot'; foot.textContent = 'AI가 만든 참고 코멘트이며 의학적 진단이 아닙니다.'; box.appendChild(foot);
+    } else {
+      var p2 = document.createElement('p'); p2.textContent = text; box.appendChild(p2);
+    }
+    box.setAttribute('aria-busy', kind === 'loading' ? 'true' : 'false');
+  }
+  function saveGeminiKey() {
+    var inp = $('geminiKeyInput');
+    var v = inp.value.trim();
+    if (!v) { setGeminiResult('err', 'Gemini API 키를 입력해 주세요.'); inp.focus(); return; }
+    if (v.length < 20) { setGeminiResult('err', 'Gemini API 키가 너무 짧아요. AI Studio에서 받은 키를 그대로 붙여 넣어 주세요.'); inp.focus(); return; }
+    try { localStorage.setItem(GEMINI_KEY_STORAGE, v); } catch (e) { setGeminiResult('err', '키를 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.'); return; }
+    inp.value = '';
+    renderGeminiKeyState();
+    setGeminiResult('ok', '키를 이 브라우저에 저장했어요. 이제 ‘Gemini로 정밀 비교’를 눌러 보세요.');
+    toast('Gemini 키를 저장했어요');
+  }
+  function clearGeminiKey() {
+    try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch (e) { /* 무시 */ }
+    renderGeminiKeyState();
+    setGeminiResult('ok', '저장한 Gemini 키를 지웠어요. 온디바이스 비교는 그대로 동작합니다.');
+    toast('Gemini 키를 지웠어요');
+  }
+  function geminiErrorText(err) {
+    var c = err && err.code;
+    if (c === 400 || c === 401 || c === 403) return 'API 키가 올바르지 않거나 사용할 수 없어요. Google AI Studio에서 키를 다시 확인해 주세요.';
+    if (c === 429) return '무료 사용량 한도에 잠시 걸렸어요. 1~2분 뒤 다시 시도해 주세요.';
+    if (c === 'blocked') return '사진에서 코멘트를 만들지 못했어요. 다른 사진으로 다시 시도해 주세요.';
+    if (c === 'network') return '네트워크에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.';
+    if (c === 'parse') return '응답을 읽지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+    return 'Gemini 요청에 실패했어요. 잠시 뒤 다시 시도해 주세요.';
+  }
+  function parseDataUrl(src) {
+    var m = /^data:(image\/[a-z0-9.+-]+);base64,(.+)$/i.exec(src || '');
+    return m ? { mime: m[1], data: m[2] } : null;
+  }
+  function callGemini(key, prev, curr) {
+    var ip = parseDataUrl(prev.src), ic = parseDataUrl(curr.src);
+    if (!ip || !ic) return Promise.reject({ code: 'parse' });
+    var parts = [
+      { text: '이전 사진 (' + fmtMDLong(prev.date) + ')' },
+      { inline_data: { mime_type: ip.mime, data: ip.data } },
+      { text: '이후 사진 (' + fmtMDLong(curr.date) + ')' },
+      { inline_data: { mime_type: ic.mime, data: ic.data } },
+      { text: '위 두 사진(이전 → 이후)을 비교해 줘.' }
+    ];
+    var idx = 0;
+    function tryNext(lastErr) {
+      if (idx >= GEMINI_MODELS.length) return Promise.reject(lastErr || { code: 'fail' });
+      var model = GEMINI_MODELS[idx++];
+      var gc = { temperature: 0.3, maxOutputTokens: 1024 };
+      if (model.indexOf('gemini-2.5') === 0) gc.thinkingConfig = { thinkingBudget: 0 };
+      var body = {
+        system_instruction: { parts: [{ text: GEMINI_SYSTEM }] },
+        contents: [{ role: 'user', parts: parts }],
+        generationConfig: gc
+      };
+      return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify(body)
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          if (!res.ok) {
+            var e = { code: res.status, message: (data && data.error && data.error.message) || '' };
+            if (res.status === 404 || (res.status === 400 && /model/i.test(e.message))) return tryNext(e);
+            throw e;
+          }
+          var cand = data && data.candidates && data.candidates[0];
+          var txt = cand && cand.content && Array.isArray(cand.content.parts)
+            ? cand.content.parts.map(function (p) { return p.text || ''; }).join('').trim() : '';
+          if (!txt) throw { code: 'blocked' };
+          return txt;
+        });
+      }, function () { throw { code: 'network' }; });
+    }
+    return tryNext(null);
+  }
+  function runGeminiAnalyze() {
+    if (geminiBusy) return;
+    var photos = zonePhotos(activeZone);
+    if (photos.length < 2) { setGeminiResult('err', '사진이 2장 이상 있어야 직전 사진과 비교할 수 있어요.'); return; }
+    var key = getGeminiKey();
+    if (!key) {
+      $('geminiBox').open = true;
+      setGeminiResult('err', '먼저 내 Gemini API 키를 저장해 주세요. 무료 키는 Google AI Studio에서 발급받을 수 있어요. 키 없이도 위의 온디바이스 비교는 지금 동작해요.');
+      try { $('geminiKeyInput').focus(); } catch (e) { /* 무시 */ }
+      return;
+    }
+    var prev = photos[photos.length - 2], curr = photos[photos.length - 1];
+    var token = ++geminiToken;
+    geminiBusy = true;
+    renderGeminiKeyState();
+    var btn = $('btnGeminiAnalyze');
+    btn.setAttribute('aria-busy', 'true');
+    setGeminiResult('loading', 'Gemini가 두 사진을 비교하는 중… (10~20초 걸릴 수 있어요)');
+    callGemini(key, prev, curr).then(function (text) {
+      if (token !== geminiToken) return;
+      geminiBusy = false; btn.removeAttribute('aria-busy'); renderGeminiKeyState();
+      setGeminiResult('ok', text, true);
+    }).catch(function (err) {
+      if (token !== geminiToken) return;
+      geminiBusy = false; btn.removeAttribute('aria-busy'); renderGeminiKeyState();
+      setGeminiResult('err', geminiErrorText(err));
+    });
   }
 
   /* ═══════════════════════════════════════════
@@ -3238,6 +3945,15 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
     $('btnCloseCamera').addEventListener('click', closeCamera);
     $('cameraGhostOn').addEventListener('change', onCameraGhostToggle);
     $('cameraGhostOpacity').addEventListener('input', applyCameraGhost);
+    $('cameraFrame').addEventListener('click', onCameraFrameTap);
+    document.querySelectorAll('.zoom-group .cam-chip[data-zoom]').forEach(function (b) {
+      b.addEventListener('click', function () { setCameraZoom(parseFloat(b.getAttribute('data-zoom'))); });
+    });
+    $('btnTorch').addEventListener('click', toggleTorch);
+    $('btnSaveGeminiKey').addEventListener('click', saveGeminiKey);
+    $('btnClearGeminiKey').addEventListener('click', clearGeminiKey);
+    $('btnGeminiAnalyze').addEventListener('click', runGeminiAnalyze);
+    $('geminiKeyInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); saveGeminiKey(); } });
     document.addEventListener('visibilitychange', function () { if (document.hidden) stopCamera(); });
     window.addEventListener('pagehide', stopCamera);
     $('ghostOpacity').addEventListener('input', applyGhostOpacity);
@@ -3428,6 +4144,19 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
     get state() { return state; },
     get cameraOpen() { return !!cameraStream; },
     get cameraFacing() { return cameraFacing; },
+    get cameraZoom() { return cameraZoom; },
+    get cameraZoomMode() { return cameraZoomMode; },
+    get cameraTorch() { return cameraTorchOn; },
+    get cameraQuality() { return lastCameraQuality; },
+    get cameraQualityTicks() { return cameraQualityTicks; },
+    get cameraCaps() { return cameraCaps; },
+    centerCropRect: centerCropRect,
+    computeFrameStats: computeFrameStats,
+    judgeQuality: judgeQuality,
+    statsFromDataURL: statsFromDataURL,
+    buildAiComments: buildAiComments,
+    analyzeVideoQuality: analyzeVideoQuality,
+    setCameraZoom: setCameraZoom,
     save: persist,
     reportText: reportText,
     reportData: reportData,
