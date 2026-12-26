@@ -2561,10 +2561,11 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
   var cameraQualityTimer = null;
   var lastCameraQuality = null;
   var cameraQualityTicks = 0;
+  var cameraQualitySharpEma = null;
   var focusRingTimer = null;
   var focusRevertTimer = null;
   var METRIC_W = 160, METRIC_H = 120;
-  var QUALITY_DARK_MEAN = 75, QUALITY_BRIGHT_MEAN = 205, QUALITY_SHARP_OK = 240, QUALITY_SHARP_LOW = 60;
+  var QUALITY_DARK_MEAN = 75, QUALITY_BRIGHT_MEAN = 205, QUALITY_SHARP_OK = 200, QUALITY_SHARP_LOW = 50;
 
   function cameraSupported() {
     return window.isSecureContext !== false && !!(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function');
@@ -2786,7 +2787,7 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
     cameraTrack = getVideoTrack(cameraStream);
     cameraCaps = readTrackCaps(cameraTrack);
     cameraZoom = 1; cameraZoomMode = 'digital'; cameraHwZoomApplied = 1; cameraTorchOn = false;
-    lastCameraQuality = null;
+    lastCameraQuality = null; cameraQualitySharpEma = null;
     var frame = $('cameraFrame');
     frame.dataset.zoom = '1'; frame.dataset.zoomMode = 'digital';
     $('cameraMedia').style.transform = '';
@@ -2813,7 +2814,7 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
     resetLensTimers();
     cameraTrack = null; cameraCaps = {}; cameraZoom = 1; cameraZoomMode = 'digital'; cameraHwZoomApplied = 1; cameraTorchOn = false;
     lastCameraQuality = null;
-    cameraQualityTicks = 0;
+    cameraQualityTicks = 0; cameraQualitySharpEma = null;
     var frame = $('cameraFrame');
     if (frame) { frame.dataset.zoom = '1'; frame.dataset.zoomMode = 'digital'; }
     var media = $('cameraMedia'); if (media) media.style.transform = '';
@@ -3018,7 +3019,10 @@ dialog { padding: 0; border: 0; background: transparent; max-width: none; max-he
     if (!v || v.readyState < 2) return;
     var st = null;
     try { st = analyzeVideoQuality(v, cameraZoomMode === 'digital' ? cameraZoom : 1); } catch (e) { st = null; }
-    if (st) paintQualityBadge(st);
+    if (!st) return;
+    // 선명도는 직전 값과 섞어 완만하게 판정해 배지가 깜박이지 않게 함
+    cameraQualitySharpEma = cameraQualitySharpEma === null ? st.sharp : cameraQualitySharpEma * 0.45 + st.sharp * 0.55;
+    paintQualityBadge({ mean: st.mean, sharp: cameraQualitySharpEma, darkPct: st.darkPct, redRatio: st.redRatio });
   }
   function startQualityLoop() {
     if (cameraQualityTimer) clearInterval(cameraQualityTimer);
