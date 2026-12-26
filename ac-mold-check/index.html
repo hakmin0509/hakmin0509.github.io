@@ -1,0 +1,2034 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#F2F4F6">
+<meta name="color-scheme" content="light">
+<meta name="description" content="에어컨 부위별 사진 한 장으로 기기 안에서 곰팡이 의심 영역을 표시하고, 증상 체크와 합쳐 1~5단계 오염 판정과 자가 관리·전문 세척 기준, 점검 이력, 필터 세척일 캘린더 알림(.ics)을 알려 주는 무료 웹앱. 사진은 서버로 보내지 않습니다.">
+<meta name="app-version" content="v1.0">
+<title>에어컨 곰팡이 살펴보기 — 사진으로 의심 영역 확인, 1~5단계 오염 판정</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="에어컨곰팡이">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230369A1'/%3E%3Crect x='6' y='8' width='20' height='10' rx='3' fill='%23fff'/%3E%3Cpath d='M9 13h14' stroke='%230369A1' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M10 22c1.5-1.5 3-1.5 4.5 0s3 1.5 4.5 0 2.5-1.3 3.5-.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --bg: #F2F4F6;
+  --surface: #FFFFFF;
+  --surface-2: #EEF2F6;
+  --ink: #191F28;
+  --ink-2: #4E5968;
+  --ink-3: #5B6675;
+  --line: #E3E8EE;
+  --line-input: #8A94A1;
+  --accent: #0369A1;
+  --accent-strong: #075985;
+  --accent-tint: #E0F2FE;
+  --accent-tint-2: #BAE6FD;
+  --sky: #0284C7;
+  --ok: #047857;
+  --ok-tint: #E7F5EF;
+  --warn: #92400E;
+  --warn-tint: #FEF3C7;
+  --bad: #B42318;
+  --bad-tint: #FDECEA;
+  --focus: #0369A1;
+  --overlay: rgba(15, 23, 42, .48);
+  --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 10px 30px rgba(16, 24, 40, .07);
+  --r-card: 22px;
+  --sans: "Pretendard", "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+*, *::before, *::after{ box-sizing: border-box; }
+html{
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: auto;
+}
+html, body{ margin: 0; }
+body{
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.55;
+  min-height: 100dvh;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, p, ul, ol, dl, dd, dt, figure{ margin: 0; }
+ul, ol{ padding: 0; list-style: none; }
+fieldset{ border: 0; margin: 0; padding: 0; min-width: 0; }
+legend{ padding: 0; }
+button, input, select, textarea{ font: inherit; }
+button{ cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+a{ color: inherit; }
+:focus-visible{ outline: 3px solid var(--focus); outline-offset: 2px; }
+::selection{ background: #BAE6FD; color: var(--ink); }
+[hidden]{ display: none !important; }
+.sr-only{
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip{
+  position: absolute; left: 16px; top: -72px; z-index: 80;
+  padding: 12px 16px; border-radius: 12px; background: var(--ink); color: #fff;
+  font-size: 15px; font-weight: 700; text-decoration: none;
+  transition: top 160ms var(--ease-out);
+}
+.skip:focus{ top: 12px; }
+body.modal-open{ overflow: hidden; }
+
+/* ── 상단 바 ─────────────────────────────── */
+.appbar{ position: sticky; top: 0; z-index: 30; background: var(--bg); }
+.appbar-in{
+  max-width: 1040px; margin: 0 auto;
+  padding: calc(12px + env(safe-area-inset-top)) 20px 12px;
+  display: flex; align-items: center; gap: 12px;
+}
+.brand{
+  display: inline-flex; align-items: center; gap: 10px; min-width: 0;
+  font-size: 17px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2;
+  color: var(--ink); text-decoration: none;
+}
+.brand-mark{
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 36px; height: 36px; border-radius: 11px;
+  background: var(--accent); color: #fff;
+}
+.brand-name{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topnav{ display: none; margin-left: auto; background: var(--surface); border-radius: 999px; padding: 4px; gap: 2px; box-shadow: 0 1px 2px rgba(16, 24, 40, .06); }
+.nav-item{
+  border: 0; background: transparent; color: var(--ink-2);
+  font-size: 15px; font-weight: 700; white-space: nowrap;
+  min-height: 40px; padding: 0 18px; border-radius: 999px;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.nav-item:active{ transform: scale(.97); }
+.nav-item.is-active{ background: var(--accent); color: #fff; }
+.appbar-link{
+  margin-left: auto; flex-shrink: 0;
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px;
+  font-size: 14px; font-weight: 700; color: var(--accent-strong); text-decoration: none;
+}
+
+/* ── 본문 ────────────────────────────────── */
+main{
+  max-width: 1040px; margin: 0 auto;
+  padding: 4px 20px calc(108px + env(safe-area-inset-bottom));
+}
+.panel-head{ margin: 8px 0 4px; }
+.panel-title{
+  font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25;
+  text-wrap: balance;
+}
+.panel-lead{
+  margin-top: 8px; max-width: 64ch;
+  font-size: 15px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty;
+}
+.card{
+  background: var(--surface); border-radius: var(--r-card);
+  padding: 22px 20px; margin-top: 16px; min-width: 0;
+}
+.card-title{
+  font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3;
+  text-wrap: balance;
+}
+.card > .card-title{ margin-bottom: 12px; }
+.card-note{ font-size: 15px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
+.card-head-row{
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  flex-wrap: wrap; margin-bottom: 10px;
+}
+.card-head-row .card-title{ margin: 0; }
+.sub-title{ margin-top: 22px; margin-bottom: 6px; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+.fine{ margin-top: 12px; font-size: 13px; line-height: 1.55; color: var(--ink-3); text-wrap: pretty; }
+
+/* 버튼 */
+.btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 0 18px; border: 0; border-radius: 14px;
+  font-size: 15px; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.btn:active{ transform: scale(.97); }
+.btn-primary{ background: var(--accent); color: #fff; }
+.btn-primary:disabled, .btn-quiet:disabled{ opacity: .55; cursor: default; }
+.btn-quiet{ background: var(--surface-2); color: var(--ink); }
+.btn-sm{ min-height: 42px; padding: 0 14px; font-size: 14px; border-radius: 12px; }
+.btn-danger{ color: var(--bad); }
+.btn svg{ flex-shrink: 0; }
+
+/* 부위 선택 */
+.part-grid{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.part-btn{
+  display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  min-height: 76px; padding: 14px 14px; text-align: left;
+  background: var(--surface-2); color: var(--ink);
+  border: 2px solid transparent; border-radius: 16px;
+  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.part-btn:active{ transform: scale(.98); }
+.part-btn .part-name{ font-size: 15px; font-weight: 800; line-height: 1.3; }
+.part-btn .part-sub{ font-size: 13px; font-weight: 500; line-height: 1.4; color: var(--ink-3); }
+.part-btn.is-active{ background: var(--accent-tint); border-color: var(--sky); }
+.part-btn.is-active .part-name{ color: var(--accent-strong); }
+.part-btn.is-active .part-sub{ color: #0C4A6E; }
+.tip{
+  margin-top: 14px; display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 14px; border-radius: 14px;
+  background: var(--accent-tint); color: #0C4A6E;
+  font-size: 14px; line-height: 1.55; text-wrap: pretty;
+}
+.tip svg{ flex-shrink: 0; margin-top: 2px; color: var(--accent); }
+
+/* 사진 */
+.photo-actions{ display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.file-btn{ position: relative; cursor: pointer; }
+.stage{
+  margin-top: 16px; border-radius: 18px; background: #E6ECF2;
+  min-height: 190px; display: grid; place-items: center; overflow: hidden;
+}
+.stage-empty{
+  padding: 34px 20px; max-width: 36ch; text-align: center;
+  font-size: 14px; line-height: 1.6; color: var(--ink-2);
+}
+#photoCanvas{ display: block; max-width: 100%; max-height: min(520px, 68vh); width: auto; height: auto; }
+.photo-meta{ display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 16px; flex-wrap: wrap; margin-top: 16px; }
+.pct-label{ font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.pct-value{
+  margin-top: 4px; font-size: 40px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1;
+  color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.pct-value .unit{ margin-left: 3px; font-size: 16px; font-weight: 700; color: var(--ink-3); }
+.pct-sub{ margin-top: 4px; font-size: 13px; color: var(--ink-3); }
+.photo-tools{ display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.switch{
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  font-size: 14px; font-weight: 600; color: var(--ink-2); cursor: pointer;
+}
+.switch input{ width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+
+/* 증상 체크 */
+.field{ margin-top: 18px; min-width: 0; }
+.card-title + .field{ margin-top: 0; }
+.q-label{ display: block; margin-bottom: 8px; font-size: 14px; font-weight: 700; color: var(--ink); }
+.pills{ display: flex; flex-wrap: wrap; gap: 8px; }
+.pill{ position: relative; display: inline-flex; }
+.pill input{ position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pill span{
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 16px; border-radius: 14px;
+  background: var(--surface-2); color: var(--ink-2);
+  font-size: 15px; font-weight: 600; border: 2px solid transparent;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+.pill input:checked + span{ background: var(--accent-tint); color: var(--accent-strong); border-color: var(--sky); }
+.pill input:focus-visible + span{ outline: 3px solid var(--focus); outline-offset: 2px; }
+.checks{ display: flex; flex-direction: column; }
+.check{
+  display: flex; align-items: flex-start; gap: 12px;
+  min-height: 44px; padding: 11px 2px; cursor: pointer;
+}
+.check input{ width: 22px; height: 22px; margin: 1px 0 0; flex-shrink: 0; accent-color: var(--accent); }
+.check-text{ display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.check-text b{ font-size: 15px; font-weight: 700; line-height: 1.45; }
+.check-text .check-sub{ font-size: 13px; line-height: 1.45; color: var(--ink-3); }
+.textarea{
+  display: block; width: 100%; min-height: 84px; padding: 12px 14px;
+  border-radius: 14px; border: 1.5px solid var(--line-input); background: #fff;
+  color: var(--ink); font-size: 16px; line-height: 1.55; resize: vertical;
+}
+.textarea::placeholder{ color: #6B7684; opacity: 1; }
+.memo-row{ margin-top: 10px; display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; }
+.memo-status{ font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+#sttBtn.is-listening{ background: var(--bad-tint); color: var(--bad); }
+
+/* 판정 */
+.verdict-top{ display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; }
+.level-badge{
+  display: inline-flex; align-items: baseline; gap: 6px;
+  padding: 6px 14px; border-radius: 999px;
+  font-size: 20px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-2); color: var(--ink);
+}
+.level-badge .lvl-word{ font-size: 13px; font-weight: 700; }
+.level-badge.is-ok{ background: var(--ok-tint); color: var(--ok); }
+.level-badge.is-warn{ background: var(--warn-tint); color: var(--warn); }
+.level-badge.is-bad{ background: var(--bad-tint); color: var(--bad); }
+.level-title{ font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+.level-meter{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 16px; }
+.level-meter span{ height: 10px; border-radius: 999px; background: var(--line); }
+.level-meter.is-ok span.on{ background: var(--ok); }
+.level-meter.is-warn span.on{ background: #B45309; }
+.level-meter.is-bad span.on{ background: var(--bad); }
+.score-line{ margin-top: 12px; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.score-line b{ margin: 0 2px; font-size: 20px; font-weight: 800; color: var(--ink); }
+.verdict-summary{ margin-top: 10px; font-size: 16px; font-weight: 600; line-height: 1.6; text-wrap: pretty; }
+.reasons{ margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.reasons li{ position: relative; padding-left: 16px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.reasons li::before{ content: ""; position: absolute; left: 2px; top: 8px; width: 6px; height: 6px; border-radius: 50%; background: var(--sky); }
+.verdict-actions{ margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; }
+.save-note{ margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--accent-strong); }
+.save-note:empty{ display: none; }
+#resultEmpty .btn{ margin-top: 16px; }
+
+/* 하우스온 */
+.houseon{ background: #FFFFFF; }
+.houseon-actions{ display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+
+/* 태그 */
+.tag{
+  display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px;
+  border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap;
+}
+.tag-ok{ background: var(--ok-tint); color: var(--ok); }
+.tag-bad{ background: var(--bad-tint); color: var(--bad); }
+
+/* 관리·세척 */
+.level-banner .banner-label{ font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.level-banner .banner-level{ margin-top: 4px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+.level-banner .banner-sub{ margin-top: 6px; font-size: 14px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+.level-banner .btn{ margin-top: 14px; }
+.level-banner.is-ok{ background: var(--ok-tint); }
+.level-banner.is-ok .banner-label, .level-banner.is-ok .banner-level, .level-banner.is-ok .banner-sub{ color: #065F46; }
+.level-banner.is-warn{ background: var(--warn-tint); }
+.level-banner.is-warn .banner-label, .level-banner.is-warn .banner-level, .level-banner.is-warn .banner-sub{ color: #78350F; }
+.level-banner.is-bad{ background: var(--bad-tint); }
+.level-banner.is-bad .banner-label, .level-banner.is-bad .banner-level, .level-banner.is-bad .banner-sub{ color: #991B1B; }
+.level-banner[class*="is-"] .btn-quiet{ background: #fff; color: var(--ink); }
+.routine{ display: flex; flex-direction: column; }
+.routine li + li{ border-top: 1px solid var(--line); }
+.routine .check{ width: 100%; padding: 12px 0; }
+.routine-progress{ margin-top: 10px; font-size: 14px; font-weight: 700; color: var(--accent-strong); font-variant-numeric: tabular-nums; }
+.warn-box{
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 14px 16px; border-radius: 16px;
+  background: var(--warn-tint); color: #78350F;
+  font-size: 14px; line-height: 1.55; text-wrap: pretty;
+}
+.warn-box b{ color: var(--warn); }
+.warn-box svg{ flex-shrink: 0; margin-top: 2px; color: var(--warn); }
+.ticks{ margin-top: 6px; display: flex; flex-direction: column; gap: 8px; }
+.ticks li{ position: relative; padding-left: 28px; font-size: 14px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+.ticks svg{ position: absolute; left: 2px; top: 3px; color: var(--accent); }
+.ticks b{ color: var(--ink); }
+.row-actions{ display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.filter-grid{ display: grid; grid-template-columns: 1fr; gap: 16px; }
+.input, .select{
+  display: block; width: 100%; min-height: 46px; padding: 0 14px;
+  border-radius: 14px; border: 1.5px solid var(--line-input); background: #fff;
+  color: var(--ink); font-size: 16px;
+}
+.select{
+  appearance: none; -webkit-appearance: none; padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M6 9l6 6 6-6' stroke='%234E5968' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+}
+.next-line{
+  margin-top: 18px; padding: 16px; border-radius: 16px;
+  background: var(--accent-tint); color: #0C4A6E;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px;
+}
+.next-label{ width: 100%; font-size: 13px; font-weight: 700; }
+.next-date{ font-size: 20px; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.next-dday{ font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* 점검 이력 */
+.result-line{ margin: 6px 0 12px; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.list{ display: flex; flex-direction: column; gap: 14px; }
+.rec{ background: var(--surface); border-radius: var(--r-card); padding: 18px 18px 16px; }
+.rec-top{ display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.rec-date{ font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.rec-part{ margin-top: 4px; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+.rec-body{ display: flex; align-items: flex-start; gap: 14px; margin-top: 12px; }
+.rec-thumb{ width: 92px; height: 69px; border-radius: 12px; object-fit: cover; flex-shrink: 0; background: var(--surface-2); }
+.rec-facts{ min-width: 0; }
+.rec-title{ font-size: 15px; font-weight: 800; line-height: 1.4; }
+.rec-meta, .rec-reasons{ margin-top: 3px; font-size: 13px; line-height: 1.5; color: var(--ink-2); font-variant-numeric: tabular-nums; text-wrap: pretty; }
+.rec-actions{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.empty{ background: var(--surface); border-radius: var(--r-card); padding: 32px 22px; text-align: center; margin-top: 14px; }
+.empty-title{ font-size: 17px; font-weight: 800; }
+.empty-text{ margin-top: 8px; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+.empty .btn{ margin-top: 16px; }
+
+/* 근거·설정 */
+.papers{ display: flex; flex-direction: column; }
+.paper{ padding: 18px 0; }
+.paper:first-child{ padding-top: 4px; }
+.paper + .paper{ border-top: 1px solid var(--line); }
+.paper-meta{ font-size: 13px; font-weight: 600; color: var(--accent-strong); }
+.paper-title{ margin-top: 6px; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.4; text-wrap: balance; }
+.paper-by{ margin-top: 6px; font-size: 13px; line-height: 1.5; color: var(--ink-3); }
+.paper-find{ margin-top: 8px; font-size: 15px; line-height: 1.6; text-wrap: pretty; }
+.paper-app{ margin-top: 6px; font-size: 14px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
+.paper-app b{ color: var(--accent-strong); }
+.paper a{ display: inline-flex; align-items: center; min-height: 32px; margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--accent-strong); text-decoration: underline; text-underline-offset: 3px; }
+.oss{ display: flex; flex-direction: column; gap: 12px; }
+.oss li{ font-size: 14px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
+.oss b{ color: var(--ink); }
+.oss a, .dlg-body a{ font-weight: 700; color: var(--accent-strong); text-decoration: underline; text-underline-offset: 3px; }
+.oss + .btn{ margin-top: 16px; }
+
+/* 하단 탭 바 */
+.tabbar{
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  background: rgba(255, 255, 255, .97); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar-in{ display: grid; grid-template-columns: repeat(4, 1fr); max-width: 560px; margin: 0 auto; }
+.tab{
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: 62px; padding: 6px 4px 8px; border: 0; background: transparent;
+  color: var(--ink-3); font-size: 12px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em;
+  transition: color 160ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.tab svg{ width: 23px; height: 23px; }
+.tab.is-active{ color: var(--accent-strong); }
+.tab.is-active svg{ color: var(--accent); }
+.tab:active{ transform: scale(.96); }
+
+/* 토스트 */
+.toast{
+  position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 70;
+  transform: translate(-50%, 12px); max-width: calc(100vw - 32px);
+  padding: 12px 18px; border-radius: 14px; background: #191F28; color: #fff;
+  font-size: 14px; font-weight: 600; line-height: 1.4; text-align: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out);
+}
+.toast.show{ opacity: 1; transform: translate(-50%, 0); }
+
+/* 상세 다이얼로그 */
+.dlg{
+  width: min(680px, calc(100vw - 32px)); max-height: min(86dvh, 780px);
+  border: 0; border-radius: 22px; padding: 0; background: var(--surface); color: var(--ink);
+  box-shadow: 0 24px 64px rgba(16, 24, 40, .24);
+}
+.dlg[open]{ display: flex; flex-direction: column; animation: dlgIn 240ms var(--ease-out); }
+.dlg::backdrop{ background: var(--overlay); }
+@keyframes dlgIn{ from{ opacity: 0; transform: scale(.96); } to{ opacity: 1; transform: none; } }
+.dlg-head{ display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px 10px 22px; flex-shrink: 0; }
+.dlg-head h2{ font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+.icon-btn{ display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 12px; background: var(--surface-2); color: var(--ink-2); flex-shrink: 0; }
+.dlg-body{ flex: 1; min-height: 0; overflow: auto; padding: 4px 22px 24px; }
+.dlg-h{ font-size: 16px; font-weight: 800; margin-top: 18px; }
+.dlg-h:first-child{ margin-top: 4px; }
+.dlg-body p{ margin-top: 8px; font-size: 14px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
+.dlg-body ul{ margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+.dlg-body li{ position: relative; padding-left: 14px; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+.dlg-body li::before{ content: ""; position: absolute; left: 2px; top: 8px; width: 5px; height: 5px; border-radius: 50%; background: var(--sky); }
+.oss-detail{ margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.oss-detail:first-of-type{ border-top: 0; padding-top: 0; }
+.oss-detail h4{ font-size: 15px; font-weight: 800; }
+.oss-detail h4 span{ font-weight: 600; color: var(--ink-3); font-size: 13px; margin-left: 4px; }
+
+/* 데스크톱 */
+@media (min-width: 720px){
+  .card{ padding: 26px 26px; }
+  .part-grid{ grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .filter-grid{ grid-template-columns: 1.4fr 1fr; }
+  .brand{ font-size: 18px; }
+}
+@media (min-width: 860px){
+  .topnav{ display: flex; }
+  .appbar-link{ margin-left: 4px; }
+  .tabbar{ display: none; }
+  main{ padding-bottom: 64px; }
+  .toast{ bottom: 32px; }
+  .panel-title{ font-size: 30px; }
+}
+@media (max-width: 520px){
+  .photo-actions .btn, .verdict-actions .btn, .houseon-actions .btn, .row-actions .btn, .empty .btn{ flex: 1 1 100%; }
+  .pct-value{ font-size: 36px; }
+}
+@media (hover: hover) and (pointer: fine){
+  .btn-primary:hover{ background: var(--accent-strong); }
+  .btn-quiet:hover{ background: #E4EAF0; }
+  .part-btn:hover{ background: #E6ECF2; }
+  .part-btn.is-active:hover{ background: var(--accent-tint); }
+  .pill span:hover{ background: #E6ECF2; }
+  .pill input:checked + span:hover{ background: var(--accent-tint); }
+  .nav-item:hover{ color: var(--accent-strong); }
+  .nav-item.is-active:hover{ color: #fff; }
+  .tab:hover{ color: var(--accent-strong); }
+  .paper a:hover, .oss a:hover, .dlg-body a:hover{ color: var(--accent); }
+}
+@media (prefers-reduced-motion: reduce){
+  .skip{ transition-property: top; }
+  .btn, .part-btn, .pill span, .nav-item, .tab, .switch{ transition-property: background-color, color, border-color, opacity; }
+  .btn:active, .part-btn:active, .nav-item:active, .tab:active{ transform: none; }
+  .dlg[open]{ animation: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="appbar">
+  <div class="appbar-in">
+    <a class="brand" href="./" aria-label="에어컨 곰팡이 살펴보기 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="8" rx="2.6" stroke="currentColor" stroke-width="1.9"/>
+          <path d="M7 9.2h10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          <path d="M6.5 17.6c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 2-1.2 3-.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand-name">에어컨 곰팡이 살펴보기</span>
+    </a>
+    <nav class="topnav" aria-label="주요 화면">
+      <button class="nav-item is-active" type="button" data-tab="check" aria-current="page">살펴보기</button>
+      <button class="nav-item" type="button" data-tab="care">관리·세척</button>
+      <button class="nav-item" type="button" data-tab="history">점검 이력</button>
+      <button class="nav-item" type="button" data-tab="about">근거·설정</button>
+    </nav>
+    <a class="appbar-link" href="https://hakmin0509.github.io/ac-mold-check/intro.html">소개</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ══ 살펴보기 ══ -->
+  <section class="panel" id="panel-check" aria-labelledby="h-check">
+    <header class="panel-head">
+      <h1 class="panel-title" id="h-check">에어컨 곰팡이 살펴보기</h1>
+      <p class="panel-lead">부위를 고르고 사진 한 장을 찍으면 기기 안에서 의심 영역을 표시하고, 증상과 합쳐 1~5단계로 정리합니다. 사진은 서버로 보내지 않습니다.</p>
+    </header>
+
+    <!-- 부위 선택 -->
+    <div class="card" id="partCard">
+      <h2 class="card-title">어디를 살펴볼까요?</h2>
+      <div class="part-grid" role="group" aria-label="에어컨 부위 선택">
+        <button class="part-btn is-active" type="button" data-part="vent" aria-pressed="true">
+          <span class="part-name">토출구·날개</span>
+          <span class="part-sub">바람이 나오는 날개와 앞면</span>
+        </button>
+        <button class="part-btn" type="button" data-part="blower" aria-pressed="false">
+          <span class="part-name">송풍팬(블로어)</span>
+          <span class="part-sub">안쪽 회전 날개. 가장 많이 오염됩니다</span>
+        </button>
+        <button class="part-btn" type="button" data-part="coil" aria-pressed="false">
+          <span class="part-name">열교환기(핀)</span>
+          <span class="part-sub">알루미늄 주름 핀</span>
+        </button>
+        <button class="part-btn" type="button" data-part="filter" aria-pressed="false">
+          <span class="part-name">필터</span>
+          <span class="part-sub">먼지 거름망</span>
+        </button>
+      </div>
+      <p class="tip">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.9"/><path d="M12 11v5.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.2" fill="currentColor"/></svg>
+        <span id="partTipText">토출구 날개를 살짝 열고, 바람이 나오는 안쪽을 비스듬히 찍으세요. 검은 점이 보이면 날개 안쪽까지 비춰 주세요.</span>
+      </p>
+    </div>
+
+    <!-- 사진 -->
+    <div class="card" id="photoCard">
+      <h2 class="card-title">사진으로 의심 영역 보기</h2>
+      <p class="card-note">폰 플래시를 켜고 20~30cm 거리에서 어두운 안쪽을 찍으세요.</p>
+      <div class="photo-actions">
+        <label class="btn btn-primary file-btn" for="photoInput">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 016.5 6h1.2l1-1.6h4.6l1 1.6h1.2A2.5 2.5 0 0118 8.5V17a2 2 0 01-2 2H6a2 2 0 01-2-2V8.5z" transform="translate(1 0)" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.2" stroke="currentColor" stroke-width="1.9"/></svg>
+          사진 찍기 · 고르기
+        </label>
+        <input class="sr-only" type="file" id="photoInput" accept="image/*" capture="environment">
+        <button class="btn btn-quiet" type="button" id="sampleCleanBtn">예시: 깨끗한 날개</button>
+        <button class="btn btn-quiet" type="button" id="sampleDirtyBtn">예시: 곰팡이 점박이 송풍팬</button>
+      </div>
+      <div class="stage" id="stage">
+        <p class="stage-empty" id="stageEmpty">아직 사진이 없어요. 직접 찍거나 예시 사진으로 먼저 해 보세요.</p>
+        <canvas id="photoCanvas" hidden aria-label="선택한 사진과 의심 영역 표시"></canvas>
+      </div>
+      <div class="photo-meta" id="photoMeta" hidden>
+        <div>
+          <p class="pct-label">의심 영역 비율 (추정)</p>
+          <p class="pct-value"><span id="pctValue">0.0</span><span class="unit">%</span></p>
+          <p class="pct-sub" id="pctSub">의심 반점 0곳</p>
+        </div>
+        <div class="photo-tools">
+          <label class="switch"><input type="checkbox" id="overlayToggle" checked><span>의심 부위 표시</span></label>
+          <button class="btn btn-quiet btn-sm" type="button" id="clearPhotoBtn">사진 지우기</button>
+        </div>
+      </div>
+      <p class="fine">사진 전체에서 주변보다 어둡고 밝기 차가 큰 부분을 골라낸 추정치입니다. 의학적·공인 진단이 아닙니다.</p>
+    </div>
+
+    <!-- 증상 체크 -->
+    <div class="card" id="symptomCard">
+      <h2 class="card-title">증상 체크</h2>
+      <fieldset class="field">
+        <legend class="q-label">에어컨 종류</legend>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="acType" value="wall" checked><span>벽걸이</span></label>
+          <label class="pill"><input type="radio" name="acType" value="stand"><span>스탠드</span></label>
+          <label class="pill"><input type="radio" name="acType" value="system"><span>시스템(천장형)</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="field">
+        <legend class="q-label">사용 연식</legend>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="acAge" value="1to2" checked><span>1~2년</span></label>
+          <label class="pill"><input type="radio" name="acAge" value="3to5"><span>3~5년</span></label>
+          <label class="pill"><input type="radio" name="acAge" value="6plus"><span>6년 이상</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="field">
+        <legend class="q-label">마지막 전문 세척</legend>
+        <div class="pills">
+          <label class="pill"><input type="radio" name="acClean" value="within1" checked><span>1년 이내</span></label>
+          <label class="pill"><input type="radio" name="acClean" value="1to2"><span>1~2년 전</span></label>
+          <label class="pill"><input type="radio" name="acClean" value="none"><span>모름·안 함</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="field">
+        <legend class="q-label">해당하는 증상이 있나요? (여러 개 선택)</legend>
+        <div class="checks">
+          <label class="check"><input type="checkbox" name="sym" value="smell"><span class="check-text"><b>쿰쿰한 곰팡이 냄새</b><span class="check-sub">에어컨을 켤 때 쉰 냄새가 난다</span></span></label>
+          <label class="check"><input type="checkbox" name="sym" value="visible"><span class="check-text"><b>검은 점·먼지 뭉침 보임</b><span class="check-sub">토출구·날개에 검은 점이나 먼지가 보인다</span></span></label>
+          <label class="check"><input type="checkbox" name="sym" value="damp"><span class="check-text"><b>집에 결로·습기 많음</b><span class="check-sub">창문에 물방울이 맺히거나 집이 습하다</span></span></label>
+          <label class="check"><input type="checkbox" name="sym" value="sensitive"><span class="check-text"><b>호흡기 예민·어린이·어르신 거주</b><span class="check-sub">기침·재채기가 잦거나 예민한 가족이 있다</span></span></label>
+        </div>
+      </fieldset>
+      <div class="field">
+        <label class="q-label" for="memoInput">메모</label>
+        <textarea class="textarea" id="memoInput" rows="2" placeholder="예: 거실 벽걸이, 켜면 첫 5분이 특히 쉰 냄새"></textarea>
+        <div class="memo-row">
+          <button class="btn btn-quiet btn-sm" type="button" id="sttBtn" aria-pressed="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3" stroke="currentColor" stroke-width="1.9"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            <span class="stt-label">말로 적기</span>
+          </button>
+          <p class="memo-status" id="sttStatus" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 판정 -->
+    <div class="card" id="resultCard">
+      <h2 class="card-title">오염 단계 판정</h2>
+      <div id="resultEmpty">
+        <p class="card-note">사진 분석과 증상 체크를 마친 뒤 아래 버튼을 누르면 1~5단계 판정이 나옵니다. 증상만 있어도 판정할 수 있습니다.</p>
+        <button class="btn btn-primary" type="button" id="judgeBtn">오염 단계 판정하기</button>
+      </div>
+      <div id="resultBox" hidden>
+        <div class="verdict">
+          <div class="verdict-top">
+            <p class="level-badge is-warn" id="levelBadge"><span class="lvl-word">Level</span> <span id="levelNum">3</span></p>
+            <p class="level-title" id="levelTitle">자가 세척 필요</p>
+          </div>
+          <ol class="level-meter is-warn" id="levelMeter" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
+          <p class="score-line">오염 점수 <b id="scoreValue">0</b> / 70</p>
+          <p class="verdict-summary" id="verdictSummary"></p>
+          <ul class="reasons" id="reasonsList"></ul>
+          <p class="fine">참고용 추정치이며 의학적·공인 진단이 아닙니다. 곰팡이 여부는 현장 점검으로 확인하세요.</p>
+          <div class="verdict-actions">
+            <button class="btn btn-primary" type="button" id="saveRecordBtn">이 결과 저장하기</button>
+            <button class="btn btn-quiet" type="button" id="toCareBtn">관리·세척 방법 보기</button>
+          </div>
+          <p class="save-note" id="saveNote" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 하우스온 -->
+    <div class="card houseon" id="houseonCard">
+      <h2 class="card-title">하우스온(House On) 점검·상담 연결</h2>
+      <p class="card-note">에어컨 분해 고압 세척, 베란다 곰팡이 제거, 하수구 클리닝을 하는 하우스온입니다. 판정 결과를 그대로 보내면 상담이 빠릅니다.</p>
+      <div class="houseon-actions">
+        <a class="btn btn-primary" href="https://hakmin0509.github.io/houseon/" target="_blank" rel="noopener noreferrer">하우스온 홈페이지 열기</a>
+        <button class="btn btn-quiet" type="button" id="copyReportBtn">결과 텍스트 복사 (카톡용)</button>
+        <button class="btn btn-quiet" type="button" id="savePngBtn">요약 이미지 저장 (1080×1350)</button>
+      </div>
+      <p class="save-note" id="houseonNote" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- ══ 관리·세척 ══ -->
+  <section class="panel" id="panel-care" aria-labelledby="h-care" hidden>
+    <header class="panel-head">
+      <h2 class="panel-title" id="h-care">관리·세척</h2>
+      <p class="panel-lead">판정 단계에 따라 자가 관리와 전문 세척을 나눕니다. 아래 루틴은 오늘 한 것만 체크해 두면 내일 다시 시작합니다.</p>
+    </header>
+
+    <div class="card level-banner" id="careBanner">
+      <p class="banner-label">지금 단계</p>
+      <p class="banner-level" id="careBannerText">아직 판정 전이에요</p>
+      <p class="banner-sub" id="careBannerSub">살펴보기 탭에서 사진과 증상을 넣고 판정하면 여기에 맞는 안내가 표시됩니다.</p>
+      <button class="btn btn-quiet btn-sm" type="button" id="careGoBtn" data-goto="check">살펴보기로 가기</button>
+    </div>
+
+    <div class="card" id="selfCareCard">
+      <div class="card-head-row">
+        <h3 class="card-title">자가 관리 루틴</h3>
+        <span class="tag tag-ok">Level 1~2</span>
+      </div>
+      <p class="card-note">가벼운 단계에서 충분한 관리입니다. 오늘 한 항목을 체크해 두세요.</p>
+      <ul class="routine" id="routineList">
+        <li><label class="check"><input type="checkbox" data-routine="filter"><span class="check-text"><b>필터 꺼내 물세척</b><span class="check-sub">미지근한 물에 헹구고 그늘에서 말립니다. 한 달에 한 번.</span></span></label></li>
+        <li><label class="check"><input type="checkbox" data-routine="dry"><span class="check-text"><b>에어컨 끄기 전 송풍 30분</b><span class="check-sub">사용 후 송풍으로 내부 물기를 말립니다.</span></span></label></li>
+        <li><label class="check"><input type="checkbox" data-routine="humidity"><span class="check-text"><b>실내 습도 45~55% 유지</b><span class="check-sub">고온다습하면 4~5일 만에 진균이 크게 늘어납니다.</span></span></label></li>
+        <li><label class="check"><input type="checkbox" data-routine="vent"><span class="check-text"><b>사용 후 10분 환기</b><span class="check-sub">냄새가 남으면 창문을 열어 실내 공기를 바꿉니다.</span></span></label></li>
+        <li><label class="check"><input type="checkbox" data-routine="dust"><span class="check-text"><b>토출구 날개 먼지 닦기</b><span class="check-sub">부드러운 마른 천으로 가볍게 닦습니다.</span></span></label></li>
+      </ul>
+      <p class="routine-progress" id="routineProgress">오늘 0 / 5 완료</p>
+    </div>
+
+    <div class="card" id="proCareCard">
+      <div class="card-head-row">
+        <h3 class="card-title">전문 분해 세척 기준</h3>
+        <span class="tag tag-bad">Level 3~5</span>
+      </div>
+      <p class="warn-box">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4.5l8.5 15h-17l8.5-15z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 10v4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1.1" fill="currentColor"/></svg>
+        <span><b>송풍팬·열교환기 안쪽에 락스나 시중 스프레이를 직접 뿌리지 마세요.</b> 알루미늄 핀 부식과 약품 잔여 위험이 있고, 공조기 진균은 약한 살균과 송풍만으로는 충분히 없어지지 않습니다.</span>
+      </p>
+      <h4 class="sub-title">이럴 땐 전문 세척을 받으세요</h4>
+      <ul class="ticks">
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>쿰쿰한 냄새</b>가 켤 때마다 난다.</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>토출구·날개에 <b>검은 점</b>이 보인다.</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>사용 6년 이상</b>인데 분해 세척 이력이 없다. (1,006명 조사에서 6년 이상 사용과 결로가 주요 위험 요인)</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>아이·어르신·<b>호흡기 예민한 가족</b>이 있다.</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>사진의 <b>의심 영역이 6% 이상</b>으로 나왔다.</li>
+      </ul>
+      <h4 class="sub-title">전문 세척 때 확인할 것</h4>
+      <ul class="ticks">
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>송풍팬·열교환기까지 분해</b>하는지</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>고압 세척</b>으로 진행하는지 (전문 고압 세척 후 곰팡이 99.4~99.7% 감소)</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>세척 뒤 <b>약품 헹굼과 충분한 건조</b>를 하는지</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>세척 8주 뒤에도 실내 부유 진균이 84~92% 줄어드는지 (Garrison 1993)</li>
+      </ul>
+      <div class="row-actions">
+        <a class="btn btn-primary" href="https://hakmin0509.github.io/houseon/" target="_blank" rel="noopener noreferrer">하우스온 상담 · 홈페이지 열기</a>
+      </div>
+    </div>
+
+    <div class="card" id="filterCard">
+      <h3 class="card-title">필터 세척일 알림</h3>
+      <p class="card-note">마지막으로 필터를 씻은 날과 주기를 넣으면 다음 세척일을 세고, 캘린더 알림 파일(.ics)로 저장합니다.</p>
+      <div class="filter-grid" style="margin-top:16px">
+        <div class="field">
+          <label class="q-label" for="filterDate">마지막으로 필터를 씻은 날</label>
+          <input class="input" type="date" id="filterDate">
+        </div>
+        <div class="field">
+          <label class="q-label" for="filterCycle">주기</label>
+          <select class="select" id="filterCycle">
+            <option value="14">2주마다</option>
+            <option value="30" selected>1개월마다</option>
+            <option value="60">2개월마다</option>
+            <option value="90">3개월마다</option>
+          </select>
+        </div>
+      </div>
+      <div class="next-line">
+        <p class="next-label">다음 필터 세척일</p>
+        <p class="next-date" id="nextFilterDate">날짜를 넣어 주세요</p>
+        <p class="next-dday" id="nextFilterDday"></p>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-quiet" type="button" id="filterTodayBtn">오늘 씻었어요</button>
+        <button class="btn btn-primary" type="button" id="icsBtn">캘린더 알림 저장 (.ics)</button>
+      </div>
+      <p class="save-note" id="filterNote" role="status" aria-live="polite"></p>
+      <p class="fine">파일을 열어 캘린더에 추가하면 다음 세척일 세 번의 오전 9시에 알려 줍니다.</p>
+    </div>
+  </section>
+
+  <!-- ══ 점검 이력 ══ -->
+  <section class="panel" id="panel-history" aria-labelledby="h-history" hidden>
+    <header class="panel-head">
+      <h2 class="panel-title" id="h-history">점검 이력</h2>
+      <p class="panel-lead">저장한 점검 결과입니다. 기록과 사진은 이 기기의 브라우저에만 남습니다.</p>
+    </header>
+    <p class="result-line" id="historyCount" role="status" aria-live="polite"></p>
+    <div class="list" id="historyList"></div>
+    <div class="empty" id="historyEmpty" hidden>
+      <p class="empty-title">아직 점검 기록이 없어요</p>
+      <p class="empty-text">살펴보기 탭에서 사진과 증상을 넣고 판정한 뒤 저장하면 여기에 쌓입니다.</p>
+      <button class="btn btn-primary" type="button" data-goto="check">살펴보기로 가기</button>
+    </div>
+  </section>
+
+  <!-- ══ 근거·설정 ══ -->
+  <section class="panel" id="panel-about" aria-labelledby="h-about" hidden>
+    <header class="panel-head">
+      <h2 class="panel-title" id="h-about">근거·설정</h2>
+      <p class="panel-lead">기능을 고른 근거가 된 논문 6편과 참고한 오픈소스, 백업·초기화, 개인정보 안내입니다.</p>
+    </header>
+
+    <div class="card" id="papersCard">
+      <h3 class="card-title">논문 6편</h3>
+      <ul class="papers">
+        <li class="paper">
+          <p class="paper-meta">해외 논문 · Indoor Air · DOI 10.1155/2023/8984619</p>
+          <h4 class="paper-title">A Method to Evaluate and Eliminate Fungal Contamination in Household Air Conditioners</h4>
+          <p class="paper-by">Shiraishi et al. (2023) · Indoor Air</p>
+          <p class="paper-find">가정용 에어컨 부위별 오염을 조사했을 때 송풍팬이 가장 많이 오염되는 부위였고, 전문 고압 세척으로 곰팡이가 99.4~99.7% 줄었습니다.</p>
+          <p class="paper-app"><b>앱에 반영 · </b>송풍팬을 따로 찍도록 두고, Level 3 이상에서는 고압 세척을 권합니다.</p>
+          <a href="https://doi.org/10.1155/2023/8984619" target="_blank" rel="noopener noreferrer">DOI 10.1155/2023/8984619 열기</a>
+        </li>
+        <li class="paper">
+          <p class="paper-meta">해외 논문 · PMID 36437655</p>
+          <h4 class="paper-title">Moldy odor from air conditioners in the residences of Japanese participants with and without asthma</h4>
+          <p class="paper-by">Okada et al. (2022) · 1,006명 설문</p>
+          <p class="paper-find">성인 1,006명 중 37.1%가 에어컨에서 곰팡이 냄새를 느꼈고, 결로가 있는 집과 6년 이상 사용한 에어컨에서 더 흔했습니다.</p>
+          <p class="paper-app"><b>앱에 반영 · </b>곰팡이 냄새, 사용 연식 6년 이상, 집의 결로·습기를 점수에 넣습니다.</p>
+          <a href="https://pubmed.ncbi.nlm.nih.gov/36437655/" target="_blank" rel="noopener noreferrer">PubMed 36437655 열기</a>
+        </li>
+        <li class="paper">
+          <p class="paper-meta">해외 논문 · PMC7501501</p>
+          <h4 class="paper-title">Dust accumulated fungi in air-conditioning system: Findings based on field and laboratory experiments</h4>
+          <p class="paper-by">Liu et al. (2020) · Building Simulation 14(3), 793–811</p>
+          <p class="paper-find">고온다습한 조건에서 에어컨에 쌓인 먼지 속 진균이 4~5일 만에 빠르게 늘었고, 상대습도 45~55% 관리가 중요했습니다.</p>
+          <p class="paper-app"><b>앱에 반영 · </b>자가 관리 루틴에 실내 습도 45~55% 유지와 사용 후 송풍 건조를 넣었습니다.</p>
+          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7501501/" target="_blank" rel="noopener noreferrer">PMC7501501 열기</a>
+        </li>
+        <li class="paper">
+          <p class="paper-meta">해외 논문 · PMID 8267249</p>
+          <h4 class="paper-title">Effect of heating-ventilation-air conditioning system sanitation on airborne fungal populations in residential environments</h4>
+          <p class="paper-by">Garrison et al. (1993) · 주택 공조기 세척 전후 8주 추적</p>
+          <p class="paper-find">주택 공조기를 전문 업체가 세척한 뒤 실내 부유 진균이 8주가 지난 뒤에도 84~92% 줄어 있었습니다.</p>
+          <p class="paper-app"><b>앱에 반영 · </b>전문 세척 효과가 오래 간다는 근거로, 확인 체크리스트에 8주 추적 결과를 넣었습니다.</p>
+          <a href="https://pubmed.ncbi.nlm.nih.gov/8267249/" target="_blank" rel="noopener noreferrer">PubMed 8267249 열기</a>
+        </li>
+        <li class="paper">
+          <p class="paper-meta">국내 논문 · 한국미생물학회지 · DBpia NODE02108760</p>
+          <h4 class="paper-title">가정용 에어컨 필터와 열교환기의 미생물 오염 조사</h4>
+          <p class="paper-by">홍성갑 외 (2003) · 1,322명 대상 조사</p>
+          <p class="paper-find">조사 대상 가정의 필터 66%, 열교환기 82%가 제대로 세척되지 않은 상태였습니다.</p>
+          <p class="paper-app"><b>앱에 반영 · </b>필터·열교환기 부위를 따로 고르게 하고, 필터 세척일 알림을 붙였습니다.</p>
+          <a href="https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE02108760" target="_blank" rel="noopener noreferrer">DBpia NODE02108760 열기</a>
+        </li>
+        <li class="paper">
+          <p class="paper-meta">국내 논문 · 한양대 · PMC8813195</p>
+          <h4 class="paper-title">Inactivation of airborne microbial contaminants by a heat-pump-driven liquid-desiccant air-conditioning system</h4>
+          <p class="paper-by">이재희 외 (2022) · Journal of Building Engineering 50, 104157</p>
+          <p class="paper-find">공조기에서 나온 진균은 일반 세균보다 제거 내성이 강해, 약한 송풍이나 가벼운 살균만으로는 충분하지 않았습니다.</p>
+          <p class="paper-app"><b>앱에 반영 · </b>Level 3 이상에서는 약품 분사 대신 전문 분해 고압 세척을 안내합니다.</p>
+          <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8813195/" target="_blank" rel="noopener noreferrer">PMC8813195 열기</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card" id="ossCard">
+      <h3 class="card-title">참고한 오픈소스</h3>
+      <ul class="oss">
+        <li><b>Abimmmm/mold-s</b>(MIT) · 폰 사진 한 장으로 곰팡이 의심 영역을 신뢰도·면적 비율과 함께 표시하고 짧은 처리 안내를 붙이는 흐름을 참고했습니다. <a href="https://github.com/Abimmmm/mold-s" target="_blank" rel="noopener noreferrer">GitHub에서 보기</a></li>
+        <li><b>Ekagraj/Inspecto</b>(MIT) · 브라우저 안에서만 사진을 분석하고 "업로드 없음, 공인 점검 아님"을 밝히는 구조를 참고했습니다. <a href="https://github.com/Ekagraj/Inspecto" target="_blank" rel="noopener noreferrer">GitHub에서 보기</a></li>
+        <li><b>zixin711/spain_detection</b> · 곰팡이 의심도를 L1~L5 단계와 근거 범위로 내고, 먼지·물때를 오탐 후보로 두는 설계를 참고했습니다. <a href="https://github.com/zixin711/spain_detection" target="_blank" rel="noopener noreferrer">GitHub에서 보기</a></li>
+      </ul>
+      <button class="btn btn-quiet" type="button" id="ossDetailBtn">오픈소스·분석 방법 상세 보기</button>
+    </div>
+
+    <div class="card" id="backupCard">
+      <h3 class="card-title">백업과 초기화</h3>
+      <p class="card-note">점검 이력과 설정을 JSON 파일로 받아 두거나 다른 기기에서 불러옵니다. 사진은 JSON에 들어가지 않습니다.</p>
+      <div class="row-actions">
+        <button class="btn btn-quiet" type="button" id="exportBtn">JSON 내보내기</button>
+        <label class="btn btn-quiet file-btn" for="importInput">JSON 불러오기</label>
+        <input class="sr-only" type="file" id="importInput" accept="application/json,.json">
+        <button class="btn btn-quiet btn-danger" type="button" id="resetAllBtn">전체 초기화</button>
+      </div>
+      <p class="save-note" id="backupNote" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="card" id="privacyCard">
+      <h3 class="card-title">개인정보와 한계</h3>
+      <ul class="ticks">
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>사진은 기기 안에서만</b> 계산합니다. 사진을 서버로 보내지 않고, 로그인이나 가입도 없습니다.</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>사진은 <b>IndexedDB</b>에, 이력·설정은 <b>localStorage</b>에 둡니다. 브라우저의 사이트 데이터를 지우면 함께 사라지니 오래 둘 기록은 JSON으로 백업하세요.</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>사진 분석은 참고용 추정치</b>입니다. 밝기와 주변 대비로 어두운 반점을 찾는 방식이라 곰팡이가 아닌 먼지·그림자도 잡힐 수 있고, 의학적·공인 진단이 아닙니다.</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>말로 적기</b>는 브라우저의 음성 인식 기능을 씁니다. 크롬·삼성 인터넷에서는 음성이 브라우저 회사의 인식 서비스로 전달될 수 있습니다.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabbar" aria-label="하단 탭">
+  <div class="tabbar-in">
+    <button class="tab is-active" type="button" data-tab="check" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.9"/><path d="M16 16l4.2 4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M9 11h4M11 9v4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      <span>살펴보기</span>
+    </button>
+    <button class="tab" type="button" data-tab="care">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="8" rx="2.6" stroke="currentColor" stroke-width="1.9"/><path d="M7 8.5h10" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M6.5 17c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 2-1.2 3-.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      <span>관리·세척</span>
+    </button>
+    <button class="tab" type="button" data-tab="history">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 107.5-7.5A7.6 7.6 0 006 7.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M5 3.8v3.6h3.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8.5V12l2.6 1.6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>점검 이력</span>
+    </button>
+    <button class="tab" type="button" data-tab="about">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5.5A2 2 0 017 3.5h10v15H7a2 2 0 00-2 2v-15z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M5 18.5a2 2 0 012-2h10v4H7a2 2 0 01-2-2z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9.5 8h4.5M9.5 11h3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      <span>근거·설정</span>
+    </button>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="evidenceDialog" class="dlg" aria-labelledby="dlgTitle">
+  <div class="dlg-head">
+    <h2 id="dlgTitle">오픈소스와 사진 분석 방법</h2>
+    <button class="icon-btn" type="button" id="dlgClose" aria-label="닫기">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="dlg-body">
+    <h3 class="dlg-h">사진 분석 방법</h3>
+    <p>사진은 기기의 캔버스(Canvas)에서만 처리합니다. 긴 쪽 320px로 줄인 뒤 픽셀마다 밝기(휘도)를 계산하고, 주변 평균보다 눈에 띄게 어두운 부분을 골라냅니다.</p>
+    <ul>
+      <li>밝기 115 미만이면서, 반경 약 7px 주변 평균보다 20 이상 어두운 픽셀을 의심 픽셀로 표시합니다.</li>
+      <li>가까운 의심 픽셀을 한 덩어리로 묶어 반점(연결 요소)을 만들고, 3px 이상인 덩어리만 셉니다.</li>
+      <li>의심 영역 비율(%)은 의심 픽셀 수를 전체 픽셀 수로 나눈 값이고, 덩어리마다 빨간 상자로 위치를 표시합니다.</li>
+      <li>오염 점수는 사진 비율(최대 30) + 사용 연식(최대 8) + 마지막 전문 세척(최대 10) + 증상 4가지(최대 22), 합계 70점을 5단계로 나눕니다.</li>
+      <li>그림자, 먼지, 어두운 배경도 반점으로 잡힐 수 있어 결과는 참고용 추정치이며 의학적·공인 진단이 아닙니다.</li>
+    </ul>
+    <h3 class="dlg-h">참고한 오픈소스</h3>
+    <div class="oss-detail">
+      <h4>Abimmmm/mold-s <span>MIT · Flutter</span></h4>
+      <p>폰 사진 한 장으로 벽의 곰팡이 의심 영역을 신뢰도·면적 비율과 함께 보여 주고, 짧은 처리 안내와 저장 기록을 붙이는 화면 흐름을 참고했습니다. 원래는 별도 서버의 객체 탐지 모델을 쓰지만, 이 앱은 모델 없이 브라우저 픽셀 분석만으로 같은 흐름을 만듭니다.</p>
+      <a href="https://github.com/Abimmmm/mold-s" target="_blank" rel="noopener noreferrer">github.com/Abimmmm/mold-s</a>
+    </div>
+    <div class="oss-detail">
+      <h4>Ekagraj/Inspecto <span>MIT · 브라우저 분석</span></h4>
+      <p>사진을 서버에 올리지 않고 브라우저 안에서 분석하며, 결과 화면에 "업로드 없음"과 "공인 점검이 아님"을 함께 밝히는 구조를 참고했습니다. 사진 한 장으로 의심 부위를 표시하고 면적을 재는 방식을 따랐습니다.</p>
+      <a href="https://github.com/Ekagraj/Inspecto" target="_blank" rel="noopener noreferrer">github.com/Ekagraj/Inspecto</a>
+    </div>
+    <div class="oss-detail">
+      <h4>zixin711/spain_detection <span>라이선스 표기 없음 · 구조만 참고</span></h4>
+      <p>곰팡이 의심도를 L1~L5 단계로 내고, 결과에 근거를 함께 적으며, 먼지·물때처럼 곰팡이가 아닌 것을 오탐 후보로 두는 설계를 참고했습니다. 코드는 가져오지 않았고 단계 구분과 근거 표시 방식만 따랐습니다.</p>
+      <a href="https://github.com/zixin711/spain_detection" target="_blank" rel="noopener noreferrer">github.com/zixin711/spain_detection</a>
+    </div>
+    <p>세 저장소 모두 화면 구성과 기능 흐름만 참고했으며 코드는 가져오지 않았습니다. 사진 분석은 별도의 학습 모델이 아니라 기기 안 픽셀 휴리스틱입니다.</p>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORE_KEY = 'acmold.v1';
+  var DB_NAME = 'ac-mold-check';
+  var DB_STORE = 'photos';
+  var MAX_HISTORY = 30;
+  var WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  var HOUSEON_URL = 'https://hakmin0509.github.io/houseon/';
+
+  var PARTS = {
+    vent: { label: '토출구·날개' },
+    blower: { label: '송풍팬(블로어)' },
+    coil: { label: '열교환기(핀)' },
+    filter: { label: '필터' }
+  };
+  var PART_TIPS = {
+    vent: '토출구 날개를 살짝 열고, 바람이 나오는 안쪽을 비스듬히 찍으세요. 검은 점이 보이면 날개 안쪽까지 비춰 주세요.',
+    blower: '전원을 끄고, 가운데 회전 날개가 보이도록 플래시를 비춰 찍으세요. 송풍팬은 에어컨에서 가장 많이 오염되는 부위입니다.',
+    coil: '앞 커버를 연 뒤 알루미늄 핀 사이에 검은 점이 있는지 가까이에서 찍으세요. 핀은 날카로우니 손을 조심하세요.',
+    filter: '필터를 꺼낸 뒤 밝은 곳에서 펼쳐 찍으세요. 먼지가 하얗게 덮였는지, 검은 점이 있는지 봅니다.'
+  };
+  var LEVELS = {
+    1: { title: '양호', cls: 'ok', care: 'self', summary: '지금은 양호한 편입니다. 필터 물세척과 사용 후 송풍 건조 루틴이면 충분합니다.' },
+    2: { title: '관찰 필요', cls: 'ok', care: 'self', summary: '가벼운 오염 신호가 있습니다. 필터를 씻고 사용 후 건조와 습도 관리를 지켜 보세요.' },
+    3: { title: '자가 세척 필요', cls: 'warn', care: 'pro', summary: '자가 관리만으로는 부족할 수 있습니다. 필터를 씻고, 송풍팬·열교환기 안쪽은 전문 세척을 견적해 보세요.' },
+    4: { title: '전문 세척 권장', cls: 'bad', care: 'pro', summary: '전문 세척을 권장합니다. 송풍팬·열교환기 안쪽에 약품을 직접 뿌리지 말고 분해 고압 세척을 받으세요.' },
+    5: { title: '전문 분해 세척 강력 권장', cls: 'bad', care: 'pro', summary: '전문 분해 세척을 강력히 권장합니다. 냄새와 검은 점이 이어지면 사용을 줄이고 바로 점검을 받으세요.' }
+  };
+  var SYMS = {
+    smell: { label: '쿰쿰한 곰팡이 냄새', score: 8 },
+    visible: { label: '검은 점·먼지 뭉침 보임', score: 6 },
+    damp: { label: '집에 결로·습기 많음', score: 4 },
+    sensitive: { label: '호흡기 예민·어린이·어르신 거주', score: 4 }
+  };
+  var AGE = {
+    '1to2': { label: '1~2년', score: 0 },
+    '3to5': { label: '3~5년', score: 4 },
+    '6plus': { label: '6년 이상', score: 8 }
+  };
+  var CLEAN = {
+    within1: { label: '1년 이내', score: 0 },
+    '1to2': { label: '1~2년 전', score: 6 },
+    none: { label: '모름·안 함', score: 10 }
+  };
+  var ACTYPE = { wall: '벽걸이', stand: '스탠드', system: '시스템(천장형)' };
+  var ROUTINE_IDS = ['filter', 'dry', 'humidity', 'vent', 'dust'];
+  var LEVEL_COLOR = { ok: '#047857', warn: '#B45309', bad: '#B42318' };
+  var PANELS = { check: 'panel-check', care: 'panel-care', history: 'panel-history', about: 'panel-about' };
+
+  var state = null;
+  var photo = { img: null, storageUrl: '', analysis: null, token: 0 };
+  var activeTab = 'check';
+  var dbPromise = null;
+  var toastTimer = null;
+  var stt = { rec: null, listening: false };
+
+  function $(id) { return document.getElementById(id); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function uid() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function ymd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function todayStr() { return ymd(new Date()); }
+  function isYmd(s) { return /^\d{4}-\d{2}-\d{2}$/.test(String(s || '')); }
+  function ymdToUtc(s) { var p = s.split('-'); return Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2])); }
+  function addDaysStr(base, n) {
+    var p = base.split('-'); var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    d.setDate(d.getDate() + n); return ymd(d);
+  }
+  function diffDays(fromStr, toStr) { return Math.round((ymdToUtc(toStr) - ymdToUtc(fromStr)) / 86400000); }
+  function fmtDateTime(iso) {
+    var d = new Date(iso); if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '. (' + WEEK[d.getDay()] + ') ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function fmtDateShort(iso) {
+    var d = new Date(iso); if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '. ' + pad2(d.getMonth() + 1) + '. ' + pad2(d.getDate()) + '.';
+  }
+  function ymdCompact(iso) { var d = new Date(iso); return '' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()); }
+
+  /* ── 상태 ───────────────────────────── */
+  function freshState() {
+    return {
+      history: [],
+      draft: { part: 'vent', acType: 'wall', acAge: '1to2', acClean: 'within1', syms: [], memo: '' },
+      care: { date: todayStr(), done: {} },
+      filter: { last: '', cycle: '30' },
+      current: null
+    };
+  }
+  function normalizeRec(raw) {
+    var r = raw && typeof raw === 'object' ? raw : {};
+    var lvl = Number(r.level); if (!(lvl >= 1 && lvl <= 5)) lvl = 1;
+    return {
+      id: typeof r.id === 'string' ? r.id : '',
+      at: typeof r.at === 'string' ? r.at : new Date().toISOString(),
+      part: PARTS[r.part] ? r.part : 'vent',
+      acType: ACTYPE[r.acType] ? r.acType : 'wall',
+      acAge: AGE[r.acAge] ? r.acAge : '1to2',
+      acClean: CLEAN[r.acClean] ? r.acClean : 'within1',
+      syms: Array.isArray(r.syms) ? r.syms.filter(function (k) { return !!SYMS[k]; }) : [],
+      memo: typeof r.memo === 'string' ? r.memo : '',
+      pct: typeof r.pct === 'number' && isFinite(r.pct) ? Math.round(r.pct * 10) / 10 : null,
+      clusterCount: Number(r.clusterCount) || 0,
+      score: Number(r.score) || 0,
+      level: lvl,
+      reasons: Array.isArray(r.reasons) ? r.reasons.map(String) : [],
+      hasPhoto: !!r.hasPhoto,
+      saved: !!r.saved
+    };
+  }
+  function loadState() {
+    var base = freshState();
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return base;
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== 'object') return base;
+      if (Array.isArray(d.history)) base.history = d.history.filter(function (r) { return r && typeof r === 'object'; }).map(normalizeRec).slice(0, MAX_HISTORY);
+      if (d.draft && typeof d.draft === 'object') {
+        if (PARTS[d.draft.part]) base.draft.part = d.draft.part;
+        if (ACTYPE[d.draft.acType]) base.draft.acType = d.draft.acType;
+        if (AGE[d.draft.acAge]) base.draft.acAge = d.draft.acAge;
+        if (CLEAN[d.draft.acClean]) base.draft.acClean = d.draft.acClean;
+        if (Array.isArray(d.draft.syms)) base.draft.syms = d.draft.syms.filter(function (k) { return !!SYMS[k]; });
+        if (typeof d.draft.memo === 'string') base.draft.memo = d.draft.memo.slice(0, 500);
+      }
+      if (d.care && d.care.date === todayStr() && d.care.done && typeof d.care.done === 'object') base.care = { date: d.care.date, done: d.care.done };
+      if (d.filter && typeof d.filter === 'object') {
+        base.filter.last = isYmd(d.filter.last) ? d.filter.last : '';
+        base.filter.cycle = ['14', '30', '60', '90'].indexOf(String(d.filter.cycle)) >= 0 ? String(d.filter.cycle) : '30';
+      }
+      if (d.current && typeof d.current === 'object' && d.current.level) base.current = normalizeRec(d.current);
+      return base;
+    } catch (e) { return base; }
+  }
+  function persist() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  /* ── IndexedDB (사진) ───────────────── */
+  function openDB() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise(function (resolve) {
+      try {
+        if (!('indexedDB' in window)) return resolve(null);
+        var rq = indexedDB.open(DB_NAME, 1);
+        rq.onupgradeneeded = function () { var db = rq.result; if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE); };
+        rq.onsuccess = function () { resolve(rq.result); };
+        rq.onerror = function () { resolve(null); };
+        rq.onblocked = function () { resolve(null); };
+      } catch (e) { resolve(null); }
+    });
+    return dbPromise;
+  }
+  function putPhoto(id, dataUrl) {
+    return openDB().then(function (db) {
+      if (!db) return false;
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).put(dataUrl, id);
+          tx.oncomplete = function () { resolve(true); };
+          tx.onerror = function () { resolve(false); };
+          tx.onabort = function () { resolve(false); };
+        } catch (e) { resolve(false); }
+      });
+    });
+  }
+  function getPhoto(id) {
+    return openDB().then(function (db) {
+      if (!db) return null;
+      return new Promise(function (resolve) {
+        try {
+          var rq = db.transaction(DB_STORE, 'readonly').objectStore(DB_STORE).get(id);
+          rq.onsuccess = function () { resolve(rq.result || null); };
+          rq.onerror = function () { resolve(null); };
+        } catch (e) { resolve(null); }
+      });
+    });
+  }
+  function deletePhoto(id) {
+    return openDB().then(function (db) {
+      if (!db) return;
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).delete(id);
+          tx.oncomplete = function () { resolve(); };
+          tx.onerror = function () { resolve(); };
+          tx.onabort = function () { resolve(); };
+        } catch (e) { resolve(); }
+      });
+    });
+  }
+  function clearPhotos() {
+    return openDB().then(function (db) {
+      if (!db) return;
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction(DB_STORE, 'readwrite');
+          tx.objectStore(DB_STORE).clear();
+          tx.oncomplete = function () { resolve(); };
+          tx.onerror = function () { resolve(); };
+          tx.onabort = function () { resolve(); };
+        } catch (e) { resolve(); }
+      });
+    });
+  }
+
+  /* ── 토스트·클립보드·다운로드 ────────── */
+  function toast(msg) {
+    var el = $('toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2800);
+  }
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return fallbackCopy(text); });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+  function downloadBlob(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+
+  /* ── 사진 분석 ───────────────────────── */
+  function roundRectPath(g, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r);
+    g.closePath();
+  }
+
+  function analyzeImage(img) {
+    var sw = img.naturalWidth || img.width || 0, sh = img.naturalHeight || img.height || 0;
+    if (!sw || !sh) return { pct: 0, count: 0, clusters: [], w: 0, h: 0 };
+    var maxSide = 320;
+    var k = Math.min(1, maxSide / Math.max(sw, sh));
+    var w = Math.max(16, Math.round(sw * k)), h = Math.max(16, Math.round(sh * k));
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var g = c.getContext('2d', { willReadFrequently: true });
+    g.drawImage(img, 0, 0, w, h);
+    var data;
+    try { data = g.getImageData(0, 0, w, h).data; } catch (e) { return { pct: 0, count: 0, clusters: [], w: w, h: h }; }
+    var n = w * h, i, x, y, dx, dy;
+    var lum = new Float32Array(n);
+    for (i = 0; i < n; i++) {
+      var o = i * 4;
+      lum[i] = 0.299 * data[o] + 0.587 * data[o + 1] + 0.114 * data[o + 2];
+    }
+    var W1 = w + 1;
+    var I = new Float64Array(W1 * (h + 1));
+    for (y = 0; y < h; y++) {
+      var row = 0;
+      for (x = 0; x < w; x++) {
+        row += lum[y * w + x];
+        I[(y + 1) * W1 + (x + 1)] = I[y * W1 + (x + 1)] + row;
+      }
+    }
+    var rad = Math.max(3, Math.round(Math.max(w, h) / 48));
+    var mask = new Uint8Array(n);
+    var count = 0;
+    for (y = 0; y < h; y++) {
+      var y0 = Math.max(0, y - rad), y1 = Math.min(h - 1, y + rad);
+      for (x = 0; x < w; x++) {
+        i = y * w + x;
+        var Y = lum[i];
+        if (Y >= 115) continue;
+        var x0 = Math.max(0, x - rad), x1 = Math.min(w - 1, x + rad);
+        var sum = I[(y1 + 1) * W1 + (x1 + 1)] - I[y0 * W1 + (x1 + 1)] - I[(y1 + 1) * W1 + x0] + I[y0 * W1 + x0];
+        var mean = sum / ((x1 - x0 + 1) * (y1 - y0 + 1));
+        if (mean - Y > 20) { mask[i] = 1; count++; }
+      }
+    }
+    var dil = new Uint8Array(n);
+    for (y = 0; y < h; y++) {
+      for (x = 0; x < w; x++) {
+        if (!mask[y * w + x]) continue;
+        for (dy = -1; dy <= 1; dy++) {
+          for (dx = -1; dx <= 1; dx++) {
+            var nx = x + dx, ny = y + dy;
+            if (nx >= 0 && nx < w && ny >= 0 && ny < h) dil[ny * w + nx] = 1;
+          }
+        }
+      }
+    }
+    var seen = new Uint8Array(n), clusters = [], stack = [];
+    for (i = 0; i < n; i++) {
+      if (!dil[i] || seen[i]) continue;
+      stack.push(i); seen[i] = 1;
+      var area = 0, minX = w, minY = h, maxX = 0, maxY = 0, sx = 0, sy = 0;
+      while (stack.length) {
+        var p = stack.pop();
+        var px = p % w, py = (p - px) / w;
+        if (mask[p]) {
+          area++; sx += px; sy += py;
+          if (px < minX) minX = px; if (px > maxX) maxX = px;
+          if (py < minY) minY = py; if (py > maxY) maxY = py;
+        }
+        for (dy = -1; dy <= 1; dy++) {
+          for (dx = -1; dx <= 1; dx++) {
+            var qx = px + dx, qy = py + dy;
+            if (qx < 0 || qx >= w || qy < 0 || qy >= h) continue;
+            var q = qy * w + qx;
+            if (dil[q] && !seen[q]) { seen[q] = 1; stack.push(q); }
+          }
+        }
+      }
+      if (area >= 3) clusters.push({ x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1, area: area });
+    }
+    clusters.sort(function (a, b) { return b.area - a.area; });
+    var total = clusters.length;
+    clusters = clusters.slice(0, 80);
+    var pct = n ? (count / n) * 100 : 0;
+    return { pct: Math.round(pct * 10) / 10, count: total, clusters: clusters, w: w, h: h };
+  }
+
+  var SANS_STACK = '"Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+  var SYM_SHORT = { smell: '쿰쿰한 냄새', visible: '검은 점·먼지', damp: '결로·습기', sensitive: '호흡기 예민' };
+
+  function makeSampleCanvas(kind) {
+    var W = 900, H = 675;
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    if (kind === 'clean') {
+      var bg = g.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#F4F8FB'); bg.addColorStop(1, '#DCE7F0');
+      g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#E9F1F7'; roundRectPath(g, 66, 76, 768, 523, 48); g.fill();
+      g.strokeStyle = '#B9CAD9'; g.lineWidth = 10; roundRectPath(g, 66, 76, 768, 523, 48); g.stroke();
+      for (var i = 0; i < 5; i++) {
+        var y = 148 + i * 84;
+        var lg = g.createLinearGradient(0, y, 0, y + 58);
+        lg.addColorStop(0, '#F9FCFF'); lg.addColorStop(0.45, '#DDE9F3'); lg.addColorStop(1, '#A9BECF');
+        g.fillStyle = lg; roundRectPath(g, 108, y, 684, 58, 28); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.85)'; roundRectPath(g, 140, y + 9, 620, 10, 5); g.fill();
+        g.fillStyle = 'rgba(120,145,168,.32)'; roundRectPath(g, 132, y + 46, 636, 6, 3); g.fill();
+      }
+      g.fillStyle = '#38BDF8'; g.beginPath(); g.arc(770, 118, 9, 0, 7); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(766, 114, 3, 0, 7); g.fill();
+    } else {
+      g.fillStyle = '#8794A0'; g.fillRect(0, 0, W, H);
+      var dg = g.createLinearGradient(0, 0, W, 0);
+      dg.addColorStop(0, '#6F8090'); dg.addColorStop(0.5, '#8798A6'); dg.addColorStop(1, '#6F8090');
+      g.fillStyle = dg; g.fillRect(40, 40, W - 80, H - 80);
+      for (var b = 0; b < 8; b++) {
+        var bx = 86 + b * 94;
+        var vg = g.createLinearGradient(bx, 0, bx + 66, 0);
+        vg.addColorStop(0, '#C6D2DC'); vg.addColorStop(0.5, '#9DAEBC'); vg.addColorStop(1, '#7F909E');
+        g.fillStyle = vg; roundRectPath(g, bx, 86, 64, 503, 30); g.fill();
+      }
+      g.fillStyle = '#B7C4CF'; g.beginPath(); g.arc(450, 337, 78, 0, 7); g.fill();
+      g.fillStyle = '#8FA0AE'; g.beginPath(); g.arc(450, 337, 40, 0, 7); g.fill();
+      var seed = 20261226;
+      var rnd = function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+      var cols = ['#14231C', '#1C2E25', '#24382D', '#0F1B15', '#2B3F32'];
+      for (var m = 0; m < 15; m++) {
+        var cx = 130 + rnd() * 640, cy = 130 + rnd() * 420, R = 20 + rnd() * 26;
+        var hg = g.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.5);
+        hg.addColorStop(0, 'rgba(32,48,40,.9)'); hg.addColorStop(1, 'rgba(32,48,40,0)');
+        g.fillStyle = hg; g.beginPath(); g.arc(cx, cy, R * 1.5, 0, 7); g.fill();
+        for (var k = 0; k < 5; k++) {
+          var a = rnd() * 6.283, d = rnd() * R * 0.5;
+          g.fillStyle = cols[Math.floor(rnd() * 5)];
+          g.beginPath(); g.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.85, R * (0.32 + rnd() * 0.3), 0, 7); g.fill();
+        }
+      }
+      for (var s = 0; s < 78; s++) {
+        var sx2 = 100 + rnd() * 700, sy2 = 110 + rnd() * 455;
+        var cnt = 3 + Math.floor(rnd() * 7);
+        for (var j = 0; j < cnt; j++) {
+          var an = rnd() * 6.283, dd = rnd() * 22;
+          g.fillStyle = cols[Math.floor(rnd() * 5)];
+          g.beginPath(); g.arc(sx2 + Math.cos(an) * dd, sy2 + Math.sin(an) * dd * 0.8, 2.5 + rnd() * 5.5, 0, 7); g.fill();
+        }
+      }
+    }
+    return c;
+  }
+
+  function makeStorageUrl(source) {
+    try {
+      var sw = source.naturalWidth || source.width, sh = source.naturalHeight || source.height;
+      if (!sw || !sh) return '';
+      var k = Math.min(1, 960 / Math.max(sw, sh));
+      var c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(sw * k)); c.height = Math.max(1, Math.round(sh * k));
+      c.getContext('2d').drawImage(source, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.82);
+    } catch (e) { return ''; }
+  }
+
+  function drawPhoto() {
+    var img = photo.img;
+    if (!img) return;
+    var cv = $('photoCanvas');
+    var g = cv.getContext('2d');
+    var sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height;
+    var k = Math.min(1, 960 / Math.max(sw, sh));
+    var W = Math.max(1, Math.round(sw * k)), H = Math.max(1, Math.round(sh * k));
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    g.clearRect(0, 0, W, H);
+    g.drawImage(img, 0, 0, W, H);
+    var an = photo.analysis;
+    if ($('overlayToggle').checked && an && an.clusters && an.clusters.length && an.w) {
+      var sc = W / an.w;
+      var lw = Math.max(2, Math.round(W / 320));
+      an.clusters.forEach(function (cl) {
+        var pad = Math.max(4 * sc, 6);
+        var x = cl.x * sc - pad, y = cl.y * sc - pad, ww = cl.w * sc + pad * 2, hh = cl.h * sc + pad * 2;
+        var min = 16 * sc;
+        if (ww < min) { x -= (min - ww) / 2; ww = min; }
+        if (hh < min) { y -= (min - hh) / 2; hh = min; }
+        x = Math.max(0, x); y = Math.max(0, y);
+        ww = Math.min(ww, W - x); hh = Math.min(hh, H - y);
+        roundRectPath(g, x, y, ww, hh, Math.min(10, ww / 3));
+        g.fillStyle = 'rgba(220, 38, 38, 0.24)';
+        g.fill();
+        g.strokeStyle = 'rgba(185, 28, 28, 0.95)';
+        g.lineWidth = lw;
+        g.stroke();
+      });
+    }
+  }
+
+  function setPhoto(source) {
+    photo.img = source;
+    photo.token++;
+    photo.storageUrl = makeStorageUrl(source);
+    photo.analysis = analyzeImage(source);
+    $('photoCanvas').hidden = false;
+    $('stageEmpty').hidden = true;
+    $('photoMeta').hidden = false;
+    drawPhoto();
+    updatePhotoMeta();
+    invalidateVerdict();
+  }
+  function updatePhotoMeta() {
+    var an = photo.analysis;
+    if (!an) return;
+    $('pctValue').textContent = an.pct.toFixed(1);
+    $('pctSub').textContent = an.count > 0 ? ('의심 반점 ' + an.count + '곳') : '의심스러운 반점이 거의 없어요';
+  }
+  function clearPhoto() {
+    photo.img = null; photo.storageUrl = ''; photo.analysis = null; photo.token++;
+    $('photoCanvas').hidden = true;
+    $('photoMeta').hidden = true;
+    $('stageEmpty').hidden = false;
+    $('photoInput').value = '';
+    invalidateVerdict();
+  }
+  function loadFile(file) {
+    if (!file) return;
+    if (!/^image\//.test(file.type || '')) { toast('이미지 파일만 열 수 있어요.'); $('photoInput').value = ''; return; }
+    var fr = new FileReader();
+    fr.onload = function () {
+      var im = new Image();
+      im.onload = function () { setPhoto(im); };
+      im.onerror = function () { toast('사진을 열지 못했어요. 다른 사진으로 다시 해 보세요.'); $('photoInput').value = ''; };
+      im.src = fr.result;
+    };
+    fr.onerror = function () { toast('사진을 읽지 못했어요.'); };
+    fr.readAsDataURL(file);
+  }
+
+  /* ── 판정 ─────────────────────────────── */
+  function photoScoreOf(pct) {
+    if (pct == null) return 0;
+    if (pct < 1) return 0;
+    if (pct < 3) return 6;
+    if (pct < 6) return 12;
+    if (pct < 10) return 18;
+    if (pct < 18) return 24;
+    return 30;
+  }
+  function computeVerdict(d, pct, clusterCount) {
+    var score = 0, reasons = [];
+    if (pct != null) {
+      score += photoScoreOf(pct);
+      reasons.push('사진 의심 영역 ' + pct.toFixed(1) + '% · ' + PARTS[d.part].label);
+    }
+    var ag = AGE[d.acAge] || AGE['1to2']; score += ag.score;
+    if (ag.score) reasons.push('사용 연식 ' + ag.label);
+    var cl = CLEAN[d.acClean] || CLEAN.within1; score += cl.score;
+    if (cl.score) reasons.push('마지막 전문 세척 ' + cl.label);
+    (d.syms || []).forEach(function (k) {
+      var s = SYMS[k]; if (!s) return;
+      score += s.score; reasons.push('증상 · ' + s.label);
+    });
+    if (!reasons.length) reasons.push('사진과 증상에서 뚜렷한 오염 신호가 없었습니다');
+    var level = score <= 5 ? 1 : score <= 13 ? 2 : score <= 26 ? 3 : score <= 41 ? 4 : 5;
+    if (pct != null && pct >= 25) level = 5;
+    else if (pct != null && pct >= 18) level = Math.max(level, 4);
+    return { score: score, level: level, reasons: reasons, pct: pct == null ? null : Math.round(pct * 10) / 10, clusterCount: clusterCount || 0 };
+  }
+  function readDraftFromDom() {
+    var d = state.draft;
+    var t = document.querySelector('input[name="acType"]:checked'); d.acType = t ? t.value : 'wall';
+    var a = document.querySelector('input[name="acAge"]:checked'); d.acAge = a ? a.value : '1to2';
+    var c = document.querySelector('input[name="acClean"]:checked'); d.acClean = c ? c.value : 'within1';
+    d.syms = $$('input[name="sym"]:checked').map(function (x) { return x.value; });
+    d.memo = $('memoInput').value;
+    return d;
+  }
+  function buildCurrent() {
+    readDraftFromDom();
+    var d = state.draft;
+    var pct = photo.analysis ? photo.analysis.pct : null;
+    var cc = photo.analysis ? photo.analysis.count : 0;
+    var v = computeVerdict(d, pct, cc);
+    return {
+      id: '', at: new Date().toISOString(), part: d.part, acType: d.acType, acAge: d.acAge, acClean: d.acClean,
+      syms: d.syms.slice(), memo: (d.memo || '').trim(), pct: v.pct, clusterCount: v.clusterCount,
+      score: v.score, level: v.level, reasons: v.reasons, hasPhoto: !!photo.storageUrl, saved: false
+    };
+  }
+  function renderVerdict(rec) {
+    var lv = LEVELS[rec.level] || LEVELS[1];
+    $('resultEmpty').hidden = true;
+    $('resultBox').hidden = false;
+    var badge = $('levelBadge');
+    badge.className = 'level-badge is-' + lv.cls;
+    $('levelNum').textContent = rec.level;
+    $('levelTitle').textContent = lv.title;
+    var meter = $('levelMeter');
+    meter.className = 'level-meter is-' + lv.cls;
+    Array.prototype.forEach.call(meter.children, function (li, i) { li.className = i < rec.level ? 'on' : ''; });
+    $('scoreValue').textContent = rec.score;
+    $('verdictSummary').textContent = lv.summary;
+    var ul = $('reasonsList'); ul.innerHTML = '';
+    rec.reasons.forEach(function (r) { var li = document.createElement('li'); li.textContent = r; ul.appendChild(li); });
+    var sb = $('saveRecordBtn');
+    sb.disabled = !!rec.saved;
+    sb.textContent = rec.saved ? '저장됨' : '이 결과 저장하기';
+    $('saveNote').textContent = rec.saved ? '점검 이력에 저장했어요.' : '';
+    $('toCareBtn').textContent = lv.care === 'pro' ? '전문 세척 기준 보기' : '자가 관리 루틴 보기';
+  }
+  function invalidateVerdict() {
+    if (state.current) {
+      state.current = null;
+      persist();
+    }
+    if (!$('resultBox').hidden) {
+      $('resultBox').hidden = true;
+      $('resultEmpty').hidden = false;
+    }
+    if (activeTab === 'care') renderCare();
+  }
+  function onJudge() {
+    state.current = buildCurrent();
+    persist();
+    renderVerdict(state.current);
+    $('houseonNote').textContent = '';
+    toast('오염 단계를 판정했어요.');
+  }
+  function saveCurrentRecord() {
+    var cur = state.current;
+    if (!cur || cur.saved) return;
+    cur.id = uid();
+    cur.saved = true;
+    if (photo.storageUrl) { cur.hasPhoto = true; putPhoto(cur.id, photo.storageUrl); }
+    else cur.hasPhoto = false;
+    state.history.unshift(cur);
+    while (state.history.length > MAX_HISTORY) {
+      var old = state.history.pop();
+      if (old && old.id) deletePhoto(old.id);
+    }
+    persist();
+    renderVerdict(cur);
+    renderHistory();
+    toast('점검 이력에 저장했어요.');
+  }
+
+  /* ── 리포트·요약 이미지 ──────────────── */
+  function buildReport(rec) {
+    var lv = LEVELS[rec.level] || LEVELS[1];
+    var lines = [];
+    lines.push('[에어컨 곰팡이 점검 결과]');
+    lines.push('날짜: ' + fmtDateTime(rec.at));
+    lines.push('부위: ' + (PARTS[rec.part] ? PARTS[rec.part].label : '-'));
+    lines.push('오염 단계: Level ' + rec.level + ' · ' + lv.title);
+    lines.push('오염 점수: ' + rec.score + ' / 70');
+    lines.push('사진 의심 영역: ' + (rec.pct == null ? '사진 없음' : rec.pct.toFixed(1) + '% (참고용 추정치)'));
+    lines.push('에어컨: ' + (ACTYPE[rec.acType] || '-') + ' · ' + (AGE[rec.acAge] ? AGE[rec.acAge].label : '-') + ' · 마지막 전문 세척 ' + (CLEAN[rec.acClean] ? CLEAN[rec.acClean].label : '-'));
+    var syms = (rec.syms || []).map(function (k) { return SYMS[k] ? SYMS[k].label : ''; }).filter(Boolean);
+    if (syms.length) lines.push('증상: ' + syms.join(', '));
+    if (rec.memo) lines.push('메모: ' + rec.memo);
+    lines.push('권장: ' + lv.summary);
+    lines.push('하우스온 상담: ' + HOUSEON_URL);
+    lines.push('※ 사진 분석은 기기 안에서 계산한 참고용 추정치이며 의학적·공인 진단이 아닙니다.');
+    return lines.join('\n');
+  }
+
+  function wrapText(g, text, x, y, maxW, lh, maxLines) {
+    var words = String(text == null ? '' : text).split(' ');
+    var line = '', lines = [], i;
+    for (i = 0; i < words.length; i++) {
+      var test = line ? line + ' ' + words[i] : words[i];
+      if (g.measureText(test).width > maxW && line) { lines.push(line); line = words[i]; }
+      else line = test;
+    }
+    if (line) lines.push(line);
+    if (maxLines && lines.length > maxLines) {
+      lines = lines.slice(0, maxLines);
+      var last = lines[maxLines - 1];
+      while (last.length > 1 && g.measureText(last + '…').width > maxW) last = last.slice(0, -1);
+      lines[maxLines - 1] = last + '…';
+    }
+    for (i = 0; i < lines.length; i++) g.fillText(lines[i], x, y + i * lh);
+    return y + lines.length * lh;
+  }
+
+  function summaryCanvas(rec, img) {
+    var W = 1080, H = 1350;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    var lv = LEVELS[rec.level] || LEVELS[1];
+    var lvColor = LEVEL_COLOR[lv.cls] || '#0369A1';
+    function font(weight, size) { return weight + ' ' + size + 'px ' + SANS_STACK; }
+    g.textBaseline = 'alphabetic';
+    g.fillStyle = '#F2F4F6'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#FFFFFF'; roundRectPath(g, 40, 40, 1000, 1270, 48); g.fill();
+
+    g.textAlign = 'left';
+    g.fillStyle = '#0369A1'; g.font = font(800, 34); g.fillText('에어컨 곰팡이 살펴보기', 104, 140);
+    g.fillStyle = '#5B6675'; g.font = font(600, 26); g.textAlign = 'right'; g.fillText(fmtDateShort(rec.at), 976, 140); g.textAlign = 'left';
+
+    g.fillStyle = '#4E5968'; g.font = font(700, 30); g.fillText('오염 단계', 104, 224);
+    g.fillStyle = lvColor; g.font = font(800, 108); g.fillText('Level ' + rec.level, 100, 342);
+    g.fillStyle = '#191F28'; g.font = font(800, 46); g.fillText(lv.title, 104, 408);
+
+    var segW = (872 - 4 * 14) / 5, gy = 440, gh = 24;
+    for (var i = 0; i < 5; i++) {
+      g.fillStyle = i < rec.level ? lvColor : '#E3E8EE';
+      roundRectPath(g, 104 + i * (segW + 14), gy, segW, gh, 12); g.fill();
+    }
+    g.fillStyle = '#191F28'; g.font = font(700, 36);
+    g.fillText('오염 점수 ' + rec.score + ' / 70', 104, 534);
+    if (rec.pct != null) {
+      g.fillStyle = '#4E5968'; g.font = font(600, 30); g.textAlign = 'right';
+      g.fillText('사진 의심 영역 ' + rec.pct.toFixed(1) + '%', 976, 534); g.textAlign = 'left';
+    }
+
+    var px = 104, py = 576, pw = 416, ph = 312;
+    if (img) {
+      g.save(); roundRectPath(g, px, py, pw, ph, 24); g.clip();
+      var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      var ir = iw / ih, tr = pw / ph, cw, ch, cx, cy;
+      if (ir > tr) { ch = ih; cw = ch * tr; cx = (iw - cw) / 2; cy = 0; }
+      else { cw = iw; ch = cw / tr; cx = 0; cy = (ih - ch) / 2; }
+      g.drawImage(img, cx, cy, cw, ch, px, py, pw, ph);
+      g.restore();
+    } else {
+      g.fillStyle = '#EEF2F6'; roundRectPath(g, px, py, pw, ph, 24); g.fill();
+      g.fillStyle = '#5B6675'; g.font = font(600, 30); g.textAlign = 'center';
+      g.fillText('사진 없음', px + pw / 2, py + ph / 2 + 10); g.textAlign = 'left';
+    }
+
+    var fx = 556, fy = 600;
+    var syms = (rec.syms || []).map(function (k) { return SYM_SHORT[k] || ''; }).filter(Boolean);
+    var facts = [
+      ['부위', PARTS[rec.part] ? PARTS[rec.part].label : '-'],
+      ['에어컨', (ACTYPE[rec.acType] || '-') + ' · ' + (AGE[rec.acAge] ? AGE[rec.acAge].label : '-')],
+      ['전문 세척', CLEAN[rec.acClean] ? CLEAN[rec.acClean].label : '-'],
+      ['증상', syms.length ? syms.join(', ') : '없음']
+    ];
+    facts.forEach(function (f) {
+      g.fillStyle = '#5B6675'; g.font = font(600, 22); g.fillText(f[0], fx, fy);
+      g.fillStyle = '#191F28'; g.font = font(700, 28);
+      fy = wrapText(g, f[1], fx, fy + 36, 420, 36, 2) + 10;
+    });
+
+    g.fillStyle = '#0369A1'; g.font = font(800, 30); g.fillText('권장', 104, 962);
+    g.fillStyle = '#191F28'; g.font = font(700, 34);
+    wrapText(g, lv.summary, 104, 1010, 872, 46, 3);
+
+    g.fillStyle = '#E3E8EE'; g.fillRect(104, 1126, 872, 2);
+    g.fillStyle = '#191F28'; g.font = font(800, 32); g.fillText('하우스온(House On) 점검·상담', 104, 1176);
+    g.fillStyle = '#0369A1'; g.font = font(700, 30); g.fillText(HOUSEON_URL, 104, 1220);
+    g.fillStyle = '#5B6675'; g.font = font(500, 23);
+    wrapText(g, '사진 분석은 기기 안에서 계산한 참고용 추정치이며 의학적·공인 진단이 아닙니다.', 104, 1258, 872, 29, 2);
+    return cv;
+  }
+
+  function getRecPhotoUrl(rec) {
+    if (state.current && rec === state.current) return Promise.resolve(photo.storageUrl || null);
+    if (rec.hasPhoto && rec.id) return getPhoto(rec.id);
+    return Promise.resolve(null);
+  }
+  function saveSummaryPng(rec) {
+    return getRecPhotoUrl(rec).then(function (url) {
+      return new Promise(function (resolve) {
+        if (!url) { resolve(summaryCanvas(rec, null)); return; }
+        var im = new Image();
+        im.onload = function () { resolve(summaryCanvas(rec, im)); };
+        im.onerror = function () { resolve(summaryCanvas(rec, null)); };
+        im.src = url;
+      });
+    }).then(function (cv) {
+      return new Promise(function (resolve) {
+        try {
+          cv.toBlob(function (blob) {
+            if (!blob) { resolve(false); return; }
+            downloadBlob(blob, '에어컨_곰팡이_점검_' + ymdCompact(rec.at) + '.png');
+            resolve(true);
+          }, 'image/png');
+        } catch (e) { resolve(false); }
+      });
+    });
+  }
+
+  /* ── 탭 ───────────────────────────────── */
+  function switchTab(name) {
+    if (!PANELS[name]) name = 'check';
+    activeTab = name;
+    $$('.nav-item, .tab').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.classList.toggle('is-active', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    Object.keys(PANELS).forEach(function (k) { $(PANELS[k]).hidden = k !== name; });
+    if (name === 'care') renderCare();
+    if (name === 'history') renderHistory();
+    try { window.scrollTo(0, 0); } catch (e) {}
+  }
+
+  /* ── 관리·세척 ───────────────────────── */
+  function renderCare() {
+    var b = state.current;
+    var banner = $('careBanner');
+    if (b) {
+      var lv = LEVELS[b.level] || LEVELS[1];
+      banner.className = 'card level-banner is-' + lv.cls;
+      $('careBannerText').textContent = 'Level ' + b.level + ' · ' + lv.title;
+      $('careBannerSub').textContent = lv.summary;
+      $('careGoBtn').hidden = true;
+    } else {
+      banner.className = 'card level-banner';
+      $('careBannerText').textContent = '아직 판정 전이에요';
+      $('careBannerSub').textContent = '살펴보기 탭에서 사진과 증상을 넣고 판정하면 여기에 맞는 안내가 표시됩니다.';
+      $('careGoBtn').hidden = false;
+    }
+    if (!state.care || state.care.date !== todayStr()) { state.care = { date: todayStr(), done: {} }; persist(); }
+    var done = 0;
+    $$('#routineList input[data-routine]').forEach(function (cb) {
+      var on = !!state.care.done[cb.getAttribute('data-routine')];
+      cb.checked = on;
+      if (on) done++;
+    });
+    $('routineProgress').textContent = '오늘 ' + done + ' / ' + ROUTINE_IDS.length + ' 완료';
+    $('filterDate').value = state.filter.last || '';
+    $('filterCycle').value = state.filter.cycle || '30';
+    renderNextFilter();
+  }
+  function renderNextFilter() {
+    var last = state.filter.last, cycle = Number(state.filter.cycle) || 30;
+    var el = $('nextFilterDate'), dd = $('nextFilterDday');
+    if (!isYmd(last)) { el.textContent = '날짜를 넣어 주세요'; dd.textContent = ''; return; }
+    var next = addDaysStr(last, cycle);
+    var p = next.split('-');
+    el.textContent = p[0] + '년 ' + Number(p[1]) + '월 ' + Number(p[2]) + '일';
+    var diff = diffDays(todayStr(), next);
+    dd.textContent = diff > 0 ? 'D-' + diff : diff === 0 ? '오늘' : Math.abs(diff) + '일 지남';
+  }
+  function icsEscape(s) {
+    return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+  }
+  function icsDate(d) {
+    return d.getUTCFullYear() + pad2(d.getUTCMonth() + 1) + pad2(d.getUTCDate()) + 'T' + pad2(d.getUTCHours()) + pad2(d.getUTCMinutes()) + '00Z';
+  }
+  function buildICS(last, cycle) {
+    var stamp = icsDate(new Date());
+    var out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//House On//AC Mold Check//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+    for (var i = 1; i <= 3; i++) {
+      var ds = addDaysStr(last, cycle * i);
+      var q = ds.split('-');
+      var start = new Date(Date.UTC(Number(q[0]), Number(q[1]) - 1, Number(q[2]), 0, 0, 0));
+      var end = new Date(start.getTime() + 30 * 60000);
+      out.push('BEGIN:VEVENT');
+      out.push('UID:acfilter-' + ds.replace(/-/g, '') + '-' + i + '@ac-mold-check');
+      out.push('DTSTAMP:' + stamp);
+      out.push('DTSTART:' + icsDate(start));
+      out.push('DTEND:' + icsDate(end));
+      out.push('SUMMARY:' + icsEscape('에어컨 필터 물세척'));
+      out.push('DESCRIPTION:' + icsEscape('필터를 꺼내 미지근한 물에 헹구고 그늘에서 말려 주세요. 송풍팬·열교환기 안쪽은 약품을 직접 뿌리지 말고 전문 세척을 받으세요.'));
+      out.push('BEGIN:VALARM', 'TRIGGER:-PT30M', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEscape('에어컨 필터 물세척'), 'END:VALARM');
+      out.push('END:VEVENT');
+    }
+    out.push('END:VCALENDAR');
+    return out.join('\r\n') + '\r\n';
+  }
+
+  /* ── 점검 이력 ───────────────────────── */
+  function hydratePhotos(root) {
+    $$('img[data-photo-id]', root).forEach(function (img) {
+      var id = img.getAttribute('data-photo-id');
+      getPhoto(id).then(function (url) { if (url) { img.src = url; img.hidden = false; } });
+    });
+  }
+  function renderHistory() {
+    var list = $('historyList'), empty = $('historyEmpty');
+    var n = state.history.length;
+    $('historyCount').textContent = n ? '저장된 점검 ' + n + '건 · 최근 순' : '';
+    if (!n) { list.innerHTML = ''; empty.hidden = false; return; }
+    empty.hidden = true;
+    list.innerHTML = state.history.map(function (r) {
+      var lv = LEVELS[r.level] || LEVELS[1];
+      var syms = (r.syms || []).map(function (k) { return SYMS[k] ? SYMS[k].label : ''; }).filter(Boolean);
+      var facts = [ACTYPE[r.acType] || '', AGE[r.acAge] ? AGE[r.acAge].label : '', '전문 세척 ' + (CLEAN[r.acClean] ? CLEAN[r.acClean].label : '')].filter(Boolean).join(' · ');
+      return '<article class="rec" data-id="' + esc(r.id) + '">' +
+        '<div class="rec-top"><div><p class="rec-date">' + esc(fmtDateTime(r.at)) + '</p><p class="rec-part">' + esc(PARTS[r.part] ? PARTS[r.part].label : '부위') + '</p></div>' +
+        '<p class="level-badge is-' + lv.cls + '"><span class="lvl-word">Level</span> ' + r.level + '</p></div>' +
+        '<div class="rec-body">' + (r.hasPhoto ? '<img class="rec-thumb" data-photo-id="' + esc(r.id) + '" alt="" hidden>' : '') +
+        '<div class="rec-facts"><p class="rec-title">' + esc(lv.title) + '</p>' +
+        '<p class="rec-meta">오염 점수 ' + r.score + ' / 70' + (r.pct != null ? ' · 사진 의심 영역 ' + r.pct.toFixed(1) + '%' : ' · 사진 없음') + '</p>' +
+        '<p class="rec-reasons">' + esc(facts + (syms.length ? ' · ' + syms.join(', ') : '')) + '</p>' +
+        (r.memo ? '<p class="rec-reasons">메모: ' + esc(r.memo) + '</p>' : '') +
+        '</div></div>' +
+        '<div class="rec-actions"><button class="btn btn-quiet btn-sm" type="button" data-act="copy">리포트 복사</button>' +
+        '<button class="btn btn-quiet btn-sm" type="button" data-act="png">PNG 저장</button>' +
+        '<button class="btn btn-quiet btn-sm btn-danger" type="button" data-act="delete">지우기</button></div></article>';
+    }).join('');
+    hydratePhotos(list);
+  }
+
+  /* ── 부위 선택 ───────────────────────── */
+  function setPart(part, silent) {
+    if (!PARTS[part]) part = 'vent';
+    state.draft.part = part;
+    $$('.part-btn').forEach(function (b) {
+      var on = b.getAttribute('data-part') === part;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $('partTipText').textContent = PART_TIPS[part];
+    if (!silent) { persist(); invalidateVerdict(); }
+  }
+
+  /* ── 음성 메모 (STT) ─────────────────── */
+  function setSttStatus(msg) { $('sttStatus').textContent = msg; }
+  function sttBtnUi() {
+    var b = $('sttBtn');
+    b.classList.toggle('is-listening', stt.listening);
+    b.setAttribute('aria-pressed', stt.listening ? 'true' : 'false');
+    b.querySelector('.stt-label').textContent = stt.listening ? '듣는 중… 멈추려면 누르기' : '말로 적기';
+  }
+  function toggleStt() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      setSttStatus('이 브라우저는 음성 인식을 지원하지 않아요. 크롬·삼성 인터넷에서 열어 보세요.');
+      toast('이 브라우저에서는 말로 적기를 쓸 수 없어요.');
+      return;
+    }
+    if (stt.listening && stt.rec) { try { stt.rec.stop(); } catch (e) {} return; }
+    try {
+      var rec = new SR();
+      rec.lang = 'ko-KR'; rec.interimResults = true; rec.continuous = false;
+      var base = $('memoInput').value;
+      rec.onresult = function (ev) {
+        var t = '';
+        for (var i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript;
+        var val = (base ? base + ' ' : '') + t;
+        $('memoInput').value = val.slice(0, 500);
+        state.draft.memo = $('memoInput').value;
+      };
+      rec.onerror = function (ev) {
+        setSttStatus(ev && ev.error === 'not-allowed' ? '마이크 권한을 허용해 주세요.' : '음성을 듣지 못했어요. 다시 눌러 보세요.');
+      };
+      rec.onend = function () {
+        stt.listening = false; stt.rec = null; sttBtnUi(); persist();
+        if ($('memoInput').value !== base) setSttStatus('메모에 적었어요.');
+      };
+      rec.start();
+      stt.rec = rec; stt.listening = true; sttBtnUi(); setSttStatus('말씀하세요… 다시 누르면 멈춥니다.');
+    } catch (e) {
+      stt.listening = false; stt.rec = null; sttBtnUi();
+      setSttStatus('음성 인식을 시작하지 못했어요. 메모를 직접 적어 주세요.');
+    }
+  }
+
+  /* ── 백업·초기화 ─────────────────────── */
+  function exportJSON() {
+    var data = {
+      app: 'ac-mold-check', version: 1, exportedAt: new Date().toISOString(),
+      history: state.history, draft: state.draft, filter: state.filter, care: state.care
+    };
+    downloadBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), '에어컨_곰팡이_백업_' + todayStr().replace(/-/g, '') + '.json');
+    $('backupNote').textContent = 'JSON 파일을 저장했어요. 사진은 파일에 들어가지 않습니다.';
+  }
+  function importJSON(file) {
+    if (!file) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      var d;
+      try { d = JSON.parse(fr.result); } catch (e) { d = null; }
+      if (!d || !Array.isArray(d.history)) { $('backupNote').textContent = '불러오지 못했어요. 이 앱에서 내보낸 JSON인지 확인해 주세요.'; return; }
+      if (!window.confirm('불러온 내용으로 지금 점검 이력과 설정을 바꿀까요?')) { $('importInput').value = ''; return; }
+      var next = freshState();
+      next.history = d.history.filter(function (r) { return r && typeof r === 'object'; }).map(normalizeRec).slice(0, MAX_HISTORY);
+      next.history.forEach(function (r) { r.saved = true; if (!r.id) r.id = uid(); });
+      if (d.draft && typeof d.draft === 'object') {
+        if (PARTS[d.draft.part]) next.draft.part = d.draft.part;
+        if (ACTYPE[d.draft.acType]) next.draft.acType = d.draft.acType;
+        if (AGE[d.draft.acAge]) next.draft.acAge = d.draft.acAge;
+        if (CLEAN[d.draft.acClean]) next.draft.acClean = d.draft.acClean;
+        if (Array.isArray(d.draft.syms)) next.draft.syms = d.draft.syms.filter(function (k) { return !!SYMS[k]; });
+        if (typeof d.draft.memo === 'string') next.draft.memo = d.draft.memo.slice(0, 500);
+      }
+      if (d.filter && typeof d.filter === 'object') {
+        next.filter.last = isYmd(d.filter.last) ? d.filter.last : '';
+        next.filter.cycle = ['14', '30', '60', '90'].indexOf(String(d.filter.cycle)) >= 0 ? String(d.filter.cycle) : '30';
+      }
+      if (d.care && d.care.date === todayStr() && d.care.done && typeof d.care.done === 'object') next.care = { date: d.care.date, done: d.care.done };
+      state = next;
+      state.current = null;
+      persist();
+      applyDraftToDom();
+      $('resultBox').hidden = true; $('resultEmpty').hidden = false;
+      $('houseonNote').textContent = '';
+      renderHistory(); renderCare();
+      $('backupNote').textContent = '불러왔어요. 점검 ' + state.history.length + '건.';
+      $('importInput').value = '';
+      toast('백업을 불러왔어요.');
+    };
+    fr.readAsText(file);
+  }
+  function resetAll() {
+    if (!window.confirm('점검 이력과 설정을 모두 지울까요? 저장한 사진도 함께 지워집니다.')) return;
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    state = freshState();
+    clearPhotos();
+    photo = { img: null, storageUrl: '', analysis: null, token: 0 };
+    $('photoCanvas').hidden = true; $('photoMeta').hidden = true; $('stageEmpty').hidden = false;
+    $('photoInput').value = '';
+    $('resultBox').hidden = true; $('resultEmpty').hidden = false;
+    $('houseonNote').textContent = ''; $('backupNote').textContent = '모두 초기화했어요.';
+    $('filterNote').textContent = '';
+    applyDraftToDom();
+    renderHistory(); renderCare();
+    switchTab('check');
+    toast('모두 초기화했어요.');
+  }
+
+  function applyDraftToDom() {
+    var d = state.draft;
+    setPart(d.part, true);
+    var t = document.querySelector('input[name="acType"][value="' + d.acType + '"]'); if (t) t.checked = true;
+    var a = document.querySelector('input[name="acAge"][value="' + d.acAge + '"]'); if (a) a.checked = true;
+    var c = document.querySelector('input[name="acClean"][value="' + d.acClean + '"]'); if (c) c.checked = true;
+    $$('input[name="sym"]').forEach(function (cb) { cb.checked = d.syms.indexOf(cb.value) >= 0; });
+    $('memoInput').value = d.memo || '';
+  }
+
+  /* ── 이벤트 연결 ─────────────────────── */
+  function bind() {
+    $$('.nav-item, .tab').forEach(function (b) {
+      b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); });
+    });
+    document.addEventListener('click', function (e) {
+      var g = e.target.closest ? e.target.closest('[data-goto]') : null;
+      if (g) switchTab(g.getAttribute('data-goto'));
+    });
+
+    $$('.part-btn').forEach(function (b) {
+      b.addEventListener('click', function () { setPart(b.getAttribute('data-part')); });
+    });
+
+    $('photoInput').addEventListener('change', function (e) { loadFile(e.target.files && e.target.files[0]); });
+    $('sampleCleanBtn').addEventListener('click', function () {
+      setPart('vent', true); persist();
+      setPhoto(makeSampleCanvas('clean'));
+      toast('예시 사진: 깨끗한 토출구 날개');
+    });
+    $('sampleDirtyBtn').addEventListener('click', function () {
+      setPart('blower', true); persist();
+      setPhoto(makeSampleCanvas('dirty'));
+      toast('예시 사진: 곰팡이 점박이 송풍팬');
+    });
+    $('overlayToggle').addEventListener('change', drawPhoto);
+    $('clearPhotoBtn').addEventListener('click', clearPhoto);
+
+    $('symptomCard').addEventListener('change', function (e) {
+      if (e.target && (e.target.name === 'sym' || e.target.name === 'acType' || e.target.name === 'acAge' || e.target.name === 'acClean')) {
+        readDraftFromDom(); persist(); invalidateVerdict();
+      }
+    });
+    $('memoInput').addEventListener('input', function () {
+      state.draft.memo = $('memoInput').value;
+      if (state.current) state.current.memo = state.draft.memo.trim();
+      persist();
+    });
+    $('sttBtn').addEventListener('click', toggleStt);
+
+    $('judgeBtn').addEventListener('click', onJudge);
+    $('saveRecordBtn').addEventListener('click', saveCurrentRecord);
+    $('toCareBtn').addEventListener('click', function () { switchTab('care'); });
+
+    $('copyReportBtn').addEventListener('click', function () {
+      if (!state.current) { $('houseonNote').textContent = '먼저 오염 단계를 판정해 주세요.'; return; }
+      copyText(buildReport(state.current)).then(function (ok) {
+        $('houseonNote').textContent = ok ? '결과를 복사했어요. 카톡에 붙여 넣어 보내세요.' : '복사하지 못했어요. 결과를 길게 눌러 직접 복사해 주세요.';
+        if (ok) toast('결과를 복사했어요.');
+      });
+    });
+    $('savePngBtn').addEventListener('click', function () {
+      if (!state.current) { $('houseonNote').textContent = '먼저 오염 단계를 판정해 주세요.'; return; }
+      saveSummaryPng(state.current).then(function (ok) {
+        $('houseonNote').textContent = ok ? '요약 이미지(1080×1350)를 저장했어요.' : '이미지를 만들지 못했어요.';
+        if (ok) toast('요약 이미지를 저장했어요.');
+      });
+    });
+
+    $('routineList').addEventListener('change', function (e) {
+      var cb = e.target.closest ? e.target.closest('input[data-routine]') : null;
+      if (!cb) return;
+      if (!state.care || state.care.date !== todayStr()) state.care = { date: todayStr(), done: {} };
+      state.care.done[cb.getAttribute('data-routine')] = cb.checked;
+      persist(); renderCare();
+    });
+    $('filterDate').addEventListener('change', function () {
+      state.filter.last = isYmd($('filterDate').value) ? $('filterDate').value : '';
+      persist(); renderNextFilter();
+    });
+    $('filterCycle').addEventListener('change', function () {
+      state.filter.cycle = $('filterCycle').value; persist(); renderNextFilter();
+    });
+    $('filterTodayBtn').addEventListener('click', function () {
+      state.filter.last = todayStr(); persist(); renderCare();
+      toast('오늘 필터를 씻은 걸로 기록했어요.');
+    });
+    $('icsBtn').addEventListener('click', function () {
+      if (!isYmd(state.filter.last)) { $('filterNote').textContent = '마지막으로 필터를 씻은 날을 먼저 넣어 주세요.'; return; }
+      var ics = buildICS(state.filter.last, Number(state.filter.cycle) || 30);
+      downloadBlob(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), '에어컨_필터_세척일.ics');
+      $('filterNote').textContent = '캘린더 파일(.ics)을 저장했어요. 열어서 일정에 추가하세요.';
+      toast('캘린더 알림 파일을 저장했어요.');
+    });
+
+    $('historyList').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+      if (!btn) return;
+      var art = btn.closest('.rec'); if (!art) return;
+      var id = art.getAttribute('data-id');
+      var rec = state.history.filter(function (r) { return r.id === id; })[0]; if (!rec) return;
+      var act = btn.getAttribute('data-act');
+      if (act === 'copy') {
+        copyText(buildReport(rec)).then(function (ok) { toast(ok ? '리포트를 복사했어요. 카톡에 붙여 넣어 보내세요.' : '복사하지 못했어요. 직접 복사해 주세요.'); });
+      } else if (act === 'png') {
+        saveSummaryPng(rec).then(function (ok) { toast(ok ? '요약 이미지를 저장했어요.' : '이미지를 만들지 못했어요.'); });
+      } else if (act === 'delete') {
+        if (!window.confirm('이 점검 기록을 지울까요?')) return;
+        state.history = state.history.filter(function (r) { return r.id !== id; });
+        deletePhoto(id); persist(); renderHistory(); toast('기록을 지웠어요.');
+      }
+    });
+
+    $('ossDetailBtn').addEventListener('click', function () {
+      var dlg = $('evidenceDialog');
+      if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+      document.body.classList.add('modal-open');
+    });
+    $('dlgClose').addEventListener('click', function () { $('evidenceDialog').close(); });
+    $('evidenceDialog').addEventListener('click', function (e) { if (e.target === $('evidenceDialog')) $('evidenceDialog').close(); });
+    $('evidenceDialog').addEventListener('close', function () { document.body.classList.remove('modal-open'); });
+
+    $('exportBtn').addEventListener('click', exportJSON);
+    $('importInput').addEventListener('change', function (e) { importJSON(e.target.files && e.target.files[0]); });
+    $('resetAllBtn').addEventListener('click', resetAll);
+  }
+
+  function registerSW() {
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+    try {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    } catch (e) {}
+  }
+
+  function init() {
+    state = loadState();
+    applyDraftToDom();
+    bind();
+    renderCare();
+    renderHistory();
+    switchTab('check');
+    registerSW();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
