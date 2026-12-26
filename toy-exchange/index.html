@@ -1,0 +1,2080 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>장난감 거래소 (Toy Exchange) · 레고·건프라·피규어·유아 장난감 중고 시세와 판매글 생성</title>
+<meta name="description" content="레고 10307 에펠탑·10294 타이타닉·PG 언리쉬드 뉴건담·RG 하이뉴·넨도로이드·티니핑 슈팅스타까지 40종 장난감의 신품 정가와 중고 시세. 내 장난감 등록과 실수령액 계산, 당근·중고나라·번개장터용 판매글 자동 생성·복사, 레고 정품·호환 구별과 KC 안전·사기 예방 체크리스트, 거래 장부(JSON 백업)를 한곳에 담은 무료 웹앱. 시세는 참고용 추정치이며 기록은 이 기기에만 저장됩니다.">
+<meta name="theme-color" content="#F7F8FA">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="장난감 거래소 (Toy Exchange)">
+<meta property="og:description" content="레고·건프라·피규어·유아 장난감 40종 시세표, 실수령액 계산과 판매글 자동 생성, 정품·KC 안전·사기 예방 체크, 거래 장부.">
+<meta property="og:url" content="https://hakmin0509.github.io/toy-exchange/">
+<meta property="og:locale" content="ko_KR">
+<link rel="canonical" href="https://hakmin0509.github.io/toy-exchange/">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231D4ED8'/%3E%3Crect x='5.5' y='9' width='21' height='17.5' rx='2.6' fill='%23EA580C'/%3E%3Ccircle cx='11' cy='14.5' r='3.4' fill='%23F97316' stroke='%23C2410C' stroke-width='1.2'/%3E%3Ccircle cx='21' cy='14.5' r='3.4' fill='%23F97316' stroke='%23C2410C' stroke-width='1.2'/%3E%3Ccircle cx='11' cy='21.5' r='3.4' fill='%23F97316' stroke='%23C2410C' stroke-width='1.2'/%3E%3Ccircle cx='21' cy='21.5' r='3.4' fill='%23F97316' stroke='%23C2410C' stroke-width='1.2'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #F7F8FA;
+  --surface: #FFFFFF;
+  --surface-2: #EEF1F6;
+  --ink: #1B2030;
+  --ink-2: #3F4A61;
+  --ink-3: #586278;
+  --line: #E2E7EF;
+  --line-strong: #C4CCDB;
+  --accent: #EA580C;
+  --accent-strong: #C2410C;
+  --accent-deep: #9A3412;
+  --accent-tint: #FFF1E6;
+  --accent-line: #F8C7A6;
+  --cobalt: #1D4ED8;
+  --cobalt-deep: #1E3A8A;
+  --cobalt-tint: #E8EEFC;
+  --mint: #0F6B58;
+  --mint-tint: #E2F3EE;
+  --amber: #7A4E00;
+  --amber-tint: #FDF1C2;
+  --ok: #14613C;
+  --ok-tint: #E2F3E9;
+  --danger: #9B1C1C;
+  --danger-tint: #FCE8E6;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-btn: 12px;
+  --shadow-card: 0 1px 2px rgba(27, 32, 48, .04), 0 12px 30px rgba(27, 32, 48, .06);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --top-h: 56px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-padding-top: calc(var(--top-h) + 16px);
+}
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button, a, [role="button"] { touch-action: manipulation; }
+button, .chip, .auth-btn, .tab-btn { user-select: none; -webkit-user-select: none; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+::selection { background: #FBD5B8; color: var(--ink); }
+input::placeholder, textarea::placeholder { color: #5F6A80; opacity: 1; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip {
+  position: absolute; left: 16px; top: -64px; z-index: 60;
+  padding: 12px 16px; border-radius: 12px; background: var(--ink); color: #fff;
+  font-size: 15px; font-weight: 600; text-decoration: none;
+  transition: top 160ms var(--ease-out);
+}
+.skip:focus { top: calc(10px + env(safe-area-inset-top)); }
+
+/* ── 상단 앱 바 ── */
+.appbar {
+  position: sticky; top: 0; z-index: 30;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  padding-top: env(safe-area-inset-top);
+}
+.appbar-in {
+  max-width: 1120px; margin: 0 auto;
+  display: flex; align-items: center; gap: 8px;
+  min-height: var(--top-h); padding: 6px 16px;
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; text-decoration: none; color: var(--ink);
+  font-weight: 800; font-size: 17px; letter-spacing: -0.02em;
+  flex-shrink: 0;
+}
+.brand-mark { width: 30px; height: 30px; flex-shrink: 0; display: block; }
+.brand-mark svg { display: block; width: 100%; height: 100%; }
+.brand-short { display: none; }
+.topnav { display: none; margin-left: auto; align-items: center; gap: 4px; }
+.tab-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--ink-2);
+  font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.tab-btn[aria-selected="true"] { background: var(--accent-tint); color: var(--accent-deep); font-weight: 700; }
+.tab-btn:active { transform: scale(.97); }
+.install-btn {
+  margin-left: auto; flex-shrink: 0;
+  min-height: 44px; padding: 0 13px; border-radius: 999px;
+  border: 1px solid var(--accent-line); background: var(--surface); color: var(--accent-deep);
+  font-size: 13.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  transition: transform 140ms var(--ease-out), border-color 140ms ease;
+}
+.install-btn:active { transform: scale(.97); }
+.intro-link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px;
+  font-size: 14px; font-weight: 600; color: var(--ink-2);
+  text-underline-offset: 3px; flex-shrink: 0;
+}
+
+/* ── 하단 탭 바 ── */
+.tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  display: flex; background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.tabbar .tab-btn {
+  flex: 1 1 0; flex-direction: column; gap: 2px;
+  min-height: 58px; padding: 6px 2px; border-radius: 0;
+  font-size: 12px; font-weight: 600; color: var(--ink-3);
+}
+.tabbar .tab-btn svg { width: 22px; height: 22px; }
+.tabbar .tab-btn[aria-selected="true"] { background: transparent; color: var(--accent-deep); font-weight: 700; }
+
+/* ── 본문 ── */
+main {
+  max-width: 1120px; margin: 0 auto;
+  padding: 20px 16px calc(96px + env(safe-area-inset-bottom));
+}
+.panel { min-width: 0; }
+.panel-head { margin-bottom: 18px; }
+.panel-title {
+  font-size: clamp(24px, 3.2vw, 34px); line-height: 1.25; font-weight: 800;
+  letter-spacing: -0.02em; margin: 0 0 8px; text-wrap: balance;
+}
+.panel-lead { color: var(--ink-2); font-size: 16px; max-width: 64ch; text-wrap: pretty; }
+.note {
+  display: flex; gap: 10px; align-items: flex-start;
+  background: var(--accent-tint); color: var(--accent-deep);
+  border-radius: var(--r-md); padding: 12px 14px; margin: 0 0 16px;
+  font-size: 13.5px; line-height: 1.55;
+}
+.note svg { width: 20px; height: 20px; flex-shrink: 0; margin-top: 1px; }
+.note strong { font-weight: 800; }
+.note.is-soft { background: var(--cobalt-tint); color: var(--cobalt-deep); }
+
+.card {
+  background: var(--surface); border-radius: var(--r-lg);
+  padding: 18px 16px; box-shadow: var(--shadow-card);
+  margin-bottom: 16px; min-width: 0;
+}
+.card-title { font-size: 20px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.3; margin: 0 0 6px; text-wrap: balance; }
+.card-sub { font-size: 14px; color: var(--ink-2); margin: 0 0 14px; text-wrap: pretty; }
+.hint { font-size: 13px; color: var(--ink-3); margin: 10px 0 0; text-wrap: pretty; }
+.error { color: var(--danger); font-size: 13.5px; font-weight: 600; margin: 10px 0 0; }
+
+/* ── 폼 요소 ── */
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field > label, .field-label { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.input, .select {
+  width: 100%; min-height: 46px; padding: 0 12px;
+  border: 1px solid var(--line-strong); border-radius: 12px;
+  background: #fff; color: var(--ink); font-size: 16px;
+}
+.select {
+  appearance: none; -webkit-appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233F4A61' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 10px center; background-size: 18px 18px;
+}
+.input:focus-visible, .select:focus-visible { border-color: var(--accent); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: #fff; color: var(--ink-2);
+  font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: transform 140ms var(--ease-out), border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+.chip:active { transform: scale(.97); }
+.chip .n { font-size: 12px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.chip[aria-pressed="true"] { background: var(--accent-tint); border-color: var(--accent); color: var(--accent-deep); }
+.chip[aria-pressed="true"] .n { color: var(--accent-deep); }
+
+.seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface-2); border-radius: 12px; }
+.field > .seg { align-self: flex-start; }
+.seg button {
+  min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px;
+  background: transparent; color: var(--ink-2);
+  font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: transform 140ms var(--ease-out);
+}
+.seg button:active { transform: scale(.97); }
+.seg button[aria-pressed="true"] {
+  background: #fff; color: var(--accent-deep); font-weight: 700;
+  box-shadow: 0 1px 2px rgba(27, 32, 48, .14);
+}
+
+.btn-primary {
+  min-height: 48px; padding: 0 20px; border: 0; border-radius: var(--r-btn);
+  background: var(--accent-strong); color: #fff;
+  font-size: 15px; font-weight: 700; cursor: pointer;
+  transition: transform 140ms var(--ease-out), background-color 140ms ease;
+}
+.btn-primary:active { transform: scale(.97); }
+.btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+.btn-quiet {
+  min-height: 44px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: var(--r-btn);
+  background: #fff; color: var(--ink); font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: transform 140ms var(--ease-out), border-color 140ms ease;
+}
+.btn-quiet:active { transform: scale(.97); }
+.text-btn {
+  min-height: 44px; padding: 0 8px; border: 0; background: transparent;
+  color: var(--accent-deep); font-size: 14px; font-weight: 700; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.text-btn.is-danger { color: var(--danger); }
+.btn-mini {
+  min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--r-sm);
+  background: #fff; color: var(--ink-2); font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: transform 140ms var(--ease-out), border-color 140ms ease;
+}
+.btn-mini:active { transform: scale(.97); }
+.btn-mini.is-danger { color: var(--danger); border-color: #E7BDB8; }
+
+/* ── 시세표 필터 ── */
+.filters { display: grid; gap: 14px; }
+.select-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.select-row.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.filters-bottom { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.filters-bottom .field { flex: 1 1 150px; min-width: 140px; }
+.filters-bottom .seg { flex-shrink: 0; }
+.filters-bottom .btn-quiet { flex-shrink: 0; }
+
+.result-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 2px 10px; flex-wrap: wrap; }
+.result-count { font-size: 14px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+/* ── 시세 카드 ── */
+.item-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.item-card {
+  background: var(--surface); border-radius: var(--r-lg); padding: 18px 16px;
+  box-shadow: var(--shadow-card); display: flex; flex-direction: column; gap: 9px; min-width: 0;
+}
+.item-top { display: flex; align-items: center; justify-content: flex-start; gap: 8px; flex-wrap: wrap; }
+.gbadge {
+  display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px;
+  border-radius: 999px; font-size: 12.5px; font-weight: 700; white-space: nowrap;
+}
+.gbadge[data-c="lego"] { background: var(--cobalt-tint); color: var(--cobalt-deep); }
+.gbadge[data-c="gunpla"] { background: var(--accent-tint); color: var(--accent-deep); }
+.gbadge[data-c="figure"] { background: var(--mint-tint); color: var(--mint); }
+.gbadge[data-c="kids"] { background: var(--amber-tint); color: var(--amber); }
+.brand-tag { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.flags { display: inline-flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.flag { font-size: 12.5px; font-weight: 800; padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+.flag-disc { background: var(--danger-tint); color: var(--danger); }
+.flag-prem { background: var(--cobalt-tint); color: var(--cobalt-deep); }
+.item-name { font-size: 18px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.35; text-wrap: balance; overflow-wrap: anywhere; }
+.item-detail { font-size: 13px; color: var(--ink-3); }
+.price-rows { display: grid; gap: 4px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.price-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.price-row dt { font-size: 13px; color: var(--ink-3); flex-shrink: 0; }
+.price-row dd { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.price-row.is-strong dd { font-size: 16px; font-weight: 800; color: var(--accent-deep); }
+.tip { font-size: 13.5px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+.tip b { color: var(--ink); font-weight: 700; margin-right: 4px; }
+
+/* ── 시세 목록표 ── */
+.table-wrap {
+  background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-card);
+  overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 8px;
+}
+.price-table { width: 100%; min-width: 980px; border-collapse: collapse; font-size: 14px; }
+.price-table th, .price-table td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+.price-table th { font-size: 12.5px; font-weight: 700; color: var(--ink-3); white-space: nowrap; background: var(--surface-2); }
+.price-table th:first-child { border-top-left-radius: var(--r-lg); }
+.price-table th:last-child { border-top-right-radius: var(--r-lg); }
+.price-table tbody tr:last-child td { border-bottom: 0; }
+.price-table td:first-child { white-space: nowrap; }
+.price-table .nowrap { white-space: nowrap; }
+.price-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tname { font-weight: 700; }
+.tsub { display: block; font-size: 12.5px; color: var(--ink-3); font-weight: 400; margin-top: 2px; }
+.tfeat { min-width: 280px; color: var(--ink-2); }
+.empty {
+  padding: 30px 16px; text-align: center; color: var(--ink-2); font-size: 15px;
+  background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-card);
+}
+
+/* ── 판매글 · 장터 ── */
+.form-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.span2 { grid-column: 1 / -1; }
+.preview { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.preview strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.preview .net { color: var(--accent-deep); font-weight: 800; font-size: 16px; }
+.form-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.form-actions .btn-primary { flex: 1 1 160px; }
+.post-box {
+  margin: 12px 0 0; padding: 14px 16px; border-radius: 12px;
+  background: var(--surface-2); color: var(--ink);
+  font-family: var(--sans); font-size: 14.5px; line-height: 1.65;
+  white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: pretty;
+  max-height: 420px; overflow-y: auto;
+}
+.post-box.is-empty { color: var(--ink-2); }
+.post-meta { font-size: 12.5px; font-weight: 700; color: var(--ink-3); margin: 12px 0 0; }
+
+/* 구성품 체크 */
+.comp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.comp-btn {
+  display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 12px;
+  border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: #fff;
+  color: var(--ink-2); font-size: 14px; font-weight: 600; text-align: left; cursor: pointer;
+  transition: transform 140ms var(--ease-out), border-color 140ms ease, background-color 140ms ease;
+}
+.comp-btn:active { transform: scale(.97); }
+.comp-tick {
+  width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid var(--line-strong);
+  display: grid; place-items: center; flex-shrink: 0; color: transparent; background: #fff;
+}
+.comp-tick svg { width: 14px; height: 14px; }
+.comp-btn[aria-pressed="true"] { background: var(--accent-tint); border-color: var(--accent); color: var(--accent-deep); font-weight: 700; }
+.comp-btn[aria-pressed="true"] .comp-tick { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+
+.list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 10px; }
+.list-title { font-size: 20px; font-weight: 800; letter-spacing: -0.015em; }
+.list-count { font-size: 13.5px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.ledger-list { padding: 0 16px; }
+.lrow {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px;
+  padding: 16px 0; border-bottom: 1px solid var(--line); align-items: start;
+}
+.lrow:last-child { border-bottom: 0; }
+.lrow-main { min-width: 0; }
+.lrow-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-bottom: 4px; }
+.lname { font-size: 16px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.lmeta { font-size: 13px; color: var(--ink-3); }
+.lrow-nums { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.sbadge { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.s-S { background: var(--ok-tint); color: var(--ok); }
+.s-A { background: var(--cobalt-tint); color: var(--cobalt-deep); }
+.s-B { background: var(--amber-tint); color: var(--amber); }
+.s-buy { background: var(--amber-tint); color: var(--amber); }
+.s-sell { background: var(--mint-tint); color: var(--mint); }
+.lprofit { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lprofit.is-plus { color: var(--ok); }
+.lprofit.is-minus { color: var(--danger); }
+.lrate { font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.lrow-actions { grid-column: 1 / -1; display: flex; gap: 8px; justify-content: flex-end; }
+.empty-card { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-card); padding: 28px 18px; text-align: center; margin-bottom: 12px; }
+.empty-card svg { width: 44px; height: 44px; color: var(--accent); margin: 0 auto 10px; display: block; }
+.empty-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.empty-desc { font-size: 14px; color: var(--ink-2); margin-bottom: 14px; text-wrap: pretty; }
+.backup-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.backup-row .grow { flex: 1 1 0; }
+
+/* ── 안전 체크 ── */
+.brand-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.verdict {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-card);
+  padding: 14px 16px; margin: 0 0 14px;
+}
+.verdict[data-state="safe"] { background: var(--ok-tint); }
+.verdict[data-state="warn"] { background: var(--amber-tint); }
+.verdict[data-state="danger"] { background: var(--danger-tint); }
+.vicon { width: 44px; height: 44px; border-radius: 50%; background: #fff; display: grid; place-items: center; flex-shrink: 0; }
+.vicon svg { width: 24px; height: 24px; }
+.vbody { flex: 1 1 180px; min-width: 0; }
+.vlabel { font-size: 20px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.3; }
+.vdesc { font-size: 14px; color: var(--ink-2); text-wrap: pretty; }
+.verdict[data-state="safe"] .vlabel, .verdict[data-state="safe"] .vicon { color: var(--ok); }
+.verdict[data-state="warn"] .vlabel, .verdict[data-state="warn"] .vicon { color: var(--amber); }
+.verdict[data-state="danger"] .vlabel, .verdict[data-state="danger"] .vicon { color: var(--danger); }
+.verdict[data-state="idle"] .vicon, .verdict[data-state="checking"] .vicon { color: var(--ink-2); }
+.vcount { font-size: 13px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.auth-card { padding: 4px 16px 6px; }
+.auth-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.auth-item { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.auth-item:last-child { border-bottom: 0; }
+.auth-title { font-size: 15.5px; font-weight: 700; line-height: 1.4; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.wflag { font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--amber-tint); color: var(--amber); white-space: nowrap; }
+.wflag.is-minor { background: var(--surface-2); color: var(--ink-2); }
+.auth-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
+.auth-btn {
+  min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--r-sm);
+  background: #fff; color: var(--ink-2); font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: transform 140ms var(--ease-out), background-color 140ms ease;
+}
+.auth-btn:active { transform: scale(.97); }
+.auth-btn[aria-pressed="true"][data-val="ok"] { background: var(--ok-tint); border-color: #8CC7AB; color: var(--ok); font-weight: 700; }
+.auth-btn[aria-pressed="true"][data-val="bad"] { background: var(--danger-tint); border-color: #E2A39C; color: var(--danger); font-weight: 700; }
+.check-note { font-size: 13.5px; color: var(--ink-2); background: var(--surface-2); border-radius: 12px; padding: 12px 14px; margin: 0 0 14px; text-wrap: pretty; }
+.check-note b { color: var(--ink); font-weight: 700; }
+
+/* ── 장부 요약 ── */
+.summary {
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-card);
+  padding: 4px; margin-bottom: 16px;
+}
+.stat { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; padding: 14px 12px; border-bottom: 1px solid var(--line); }
+.stat:last-child { border-bottom: 0; }
+.stat-label { font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.stat-val { font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.stat-sub { grid-column: 1 / -1; font-size: 12.5px; color: var(--ink-3); }
+.stat-val.is-plus { color: var(--ok); }
+.stat-val.is-minus { color: var(--danger); }
+
+/* ── 근거 · 오픈소스 ── */
+.sec-title { font-size: 22px; font-weight: 800; letter-spacing: -0.018em; margin: 26px 0 6px; text-wrap: balance; }
+.sec-sub { font-size: 14px; color: var(--ink-2); margin: 0 0 14px; max-width: 64ch; text-wrap: pretty; }
+.sources { padding: 0; }
+.sources li { padding: 14px 0; border-top: 1px solid var(--line); }
+.sources li:first-child { border-top: 0; padding-top: 4px; }
+.src-kind { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); margin-bottom: 4px; }
+.src-kind.is-paper { background: var(--cobalt-tint); color: var(--cobalt-deep); }
+.src-name { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 700; color: var(--accent-deep); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.src-title { display: block; font-size: 15px; font-weight: 700; line-height: 1.45; color: var(--ink); text-wrap: pretty; }
+.src-url { display: block; font-size: 12.5px; color: var(--ink-3); overflow-wrap: anywhere; }
+.src-desc { font-size: 13.5px; color: var(--ink-2); margin-top: 3px; text-wrap: pretty; }
+
+/* ── 다이얼로그 · 토스트 ── */
+dialog {
+  border: 0; border-radius: var(--r-lg); padding: 22px 20px;
+  width: min(420px, calc(100vw - 32px)); max-width: 420px;
+  background: #fff; color: var(--ink); box-shadow: 0 24px 64px rgba(27, 32, 48, .26);
+}
+dialog::backdrop { background: rgba(27, 32, 48, .44); }
+.dlg-title { font-size: 18px; font-weight: 800; margin: 0 0 6px; text-wrap: balance; }
+.dlg-msg { font-size: 14.5px; color: var(--ink-2); margin: 0 0 18px; text-wrap: pretty; }
+.dlg-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.toast {
+  position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 60;
+  transform: translate(-50%, 8px);
+  max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 14px;
+  background: #1B2030; color: #fff; font-size: 14px; font-weight: 600; text-align: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 240ms ease, transform 240ms var(--ease-out);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.is-error { background: var(--danger); }
+
+/* ── 반응형 ── */
+@media (max-width: 379px) {
+  .brand-full { display: none; }
+  .brand-short { display: inline; }
+  .seg button { padding: 0 10px; }
+  .tabbar .tab-btn { font-size: 11.5px; }
+  .comp-grid { grid-template-columns: minmax(0, 1fr); }
+  .select-row.is-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 640px) {
+  .card { padding: 22px; }
+  .item-card { padding: 20px; }
+  .auth-item { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .auth-btns { width: 176px; }
+  .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 768px) {
+  .summary { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px; }
+  .stat { display: block; border-bottom: 0; border-right: 1px solid var(--line); padding: 8px 16px; }
+  .stat:last-child { border-right: 0; }
+  .stat-val { display: block; text-align: left; margin: 4px 0 2px; }
+  .stat-sub { display: block; }
+  .lrow { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; }
+  .lrow-nums { align-items: flex-end; }
+  .lrow-actions { grid-column: auto; }
+  .lrow-actions .btn-mini { padding: 0 10px; }
+}
+@media (min-width: 1024px) {
+  main { padding: 30px 24px 72px; }
+  .topnav { display: flex; }
+  .install-btn { margin-left: 8px; }
+  .tabbar { display: none; }
+  .toast { bottom: 28px; }
+  .item-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card { padding: 24px; }
+}
+
+/* ── 호버 (포인터 기기만) ── */
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover { border-color: var(--accent); }
+  .btn-primary:hover { background: #A8370A; }
+  .btn-quiet:hover, .btn-mini:hover, .auth-btn:hover, .comp-btn:hover { border-color: var(--accent); }
+  .text-btn:hover { color: #7C2D12; }
+  .tab-btn:hover { color: var(--ink); }
+  .install-btn:hover { border-color: var(--accent); }
+  .price-table tbody tr:hover { background: var(--surface-2); }
+  .seg button:hover { color: var(--ink); }
+  .src-name:hover { color: var(--accent); }
+}
+
+/* ── 축소 모션: 위치·크기 변화만 제거하고 색·투명도 전환은 남김 ── */
+@media (prefers-reduced-motion: reduce) {
+  .chip, .seg button, .btn-primary, .btn-quiet, .btn-mini, .auth-btn, .comp-btn, .tab-btn, .install-btn, .skip { transition: none; }
+  .chip:active, .seg button:active, .btn-primary:active, .btn-quiet:active, .btn-mini:active, .auth-btn:active, .comp-btn:active, .tab-btn:active, .install-btn:active { transform: none; }
+  .toast { transform: translate(-50%, 0); transition: opacity 150ms ease; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="appbar">
+  <div class="appbar-in">
+    <a class="brand" href="./" aria-label="장난감 거래소 처음으로">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#1D4ED8"/>
+          <rect x="5.5" y="9" width="21" height="17.5" rx="2.6" fill="#EA580C"/>
+          <circle cx="11" cy="14.5" r="3.4" fill="#F97316" stroke="#C2410C" stroke-width="1.2"/>
+          <circle cx="21" cy="14.5" r="3.4" fill="#F97316" stroke="#C2410C" stroke-width="1.2"/>
+          <circle cx="11" cy="21.5" r="3.4" fill="#F97316" stroke="#C2410C" stroke-width="1.2"/>
+          <circle cx="21" cy="21.5" r="3.4" fill="#F97316" stroke="#C2410C" stroke-width="1.2"/>
+        </svg>
+      </span>
+      <span class="brand-text brand-full">장난감 거래소</span>
+      <span class="brand-text brand-short">장난감</span>
+    </a>
+    <nav class="topnav" role="tablist" aria-label="화면 전환">
+      <button class="tab-btn" type="button" data-tab="market" role="tab" aria-selected="true" aria-controls="panel-market">시세표</button>
+      <button class="tab-btn" type="button" data-tab="sell" role="tab" aria-selected="false" aria-controls="panel-sell">판매글·장터</button>
+      <button class="tab-btn" type="button" data-tab="check" role="tab" aria-selected="false" aria-controls="panel-check">안전체크</button>
+      <button class="tab-btn" type="button" data-tab="ledger" role="tab" aria-selected="false" aria-controls="panel-ledger">장부·근거</button>
+    </nav>
+    <button class="install-btn" id="installBtn" type="button">📲 앱 설치</button>
+    <a class="intro-link" id="introLink" href="./intro.html">소개</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ══════════ 1. 시세표 ══════════ -->
+  <section class="panel" id="panel-market" role="tabpanel" aria-label="인기 장난감 시세표">
+    <header class="panel-head">
+      <h1 class="panel-title">인기 장난감 시세표</h1>
+      <p class="panel-lead">레고·건프라·피규어·유아 장난감 40종의 신품 정가와 중고 시세를 비교합니다. 카테고리·연령대·가격대로 추려 보세요.</p>
+    </header>
+
+    <p class="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01" stroke-linecap="round"/></svg>
+      <span><strong>참고 시세 안내</strong> · 아래 시세는 2026년 12월 온라인 판매가와 중고 거래가(당근·번개장터·중고나라·크림·바이룩)를 참고해 정리한 추정 범위입니다. 구성품·박스 유무·단종 여부·시점에 따라 실제 거래가는 달라질 수 있습니다.</span>
+    </p>
+
+    <section class="card filters" aria-label="시세표 필터">
+      <div class="field">
+        <label for="q">검색</label>
+        <input class="input" id="q" type="search" placeholder="품명·브랜드·특징 검색 (예: 에펠탑, 건담, 티니핑)" autocomplete="off" enterkeyhint="search">
+      </div>
+      <div class="field">
+        <span class="field-label" id="catLabel">카테고리</span>
+        <div class="chips" id="catChips" role="group" aria-labelledby="catLabel"></div>
+      </div>
+      <div class="select-row">
+        <div class="field">
+          <label for="ageSel">권장 연령대</label>
+          <select class="select" id="ageSel">
+            <option value="all">전체 연령대</option>
+            <option value="a1">5세 이하</option>
+            <option value="a2">6~8세</option>
+            <option value="a3">9~13세</option>
+            <option value="a4">14세 이상</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="bandSel">가격대 (미개봉 시세)</label>
+          <select class="select" id="bandSel">
+            <option value="all">전체 가격대</option>
+            <option value="b1">3만 원 미만</option>
+            <option value="b2">3만~10만 원</option>
+            <option value="b3">10만~30만 원</option>
+            <option value="b4">30만 원 이상</option>
+          </select>
+        </div>
+      </div>
+      <div class="filters-bottom">
+        <div class="field">
+          <label for="sortSel">정렬</label>
+          <select class="select" id="sortSel">
+            <option value="default">추천순 (기본 순서)</option>
+            <option value="unopened_desc">미개봉 시세 높은 순</option>
+            <option value="unopened_asc">미개봉 시세 낮은 순</option>
+            <option value="new_desc">신품 정가 높은 순</option>
+            <option value="new_asc">신품 정가 낮은 순</option>
+          </select>
+        </div>
+        <div class="seg" id="viewSeg" role="group" aria-label="보기 방식">
+          <button type="button" id="viewCard" data-view="card" aria-pressed="true">카드</button>
+          <button type="button" id="viewTable" data-view="table" aria-pressed="false">목록표</button>
+        </div>
+        <button class="btn-quiet" id="csvBtn" type="button">CSV 내보내기</button>
+      </div>
+    </section>
+
+    <div class="result-bar">
+      <p class="result-count" id="marketCount" role="status" aria-live="polite">40종 표시 중</p>
+      <button class="text-btn" id="filterReset" type="button" hidden>필터 초기화</button>
+    </div>
+
+    <div class="item-grid" id="marketCards"></div>
+
+    <div class="table-wrap" id="marketTable" hidden>
+      <table class="price-table" aria-label="인기 장난감 시세 목록표">
+        <thead>
+          <tr>
+            <th scope="col">카테고리</th>
+            <th scope="col">브랜드 · 품명</th>
+            <th scope="col">권장 연령</th>
+            <th scope="col" class="num">신품 정가</th>
+            <th scope="col" class="num">미개봉</th>
+            <th scope="col" class="num">조립·개봉 상</th>
+            <th scope="col" class="num">박스없음·중</th>
+            <th scope="col">단종·프리미엄</th>
+            <th scope="col">특징</th>
+          </tr>
+        </thead>
+        <tbody id="priceTableBody"></tbody>
+      </table>
+    </div>
+
+    <p class="empty" id="marketEmpty" hidden>조건에 맞는 장난감이 없습니다. 검색어나 필터를 바꿔 보세요.</p>
+  </section>
+
+  <!-- ══════════ 2. 판매글 · 장터 ══════════ -->
+  <section class="panel" id="panel-sell" role="tabpanel" aria-label="내 장난감 등록과 판매글 자동 생성" hidden>
+    <header class="panel-head">
+      <h2 class="panel-title">내 장난감 등록 · 판매글 자동 생성</h2>
+      <p class="panel-lead">품명·구성품·상태·희망가·배송 방식을 넣으면 실수령액을 계산해 내 장터 목록에 등록하고, 당근·중고나라·번개장터에 붙여넣을 판매글을 만들어 줍니다.</p>
+    </header>
+
+    <section class="card" id="sellFormCard" aria-labelledby="sellFormTitle">
+      <h3 class="card-title" id="sellFormTitle">내 매물 등록</h3>
+      <p class="card-sub">시세표에서 장난감을 고르면 품명과 중고 시세(조립·개봉 상)가 자동으로 채워집니다. 직접 입력해도 됩니다.</p>
+      <form class="form-grid" id="sellForm" novalidate>
+        <div class="field span2">
+          <label for="sfPick">시세표에서 불러오기 (선택)</label>
+          <select class="select" id="sfPick">
+            <option value="">직접 입력</option>
+          </select>
+        </div>
+        <div class="field span2">
+          <label for="sfName">품명</label>
+          <input class="input" id="sfName" type="text" maxlength="40" autocomplete="off" placeholder="예: 레고 10307 에펠탑">
+        </div>
+        <div class="field">
+          <span class="field-label" id="sfCondLabel">상태</span>
+          <div class="seg" id="sfCond" role="group" aria-labelledby="sfCondLabel">
+            <button type="button" data-cond="S" aria-pressed="false">S 미개봉</button>
+            <button type="button" data-cond="A" aria-pressed="true">A 최상</button>
+            <button type="button" data-cond="B" aria-pressed="false">B 사용감</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="sfShip">배송 방식</label>
+          <select class="select" id="sfShip">
+            <option value="direct">직거래 (배송비 0원)</option>
+            <option value="half">GS·CU 반값택배 (1,800원)</option>
+            <option value="post">일반택배 (3,500원)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sfPrice">판매 희망가 (원)</label>
+          <input class="input" id="sfPrice" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 480000">
+        </div>
+        <div class="field">
+          <label for="sfMemo">하자 메모 (선택)</label>
+          <input class="input" id="sfMemo" type="text" maxlength="60" autocomplete="off" placeholder="예: 박스 모서리 눌림 있음">
+        </div>
+        <div class="field span2">
+          <span class="field-label" id="sfCompLabel">구성품 체크 (해당하는 것만 누르세요)</span>
+          <div class="comp-grid" id="sfComp" role="group" aria-labelledby="sfCompLabel">
+            <button class="comp-btn" type="button" data-comp="box" aria-pressed="false"><span class="comp-tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>박스 있음</button>
+            <button class="comp-btn" type="button" data-comp="manual" aria-pressed="false"><span class="comp-tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>설명서 있음</button>
+            <button class="comp-btn" type="button" data-comp="parts" aria-pressed="false"><span class="comp-tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>부품 누락 없음</button>
+            <button class="comp-btn" type="button" data-comp="battery" aria-pressed="false"><span class="comp-tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>건전지 작동 정상</button>
+          </div>
+        </div>
+        <div class="preview span2" id="sfPreview" aria-live="polite">판매 희망가를 입력하면 실수령액을 계산합니다.</div>
+        <p class="error span2" id="sellError" role="alert" hidden></p>
+        <div class="form-actions span2">
+          <button class="btn-primary" id="sellSubmit" type="submit">매물 등록</button>
+        </div>
+      </form>
+      <p class="hint">실수령액 = 희망 판매가 − 판매자 부담 배송비 (직거래 0원 · GS·CU 반값택배 1,800원 · 일반택배 3,500원). 건전지를 쓰지 않는 장난감은 「건전지 작동 정상」을 비워 두세요.</p>
+    </section>
+
+    <section class="card" id="postCard" aria-labelledby="postTitle">
+      <h3 class="card-title" id="postTitle">당근·중고나라·번개장터용 판매글</h3>
+      <p class="card-sub">등록한 매물을 고르면 상태·구성품·안전 체크 결과를 반영한 제목과 본문을 만듭니다. 복사해서 그대로 붙여넣으세요.</p>
+      <div class="field">
+        <label for="postPick">매물 선택</label>
+        <select class="select" id="postPick">
+          <option value="">등록한 매물이 없습니다</option>
+        </select>
+      </div>
+      <p class="post-meta" id="postMeta" hidden>제목</p>
+      <pre class="post-box is-empty" id="postText" aria-live="polite" tabindex="0">아직 등록한 매물이 없습니다. 위에서 매물을 먼저 등록해 주세요.</pre>
+      <div class="form-actions" style="margin-top:12px;">
+        <button class="btn-primary" id="copyPostBtn" type="button" disabled>판매글 복사 (제목+본문)</button>
+        <button class="btn-quiet" id="copyBodyBtn" type="button" disabled>본문만 복사</button>
+      </div>
+    </section>
+
+    <div class="list-head">
+      <h3 class="list-title">내 장터 목록</h3>
+      <span class="list-count" id="listingCount">0건</span>
+    </div>
+
+    <div class="empty-card" id="sellEmpty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 8.5C4 7.1 5.1 6 6.5 6h11C18.9 6 20 7.1 20 8.5v9c0 1.4-1.1 2.5-2.5 2.5h-11C5.1 20 4 18.9 4 17.5v-9z"/><path d="M4 10.5h16M8 15h4" stroke-linecap="round"/><path d="M8.5 6V4.5h7V6" stroke-linejoin="round"/></svg>
+      <p class="empty-title">아직 등록한 매물이 없습니다</p>
+      <p class="empty-desc">위 폼에서 첫 장난감을 등록하면 여기에 표시되고, 판매글도 바로 만들어집니다.</p>
+    </div>
+
+    <ul class="card ledger-list" id="listingList" aria-label="내 장터 매물 목록" hidden></ul>
+  </section>
+
+  <!-- ══════════ 3. 안전체크 ══════════ -->
+  <section class="panel" id="panel-check" role="tabpanel" aria-label="정품·가품·KC 안전·사기 예방 체크리스트" hidden>
+    <header class="panel-head">
+      <h2 class="panel-title">정품 · KC 안전 · 사기 예방 체크</h2>
+      <p class="panel-lead">레고 정품·호환 구별, 건프라·피규어 정품 감별, 유아 장난감 KC 안전, 직거래·택배 사기 예방을 항목별로 확인합니다. 결과는 판매 등급(S/A/B) 또는 거래 주의 판정으로 나오고 판매글에도 반영됩니다.</p>
+    </header>
+
+    <div class="brand-tabs" id="checkTabs" role="group" aria-label="체크 종류 선택">
+      <button class="chip" type="button" data-ctype="lego" aria-pressed="true">레고 정품·호환</button>
+      <button class="chip" type="button" data-ctype="figure" aria-pressed="false">건프라·피규어</button>
+      <button class="chip" type="button" data-ctype="kc" aria-pressed="false">유아 장난감 KC</button>
+      <button class="chip" type="button" data-ctype="fraud" aria-pressed="false">사기 예방</button>
+    </div>
+
+    <p class="check-note" id="checkNote"></p>
+
+    <div class="verdict" id="checkVerdict" data-state="idle" aria-live="polite">
+      <span class="vicon" id="vicon" aria-hidden="true"></span>
+      <div class="vbody">
+        <p class="vlabel" id="checkVerdictLabel">체크 전</p>
+        <p class="vdesc" id="checkVerdictDesc">항목마다 정상·의심을 눌러 주세요. 6항목을 모두 확인하면 판정이 나옵니다.</p>
+      </div>
+      <span class="vcount" id="checkProgress">0 / 6 확인</span>
+    </div>
+
+    <section class="card auth-card" aria-label="정품·안전 확인 항목">
+      <div class="auth-actions">
+        <button class="btn-quiet" id="checkOkAll" type="button">모두 정상으로 표시</button>
+        <button class="text-btn" id="checkReset" type="button">체크 초기화</button>
+      </div>
+      <ul class="auth-list" id="checkList"></ul>
+    </section>
+  </section>
+
+  <!-- ══════════ 4. 장부 · 근거 ══════════ -->
+  <section class="panel" id="panel-ledger" role="tabpanel" aria-label="내 장난감 거래 장부와 근거 자료" hidden>
+    <header class="panel-head">
+      <h2 class="panel-title">내 장난감 거래 장부 · 근거</h2>
+      <p class="panel-lead">산 것과 판 것을 기록하면 총 지출·총 판매 수익·순비용(순수익)을 계산합니다. 기록은 이 기기의 브라우저에만 저장되고 JSON으로 백업·복원할 수 있습니다.</p>
+    </header>
+
+    <section class="summary" id="ledgerSummary" aria-label="장부 요약">
+      <div class="stat">
+        <span class="stat-label">총 지출</span>
+        <strong class="stat-val" id="sumSpend">0원</strong>
+        <span class="stat-sub" id="sumSpendSub">산 것 0건</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">총 판매 수익</span>
+        <strong class="stat-val" id="sumIncome">0원</strong>
+        <span class="stat-sub" id="sumIncomeSub">판 것 0건</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">순비용 / 순수익</span>
+        <strong class="stat-val" id="sumNet">0원</strong>
+        <span class="stat-sub" id="sumNetSub">지출과 수익이 같음</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">기록</span>
+        <strong class="stat-val" id="sumCount">0건</strong>
+        <span class="stat-sub" id="sumCountSub">산 것 0 · 판 것 0</span>
+      </div>
+    </section>
+
+    <section class="card" id="ledgerFormCard" aria-labelledby="ledgerFormTitle">
+      <h3 class="card-title" id="ledgerFormTitle">거래 기록 추가</h3>
+      <p class="card-sub">산 것(구매)은 지출로, 판 것(판매)은 수익으로 더합니다. 금액과 날짜를 함께 남겨 두세요.</p>
+      <form class="form-grid" id="ledgerForm" novalidate>
+        <div class="field span2">
+          <span class="field-label" id="lfTypeLabel">유형</span>
+          <div class="seg" id="lfType" role="group" aria-labelledby="lfTypeLabel">
+            <button type="button" data-type="buy" aria-pressed="true">샀어요 (구매)</button>
+            <button type="button" data-type="sell" aria-pressed="false">팔았어요 (판매)</button>
+          </div>
+        </div>
+        <div class="field span2">
+          <label for="lfName">품명</label>
+          <input class="input" id="lfName" type="text" maxlength="40" autocomplete="off" placeholder="예: 레고 10307 에펠탑">
+        </div>
+        <div class="field">
+          <label for="lfAmount">금액 (원)</label>
+          <input class="input" id="lfAmount" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 480000">
+        </div>
+        <div class="field">
+          <label for="lfDate">날짜</label>
+          <input class="input" id="lfDate" type="date">
+        </div>
+        <p class="error span2" id="ledgerError" role="alert" hidden></p>
+        <div class="form-actions span2">
+          <button class="btn-primary" id="ledgerSubmit" type="submit">장부에 추가</button>
+        </div>
+      </form>
+    </section>
+
+    <div class="list-head">
+      <h3 class="list-title">내 거래 기록</h3>
+      <div class="chips" id="ledgerFilter" role="group" aria-label="장부 유형 필터"></div>
+    </div>
+
+    <div class="empty-card" id="ledgerEmpty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4.5h11a2 2 0 0 1 2 2V20l-3-2-3 2-3-2-3 2V6.5a2 2 0 0 1 2-2z" stroke-linejoin="round"/><path d="M8 9h7M8 12.5h5" stroke-linecap="round"/></svg>
+      <p class="empty-title">아직 기록한 거래가 없습니다</p>
+      <p class="empty-desc">위에서 산 것·판 것을 하나씩 추가하면 총 지출과 판매 수익이 바로 계산됩니다.</p>
+    </div>
+
+    <ul class="card ledger-list" id="ledgerList" aria-label="내 장난감 거래 기록 목록" hidden></ul>
+
+    <div class="backup-row">
+      <button class="btn-quiet" id="exportBtn" type="button">JSON 백업</button>
+      <button class="btn-quiet" id="importBtn" type="button">JSON 복원</button>
+      <span class="grow"></span>
+      <button class="text-btn is-danger" id="clearLedgerBtn" type="button">전체 삭제</button>
+    </div>
+    <input type="file" id="backupFile" accept=".json,application/json" hidden>
+
+    <section class="card" id="sourcesCard" aria-labelledby="sourcesTitle" style="margin-top:24px;">
+      <h3 class="card-title" id="sourcesTitle">근거 · 오픈소스</h3>
+      <p class="card-sub">장난감 컬렉션 관리 도구와 중고 유아용품·어린이제품 안전 연구를 참고했습니다. 코드를 가져다 쓰지는 않았습니다.</p>
+
+      <div class="chips" role="group" aria-label="근거 종류" id="srcTabs" style="margin-bottom:6px;">
+        <button class="chip" type="button" data-src="oss" aria-pressed="true">오픈소스 4곳</button>
+        <button class="chip" type="button" data-src="paper" aria-pressed="false">논문·보고서 4편</button>
+      </div>
+
+      <ul class="sources" id="srcOss">
+        <li>
+          <span class="src-kind">오픈소스</span>
+          <a class="src-name" href="https://github.com/bricktrackdev/bricktrack-mcp" target="_blank" rel="noopener noreferrer">bricktrackdev/bricktrack-mcp</a>
+          <span class="src-url">github.com/bricktrackdev/bricktrack-mcp</span>
+          <p class="src-desc">레고 가격 추적 API(BrickTrack)를 위한 MCP 서버입니다. 세트 번호·가격 조회와 컬렉션 관리 흐름을 참고했습니다.</p>
+        </li>
+        <li>
+          <span class="src-kind">오픈소스</span>
+          <a class="src-name" href="https://github.com/zgyorkei/lego-tracker" target="_blank" rel="noopener noreferrer">zgyorkei/lego-tracker</a>
+          <span class="src-url">github.com/zgyorkei/lego-tracker</span>
+          <p class="src-desc">레고 컬렉션 트래커(TypeScript)입니다. 보유 세트 목록과 세트 정보를 정리하는 화면 구성을 참고했습니다.</p>
+        </li>
+        <li>
+          <span class="src-kind">오픈소스</span>
+          <a class="src-name" href="https://github.com/brendanml/dafig" target="_blank" rel="noopener noreferrer">brendanml/dafig</a>
+          <span class="src-url">github.com/brendanml/dafig</span>
+          <p class="src-desc">레고 미니피규어 가격 분석 도구(JavaScript)입니다. 피규어별 구성·가격을 비교해 보여 주는 방식을 참고했습니다.</p>
+        </li>
+        <li>
+          <span class="src-kind">오픈소스</span>
+          <a class="src-name" href="https://github.com/Lunik/BrickSeeker" target="_blank" rel="noopener noreferrer">Lunik/BrickSeeker</a>
+          <span class="src-url">github.com/Lunik/BrickSeeker</span>
+          <p class="src-desc">iOS용 레고 세트 스캔·컬렉션·시세 조회 앱(Swift)입니다. 세트 번호로 가치를 찾아보는 흐름을 참고했습니다.</p>
+        </li>
+      </ul>
+
+      <ul class="sources" id="srcPaper" hidden>
+        <li>
+          <span class="src-kind is-paper">논문</span>
+          <span class="src-title">박민지·손상희(2015), 「소비자의 혜택 및 위험 지각이 중고유아용품 구매의도에 미치는 영향」</span>
+          <p class="src-desc">중고 유아용품 구매에서 위생·안전 위험 지각이 구매 의도에 미치는 영향을 다룬 연구로, 구성품·세척·안전 고지 항목을 설계할 때 참고했습니다.</p>
+        </li>
+        <li>
+          <span class="src-kind is-paper">보고서</span>
+          <span class="src-title">이세정(2025), 「어린이제품 안전제도 확립을 위한 법제 개선방안 마련 연구」 (한국법제연구원)</span>
+          <p class="src-desc">어린이제품 안전특별법과 KC 인증·리콜 제도의 개선 방향을 다룬 보고서로, KC 안전 체크 항목을 설계할 때 참고했습니다.</p>
+        </li>
+        <li>
+          <span class="src-kind is-paper">논문</span>
+          <span class="src-title">Inae Park &amp; Youhyun Lee(2026), A Comparative Study on Safety Management Systems for Overseas Direct Purchase Products</span>
+          <p class="src-desc">해외직구 제품의 안전관리 체계를 비교한 연구로, 해외직구 미인증·리콜 여부 확인 항목에 참고했습니다.</p>
+        </li>
+        <li>
+          <span class="src-kind is-paper">논문</span>
+          <span class="src-title">김승돈·손기상(2010), 「장난감 유해물질 평가 및 관리 방안 연구」</span>
+          <p class="src-desc">장난감 유해물질 평가와 관리 방안을 다룬 연구로, 유아 장난감의 KC 안전·소형부품 주의 항목에 참고했습니다.</p>
+        </li>
+      </ul>
+
+      <p class="hint">시세와 등급 판정은 참고용 추정치이며 실제 거래 결과를 보장하지 않습니다. 기록은 이 기기의 브라우저(localStorage)에만 저장됩니다.</p>
+    </section>
+  </section>
+</main>
+
+<nav class="tabbar" role="tablist" aria-label="하단 화면 전환">
+  <button class="tab-btn" type="button" data-tab="market" role="tab" aria-selected="true" aria-controls="panel-market">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="16" height="12" rx="2"/><path d="M8 9V6.5a4 4 0 0 1 8 0V9"/></svg>
+    시세표
+  </button>
+  <button class="tab-btn" type="button" data-tab="sell" role="tab" aria-selected="false" aria-controls="panel-sell">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L4 14V4h10l6.6 6.6a2 2 0 0 1 0 2.8z"/><circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" stroke="none"/></svg>
+    판매글
+  </button>
+  <button class="tab-btn" type="button" data-tab="check" role="tab" aria-selected="false" aria-controls="panel-check">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+    안전체크
+  </button>
+  <button class="tab-btn" type="button" data-tab="ledger" role="tab" aria-selected="false" aria-controls="panel-ledger">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M8 15h4"/></svg>
+    장부·근거
+  </button>
+</nav>
+
+<dialog id="confirmDlg" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
+  <h2 class="dlg-title" id="confirmTitle">확인</h2>
+  <p class="dlg-msg" id="confirmMsg"></p>
+  <div class="dlg-actions">
+    <button class="btn-quiet" id="confirmCancel" type="button">취소</button>
+    <button class="btn-primary" id="confirmOk" type="button">확인</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:16px;">이 앱은 JavaScript가 필요합니다. 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+<script>
+(function () {
+  'use strict';
+
+  /* ══════════ 기본 도우미 ══════════ */
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function fmt(n) { return Number(n).toLocaleString('ko-KR'); }
+  function won(n) { return (n < 0 ? '−' : '') + fmt(Math.abs(n)) + '원'; }
+  function readPrice(v) {
+    var s = String(v == null ? '' : v).trim();
+    if (!/^[0-9][0-9,]*$/.test(s)) return NaN;
+    var n = parseInt(s.replace(/,/g, ''), 10);
+    return isNaN(n) ? NaN : n;
+  }
+  function newId() { return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function pad2(x) { return (x < 10 ? '0' : '') + x; }
+  function dateStamp() {
+    var d = new Date();
+    return '' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
+  }
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function downloadBlob(filename, text, mime) {
+    var blob = new Blob([text], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+
+  /* ══════════ 데이터: 카테고리 ══════════ */
+  var CATS = [
+    { id: 'lego', name: '레고' },
+    { id: 'gunpla', name: '건프라' },
+    { id: 'figure', name: '피규어' },
+    { id: 'kids', name: '유아·어린이' }
+  ];
+  var CAT_BY_ID = {};
+  CATS.forEach(function (c) { CAT_BY_ID[c.id] = c; });
+
+  /* ══════════ 데이터: 시세표 40종 (2026-12 참고 시세) ══════════ */
+  var ITEMS = [
+    /* 레고 13종 */
+    { id: 'lego-10307-eiffel', cat: 'lego', brand: '레고', name: '레고 10307 에펠탑', detail: '10,001피스 · Icons · 높이 149cm', age: 18, ageLabel: '18세 이상', newP: 849000, unopened: 640000, good: 500000, fair: 400000, disc: false, prem: true, feat: '1만 피스가 넘는 대형 세트입니다. 완성하면 149cm라 진열 공간을 먼저 재 보세요. 미개봉은 정가 아래로 거래되지만 박스 상태가 좋으면 값이 잘 버팁니다.' },
+    { id: 'lego-10294-titanic', cat: 'lego', brand: '레고', name: '레고 10294 타이타닉', detail: '9,090피스 · 135cm · 단종', age: 18, ageLabel: '18세 이상', newP: 929000, unopened: 1150000, good: 890000, fair: 720000, disc: true, prem: true, feat: '2024년 단종된 대형 세트입니다. 미개봉은 정가를 웃돌고, 조립품도 박스·설명서가 있으면 값이 높게 유지됩니다.' },
+    { id: 'lego-75192-millennium', cat: 'lego', brand: '레고', name: '레고 75192 밀레니엄 팔콘', detail: '7,541피스 · 스타워즈 UCS', age: 16, ageLabel: '16세 이상', newP: 1099000, unopened: 980000, good: 790000, fair: 650000, disc: false, prem: true, feat: '스타워즈 UCS 최대급 세트입니다. 미니피규어 8종과 교체 가능한 접시가 들어 있어 부품 누락 확인이 중요합니다.' },
+    { id: 'lego-75313-atat', cat: 'lego', brand: '레고', name: '레고 75313 AT-AT', detail: '6,785피스 · 스타워즈 UCS · 단종', age: 18, ageLabel: '18세 이상', newP: 1099000, unopened: 1250000, good: 930000, fair: 760000, disc: true, prem: true, feat: '2024년 단종된 UCS AT-AT입니다. 미니피규어 9종이 들어 있어 개봉품은 미니피규어 누락 여부로 값이 갈립니다.' },
+    { id: 'lego-42115-lambo-sian', cat: 'lego', brand: '레고', name: '레고 42115 람보르기니 시안', detail: '3,696피스 · 테크닉 · 단종', age: 18, ageLabel: '18세 이상', newP: 549000, unopened: 520000, good: 390000, fair: 300000, disc: true, prem: true, feat: '2023년 단종된 테크닉 슈퍼카입니다. 전동 없이 조립하는 1:8 스케일로, 단종 뒤에도 거래가 꾸준합니다.' },
+    { id: 'lego-42056-porsche', cat: 'lego', brand: '레고', name: '레고 42056 포르쉐 911 GT3 RS', detail: '2,704피스 · 테크닉 · 단종', age: 16, ageLabel: '16세 이상', newP: 449000, unopened: 850000, good: 560000, fair: 430000, disc: true, prem: true, feat: '2018년 단종된 첫 1:8 테크닉 슈퍼카입니다. 박스·설명서가 온전한 미개봉은 정가의 두 배 가까이 갑니다.' },
+    { id: 'lego-42141-mclaren', cat: 'lego', brand: '레고', name: '레고 42141 맥라렌 포뮬러 1', detail: '1,432피스 · 테크닉', age: 18, ageLabel: '18세 이상', newP: 229000, unopened: 150000, good: 115000, fair: 88000, disc: false, prem: false, feat: 'F1 머신을 1:8 스케일로 옮긴 테크닉 세트입니다. 정가 대비 할인 판매가가 낮아 중고 시세도 정가 아래에서 형성됩니다.' },
+    { id: 'lego-76914-ferrari', cat: 'lego', brand: '레고', name: '레고 76914 페라리 812 컴페티치오네', detail: '261피스 · 스피드챔피언', age: 9, ageLabel: '9세 이상', newP: 32900, unopened: 24000, good: 17000, fair: 12000, disc: false, prem: false, feat: '스피드챔피언 2023년 라인의 페라리입니다. 261피스로 짧게 조립해 전시하기 좋고, 미니피규어가 함께 들어 있습니다.' },
+    { id: 'lego-71043-hogwarts', cat: 'lego', brand: '레고', name: '레고 71043 호그와트 성', detail: '6,020피스 · 해리포터', age: 16, ageLabel: '16세 이상', newP: 549000, unopened: 570000, good: 430000, fair: 350000, disc: false, prem: true, feat: '6천 피스가 넘는 해리포터 대형 세트입니다. 미니피규어 27종이 들어 있어 개봉품은 피규어 누락 확인이 먼저입니다.' },
+    { id: 'lego-75978-diagon', cat: 'lego', brand: '레고', name: '레고 75978 다이애건 앨리', detail: '5,544피스 · 해리포터 · 단종', age: 16, ageLabel: '16세 이상', newP: 579000, unopened: 690000, good: 480000, fair: 380000, disc: true, prem: true, feat: '2024년 단종된 해리포터 대형 세트입니다. 건물 4채가 이어지는 구조라 완성품 상태·박스 유무에 따라 값 차이가 큽니다.' },
+    { id: 'lego-10297-boutique', cat: 'lego', brand: '레고', name: '레고 10297 부티크 호텔', detail: '3,066피스 · 모듈러 · 단종', age: 18, ageLabel: '18세 이상', newP: 289000, unopened: 330000, good: 245000, fair: 190000, disc: true, prem: false, feat: '2024년 단종된 모듈러 빌딩 시리즈입니다. 다른 모듈러와 이어 붙일 수 있어 단종 뒤에도 수요가 있습니다.' },
+    { id: 'lego-10255-assembly', cat: 'lego', brand: '레고', name: '레고 10255 어셈블리 스퀘어', detail: '4,002피스 · 모듈러 · 단종', age: 16, ageLabel: '16세 이상', newP: 319000, unopened: 620000, good: 430000, fair: 330000, disc: true, prem: true, feat: '2019년 단종된 모듈러 시리즈입니다. 1층 상점·2층 카페·3층 아파트 구조로, 단종 뒤 미개봉 가격이 크게 올랐습니다.' },
+    { id: 'lego-21330-homealone', cat: 'lego', brand: '레고', name: '레고 21330 나 홀로 집에', detail: '3,955피스 · Ideas · 단종', age: 18, ageLabel: '18세 이상', newP: 349000, unopened: 360000, good: 270000, fair: 215000, disc: true, prem: false, feat: '2024년 단종된 Ideas 세트입니다. 5명의 미니피규어와 집 모형이 들어 있어 겨울 시즌마다 거래가 늘어납니다.' },
+
+    /* 건프라 9종 */
+    { id: 'gunpla-pgu-rx78', cat: 'gunpla', brand: '반다이', name: '반다이 PG 언리쉬드 RX-78-2 건담', detail: '1/60 · PG Unleashed', age: 15, ageLabel: '15세 이상', newP: 290000, unopened: 265000, good: 215000, fair: 175000, disc: false, prem: true, feat: 'PG 계열 최신 설계의 1/60 건담입니다. LED 유닛과 실린더 구조가 들어 있어 미개봉·부품 상태가 값에 크게 반영됩니다.' },
+    { id: 'gunpla-pg-unicorn', cat: 'gunpla', brand: '반다이', name: '반다이 PG 유니콘 건담', detail: '1/60 · PG · LED 유닛', age: 15, ageLabel: '15세 이상', newP: 280000, unopened: 240000, good: 190000, fair: 150000, disc: false, prem: true, feat: '변신 기믹과 LED 유닛이 들어간 1/60 세트입니다. LED 미개봉 여부를 확인하고, 변신 관절 헐거움을 봐야 합니다.' },
+    { id: 'gunpla-rg-hi-nu', cat: 'gunpla', brand: '반다이', name: '반다이 RG 하이뉴 건담', detail: '1/144 · RG', age: 15, ageLabel: '15세 이상', newP: 62000, unopened: 68000, good: 52000, fair: 40000, disc: false, prem: true, feat: 'RG 최고 인기 키트입니다. 재판이 풀려도 미개봉이 정가를 약간 웃돌고, 조립품은 관절 헐거움으로 값이 내려갑니다.' },
+    { id: 'gunpla-rg-sazabi', cat: 'gunpla', brand: '반다이', name: '반다이 RG 사자비', detail: '1/144 · RG', age: 15, ageLabel: '15세 이상', newP: 62000, unopened: 66000, good: 50000, fair: 38000, disc: false, prem: true, feat: '하이뉴와 짝을 이루는 RG 라인입니다. 금속 테스트 마감 부품이 많아 개봉 후 도색·데칼 상태가 값을 좌우합니다.' },
+    { id: 'gunpla-mg-sazabi-verka', cat: 'gunpla', brand: '반다이', name: '반다이 MG 사자비 버카', detail: '1/100 · MG Ver.Ka', age: 15, ageLabel: '15세 이상', newP: 120000, unopened: 125000, good: 92000, fair: 70000, disc: false, prem: true, feat: '카토키 하지메 감수의 MG 사자비입니다. 1/100 중에서도 인기가 높아 미개봉 수요가 꾸준합니다.' },
+    { id: 'gunpla-mg-rx78-30', cat: 'gunpla', brand: '반다이', name: '반다이 MG RX-78-2 건담 3.0', detail: '1/100 · MG', age: 15, ageLabel: '15세 이상', newP: 60000, unopened: 54000, good: 42000, fair: 32000, disc: false, prem: false, feat: 'MG 건담의 기본기 세트입니다. 관절 가동이 좋아 입문용 MG로 가장 많이 팔립니다.' },
+    { id: 'gunpla-hg-aerial', cat: 'gunpla', brand: '반다이', name: '반다이 HG 에어리얼', detail: '1/144 · HG · 수성의 마녀', age: 8, ageLabel: '8세 이상', newP: 15000, unopened: 14000, good: 10000, fair: 7000, disc: false, prem: false, feat: '수성의 마녀 주인공 기체입니다. 1,600엔대 키트라 입문용으로 인기이고, 한정 투명 버전은 따로 웃돈이 붙습니다.' },
+    { id: 'gunpla-hg-calibarn', cat: 'gunpla', brand: '반다이', name: '반다이 HG 칼리번', detail: '1/144 · HG · 수성의 마녀', age: 8, ageLabel: '8세 이상', newP: 22000, unopened: 21000, good: 15000, fair: 11000, disc: false, prem: false, feat: '큰 날개와 비행 형태 변형이 특징인 HG입니다. 부품이 커서 조립이 쉬운 편입니다.' },
+    { id: 'gunpla-mgex-strike', cat: 'gunpla', brand: '반다이', name: '반다이 MGEX 스트라이크 프리덤', detail: '1/100 · MGEX · 금속 프레임', age: 15, ageLabel: '15세 이상', newP: 190000, unopened: 185000, good: 150000, fair: 120000, disc: false, prem: true, feat: '금속 프레임과 LED가 들어간 MGEX 라인입니다. 미개봉·금속 부품 상태가 가격을 크게 가릅니다.' },
+
+    /* 피규어 8종 */
+    { id: 'fig-nendoroid-gojo', cat: 'figure', brand: '굿스마일', name: '굿스마일 넨도로이드 고조 사토루', detail: '주술회전 · 약 10cm', age: 15, ageLabel: '15세 이상', newP: 78000, unopened: 82000, good: 66000, fair: 52000, disc: false, prem: true, feat: '주술회전 최고 인기 넨도로이드입니다. 정가보다 중고가가 높게 형성되고, 얼굴 파츠 누락 여부가 값을 좌우합니다.' },
+    { id: 'fig-nendoroid-nezuko', cat: 'figure', brand: '굿스마일', name: '굿스마일 넨도로이드 네즈코', detail: '귀멸의 칼날 · 약 10cm', age: 15, ageLabel: '15세 이상', newP: 72000, unopened: 68000, good: 54000, fair: 42000, disc: false, prem: false, feat: '귀멸의 칼날 대표 캐릭터입니다. 재판이 여러 번 풀려 미개봉은 정가 안팎에서 거래됩니다.' },
+    { id: 'fig-nendoroid-miku', cat: 'figure', brand: '굿스마일', name: '굿스마일 넨도로이드 하츠네 미쿠', detail: '보컬로이드 · 약 10cm', age: 15, ageLabel: '15세 이상', newP: 68000, unopened: 72000, good: 58000, fair: 45000, disc: false, prem: true, feat: '넨도로이드 원조 격인 미쿠입니다. 초기판·한정판은 별도 시세라 박스 하단 표기를 확인하세요.' },
+    { id: 'fig-metalrobot-nu', cat: 'figure', brand: '반다이', name: '반다이 메탈로봇혼 ν건담', detail: '1/144 · 다이캐스트', age: 15, ageLabel: '15세 이상', newP: 180000, unopened: 170000, good: 138000, fair: 110000, disc: false, prem: true, feat: '다이캐스트 합금 피규어입니다. 도색 벗겨짐·관절 헐거움이 값에 크게 반영됩니다.' },
+    { id: 'fig-metalbuild-strike', cat: 'figure', brand: '반다이', name: '반다이 메탈빌드 스트라이크 프리덤', detail: '1/100 · 다이캐스트', age: 15, ageLabel: '15세 이상', newP: 330000, unopened: 310000, good: 265000, fair: 215000, disc: false, prem: true, feat: '금속 프레임 메탈빌드 대표작입니다. 부속 슈트·윙 상태와 정품 박스·블리스터가 있는지 확인하세요.' },
+    { id: 'fig-scale-miku-17', cat: 'figure', brand: '굿스마일', name: '굿스마일 1/7 스케일 하츠네 미쿠', detail: '1/7 · 높이 약 25cm', age: 15, ageLabel: '15세 이상', newP: 280000, unopened: 290000, good: 240000, fair: 195000, disc: false, prem: true, feat: '1/7 스케일 PVC 피규어입니다. 큰 파츠는 파손·변색이 잦아 개봉품은 사진 확인이 꼭 필요합니다.' },
+    { id: 'fig-funko-spidey', cat: 'figure', brand: '펀코', name: '펀코 팝! 마블 스파이더맨', detail: '약 10cm · 박스 개봉', age: 15, ageLabel: '15세 이상', newP: 25000, unopened: 22000, good: 16000, fair: 11000, disc: false, prem: false, feat: '펀코 팝 시리즈입니다. 박스가 있어야 값이 유지되고, 한정판·볼트 스티커 유무를 확인하세요.' },
+    { id: 'fig-ichiban-luffy', cat: 'figure', brand: '반프레스토', name: '반프레스토 이치방쿠지 루피 A상', detail: '원피스 · 높이 약 20cm', age: 15, ageLabel: '15세 이상', newP: 120000, unopened: 95000, good: 75000, fair: 55000, disc: false, prem: false, feat: '이치방쿠지 경품 피규어입니다. 정가 대신 시장가로 거래되고, 박스·블리스터 유무로 값이 갈립니다.' },
+
+    /* 유아·어린이 장난감 10종 */
+    { id: 'kids-teenieping-shootingstar', cat: 'kids', brand: '티니핑', name: '캐치! 티니핑 슈팅스타 세트', detail: '슈팅스타 · 하츄핑 포함', age: 3, ageLabel: '3세 이상', newP: 49000, unopened: 42000, good: 30000, fair: 22000, disc: false, prem: false, feat: '티니핑 슈팅스타 시리즈입니다. 인기 시즌 장난감이라 중고 거래가 빨리 팔리는 편입니다.' },
+    { id: 'kids-teenieping-castle', cat: 'kids', brand: '티니핑', name: '캐치! 티니핑 슈퍼스타 캐슬', detail: '슈퍼스타 · 대형 세트', age: 3, ageLabel: '3세 이상', newP: 89000, unopened: 78000, good: 58000, fair: 44000, disc: false, prem: false, feat: '티니핑 슈퍼스타 캐슬 세트입니다. 부품이 많아 누락 여부와 작동 정상 여부를 꼭 확인하세요.' },
+    { id: 'kids-pororo-house', cat: 'kids', brand: '뽀로로', name: '뽀로로 꿈놀이하우스', detail: '역할놀이 · 소리 작동', age: 3, ageLabel: '3세 이상', newP: 72000, unopened: 55000, good: 38000, fair: 28000, disc: false, prem: false, feat: '뽀로로 집 역할놀이 세트입니다. 소리·불빛 작동과 가구 부품 누락을 확인하세요.' },
+    { id: 'kids-sylvanian-village', cat: 'kids', brand: '실바니안', name: '실바니안 패밀리 시골집 세트', detail: '패밀리 시리즈 · 미니어처', age: 3, ageLabel: '3세 이상', newP: 89000, unopened: 76000, good: 55000, fair: 42000, disc: false, prem: false, feat: '실바니안 패밀리 집 세트입니다. 작은 소품이 많아 부품 누락이 흔하고, 누락 시 값이 크게 내려갑니다.' },
+    { id: 'kids-duplo-wild', cat: 'kids', brand: '레고 듀플로', name: '레고 듀플로 10975 세계의 야생동물', detail: '142피스 · 2세 이상', age: 2, ageLabel: '2세 이상', newP: 159000, unopened: 128000, good: 92000, fair: 72000, disc: false, prem: false, feat: '듀플로 대형 동물 세트입니다. 2세 이상용이라 안전하게 소독한 상태가 중요합니다.' },
+    { id: 'kids-tayo-bus', cat: 'kids', brand: '타요', name: '꼬마버스 타요 스쿨버스', detail: '소리 작동 · 3세 이상', age: 3, ageLabel: '3세 이상', newP: 39000, unopened: 32000, good: 23000, fair: 16000, disc: false, prem: false, feat: '타요 스쿨버스 완구입니다. 건전지 작동과 바퀴·문 개폐 상태를 확인하세요.' },
+    { id: 'kids-brio-rail', cat: 'kids', brand: '브리오', name: '브리오 클래식 레일 세트 33613', detail: '37피스 · 원목 기차', age: 3, ageLabel: '3세 이상', newP: 129000, unopened: 98000, good: 72000, fair: 55000, disc: false, prem: false, feat: '스웨덴 원목 기차 브리오의 기본 레일 세트입니다. 레일·기차 부품 수가 맞아야 값이 유지됩니다.' },
+    { id: 'kids-bluemarble', cat: 'kids', brand: '블루마블', name: '블루마블 보드게임', detail: '2~4인 · 8세 이상', age: 8, ageLabel: '8세 이상', newP: 35000, unopened: 28000, good: 21000, fair: 15000, disc: false, prem: false, feat: '부동산 보드게임 스테디셀러입니다. 돈·카드·주사위 구성품이 모두 있어야 합니다.' },
+    { id: 'kids-rummikub', cat: 'kids', brand: '루미큐브', name: '루미큐브 클래식', detail: '2~4인 · 7세 이상', age: 7, ageLabel: '7세 이상', newP: 40000, unopened: 33000, good: 25000, fair: 18000, disc: false, prem: false, feat: '숫자 타일 보드게임입니다. 타일 106개가 모두 있는지 세어 보고 거래하세요.' },
+    { id: 'kids-pororo-coding', cat: 'kids', brand: '뽀로로', name: '뽀로로 코딩컴퓨터', detail: '소리 작동 · 4세 이상', age: 4, ageLabel: '4세 이상', newP: 95000, unopened: 78000, good: 58000, fair: 42000, disc: false, prem: false, feat: '4세부터 쓰는 코딩 놀이 컴퓨터입니다. 작동 여부와 카드·부품 누락을 확인하세요.' }
+  ];
+  var ITEM_BY_ID = {};
+  ITEMS.forEach(function (it) { ITEM_BY_ID[it.id] = it; });
+  function findItemByName(name) {
+    var n = String(name || '').trim().toLowerCase();
+    if (!n) return null;
+    for (var i = 0; i < ITEMS.length; i++) {
+      if (ITEMS[i].name.toLowerCase() === n) return ITEMS[i];
+    }
+    return null;
+  }
+  function ageBandOf(it) {
+    if (it.age <= 5) return 'a1';
+    if (it.age <= 8) return 'a2';
+    if (it.age <= 13) return 'a3';
+    return 'a4';
+  }
+  function bandOf(it) {
+    if (it.unopened < 30000) return 'b1';
+    if (it.unopened < 100000) return 'b2';
+    if (it.unopened < 300000) return 'b3';
+    return 'b4';
+  }
+  function flagText(it) {
+    var f = [];
+    if (it.disc) f.push('단종');
+    if (it.prem) f.push('프리미엄');
+    return f.length ? f.join(' · ') : '해당 없음';
+  }
+
+  /* ══════════ 데이터: 안전 체크리스트 4종 ══════════ */
+  var CHECK_ORDER = ['lego', 'figure', 'kc', 'fraud'];
+  var CHECK_TYPES = {
+    lego: {
+      name: '레고 정품·호환',
+      note: '<b>레고 정품·호환 구별</b> · 스터드(돌기) 위 LEGO 각인, 미니피규어 발밑 표기, 박스 세트 번호를 확인하세요. 호환품은 각인·사출면·냄새에서 차이가 납니다.',
+      items: [
+        { id: 'stud', w: 3, t: '스터드(돌기) 위 LEGO 각인이 또렷하고 균일하다' },
+        { id: 'minifig', w: 3, t: '미니피규어 발밑·다리 안쪽에 LEGO 표기가 있다' },
+        { id: 'setno', w: 1, t: '박스 측면 세트 번호·부품 수가 실제 세트와 일치한다' },
+        { id: 'clone', w: 1, t: '호환 브랜드 특유의 무광 사출·거친 이음새·냄새가 없다' },
+        { id: 'parts', w: 1, t: '투명·클리어 부품에 뿌연 헤이즈가 적고 클립·힌지가 뻑뻑하지 않다' },
+        { id: 'print', w: 1, t: '설명서·스티커 인쇄가 선명하고 색이 원판과 같다' }
+      ]
+    },
+    figure: {
+      name: '건프라·피규어',
+      note: '<b>건프라·피규어 정품 감별</b> · 반다이 로고의 색과 위치, 얼굴 인쇄 어긋남·변색, 관절 헐거움·백화를 봅니다. 미개봉은 박스·블리스터 훼손 여부도 확인하세요.',
+      items: [
+        { id: 'logo', w: 3, t: '반다이 로고·각인의 색과 위치가 정품과 같다' },
+        { id: 'face', w: 3, t: '얼굴 인쇄가 어긋나지 않았고 변색·광택 이상이 없다' },
+        { id: 'joint', w: 1, t: '관절 헐거움·백화(하얗게 뜸)·파손이 없다' },
+        { id: 'gate', w: 1, t: '사출 게이트 자국과 마감 처리가 깔끔하다' },
+        { id: 'box', w: 1, t: '정품 박스·블리스터·정가 라벨이 있고 부속품이 모두 있다' },
+        { id: 'sticker', w: 1, t: '정품 인증 스티커·홀로그램과 부품 러너 번호가 맞다' }
+      ]
+    },
+    kc: {
+      name: '유아 장난감 KC',
+      note: '<b>유아 장난감 KC 안전 체크</b> · KC 마크·인증번호와 리콜 여부, 자석·소형부품 삼킴 주의를 확인합니다. 해외직구 미인증 제품은 특히 주의하세요.',
+      items: [
+        { id: 'kcmark', w: 3, t: 'KC 마크와 인증번호(CB·B로 시작)가 제품·박스에 표기돼 있다' },
+        { id: 'kcvalid', w: 3, t: '인증번호를 제품안전정보센터에서 조회해 유효하다' },
+        { id: 'recall', w: 3, t: '해외직구 미인증품이 아니고 국내 리콜 이력이 없다' },
+        { id: 'small', w: 1, t: '3세 미만 소형부품·자석 주의 표시가 있고 작은 부품이 없다' },
+        { id: 'edge', w: 1, t: '날카로운 모서리·균열·페인트 벗겨짐이 없다' },
+        { id: 'operate', w: 1, t: '소리·불빛·작동이 정상이고 건전지함 나사가 잠긴다' }
+      ]
+    },
+    fraud: {
+      name: '사기 예방',
+      note: '<b>직거래·택배 사기 예방</b> · 시세 대비 30% 이상 싼 급처, 가짜 안전결제 링크, 외부 메신저 유도를 조심하세요. 결제는 거래 앱 안 공식 결제로만 하세요.',
+      items: [
+        { id: 'price', w: 3, t: '시세 대비 30% 이상 싼 급처 매물이 아니다' },
+        { id: 'seller', w: 3, t: '판매자 후기·거래 이력이 있고 프로필이 오래됐다' },
+        { id: 'safe', w: 3, t: '결제는 거래 앱 안 공식 안전결제로만 진행한다' },
+        { id: 'link', w: 1, t: '외부 메신저·가짜 안전결제 링크로 유도하지 않는다' },
+        { id: 'account', w: 1, t: '계좌 예금주·연락처가 판매자 정보와 일치한다' },
+        { id: 'meet', w: 1, t: '직거래는 공공장소·CCTV, 택배는 송장·영상으로 남긴다' }
+      ]
+    }
+  };
+
+  /* ══════════ 상태 저장 ══════════ */
+  var KEY = 'toyexchange.v1';
+  var state = { listings: [], ledger: [], checks: { lego: {}, figure: {}, kc: {}, fraud: {} }, checkType: 'lego' };
+  var COND = {
+    S: { label: 'S · 미개봉', short: 'S', desc: '미개봉 새 제품', defect: '미개봉 새 제품입니다. 박스 개봉·사용 이력이 없습니다.' },
+    A: { label: 'A · 최상', short: 'A', desc: '사용감 거의 없음', defect: '사용감이 거의 없습니다. 미세 스크래치·변색이 있을 수 있어 사진에 그대로 담았습니다.' },
+    B: { label: 'B · 사용감', short: 'B', desc: '사용감 있음', defect: '사용감과 생활기스가 있습니다. 사진으로 상태를 확인하고 판단해 주세요.' }
+  };
+  var SHIP = {
+    direct: { label: '직거래', fee: 0 },
+    half: { label: 'GS·CU 반값택배', fee: 1800 },
+    post: { label: '일반택배', fee: 3500 }
+  };
+  var COMP_KEYS = ['box', 'manual', 'parts', 'battery'];
+  var COMP_LABEL = { box: '박스 있음', manual: '설명서 있음', parts: '부품 누락 없음', battery: '건전지 작동 정상' };
+
+  function cleanComp(c) {
+    var out = { box: false, manual: false, parts: false, battery: false };
+    if (!c || typeof c !== 'object') return out;
+    COMP_KEYS.forEach(function (k) { out[k] = c[k] === true; });
+    return out;
+  }
+  function cleanListing(r) {
+    if (!r || typeof r !== 'object') return null;
+    var name = String(r.name == null ? '' : r.name).trim().slice(0, 40);
+    if (!name) return null;
+    var cond = (r.cond === 'S' || r.cond === 'A' || r.cond === 'B') ? r.cond : 'A';
+    var ship = (r.ship === 'direct' || r.ship === 'half' || r.ship === 'post') ? r.ship : 'direct';
+    var price = Math.round(Number(r.price));
+    if (!isFinite(price) || price < 100 || price > 10000000) return null;
+    var memo = String(r.memo == null ? '' : r.memo).trim().slice(0, 60);
+    var itemId = (typeof r.itemId === 'string' && ITEM_BY_ID[r.itemId]) ? r.itemId : '';
+    return { id: (typeof r.id === 'string' && r.id) ? r.id : newId(), name: name, itemId: itemId, cond: cond, ship: ship, price: price, memo: memo, comp: cleanComp(r.comp), created: (typeof r.created === 'number' && isFinite(r.created)) ? r.created : Date.now() };
+  }
+  function cleanLedger(r) {
+    if (!r || typeof r !== 'object') return null;
+    var name = String(r.name == null ? '' : r.name).trim().slice(0, 40);
+    if (!name) return null;
+    var type = (r.type === 'sell' || r.type === 'buy') ? r.type : null;
+    if (!type) return null;
+    var amount = Math.round(Number(r.amount));
+    if (!isFinite(amount) || amount < 1 || amount > 10000000) return null;
+    var date = /^\d{4}-\d{2}-\d{2}$/.test(String(r.date)) ? String(r.date) : todayISO();
+    return { id: (typeof r.id === 'string' && r.id) ? r.id : newId(), type: type, name: name, amount: amount, date: date, created: (typeof r.created === 'number' && isFinite(r.created)) ? r.created : Date.now() };
+  }
+  function cleanChecks(src) {
+    var out = { lego: {}, figure: {}, kc: {}, fraud: {} };
+    if (!src || typeof src !== 'object') return out;
+    CHECK_ORDER.forEach(function (t) {
+      var s = src[t];
+      if (!s || typeof s !== 'object') return;
+      CHECK_TYPES[t].items.forEach(function (it) { if (s[it.id] === 'ok' || s[it.id] === 'bad') out[t][it.id] = s[it.id]; });
+    });
+    return out;
+  }
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      if (o && Array.isArray(o.listings)) state.listings = o.listings.map(cleanListing).filter(Boolean);
+      if (o && Array.isArray(o.ledger)) state.ledger = o.ledger.map(cleanLedger).filter(Boolean);
+      if (o && o.checks) state.checks = cleanChecks(o.checks);
+      if (o && CHECK_ORDER.indexOf(o.checkType) >= 0) state.checkType = o.checkType;
+    } catch (e) {
+      state.listings = []; state.ledger = [];
+    }
+  }
+  function saveState() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ v: 1, listings: state.listings, ledger: state.ledger, checks: state.checks, checkType: state.checkType }));
+    } catch (e) {
+      toast('기기에 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.', true);
+    }
+  }
+  var toastTimer = 0;
+  function toast(msg, isError) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.toggle('is-error', !!isError);
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2800);
+  }
+  function copyText(text, okMsg) {
+    function done(ok) {
+      if (ok) toast(okMsg);
+      else toast('복사하지 못했습니다. 판매글을 길게 눌러 직접 복사해 주세요.', true);
+    }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0';
+      ta.style.opacity = '0'; ta.style.width = '1px'; ta.style.height = '1px';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      ta.remove();
+      done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* ══════════ 확인 다이얼로그 ══════════ */
+  var confirmCb = null;
+  function askConfirm(title, msg, okLabel, cb) {
+    if (!$('#confirmDlg').showModal) { if (window.confirm(msg)) cb(); return; }
+    $('#confirmTitle').textContent = title;
+    $('#confirmMsg').textContent = msg;
+    $('#confirmOk').textContent = okLabel || '확인';
+    confirmCb = cb;
+    $('#confirmDlg').showModal();
+  }
+  function bindConfirm() {
+    $('#confirmOk').addEventListener('click', function () {
+      var cb = confirmCb; confirmCb = null;
+      $('#confirmDlg').close();
+      if (cb) cb();
+    });
+    $('#confirmCancel').addEventListener('click', function () {
+      confirmCb = null;
+      $('#confirmDlg').close();
+    });
+    $('#confirmDlg').addEventListener('close', function () { confirmCb = null; });
+    $('#confirmDlg').addEventListener('click', function (e) {
+      if (e.target === $('#confirmDlg')) { confirmCb = null; $('#confirmDlg').close(); }
+    });
+  }
+
+  /* ══════════ 탭 ══════════ */
+  var TABS = ['market', 'sell', 'check', 'ledger'];
+  function setTab(name, keepScroll) {
+    if (TABS.indexOf(name) < 0) name = 'market';
+    $$('.tab-btn[data-tab]').forEach(function (b) {
+      b.setAttribute('aria-selected', b.getAttribute('data-tab') === name ? 'true' : 'false');
+    });
+    TABS.forEach(function (t) { $('#panel-' + t).hidden = t !== name; });
+    try { if (window.history && history.replaceState) history.replaceState(null, '', '#' + name); } catch (e) {}
+    if (!keepScroll) window.scrollTo(0, 0);
+  }
+  function bindTabs() {
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('.tab-btn[data-tab]') : null;
+      if (t) setTab(t.getAttribute('data-tab'));
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home' && e.key !== 'End') return;
+      var t = document.activeElement;
+      if (!t || !t.classList || !t.classList.contains('tab-btn')) return;
+      var arr = $$('.tab-btn[data-tab]').filter(function (x) { return x.offsetParent !== null; });
+      var idx = arr.indexOf(t);
+      if (idx < 0) return;
+      e.preventDefault();
+      var next;
+      if (e.key === 'Home') next = arr[0];
+      else if (e.key === 'End') next = arr[arr.length - 1];
+      else next = arr[(idx + (e.key === 'ArrowRight' ? 1 : arr.length - 1)) % arr.length];
+      if (next) { next.focus(); setTab(next.getAttribute('data-tab')); }
+    });
+    window.addEventListener('hashchange', function () {
+      var h = (location.hash || '').replace('#', '');
+      if (TABS.indexOf(h) >= 0) setTab(h, true);
+    });
+  }
+
+  /* ══════════ 1. 시세표 ══════════ */
+  var mFilter = { cat: 'all', age: 'all', band: 'all', q: '', sort: 'default', view: 'card' };
+
+  function buildCatChips() {
+    var counts = {};
+    ITEMS.forEach(function (it) { counts[it.cat] = (counts[it.cat] || 0) + 1; });
+    var html = '<button class="chip" type="button" data-cat="all" aria-pressed="true">전체<span class="n">' + ITEMS.length + '</span></button>';
+    CATS.forEach(function (c) {
+      html += '<button class="chip" type="button" data-cat="' + c.id + '" aria-pressed="false">' + esc(c.name) + '<span class="n">' + (counts[c.id] || 0) + '</span></button>';
+    });
+    $('#catChips').innerHTML = html;
+  }
+  function filteredItems() {
+    var q = mFilter.q.trim().toLowerCase();
+    var list = ITEMS.filter(function (it) {
+      if (mFilter.cat !== 'all' && it.cat !== mFilter.cat) return false;
+      if (mFilter.age !== 'all' && ageBandOf(it) !== mFilter.age) return false;
+      if (mFilter.band !== 'all' && bandOf(it) !== mFilter.band) return false;
+      if (q) {
+        var hay = (it.name + ' ' + it.brand + ' ' + it.detail + ' ' + CAT_BY_ID[it.cat].name + ' ' + it.ageLabel + ' ' + it.feat).toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+    list.sort(function (a, b) {
+      if (mFilter.sort === 'unopened_desc') return (b.unopened - a.unopened) || a.name.localeCompare(b.name, 'ko');
+      if (mFilter.sort === 'unopened_asc') return (a.unopened - b.unopened) || a.name.localeCompare(b.name, 'ko');
+      if (mFilter.sort === 'new_desc') return (b.newP - a.newP) || a.name.localeCompare(b.name, 'ko');
+      if (mFilter.sort === 'new_asc') return (a.newP - b.newP) || a.name.localeCompare(b.name, 'ko');
+      return 0;
+    });
+    return list;
+  }
+  function cardHTML(it) {
+    var flags = '';
+    if (it.disc) flags += '<span class="flag flag-disc">단종</span>';
+    if (it.prem) flags += '<span class="flag flag-prem">프리미엄</span>';
+    return '<article class="item-card" data-id="' + it.id + '" data-cat="' + it.cat + '">' +
+      '<div class="item-top">' +
+        '<span class="gbadge" data-c="' + it.cat + '">' + esc(CAT_BY_ID[it.cat].name) + '</span>' +
+        '<span class="brand-tag">' + esc(it.brand) + '</span>' +
+        (flags ? '<span class="flags">' + flags + '</span>' : '') +
+      '</div>' +
+      '<h2 class="item-name">' + esc(it.name) + '</h2>' +
+      '<p class="item-detail">' + esc(it.ageLabel + ' · ' + it.detail) + '</p>' +
+      '<dl class="price-rows">' +
+        '<div class="price-row"><dt>신품 정가</dt><dd>' + won(it.newP) + '</dd></div>' +
+        '<div class="price-row"><dt>중고 시세 · 미개봉</dt><dd>' + won(it.unopened) + '</dd></div>' +
+        '<div class="price-row is-strong"><dt>중고 시세 · 조립·개봉 상</dt><dd>' + won(it.good) + '</dd></div>' +
+        '<div class="price-row"><dt>중고 시세 · 박스없음·중</dt><dd>' + won(it.fair) + '</dd></div>' +
+      '</dl>' +
+      '<p class="tip"><b>특징</b>' + esc(it.feat) + '</p>' +
+    '</article>';
+  }
+  function tableRowHTML(it) {
+    return '<tr data-id="' + it.id + '">' +
+      '<td>' + esc(CAT_BY_ID[it.cat].name) + '</td>' +
+      '<td><span class="tname">' + esc(it.name) + '</span><span class="tsub">' + esc(it.brand + ' · ' + it.detail) + '</span></td>' +
+      '<td class="nowrap">' + esc(it.ageLabel) + '</td>' +
+      '<td class="num">' + won(it.newP) + '</td>' +
+      '<td class="num">' + won(it.unopened) + '</td>' +
+      '<td class="num">' + won(it.good) + '</td>' +
+      '<td class="num">' + won(it.fair) + '</td>' +
+      '<td>' + esc(flagText(it)) + '</td>' +
+      '<td class="tfeat">' + esc(it.feat) + '</td>' +
+    '</tr>';
+  }
+  function renderMarket() {
+    var list = filteredItems();
+    $('#marketCards').innerHTML = list.map(cardHTML).join('');
+    $('#priceTableBody').innerHTML = list.map(tableRowHTML).join('');
+    var isTable = mFilter.view === 'table';
+    $('#marketCards').hidden = isTable;
+    $('#marketTable').hidden = !isTable;
+    $('#marketCount').textContent = list.length + '종 표시 중';
+    $('#marketEmpty').hidden = list.length > 0;
+    var dirty = mFilter.cat !== 'all' || mFilter.age !== 'all' || mFilter.band !== 'all' || mFilter.q.trim() !== '' || mFilter.sort !== 'default';
+    $('#filterReset').hidden = !dirty;
+    $$('#catChips .chip').forEach(function (c) { c.setAttribute('aria-pressed', c.getAttribute('data-cat') === mFilter.cat ? 'true' : 'false'); });
+    $$('#viewSeg button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-view') === mFilter.view ? 'true' : 'false'); });
+  }
+  function resetMarketFilters() {
+    mFilter.cat = 'all'; mFilter.age = 'all'; mFilter.band = 'all'; mFilter.q = ''; mFilter.sort = 'default';
+    $('#q').value = ''; $('#ageSel').value = 'all'; $('#bandSel').value = 'all'; $('#sortSel').value = 'default';
+    renderMarket();
+  }
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function exportCSV() {
+    var rows = filteredItems();
+    if (!rows.length) { toast('내보낼 장난감이 없습니다. 필터를 바꿔 보세요.', true); return; }
+    var lines = [['카테고리', '브랜드', '품명', '상세', '권장 연령', '신품 정가', '미개봉 시세', '조립·개봉 상', '박스없음·중', '단종·프리미엄', '특징']];
+    rows.forEach(function (it) {
+      lines.push([CAT_BY_ID[it.cat].name, it.brand, it.name, it.detail, it.ageLabel, it.newP, it.unopened, it.good, it.fair, flagText(it), it.feat]);
+    });
+    var csv = lines.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
+    downloadBlob('toy-exchange-prices.csv', '\uFEFF' + csv, 'text/csv;charset=utf-8');
+    toast(rows.length + '종 시세를 CSV로 내려받았습니다');
+  }
+  function bindMarket() {
+    $('#catChips').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.chip') : null;
+      if (!b) return;
+      mFilter.cat = b.getAttribute('data-cat');
+      renderMarket();
+    });
+    $('#q').addEventListener('input', function () { mFilter.q = this.value; renderMarket(); });
+    $('#ageSel').addEventListener('change', function () { mFilter.age = this.value; renderMarket(); });
+    $('#bandSel').addEventListener('change', function () { mFilter.band = this.value; renderMarket(); });
+    $('#sortSel').addEventListener('change', function () { mFilter.sort = this.value; renderMarket(); });
+    $('#viewSeg').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button[data-view]') : null;
+      if (!b) return;
+      mFilter.view = b.getAttribute('data-view');
+      renderMarket();
+    });
+    $('#csvBtn').addEventListener('click', exportCSV);
+    $('#filterReset').addEventListener('click', function () {
+      resetMarketFilters();
+      toast('필터를 초기화했습니다');
+    });
+  }
+
+  /* ══════════ 2. 판매글 · 장터 ══════════ */
+  var sellCond = 'A';
+  var sellComp = { box: false, manual: false, parts: false, battery: false };
+  var postId = '';
+
+  function buildSellPicker() {
+    var sel = $('#sfPick');
+    var groups = {};
+    ITEMS.forEach(function (it) { (groups[it.cat] = groups[it.cat] || []).push(it); });
+    CATS.forEach(function (c) {
+      var og = document.createElement('optgroup');
+      og.label = c.name;
+      (groups[c.id] || []).forEach(function (it) {
+        var o = document.createElement('option');
+        o.value = it.id;
+        o.textContent = it.name + ' · 조립·개봉 상 ' + fmt(it.good) + '원';
+        og.appendChild(o);
+      });
+      sel.appendChild(og);
+    });
+  }
+  function netOf(price, ship) { return price - SHIP[ship].fee; }
+  function compCheckedList(comp) {
+    return COMP_KEYS.filter(function (k) { return comp && comp[k]; }).map(function (k) { return COMP_LABEL[k]; });
+  }
+  function updateSellPreview() {
+    var el = $('#sfPreview');
+    var price = readPrice($('#sfPrice').value);
+    var ship = SHIP[$('#sfShip').value] ? $('#sfShip').value : 'direct';
+    var fee = SHIP[ship].fee;
+    var checked = compCheckedList(sellComp);
+    var compNote = checked.length ? ' · 구성품 체크 ' + checked.length + '개' : '';
+    if (isNaN(price) || price <= 0) {
+      el.innerHTML = '판매 희망가를 입력하면 실수령액을 계산합니다.' + compNote;
+      return;
+    }
+    var net = price - fee;
+    el.innerHTML = '희망가 <strong>' + fmt(price) + '원</strong> − 배송비 <strong>' + fmt(fee) + '원</strong> (' + esc(SHIP[ship].label) + ') = 실수령액 <span class="net">' + won(net) + '</span>' + esc(compNote);
+  }
+  function setSellCond(cond) {
+    if (!COND[cond]) return;
+    sellCond = cond;
+    $$('#sfCond button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-cond') === cond ? 'true' : 'false'); });
+  }
+  function setComp(btn) {
+    var k = btn.getAttribute('data-comp');
+    if (!COMP_KEYS.includes(k)) return;
+    sellComp[k] = !sellComp[k];
+    btn.setAttribute('aria-pressed', sellComp[k] ? 'true' : 'false');
+    updateSellPreview();
+  }
+  function resetComp() {
+    sellComp = { box: false, manual: false, parts: false, battery: false };
+    $$('#sfComp .comp-btn').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+  }
+  function buildPostText(l) {
+    var c = COND[l.cond];
+    var sh = SHIP[l.ship] || SHIP.direct;
+    var it = l.itemId ? ITEM_BY_ID[l.itemId] : findItemByName(l.name);
+    var comp = l.comp || { box: false, manual: false, parts: false, battery: false };
+    var title = '[판매] ' + l.name + ' (' + c.label + ') · ' + fmt(l.price) + '원';
+    var lines = [];
+    lines.push(l.name + ' 판매합니다.');
+    if (it) lines.push('· 모델: ' + it.detail + ' · 권장 ' + it.ageLabel);
+    lines.push('· 상태: ' + c.label + ' (' + c.desc + ')');
+
+    // 구성품 누락·작동 여부
+    var checked = compCheckedList(comp);
+    if (checked.length) {
+      var extra = (comp.parts && comp.battery) ? ' → 부품 누락·작동 이상 없음' : '';
+      lines.push('· 구성품: ' + checked.join(' · ') + extra);
+    } else {
+      lines.push('· 구성품: 구성품 상태는 사진과 메시지로 확인해 주세요.');
+    }
+
+    // 정품·KC·안전 체크 결과 반영
+    var ctype = '';
+    if (it && it.cat === 'lego') ctype = 'lego';
+    else if (it && (it.cat === 'gunpla' || it.cat === 'figure')) ctype = 'figure';
+    else if (it && it.cat === 'kids') ctype = 'kc';
+    if (ctype) {
+      var v = computeVerdict(ctype);
+      if (v.answered) {
+        var label = ctype === 'lego' ? '정품 체크(레고)' : (ctype === 'figure' ? '정품 체크(건프라·피규어)' : 'KC 안전 체크');
+        var line = '· ' + label + ': 6항목 중 ' + v.ok + '항목 정상';
+        if (v.bad.length) line += ', 의심: ' + v.bad.map(function (x) { return x.t; }).join(' / ');
+        if (v.grade) line += ' → 판정 ' + v.grade;
+        lines.push(line);
+      }
+    }
+    if (ctype === 'kc') {
+      lines.push('· KC 인증: KC 마크·인증번호는 거래 시 함께 확인해 주세요.');
+      lines.push('· 안전 안내: 3세 미만은 소형부품 삼킴 주의, 보호자 지도 하에 사용해 주세요.');
+    } else if (ctype === 'lego') {
+      lines.push('· KC 인증: KC 마크·인증번호는 거래 시 함께 확인해 주세요.');
+      lines.push('· 정품 확인: 스터드 LEGO 각인·미니피규어 발밑 표기로 확인해 주세요.');
+    } else if (ctype === 'figure') {
+      lines.push('· 정품 확인: 반다이 로고·정품 스티커로 확인해 주세요.');
+    } else {
+      lines.push('· KC 인증: KC 마크·인증번호는 거래 시 함께 확인해 주세요.');
+    }
+
+    lines.push('· 판매가: ' + fmt(l.price) + '원');
+    if (l.ship === 'direct') {
+      lines.push('· 거래 방식: 직거래 (배송비 없음) · 실수령 ' + fmt(l.price) + '원');
+    } else {
+      lines.push('· 거래 방식: ' + sh.label + ' (판매자 부담 ' + fmt(sh.fee) + '원) · 실수령 ' + won(netOf(l.price, l.ship)));
+    }
+    lines.push('· 하자 고지: ' + c.defect + (l.memo ? ' 추가 메모: ' + l.memo : ''));
+    lines.push('');
+    lines.push('직거래는 공공장소에서, 택배는 거래 앱 안 안전결제로 진행합니다. 네고·교환은 정중히 사양합니다. 궁금한 점은 편하게 메시지 주세요.');
+    var body = lines.join('\n');
+    return { title: title, body: body, full: '제목: ' + title + '\n\n' + body };
+  }
+  function populatePostPick(preferId) {
+    var sel = $('#postPick');
+    if (!state.listings.length) {
+      postId = '';
+      sel.innerHTML = '<option value="">등록한 매물이 없습니다</option>';
+      sel.disabled = true;
+      return;
+    }
+    sel.disabled = false;
+    sel.innerHTML = state.listings.map(function (l) {
+      return '<option value="' + esc(l.id) + '">' + esc(l.name) + ' · ' + fmt(l.price) + '원 (' + esc(COND[l.cond].short) + ')</option>';
+    }).join('');
+    var ids = state.listings.map(function (l) { return l.id; });
+    if (preferId && ids.indexOf(preferId) >= 0) postId = preferId;
+    else if (ids.indexOf(postId) < 0) postId = ids[0];
+    sel.value = postId;
+  }
+  function renderPost() {
+    var box = $('#postText');
+    var meta = $('#postMeta');
+    var l = state.listings.filter(function (x) { return x.id === postId; })[0];
+    if (!l) {
+      box.textContent = '아직 등록한 매물이 없습니다. 위에서 매물을 먼저 등록해 주세요.';
+      box.classList.add('is-empty');
+      meta.hidden = true;
+      $('#copyPostBtn').disabled = true;
+      $('#copyBodyBtn').disabled = true;
+      return;
+    }
+    var p = buildPostText(l);
+    box.textContent = p.full;
+    box.classList.remove('is-empty');
+    meta.hidden = false;
+    meta.textContent = '판매글 미리보기 · ' + p.full.length + '자 (제목 + 본문)';
+    $('#copyPostBtn').disabled = false;
+    $('#copyBodyBtn').disabled = false;
+  }
+  function listingRowHTML(l) {
+    var sh = SHIP[l.ship];
+    var net = netOf(l.price, l.ship);
+    var comps = compCheckedList(l.comp);
+    return '<li class="lrow" data-id="' + esc(l.id) + '">' +
+      '<div class="lrow-main">' +
+        '<div class="lrow-title"><span class="sbadge s-' + l.cond + '">' + esc(COND[l.cond].label) + '</span><span class="lname">' + esc(l.name) + '</span></div>' +
+        '<p class="lmeta">' + esc(sh.label) + ' (' + fmt(sh.fee) + '원) · 실수령 ' + won(net) +
+          (comps.length ? ' · 구성품: ' + esc(comps.join(', ')) : '') +
+          (l.memo ? ' · 메모: ' + esc(l.memo) : '') + '</p>' +
+      '</div>' +
+      '<div class="lrow-nums"><span class="lprofit">' + fmt(l.price) + '원</span><span class="lrate">판매 희망가</span></div>' +
+      '<div class="lrow-actions">' +
+        '<button class="btn-mini" type="button" data-act="post">판매글</button>' +
+        '<button class="btn-mini is-danger" type="button" data-act="del">삭제</button>' +
+      '</div>' +
+    '</li>';
+  }
+  function renderListings() {
+    var list = state.listings;
+    $('#listingCount').textContent = list.length + '건';
+    $('#sellEmpty').hidden = list.length > 0;
+    var ul = $('#listingList');
+    ul.hidden = list.length === 0;
+    ul.innerHTML = list.map(listingRowHTML).join('');
+  }
+  function submitSell(e) {
+    if (e) e.preventDefault();
+    var errs = [];
+    $$('#sellForm .input').forEach(function (i) { i.removeAttribute('aria-invalid'); });
+    var name = $('#sfName').value.trim();
+    var price = readPrice($('#sfPrice').value);
+    var ship = $('#sfShip').value;
+    var memo = $('#sfMemo').value.trim();
+    if (!name) errs.push([$('#sfName'), '품명을 입력해 주세요.']);
+    else if (name.length > 40) errs.push([$('#sfName'), '품명은 40자 이하로 입력해 주세요.']);
+    if (isNaN(price) || price < 100 || price > 10000000) errs.push([$('#sfPrice'), '판매 희망가를 100원 이상 10,000,000원 이하로 입력해 주세요.']);
+    if (!SHIP[ship]) errs.push([$('#sfShip'), '배송 방식을 다시 골라 주세요.']);
+    if (memo.length > 60) errs.push([$('#sfMemo'), '하자 메모는 60자 이하로 입력해 주세요.']);
+    var er = $('#sellError');
+    if (errs.length) {
+      errs.forEach(function (x) { x[0].setAttribute('aria-invalid', 'true'); });
+      er.textContent = errs[0][1]; er.hidden = false;
+      errs[0][0].focus();
+      return;
+    }
+    er.hidden = true;
+    var pickId = $('#sfPick').value;
+    var matched = (pickId && ITEM_BY_ID[pickId] && ITEM_BY_ID[pickId].name === name) ? ITEM_BY_ID[pickId] : findItemByName(name);
+    var l = { id: newId(), name: name, itemId: matched ? matched.id : '', cond: sellCond, ship: ship, price: price, memo: memo, comp: cleanComp(sellComp), created: Date.now() };
+    state.listings.unshift(l);
+    saveState();
+    renderListings();
+    populatePostPick(l.id);
+    renderPost();
+    $('#sfPick').value = '';
+    $('#sfName').value = ''; $('#sfPrice').value = ''; $('#sfMemo').value = '';
+    resetComp();
+    updateSellPreview();
+    toast('장터에 등록하고 판매글을 만들었습니다');
+  }
+  function bindSell() {
+    $('#sfPick').addEventListener('change', function () {
+      var it = ITEM_BY_ID[this.value];
+      if (!it) return;
+      $('#sfName').value = it.name;
+      $('#sfPrice').value = it.good;
+      $('#sfName').removeAttribute('aria-invalid');
+      $('#sfPrice').removeAttribute('aria-invalid');
+      updateSellPreview();
+      toast(it.name + ' 시세(조립·개봉 상 ' + fmt(it.good) + '원)를 불러왔습니다');
+    });
+    $('#sfCond').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button[data-cond]') : null;
+      if (b) setSellCond(b.getAttribute('data-cond'));
+    });
+    $('#sfComp').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.comp-btn[data-comp]') : null;
+      if (b) setComp(b);
+    });
+    $('#sfPrice').addEventListener('input', updateSellPreview);
+    $('#sfShip').addEventListener('change', updateSellPreview);
+    $('#sellForm').addEventListener('submit', submitSell);
+    $('#postPick').addEventListener('change', function () { postId = this.value; renderPost(); });
+    $('#copyPostBtn').addEventListener('click', function () {
+      var l = state.listings.filter(function (x) { return x.id === postId; })[0];
+      if (!l) return;
+      copyText(buildPostText(l).full, '판매글을 복사했습니다. 당근·중고나라·번개장터에 붙여넣어 보세요.');
+    });
+    $('#copyBodyBtn').addEventListener('click', function () {
+      var l = state.listings.filter(function (x) { return x.id === postId; })[0];
+      if (!l) return;
+      copyText(buildPostText(l).body, '판매글 본문을 복사했습니다.');
+    });
+    $('#listingList').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button[data-act]') : null;
+      if (!b) return;
+      var li = b.closest('.lrow');
+      if (!li) return;
+      var id = li.getAttribute('data-id');
+      var l = state.listings.filter(function (x) { return x.id === id; })[0];
+      if (!l) return;
+      if (b.getAttribute('data-act') === 'post') {
+        postId = id;
+        $('#postPick').value = id;
+        renderPost();
+        var card = $('#postCard');
+        var y = card.getBoundingClientRect().top + window.scrollY - 72;
+        window.scrollTo(0, y);
+        toast('「' + l.name + '」 판매글을 만들었습니다');
+      } else if (b.getAttribute('data-act') === 'del') {
+        askConfirm('매물 삭제', '「' + l.name + '」 매물을 장터 목록에서 삭제할까요? 이 작업은 되돌릴 수 없습니다.', '삭제', function () {
+          state.listings = state.listings.filter(function (x) { return x.id !== id; });
+          saveState();
+          renderListings();
+          populatePostPick();
+          renderPost();
+          toast('삭제했습니다');
+        });
+      }
+    });
+  }
+
+  /* ══════════ 3. 안전체크 ══════════ */
+  var VICONS = {
+    idle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01" stroke-linecap="round"/></svg>',
+    checking: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    safe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4l9 15H3z" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke-linecap="round"/></svg>',
+    danger: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6" stroke-linecap="round"/></svg>'
+  };
+  function computeVerdict(type) {
+    var def = CHECK_TYPES[type];
+    var map = state.checks[type] || {};
+    var answered = 0, ok = 0, score = 0, bad = [];
+    def.items.forEach(function (it) {
+      var v = map[it.id];
+      if (v === 'ok') { answered++; ok++; }
+      else if (v === 'bad') { answered++; score += it.w; bad.push(it); }
+    });
+    var out = { answered: answered, ok: ok, bad: bad, score: score, grade: '', state: 'idle', label: '체크 전', desc: '항목마다 정상·의심을 눌러 주세요. 6항목을 모두 확인하면 판정이 나옵니다.' };
+    if (answered === 0) return out;
+    if (answered < 6) {
+      out.state = 'checking';
+      out.label = '확인 중';
+      out.desc = answered + ' / 6 항목 확인 · 의심 ' + bad.length + '개' + (score > 0 ? ' (' + score + '점)' : '') + '. 나머지 항목을 확인하면 판정이 정해집니다.';
+      return out;
+    }
+    if (type === 'fraud') {
+      if (score === 0) {
+        out.grade = '안전'; out.state = 'safe';
+        out.label = '안전 · 사기 신호 없음 (6항목 모두 정상)';
+        out.desc = '6항목 모두 정상으로 확인됐습니다. 그래도 결제는 거래 앱 안 공식 안전결제로만 진행하세요.';
+      } else if (score <= 2) {
+        out.grade = '주의'; out.state = 'warn';
+        out.label = '주의 · 추가 확인 필요 (주의 항목 ' + bad.length + '개)';
+        out.desc = '가벼운 위험 신호가 ' + bad.length + '개 있습니다. 판매자 이력·결제 경로를 한 번 더 확인한 뒤 거래하세요.';
+      } else {
+        out.grade = '위험'; out.state = 'danger';
+        out.label = '위험 · 거래 보류 권장 (위험 점수 ' + score + '점)';
+        out.desc = '사기 신호가 확인됐습니다. 선입금·외부 링크 결제를 멈추고 거래를 보류하세요.';
+      }
+      return out;
+    }
+    if (score === 0) {
+      out.grade = 'S'; out.state = 'safe';
+      if (type === 'lego') { out.label = 'S · 정품 확인 (6항목 모두 정상)'; out.desc = '호환·가품 신호가 없습니다. 미개봉·상태 좋음으로 표시해도 좋습니다.'; }
+      else if (type === 'figure') { out.label = 'S · 정품·최상 (모든 항목 정상)'; out.desc = '의심 항목이 없습니다. S급으로 표시해도 좋습니다.'; }
+      else { out.label = 'S · KC 안전 (6항목 모두 정상)'; out.desc = 'KC 인증·안전 항목이 모두 정상입니다. 미개봉·상태 좋음으로 표시해도 좋습니다.'; }
+    } else if (score <= 2) {
+      out.grade = 'A'; out.state = 'warn';
+      if (type === 'lego') { out.label = 'A · 사용감 있는 정품'; out.desc = '가벼운 의심 항목이 ' + bad.length + '개 있습니다. 사진과 함께 고지하면 됩니다.'; }
+      else if (type === 'figure') { out.label = 'A · 사용감 적음 (정품)'; out.desc = '가벼운 의심 항목이 ' + bad.length + '개 있습니다. 하자·사용감을 고지하고 A급으로 판매하세요.'; }
+      else { out.label = 'A · 주의 항목 ' + bad.length + '개, 추가 확인 필요'; out.desc = '가벼운 안전 의심 항목이 ' + bad.length + '개 있습니다. KC 인증번호 조회·부품 상태를 한 번 더 확인하세요.'; }
+    } else {
+      out.grade = 'B'; out.state = 'danger';
+      if (type === 'lego') { out.label = 'B · 호환·가품 의심, 판매 보류 권장'; out.desc = '의심 점수 ' + score + '점. 정품 확인 전에는 판매하지 말고 구매자에게 이 점을 그대로 알려 주세요.'; }
+      else if (type === 'figure') { out.label = 'B · 하자·가품 의심, 판매 보류 권장'; out.desc = '의심 점수 ' + score + '점. 정품·상태 확인 전에는 판매하지 말고 하자를 그대로 고지하세요.'; }
+      else { out.label = 'B · 안전 위험, 판매 보류 권장'; out.desc = '의심 점수 ' + score + '점. KC 인증·리콜·파손을 확인하기 전에는 아이에게 주거나 팔지 마세요.'; }
+    }
+    return out;
+  }
+  function renderCheck() {
+    CHECK_ORDER.forEach(function (t) {
+      var tab = $('#checkTabs .chip[data-ctype="' + t + '"]');
+      if (tab) tab.setAttribute('aria-pressed', t === state.checkType ? 'true' : 'false');
+    });
+    var type = state.checkType;
+    var def = CHECK_TYPES[type];
+    var map = state.checks[type] || {};
+    $('#checkNote').innerHTML = def.note;
+    var badLabel = type === 'fraud' ? '위험' : (type === 'kc' ? '주의' : '의심');
+    var okLabel = type === 'kc' ? '확인' : '정상';
+    $('#checkList').innerHTML = def.items.map(function (it) {
+      var v = map[it.id];
+      var flag = it.w >= 3 ? '<span class="wflag">치명</span>' : '<span class="wflag is-minor">일반</span>';
+      return '<li class="auth-item" data-item="' + it.id + '">' +
+        '<div><p class="auth-title">' + esc(it.t) + flag + '</p></div>' +
+        '<div class="auth-btns">' +
+          '<button class="auth-btn" type="button" data-val="ok" aria-pressed="' + (v === 'ok' ? 'true' : 'false') + '" aria-label="' + okLabel + ': ' + esc(it.t) + '">' + okLabel + '</button>' +
+          '<button class="auth-btn" type="button" data-val="bad" aria-pressed="' + (v === 'bad' ? 'true' : 'false') + '" aria-label="' + badLabel + ': ' + esc(it.t) + '">' + badLabel + '</button>' +
+        '</div>' +
+      '</li>';
+    }).join('');
+    var v = computeVerdict(type);
+    $('#checkVerdict').setAttribute('data-state', v.state);
+    $('#vicon').innerHTML = VICONS[v.state] || VICONS.idle;
+    $('#checkVerdictLabel').textContent = v.label;
+    $('#checkVerdictDesc').textContent = v.desc;
+    $('#checkProgress').textContent = v.answered + ' / 6 확인';
+    if (state.listings.length) renderPost();
+  }
+  function bindCheck() {
+    $('#checkTabs').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.chip[data-ctype]') : null;
+      if (!b) return;
+      var t = b.getAttribute('data-ctype');
+      if (CHECK_ORDER.indexOf(t) < 0) return;
+      state.checkType = t;
+      saveState();
+      renderCheck();
+    });
+    $('#checkList').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.auth-btn') : null;
+      if (!b) return;
+      var li = b.closest('.auth-item');
+      if (!li) return;
+      var id = li.getAttribute('data-item');
+      var val = b.getAttribute('data-val');
+      var type = state.checkType;
+      var map = state.checks[type];
+      if (map[id] === val) delete map[id];
+      else map[id] = val;
+      saveState();
+      renderCheck();
+    });
+    $('#checkOkAll').addEventListener('click', function () {
+      var type = state.checkType;
+      var map = {};
+      CHECK_TYPES[type].items.forEach(function (it) { map[it.id] = 'ok'; });
+      state.checks[type] = map;
+      saveState();
+      renderCheck();
+      toast('모든 항목을 정상으로 표시했습니다');
+    });
+    $('#checkReset').addEventListener('click', function () {
+      state.checks[state.checkType] = {};
+      saveState();
+      renderCheck();
+      toast('체크를 초기화했습니다');
+    });
+  }
+
+  /* ══════════ 4. 장부 · 백업 · 근거 ══════════ */
+  var ledgerType = 'buy';
+  var ledgerFilter = 'all';
+
+  function setLedgerType(t) {
+    if (t !== 'buy' && t !== 'sell') return;
+    ledgerType = t;
+    $$('#lfType button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-type') === t ? 'true' : 'false'); });
+  }
+  function renderLedger() {
+    var all = state.ledger;
+    var spend = 0, income = 0, buys = 0, sells = 0;
+    all.forEach(function (r) { if (r.type === 'buy') { spend += r.amount; buys++; } else { income += r.amount; sells++; } });
+    var net = spend - income;
+    $('#sumSpend').textContent = won(spend);
+    $('#sumIncome').textContent = won(income);
+    $('#sumNet').textContent = won(Math.abs(net));
+    var netEl = $('#sumNet');
+    netEl.classList.toggle('is-plus', net < 0);
+    netEl.classList.toggle('is-minus', net > 0);
+    $('#sumSpendSub').textContent = '산 것 ' + buys + '건';
+    $('#sumIncomeSub').textContent = '판 것 ' + sells + '건';
+    $('#sumNetSub').textContent = net > 0 ? '순비용 · 지출이 수익보다 ' + fmt(net) + '원 많음' : net < 0 ? '순수익 · 수익이 지출보다 ' + fmt(-net) + '원 많음' : '지출과 수익이 같음';
+    $('#sumCount').textContent = all.length + '건';
+    $('#sumCountSub').textContent = '산 것 ' + buys + ' · 판 것 ' + sells;
+
+    var counts = { all: all.length, buy: buys, sell: sells };
+    var labels = { all: '전체', buy: '샀어요', sell: '팔았어요' };
+    $('#ledgerFilter').innerHTML = ['all', 'buy', 'sell'].map(function (k) {
+      return '<button class="chip" type="button" data-lfilter="' + k + '" aria-pressed="' + (ledgerFilter === k ? 'true' : 'false') + '">' + labels[k] + '<span class="n">' + counts[k] + '</span></button>';
+    }).join('');
+
+    var rows = all.filter(function (r) { return ledgerFilter === 'all' || r.type === ledgerFilter; });
+    $('#ledgerEmpty').hidden = all.length > 0;
+    var ul = $('#ledgerList');
+    ul.hidden = rows.length === 0;
+    ul.innerHTML = rows.map(function (r) {
+      var buy = r.type === 'buy';
+      return '<li class="lrow" data-id="' + esc(r.id) + '">' +
+        '<div class="lrow-main">' +
+          '<div class="lrow-title"><span class="sbadge ' + (buy ? 's-buy' : 's-sell') + '">' + (buy ? '샀어요' : '팔았어요') + '</span><span class="lname">' + esc(r.name) + '</span></div>' +
+          '<p class="lmeta">' + esc(r.date) + '</p>' +
+        '</div>' +
+        '<div class="lrow-nums"><span class="lprofit ' + (buy ? 'is-minus' : 'is-plus') + '">' + (buy ? '−' : '+') + fmt(r.amount) + '원</span><span class="lrate">' + (buy ? '지출' : '수익') + '</span></div>' +
+        '<div class="lrow-actions"><button class="btn-mini is-danger" type="button" data-act="del">삭제</button></div>' +
+      '</li>';
+    }).join('');
+  }
+  function submitLedger(e) {
+    if (e) e.preventDefault();
+    $$('#ledgerForm .input').forEach(function (i) { i.removeAttribute('aria-invalid'); });
+    var name = $('#lfName').value.trim();
+    var amount = readPrice($('#lfAmount').value);
+    var date = $('#lfDate').value;
+    var errs = [];
+    if (!name) errs.push([$('#lfName'), '품명을 입력해 주세요.']);
+    else if (name.length > 40) errs.push([$('#lfName'), '품명은 40자 이하로 입력해 주세요.']);
+    if (isNaN(amount) || amount < 1 || amount > 10000000) errs.push([$('#lfAmount'), '금액을 1원 이상 10,000,000원 이하로 입력해 주세요.']);
+    var er = $('#ledgerError');
+    if (errs.length) {
+      errs.forEach(function (x) { x[0].setAttribute('aria-invalid', 'true'); });
+      er.textContent = errs[0][1]; er.hidden = false;
+      errs[0][0].focus();
+      return;
+    }
+    er.hidden = true;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = todayISO();
+    state.ledger.unshift({ id: newId(), type: ledgerType, name: name, amount: amount, date: date, created: Date.now() });
+    saveState();
+    if (ledgerFilter !== 'all' && ledgerFilter !== ledgerType) { ledgerFilter = 'all'; }
+    renderLedger();
+    $('#lfName').value = ''; $('#lfAmount').value = '';
+    toast(ledgerType === 'buy' ? '구매 기록을 장부에 추가했습니다' : '판매 기록을 장부에 추가했습니다');
+  }
+  function sanitizeBackup(parsed) {
+    if (!parsed || typeof parsed !== 'object' || parsed.app !== 'toy-exchange') return null;
+    if (!Array.isArray(parsed.ledger)) return null;
+    var ledger = parsed.ledger.map(cleanLedger).filter(Boolean);
+    if (parsed.ledger.length > 0 && ledger.length === 0) return null;
+    var listings = Array.isArray(parsed.listings) ? parsed.listings.map(cleanListing).filter(Boolean) : [];
+    var checks = cleanChecks(parsed.checks);
+    var checkType = CHECK_ORDER.indexOf(parsed.checkType) >= 0 ? parsed.checkType : 'lego';
+    return { ledger: ledger, listings: listings, checks: checks, checkType: checkType };
+  }
+  function exportJSON() {
+    var data = { app: 'toy-exchange', version: 1, exportedAt: new Date().toISOString(), ledger: state.ledger, listings: state.listings, checks: state.checks, checkType: state.checkType };
+    downloadBlob('toy-exchange-backup-' + dateStamp() + '.json', JSON.stringify(data, null, 2), 'application/json');
+    toast('장부 ' + state.ledger.length + '건과 매물 ' + state.listings.length + '건을 JSON으로 백업했습니다');
+  }
+  function bindSources() {
+    var tabs = $('#srcTabs');
+    if (!tabs) return;
+    tabs.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.chip[data-src]') : null;
+      if (!b) return;
+      var key = b.getAttribute('data-src');
+      $$('#srcTabs .chip').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      $('#srcOss').hidden = key !== 'oss';
+      $('#srcPaper').hidden = key !== 'paper';
+    });
+  }
+  function bindLedger() {
+    $('#lfDate').value = todayISO();
+    $('#lfType').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button[data-type]') : null;
+      if (b) setLedgerType(b.getAttribute('data-type'));
+    });
+    $('#ledgerForm').addEventListener('submit', submitLedger);
+    $('#ledgerFilter').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button[data-lfilter]') : null;
+      if (!b) return;
+      ledgerFilter = b.getAttribute('data-lfilter');
+      renderLedger();
+    });
+    $('#ledgerList').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button[data-act="del"]') : null;
+      if (!b) return;
+      var li = b.closest('.lrow');
+      if (!li) return;
+      var id = li.getAttribute('data-id');
+      var r = state.ledger.filter(function (x) { return x.id === id; })[0];
+      if (!r) return;
+      askConfirm('기록 삭제', '「' + r.name + '」 기록을 삭제할까요? 이 작업은 되돌릴 수 없습니다.', '삭제', function () {
+        state.ledger = state.ledger.filter(function (x) { return x.id !== id; });
+        saveState(); renderLedger();
+        toast('삭제했습니다');
+      });
+    });
+    $('#clearLedgerBtn').addEventListener('click', function () {
+      if (!state.ledger.length) { toast('삭제할 기록이 없습니다'); return; }
+      askConfirm('전체 삭제', '장부 ' + state.ledger.length + '건을 모두 삭제할까요? JSON 백업이 있다면 나중에 복원할 수 있습니다.', '모두 삭제', function () {
+        state.ledger = [];
+        saveState(); renderLedger();
+        toast('장부를 비웠습니다');
+      });
+    });
+    $('#exportBtn').addEventListener('click', exportJSON);
+    $('#importBtn').addEventListener('click', function () { $('#backupFile').click(); });
+    $('#backupFile').addEventListener('change', function () {
+      var input = this;
+      var f = input.files && input.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var parsed;
+        try { parsed = JSON.parse(String(reader.result)); }
+        catch (ex) { toast('JSON 파일을 읽지 못했습니다. 파일 형식을 확인해 주세요.', true); input.value = ''; return; }
+        var clean = sanitizeBackup(parsed);
+        if (!clean) { toast('toy-exchange 장부 백업 파일이 아닙니다. 형식을 확인해 주세요.', true); input.value = ''; return; }
+        input.value = '';
+        askConfirm('장부 복원', '백업에서 거래 ' + clean.ledger.length + '건, 매물 ' + clean.listings.length + '건을 불러옵니다. 지금 기록은 덮어씁니다.', '복원', function () {
+          state.ledger = clean.ledger;
+          state.listings = clean.listings;
+          state.checks = clean.checks;
+          state.checkType = clean.checkType;
+          postId = '';
+          saveState();
+          renderLedger();
+          renderListings();
+          populatePostPick();
+          renderPost();
+          renderCheck();
+          toast('백업을 복원했습니다 (거래 ' + clean.ledger.length + '건, 매물 ' + clean.listings.length + '건)');
+        });
+      };
+      reader.onerror = function () { toast('파일을 읽지 못했습니다.', true); input.value = ''; };
+      reader.readAsText(f, 'utf-8');
+    });
+  }
+
+  /* ══════════ 설치 버튼 · PWA ══════════ */
+  var deferredPrompt = null;
+  function bindInstall() {
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredPrompt = e; });
+    window.addEventListener('appinstalled', function () { deferredPrompt = null; toast('홈 화면에 설치했습니다'); });
+    $('#installBtn').addEventListener('click', function () {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        var p = deferredPrompt;
+        deferredPrompt = null;
+        if (p.userChoice && p.userChoice.then) p.userChoice.then(function () {});
+        return;
+      }
+      var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+      if (standalone) { toast('이미 홈 화면에서 앱으로 열고 있습니다'); return; }
+      var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      toast(ios ? "Safari 공유 버튼 → '홈 화면에 추가'를 누르면 앱처럼 설치됩니다" : "주소창 오른쪽의 설치 아이콘이나 브라우저 메뉴에서 '앱 설치'를 눌러 주세요");
+    });
+  }
+  function registerSW() {
+    if (document.querySelector('meta[name="standalone-file"]')) return;
+    if (!('serviceWorker' in navigator)) return;
+    if (!/^https?:$/.test(location.protocol)) return;
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+
+  /* ══════════ 시작 ══════════ */
+  function init() {
+    loadState();
+    buildCatChips();
+    bindMarket();
+    renderMarket();
+    buildSellPicker();
+    setSellCond('A');
+    bindSell();
+    renderListings();
+    populatePostPick();
+    renderPost();
+    updateSellPreview();
+    bindCheck();
+    renderCheck();
+    bindLedger();
+    renderLedger();
+    bindSources();
+    bindTabs();
+    bindConfirm();
+    bindInstall();
+    var h = (location.hash || '').replace('#', '');
+    setTab(TABS.indexOf(h) >= 0 ? h : 'market', true);
+    if (document.querySelector('meta[name="standalone-file"]')) {
+      var il = $('#introLink'); if (il) il.hidden = true;
+      var ib = $('#installBtn'); if (ib) ib.hidden = true;
+    }
+    registerSW();
+    document.documentElement.setAttribute('data-ready', '1');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+/* 장난감 거래소 (Toy Exchange) PWA 서비스워커 — toy-exchange-v1
+   같은 출처(이 사이트)의 GET 요청을 네트워크 우선으로 처리하고, 성공한 응답을 캐시에 저장해
+   오프라인에서도 앱 껍데기(HTML·매니페스트·아이콘)가 열리게 합니다.
+   다른 출처 요청은 가로채지 않고 그대로 네트워크로 보냅니다. */
+const CACHE_NAME = "toy-exchange-v1";
+const CACHE_PREFIX = "toy-exchange-";
+const PRECACHE = [
+  "./",
+  "./index.html",
+  "./intro.html",
+  "./manifest.json",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/icon-maskable-512.png",
+  "./icons/icon.svg"
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then((cache) => Promise.all(PRECACHE.map((url) => cache.add(url).catch(() => null))))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys
+          .filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME)
+          .map((k) => caches.delete(k))
+      ))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+
+  let url;
+  try { url = new URL(req.url); } catch (e) { return; }
+  if (url.origin !== self.location.origin) return;
+
+  // 화면 이동(navigation): 네트워크 우선, 실패하면 캐시된 문서
+  // 앱 껍데기(/, /index.html) 이동만 ./index.html 캐시에 반영 — intro.html이 앱 오프라인 캐시를 덮지 않게 함
+  if (req.mode === "navigate") {
+    const isAppShell = url.pathname.endsWith("/") || url.pathname.endsWith("/index.html");
+    event.respondWith(
+      fetch(req, { cache: "no-cache" })
+        .then((res) => {
+          if (isAppShell && res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.match(req, { ignoreSearch: true })
+            .then((hit) => hit || caches.match("./index.html"))
+        )
+    );
+    return;
+  }
+
+  // 그 밖의 같은 출처 GET: 네트워크 우선 → 실패 시 캐시
+  event.respondWith(
+    fetch(req)
+      .then((res) => {
+        if (res && res.ok && res.type === "basic") {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req, { ignoreSearch: true }))
+  );
+});
