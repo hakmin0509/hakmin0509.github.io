@@ -1,0 +1,1881 @@
+<!doctype html>
+<html lang="ko" data-app="salary-benchmark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#F4F6F9">
+<meta name="color-scheme" content="light">
+<meta name="description" content="직무·경력·기업 규모·지역별 연봉 시세(P25·중앙값·P75)와 내 위치, 총보상·월 실수령액 계산, 이직 오퍼 3개 비교·통근시간 환산 시급, 연봉 협상 목표와 멘트 템플릿. 입력한 값은 기기에만 저장됩니다.">
+<meta name="app-version" content="v1.0">
+<title>연봉 시세 랩 · 내 연봉은 시장 어디쯤일까요?</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="연봉 시세 랩">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231E40AF'/%3E%3Crect x='6' y='17' width='5' height='9' rx='1.5' fill='%23BFD0F7'/%3E%3Crect x='13' y='12' width='5' height='14' rx='1.5' fill='%23fff'/%3E%3Crect x='20' y='8' width='5' height='18' rx='1.5' fill='%239DB6F0'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme: light;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --bg: #F4F6F9;
+  --surface: #FFFFFF;
+  --surface-2: #E9EEF6;
+  --ink: #101828;
+  --ink-2: #44506A;
+  --ink-3: #56657C;
+  --line: #DCE3EE;
+  --line-input: #7C8CA2;
+  --accent: #1E40AF;
+  --accent-strong: #1E3A8A;
+  --accent-tint: #E6EDFC;
+  --accent-tint-2: #C9D8F8;
+  --emerald: #047857;
+  --emerald-strong: #065F46;
+  --emerald-tint: #E1F4EC;
+  --amber: #92400E;
+  --amber-tint: #FDF0D0;
+  --bad: #B42318;
+  --bad-tint: #FCE8E6;
+  --focus: #1E40AF;
+  --overlay: rgba(16, 24, 40, .48);
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 8px 24px rgba(16, 24, 40, .06);
+  --appbar-h: 58px;
+  --tabbar-h: 62px;
+  --pad: 16px;
+  --sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+@media (min-width: 420px){ :root{ --pad: 20px; } }
+@media (min-width: 720px){ :root{ --pad: 28px; } }
+@media (min-width: 1024px){ :root{ --appbar-h: 64px; --pad: 32px; } }
+
+*, *::before, *::after{ box-sizing: border-box; }
+[hidden]{ display: none !important; }
+html{
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+html, body{ margin: 0; }
+body{
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.55;
+  min-height: 100dvh;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 20px);
+}
+h1, h2, h3, h4, p, ul, ol, dl, dd, dt, figure{ margin: 0; }
+ul, ol{ padding: 0; list-style: none; }
+fieldset{ border: 0; margin: 0; padding: 0; min-width: 0; }
+legend{ padding: 0; }
+button, input, select, textarea{ font: inherit; color: inherit; }
+button, a, label, summary, [role="tab"]{ touch-action: manipulation; }
+button, [role="tab"], .seg-text, summary{ user-select: none; -webkit-user-select: none; }
+button{ cursor: pointer; }
+a{ color: var(--accent-strong); }
+img{ display: block; max-width: 100%; height: auto; }
+:focus-visible{ outline: 3px solid var(--focus); outline-offset: 2px; }
+::selection{ background: var(--accent-tint-2); color: var(--ink); }
+.sr-only{
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip{
+  position: absolute; left: 12px; top: -64px; z-index: 60;
+  padding: 12px 16px; border-radius: 12px; background: var(--ink); color: #fff;
+  font-size: 15px; font-weight: 700; text-decoration: none;
+  transition: top 160ms var(--ease-out);
+}
+.skip:focus{ top: 10px; }
+
+/* ── 상단 바 + 탭 ───────────────────────── */
+.appbar{
+  position: sticky; top: 0; z-index: 30;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.appbar-in{
+  max-width: 1120px; margin: 0 auto;
+  padding: 0 var(--pad);
+  min-height: var(--appbar-h);
+  display: flex; align-items: center; gap: 10px;
+}
+.brand{
+  display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0;
+  text-decoration: none; color: var(--ink);
+  font-size: 16px; font-weight: 800; letter-spacing: -0.02em;
+  min-height: 44px; border-radius: 10px;
+}
+.brand-mark{ width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px; }
+.install-btn{
+  margin-left: auto; flex-shrink: 0;
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 12px;
+  border: 1.5px solid var(--accent); border-radius: 12px;
+  background: var(--surface); color: var(--accent-strong);
+  font-size: 14px; font-weight: 700; white-space: nowrap;
+  transition: transform 160ms var(--ease-out), background-color 150ms ease;
+}
+.install-btn:active{ transform: scale(0.97); }
+.tabs{
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+  box-shadow: 0 -2px 14px rgba(16, 24, 40, .07);
+}
+.tab{
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: calc(var(--tabbar-h) - 8px); padding: 4px 2px;
+  border: 0; border-radius: 12px; background: transparent;
+  color: var(--ink-2); font-size: 12px; font-weight: 700; line-height: 1.2;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.tab svg{ width: 20px; height: 20px; flex-shrink: 0; }
+.tab[aria-selected="true"]{ background: var(--accent-tint); color: var(--accent-strong); }
+@media (hover: hover) and (pointer: fine){
+  .tab:hover{ background: var(--surface-2); }
+  .tab[aria-selected="true"]:hover{ background: var(--accent-tint); }
+  .install-btn:hover{ background: var(--accent-tint); }
+}
+@media (min-width: 1024px){
+  body{ padding-bottom: 48px; }
+  .tabs{
+    position: static; display: flex; gap: 4px; margin-left: auto;
+    background: var(--surface-2); border-top: 0; border-radius: 14px;
+    padding: 4px; box-shadow: none;
+  }
+  .tab{
+    flex-direction: row; gap: 6px; min-height: 44px; padding: 6px 14px;
+    font-size: 14px; border-radius: 10px; white-space: nowrap;
+  }
+  .tab svg{ width: 18px; height: 18px; }
+  .tab[aria-selected="true"]{ background: var(--surface); box-shadow: 0 1px 2px rgba(16, 24, 40, .10); }
+  .install-btn{ margin-left: 6px; }
+}
+
+/* ── 본문 공통 ──────────────────────────── */
+.wrap{
+  max-width: 1120px; margin: 0 auto;
+  padding-left: var(--pad); padding-right: var(--pad);
+}
+.hero{ padding: 20px 0 16px; }
+.hero h1{
+  font-size: clamp(24px, 4.4vw, 36px); line-height: 1.24; font-weight: 800;
+  letter-spacing: -0.02em; text-wrap: balance;
+}
+.hero-lead{
+  margin-top: 8px; max-width: 62ch;
+  font-size: 15px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty;
+}
+@media (min-width: 1024px){
+  .hero{ padding: 28px 0 22px; }
+  .hero-lead{ font-size: 16px; }
+}
+.panel{ display: none; }
+.panel.is-active{ display: block; }
+.panel:focus{ outline: none; }
+.panel-lead{ font-size: 15px; color: var(--ink-2); margin-bottom: 14px; max-width: 64ch; }
+.card{
+  background: var(--surface); border-radius: var(--r-lg);
+  box-shadow: var(--shadow); padding: 18px;
+  border: 1px solid rgba(16, 24, 40, .04);
+}
+@media (min-width: 720px){ .card{ padding: 22px; } }
+.card + .card{ margin-top: 14px; }
+.card h3, .sec-title{
+  font-size: 18px; font-weight: 800; line-height: 1.3; letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.card-sub{ margin-top: 4px; font-size: 13px; color: var(--ink-3); line-height: 1.5; }
+.note{ margin-top: 10px; font-size: 13px; line-height: 1.6; color: var(--ink-3); text-wrap: pretty; }
+.note.err{ color: var(--bad); font-weight: 600; }
+.note.ok{ color: var(--emerald-strong); font-weight: 600; }
+.num{ font-variant-numeric: tabular-nums; }
+
+/* ── 입력 요소 ──────────────────────────── */
+.field{ display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field > label, .seg-leg{
+  font-size: 13px; font-weight: 700; color: var(--ink-2); line-height: 1.4;
+}
+input[type="number"], input[type="text"], select{
+  width: 100%; min-height: 48px; padding: 0 12px;
+  border: 1.5px solid var(--line-input); border-radius: var(--r-sm);
+  background: var(--surface); color: var(--ink);
+  font-size: 16px; font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+input[type="number"]{ text-align: right; }
+input::placeholder{ color: var(--ink-3); font-weight: 500; opacity: 1; }
+select{
+  appearance: none; -webkit-appearance: none;
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M6 9l6 6 6-6' stroke='%2344506A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center;
+}
+.input-unit{ position: relative; }
+.input-unit input{ padding-right: 46px; }
+.input-unit > span{
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  font-size: 14px; font-weight: 600; color: var(--ink-3); pointer-events: none;
+}
+.check{
+  display: flex; align-items: center; gap: 10px;
+  min-height: 44px; font-size: 14px; font-weight: 600; color: var(--ink);
+  cursor: pointer;
+}
+.check input{ width: 22px; height: 22px; accent-color: var(--accent); flex-shrink: 0; }
+.seg{ display: flex; flex-wrap: wrap; gap: 8px; }
+.seg-item{ position: relative; display: block; }
+.seg-item input{ position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seg-text{
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 44px; padding: 5px 12px;
+  border: 1.5px solid var(--line); border-radius: 12px;
+  background: var(--surface); color: var(--ink-2);
+  font-size: 14px; font-weight: 700; line-height: 1.25; text-align: center;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+.seg-text small{ font-size: 12px; font-weight: 500; color: var(--ink-3); margin-top: 1px; }
+.seg-item input:checked + .seg-text{
+  border-color: var(--accent); background: var(--accent-tint); color: var(--accent-strong);
+}
+.seg-item input:checked + .seg-text small{ color: var(--accent-strong); }
+.seg-item input:focus-visible + .seg-text{ outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine){
+  .seg-item input:not(:checked):hover + .seg-text{ border-color: var(--accent); }
+}
+
+/* ── 버튼 ──────────────────────────────── */
+.btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 0 18px;
+  border: 1.5px solid var(--line-input); border-radius: 12px;
+  background: var(--surface); color: var(--ink);
+  font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap;
+  transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease;
+}
+.btn:active{ transform: scale(0.97); }
+.btn.primary{ background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
+.btn.small{ min-height: 44px; padding: 0 14px; font-size: 14px; }
+.btn:disabled{ opacity: .45; cursor: not-allowed; }
+@media (hover: hover) and (pointer: fine){
+  .btn:not(.primary):not(:disabled):hover{ background: var(--surface-2); }
+  .btn.primary:not(:disabled):hover{ background: var(--accent-strong); border-color: var(--accent-strong); }
+}
+.btn-row{ display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+@media (max-width: 479px){
+  .btn-row .btn{ flex: 1 1 100%; }
+}
+
+/* ── 벤치마크 탭 ────────────────────────── */
+.cond-card{ padding: 16px; }
+@media (min-width: 720px){ .cond-card{ padding: 20px 22px; } }
+.cond-grid{ display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 720px){ .cond-grid{ grid-template-columns: 1fr 1fr; } }
+.seg-field{ margin-top: 14px; }
+.seg-field legend{ margin-bottom: 8px; }
+.seg-grid{ display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }
+@media (min-width: 720px){ .seg-grid{ grid-template-columns: 1fr 1fr; } }
+.confirm-row{
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+  margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line);
+}
+.confirm-row .note{ margin-top: 0; }
+
+.result-grid{ display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }
+@media (min-width: 1024px){ .result-grid{ grid-template-columns: 1.25fr 1fr; align-items: start; } }
+.result-grid .card + .card{ margin-top: 0; }
+.res-head{ display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.res-cond{ font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.res-median{
+  display: flex; align-items: baseline; gap: 4px; margin-top: 4px;
+  font-size: clamp(30px, 7vw, 44px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1;
+  color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.res-median .unit{ font-size: 17px; font-weight: 700; color: var(--ink-2); letter-spacing: 0; }
+.res-sub{ font-size: 13px; color: var(--ink-3); margin-top: 2px; }
+.pct-badge{
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 999px;
+  font-size: 13px; font-weight: 800; white-space: nowrap;
+}
+.pct-badge.acc{ background: var(--accent-tint); color: var(--accent-strong); }
+.pct-badge.good{ background: var(--emerald-tint); color: var(--emerald-strong); }
+.pct-badge.warn{ background: var(--amber-tint); color: var(--amber); }
+.p-range{
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px;
+}
+.p-item{
+  border-radius: var(--r-sm); padding: 10px 10px 9px; background: var(--surface-2);
+  display: flex; flex-direction: column; gap: 2px; min-width: 0;
+}
+.p-item.p25{ background: var(--amber-tint); }
+.p-item.p75{ background: var(--emerald-tint); }
+.p-key{ font-size: 12px; font-weight: 700; color: var(--ink-2); line-height: 1.3; }
+.p-item.p25 .p-key{ color: var(--amber); }
+.p-item.p75 .p-key{ color: var(--emerald-strong); }
+.p-val{
+  font-size: clamp(15px, 4vw, 19px); font-weight: 800; font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em; white-space: nowrap;
+}
+.chart-fig{ margin-top: 14px; }
+.chart-fig figcaption{ margin-top: 6px; font-size: 13px; color: var(--ink-3); line-height: 1.5; }
+.chart-box{ width: 100%; min-height: 120px; }
+.chart-box svg{ display: block; max-width: 100%; height: auto; }
+.my-pos{
+  margin-top: 12px; padding: 12px 14px; border-radius: var(--r-md);
+  background: var(--accent-tint); color: var(--ink);
+  font-size: 14px; line-height: 1.6;
+}
+.my-pos strong{ color: var(--accent-strong); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.my-pos.muted{ background: var(--surface-2); color: var(--ink-2); }
+.my-pos .diff-up{ color: var(--emerald-strong); }
+.my-pos .diff-down{ color: var(--amber); }
+.trend-list{
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px;
+}
+.trend-list li{
+  display: flex; flex-direction: column; gap: 1px; align-items: center;
+  padding: 7px 2px; border-radius: var(--r-sm); background: var(--surface-2);
+  font-size: 12px; color: var(--ink-2); line-height: 1.3; text-align: center;
+}
+.trend-list li.is-sel{ background: var(--accent-tint); color: var(--accent-strong); }
+.trend-list strong{ font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.edit-card{ margin-top: 14px; }
+.edit-card summary{
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 44px; cursor: pointer; list-style: none;
+  font-size: 15px; font-weight: 800; color: var(--ink);
+}
+.edit-card summary::-webkit-details-marker{ display: none; }
+.edit-card summary::after{
+  content: ""; width: 10px; height: 10px; flex-shrink: 0;
+  border-right: 2.2px solid var(--ink-2); border-bottom: 2.2px solid var(--ink-2);
+  transform: rotate(45deg) translateY(-2px); transition: transform 180ms var(--ease-out);
+}
+.edit-card[open] summary::after{ transform: rotate(225deg) translateY(-2px); }
+.ov-grid{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+@media (max-width: 400px){ .ov-grid{ grid-template-columns: 1fr; } }
+.ov-grid .field > label{ font-size: 12px; }
+.source-note{
+  margin-top: 14px; padding: 12px 14px; border-radius: var(--r-md);
+  background: var(--surface-2); font-size: 13px; line-height: 1.6; color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* ── 계산기 탭 ──────────────────────────── */
+.calc-grid{ display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 1024px){ .calc-grid{ grid-template-columns: 1fr 1.2fr; align-items: start; } }
+.calc-grid .stack{ display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.calc-grid .stack .card + .card{ margin-top: 0; }
+.calc-inputs{ display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.big-num{
+  display: flex; align-items: baseline; gap: 4px; margin-top: 6px;
+  font-size: clamp(30px, 7vw, 42px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.big-num .unit{ font-size: 17px; font-weight: 700; color: var(--ink-2); letter-spacing: 0; }
+.comp-bar{
+  display: flex; width: 100%; height: 18px; border-radius: 999px; overflow: hidden;
+  margin-top: 14px; background: var(--surface-2); gap: 2px;
+}
+.comp-bar span{ display: block; height: 100%; min-width: 0; transition: width 240ms var(--ease-out); }
+.comp-legend{
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px 14px; margin-top: 12px;
+  font-size: 13px; color: var(--ink-2);
+}
+.comp-legend li{ display: flex; align-items: center; gap: 7px; min-width: 0; }
+.comp-legend .sw{ width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; }
+.comp-legend b{ margin-left: auto; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kv{
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px;
+}
+.kv > div{
+  background: var(--surface-2); border-radius: var(--r-sm); padding: 9px 11px;
+}
+.kv dt{ font-size: 12px; font-weight: 600; color: var(--ink-3); line-height: 1.35; }
+.kv dd{ font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 1px; }
+.deduct-table{
+  width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.deduct-table caption{
+  text-align: left; font-size: 13px; font-weight: 700; color: var(--ink-2); padding-bottom: 6px;
+}
+.deduct-table th, .deduct-table td{
+  padding: 8px 4px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top;
+}
+.deduct-table thead th{ font-size: 12px; font-weight: 700; color: var(--ink-3); }
+.deduct-table tbody th{ font-weight: 600; }
+.deduct-table td:nth-child(2){ color: var(--ink-3); font-size: 13px; overflow-wrap: anywhere; }
+.deduct-table td:last-child, .deduct-table thead th:last-child{ text-align: right; white-space: nowrap; font-weight: 700; }
+.deduct-table tfoot th, .deduct-table tfoot td{ border-bottom: 0; font-weight: 800; padding-top: 10px; }
+
+/* ── 오퍼 비교 탭 ───────────────────────── */
+.offer-grid{ display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 1024px){ .offer-grid{ grid-template-columns: repeat(3, 1fr); align-items: start; } }
+.offer-grid .card + .card{ margin-top: 0; }
+.offer-head{ display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.offer-head h3{ font-size: 17px; }
+.offer-no{
+  display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 8px;
+  background: var(--accent-tint); color: var(--accent-strong); font-size: 13px; font-weight: 800;
+  margin-right: 4px; vertical-align: 1px;
+}
+.best-badges{ display: flex; flex-wrap: wrap; gap: 4px; }
+.badge-best{
+  display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 999px;
+  background: var(--emerald-tint); color: var(--emerald-strong);
+  font-size: 12px; font-weight: 800; white-space: nowrap;
+}
+.offer-card > .field{ margin-top: 10px; }
+.offer-inputs{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.offer-inputs .field > label{ font-size: 12px; }
+.offer-card .check{ margin-top: 6px; font-size: 13px; }
+.offer-out{ margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 7px; }
+.offer-out > div{ display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.offer-out dt{ font-size: 13px; color: var(--ink-3); font-weight: 600; }
+.offer-out dd{
+  font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap;
+}
+.offer-out > div:first-child dd{ font-size: 20px; color: var(--accent-strong); }
+.offer-delta{ font-size: 13px; font-weight: 700; color: var(--ink-2); margin-top: 8px; }
+.offer-delta.up{ color: var(--emerald-strong); }
+.offer-delta.down{ color: var(--amber); }
+
+.neg-card{ margin-top: 14px; }
+.neg-grid{ display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+@media (min-width: 720px){ .neg-grid{ grid-template-columns: repeat(3, 1fr); } }
+.neg-tile{
+  background: var(--surface-2); border-radius: var(--r-md); padding: 12px 14px;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.neg-pct{ font-size: 13px; font-weight: 800; color: var(--accent-strong); }
+.neg-tile strong{ font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.neg-note{ font-size: 12px; line-height: 1.4; color: var(--ink-3); font-weight: 600; }
+.neg-note.above{ color: var(--amber); }
+.tpl-list{ display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.tpl{
+  border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px 14px; background: var(--bg);
+}
+.tpl-head{ display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tpl-head h4{ font-size: 15px; font-weight: 800; }
+.tpl-text{
+  margin-top: 8px; font-size: 14px; line-height: 1.65; color: var(--ink); white-space: pre-line;
+  text-wrap: pretty; overflow-wrap: anywhere;
+}
+
+/* ── 근거 탭 ────────────────────────────── */
+.ref-list{ display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.ref{
+  padding: 12px 14px; border-radius: var(--r-md); background: var(--surface-2);
+}
+.ref cite{ font-style: normal; font-size: 14px; font-weight: 800; line-height: 1.5; display: block; }
+.ref .ref-meta{ font-size: 12px; color: var(--ink-3); margin-top: 2px; overflow-wrap: anywhere; }
+.ref p{ font-size: 13px; line-height: 1.6; color: var(--ink-2); margin-top: 6px; text-wrap: pretty; }
+.ref a{ font-weight: 700; }
+.ref-sub{ font-size: 13px; color: var(--ink-3); margin-top: 4px; }
+.repo-list{ display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.repo-list li{
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+  font-size: 14px; line-height: 1.5;
+}
+.repo-list code{
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px; background: var(--surface-2); padding: 2px 6px; border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.guide-more{ margin-top: 12px; }
+.guide-more summary{
+  min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; list-style: none;
+  font-size: 14px; font-weight: 800; color: var(--accent-strong);
+}
+.guide-more summary::-webkit-details-marker{ display: none; }
+.guide-more summary::after{
+  content: ""; width: 9px; height: 9px; flex-shrink: 0; margin-right: 4px;
+  border-right: 2.2px solid var(--accent-strong); border-bottom: 2.2px solid var(--accent-strong);
+  transform: rotate(45deg) translateY(-2px); transition: transform 180ms var(--ease-out);
+}
+.guide-more[open] summary::after{ transform: rotate(225deg) translateY(-2px); }
+.guide-more p{ font-size: 13px; line-height: 1.65; color: var(--ink-2); margin-top: 4px; }
+.data-actions{ display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.confirm-box{
+  margin-top: 12px; padding: 12px 14px; border-radius: var(--r-md);
+  background: var(--bad-tint); border: 1px solid #F3C4BE;
+}
+.confirm-box p{ font-size: 14px; line-height: 1.55; color: var(--ink); font-weight: 600; }
+.file-input{ position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+
+/* ── 토스트 · 다이얼로그 ─────────────────── */
+.toast{
+  position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 16px); z-index: 70;
+  transform: translate(-50%, 10px); opacity: 0; pointer-events: none;
+  max-width: calc(100vw - 32px);
+  padding: 11px 16px; border-radius: 12px; background: var(--ink); color: #FFFFFF;
+  font-size: 14px; font-weight: 600; line-height: 1.4; text-align: center;
+  transition: opacity 400ms ease, transform 400ms ease;
+}
+.toast.is-show{ opacity: 1; transform: translate(-50%, 0); }
+@media (min-width: 1024px){ .toast{ bottom: 24px; } }
+.dialog{
+  width: min(440px, calc(100vw - 32px)); padding: 20px; border: 0; border-radius: var(--r-lg);
+  background: var(--surface); color: var(--ink); box-shadow: 0 2px 4px rgba(16, 24, 40, .08), 0 24px 56px rgba(16, 24, 40, .22);
+}
+.dialog::backdrop{ background: var(--overlay); }
+.dialog h2{ font-size: 19px; font-weight: 800; line-height: 1.3; }
+.install-list{ margin-top: 12px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+.install-list strong{ color: var(--ink); }
+.dialog form{ margin-top: 16px; }
+.dialog form .btn{ width: 100%; }
+.foot{ padding: 22px var(--pad) 8px; text-align: center; font-size: 12px; color: var(--ink-3); }
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{ transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  .toast{ transition-duration: 120ms !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="appbar">
+  <div class="appbar-in">
+    <a class="brand" href="./index.html" aria-label="연봉 시세 랩 처음으로">
+      <svg class="brand-mark" viewBox="0 0 512 512" aria-hidden="true">
+        <rect width="512" height="512" rx="112" fill="#1E40AF"/>
+        <rect x="92" y="272" width="84" height="140" rx="22" fill="#BFD0F7"/>
+        <rect x="214" y="188" width="84" height="224" rx="22" fill="#FFFFFF"/>
+        <rect x="336" y="124" width="84" height="288" rx="22" fill="#9DB6F0"/>
+        <rect x="70" y="318" width="372" height="14" rx="7" fill="#34D399"/>
+        <circle cx="256" cy="325" r="30" fill="#FFFFFF" stroke="#1E40AF" stroke-width="12"/>
+        <circle cx="256" cy="325" r="12" fill="#1E40AF"/>
+      </svg>
+      <span>연봉 시세 랩</span>
+    </a>
+
+    <nav class="tabs" role="tablist" aria-label="기능 탭">
+      <button class="tab" id="tab-bench" type="button" role="tab" aria-selected="true" aria-controls="panel-bench" data-tab="bench">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <span>시세 조회</span>
+      </button>
+      <button class="tab" id="tab-calc" type="button" role="tab" aria-selected="false" aria-controls="panel-calc" data-tab="calc" tabindex="-1">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3" stroke="currentColor" stroke-width="2"/><path d="M8.5 8h7M8.5 12h2M13 12h2.5M8.5 16h2M13 16h2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>실수령</span>
+      </button>
+      <button class="tab" id="tab-offers" type="button" role="tab" aria-selected="false" aria-controls="panel-offers" data-tab="offers" tabindex="-1">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>오퍼 비교</span>
+      </button>
+      <button class="tab" id="tab-guide" type="button" role="tab" aria-selected="false" aria-controls="panel-guide" data-tab="guide" tabindex="-1">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4h9a3 3 0 0 1 3 3v13H8a2 2 0 0 1-2-2V4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8.5h6M9 12h6M9 15.5h3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>근거</span>
+      </button>
+    </nav>
+
+    <button class="install-btn" id="installBtn" type="button" aria-haspopup="dialog" aria-label="📲 앱 설치">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3" stroke="currentColor" stroke-width="2"/><path d="M12 7v7m0 0-3-3m3 3 3-3M9.5 17.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>앱 설치</span>
+    </button>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <section class="hero">
+    <h1>내 연봉, 시장 어디쯤일까요?</h1>
+    <p class="hero-lead">직무·연차·기업 규모·지역별 시세와 내 위치, 총보상·월 실수령액, 이직 오퍼 비교와 협상 목표를 한곳에서 계산합니다. 입력한 값은 이 기기에만 저장됩니다.</p>
+  </section>
+
+  <!-- ══════════ 1. 시세 조회 ══════════ -->
+  <section class="panel is-active" id="panel-bench" role="tabpanel" aria-labelledby="tab-bench" tabindex="0">
+    <h2 class="sr-only">내 연봉 시세 조회</h2>
+
+    <div class="card cond-card">
+      <div class="cond-grid">
+        <div class="field">
+          <label for="jobSelect">직무군</label>
+          <select id="jobSelect">
+            <option value="it">IT·개발</option>
+            <option value="pm">기획·PM</option>
+            <option value="design">디자인</option>
+            <option value="marketing">마케팅</option>
+            <option value="sales">영업·BD</option>
+            <option value="finance">재무·회계</option>
+            <option value="hr">인사·총무</option>
+            <option value="ops">생산·품질·현장</option>
+            <option value="expert">전문·연구직</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="salaryInput">내 연봉, 세전 (현재 또는 희망)</label>
+          <div class="input-unit">
+            <input id="salaryInput" type="number" inputmode="numeric" min="0" step="100" placeholder="예: 6200" autocomplete="off">
+            <span>만 원</span>
+          </div>
+        </div>
+      </div>
+
+      <fieldset class="seg-field">
+        <legend class="seg-leg">경력 연차</legend>
+        <div class="seg" id="levelSeg">
+          <label class="seg-item"><input type="radio" name="level" value="entry"><span class="seg-text">신입<small>0~1년</small></span></label>
+          <label class="seg-item"><input type="radio" name="level" value="junior"><span class="seg-text">주니어<small>2~4년</small></span></label>
+          <label class="seg-item"><input type="radio" name="level" value="mid"><span class="seg-text">미들<small>5~7년</small></span></label>
+          <label class="seg-item"><input type="radio" name="level" value="senior"><span class="seg-text">시니어<small>8~11년</small></span></label>
+          <label class="seg-item"><input type="radio" name="level" value="lead"><span class="seg-text">리드<small>12년+</small></span></label>
+        </div>
+      </fieldset>
+
+      <div class="seg-grid">
+        <fieldset>
+          <legend class="seg-leg">기업 규모</legend>
+          <div class="seg" id="companySeg">
+            <label class="seg-item"><input type="radio" name="company" value="large"><span class="seg-text">대기업·유니콘</span></label>
+            <label class="seg-item"><input type="radio" name="company" value="mid"><span class="seg-text">중견기업</span></label>
+            <label class="seg-item"><input type="radio" name="company" value="startup"><span class="seg-text">스타트업</span></label>
+            <label class="seg-item"><input type="radio" name="company" value="sme"><span class="seg-text">중소기업</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend class="seg-leg">근무 지역</legend>
+          <div class="seg" id="regionSeg">
+            <label class="seg-item"><input type="radio" name="region" value="seoul"><span class="seg-text">서울·판교</span></label>
+            <label class="seg-item"><input type="radio" name="region" value="gyeonggi"><span class="seg-text">경기·인천</span></label>
+            <label class="seg-item"><input type="radio" name="region" value="local"><span class="seg-text">지방 광역시·기타</span></label>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="confirm-row">
+        <button class="btn primary" id="saveProfileBtn" type="button">내 기준 저장</button>
+        <p class="note" id="saveStatus">바꾸는 즉시 이 기기에 자동 저장됩니다.</p>
+      </div>
+    </div>
+
+    <div class="result-grid">
+      <section class="card result-card" aria-labelledby="resTitle">
+        <h3 id="resTitle">시세 결과</h3>
+        <p class="res-cond" id="resCond" style="margin-top:6px"></p>
+        <div class="res-head">
+          <div>
+            <p class="res-median"><span id="medianVal">0</span><span class="unit">만 원</span></p>
+            <p class="res-sub">시장 중앙값 (P50), 세전 연봉 기준</p>
+          </div>
+          <span class="pct-badge acc" id="pctBadge">중앙 구간</span>
+        </div>
+
+        <div class="p-range">
+          <div class="p-item p25">
+            <span class="p-key">하위 25% · P25</span>
+            <span class="p-val" id="p25Val">0만</span>
+          </div>
+          <div class="p-item p50">
+            <span class="p-key">중앙값 · P50</span>
+            <span class="p-val" id="p50Val">0만</span>
+          </div>
+          <div class="p-item p75">
+            <span class="p-key">상위 25% · P75</span>
+            <span class="p-val" id="p75Val">0만</span>
+          </div>
+        </div>
+
+        <figure class="chart-fig">
+          <div class="chart-box" id="boxplotWrap"></div>
+          <figcaption>상자는 P25에서 P75까지 시세 구간, 가운데 굵은 선이 중앙값, 초록 점선이 내 연봉입니다.</figcaption>
+        </figure>
+
+        <p class="my-pos muted" id="myPos">내 연봉을 위에 입력하면 시장 내 백분위와 중앙값 대비 차이를 계산해 드립니다.</p>
+      </section>
+
+      <section class="card trend-card" aria-labelledby="trendTitle">
+        <h3 id="trendTitle">연차별 중앙값 추세</h3>
+        <p class="card-sub" id="trendSub"></p>
+        <figure class="chart-fig">
+          <div class="chart-box" id="trendWrap"></div>
+          <figcaption>같은 직무·기업 규모·지역에서 신입부터 리드까지 중앙값이 오르는 곡선입니다.</figcaption>
+        </figure>
+        <ul class="trend-list" id="trendList" aria-label="연차별 중앙값 목록"></ul>
+      </section>
+    </div>
+
+    <details class="card edit-card" id="editCard">
+      <summary>시세 기준표 편집: 이 조건의 P25·P50·P75</summary>
+      <p class="note">기본값은 참고용 추정치입니다. 내 회사나 업계의 실측 자료가 있으면 이 조건의 세 값을 고쳐 저장할 수 있습니다. 저장한 값은 이 기기에만 남고, 다른 조건의 기본값은 그대로입니다.</p>
+      <div class="ov-grid">
+        <div class="field">
+          <label for="ovP25">P25 (만 원)</label>
+          <input id="ovP25" type="number" inputmode="numeric" min="0" step="10" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="ovP50">P50 중앙값 (만 원)</label>
+          <input id="ovP50" type="number" inputmode="numeric" min="0" step="10" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="ovP75">P75 (만 원)</label>
+          <input id="ovP75" type="number" inputmode="numeric" min="0" step="10" autocomplete="off">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="ovSave" type="button">이 조건에 저장</button>
+        <button class="btn" id="ovReset" type="button">기본값으로 되돌리기</button>
+      </div>
+      <p class="note" id="ovStatus" role="status">현재 기본값을 쓰고 있습니다.</p>
+    </details>
+
+    <p class="source-note">이 기준표는 고용노동부 임금직무정보시스템(임금직업포털)과 한국형 O*NET 구축 기초연구의 직무·경력 구조를 참고해 만든 <strong>참고용 시장 기준표</strong>입니다. 공식 통계가 아니며, 실제 연봉은 회사·직무·성과·협상에 따라 달라집니다.</p>
+  </section>
+
+  <!-- ══════════ 2. 총보상·실수령 계산기 ══════════ -->
+  <section class="panel" id="panel-calc" role="tabpanel" aria-labelledby="tab-calc" tabindex="0">
+    <h2 class="sr-only">총보상 및 월 실수령액 계산기</h2>
+    <p class="panel-lead">기본급 말고도 성과급, 식대·복지포인트, 스톡까지 합친 실질 총보상과 2026년 근로소득 기준 예상 월 실수령액을 계산합니다.</p>
+
+    <div class="calc-grid">
+      <div class="card">
+        <h3>총보상 입력</h3>
+        <div class="calc-inputs">
+          <div class="field">
+            <label for="calcBase">기본급, 세전 연봉 (만 원)</label>
+            <div class="input-unit">
+              <input id="calcBase" type="number" inputmode="numeric" min="0" step="100" autocomplete="off">
+              <span>만 원</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="calcBonus">성과급·상여금, 연 (만 원)</label>
+            <div class="input-unit">
+              <input id="calcBonus" type="number" inputmode="numeric" min="0" step="50" autocomplete="off">
+              <span>만 원</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="calcWelfare">식대·복지포인트, 연 (만 원)</label>
+            <div class="input-unit">
+              <input id="calcWelfare" type="number" inputmode="numeric" min="0" step="20" autocomplete="off">
+              <span>만 원</span>
+            </div>
+          </div>
+          <label class="check">
+            <input id="calcTaxFree" type="checkbox" checked>
+            <span>식대 비과세 적용 (월 20만 원까지)</span>
+          </label>
+          <div class="field">
+            <label for="calcStock">스톡옵션·RSU, 연 환산 (만 원)</label>
+            <div class="input-unit">
+              <input id="calcStock" type="number" inputmode="numeric" min="0" step="100" autocomplete="off">
+              <span>만 원</span>
+            </div>
+          </div>
+        </div>
+        <p class="note">스톡옵션·RSU는 연 환산액을 과세 근로소득으로 단순 계산했습니다. 실제로는 행사·귀속 시점의 평가액과 세율에 따라 달라집니다.</p>
+      </div>
+
+      <div class="stack">
+        <section class="card" aria-labelledby="compTitle">
+          <h3 id="compTitle">실질 총보상</h3>
+          <p class="big-num"><span id="totalCompVal">0</span><span class="unit">만 원</span></p>
+          <p class="card-sub">기본급 + 성과급 + 복지·식대 + 스톡</p>
+          <div class="comp-bar" id="compBar" role="img" aria-label="총보상 구성 비율"></div>
+          <ul class="comp-legend" id="compLegend"></ul>
+        </section>
+
+        <section class="card" aria-labelledby="netTitle">
+          <h3 id="netTitle">예상 월 실수령액</h3>
+          <p class="big-num"><span id="monthlyNetVal">0</span><span class="unit">만 원</span></p>
+          <dl class="kv">
+            <div><dt>실효 세율 (소득세÷총급여)</dt><dd id="effTaxRate">0%</dd></div>
+            <div><dt>총 공제율 (4대보험+세금)</dt><dd id="deductRate">0%</dd></div>
+            <div><dt>월 공제 합계</dt><dd id="monthlyDeductVal">0만 원</dd></div>
+            <div><dt>비과세 식대 절세 효과</dt><dd id="taxSavingVal">0만 원</dd></div>
+          </dl>
+          <table class="deduct-table">
+            <caption>월 기준 공제 내역</caption>
+            <thead>
+              <tr><th scope="col">항목</th><th scope="col">요율</th><th scope="col">월 금액</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">국민연금</th><td>4.5%, 상한 적용</td><td id="dPension">-</td></tr>
+              <tr><th scope="row">건강보험</th><td>3.545%</td><td id="dHealth">-</td></tr>
+              <tr><th scope="row">장기요양보험</th><td>건강보험료의 12.95%</td><td id="dLtc">-</td></tr>
+              <tr><th scope="row">고용보험</th><td>0.9%</td><td id="dEmp">-</td></tr>
+              <tr><th scope="row">근로소득세</th><td>간이세액 근사</td><td id="dTax">-</td></tr>
+              <tr><th scope="row">지방소득세</th><td>근로소득세의 10%</td><td id="dLocal">-</td></tr>
+            </tbody>
+            <tfoot>
+              <tr><th scope="row">공제 합계</th><td></td><td id="dTotal">-</td></tr>
+            </tfoot>
+          </table>
+          <p class="note">2026년 근로소득 기준, 부양가족 1명(본인만) 기준 간이세액 근사치입니다. 국민연금 기준소득월액 상한 637만 원·하한 39만 원을 반영했고, 비과세 식대는 4대보험료와 소득세 산정에서 뺐습니다. 실제 공제액은 회사·부양가족·연말정산에 따라 달라집니다.</p>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 3. 오퍼 비교 ══════════ -->
+  <section class="panel" id="panel-offers" role="tabpanel" aria-labelledby="tab-offers" tabindex="0">
+    <h2 class="sr-only">이직 오퍼 비교와 연봉 협상 카드</h2>
+    <p class="panel-lead">최대 3개 안을 나란히 두고 실질 총보상, 월 실수령 차이, 통근시간까지 넣은 시간 환산 시급을 비교합니다. 가장 나은 조건에는 배지가 자동으로 붙습니다.</p>
+
+    <div class="offer-grid" id="offerGrid">
+      <article class="card offer-card" data-offer-card="0">
+        <header class="offer-head">
+          <h3><span class="offer-no">1</span>안 1</h3>
+          <span class="best-badges" data-badges="0"></span>
+        </header>
+        <div class="field">
+          <label for="offerName0">이름</label>
+          <input id="offerName0" type="text" data-offer="0" data-field="name" maxlength="24" autocomplete="off">
+        </div>
+        <div class="offer-inputs">
+          <div class="field"><label for="offerBase0">기본급 (연, 만원)</label><input id="offerBase0" type="number" inputmode="numeric" min="0" step="100" data-offer="0" data-field="base" autocomplete="off"></div>
+          <div class="field"><label for="offerBonus0">성과급 (연, 만원)</label><input id="offerBonus0" type="number" inputmode="numeric" min="0" step="50" data-offer="0" data-field="bonus" autocomplete="off"></div>
+          <div class="field"><label for="offerWelfare0">복지·식대 (연, 만원)</label><input id="offerWelfare0" type="number" inputmode="numeric" min="0" step="20" data-offer="0" data-field="welfare" autocomplete="off"></div>
+          <div class="field"><label for="offerStock0">스톡 (연, 만원)</label><input id="offerStock0" type="number" inputmode="numeric" min="0" step="100" data-offer="0" data-field="stock" autocomplete="off"></div>
+          <div class="field"><label for="offerRemote0">주당 재택일수 (0~5)</label><input id="offerRemote0" type="number" inputmode="numeric" min="0" max="5" step="1" data-offer="0" data-field="remote" autocomplete="off"></div>
+          <div class="field"><label for="offerCommute0">왕복 통근시간 (분)</label><input id="offerCommute0" type="number" inputmode="numeric" min="0" step="5" data-offer="0" data-field="commute" autocomplete="off"></div>
+        </div>
+        <label class="check"><input type="checkbox" data-offer="0" data-field="taxFree"><span>식대 비과세 (월 20만 원까지)</span></label>
+        <dl class="offer-out">
+          <div><dt>실질 총보상</dt><dd data-out="total">-</dd></div>
+          <div><dt>월 실수령</dt><dd data-out="net">-</dd></div>
+          <div><dt>통근시간 환산 시급</dt><dd data-out="hourly">-</dd></div>
+        </dl>
+        <p class="offer-delta" data-out="delta">기준</p>
+      </article>
+
+      <article class="card offer-card" data-offer-card="1">
+        <header class="offer-head">
+          <h3><span class="offer-no">2</span>안 2</h3>
+          <span class="best-badges" data-badges="1"></span>
+        </header>
+        <div class="field">
+          <label for="offerName1">이름</label>
+          <input id="offerName1" type="text" data-offer="1" data-field="name" maxlength="24" autocomplete="off">
+        </div>
+        <div class="offer-inputs">
+          <div class="field"><label for="offerBase1">기본급 (연, 만원)</label><input id="offerBase1" type="number" inputmode="numeric" min="0" step="100" data-offer="1" data-field="base" autocomplete="off"></div>
+          <div class="field"><label for="offerBonus1">성과급 (연, 만원)</label><input id="offerBonus1" type="number" inputmode="numeric" min="0" step="50" data-offer="1" data-field="bonus" autocomplete="off"></div>
+          <div class="field"><label for="offerWelfare1">복지·식대 (연, 만원)</label><input id="offerWelfare1" type="number" inputmode="numeric" min="0" step="20" data-offer="1" data-field="welfare" autocomplete="off"></div>
+          <div class="field"><label for="offerStock1">스톡 (연, 만원)</label><input id="offerStock1" type="number" inputmode="numeric" min="0" step="100" data-offer="1" data-field="stock" autocomplete="off"></div>
+          <div class="field"><label for="offerRemote1">주당 재택일수 (0~5)</label><input id="offerRemote1" type="number" inputmode="numeric" min="0" max="5" step="1" data-offer="1" data-field="remote" autocomplete="off"></div>
+          <div class="field"><label for="offerCommute1">왕복 통근시간 (분)</label><input id="offerCommute1" type="number" inputmode="numeric" min="0" step="5" data-offer="1" data-field="commute" autocomplete="off"></div>
+        </div>
+        <label class="check"><input type="checkbox" data-offer="1" data-field="taxFree"><span>식대 비과세 (월 20만 원까지)</span></label>
+        <dl class="offer-out">
+          <div><dt>실질 총보상</dt><dd data-out="total">-</dd></div>
+          <div><dt>월 실수령</dt><dd data-out="net">-</dd></div>
+          <div><dt>통근시간 환산 시급</dt><dd data-out="hourly">-</dd></div>
+        </dl>
+        <p class="offer-delta" data-out="delta">기준</p>
+      </article>
+
+      <article class="card offer-card" data-offer-card="2">
+        <header class="offer-head">
+          <h3><span class="offer-no">3</span>안 3</h3>
+          <span class="best-badges" data-badges="2"></span>
+        </header>
+        <div class="field">
+          <label for="offerName2">이름</label>
+          <input id="offerName2" type="text" data-offer="2" data-field="name" maxlength="24" autocomplete="off">
+        </div>
+        <div class="offer-inputs">
+          <div class="field"><label for="offerBase2">기본급 (연, 만원)</label><input id="offerBase2" type="number" inputmode="numeric" min="0" step="100" data-offer="2" data-field="base" autocomplete="off"></div>
+          <div class="field"><label for="offerBonus2">성과급 (연, 만원)</label><input id="offerBonus2" type="number" inputmode="numeric" min="0" step="50" data-offer="2" data-field="bonus" autocomplete="off"></div>
+          <div class="field"><label for="offerWelfare2">복지·식대 (연, 만원)</label><input id="offerWelfare2" type="number" inputmode="numeric" min="0" step="20" data-offer="2" data-field="welfare" autocomplete="off"></div>
+          <div class="field"><label for="offerStock2">스톡 (연, 만원)</label><input id="offerStock2" type="number" inputmode="numeric" min="0" step="100" data-offer="2" data-field="stock" autocomplete="off"></div>
+          <div class="field"><label for="offerRemote2">주당 재택일수 (0~5)</label><input id="offerRemote2" type="number" inputmode="numeric" min="0" max="5" step="1" data-offer="2" data-field="remote" autocomplete="off"></div>
+          <div class="field"><label for="offerCommute2">왕복 통근시간 (분)</label><input id="offerCommute2" type="number" inputmode="numeric" min="0" step="5" data-offer="2" data-field="commute" autocomplete="off"></div>
+        </div>
+        <label class="check"><input type="checkbox" data-offer="2" data-field="taxFree"><span>식대 비과세 (월 20만 원까지)</span></label>
+        <dl class="offer-out">
+          <div><dt>실질 총보상</dt><dd data-out="total">-</dd></div>
+          <div><dt>월 실수령</dt><dd data-out="net">-</dd></div>
+          <div><dt>통근시간 환산 시급</dt><dd data-out="hourly">-</dd></div>
+        </dl>
+        <p class="offer-delta" data-out="delta">기준</p>
+      </article>
+    </div>
+
+    <section class="card neg-card" aria-labelledby="negTitle">
+      <h3 id="negTitle">연봉 협상 시뮬레이터</h3>
+      <p class="card-sub" id="negBasis"></p>
+      <div class="neg-grid">
+        <div class="neg-tile">
+          <span class="neg-pct">+5%</span>
+          <strong id="negTarget5">-</strong>
+          <span class="neg-note" id="negNote5"></span>
+        </div>
+        <div class="neg-tile">
+          <span class="neg-pct">+10%</span>
+          <strong id="negTarget10">-</strong>
+          <span class="neg-note" id="negNote10"></span>
+        </div>
+        <div class="neg-tile">
+          <span class="neg-pct">+15%</span>
+          <strong id="negTarget15">-</strong>
+          <span class="neg-note" id="negNote15"></span>
+        </div>
+      </div>
+      <p class="note">현재 연봉은 ‘안 1’의 기본급을 기준으로 하고, 시장 중앙값·상위 25%는 시세 조회 탭에서 고른 조건을 따릅니다. 목표 금액이 상위 25%(P75)를 넘으면 성과 근거를 함께 준비하세요.</p>
+      <div class="tpl-list">
+        <div class="tpl">
+          <div class="tpl-head">
+            <h4>신규 오퍼 카운터</h4>
+            <button class="btn small copy-btn" type="button" data-tpl="0" aria-label="신규 오퍼 카운터 멘트 복사">복사</button>
+          </div>
+          <p class="tpl-text" id="tplText0" data-tpl-text="0"></p>
+        </div>
+        <div class="tpl">
+          <div class="tpl-head">
+            <h4>연봉 협상 면담</h4>
+            <button class="btn small copy-btn" type="button" data-tpl="1" aria-label="연봉 협상 면담 멘트 복사">복사</button>
+          </div>
+          <p class="tpl-text" id="tplText1" data-tpl-text="1"></p>
+        </div>
+        <div class="tpl">
+          <div class="tpl-head">
+            <h4>성과 기반 인상 요청</h4>
+            <button class="btn small copy-btn" type="button" data-tpl="2" aria-label="성과 기반 인상 요청 멘트 복사">복사</button>
+          </div>
+          <p class="tpl-text" id="tplText2" data-tpl-text="2"></p>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ══════════ 4. 근거·가이드 ══════════ -->
+  <section class="panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" tabindex="0">
+    <h2 class="sr-only">근거와 가이드</h2>
+    <p class="panel-lead">시세를 읽고 협상하는 데 참고한 국내외 연구 6편과 오픈소스 4곳, 계산 기준, 데이터 백업 도구입니다.</p>
+
+    <section class="card" aria-labelledby="refTitle">
+      <h3 id="refTitle">연구 근거 6편</h3>
+      <p class="card-sub">국내 3편, 해외 3편. 제목과 DOI는 원문 그대로 적었습니다.</p>
+      <ol class="ref-list">
+        <li class="ref">
+          <cite>신영민, 김태일 (2021). PIAAC 역량자료를 활용한 한국의 임금 결정요인 특성에 관한 국제비교연구. 한국사회정책, 28(4), 71–96.</cite>
+          <p class="ref-meta"><a href="https://doi.org/10.17000/kspr.28.4.202112.71" target="_blank" rel="noopener">doi:10.17000/kspr.28.4.202112.71</a></p>
+          <p>한국 노동시장에서 가장 두드러진 임금 격차는 성별 격차였고, 재직년수(연공)에 따른 격차는 크지만 연령에 따른 격차는 작았습니다. 임금을 비교할 때 성별·연공·고용형태를 함께 나눠 봐야 한다는 근거로, 시세를 ‘직무·연차·기업 규모’로 나눠 보여 주는 설계에 참고했습니다.</p>
+        </li>
+        <li class="ref">
+          <cite>김한준 (2022). 한국형 직무별 임금정보시스템(한국형 O*NET) 구축을 위한 기초 연구.</cite>
+          <p class="ref-meta">국내 직무별 임금정보 시스템 기초연구</p>
+          <p>미국 O*NET·일본·독일의 직무별 임금정보와 국내 임금정보 현황을 비교하고, 직무 분류와 경력 구간을 임금정보에 연결하는 방식을 정리했습니다. 이 앱의 9개 직무군과 5개 경력 구간 축은 이 연구와 임금직무정보시스템의 분류를 참고한 것입니다.</p>
+        </li>
+        <li class="ref">
+          <cite>최세림, 정세은 (2019). 성별 직종분리와 임금격차: 현황 및 임금공개의 기대효과. 한국노동연구원 정책연구 2019-12.</cite>
+          <p class="ref-meta">KLI 정책연구 2019-12, 136쪽</p>
+          <p>평균 성별 임금격차 45% 가운데 관측되는 특성으로 설명되지 않는 36%p 중 약 33%p가 직종 안에서 생겼습니다. 온라인 실험에서는 같은 직무의 임금 비교 정보를 알게 된 저임금 참여자의 직무만족과 생산성이 떨어졌고, 차별임금이 시정되면 회복되었습니다. 임금을 공개만 하고 시정하지 않으면 손실이 남는다는 점을 보여 줍니다.</p>
+        </li>
+        <li class="ref">
+          <cite>Cullen, Z. N., Li, S., &amp; Pérez-Truglia, R. (2025). What’s My Employee Worth? The Effects of Salary Benchmarking. The Review of Economic Studies.</cite>
+          <p class="ref-meta"><a href="https://doi.org/10.1093/restud/rdaf083" target="_blank" rel="noopener">doi:10.1093/restud/rdaf083</a></p>
+          <p>미국 전국 급여 데이터로 시장 임금 벤치마크 도구를 쓰기 시작한 기업을 비교했습니다. 도구 도입 뒤 같은 직무의 임금 분산이 25% 줄었고, 중앙값 ±2.5% 안에 임금을 맞추는 비율이 11.6%에서 22.1%로 늘었습니다. 시장 시세를 아는 것만으로도 임금 격차의 상당 부분이 줄어든다는 근거입니다.</p>
+        </li>
+        <li class="ref">
+          <cite>Lee, A. J., Park, T.-Y., &amp; Chang, S. (2026). The implications of pay range transparency on job application preferences and negotiations. Journal of Applied Psychology. Advance online publication.</cite>
+          <p class="ref-meta"><a href="https://doi.org/10.1037/apl0001360" target="_blank" rel="noopener">doi:10.1037/apl0001360</a></p>
+          <p>급여 범위가 좁게 공개된 공고에는 지원자는 몰리지만 협상은 덜 적극적으로 하게 됩니다. 대신 예상 시작 연봉과 산정 기준을 명확히 알려 주면 위험 인식이 낮아지고(넓은 범위에서 d=0.21), 지원·협상의 성별 격차가 사라졌습니다. ‘명확한 급여 밴드와 기준’이 협상 적극성을 높인다는 근거입니다.</p>
+        </li>
+        <li class="ref">
+          <cite>Dai, H., Long, X., &amp; Zhang, D. (2024). Is Transparency Enough? The Effect of Historical Pay Information on Negotiations and Pay Inequality. Academy of Management Proceedings, 2024(1).</cite>
+          <p class="ref-meta"><a href="https://doi.org/10.5465/amproc.2024.18174abstract" target="_blank" rel="noopener">doi:10.5465/amproc.2024.18174abstract</a></p>
+          <p>온라인 노동 플랫폼 실험 3건에서, 이전 지급액보다 낮다는 정보를 받은 사람뿐 아니라 같은 금액이라는 정보를 받은 사람도 협상 의향이 높아졌습니다. 이미 높은 임금을 받는 사람도 더 요구하게 되어 급여 투명성이 격차를 키울 수 있다는 경고도 함께 보여 줍니다.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="card" aria-labelledby="repoTitle">
+      <h3 id="repoTitle">참고한 오픈소스 4곳</h3>
+      <p class="card-sub">화면 구성과 계산 항목의 아이디어만 참고했고, 코드는 가져오지 않았습니다.</p>
+      <ul class="repo-list">
+        <li><a href="https://github.com/SamirSaad786/comp-decoder" target="_blank" rel="noopener"><code>SamirSaad786/comp-decoder</code></a><span>총보상(기본급·성과급·스톡) 분해</span></li>
+        <li><a href="https://github.com/satyamshh967/compscope" target="_blank" rel="noopener"><code>satyamshh967/compscope</code></a><span>연봉 시세 조회와 비교 화면</span></li>
+        <li><a href="https://github.com/Chandrika987/Compensation-Intelligence-System" target="_blank" rel="noopener"><code>Chandrika987/Compensation-Intelligence-System</code></a><span>직무·경력별 보상 데이터 구조</span></li>
+        <li><a href="https://github.com/fyipedia/salaryfyi" target="_blank" rel="noopener"><code>fyipedia/salaryfyi</code></a><span>시세 구간(P25·P50·P75) 표현</span></li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="methodTitle">
+      <h3 id="methodTitle">계산 기준</h3>
+      <details class="guide-more">
+        <summary>시세 기준표는 이렇게 만듭니다</summary>
+        <p>9개 직무군마다 미들(5~7년)·중견기업·경기·인천 기준 중앙값을 정하고, 여기에 경력 연차 계수(신입 0.58, 주니어 0.80, 미들 1.00, 시니어 1.26, 리드 1.55), 기업 규모 계수(대기업·유니콘 1.28, 중견 1.00, 스타트업 0.98, 중소 0.80), 지역 계수(서울·판교 1.06, 경기·인천 1.00, 지방 0.92)를 곱해 중앙값을 냅니다. P25와 P75는 연차별 분산 계수(신입 0.88~1.12에서 리드 0.74~1.34)를 곱해 10만 원 단위로 반올림합니다.</p>
+        <p>백분위는 시세를 로그정규분포로 보고, P25와 P75의 거리로 표준편차를 추정해 내 연봉이 차지하는 위치를 계산합니다. 기준표를 직접 고쳐 저장하면 그 조건에는 저장한 값이 우선 적용됩니다.</p>
+      </details>
+      <details class="guide-more">
+        <summary>실수령액 공제는 이렇게 계산합니다</summary>
+        <p>국민연금 4.5%(기준소득월액 상한 637만 원, 하한 39만 원), 건강보험 3.545%, 장기요양보험은 건강보험료의 12.95%, 고용보험 0.9%를 과세 보수월액에 적용합니다. 소득세는 연간 과세 급여에서 근로소득공제, 기본공제 150만 원(본인 1명), 국민연금 납부액을 빼고 소득세 구간 세율을 적용한 뒤 근로소득세액공제(한도 74만 원)를 빼고 12로 나눕니다. 지방소득세는 근로소득세의 10%입니다. 부양가족 1명 기준 간이세액 근사치로, 실제 회사 공제액과는 차이가 날 수 있습니다.</p>
+      </details>
+      <details class="guide-more">
+        <summary>통근시간 환산 시급은 어떻게 내나요</summary>
+        <p>연간 근무 2,080시간에 연간 통근시간을 더해 총 투입시간을 구합니다. 연간 통근시간은 왕복 통근(분) × (주 5일 − 주당 재택일수) × 48주 ÷ 60입니다. 실질 총보상을 총 투입시간으로 나눈 값이 통근시간 환산 시급입니다.</p>
+      </details>
+    </section>
+
+    <section class="card" aria-labelledby="dataTitle">
+      <h3 id="dataTitle">내 데이터 백업·초기화</h3>
+      <p class="card-sub">시세 조건, 편집한 기준표, 계산기 값, 오퍼 3개를 JSON 파일 하나로 내보내고 다시 불러올 수 있습니다.</p>
+      <div class="data-actions">
+        <button class="btn" id="exportJson" type="button">JSON 내보내기</button>
+        <button class="btn" id="importBtn" type="button">JSON 불러오기</button>
+        <input class="file-input" id="importFile" type="file" accept="application/json,.json" tabindex="-1" aria-label="백업 JSON 파일 고르기">
+        <button class="btn" id="resetOpen" type="button">전체 초기화</button>
+      </div>
+      <p class="note" id="dataStatus" role="status">저장된 데이터는 이 브라우저 기기에만 있습니다.</p>
+      <div class="confirm-box" id="resetBox" hidden>
+        <p>저장된 기준표 편집, 계산기 값, 오퍼 3개를 모두 지우고 처음 기본값으로 돌립니다. 되돌릴 수 없습니다.</p>
+        <div class="btn-row">
+          <button class="btn primary" id="resetYes" type="button">정말 초기화하기</button>
+          <button class="btn" id="resetNo" type="button">취소</button>
+        </div>
+      </div>
+    </section>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>연봉 시세 랩 · 2026 · 참고용 시장 기준표이며 공식 임금 통계가 아닙니다</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog class="dialog" id="installDialog" aria-labelledby="installTitle">
+  <h2 id="installTitle">홈 화면에 앱으로 설치하기</h2>
+  <ul class="install-list">
+    <li><strong>안드로이드 크롬</strong>: 주소창 오른쪽 메뉴(⋮)에서 ‘앱 설치’ 또는 ‘홈 화면에 추가’를 누릅니다.</li>
+    <li><strong>아이폰 사파리</strong>: 하단 공유 버튼을 누르고 ‘홈 화면에 추가’를 고릅니다.</li>
+    <li><strong>PC 크롬·엣지</strong>: 주소창 오른쪽의 설치 아이콘을 누릅니다.</li>
+  </ul>
+  <form method="dialog">
+    <button class="btn primary" type="submit">닫기</button>
+  </form>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'salaryBenchmark.v1';
+
+  var JOBS = [
+    { id: 'it', name: 'IT·개발', base: 6800 },
+    { id: 'pm', name: '기획·PM', base: 6200 },
+    { id: 'design', name: '디자인', base: 5500 },
+    { id: 'marketing', name: '마케팅', base: 5600 },
+    { id: 'sales', name: '영업·BD', base: 6000 },
+    { id: 'finance', name: '재무·회계', base: 5700 },
+    { id: 'hr', name: '인사·총무', base: 5400 },
+    { id: 'ops', name: '생산·품질·현장', base: 5500 },
+    { id: 'expert', name: '전문·연구직', base: 6500 }
+  ];
+  var LEVELS = [
+    { id: 'entry', name: '신입', years: '0~1년', medMul: 0.58, lo: 0.88, hi: 1.12 },
+    { id: 'junior', name: '주니어', years: '2~4년', medMul: 0.80, lo: 0.86, hi: 1.17 },
+    { id: 'mid', name: '미들', years: '5~7년', medMul: 1.00, lo: 0.82, hi: 1.22 },
+    { id: 'senior', name: '시니어', years: '8~11년', medMul: 1.26, lo: 0.78, hi: 1.28 },
+    { id: 'lead', name: '리드', years: '12년+', medMul: 1.55, lo: 0.74, hi: 1.34 }
+  ];
+  var COMPANIES = [
+    { id: 'large', name: '대기업·유니콘', mul: 1.28 },
+    { id: 'mid', name: '중견기업', mul: 1.00 },
+    { id: 'startup', name: '스타트업', mul: 0.98 },
+    { id: 'sme', name: '중소기업', mul: 0.80 }
+  ];
+  var REGIONS = [
+    { id: 'seoul', name: '서울·판교', mul: 1.06 },
+    { id: 'gyeonggi', name: '경기·인천', mul: 1.00 },
+    { id: 'local', name: '지방 광역시·기타', mul: 0.92 }
+  ];
+
+  var DEFAULTS = {
+    profile: { job: 'it', level: 'mid', company: 'mid', region: 'gyeonggi', salary: 6200 },
+    calc: { base: 6200, bonus: 800, welfare: 240, taxFree: true, stock: 0 },
+    offers: [
+      { name: '현재 직장', base: 6200, bonus: 600, welfare: 240, taxFree: true, stock: 0, remote: 1, commute: 80 },
+      { name: 'A사 오퍼', base: 6400, bonus: 700, welfare: 300, taxFree: true, stock: 300, remote: 1, commute: 100 },
+      { name: 'B사 오퍼', base: 6500, bonus: 500, welfare: 240, taxFree: true, stock: 0, remote: 4, commute: 40 }
+    ],
+    overrides: {}
+  };
+
+  var FMT = new Intl.NumberFormat('ko-KR');
+
+  function $(id) { return document.getElementById(id); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function round10(x) { return Math.round(x / 10) * 10; }
+  function fmtMan(v) { return FMT.format(Math.round(v)); }
+  function byId(list, id) {
+    for (var i = 0; i < list.length; i++) { if (list[i].id === id) return list[i]; }
+    return list[0];
+  }
+  function clampNum(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function toNum(v, fb) {
+    if (v === '' || v === null || typeof v === 'undefined') return fb || 0;
+    var n = Number(v);
+    return isFinite(n) ? n : (fb || 0);
+  }
+
+  /* ── 상태 저장·복원 ─────────────────── */
+  function normalizeState(p) {
+    var out = clone(DEFAULTS);
+    if (!p || typeof p !== 'object') return out;
+
+    if (p.profile && typeof p.profile === 'object') {
+      var pr = p.profile;
+      if (JOBS.some(function (j) { return j.id === pr.job; })) out.profile.job = pr.job;
+      if (LEVELS.some(function (l) { return l.id === pr.level; })) out.profile.level = pr.level;
+      if (COMPANIES.some(function (c) { return c.id === pr.company; })) out.profile.company = pr.company;
+      if (REGIONS.some(function (r) { return r.id === pr.region; })) out.profile.region = pr.region;
+      if (pr.salary === null || pr.salary === '') out.profile.salary = null;
+      else if (isFinite(Number(pr.salary)) && Number(pr.salary) >= 0) out.profile.salary = Math.round(Number(pr.salary));
+    }
+
+    if (p.calc && typeof p.calc === 'object') {
+      ['base', 'bonus', 'welfare', 'stock'].forEach(function (k) {
+        if (isFinite(Number(p.calc[k])) && Number(p.calc[k]) >= 0) out.calc[k] = Math.round(Number(p.calc[k]));
+      });
+      out.calc.taxFree = !!p.calc.taxFree;
+    }
+
+    if (Array.isArray(p.offers)) {
+      for (var i = 0; i < 3; i++) {
+        var src = p.offers[i];
+        if (!src || typeof src !== 'object') continue;
+        out.offers[i].name = typeof src.name === 'string' && src.name.trim() ? src.name.slice(0, 24) : DEFAULTS.offers[i].name;
+        ['base', 'bonus', 'welfare', 'stock', 'remote', 'commute'].forEach(function (k) {
+          if (isFinite(Number(src[k])) && Number(src[k]) >= 0) out.offers[i][k] = Math.round(Number(src[k]));
+        });
+        out.offers[i].remote = clampNum(out.offers[i].remote, 0, 5);
+        out.offers[i].taxFree = src.taxFree !== false;
+      }
+    }
+
+    if (p.overrides && typeof p.overrides === 'object') {
+      Object.keys(p.overrides).forEach(function (k) {
+        var o = p.overrides[k];
+        if (!o || typeof o !== 'object') return;
+        var a = Number(o.p25), b = Number(o.p50), c = Number(o.p75);
+        if (isFinite(a) && isFinite(b) && isFinite(c) && a > 0 && b > 0 && c > 0 && a <= b && b <= c) {
+          out.overrides[k] = { p25: Math.round(a), p50: Math.round(b), p75: Math.round(c) };
+        }
+      });
+    }
+    return out;
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return clone(DEFAULTS);
+      return normalizeState(JSON.parse(raw));
+    } catch (e) {
+      return clone(DEFAULTS);
+    }
+  }
+
+  var state = loadState();
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* 저장 불가 환경은 조용히 넘어감 */ }
+  }
+
+  /* ── 시세 계산 ──────────────────────── */
+  function keyOf(jobId, levelId, companyId, regionId) {
+    return [jobId, levelId, companyId, regionId].join('|');
+  }
+
+  function baseCell(jobId, levelId, companyId, regionId) {
+    var job = byId(JOBS, jobId), lv = byId(LEVELS, levelId), co = byId(COMPANIES, companyId), rg = byId(REGIONS, regionId);
+    var med = job.base * lv.medMul * co.mul * rg.mul;
+    return { p25: round10(med * lv.lo), p50: round10(med), p75: round10(med * lv.hi) };
+  }
+
+  function cellFor(jobId, levelId, companyId, regionId) {
+    var key = keyOf(jobId, levelId, companyId, regionId);
+    var ov = state.overrides[key];
+    if (ov) return { p25: ov.p25, p50: ov.p50, p75: ov.p75, overridden: true };
+    var b = baseCell(jobId, levelId, companyId, regionId);
+    b.overridden = false;
+    return b;
+  }
+
+  function normCdf(z) {
+    var t = 1 / (1 + 0.2316419 * Math.abs(z));
+    var d = 0.3989423 * Math.exp(-z * z / 2);
+    var p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+    return z > 0 ? 1 - p : p;
+  }
+
+  function percentileOf(salary, c) {
+    if (!(salary > 0) || !(c.p25 > 0) || !(c.p50 > 0) || !(c.p75 > 0)) return null;
+    var mu = Math.log(c.p50);
+    var sigma = Math.max((Math.log(c.p75) - Math.log(c.p25)) / (2 * 0.67448975), 0.05);
+    var z = (Math.log(salary) - mu) / sigma;
+    return clampNum(100 * normCdf(z), 0.1, 99.9);
+  }
+
+  /* ── 세금·수령액 계산 ───────────────── */
+  function earnedDeduction(gross) {
+    var d;
+    if (gross <= 5000000) d = gross * 0.7;
+    else if (gross <= 15000000) d = 3500000 + (gross - 5000000) * 0.4;
+    else if (gross <= 45000000) d = 7500000 + (gross - 15000000) * 0.15;
+    else if (gross <= 100000000) d = 12000000 + (gross - 45000000) * 0.05;
+    else d = 14750000 + (gross - 100000000) * 0.02;
+    return Math.min(d, 20000000);
+  }
+
+  function progressiveTax(taxBase) {
+    if (taxBase <= 0) return 0;
+    if (taxBase <= 14000000) return taxBase * 0.06;
+    if (taxBase <= 50000000) return taxBase * 0.15 - 1260000;
+    if (taxBase <= 88000000) return taxBase * 0.24 - 5760000;
+    if (taxBase <= 150000000) return taxBase * 0.35 - 15440000;
+    if (taxBase <= 300000000) return taxBase * 0.38 - 19940000;
+    if (taxBase <= 500000000) return taxBase * 0.40 - 25940000;
+    if (taxBase <= 1000000000) return taxBase * 0.42 - 35940000;
+    return taxBase * 0.45 - 65940000;
+  }
+
+  var PENSION_MIN = 390000;   // 기준소득월액 하한
+  var PENSION_MAX = 6370000;  // 기준소득월액 상한 (2025.7~2026.6)
+
+  function computeComp(opt) {
+    var base = Math.max(0, toNum(opt.base));
+    var bonus = Math.max(0, toNum(opt.bonus));
+    var welfare = Math.max(0, toNum(opt.welfare));
+    var stock = Math.max(0, toNum(opt.stock));
+    var total = base + bonus + welfare + stock; // 만원
+    var nonTaxable = opt.taxFree ? Math.min(welfare, 240) : 0; // 월 20만 원 × 12
+    var taxable = Math.max(0, total - nonTaxable);
+    var grossWon = taxable * 10000;
+    var monthlyWage = grossWon / 12;
+
+    var pension = clampNum(monthlyWage, PENSION_MIN, PENSION_MAX) * 0.045;
+    var health = monthlyWage * 0.03545;
+    var ltc = health * 0.1295;
+    var emp = monthlyWage * 0.009;
+
+    var earned = earnedDeduction(grossWon);
+    var pensionAnnual = pension * 12;
+    var taxBase = Math.max(0, grossWon - earned - 1500000 - pensionAnnual);
+    var computed = progressiveTax(taxBase);
+    var credit = computed <= 1300000 ? computed * 0.55 : 715000 + (computed - 1300000) * 0.30;
+    credit = Math.min(credit, 740000);
+    var annualTax = Math.max(0, computed - credit);
+    var incomeTax = annualTax / 12;
+    var localTax = incomeTax * 0.10;
+
+    var deductions = pension + health + ltc + emp + incomeTax + localTax;
+    var monthlyGross = (total * 10000) / 12;
+    var monthlyNet = monthlyGross - deductions;
+
+    return {
+      total: total, nonTaxable: nonTaxable, taxable: taxable,
+      monthlyGross: monthlyGross, monthlyNet: monthlyNet,
+      pension: pension, health: health, ltc: ltc, emp: emp,
+      incomeTax: incomeTax, localTax: localTax,
+      deductions: deductions,
+      annualTaxTotal: annualTax + annualTax * 0.10,
+      effectiveTaxRate: grossWon > 0 ? (annualTax * 1.10) / grossWon * 100 : 0,
+      deductionRate: monthlyGross > 0 ? deductions / monthlyGross * 100 : 0
+    };
+  }
+
+  /* ── SVG 차트 ───────────────────────── */
+  function buildBoxplot(c, salary, width) {
+    var W = Math.max(270, Math.floor(width));
+    var H = 178, padL = 8, padR = 8, axisY = 128, boxTop = 48, boxH = 44;
+    var midY = boxTop + boxH / 2;
+    var iqr = Math.max(c.p75 - c.p25, 1);
+    var lo = Math.max(0, c.p25 - iqr * 0.62);
+    var hi = c.p75 + iqr * 0.62;
+    var span = (hi - lo) || 1;
+    var plotW = W - padL - padR;
+    function X(v) { return padL + (clampNum(v, lo, hi) - lo) / span * plotW; }
+    var cx = X(c.p25), mx = X(c.p50), px = X(c.p75);
+    var wl = padL, wr = W - padR;
+
+    var aria = '시세 박스플롯. 하위 25% ' + fmtMan(c.p25) + '만 원, 중앙값 ' + fmtMan(c.p50) + '만 원, 상위 25% ' + fmtMan(c.p75) + '만 원' +
+      (salary > 0 ? ', 내 연봉 ' + fmtMan(salary) + '만 원' : '');
+    var short = W < 420;
+    var s = '<svg role="img" aria-label="' + esc(aria) + '" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" xmlns="http://www.w3.org/2000/svg">';
+    s += '<line x1="' + wl + '" y1="' + midY + '" x2="' + cx.toFixed(1) + '" y2="' + midY + '" stroke="#8A99AE" stroke-width="2"/>';
+    s += '<line x1="' + px.toFixed(1) + '" y1="' + midY + '" x2="' + wr + '" y2="' + midY + '" stroke="#8A99AE" stroke-width="2"/>';
+    s += '<line x1="' + wl + '" y1="' + (midY - 9) + '" x2="' + wl + '" y2="' + (midY + 9) + '" stroke="#8A99AE" stroke-width="2"/>';
+    s += '<line x1="' + wr + '" y1="' + (midY - 9) + '" x2="' + wr + '" y2="' + (midY + 9) + '" stroke="#8A99AE" stroke-width="2"/>';
+    s += '<rect x="' + cx.toFixed(1) + '" y="' + boxTop + '" width="' + Math.max(2, px - cx).toFixed(1) + '" height="' + boxH + '" rx="8" fill="#E6EDFC" stroke="#1E40AF" stroke-width="1.5"/>';
+    s += '<line x1="' + mx.toFixed(1) + '" y1="' + (boxTop - 9) + '" x2="' + mx.toFixed(1) + '" y2="' + (boxTop + boxH + 9) + '" stroke="#1E40AF" stroke-width="4" stroke-linecap="round"/>';
+    s += '<line x1="' + padL + '" y1="' + axisY + '" x2="' + (W - padR) + '" y2="' + axisY + '" stroke="#C9D3E1" stroke-width="1.5"/>';
+
+    var ticks = [
+      { x: cx, t: short ? 'P25' : '하위 25%', v: c.p25, fill: '#92400E' },
+      { x: mx, t: '중앙값', v: c.p50, fill: '#1E3A8A' },
+      { x: px, t: short ? 'P75' : '상위 25%', v: c.p75, fill: '#065F46' }
+    ];
+    ticks.forEach(function (tk) {
+      s += '<line x1="' + tk.x.toFixed(1) + '" y1="' + axisY + '" x2="' + tk.x.toFixed(1) + '" y2="' + (axisY + 5) + '" stroke="#8A99AE" stroke-width="1.5"/>';
+      var edge = short ? 30 : 54;
+      var anchor = tk.x < edge ? 'start' : (tk.x > W - edge ? 'end' : 'middle');
+      var tx = tk.x < edge ? Math.max(4, tk.x - 4) : (tk.x > W - edge ? Math.min(W - 4, tk.x + 4) : tk.x);
+      s += '<text x="' + tx.toFixed(1) + '" y="' + (axisY + 21) + '" text-anchor="' + anchor + '" font-size="13" font-weight="700" fill="' + tk.fill + '">' + tk.t + '</text>';
+      s += '<text x="' + tx.toFixed(1) + '" y="' + (axisY + 38) + '" text-anchor="' + anchor + '" font-size="13" fill="#44506A">' + fmtMan(tk.v) + '만</text>';
+    });
+
+    if (salary > 0) {
+      var sx = X(salary);
+      var clamped = salary < lo ? -1 : (salary > hi ? 1 : 0);
+      s += '<line x1="' + sx.toFixed(1) + '" y1="' + (boxTop - 14) + '" x2="' + sx.toFixed(1) + '" y2="' + axisY + '" stroke="#047857" stroke-width="2" stroke-dasharray="4 4"/>';
+      s += '<circle cx="' + sx.toFixed(1) + '" cy="' + midY + '" r="8" fill="#047857" stroke="#FFFFFF" stroke-width="2.5"/>';
+      var la = sx < 78 ? 'start' : (sx > W - 78 ? 'end' : 'middle');
+      var lx = sx < 78 ? Math.max(4, sx - 6) : (sx > W - 78 ? Math.min(W - 4, sx + 6) : sx);
+      var arrow = clamped < 0 ? '◀ ' : (clamped > 0 ? '▶ ' : '');
+      s += '<text x="' + lx.toFixed(1) + '" y="' + (boxTop - 22) + '" text-anchor="' + la + '" font-size="13" font-weight="700" fill="#065F46">' + arrow + '내 연봉 ' + fmtMan(salary) + '만</text>';
+    }
+    s += '</svg>';
+    return s;
+  }
+
+  function buildTrend(rows, selIdx, width) {
+    var W = Math.max(270, Math.floor(width));
+    var H = 226, padL = 20, padR = 20, padT = 36, padB = 34;
+    var n = rows.length;
+    var vals = rows.map(function (r) { return r.v; });
+    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+    var lo = min * 0.88, hi = max * 1.08;
+    var span = (hi - lo) || 1;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    function X(i) { return padL + plotW * i / (n - 1); }
+    function Y(v) { return padT + (1 - (v - lo) / span) * plotH; }
+
+    var aria = '연차별 중앙값. ' + rows.map(function (r) { return r.name + ' ' + fmtMan(r.v) + '만 원'; }).join(', ') + '. 선택한 구간: ' + rows[selIdx].name;
+    var s = '<svg role="img" aria-label="' + esc(aria) + '" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" xmlns="http://www.w3.org/2000/svg">';
+    var bandW = Math.min(74, plotW / (n - 1) * 0.86);
+    s += '<rect x="' + (X(selIdx) - bandW / 2).toFixed(1) + '" y="' + (padT - 22) + '" width="' + bandW.toFixed(1) + '" height="' + (plotH + 26) + '" rx="10" fill="#E6EDFC"/>';
+    s += '<line x1="' + padL + '" y1="' + (padT + plotH).toFixed(1) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH).toFixed(1) + '" stroke="#C9D3E1" stroke-width="1.5"/>';
+
+    var d = '', a = '';
+    for (var i = 0; i < n; i++) {
+      d += (i === 0 ? 'M' : ' L') + X(i).toFixed(1) + ',' + Y(vals[i]).toFixed(1);
+    }
+    a = d + ' L' + X(n - 1).toFixed(1) + ',' + (padT + plotH).toFixed(1) + ' L' + X(0).toFixed(1) + ',' + (padT + plotH).toFixed(1) + ' Z';
+    s += '<path d="' + a + '" fill="#E6EDFC" opacity=".6"/>';
+    s += '<path d="' + d + '" fill="none" stroke="#1E40AF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+
+    for (var j = 0; j < n; j++) {
+      var px = X(j), py = Y(vals[j]), on = j === selIdx;
+      s += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="' + (on ? 7 : 5) + '" fill="' + (on ? '#1E40AF' : '#FFFFFF') + '" stroke="#1E40AF" stroke-width="2.5"/>';
+      var lx = clampNum(px, 34, W - 34);
+      s += '<text x="' + lx.toFixed(1) + '" y="' + (py - 13).toFixed(1) + '" text-anchor="middle" font-size="13" font-weight="' + (on ? '800' : '600') + '" fill="' + (on ? '#1E3A8A' : '#101828') + '">' + fmtMan(vals[j]) + '</text>';
+      s += '<text x="' + lx.toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="13" font-weight="' + (on ? '800' : '600') + '" fill="' + (on ? '#1E3A8A' : '#44506A') + '">' + esc(rows[j].name) + '</text>';
+    }
+    s += '</svg>';
+    return s;
+  }
+
+  /* ── 렌더: 시세 조회 ────────────────── */
+  function profileLabel() {
+    var p = state.profile;
+    var job = byId(JOBS, p.job), lv = byId(LEVELS, p.level), co = byId(COMPANIES, p.company), rg = byId(REGIONS, p.region);
+    return job.name + ' · ' + lv.name + '(' + lv.years + ') · ' + co.name + ' · ' + rg.name;
+  }
+
+  function syncProfileInputs() {
+    var p = state.profile;
+    $('jobSelect').value = p.job;
+    document.querySelectorAll('#levelSeg input[name="level"]').forEach(function (r) { r.checked = r.value === p.level; });
+    document.querySelectorAll('#companySeg input[name="company"]').forEach(function (r) { r.checked = r.value === p.company; });
+    document.querySelectorAll('#regionSeg input[name="region"]').forEach(function (r) { r.checked = r.value === p.region; });
+    $('salaryInput').value = (p.salary === null || typeof p.salary === 'undefined') ? '' : p.salary;
+  }
+
+  function renderBench() {
+    var p = state.profile;
+    var c = cellFor(p.job, p.level, p.company, p.region);
+    var salary = (p.salary === null || typeof p.salary === 'undefined' || p.salary <= 0) ? 0 : p.salary;
+
+    $('resCond').textContent = profileLabel();
+    $('medianVal').textContent = fmtMan(c.p50);
+    $('p25Val').textContent = fmtMan(c.p25) + '만';
+    $('p50Val').textContent = fmtMan(c.p50) + '만';
+    $('p75Val').textContent = fmtMan(c.p75) + '만';
+
+    var badge = $('pctBadge');
+    var pos = $('myPos');
+    if (salary > 0) {
+      var pct = percentileOf(salary, c);
+      var top = Math.max(1, Math.round(100 - pct));
+      var diff = salary - c.p50;
+      var diffPct = c.p50 > 0 ? diff / c.p50 * 100 : 0;
+      var sign = diff > 0 ? '+' : (diff < 0 ? '−' : '');
+      var cls = diff > 0 ? 'diff-up' : (diff < 0 ? 'diff-down' : '');
+      badge.hidden = false;
+      if (pct >= 75) { badge.className = 'pct-badge good'; badge.textContent = '상위 25% 구간'; }
+      else if (pct < 25) { badge.className = 'pct-badge warn'; badge.textContent = '하위 25% 구간'; }
+      else { badge.className = 'pct-badge acc'; badge.textContent = '중앙 구간'; }
+      pos.className = 'my-pos';
+      pos.innerHTML = '같은 조건 시장에서 백분위 <strong>' + pct.toFixed(0) + '%</strong> (상위 ' + top + '%)에 해당합니다. 시장 중앙값 대비 <strong class="' + cls + '">' + sign + fmtMan(Math.abs(diff)) + '만 원 (' + (diff >= 0 ? '+' : '−') + Math.abs(diffPct).toFixed(1) + '%)</strong>.';
+    } else {
+      badge.hidden = true;
+      pos.className = 'my-pos muted';
+      pos.textContent = '내 연봉을 위에 입력하면 시장 내 백분위와 중앙값 대비 차이를 계산해 드립니다.';
+    }
+
+    var boxWrap = $('boxplotWrap');
+    var bw = boxWrap.clientWidth || 320;
+    boxWrap.innerHTML = buildBoxplot(c, salary, bw);
+
+    // 연차별 중앙값 추세 (같은 직무·기업·지역, 연차만 변경)
+    var rows = LEVELS.map(function (lv) {
+      var cc = cellFor(p.job, lv.id, p.company, p.region);
+      return { id: lv.id, name: lv.name, v: cc.p50 };
+    });
+    var selIdx = 0;
+    for (var i = 0; i < LEVELS.length; i++) { if (LEVELS[i].id === p.level) selIdx = i; }
+    $('trendSub').textContent = byId(JOBS, p.job).name + ' · ' + byId(COMPANIES, p.company).name + ' · ' + byId(REGIONS, p.region).name;
+    var tw = $('trendWrap').clientWidth || 320;
+    $('trendWrap').innerHTML = buildTrend(rows, selIdx, tw);
+    var tl = $('trendList');
+    tl.innerHTML = rows.map(function (r, i) {
+      return '<li class="' + (i === selIdx ? 'is-sel' : '') + '"><span>' + r.name + '</span><strong>' + fmtMan(r.v) + '</strong></li>';
+    }).join('');
+
+    // 편집 폼
+    $('ovP25').value = c.p25;
+    $('ovP50').value = c.p50;
+    $('ovP75').value = c.p75;
+    var ovStatus = $('ovStatus');
+    if (c.overridden) {
+      ovStatus.className = 'note ok';
+      ovStatus.textContent = '이 조건은 내가 저장한 값을 쓰고 있습니다. 기본값으로 되돌리려면 아래 버튼을 누르세요.';
+      $('ovReset').disabled = false;
+    } else {
+      ovStatus.className = 'note';
+      ovStatus.textContent = '현재 기본값을 쓰고 있습니다.';
+      $('ovReset').disabled = true;
+    }
+  }
+
+  /* ── 렌더: 계산기 ───────────────────── */
+  function syncCalcInputs() {
+    var c = state.calc;
+    $('calcBase').value = c.base;
+    $('calcBonus').value = c.bonus;
+    $('calcWelfare').value = c.welfare;
+    $('calcTaxFree').checked = !!c.taxFree;
+    $('calcStock').value = c.stock;
+  }
+
+  function renderCalc() {
+    var c = state.calc;
+    var r = computeComp(c);
+    $('totalCompVal').textContent = fmtMan(r.total);
+    $('monthlyNetVal').textContent = (r.monthlyNet / 10000).toFixed(1);
+    $('effTaxRate').textContent = r.effectiveTaxRate.toFixed(1) + '%';
+    $('deductRate').textContent = r.deductionRate.toFixed(1) + '%';
+    $('monthlyDeductVal').textContent = (r.deductions / 10000).toFixed(1) + '만 원';
+    $('dPension').textContent = (r.pension / 10000).toFixed(1) + '만';
+    $('dHealth').textContent = (r.health / 10000).toFixed(1) + '만';
+    $('dLtc').textContent = (r.ltc / 10000).toFixed(1) + '만';
+    $('dEmp').textContent = (r.emp / 10000).toFixed(1) + '만';
+    $('dTax').textContent = (r.incomeTax / 10000).toFixed(1) + '만';
+    $('dLocal').textContent = (r.localTax / 10000).toFixed(1) + '만';
+    $('dTotal').textContent = (r.deductions / 10000).toFixed(1) + '만';
+
+    var noTaxFree = computeComp({ base: c.base, bonus: c.bonus, welfare: c.welfare, stock: c.stock, taxFree: false });
+    var saving = Math.max(0, noTaxFree.deductions - r.deductions);
+    $('taxSavingVal').textContent = '월 ' + (saving / 10000).toFixed(1) + '만 원 (연 ' + fmtMan(saving * 12 / 10000) + '만 원)';
+
+    var parts = [
+      { key: '기본급', v: Math.max(0, c.base), color: '#1E40AF' },
+      { key: '성과급', v: Math.max(0, c.bonus), color: '#5B7BD5' },
+      { key: '복지·식대', v: Math.max(0, c.welfare), color: '#34A37A' },
+      { key: '스톡', v: Math.max(0, c.stock), color: '#D99A1E' }
+    ];
+    var total = parts.reduce(function (a, b) { return a + b.v; }, 0);
+    $('compBar').innerHTML = parts.map(function (p) {
+      var w = total > 0 ? (p.v / total * 100) : 0;
+      return '<span style="width:' + w.toFixed(2) + '%;background:' + p.color + '"></span>';
+    }).join('');
+    $('compBar').setAttribute('aria-label', '총보상 구성 비율. ' + parts.map(function (p) {
+      return p.key + ' ' + (total > 0 ? (p.v / total * 100).toFixed(0) : 0) + '%';
+    }).join(', '));
+    $('compLegend').innerHTML = parts.map(function (p) {
+      var pct = total > 0 ? (p.v / total * 100) : 0;
+      return '<li><span class="sw" style="background:' + p.color + '"></span><span>' + p.key + '</span><b>' + pct.toFixed(0) + '% · ' + fmtMan(p.v) + '만</b></li>';
+    }).join('');
+  }
+
+  /* ── 렌더: 오퍼 비교 ────────────────── */
+  function syncOfferInputs() {
+    for (var i = 0; i < 3; i++) {
+      var o = state.offers[i];
+      document.querySelectorAll('[data-offer="' + i + '"][data-field]').forEach(function (el) {
+        var f = el.getAttribute('data-field');
+        if (f === 'taxFree') el.checked = !!o.taxFree;
+        else el.value = o[f];
+      });
+    }
+  }
+
+  function offerMetrics(o) {
+    var r = computeComp(o);
+    var remote = clampNum(toNum(o.remote), 0, 5);
+    var commute = Math.max(0, toNum(o.commute));
+    var commuteHours = commute * (5 - remote) * 48 / 60;
+    var totalHours = 2080 + commuteHours;
+    var hourly = totalHours > 0 ? r.total / totalHours : 0;
+    return { total: r.total, net: r.monthlyNet, hourly: hourly, comp: r };
+  }
+
+  function renderOffers() {
+    var metrics = state.offers.map(offerMetrics);
+    var maxTotal = Math.max.apply(null, metrics.map(function (m) { return m.total; }));
+    var maxNet = Math.max.apply(null, metrics.map(function (m) { return m.net; }));
+    var maxHourly = Math.max.apply(null, metrics.map(function (m) { return m.hourly; }));
+
+    metrics.forEach(function (m, i) {
+      var card = document.querySelector('[data-offer-card="' + i + '"]');
+      card.querySelector('[data-out="total"]').textContent = fmtMan(m.total) + '만 원';
+      card.querySelector('[data-out="net"]').textContent = (m.net / 10000).toFixed(1) + '만 원';
+      card.querySelector('[data-out="hourly"]').textContent = m.hourly.toFixed(2) + '만 원';
+
+      var deltaEl = card.querySelector('[data-out="delta"]');
+      if (i === 0) {
+        deltaEl.className = 'offer-delta';
+        deltaEl.textContent = '기준 안 (아래 차이는 이 안과 비교)';
+      } else {
+        var dNet = (m.net - metrics[0].net) / 10000;
+        var dTotal = m.total - metrics[0].total;
+        var signN = dNet > 0 ? '+' : (dNet < 0 ? '−' : '');
+        var signT = dTotal > 0 ? '+' : (dTotal < 0 ? '−' : '');
+        deltaEl.className = 'offer-delta' + (dNet > 0 ? ' up' : (dNet < 0 ? ' down' : ''));
+        deltaEl.textContent = '현재 대비 월 ' + signN + Math.abs(dNet).toFixed(1) + '만 원 · 총보상 ' + signT + fmtMan(Math.abs(dTotal)) + '만 원';
+      }
+
+      var badges = [];
+      if (m.total === maxTotal && maxTotal > 0) badges.push('총보상 1위');
+      if (m.net === maxNet && maxNet > 0) badges.push('실수령 1위');
+      if (m.hourly === maxHourly && maxHourly > 0) badges.push('시간가치 1위');
+      card.querySelector('[data-badges="' + i + '"]').innerHTML = badges.map(function (b) {
+        return '<span class="badge-best">' + b + '</span>';
+      }).join('');
+    });
+
+    renderNegotiation();
+  }
+
+  function renderNegotiation() {
+    var p = state.profile;
+    var c = cellFor(p.job, p.level, p.company, p.region);
+    var cur = toNum(state.offers[0].base);
+    if (!(cur > 0)) cur = (p.salary && p.salary > 0) ? p.salary : c.p50;
+    var job = byId(JOBS, p.job), lv = byId(LEVELS, p.level);
+
+    $('negBasis').textContent = '기준: ' + profileLabel() + ' · 시장 중앙값 ' + fmtMan(c.p50) + '만 원 · 상위 25% ' + fmtMan(c.p75) + '만 원 · 현재 연봉(안 1 기본급) ' + fmtMan(cur) + '만 원';
+
+    [5, 10, 15].forEach(function (pct) {
+      var target = Math.round(cur * (1 + pct / 100));
+      $('negTarget' + pct).textContent = fmtMan(target) + '만 원';
+      var note = $('negNote' + pct);
+      if (target <= c.p50) {
+        note.textContent = '시장 중앙값 이하: 부담 없는 목표';
+        note.className = 'neg-note';
+      } else if (target <= c.p75) {
+        note.textContent = '중앙값과 상위 25% 사이: 시세로 근거를 댈 수 있는 구간';
+        note.className = 'neg-note';
+      } else {
+        note.textContent = '상위 25% 초과: 성과 근거가 함께 필요';
+        note.className = 'neg-note above';
+      }
+    });
+
+    var t5 = Math.round(cur * 1.05), t10 = Math.round(cur * 1.10), t15 = Math.round(cur * 1.15);
+    var P50 = fmtMan(c.p50), P75 = fmtMan(c.p75), CUR = fmtMan(cur);
+    var texts = [
+      '[' + job.name + ' ' + lv.name + '] 오퍼 제안 감사합니다. 같은 조건의 시장 중앙값은 ' + P50 + '만 원, 상위 25%는 ' + P75 + '만 원입니다. 제 [핵심 경험·성과]를 고려해 총보상을 ' + fmtMan(t10) + '만 원으로 조정 가능할지 여쭙고 싶습니다. 기본급 기준으로도 ' + fmtMan(t10) + '만 원 수준이면 바로 합류하겠습니다.',
+      '팀장님, 연봉 협상 면담을 요청드립니다. 제가 맡은 ' + job.name + '의 시장 중앙값은 ' + P50 + '만 원, 상위 25%는 ' + P75 + '만 원입니다. 현재 연봉 ' + CUR + '만 원에서 지난 1년간 [성과]를 냈으니, ' + fmtMan(t10) + '만 원으로 조정해 주시면 감사하겠습니다.',
+      '안녕하세요. 지난 [기간] 동안 [프로젝트]에서 [숫자로 된 성과]를 냈습니다. 시장 시세 기준 상위 25%가 ' + P75 + '만 원입니다. 이 성과를 반영해 제 연봉을 ' + fmtMan(t15) + '만 원으로 인상해 주시길 요청드립니다. 필요하시면 성과 자료를 정리해 드리겠습니다.'
+    ];
+    for (var i = 0; i < 3; i++) {
+      $('tplText' + i).textContent = texts[i];
+    }
+  }
+
+  /* ── 토스트 ─────────────────────────── */
+  var toastTimer = null;
+  function showToast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('is-show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('is-show'); }, 2400);
+  }
+
+  function copyText(text, onDone) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(onDone, function () { fallbackCopy(text, onDone); });
+    } else {
+      fallbackCopy(text, onDone);
+    }
+  }
+  function fallbackCopy(text, onDone) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    if (ok) onDone();
+    else showToast('복사가 막혔습니다. 글을 길게 눌러 직접 복사해 주세요.');
+  }
+
+  /* ── 탭 전환 ────────────────────────── */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function activateTab(name, doFocus) {
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-tab') === name;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      var panel = document.getElementById('panel-' + t.getAttribute('data-tab'));
+      if (panel) panel.classList.toggle('is-active', on);
+      if (on && doFocus) t.focus();
+    });
+    if (name === 'bench') requestAnimationFrame(renderBench);
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { activateTab(t.getAttribute('data-tab'), false); });
+    t.addEventListener('keydown', function (e) {
+      var idx = tabs.indexOf(t), next = -1;
+      if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabs.length - 1;
+      if (next >= 0) { e.preventDefault(); activateTab(tabs[next].getAttribute('data-tab'), true); }
+    });
+  });
+
+  /* ── 이벤트: 시세 조회 ──────────────── */
+  $('jobSelect').addEventListener('change', function (e) {
+    state.profile.job = e.target.value;
+    saveState(); renderBench(); renderNegotiation();
+  });
+  document.querySelectorAll('.seg input[type="radio"]').forEach(function (r) {
+    r.addEventListener('change', function () {
+      if (!r.checked) return;
+      if (r.name === 'level') state.profile.level = r.value;
+      else if (r.name === 'company') state.profile.company = r.value;
+      else if (r.name === 'region') state.profile.region = r.value;
+      saveState(); renderBench(); renderNegotiation();
+    });
+  });
+  $('salaryInput').addEventListener('input', function (e) {
+    var v = e.target.value.trim();
+    if (v === '') state.profile.salary = null;
+    else {
+      var n = Number(v);
+      state.profile.salary = isFinite(n) && n >= 0 ? Math.round(n) : null;
+    }
+    saveState(); renderBench();
+  });
+  $('saveProfileBtn').addEventListener('click', function () {
+    saveState();
+    $('saveStatus').textContent = '방금 이 기기에 저장했습니다.';
+    $('saveStatus').className = 'note ok';
+    showToast('내 기준을 저장했습니다.');
+  });
+
+  $('ovSave').addEventListener('click', function () {
+    var a = Math.round(toNum($('ovP25').value)), b = Math.round(toNum($('ovP50').value)), c = Math.round(toNum($('ovP75').value));
+    var st = $('ovStatus');
+    if (!(a > 0) || !(b > 0) || !(c > 0) || a > b || b > c) {
+      st.className = 'note err';
+      st.textContent = '저장하지 못했습니다. P25 ≤ 중앙값 ≤ P75 순서로, 0보다 큰 값을 넣어 주세요.';
+      return;
+    }
+    state.overrides[keyOf(state.profile.job, state.profile.level, state.profile.company, state.profile.region)] = { p25: a, p50: b, p75: c };
+    saveState(); renderBench(); renderNegotiation();
+    showToast('이 조건의 시세를 저장했습니다.');
+  });
+  $('ovReset').addEventListener('click', function () {
+    var k = keyOf(state.profile.job, state.profile.level, state.profile.company, state.profile.region);
+    if (state.overrides[k]) { delete state.overrides[k]; saveState(); renderBench(); renderNegotiation(); showToast('이 조건을 기본값으로 되돌렸습니다.'); }
+  });
+
+  /* ── 이벤트: 계산기 ─────────────────── */
+  ['calcBase', 'calcBonus', 'calcWelfare', 'calcStock'].forEach(function (id) {
+    $(id).addEventListener('input', function (e) {
+      var n = Number(e.target.value);
+      state.calc[id.replace('calc', '').toLowerCase()] = isFinite(n) && n >= 0 ? Math.round(n) : 0;
+      saveState(); renderCalc();
+    });
+  });
+  $('calcTaxFree').addEventListener('change', function (e) {
+    state.calc.taxFree = e.target.checked;
+    saveState(); renderCalc();
+  });
+
+  /* ── 이벤트: 오퍼 비교 ──────────────── */
+  function onOfferInput(e) {
+    var el = e.target;
+    var idx = el.getAttribute && el.getAttribute('data-offer');
+    var field = el.getAttribute && el.getAttribute('data-field');
+    if (idx === null || !field) return;
+    idx = Number(idx);
+    var o = state.offers[idx];
+    if (field === 'taxFree') o.taxFree = el.checked;
+    else if (field === 'name') { o.name = el.value.slice(0, 24); }
+    else {
+      var n = Number(el.value);
+      n = isFinite(n) && n >= 0 ? Math.round(n) : 0;
+      if (field === 'remote') n = clampNum(n, 0, 5);
+      o[field] = n;
+    }
+    saveState(); renderOffers();
+  }
+  var grid = $('offerGrid');
+  grid.addEventListener('input', onOfferInput);
+  grid.addEventListener('change', onOfferInput);
+
+  document.querySelectorAll('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var idx = Number(btn.getAttribute('data-tpl'));
+      var text = $('tplText' + idx).textContent;
+      copyText(text, function () {
+        var old = btn.textContent;
+        btn.textContent = '복사됨';
+        showToast('협상 멘트를 복사했습니다.');
+        setTimeout(function () { btn.textContent = old; }, 1600);
+      });
+    });
+  });
+
+  /* ── 이벤트: 데이터 백업·초기화 ──────── */
+  $('exportJson').addEventListener('click', function () {
+    var payload = {
+      app: 'salary-benchmark', version: 1, exportedAt: new Date().toISOString(),
+      profile: state.profile, calc: state.calc, offers: state.offers, overrides: state.overrides
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '연봉시세랩-백업.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    $('dataStatus').className = 'note ok';
+    $('dataStatus').textContent = '백업 파일을 내려받았습니다.';
+    showToast('JSON 백업 파일을 내려받았습니다.');
+  });
+
+  $('importBtn').addEventListener('click', function () { $('importFile').click(); });
+  $('importFile').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = JSON.parse(String(reader.result));
+        if (!parsed || typeof parsed !== 'object' || (!parsed.profile && !parsed.calc && !parsed.offers)) throw new Error('bad shape');
+        state = normalizeState(parsed);
+        saveState();
+        syncProfileInputs(); syncCalcInputs(); syncOfferInputs();
+        renderBench(); renderCalc(); renderOffers();
+        $('dataStatus').className = 'note ok';
+        $('dataStatus').textContent = '백업을 불러왔습니다. 조건·계산기·오퍼 값이 바뀌었습니다.';
+        showToast('백업을 불러왔습니다.');
+      } catch (err) {
+        $('dataStatus').className = 'note err';
+        $('dataStatus').textContent = '불러오지 못했습니다. 이 앱에서 내보낸 JSON 파일인지 확인해 주세요.';
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  $('resetOpen').addEventListener('click', function () {
+    $('resetBox').hidden = false;
+    $('resetYes').focus();
+  });
+  $('resetNo').addEventListener('click', function () {
+    $('resetBox').hidden = true;
+    $('resetOpen').focus();
+  });
+  $('resetYes').addEventListener('click', function () {
+    state = clone(DEFAULTS);
+    try { localStorage.removeItem(STORAGE_KEY); } catch (err) { /* noop */ }
+    saveState();
+    syncProfileInputs(); syncCalcInputs(); syncOfferInputs();
+    renderBench(); renderCalc(); renderOffers();
+    $('resetBox').hidden = true;
+    $('dataStatus').className = 'note';
+    $('dataStatus').textContent = '모든 데이터를 처음 기본값으로 되돌렸습니다.';
+    showToast('초기화했습니다.');
+  });
+
+  /* ── 설치 버튼 ──────────────────────── */
+  var deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+  $('installBtn').addEventListener('click', function () {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function () { deferredPrompt = null; });
+    } else {
+      var dlg = $('installDialog');
+      if (dlg && typeof dlg.showModal === 'function') dlg.showModal();
+      else showToast('브라우저 메뉴에서 홈 화면에 추가를 고르세요.');
+    }
+  });
+
+  /* ── 리사이즈 시 차트 다시 그리기 ────── */
+  var rzTimer = null;
+  window.addEventListener('resize', function () {
+    if (rzTimer) clearTimeout(rzTimer);
+    rzTimer = setTimeout(function () {
+      if ($('panel-bench').classList.contains('is-active')) renderBench();
+    }, 120);
+  });
+
+  /* ── 초기 렌더 ──────────────────────── */
+  syncProfileInputs();
+  syncCalcInputs();
+  syncOfferInputs();
+  saveState();
+  renderCalc();
+  renderOffers();
+  renderBench();
+
+  /* ── 서비스워커 ─────────────────────── */
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () { /* 등록 실패는 조용히 넘어감 */ });
+    });
+  }
+})();
+</script>
+</body>
+</html>
