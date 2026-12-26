@@ -1,0 +1,1835 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>보증서 &amp; A/S 알리미 · 무상보증 만료와 부품보유기간</title>
+<meta name="description" content="구입일 또는 제조일+3개월로 무상보증 만료일과 공정위 부품보유기간을 계산하고, 만료 30일·7일 전 캘린더 알림(.ics)을 만들어 주는 무료 보증서 보관함. 영수증·정격라벨 사진은 기기 안에만 저장됩니다.">
+<meta name="theme-color" content="#F2F4F6">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://hakmin0509.github.io/warranty-keeper/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="보증서 &amp; A/S 알리미 — 무상보증 만료를 놓치지 않게">
+<meta property="og:description" content="영수증 사진과 시리얼을 보관하고, 무상보증 만료일·부품보유기간·유상수리 2개월 재수리 보증을 자동으로 셉니다.">
+<meta property="og:url" content="https://hakmin0509.github.io/warranty-keeper/">
+<meta property="og:locale" content="ko_KR">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23B45309'/%3E%3Crect x='9' y='5' width='12' height='17' rx='2' fill='%23fff'/%3E%3Crect x='11.5' y='9' width='7' height='1.6' rx='.8' fill='%2392400E'/%3E%3Crect x='11.5' y='12.5' width='5' height='1.6' rx='.8' fill='%2392400E'/%3E%3Ccircle cx='21.5' cy='21.5' r='5.5' fill='%23fff' stroke='%2392400E' stroke-width='2'/%3E%3Cpath d='M19.3 21.6l1.6 1.6 3-3.2' fill='none' stroke='%2392400E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<style>
+:root{
+  --sans: Pretendard, "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  --bg:#F2F4F6; --surface:#FFFFFF; --surface-2:#F5F7F9;
+  --ink:#191F28; --ink-2:#4E5968; --ink-3:#5B6675;
+  --line:rgba(25,31,40,.09); --line-2:rgba(25,31,40,.18);
+  --accent:#B45309; --accent-strong:#92400E; --accent-soft:#FCEBD3; --accent-tint:#FFF7ED; --on-accent:#FFFFFF;
+  --ok:#065F46; --ok-soft:#E3F4EC;
+  --warn:#92400E; --warn-soft:#FDEBD2;
+  --danger:#B42318; --danger-soft:#FDECEA;
+  --muted-soft:#EBEEF2;
+  --r-card:22px; --r-inner:16px; --r-btn:14px; --r-pill:999px;
+  --shadow-card:0 1px 2px rgba(25,31,40,.04), 0 10px 24px rgba(25,31,40,.05);
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --dur-press:140ms;
+  --container:1080px; --pad:clamp(16px,4vw,32px);
+  --tabbar-h:62px;
+}
+*,*::before,*::after{ box-sizing:border-box; }
+[hidden]{ display:none !important; }
+html{
+  -webkit-text-size-adjust:100%; text-size-adjust:100%;
+  -webkit-tap-highlight-color:transparent;
+  scroll-behavior:smooth;
+}
+body{
+  margin:0; min-height:100dvh;
+  background:var(--bg); color:var(--ink);
+  font-family:var(--sans); font-size:16px; line-height:1.55;
+  word-break:keep-all; overflow-wrap:break-word;
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:calc(var(--tabbar-h) + 28px + env(safe-area-inset-bottom));
+}
+h1,h2,h3,p,ul,ol,figure,dl,dd,dt,fieldset{ margin:0; }
+ul,ol{ padding:0; list-style:none; }
+img{ max-width:100%; display:block; }
+a{ color:inherit; }
+button,input,select,textarea{ font:inherit; color:inherit; }
+button{ cursor:pointer; touch-action:manipulation; }
+button,.chip,.tabbtn,.seg label,.segbtn{ user-select:none; -webkit-user-select:none; }
+:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+::selection{ background:#F7DEC0; color:var(--ink); }
+.sr-only{ position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+.skip{ position:absolute; left:16px; top:-64px; z-index:60; padding:12px 16px; border-radius:12px; background:var(--ink); color:#fff; font-size:15px; font-weight:600; transition:top 160ms var(--ease-out); }
+.skip:focus{ top:10px; }
+
+/* ── 앱 바 ─────────────────────────────── */
+.appbar{ position:sticky; top:0; z-index:30; background:var(--bg); padding-top:env(safe-area-inset-top); }
+.appbar-in{ max-width:var(--container); margin:0 auto; padding:10px var(--pad); display:flex; align-items:center; gap:16px; min-height:60px; }
+.brand{ display:inline-flex; align-items:center; gap:10px; font-size:17px; font-weight:800; letter-spacing:-.015em; white-space:nowrap; text-decoration:none; border-radius:10px; }
+.brand-mark{ width:32px; height:32px; border-radius:9px; flex-shrink:0; }
+.pillnav{ display:flex; gap:4px; margin-left:auto; padding:4px; border-radius:999px; background:#E4E8EC; }
+.tabbtn{ display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:0 16px; border:0; border-radius:999px; background:transparent; color:var(--ink-2); font-size:15px; font-weight:600; white-space:nowrap; transition:background-color 160ms var(--ease-out), color 160ms var(--ease-out); }
+.tabbtn svg{ flex-shrink:0; }
+.tabbtn[aria-current="page"]{ background:var(--surface); color:var(--ink); box-shadow:0 1px 2px rgba(25,31,40,.10); }
+.tabbtn:active{ transform:scale(.97); }
+
+/* ── 모바일 하단 탭바 ───────────────────── */
+.tabbar{ display:none; position:fixed; left:0; right:0; bottom:0; z-index:40; background:var(--surface); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); }
+.tabbar-nav{ display:grid; grid-template-columns:repeat(4,1fr); }
+.tabbar .tabbtn{ flex-direction:column; gap:3px; min-height:var(--tabbar-h); padding:6px 4px 4px; border-radius:0; font-size:12px; font-weight:600; color:var(--ink-3); background:transparent; box-shadow:none; width:100%; }
+.tabbar .tabbtn[aria-current="page"]{ color:var(--accent-strong); background:transparent; box-shadow:none; }
+.tabbar .tabbtn:active{ transform:none; background:var(--surface-2); }
+
+/* ── 본문 ─────────────────────────────── */
+main{ max-width:var(--container); margin:0 auto; padding:8px var(--pad) 8px; }
+.panel{ padding-top:8px; }
+.page-head{ display:grid; gap:6px; margin-bottom:18px; }
+h1{ font-size:clamp(24px,3vw,30px); font-weight:800; line-height:1.25; letter-spacing:-.022em; text-wrap:balance; }
+.page-sub{ font-size:15px; color:var(--ink-2); max-width:62ch; text-wrap:pretty; }
+h2.sec{ font-size:18px; font-weight:700; letter-spacing:-.015em; margin:28px 0 10px; text-wrap:balance; }
+h2.sec:first-child{ margin-top:0; }
+.sec-note{ font-size:13px; color:var(--ink-3); margin-top:10px; max-width:70ch; }
+
+/* ── 통계 타일 ─────────────────────────── */
+.stats{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+.stat{ background:var(--surface); border-radius:18px; padding:14px 16px 12px; box-shadow:var(--shadow-card); min-width:0; }
+.stat-num{ display:block; font-size:28px; font-weight:800; line-height:1.15; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+.stat-label{ display:block; margin-top:3px; font-size:13px; font-weight:600; color:var(--ink-3); }
+.stat.is-ok .stat-num{ color:var(--ok); }
+.stat.is-warn .stat-num{ color:var(--warn); }
+.stat.is-expired .stat-num{ color:var(--ink-3); }
+
+/* ── 툴바·칩·검색 ──────────────────────── */
+.toolbar{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:16px; }
+.search{ position:relative; flex:1 1 220px; min-width:0; }
+.search svg{ position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--ink-3); pointer-events:none; }
+.search input{ width:100%; min-height:48px; padding:0 14px 0 42px; border:1.5px solid transparent; border-radius:14px; background:var(--surface); font-size:16px; }
+.search input::placeholder{ color:var(--ink-3); }
+.search input:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(180,83,9,.16); }
+.filter-select{ min-height:48px; max-width:100%; padding:0 40px 0 14px; border:1.5px solid transparent; border-radius:14px; background-color:var(--surface); font-size:15px; font-weight:600; appearance:none; -webkit-appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235B6675' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; }
+.filter-select:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(180,83,9,.16); }
+.chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.chip{ display:inline-flex; align-items:center; min-height:44px; padding:0 15px; border:0; border-radius:999px; background:var(--surface); color:var(--ink-2); font-size:14px; font-weight:600; transition:background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms var(--ease-out); }
+.chip .n{ margin-left:6px; font-variant-numeric:tabular-nums; font-weight:700; opacity:.72; }
+.chip[aria-pressed="true"]{ background:var(--ink); color:#fff; }
+.chip[aria-pressed="true"] .n{ opacity:.85; }
+.chip:active{ transform:scale(.97); }
+
+/* ── 버튼 ─────────────────────────────── */
+.btn{ display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:48px; padding:0 20px; border:0; border-radius:var(--r-btn); font-size:15px; font-weight:700; line-height:1.2; text-decoration:none; white-space:nowrap; transition:transform 140ms var(--ease-out), background-color 160ms ease, color 160ms ease; }
+.btn svg{ flex-shrink:0; }
+.btn:active{ transform:scale(.97); }
+.btn:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
+.btn-primary{ background:var(--accent); color:var(--on-accent); }
+.btn-quiet{ background:var(--surface-2); color:var(--ink-2); }
+.btn-sub{ background:var(--surface-2); color:var(--ink-2); min-height:44px; padding:0 14px; font-size:14px; font-weight:600; border-radius:12px; }
+.btn-danger{ background:var(--danger-soft); color:var(--danger); }
+.btn-sm{ min-height:44px; padding:0 14px; font-size:14px; border-radius:12px; }
+.btn-block{ width:100%; }
+.icon-btn{ display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; flex-shrink:0; border:0; border-radius:12px; background:transparent; color:var(--ink-2); transition:background-color 160ms ease, transform 140ms var(--ease-out); }
+.icon-btn:active{ transform:scale(.94); }
+
+/* ── 예시 안내 ────────────────────────── */
+.sample-note{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 14px; margin-top:14px; padding:12px 16px; border-radius:16px; background:var(--accent-tint); color:var(--warn); font-size:14px; font-weight:500; }
+.sample-note .sn-text{ flex:1 1 220px; min-width:0; }
+.sample-note .sn-btn{ min-height:44px; padding:0 14px; border:0; border-radius:12px; background:var(--surface); color:var(--accent-strong); font-size:14px; font-weight:700; }
+
+/* ── 보증서 카드 ──────────────────────── */
+.product-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px; margin-top:14px; }
+.product{ display:flex; flex-direction:column; gap:14px; min-width:0; padding:20px 20px 16px; background:var(--surface); border-radius:var(--r-card); box-shadow:var(--shadow-card); }
+.p-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.p-title{ min-width:0; }
+.p-name{ font-size:18px; font-weight:700; line-height:1.35; letter-spacing:-.015em; overflow-wrap:anywhere; }
+.p-meta{ margin-top:4px; font-size:13px; font-weight:500; color:var(--ink-3); }
+.pills{ display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end; flex-shrink:0; max-width:52%; }
+.pill{ display:inline-flex; align-items:center; height:28px; padding:0 10px; border-radius:999px; font-size:12px; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.pill-ok{ background:var(--ok-soft); color:var(--ok); }
+.pill-soon{ background:var(--warn-soft); color:var(--warn); }
+.pill-expired{ background:var(--muted-soft); color:var(--ink-2); }
+.pill-sample{ background:#E9ECF0; color:#3E4A57; font-weight:600; }
+.p-body{ display:grid; gap:12px; padding-top:14px; border-top:1px solid var(--line); }
+.w-row{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+.w-label{ font-size:13px; font-weight:600; color:var(--ink-3); flex-shrink:0; }
+.w-value{ font-size:15px; font-weight:700; text-align:right; font-variant-numeric:tabular-nums; }
+.w-value small{ font-size:13px; font-weight:600; color:var(--ink-3); margin-left:6px; }
+.w-value.is-expired{ color:var(--ink-3); }
+.w-sub{ font-size:13px; color:var(--ink-3); font-variant-numeric:tabular-nums; }
+.w-basis{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-top:6px; }
+.w-basis .w-sub:first-child{ min-width:0; }
+.w-basis .w-sub:last-child{ flex-shrink:0; white-space:nowrap; font-weight:600; }
+.bar{ height:8px; border-radius:999px; background:#E3E7EC; overflow:hidden; }
+.bar i{ display:block; height:100%; border-radius:999px; background:var(--accent); }
+.bar.is-expired i{ background:#A9B2BC; }
+.thumbs{ display:flex; gap:8px; flex-wrap:wrap; }
+.thumb{ position:relative; width:60px; height:60px; padding:0; border:0; border-radius:14px; overflow:hidden; background:var(--surface-2); }
+.thumb img{ width:100%; height:100%; object-fit:cover; }
+.thumb span{ position:absolute; left:0; right:0; bottom:0; padding:2px 0; background:rgba(25,31,40,.66); color:#fff; font-size:11px; font-weight:600; line-height:1.4; }
+.p-actions{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-top:auto; }
+.p-actions .btn-sub{ min-height:44px; padding:0 8px; }
+.p-actions .btn-del{ color:var(--danger); }
+
+/* ── 빈 상태 ──────────────────────────── */
+.empty{ display:grid; justify-items:center; gap:10px; padding:36px 20px; background:var(--surface); border-radius:var(--r-card); box-shadow:var(--shadow-card); text-align:center; margin-top:14px; }
+.empty-title{ display:flex; align-items:center; justify-content:center; gap:8px; font-size:17px; font-weight:700; }
+.empty-title svg{ color:var(--accent); flex-shrink:0; }
+.empty p{ font-size:14px; color:var(--ink-2); max-width:42ch; }
+
+/* ── 다이얼로그(시트) ──────────────────── */
+dialog.sheet{ padding:0; border:0; width:min(580px, calc(100vw - 24px)); max-height:min(90dvh, 920px); border-radius:24px; background:var(--surface); color:var(--ink); box-shadow:0 24px 64px rgba(25,31,40,.26); overflow:hidden; }
+dialog.sheet::backdrop{ background:rgba(25,31,40,.46); }
+dialog.sheet[open]{ display:flex; flex-direction:column; animation:dlgIn 220ms var(--ease-out); }
+@keyframes dlgIn{ from{ opacity:0; transform:translateY(8px) scale(.97); } to{ opacity:1; transform:none; } }
+.sheet form{ display:flex; flex-direction:column; min-height:0; flex:1; }
+.sheet-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 20px 8px 22px; }
+.sheet-head h2{ font-size:20px; font-weight:800; letter-spacing:-.02em; }
+.sheet-body{ display:grid; gap:16px; padding:8px 22px 20px; overflow-y:auto; overscroll-behavior:contain; }
+.sheet-foot{ display:flex; gap:10px; padding:12px 22px calc(16px + env(safe-area-inset-bottom)); border-top:1px solid var(--line); background:var(--surface); }
+.sheet-foot .btn{ flex:1; }
+.sheet-read .sheet-body{ padding-bottom:24px; }
+
+.field{ display:grid; gap:6px; min-width:0; padding:0; border:0; margin:0; }
+.field > label,.field > legend{ padding:0; font-size:13px; font-weight:600; color:var(--ink-2); }
+.req,.opt{ font-weight:500; color:var(--ink-3); margin-left:4px; font-size:12px; }
+.field input[type="text"],.field input[type="date"],.field input[type="number"],.field select,.field textarea{ width:100%; min-height:48px; padding:10px 14px; border:1.5px solid transparent; border-radius:14px; background:var(--bg); font-size:16px; line-height:1.4; }
+.field textarea{ min-height:76px; resize:vertical; }
+.field select{ appearance:none; -webkit-appearance:none; padding-right:40px; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235B6675' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; }
+.field input::placeholder,.field textarea::placeholder{ color:var(--ink-3); }
+.field :is(input,select,textarea):focus{ outline:none; border-color:var(--accent); background-color:#fff; box-shadow:0 0 0 3px rgba(180,83,9,.16); }
+.field input:disabled{ color:var(--ink-3); }
+.field .err{ font-size:13px; font-weight:600; color:var(--danger); }
+.row2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.hint{ font-size:13px; line-height:1.5; color:var(--ink-3); }
+.hint strong{ color:var(--warn); font-weight:700; font-variant-numeric:tabular-nums; }
+.affix{ position:relative; }
+.affix input{ padding-right:34px; }
+.affix span{ position:absolute; right:14px; top:50%; transform:translateY(-50%); font-size:14px; color:var(--ink-3); pointer-events:none; }
+.seg{ display:flex; flex-wrap:wrap; gap:8px; }
+.seg label{ position:relative; display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 14px; border-radius:12px; background:var(--bg); font-size:14px; font-weight:600; color:var(--ink-2); cursor:pointer; transition:background-color 140ms ease, color 140ms ease; }
+.seg input{ position:absolute; width:1px; height:1px; opacity:0; margin:0; }
+.seg label:has(input:checked){ background:var(--ink); color:#fff; }
+.seg label:has(input:focus-visible){ outline:3px solid var(--accent); outline-offset:2px; }
+.segbtn{ min-height:44px; padding:0 15px; border:0; border-radius:12px; background:var(--bg); color:var(--ink-2); font-size:14px; font-weight:600; transition:background-color 140ms ease, color 140ms ease, transform 140ms var(--ease-out); }
+.segbtn[aria-pressed="true"]{ background:var(--ink); color:#fff; }
+.segbtn:active{ transform:scale(.97); }
+.custom-months{ display:flex; align-items:center; gap:8px; }
+.custom-months input{ width:110px; }
+.custom-months span{ font-size:14px; color:var(--ink-2); font-weight:600; }
+
+/* 사진 슬롯 */
+.photo-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.photo-slot{ display:grid; gap:8px; justify-items:start; min-width:0; }
+.photo-prev{ width:100%; aspect-ratio:4/3; border-radius:14px; background:var(--bg); overflow:hidden; display:grid; place-items:center; color:var(--ink-3); font-size:13px; }
+.photo-prev img{ width:100%; height:100%; object-fit:cover; }
+.photo-ctl{ display:flex; gap:6px; flex-wrap:wrap; }
+.photo-ctl label{ cursor:pointer; }
+.photo-ctl .rm{ color:var(--danger); }
+
+/* 확인 다이얼로그 */
+dialog.confirm{ width:min(400px, calc(100vw - 32px)); border:0; padding:0; border-radius:24px; background:var(--surface); color:var(--ink); box-shadow:0 24px 64px rgba(25,31,40,.26); }
+dialog.confirm::backdrop{ background:rgba(25,31,40,.46); }
+dialog.confirm[open]{ animation:dlgIn 200ms var(--ease-out); }
+.confirm-in{ display:grid; gap:8px; padding:24px 24px 18px; }
+.confirm-in h2{ font-size:18px; font-weight:800; letter-spacing:-.015em; }
+.confirm-in p{ font-size:14px; color:var(--ink-2); line-height:1.55; }
+.confirm-btns{ display:flex; gap:8px; padding:0 24px 20px; }
+.confirm-btns .btn{ flex:1; min-height:46px; }
+
+/* 사진 크게 보기 */
+dialog.photo-view{ width:min(760px, calc(100vw - 24px)); border:0; padding:0; border-radius:22px; background:var(--ink); color:#fff; overflow:hidden; }
+dialog.photo-view::backdrop{ background:rgba(25,31,40,.72); }
+.pv-in{ display:grid; }
+.pv-in img{ width:100%; max-height:76dvh; object-fit:contain; background:#111; }
+.pv-bar{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px 10px 18px; font-size:14px; font-weight:600; }
+.pv-bar .icon-btn{ color:#fff; }
+
+/* 토스트 */
+.toast{ position:fixed; left:50%; bottom:calc(var(--tabbar-h) + 18px + env(safe-area-inset-bottom)); z-index:70; transform:translate(-50%, 12px); max-width:calc(100vw - 32px); padding:12px 18px; border-radius:14px; background:var(--ink); color:#fff; font-size:14px; font-weight:600; line-height:1.45; text-align:center; opacity:0; pointer-events:none; transition:opacity 220ms ease, transform 260ms var(--ease-out); box-shadow:0 10px 30px rgba(25,31,40,.24); }
+.toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+/* ── 수리 2개월 보증 ──────────────────── */
+.guard-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px; }
+.guard{ display:grid; gap:10px; padding:18px 18px 16px; background:var(--surface); border-radius:var(--r-card); box-shadow:var(--shadow-card); min-width:0; }
+.g-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.g-prod{ font-size:13px; font-weight:600; color:var(--ink-3); }
+.g-part{ font-size:17px; font-weight:700; letter-spacing:-.01em; line-height:1.35; overflow-wrap:anywhere; }
+.g-meta{ font-size:13px; color:var(--ink-3); font-variant-numeric:tabular-nums; }
+.g-dday{ font-size:22px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.02em; color:var(--warn); white-space:nowrap; }
+.g-bar-label{ display:flex; justify-content:space-between; font-size:12px; font-weight:600; color:var(--ink-3); font-variant-numeric:tabular-nums; }
+.g-note{ font-size:13px; line-height:1.5; color:var(--ink-2); }
+.g-note strong{ color:var(--warn); font-weight:700; font-variant-numeric:tabular-nums; }
+.g-empty{ padding:18px; border-radius:18px; background:var(--surface); box-shadow:var(--shadow-card); font-size:14px; color:var(--ink-2); }
+
+/* 수리 기록 목록 */
+.repairs{ display:grid; gap:10px; margin-top:12px; }
+.repair{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding:16px 12px 16px 18px; background:var(--surface); border-radius:20px; box-shadow:var(--shadow-card); min-width:0; }
+.r-main{ display:grid; gap:4px; min-width:0; flex:1; }
+.r-top{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.r-date{ font-size:13px; font-weight:600; color:var(--ink-3); font-variant-numeric:tabular-nums; }
+.r-part{ font-size:16px; font-weight:700; letter-spacing:-.01em; overflow-wrap:anywhere; }
+.r-prod{ font-size:13px; color:var(--ink-2); overflow-wrap:anywhere; }
+.r-memo{ font-size:14px; color:var(--ink-2); overflow-wrap:anywhere; }
+.r-guar{ font-size:13px; font-weight:600; color:var(--warn); font-variant-numeric:tabular-nums; }
+.r-guar.is-over{ color:var(--ink-3); font-weight:500; }
+.pill-paid{ background:var(--warn-soft); color:var(--warn); }
+.pill-free{ background:var(--ok-soft); color:var(--ok); }
+
+/* ── 고객센터 ─────────────────────────── */
+.center-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:14px; }
+.center{ display:grid; gap:10px; padding:18px; background:var(--surface); border-radius:var(--r-card); box-shadow:var(--shadow-card); min-width:0; }
+.c-top{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+.c-brand{ font-size:17px; font-weight:700; letter-spacing:-.01em; }
+.c-note{ font-size:13px; color:var(--ink-3); text-align:right; }
+.c-tel{ font-size:21px; font-weight:800; letter-spacing:.01em; font-variant-numeric:tabular-nums; }
+.c-actions{ display:flex; gap:8px; }
+.c-actions .btn{ flex:1; min-height:46px; padding:0 12px; font-size:14px; }
+
+.tablewrap{ overflow-x:auto; background:var(--surface); border-radius:var(--r-card); box-shadow:var(--shadow-card); padding:8px 12px; -webkit-overflow-scrolling:touch; }
+table{ width:100%; min-width:560px; border-collapse:collapse; }
+caption{ text-align:left; }
+th,td{ padding:12px 16px; text-align:left; font-size:14px; line-height:1.45; vertical-align:top; }
+thead th{ font-size:13px; font-weight:600; color:var(--ink-3); white-space:nowrap; }
+tbody td{ border-top:1px solid var(--line); }
+tbody td:first-child{ font-weight:600; }
+td.num, th.num{ font-variant-numeric:tabular-nums; white-space:nowrap; }
+
+.steps{ display:grid; gap:10px; counter-reset:step; }
+.steps li{ display:grid; grid-template-columns:30px minmax(0,1fr); gap:10px; padding:16px 18px; background:var(--surface); border-radius:18px; box-shadow:var(--shadow-card); counter-increment:step; }
+.steps li::before{ content:counter(step); display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:var(--accent-soft); color:var(--accent-strong); font-size:13px; font-weight:800; font-variant-numeric:tabular-nums; }
+.steps h3{ font-size:15px; font-weight:700; letter-spacing:-.01em; line-height:1.5; }
+.steps p{ font-size:14px; color:var(--ink-2); line-height:1.55; margin-top:2px; }
+
+/* ── 근거·설정 ────────────────────────── */
+.paper-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px; }
+.paper{ display:flex; flex-direction:column; gap:8px; padding:18px; background:var(--surface); border-radius:var(--r-card); box-shadow:var(--shadow-card); min-width:0; }
+.paper-meta{ font-size:13px; font-weight:600; color:var(--ink-3); }
+.paper-title{ font-size:16px; font-weight:700; line-height:1.45; letter-spacing:-.01em; overflow-wrap:anywhere; }
+.paper-find{ font-size:14px; color:var(--ink-2); line-height:1.55; flex:1; }
+.paper .btn{ align-self:flex-start; }
+.linkrow{ display:flex; flex-wrap:wrap; gap:8px 18px; align-items:center; font-size:13px; color:var(--ink-3); }
+.linkrow a{ color:var(--accent-strong); font-weight:600; text-underline-offset:3px; overflow-wrap:anywhere; }
+
+.settings{ display:grid; gap:2px; padding:4px 20px; background:var(--surface); border-radius:var(--r-card); box-shadow:var(--shadow-card); }
+.set-row{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px; padding:16px 0; }
+.set-row + .set-row{ border-top:1px solid var(--line); }
+.set-text{ flex:1 1 220px; min-width:0; }
+.set-text h3{ font-size:15px; font-weight:700; }
+.set-text p{ font-size:13px; color:var(--ink-2); line-height:1.5; margin-top:2px; }
+.set-msg{ flex-basis:100%; font-size:13px; font-weight:600; color:var(--danger); }
+
+.ev-cite{ font-size:14px; line-height:1.6; color:var(--ink-2); overflow-wrap:anywhere; }
+.ev-block{ display:grid; gap:4px; }
+.ev-block h3{ font-size:14px; font-weight:700; }
+.ev-block p, .ev-block li{ font-size:14px; line-height:1.6; color:var(--ink-2); }
+.ev-block ul{ display:grid; gap:4px; padding-left:18px; list-style:disc; }
+.ev-link{ display:inline-flex; align-items:center; gap:6px; font-size:14px; font-weight:700; color:var(--accent-strong); text-underline-offset:3px; overflow-wrap:anywhere; }
+
+/* ── 호버·축소모션·반응형 ──────────────── */
+@media (hover:hover) and (pointer:fine){
+  .btn-primary:hover{ background:var(--accent-strong); }
+  .btn-quiet:hover,.btn-sub:hover{ background:#E9EDF1; color:var(--ink); }
+  .btn-danger:hover{ background:#FBDCD8; }
+  .icon-btn:hover{ background:var(--surface-2); color:var(--ink); }
+  .chip[aria-pressed="false"]:hover{ background:#E9EDF1; color:var(--ink); }
+  .chip[aria-pressed="true"]:hover{ background:#2C3542; }
+  .tabbtn[aria-current="page"]:hover{ background:var(--surface); }
+  .tabbar .tabbtn:hover{ background:var(--surface-2); }
+  .sample-note .sn-btn:hover{ background:#FFFBEB; }
+  .seg label:not(:has(input:checked)):hover{ background:#E6EAEE; color:var(--ink); }
+  .segbtn[aria-pressed="false"]:hover{ background:#E3E8ED; color:var(--ink); }
+  .field input:hover,.field select:hover,.field textarea:hover{ border-color:var(--line-2); }
+  .btn:disabled:hover{ background:var(--accent); }
+}
+@media (max-width:899px){
+  .pillnav{ display:none; }
+  .tabbar{ display:block; }
+  .toast{ bottom:calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom)); }
+}
+@media (max-width:639px){
+  .stats{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .tablewrap{ overflow:visible; padding:0; background:transparent; box-shadow:none; border-radius:0; }
+  table{ min-width:0; }
+  thead{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  tbody{ display:grid; gap:8px; }
+  tbody tr{ display:grid; gap:4px; padding:14px 16px; background:var(--surface); border-radius:18px; box-shadow:var(--shadow-card); }
+  tbody td{ border:0; padding:0; display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-size:14px; }
+  tbody td:first-child{ display:block; font-size:15px; font-weight:700; line-height:1.45; }
+  tbody td[data-label]::before{ content:attr(data-label); flex-shrink:0; font-size:13px; font-weight:600; color:var(--ink-3); }
+  .product-grid{ grid-template-columns:1fr; gap:12px; }
+  .btn-add{ flex:1 1 100%; }
+  dialog.sheet{ width:100%; max-width:100%; margin:0; inset:auto 0 0 0; border-radius:24px 24px 0 0; max-height:92dvh; }
+  .row2{ grid-template-columns:1fr; }
+  .photo-grid{ grid-template-columns:1fr 1fr; }
+  h2.sec{ margin-top:24px; }
+}
+@media (max-width:359px){
+  .chip{ padding:0 12px; font-size:13px; }
+  .stat{ padding:12px 13px 10px; }
+  .stat-num{ font-size:25px; }
+  .sheet-body{ padding-left:16px; padding-right:16px; }
+  .sheet-head{ padding-left:16px; }
+  .sheet-foot{ padding-left:16px; padding-right:16px; }
+}
+@media (prefers-reduced-motion:reduce){
+  html{ scroll-behavior:auto; }
+  .btn,.chip,.icon-btn,.tabbtn,.seg label,.segbtn,.skip{ transition-duration:1ms; }
+  .btn:active,.chip:active,.icon-btn:active,.tabbtn:active,.segbtn:active{ transform:none; }
+  dialog.sheet[open],dialog.confirm[open]{ animation:none; }
+  .toast{ transition:opacity 1ms; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="appbar">
+  <div class="appbar-in">
+    <a class="brand" href="./" aria-label="보증서 &amp; A/S 알리미 처음 화면">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#B45309"/><rect x="19" y="11" width="24" height="34" rx="4" fill="#fff"/><rect x="24" y="18" width="14" height="3" rx="1.5" fill="#B45309"/><rect x="24" y="25" width="10" height="3" rx="1.5" fill="#B45309"/><circle cx="43" cy="43" r="11" fill="#fff" stroke="#92400E" stroke-width="3.5"/><path d="M38.6 43.2l3.2 3.2 6-6.4" fill="none" stroke="#92400E" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>보증서 &amp; A/S 알리미</span>
+    </a>
+    <nav class="pillnav" aria-label="화면 이동">
+      <button type="button" class="tabbtn" data-tab="warranty" aria-current="page"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-2.4-1.5-2.4 1.5-2.4-1.5-2.4 1.5L6 19V3.5Z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></svg>내 보증서</button>
+      <button type="button" class="tabbtn" data-tab="repairs"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>수리 2개월</button>
+      <button type="button" class="tabbtn" data-tab="centers"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h2a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a9 9 0 0 1 18 0v5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h2"/><path d="M21 17v1a3 3 0 0 1-3 3h-4"/></svg>고객센터</button>
+      <button type="button" class="tabbtn" data-tab="evidence"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5H8a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2.5V5Z"/><path d="M21.5 5H16a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h6.5V5Z"/></svg>근거·설정</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ══════════ 탭 1: 내 보증서 ══════════ -->
+  <section class="panel" data-panel="warranty" aria-label="내 보증서">
+    <div class="page-head">
+      <h1>내 보증서</h1>
+      <p class="page-sub">무상보증 만료일과 공정위 부품보유기간을 한눈에 보고, 만료 30일·7일 전에 캘린더로 알림을 받아요.</p>
+    </div>
+
+    <div class="stats" aria-label="보증서 요약">
+      <div class="stat"><span class="stat-num" id="statTotal">0</span><span class="stat-label">전체 등록</span></div>
+      <div class="stat is-ok"><span class="stat-num" id="statValid">0</span><span class="stat-label">무상보증 유효</span></div>
+      <div class="stat is-warn"><span class="stat-num" id="statSoon">0</span><span class="stat-label">30일 이내 만료 임박</span></div>
+      <div class="stat is-expired"><span class="stat-num" id="statExpired">0</span><span class="stat-label">만료됨</span></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <label class="sr-only" for="searchInput">보증서 검색</label>
+        <input type="search" id="searchInput" placeholder="제품명 · 브랜드 · 모델명 검색" autocomplete="off">
+      </div>
+      <button type="button" class="btn btn-primary btn-add" id="btnAddProduct">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>제품 추가
+      </button>
+    </div>
+
+    <div class="chips" role="group" aria-label="보증 상태 필터">
+      <button type="button" class="chip" data-filter="all" aria-pressed="true">전체<span class="n" id="cntAll">0</span></button>
+      <button type="button" class="chip" data-filter="valid" aria-pressed="false">무상 유효<span class="n" id="cntValid">0</span></button>
+      <button type="button" class="chip" data-filter="soon" aria-pressed="false">만료 임박<span class="n" id="cntSoon">0</span></button>
+      <button type="button" class="chip" data-filter="expired" aria-pressed="false">만료됨<span class="n" id="cntExpired">0</span></button>
+    </div>
+
+    <h2 class="sr-only">보증서 목록</h2>
+    <div class="sample-note" id="sampleNote"></div>
+
+    <div class="product-grid" id="productList" aria-live="polite"></div>
+    <div class="empty" id="productEmpty" hidden>
+      <h3 class="empty-title" id="emptyTitle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-2.4-1.5-2.4 1.5-2.4-1.5-2.4 1.5L6 19V3.5Z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></svg><span id="emptyTitleText">아직 등록한 보증서가 없어요</span></h3>
+      <p id="emptyText">제품명과 구입일만 넣으면 무상보증 만료일과 부품보유기간을 계산해 드려요.</p>
+      <button type="button" class="btn btn-primary btn-sm" id="emptyAdd">첫 보증서 추가하기</button>
+    </div>
+  </section>
+
+  <!-- ══════════ 탭 2: 수리 이력 & 2개월 체크 ══════════ -->
+  <section class="panel" data-panel="repairs" aria-label="수리 이력과 2개월 체크" hidden>
+    <div class="page-head">
+      <h1>수리 이력 &amp; 2개월 체크</h1>
+      <p class="page-sub">유상으로 수리한 날부터 2개월. 같은 부위에 종전과 같은 고장이 다시 나면 무상 재수리, 수리가 안 되면 받은 수리비를 돌려받아요.</p>
+    </div>
+
+    <h2 class="sec" id="guarTitle">지금 챙길 2개월 무상 재수리 보증</h2>
+    <div class="guard-grid" id="guaranteeList"></div>
+
+    <h2 class="sec">수리 기록</h2>
+    <div class="toolbar" style="margin-top:0">
+      <div class="search" style="flex:0 1 auto">
+        <label class="sr-only" for="repairFilter">제품별 수리 기록 보기</label>
+        <select id="repairFilter" class="filter-select"></select>
+      </div>
+      <button type="button" class="btn btn-primary btn-add" id="btnAddRepair">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>수리 기록 추가
+      </button>
+    </div>
+
+    <div class="repairs" id="repairList" aria-live="polite"></div>
+    <div class="empty" id="repairEmpty" hidden>
+      <h3 class="empty-title" id="repairEmptyTitle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg><span id="repairEmptyTitleText">아직 수리 기록이 없어요</span></h3>
+      <p id="repairEmptyText">유상수리를 받았다면 기록해 두세요. 2개월 안에 같은 부위가 또 고장 나면 무상 재수리 대상인지 바로 보여 드려요.</p>
+    </div>
+  </section>
+
+  <!-- ══════════ 탭 3: 고객센터 & 분쟁 기준 ══════════ -->
+  <section class="panel" data-panel="centers" aria-label="고객센터와 분쟁 기준" hidden>
+    <div class="page-head">
+      <h1>고객센터 &amp; 분쟁 기준</h1>
+      <p class="page-sub">전화 한 번으로 연결되는 제조사 고객센터와, 공정거래위원회 소비자분쟁해결기준을 그대로 옮겼어요.</p>
+    </div>
+
+    <h2 class="sec">고객센터 바로 연결</h2>
+    <div class="center-grid" id="centerGrid"></div>
+
+    <h2 class="sec">품목별 무상보증 · 부품보유기간</h2>
+    <div class="tablewrap">
+      <table>
+        <caption class="sr-only">공정거래위원회 소비자분쟁해결기준 별표 3 품목별 품질보증기간과 부품보유기간</caption>
+        <thead><tr><th scope="col">품목</th><th scope="col">무상 품질보증</th><th scope="col">부품보유기간</th></tr></thead>
+        <tbody id="ruleTbody"></tbody>
+      </table>
+    </div>
+    <p class="sec-note">출처: 공정거래위원회 「소비자분쟁해결기준」 [시행 2025. 12. 18., 고시 제2025-14호] 별표 Ⅲ. 부품보유기간은 제조일자(제조연월만 표시되면 그달 말일)부터 셉니다. 제조사가 품질보증서에 더 긴 기간을 적었다면 그 기간이 우선해요.</p>
+
+    <h2 class="sec">영수증을 잃어버렸을 때</h2>
+    <ol class="steps" id="lostSteps"></ol>
+  </section>
+
+  <!-- ══════════ 탭 4: 학술 근거 & 설정 ══════════ -->
+  <section class="panel" data-panel="evidence" aria-label="학술 근거와 설정" hidden>
+    <div class="page-head">
+      <h1>학술 근거 &amp; 설정</h1>
+      <p class="page-sub">이 앱의 계산 기준이 된 해외 논문·국내 법령·오픈소스와, 백업·초기화 설정이에요.</p>
+    </div>
+
+    <h2 class="sec">해외 논문 3편</h2>
+    <div class="paper-grid" id="paperGrid"></div>
+
+    <h2 class="sec">국내 법령 · 기준</h2>
+    <div class="paper-grid" id="lawGrid"></div>
+
+    <h2 class="sec">오픈소스 2건</h2>
+    <div class="paper-grid" id="ossGrid"></div>
+
+    <h2 class="sec">백업 &amp; 설정</h2>
+    <div class="settings">
+      <div class="set-row">
+        <div class="set-text">
+          <h3>JSON 백업 내보내기</h3>
+          <p>보증서·수리 기록·사진을 한 파일로 내려받아요. 폰을 바꾸거나 브라우저를 지우기 전에 저장해 두세요.</p>
+        </div>
+        <button type="button" class="btn btn-sub" id="btnExport">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 19.5h14"/></svg>백업 저장
+        </button>
+      </div>
+      <div class="set-row">
+        <div class="set-text">
+          <h3>JSON 백업 가져오기</h3>
+          <p>이 앱에서 내보낸 JSON 파일을 불러와요. 지금 기록은 백업 파일의 내용으로 바뀝니다.</p>
+        </div>
+        <input type="file" id="importFile" accept="application/json,.json" class="sr-only">
+        <label class="btn btn-sub" for="importFile">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 19.5h14"/></svg>백업 불러오기
+        </label>
+        <p class="set-msg" id="importMsg" role="alert" hidden></p>
+      </div>
+      <div class="set-row">
+        <div class="set-text">
+          <h3>모든 기록 지우기</h3>
+          <p>보증서·수리 기록·사진을 모두 지워요. 되돌릴 수 없으니 먼저 백업해 두세요.</p>
+        </div>
+        <button type="button" class="btn btn-danger" id="btnReset">전체 지우기</button>
+      </div>
+      <div class="set-row">
+        <div class="set-text">
+          <h3>저장 위치</h3>
+          <p id="storageNote">모든 기록과 사진은 이 기기의 브라우저(IndexedDB)에만 저장되고 서버로 보내지 않아요. 회원가입도 광고도 없습니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" aria-label="화면 이동">
+  <div class="tabbar-nav">
+    <button type="button" class="tabbtn" data-tab="warranty" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-2.4-1.5-2.4 1.5-2.4-1.5-2.4 1.5L6 19V3.5Z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></svg>보증서</button>
+    <button type="button" class="tabbtn" data-tab="repairs"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>수리 2개월</button>
+    <button type="button" class="tabbtn" data-tab="centers"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h2a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a9 9 0 0 1 18 0v5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h2"/><path d="M21 17v1a3 3 0 0 1-3 3h-4"/></svg>고객센터</button>
+    <button type="button" class="tabbtn" data-tab="evidence"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 5H8a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2.5V5Z"/><path d="M21.5 5H16a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h6.5V5Z"/></svg>근거·설정</button>
+  </div>
+</nav>
+
+<!-- ══════════ 제품 추가·수정 다이얼로그 ══════════ -->
+<dialog class="sheet" id="productDialog" aria-labelledby="pdTitle">
+  <form id="productForm" novalidate>
+    <header class="sheet-head">
+      <h2 id="pdTitle">제품 추가</h2>
+      <button type="button" class="icon-btn" id="pdClose" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="sheet-body">
+      <div class="field">
+        <label for="fName">제품명<span class="req">필수</span></label>
+        <input type="text" id="fName" maxlength="60" autocomplete="off" placeholder="예: LG 트롬 드럼세탁기 21kg" aria-describedby="fNameErr">
+        <p class="err" id="fNameErr" role="alert" hidden>제품명을 넣어 주세요.</p>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label for="fBrand">브랜드</label>
+          <select id="fBrand">
+            <option>삼성</option><option>LG</option><option>다이슨</option><option>쿠쿠</option><option>위닉스</option><option>SK매직</option><option>코웨이</option><option>이케아</option><option>기타</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fCat">품목 분류</label>
+          <select id="fCat">
+            <option value="tv">TV / 냉장고</option>
+            <option value="air">에어컨 / 보일러</option>
+            <option value="washer">세탁기 / 청소기 / 정수기</option>
+            <option value="pc">컴퓨터 / 스마트폰</option>
+            <option value="other">가구 / 기타</option>
+          </select>
+        </div>
+      </div>
+      <p class="hint" id="catHint"></p>
+
+      <fieldset class="field">
+        <legend>보증 기간은 언제부터 셀까요?</legend>
+        <div class="seg" role="radiogroup" aria-label="기산 기준">
+          <label><input type="radio" name="basis" value="purchase" checked>구입일 (영수증 있음)</label>
+          <label><input type="radio" name="basis" value="manufacture">영수증 분실 · 제조일 + 3개월</label>
+        </div>
+        <p class="hint" id="basisHint">영수증이나 품질보증서가 없어 판매일을 확인하기 어려우면, 제조일부터 3개월이 지난 날부터 무상보증 기간을 셉니다.</p>
+      </fieldset>
+
+      <div class="field" id="purchaseField">
+        <label for="fPurchaseDate">구입일<span class="req">필수</span></label>
+        <input type="date" id="fPurchaseDate" aria-describedby="purchaseErr">
+        <p class="err" id="purchaseErr" role="alert" hidden>구입일을 골라 주세요.</p>
+      </div>
+
+      <div class="field">
+        <label for="fMfgDate" id="mfgLabel">제조일<span class="opt">선택 · 부품보유기간 계산용</span></label>
+        <input type="date" id="fMfgDate" aria-describedby="mfgErr mfgCalcHint">
+        <p class="err" id="mfgErr" role="alert" hidden>제조일을 골라 주세요. 정격라벨 스티커에서 확인할 수 있어요.</p>
+        <p class="hint" id="mfgCalcHint"></p>
+      </div>
+
+      <fieldset class="field">
+        <legend>무상보증 기간</legend>
+        <div class="seg" role="group" aria-label="무상보증 기간 선택">
+          <button type="button" class="segbtn" data-months="12" aria-pressed="true">1년</button>
+          <button type="button" class="segbtn" data-months="24" aria-pressed="false">2년</button>
+          <button type="button" class="segbtn" data-months="36" aria-pressed="false">3년</button>
+          <button type="button" class="segbtn" data-months="custom" aria-pressed="false">직접입력</button>
+        </div>
+        <div class="custom-months" id="customMonthsWrap" hidden>
+          <label class="sr-only" for="fMonths">무상보증 개월 수</label>
+          <input type="number" id="fMonths" min="1" max="120" step="1" inputmode="numeric" value="12" aria-describedby="monthsErr">
+          <span>개월</span>
+        </div>
+        <p class="err" id="monthsErr" role="alert" hidden>1개월에서 120개월 사이로 넣어 주세요.</p>
+      </fieldset>
+
+      <div class="row2">
+        <div class="field">
+          <label for="fPrice">구입가<span class="opt">선택</span></label>
+          <div class="affix"><input type="number" id="fPrice" min="0" step="1000" inputmode="numeric" placeholder="0"><span>원</span></div>
+        </div>
+        <div class="field">
+          <label for="fSerial">시리얼 · 모델명<span class="opt">선택</span></label>
+          <input type="text" id="fSerial" maxlength="80" autocomplete="off" placeholder="예: AR06D9170HZS">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="fSeller">구매처<span class="opt">선택</span></label>
+        <input type="text" id="fSeller" maxlength="60" autocomplete="off" placeholder="예: 하이마트 산본점">
+      </div>
+
+      <fieldset class="field">
+        <legend>영수증 · 정격라벨 사진<span class="opt">선택</span></legend>
+        <div class="photo-grid">
+          <div class="photo-slot">
+            <div class="photo-prev" id="pvReceipt">영수증 사진 없음</div>
+            <div class="photo-ctl">
+              <input type="file" id="fReceipt" accept="image/*" class="sr-only">
+              <label class="btn btn-sub btn-sm" for="fReceipt" id="lblReceipt">영수증 사진 고르기</label>
+              <button type="button" class="btn btn-sub btn-sm rm" data-photo-remove="receipt" hidden>빼기</button>
+            </div>
+          </div>
+          <div class="photo-slot">
+            <div class="photo-prev" id="pvLabel">정격라벨 사진 없음</div>
+            <div class="photo-ctl">
+              <input type="file" id="fLabel" accept="image/*" class="sr-only">
+              <label class="btn btn-sub btn-sm" for="fLabel" id="lblLabel">정격라벨 사진 고르기</label>
+              <button type="button" class="btn btn-sub btn-sm rm" data-photo-remove="label" hidden>빼기</button>
+            </div>
+          </div>
+        </div>
+        <p class="hint">사진은 긴 변 1280px 이하로 줄여 이 기기 안에만 저장해요. 서버로 보내지 않습니다.</p>
+      </fieldset>
+    </div>
+    <footer class="sheet-foot">
+      <button type="button" class="btn btn-quiet" id="pdCancel">취소</button>
+      <button type="submit" class="btn btn-primary" id="pdSave">저장하기</button>
+    </footer>
+  </form>
+</dialog>
+
+<!-- ══════════ 수리 기록 다이얼로그 ══════════ -->
+<dialog class="sheet" id="repairDialog" aria-labelledby="rdTitle">
+  <form id="repairForm" novalidate>
+    <header class="sheet-head">
+      <h2 id="rdTitle">수리 기록 추가</h2>
+      <button type="button" class="icon-btn" id="rdClose" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="sheet-body">
+      <div class="field">
+        <label for="rProduct">어느 제품인가요?<span class="req">필수</span></label>
+        <select id="rProduct"></select>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="rDate">수리일<span class="req">필수</span></label>
+          <input type="date" id="rDate" aria-describedby="rDateErr">
+          <p class="err" id="rDateErr" role="alert" hidden>수리한 날짜를 골라 주세요.</p>
+        </div>
+        <div class="field">
+          <label for="rPart">수리한 부위<span class="req">필수</span></label>
+          <input type="text" id="rPart" maxlength="50" autocomplete="off" placeholder="예: 실외기 팬모터" aria-describedby="rPartErr">
+          <p class="err" id="rPartErr" role="alert" hidden>어느 부위를 고쳤는지 적어 주세요.</p>
+        </div>
+      </div>
+      <fieldset class="field">
+        <legend>유상 수리인가요, 무상 수리인가요?</legend>
+        <div class="seg" role="radiogroup" aria-label="수리 유형">
+          <label><input type="radio" name="rtype" value="paid" checked>유상 수리</label>
+          <label><input type="radio" name="rtype" value="free">무상 수리</label>
+        </div>
+        <p class="hint">유상 수리만 2개월 무상 재수리 보증 대상이에요. 무상 수리는 비용을 0원으로 기록합니다.</p>
+      </fieldset>
+      <div class="field">
+        <label for="rCost">수리비<span class="opt" id="rCostOpt">유상 수리 필수</span></label>
+        <div class="affix"><input type="number" id="rCost" min="0" step="1000" inputmode="numeric" placeholder="0" aria-describedby="rCostErr"><span>원</span></div>
+        <p class="err" id="rCostErr" role="alert" hidden>유상 수리라면 받은 수리비를 넣어 주세요. 수리가 안 될 때 이 금액을 돌려받아요.</p>
+      </div>
+      <div class="field">
+        <label for="rMemo">메모<span class="opt">선택</span></label>
+        <textarea id="rMemo" maxlength="200" placeholder="증상, 교체한 부품, 기사님 말씀 등"></textarea>
+      </div>
+    </div>
+    <footer class="sheet-foot">
+      <button type="button" class="btn btn-quiet" id="rdCancel">취소</button>
+      <button type="submit" class="btn btn-primary" id="rdSave">기록 저장</button>
+    </footer>
+  </form>
+</dialog>
+
+<!-- ══════════ 확인 다이얼로그 ══════════ -->
+<dialog class="confirm" id="confirmDialog" aria-labelledby="confirmTitle">
+  <div class="confirm-in">
+    <h2 id="confirmTitle">삭제할까요?</h2>
+    <p id="confirmBody"></p>
+  </div>
+  <div class="confirm-btns">
+    <button type="button" class="btn btn-quiet" id="confirmCancel">취소</button>
+    <button type="button" class="btn btn-primary" id="confirmOk">확인</button>
+  </div>
+</dialog>
+
+<!-- ══════════ 사진 크게 보기 ══════════ -->
+<dialog class="photo-view" id="photoDialog" aria-labelledby="photoCap">
+  <div class="pv-in">
+    <img id="photoBig" alt="">
+    <div class="pv-bar">
+      <span id="photoCap"></span>
+      <button type="button" class="icon-btn" id="photoClose" aria-label="사진 닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+  </div>
+</dialog>
+
+<!-- ══════════ 근거 자세히 보기 ══════════ -->
+<dialog class="sheet sheet-read" id="evidenceDialog" aria-labelledby="evTitle">
+  <header class="sheet-head">
+    <h2 id="evTitle">근거</h2>
+    <button type="button" class="icon-btn" id="evClose" aria-label="닫기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>
+  <div class="sheet-body" id="evBody"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ════════════ 상수 ════════════ */
+var DB_NAME = 'warranty_keeper_db_v1', DB_STORE = 'state', DB_KEY = 'app', LS_KEY = 'warranty_keeper_state_v1';
+var DAY = 86400000;
+var CATEGORIES = {
+  tv:    { label:'TV / 냉장고',            partsYears:9, partsWhy:'TV, 냉장고' },
+  air:   { label:'에어컨 / 보일러',          partsYears:8, partsWhy:'에어컨(냉방 전용 2년·냉난방 겸용 1년), 보일러(2년)' },
+  washer:{ label:'세탁기 / 청소기 / 정수기',  partsYears:7, partsWhy:'세탁기, 전기청소기, 정수기, 전자레인지, 가습기, 제습기, 의류건조기, 의류관리기' },
+  pc:    { label:'컴퓨터 / 스마트폰',        partsYears:4, partsWhy:'데스크탑, 노트북, 태블릿(1년), 스마트폰·휴대폰(2년, 배터리 1년)' },
+  other: { label:'가구 / 기타',             partsYears:5, partsWhy:'별도 기간이 정해지지 않은 품목' }
+};
+var BRANDS = ['삼성','LG','다이슨','쿠쿠','위닉스','SK매직','코웨이','이케아','기타'];
+
+var RULES = [
+  ['TV · 냉장고', '1년', '9년'],
+  ['에어컨 (냉방 전용)', '2년', '8년'],
+  ['에어컨 (냉난방 겸용)', '1년', '8년'],
+  ['보일러', '2년', '8년'],
+  ['세탁기 · 의류건조기 · 의류관리기', '1년', '7년'],
+  ['전자레인지 · 정수기 · 가습기 · 제습기 · 전기청소기', '1년', '7년'],
+  ['전기밥솥 · 가스레인지 · 비데 · 믹서기 · 전기온수기 · 냉온수기 · 안마의자 · 홈시어터 등', '1년', '6년'],
+  ['내비게이션 · 카메라 · 디지털피아노', '1년', '5년'],
+  ['데스크탑 · 노트북 · 태블릿 · 휴대용 음향기기', '1년', '4년'],
+  ['스마트폰 · 휴대폰', '2년 (배터리 1년)', '4년'],
+  ['전기면도기 · 전기조리기기 · 헤어드라이어', '1년', '3년'],
+  ['별도 기간을 정하지 않은 품목 (가구 등)', '1년', '5년']
+];
+
+var CENTERS = [
+  { brand:'삼성전자', name:'삼성전자서비스', tel:'1588-3366', url:'https://www.samsung.com/sec/support/', note:'TV·냉장고·세탁기·에어컨' },
+  { brand:'LG전자', name:'LG전자 고객지원', tel:'1544-7777', url:'https://www.lg.com/kr/support', note:'TV·냉장고·세탁기·에어컨' },
+  { brand:'다이슨', name:'다이슨 코리아', tel:'1588-4253', url:'https://www.dyson.co.kr/', note:'청소기·공기청정기·헤어드라이어' },
+  { brand:'쿠쿠', name:'쿠쿠 고객상담실', tel:'1588-8899', url:'https://www.cuckoo.co.kr/', note:'전기밥솥·정수기·인덕션' },
+  { brand:'위닉스', name:'위닉스 고객지원', tel:'1544-5081', url:'https://www.winix.com/', note:'공기청정기·제습기·건조기' },
+  { brand:'SK매직', name:'SK매직 고객센터', tel:'1600-1661', url:'https://www.skmagic.com/', note:'정수기·가스레인지·전자레인지' },
+  { brand:'코웨이', name:'코웨이 고객센터', tel:'1588-5200', url:'https://www.coway.co.kr/', note:'정수기·공기청정기·비데' },
+  { brand:'이케아', name:'IKEA 고객지원', tel:'1670-4532', url:'https://www.ikea.com/kr/ko/', note:'가구·생활용품' },
+  { brand:'1372', name:'1372 소비자상담센터', tel:'1372', url:'https://www.consumer.go.kr/', note:'분쟁 상담·조정 (한국소비자원)' }
+];
+
+var LOST_STEPS = [
+  ['정격라벨에서 제조일 찾기', '제품 뒤나 옆면 스티커, 시리얼 라벨에 적힌 제조연월을 확인하세요. 연·월만 적혀 있으면 그달 말일을 제조일로 봅니다.'],
+  ['제조일 + 3개월이 기산일', '품질보증서에 판매일이 없거나, 품질보증서·영수증을 받지 못했거나 잃어버려 판매일을 확인하기 어려우면 제조일(수입통관일)부터 3개월이 지난 날부터 무상보증 기간을 셉니다.'],
+  ['제조일 표시마저 없으면 사업자가 입증', '제품이나 포장에 제조일·수입통관일이 적혀 있지 않으면 판매일을 증명할 책임은 사업자에게 있습니다.'],
+  ['구입했다는 자료를 모으기', '카드 승인내역, 온라인 주문·배송 내역, 설치기사 방문 기록, 안내 문자도 판매일을 보여 주는 근거가 됩니다.'],
+  ['유상수리 뒤 2개월은 다시 무상', '유상으로 수리한 날부터 2개월 안에 정상적으로 쓰는 과정에서 그 수리한 부분에 종전과 같은 고장이 재발하면 무상으로 다시 고치고, 수리가 불가능하면 받았던 수리비를 돌려받습니다. 수리 기록을 남겨 두면 이 앱이 2개월 D-day를 셉니다.'],
+  ['같은 하자 2회 · 여러 부위 4회면 교환·환급', '품질보증기간 안에 동일한 하자를 2회까지 고쳤는데 또 고장 나거나, 여러 부위 하자를 4회까지 고쳤는데 또 고장 나면 수리가 불가능한 것으로 보고 제품 교환 또는 구입가 환급을 요구할 수 있습니다.'],
+  ['해결이 안 되면 1372', '사업자와 합의가 안 되면 1372 소비자상담센터나 한국소비자원에 상담·피해구제를 신청할 수 있습니다.']
+];
+
+var EVIDENCE = {
+  riley2019: {
+    kind:'해외 논문', meta:'Riley, B. K. (2019) · Villanova Law Review 64(2), Article 4',
+    title:'Protecting Consumers Through Mandatory Disclosures: An Experimental Investigation of Extended Warranties',
+    cite:'Riley, B. K. (2019). Protecting Consumers Through Mandatory Disclosures: An Experimental Investigation of Extended Warranties. Villanova Law Review, 64(2), Article 4.',
+    url:'https://digitalcommons.law.villanova.edu/vlr/vol64/iss2/4',
+    points:[
+      '미국 소비자 820명을 대상으로 65인치 TV와 4년 연장보증(249달러·349달러) 구매 실험을 했다.',
+      '“4년 안에 수리가 필요할 가능성은 3% 또는 8%”라는 수리율 공시를 받은 소비자의 연장보증 구매 의향은 38%에서 23%로 낮아졌다.',
+      '평균 수리비(300달러) 공시는 구매 의향에 유의한 변화를 만들지 못했고, 수리율 공시 효과는 숫자 이해력이 높은 소비자에게 더 컸다.',
+      '숫자 이해력이 낮은 소비자일수록 연장보증을 더 많이 산다. 공시만으로는 그들에게 닿지 않았다.'
+    ],
+    apply:'만료일과 남은 기간, 실제 고장·수리 기록을 한 화면에 두어 연장보증을 살지 말지 스스로 판단할 재료를 먼저 보여 줍니다.'
+  },
+  berge2023: {
+    kind:'해외 논문', meta:'van den Berge, R., Magnier, L., & Mugge, R. (2023) · Journal of Industrial Ecology 27(3)',
+    title:'Until death do us part? In-depth insights into Dutch consumers’ considerations about product lifetimes and lifetime extension',
+    cite:'van den Berge, R., Magnier, L., & Mugge, R. (2023). Until death do us part? In-depth insights into Dutch consumers’ considerations about product lifetimes and lifetime extension. Journal of Industrial Ecology, 27(3), 908–922.',
+    url:'https://doi.org/10.1111/jiec.13372',
+    points:[
+      '네덜란드 소비자 22명을 가정에서 심층 인터뷰했다.',
+      '고장 나면 수리를 검토하기보다 교체로 가기 쉬웠고, 수리 지식 부족·수리비 대비 가치가 낮다는 인식·편리한 교체 서비스가 장벽이었다.',
+      '연장보증 권리는 잘 이해되지 못하고 법정 보증과 혼동되는 경우가 많았다. 보증 기간을 알면 수리로 가는 선택이 늘 수 있다고 본다.',
+      '저자들은 제품 수명 라벨에 보증 정보를 함께 넣을 것을 제안한다.'
+    ],
+    apply:'남은 무상보증 기간과 부품보유기간을 먼저 보여 주고, 유상수리 뒤 2개월 재수리 보증을 자동으로 추적해 “수리해 볼 만한 시점”을 놓치지 않게 합니다.'
+  },
+  lee2022: {
+    kind:'해외 논문', meta:'Lee, H.-T., & Venkataraman, S. (2022) · Journal of Marketing Research',
+    title:'A Reference-Dependent-Preferences-Based Model of Extended Warranty Purchase Decisions',
+    cite:'Lee, H.-T., & Venkataraman, S. (2022). A Reference-Dependent-Preferences-Based Model of Extended Warranty Purchase Decisions. Journal of Marketing Research.',
+    url:'https://doi.org/10.1177/00222437211056911',
+    points:[
+      '미국 자동차 거래 37,818건을 분석해 기본 보증이 연장보증 구매를 어떻게 바꾸는지 보았다.',
+      '기본 보증이 있는 차는 연장보증 구매 가능성이 약 25.35% 더 높았다. 소비자는 기본 보증을 기준점으로 삼아, 그것이 끝나는 순간을 손실로 느낀다.',
+      '기본 보증이 클수록 더 넓은 연장보증을 고르고, 경기가 어려울 때 손실 회피와 가격 민감도가 함께 커졌다.'
+    ],
+    apply:'기본 무상보증이 언제 끝나는지 정확히 보여 주고, 끝나기 전 30일·7일에 미리 알림을 보내 만료 직전의 불안으로 연장보증을 서둘러 사는 일을 줄입니다.'
+  },
+  ftc2025: {
+    kind:'국내 법령·기준', meta:'공정거래위원회 고시 제2025-14호 · 시행 2025. 12. 18.',
+    title:'소비자분쟁해결기준 — 품목별 품질보증기간·부품보유기간과 수리 기준',
+    cite:'공정거래위원회 「소비자분쟁해결기준」 [시행 2025. 12. 18.] [공정거래위원회고시 제2025-14호, 2025. 12. 18., 일부개정]',
+    url:'https://www.law.go.kr/LSW/admRulInfoR.do?admRulSeq=2100000270136',
+    points:[
+      '별표 Ⅲ: TV·냉장고는 품질보증 1년·부품보유 9년, 에어컨·보일러는 8년, 세탁기·정수기·전기청소기는 7년, 컴퓨터·스마트폰은 4년, 별도 기간이 정해지지 않은 품목은 5년. 부품보유기간은 제조일자부터 셉니다.',
+      '「소비자기본법 시행령」 별표 1 제1호 다목: 유상 수리한 날부터 2개월 안에 수리한 부분에 같은 고장이 재발하면 무상 재수리, 수리가 불가능하면 받은 수리비를 환급.',
+      '별표 Ⅱ 가전제품 기준: 품질보증기간 안에 동일 하자 2회, 여러 부위 4회 수리 뒤 재발하면 수리 불가능으로 보아 교환 또는 구입가 환급.',
+      '판매일 확인이 어려우면 제조일(수입통관일)부터 3개월이 지난 날부터 품질보증기간을 기산합니다.'
+    ],
+    apply:'품목 분류를 고르면 별표 Ⅲ의 부품보유기간이 자동으로 채워지고, “제조일 + 3개월” 기산과 “유상수리 2개월” D-day를 이 기준 그대로 계산합니다.'
+  },
+  keeply: {
+    kind:'오픈소스 · MIT', meta:'NoyaAdivi/keeply (MIT License)',
+    title:'keeply — 영수증·보증서 보관함과 .ics 캘린더 알림(PWA)',
+    cite:'NoyaAdivi/keeply. GitHub, MIT License. 웹 PWA — 영수증 OCR(Tesseract), 보증 종료 계산, .ics 내보내기, IndexedDB 저장, 오프라인 지원.',
+    url:'https://github.com/NoyaAdivi/keeply',
+    points:[
+      '영수증 사진을 줄여 기기 안(IndexedDB)에 보관하고, 보증 종료 7~60일 전 알림을 브라우저 알림과 .ics 파일로 내보낸다.',
+      'JSON 백업/복원과 상태별 검색·필터를 같은 흐름으로 제공한다.',
+      '이 앱은 keeply의 “.ics 알림 내보내기 + IndexedDB 보관 + JSON 백업” 구성을 참고했고, 코드를 복사하지 않고 새로 작성했다.'
+    ],
+    apply:'만료 30일 전·7일 전 알림을 담은 .ics 파일 형식과 사진 줄여 저장하는 방식을 이 프로젝트에 맞게 다시 구현했습니다.'
+  },
+  warrantyTracker: {
+    kind:'오픈소스 · MIT', meta:'Erhanalp35/Warranty-Tracker (MIT License)',
+    title:'Warranty-Tracker — 제품 보증·영수증·수리 이력을 다루는 로컬 웹앱',
+    cite:'Erhanalp35/Warranty-Tracker. GitHub, MIT License. HTML/CSS/JavaScript, localStorage 저장 — 제품 보증·구입가·영수증·서비스 이력·만료 임박(주황)·만료(빨강) 상태, JSON 내보내기/가져오기.',
+    url:'https://github.com/Erhanalp35/Warranty-Tracker',
+    points:[
+      '설치·계정·서버 없이 브라우저에서 도는 보증 추적기로, 임박·만료 상태를 색과 남은 일수로 나눈다.',
+      '제품 검색·필터·정렬, 수리 이력, JSON 백업을 한 화면 흐름으로 묶었다.',
+      '이 앱은 그 화면 구성을 참고하되, 한국의 공정위 기준(제조일+3개월 기산·부품보유기간·유상수리 2개월)을 계산에 더했습니다.'
+    ],
+    apply:'상태별 필터 칩과 남은 일수 표시, JSON 백업·복원 흐름을 참고했습니다.'
+  }
+};
+
+/* ════════════ 날짜 유틸 ════════════ */
+function pad2(n){ return String(n).padStart(2,'0'); }
+function today(){ var n=new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate(), 12, 0, 0); }
+function parseDate(s){ if(!s) return null; var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s)); if(!m) return null; var d=new Date(+m[1], +m[2]-1, +m[3], 12, 0, 0); return isNaN(d.getTime()) ? null : d; }
+function toISO(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function fmtDot(d){ return d.getFullYear()+'.'+pad2(d.getMonth()+1)+'.'+pad2(d.getDate()); }
+function addMonths(d, n){ var y=d.getFullYear(), m=d.getMonth(), day=d.getDate(); var t=new Date(y, m+n, 1, 12, 0, 0); var last=new Date(t.getFullYear(), t.getMonth()+1, 0, 12, 0, 0).getDate(); t.setDate(Math.min(day, last)); return t; }
+function addDays(d, n){ var x=new Date(d.getTime()); x.setDate(x.getDate()+n); return x; }
+function diffDays(a, b){ return Math.round((b.getTime()-a.getTime())/DAY); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function fmtWon(n){ if(n==null || isNaN(n)) return ''; return new Intl.NumberFormat('ko-KR').format(Math.round(n)) + '원'; }
+function uid(prefix){ return (prefix||'p') + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+/* ════════════ 상태 · 저장소 ════════════ */
+var state = { v:1, products:[], repairs:[] };
+var store = null;
+var filter = 'all', query = '', repairFilter = 'all';
+
+function sampleProducts(){
+  return [
+    { id:'sample-washer', name:'LG 트롬 드럼세탁기 21kg', brand:'LG', category:'washer', basis:'purchase', purchaseDate:'2026-06-15', manufactureDate:'2026-05-20', warrantyMonths:12, price:1290000, serial:'F2U21S · WD21GSN', seller:'하이마트 산본점', photos:{ receipt:null, label:null }, sample:true },
+    { id:'sample-air', name:'삼성 무풍 에어컨 59.4㎡', brand:'삼성', category:'air', basis:'purchase', purchaseDate:'2026-01-05', manufactureDate:'2025-12-10', warrantyMonths:12, price:2190000, serial:'AR06D9170HZS · AF17B6474WZS', seller:'삼성닷컴', photos:{ receipt:null, label:null }, sample:true },
+    { id:'sample-dyson', name:'다이슨 V15 디텍트 앱솔루트', brand:'다이슨', category:'washer', basis:'manufacture', purchaseDate:'', manufactureDate:'2025-08-20', warrantyMonths:12, price:1090000, serial:'SV47 · 4479012', seller:'다이슨 공식몰', photos:{ receipt:null, label:null }, sample:true }
+  ];
+}
+function sampleRepairs(){
+  return [ { id:'sample-repair-air', productId:'sample-air', date:'2026-11-20', part:'실외기 팬모터', type:'paid', cost:180000, memo:'실외기에서 소음이 나서 팬모터를 교체함. 여름에 다시 확인하기.', sample:true } ];
+}
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function normalize(raw){
+  var out = { v:1, products:[], repairs:[] };
+  if(!raw || typeof raw !== 'object') return out;
+  if(Array.isArray(raw.products)){
+    raw.products.forEach(function(p){
+      if(!p || typeof p !== 'object' || !p.name) return;
+      var photos = (p.photos && typeof p.photos === 'object') ? p.photos : {};
+      out.products.push({
+        id: String(p.id || uid()),
+        name: String(p.name).slice(0, 80),
+        brand: BRANDS.indexOf(p.brand) >= 0 ? p.brand : '기타',
+        category: CATEGORIES[p.category] ? p.category : 'other',
+        basis: p.basis === 'manufacture' ? 'manufacture' : 'purchase',
+        purchaseDate: typeof p.purchaseDate === 'string' ? p.purchaseDate : '',
+        manufactureDate: typeof p.manufactureDate === 'string' ? p.manufactureDate : '',
+        warrantyMonths: Math.min(120, Math.max(1, Math.round(Number(p.warrantyMonths) || 12))),
+        price: (p.price == null || p.price === '' || isNaN(Number(p.price))) ? null : Math.max(0, Math.round(Number(p.price))),
+        serial: String(p.serial || '').slice(0, 100),
+        seller: String(p.seller || '').slice(0, 80),
+        photos: {
+          receipt: (typeof photos.receipt === 'string' && photos.receipt.indexOf('data:image/') === 0) ? photos.receipt : null,
+          label: (typeof photos.label === 'string' && photos.label.indexOf('data:image/') === 0) ? photos.label : null
+        },
+        sample: !!p.sample,
+        createdAt: p.createdAt || new Date().toISOString(),
+        updatedAt: p.updatedAt || new Date().toISOString()
+      });
+    });
+  }
+  if(Array.isArray(raw.repairs)){
+    var ids = {}; out.products.forEach(function(p){ ids[p.id] = true; });
+    raw.repairs.forEach(function(r){
+      if(!r || typeof r !== 'object' || !ids[r.productId] || !r.part) return;
+      out.repairs.push({
+        id: String(r.id || uid('r')),
+        productId: String(r.productId),
+        date: typeof r.date === 'string' ? r.date : toISO(today()),
+        part: String(r.part).slice(0, 80),
+        type: r.type === 'free' ? 'free' : 'paid',
+        cost: Math.max(0, Math.round(Number(r.cost) || 0)),
+        memo: String(r.memo || '').slice(0, 300),
+        sample: !!r.sample,
+        createdAt: r.createdAt || new Date().toISOString()
+      });
+    });
+  }
+  return out;
+}
+function lsLoad(){ try { var s = localStorage.getItem(LS_KEY); return s ? JSON.parse(s) : null; } catch(e){ return null; } }
+function lsSave(v){ localStorage.setItem(LS_KEY, JSON.stringify(v)); }
+
+function openIdb(){
+  return new Promise(function(res, rej){
+    if(!('indexedDB' in window) || !window.indexedDB) return rej(new Error('no-indexeddb'));
+    var req;
+    try { req = window.indexedDB.open(DB_NAME, 1); } catch(e){ return rej(e); }
+    req.onupgradeneeded = function(){ var db = req.result; if(!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE); };
+    req.onsuccess = function(){ res(req.result); };
+    req.onerror = function(){ rej(req.error || new Error('idb-open-error')); };
+    req.onblocked = function(){ rej(new Error('idb-blocked')); };
+  });
+}
+function makeIdbStore(db){
+  return {
+    kind:'indexeddb',
+    load: function(){ return new Promise(function(res, rej){ var tx = db.transaction(DB_STORE, 'readonly'); var rq = tx.objectStore(DB_STORE).get(DB_KEY); rq.onsuccess = function(){ res(rq.result || null); }; rq.onerror = function(){ rej(rq.error); }; }); },
+    save: function(val){ return new Promise(function(res, rej){ var tx = db.transaction(DB_STORE, 'readwrite'); tx.objectStore(DB_STORE).put(val, DB_KEY); tx.oncomplete = function(){ res(); }; tx.onerror = function(){ rej(tx.error); }; tx.onabort = function(){ rej(tx.error || new Error('idb-abort')); }; }); }
+  };
+}
+function makeLsStore(){
+  return {
+    kind:'localStorage',
+    load: function(){ return Promise.resolve(lsLoad()); },
+    save: function(val){ return new Promise(function(res, rej){ try { lsSave(val); res(); } catch(e){ rej(e); } }); }
+  };
+}
+function initStorage(){
+  return openIdb().then(function(db){
+    return makeIdbStore(db);
+  }).catch(function(){
+    return makeLsStore();
+  }).then(function(s){
+    store = s;
+    return store.load().catch(function(){ return null; });
+  }).then(function(existing){
+    if(!existing && store.kind === 'indexeddb'){ existing = lsLoad(); }
+    if(existing){ state = normalize(existing); return; }
+    state = { v:1, products: sampleProducts(), repairs: sampleRepairs() };
+    return persist().catch(function(){});
+  }).catch(function(){
+    store = makeLsStore();
+    var ex = lsLoad();
+    state = ex ? normalize(ex) : { v:1, products: sampleProducts(), repairs: sampleRepairs() };
+    return persist().catch(function(){});
+  });
+}
+function persist(){
+  if(!store) return Promise.resolve();
+  return store.save(clone(state)).catch(function(){
+    toast('저장하지 못했어요. 브라우저 저장 공간이 부족한지 확인해 주세요.');
+  });
+}
+
+/* ════════════ 계산 ════════════ */
+function basisStart(p){
+  if(p.basis === 'manufacture'){ var m = parseDate(p.manufactureDate); return m ? addMonths(m, 3) : null; }
+  var pd = parseDate(p.purchaseDate);
+  if(pd) return pd;
+  var mm = parseDate(p.manufactureDate);
+  return mm ? addMonths(mm, 3) : null;
+}
+function productInfo(p, now){
+  var start = basisStart(p);
+  if(!start) return null;
+  var months = Math.min(120, Math.max(1, Math.round(Number(p.warrantyMonths) || 12)));
+  var end = addMonths(start, months);
+  var daysLeft = diffDays(now, end);
+  var status = daysLeft < 0 ? 'expired' : (daysLeft <= 30 ? 'soon' : 'valid');
+  var totalDays = Math.max(1, diffDays(start, end));
+  var elapsed = Math.min(1, Math.max(0, diffDays(start, now) / totalDays));
+  var mfg = parseDate(p.manufactureDate);
+  var cat = CATEGORIES[p.category] || CATEGORIES.other;
+  var partsEnd = mfg ? addMonths(mfg, cat.partsYears * 12) : null;
+  var partsLeft = partsEnd ? diffDays(now, partsEnd) : null;
+  return { start:start, end:end, months:months, daysLeft:daysLeft, status:status, elapsed:elapsed, mfg:mfg, cat:cat, partsEnd:partsEnd, partsLeft:partsLeft };
+}
+function repairInfo(r, now){
+  var d = parseDate(r.date);
+  if(!d) return null;
+  var paid = r.type === 'paid';
+  var end = paid ? addMonths(d, 2) : null;
+  var daysLeft = end ? diffDays(now, end) : null;
+  return { date:d, end:end, daysLeft:daysLeft, paid:paid, active: paid && daysLeft >= 0 };
+}
+function ddayText(daysLeft){ return daysLeft === 0 ? 'D-DAY' : 'D-' + daysLeft; }
+
+/* ════════════ 렌더 ════════════ */
+var $ = function(id){ return document.getElementById(id); };
+var productList = $('productList'), productEmpty = $('productEmpty'), sampleNote = $('sampleNote');
+var guaranteeList = $('guaranteeList'), repairList = $('repairList'), repairEmpty = $('repairEmpty');
+
+function counts(now){
+  var c = { total:0, valid:0, soon:0, expired:0 };
+  state.products.forEach(function(p){
+    var info = productInfo(p, now); if(!info) return;
+    c.total++; c[info.status]++;
+  });
+  return c;
+}
+function renderStats(now){
+  var c = counts(now);
+  $('statTotal').textContent = c.total;
+  $('statValid').textContent = c.valid;
+  $('statSoon').textContent = c.soon;
+  $('statExpired').textContent = c.expired;
+  $('cntAll').textContent = c.total;
+  $('cntValid').textContent = c.valid;
+  $('cntSoon').textContent = c.soon;
+  $('cntExpired').textContent = c.expired;
+}
+function renderSampleNote(){
+  var n = state.products.filter(function(p){ return p.sample; }).length;
+  if(n > 0){
+    sampleNote.innerHTML = '<span class="sn-text">예시 보증서 ' + n + '개가 들어 있어요. 내 제품을 넣기 전에 화면을 둘러보세요.</span><button type="button" class="sn-btn" id="btnClearSamples">예시 지우기</button>';
+  } else {
+    sampleNote.innerHTML = '<span class="sn-text">처음 화면을 다시 보고 싶다면 예시 보증서 3개를 넣어 볼 수 있어요.</span><button type="button" class="sn-btn" id="btnRestoreSamples">예시 복원</button>';
+  }
+}
+function statusPill(info){
+  if(info.status === 'soon') return '<span class="pill pill-soon">' + (info.daysLeft === 0 ? '오늘 만료' : '임박 ' + ddayText(info.daysLeft)) + '</span>';
+  if(info.status === 'expired') return '<span class="pill pill-expired">만료됨</span>';
+  return '<span class="pill pill-ok">유효 ' + ddayText(info.daysLeft) + '</span>';
+}
+function productCard(p, now){
+  var info = productInfo(p, now); if(!info) return '';
+  var cat = info.cat;
+  var meta = [p.brand, cat.label];
+  if(p.price != null) meta.push(fmtWon(p.price));
+  var pills = statusPill(info) + (p.sample ? '<span class="pill pill-sample">예시</span>' : '');
+  var wVal, wSub;
+  if(info.status === 'expired'){
+    wVal = '<span class="w-value is-expired">' + fmtDot(info.end) + ' 만료</span>';
+    wSub = '<span class="w-sub">' + (-info.daysLeft) + '일 지남</span>';
+  } else {
+    wVal = '<span class="w-value">' + fmtDot(info.end) + '까지</span>';
+    wSub = '<span class="w-sub">' + (info.daysLeft === 0 ? '오늘이 마지막 날' : info.daysLeft + '일 남음') + '</span>';
+  }
+  var basisNote = p.basis === 'manufacture'
+    ? '제조일 ' + fmtDot(info.mfg) + ' + 3개월 기산'
+    : '구입일 ' + fmtDot(info.start) + ' 기산';
+  var parts = '';
+  if(info.partsEnd){
+    var pState = info.partsLeft < 0 ? ' (보유기간 지남)' : '';
+    parts = '<div class="w-row"><span class="w-label">부품보유 ' + cat.partsYears + '년</span><span class="w-value' + (info.partsLeft < 0 ? ' is-expired' : '') + '">' + fmtDot(info.partsEnd) + '까지' + pState + '</span></div>';
+  } else {
+    parts = '<div class="w-row"><span class="w-label">부품보유 ' + cat.partsYears + '년</span><span class="w-value is-expired">제조일을 넣으면 계산</span></div>';
+  }
+  var thumbs = '';
+  if(p.photos && (p.photos.receipt || p.photos.label)){
+    thumbs = '<div class="thumbs">';
+    if(p.photos.receipt) thumbs += '<button type="button" class="thumb" data-act="photo" data-kind="receipt" aria-label="' + esc(p.name) + ' 영수증 사진 크게 보기"><img src="' + p.photos.receipt + '" alt=""><span>영수증</span></button>';
+    if(p.photos.label) thumbs += '<button type="button" class="thumb" data-act="photo" data-kind="label" aria-label="' + esc(p.name) + ' 정격라벨 사진 크게 보기"><img src="' + p.photos.label + '" alt=""><span>정격라벨</span></button>';
+    thumbs += '</div>';
+  }
+  var icsDisabled = info.status === 'expired';
+  return '<article class="product" data-id="' + esc(p.id) + '">' +
+    '<div class="p-head"><div class="p-title"><h3 class="p-name">' + esc(p.name) + '</h3><p class="p-meta">' + esc(meta.join(' · ')) + '</p></div><div class="pills">' + pills + '</div></div>' +
+    '<div class="p-body">' +
+      '<div><div class="w-row"><span class="w-label">무상보증</span>' + wVal + '</div>' +
+      '<div class="bar' + (info.status === 'expired' ? ' is-expired' : '') + '" role="img" aria-label="보증 기간 중 ' + Math.round(info.elapsed * 100) + '% 지남"><i style="width:' + Math.round(info.elapsed * 100) + '%"></i></div>' +
+      '<div class="w-basis"><span class="w-sub">' + esc(basisNote) + '</span>' + wSub + '</div></div>' +
+      parts +
+      (p.serial || p.seller ? '<div class="w-sub">' + esc([p.serial ? '시리얼 ' + p.serial : '', p.seller ? '구매처 ' + p.seller : ''].filter(Boolean).join(' · ')) + '</div>' : '') +
+      thumbs +
+    '</div>' +
+    '<div class="p-actions">' +
+      '<button type="button" class="btn btn-sub" data-act="edit" aria-label="' + esc(p.name) + ' 수정">수정</button>' +
+      '<button type="button" class="btn btn-sub" data-act="ics" aria-label="' + esc(p.name) + ' 캘린더 알림 파일 내려받기"' + (icsDisabled ? ' disabled title="이미 만료된 보증서예요"' : '') + '>캘린더 알림</button>' +
+      '<button type="button" class="btn btn-sub" data-act="repair" aria-label="' + esc(p.name) + ' 수리 기록 추가">수리 기록</button>' +
+      '<button type="button" class="btn btn-sub btn-del" data-act="delete" aria-label="' + esc(p.name) + ' 삭제">삭제</button>' +
+    '</div>' +
+  '</article>';
+}
+function renderProducts(now){
+  var all = state.products.map(function(p){ return { p:p, info:productInfo(p, now) }; }).filter(function(x){ return x.info; });
+  var order = { soon:0, valid:1, expired:2 };
+  all.sort(function(a, b){ var o = order[a.info.status] - order[b.info.status]; if(o !== 0) return o; if(a.info.status === 'expired') return b.info.end - a.info.end; return a.info.end - b.info.end; });
+  var q = query.trim().toLowerCase();
+  var list = all.filter(function(x){
+    if(filter !== 'all' && x.info.status !== filter) return false;
+    if(!q) return true;
+    var p = x.p;
+    var hay = [p.name, p.brand, p.serial, p.seller, x.info.cat.label].join(' ').toLowerCase();
+    return hay.indexOf(q) >= 0;
+  });
+  productList.innerHTML = list.map(function(x){ return productCard(x.p, now); }).join('');
+  var hasAny = state.products.length > 0;
+  if(list.length === 0){
+    productEmpty.hidden = false;
+    $('emptyTitleText').textContent = hasAny ? '조건에 맞는 보증서가 없어요' : '아직 등록한 보증서가 없어요';
+    $('emptyText').textContent = hasAny ? '검색어를 지우거나 다른 필터를 눌러 보세요.' : '제품명과 구입일만 넣으면 무상보증 만료일과 부품보유기간을 계산해 드려요.';
+    $('emptyAdd').textContent = hasAny ? '새 보증서 추가하기' : '첫 보증서 추가하기';
+  } else {
+    productEmpty.hidden = true;
+  }
+}
+function renderGuarantees(now){
+  var active = [];
+  state.repairs.forEach(function(r){
+    var info = repairInfo(r, now); if(!info || !info.active) return;
+    var p = state.products.find(function(x){ return x.id === r.productId; });
+    active.push({ r:r, info:info, p:p });
+  });
+  active.sort(function(a, b){ return a.info.daysLeft - b.info.daysLeft; });
+  if(active.length === 0){
+    guaranteeList.innerHTML = '<p class="g-empty">지금 챙길 2개월 무상 재수리 보증은 없어요. 유상수리를 기록하면 여기에 D-day와 남은 기간이 나타납니다.</p>';
+    return;
+  }
+  guaranteeList.innerHTML = active.map(function(x){
+    var r = x.r, info = x.info, p = x.p;
+    var total = Math.max(1, diffDays(info.date, info.end));
+    var passed = Math.min(total, Math.max(0, diffDays(info.date, now)));
+    var pct = Math.round(passed / total * 100);
+    var label = info.daysLeft === 0 ? 'D-DAY' : 'D-' + info.daysLeft;
+    return '<article class="guard" data-repair="' + esc(r.id) + '">' +
+      '<div class="g-head"><div><p class="g-prod">' + esc(p ? p.name : '제품') + '</p><h3 class="g-part">' + esc(r.part) + '</h3></div><span class="g-dday">' + label + '</span></div>' +
+      '<div class="bar" role="img" aria-label="2개월 중 ' + pct + '% 지남"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="g-bar-label"><span>' + fmtDot(info.date) + ' 유상수리</span><span>' + fmtDot(info.end) + '까지</span></div>' +
+      '<p class="g-meta">수리비 ' + fmtWon(r.cost) + ' · ' + (info.daysLeft === 0 ? '오늘이 2개월 보증 마지막 날' : info.daysLeft + '일 남음') + '</p>' +
+      '<p class="g-note">같은 부위에 종전과 같은 고장이 다시 나면 무상으로 다시 고치고, 수리가 불가능하면 받은 수리비 <strong>' + fmtWon(r.cost) + '</strong>을 돌려받을 수 있어요.</p>' +
+    '</article>';
+  }).join('');
+}
+function repairCard(r, p, now){
+  var info = repairInfo(r, now);
+  var typePill = r.type === 'paid' ? '<span class="pill pill-paid">유상 ' + fmtWon(r.cost) + '</span>' : '<span class="pill pill-free">무상</span>';
+  var guar = '';
+  if(r.type === 'paid' && info){
+    if(info.active){
+      guar = '<p class="r-guar">2개월 무상 재수리 보증 · ' + fmtDot(info.end) + '까지 (' + (info.daysLeft === 0 ? '오늘까지' : 'D-' + info.daysLeft) + ')</p>';
+    } else {
+      guar = '<p class="r-guar is-over">2개월 무상 재수리 보증 기간 지남 · ' + fmtDot(info.end) + '까지였음</p>';
+    }
+  }
+  return '<article class="repair" data-id="' + esc(r.id) + '">' +
+    '<div class="r-main">' +
+      '<div class="r-top"><span class="r-date">' + (info ? fmtDot(info.date) : esc(r.date)) + '</span>' + typePill + (r.sample ? '<span class="pill pill-sample">예시</span>' : '') + '</div>' +
+      '<h3 class="r-part">' + esc(r.part) + '</h3>' +
+      '<p class="r-prod">' + esc(p ? p.name : '') + '</p>' +
+      (r.memo ? '<p class="r-memo">' + esc(r.memo) + '</p>' : '') +
+      guar +
+    '</div>' +
+    '<button type="button" class="icon-btn" data-repair-del aria-label="' + esc(r.part) + ' 수리 기록 삭제"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9.5 7V5h5v2M6.5 7l.8 12.2a1.5 1.5 0 0 0 1.5 1.3h6.4a1.5 1.5 0 0 0 1.5-1.3L18.5 7M10 11v5M14 11v5"/></svg></button>' +
+  '</article>';
+}
+function renderRepairs(now){
+  var sel = $('repairFilter');
+  var prev = repairFilter;
+  var opts = '<option value="all">전체 제품 (' + state.repairs.length + '건)</option>';
+  state.products.forEach(function(p){
+    var n = state.repairs.filter(function(r){ return r.productId === p.id; }).length;
+    opts += '<option value="' + esc(p.id) + '">' + esc(p.name) + ' (' + n + '건)</option>';
+  });
+  sel.innerHTML = opts;
+  if(prev !== 'all' && !state.products.some(function(p){ return p.id === prev; })) prev = 'all';
+  repairFilter = prev;
+  sel.value = prev;
+
+  var rows = state.repairs.filter(function(r){ return repairFilter === 'all' || r.productId === repairFilter; });
+  rows.sort(function(a, b){ return (b.date || '').localeCompare(a.date || ''); });
+  repairList.innerHTML = rows.map(function(r){
+    var p = state.products.find(function(x){ return x.id === r.productId; });
+    return repairCard(r, p, now);
+  }).join('');
+  if(rows.length === 0){
+    repairEmpty.hidden = false;
+    if(state.products.length === 0){
+      $('repairEmptyTitleText').textContent = '먼저 보증서를 등록해 주세요';
+      $('repairEmptyText').textContent = '「내 보증서」 화면에서 제품을 추가하면 그 제품의 수리 기록을 여기에 남길 수 있어요.';
+    } else {
+      $('repairEmptyTitleText').textContent = '아직 수리 기록이 없어요';
+      $('repairEmptyText').textContent = '유상수리를 받았다면 기록해 두세요. 2개월 안에 같은 부위가 또 고장 나면 무상 재수리 대상인지 바로 보여 드려요.';
+    }
+  } else {
+    repairEmpty.hidden = true;
+  }
+}
+function renderCenters(){
+  $('centerGrid').innerHTML = CENTERS.map(function(c){
+    var telHref = 'tel:' + c.tel.replace(/[^0-9+]/g, '');
+    return '<article class="center">' +
+      '<div class="c-top"><h3 class="c-brand">' + esc(c.name) + '</h3><span class="c-note">' + esc(c.note) + '</span></div>' +
+      '<p class="c-tel">' + esc(c.tel) + '</p>' +
+      '<div class="c-actions">' +
+        '<a class="btn btn-primary" href="' + telHref + '" aria-label="' + esc(c.name) + ' ' + esc(c.tel) + '로 전화 걸기">' +
+          '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>전화 걸기</a>' +
+        '<a class="btn btn-sub" href="' + esc(c.url) + '" target="_blank" rel="noopener" aria-label="' + esc(c.name) + ' 홈페이지 열기">홈페이지</a>' +
+      '</div>' +
+    '</article>';
+  }).join('');
+  $('ruleTbody').innerHTML = RULES.map(function(r){ return '<tr><td>' + esc(r[0]) + '</td><td class="num" data-label="무상보증">' + esc(r[1]) + '</td><td class="num" data-label="부품보유">' + esc(r[2]) + '</td></tr>'; }).join('');
+  $('lostSteps').innerHTML = LOST_STEPS.map(function(s){ return '<li><div><h3>' + esc(s[0]) + '</h3><p>' + esc(s[1]) + '</p></div></li>'; }).join('');
+}
+function evidenceDialogHtml(ev){
+  return '<p class="ev-cite">' + esc(ev.cite) + '</p>' +
+    '<div class="ev-block"><h3>논문·자료가 보여 준 것</h3><ul>' + ev.points.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>' +
+    '<div class="ev-block"><h3>이 앱에 반영한 점</h3><p>' + esc(ev.apply) + '</p></div>' +
+    '<div class="ev-block"><h3>원문</h3><a class="ev-link" href="' + esc(ev.url) + '" target="_blank" rel="noopener">' + esc(ev.url) + '</a></div>';
+}
+function renderEvidence(){
+  var keys = ['riley2019','berge2023','lee2022'];
+  $('paperGrid').innerHTML = keys.map(function(k){
+    var ev = EVIDENCE[k];
+    return '<article class="paper"><p class="paper-meta">' + esc(ev.meta) + '</p><h3 class="paper-title">' + esc(ev.title) + '</h3>' +
+      '<p class="paper-find">' + esc(ev.points[ev.points.length - 1]) + '</p>' +
+      '<button type="button" class="btn btn-sub" data-evidence="' + k + '">자세히 보기</button></article>';
+  }).join('');
+  $('lawGrid').innerHTML = '<article class="paper"><p class="paper-meta">' + esc(EVIDENCE.ftc2025.meta) + '</p><h3 class="paper-title">' + esc(EVIDENCE.ftc2025.title) + '</h3>' +
+    '<p class="paper-find">' + esc(EVIDENCE.ftc2025.points[0]) + '</p>' +
+    '<button type="button" class="btn btn-sub" data-evidence="ftc2025">자세히 보기</button></article>';
+  $('ossGrid').innerHTML = ['keeply','warrantyTracker'].map(function(k){
+    var ev = EVIDENCE[k];
+    return '<article class="paper"><p class="paper-meta">' + esc(ev.meta) + '</p><h3 class="paper-title">' + esc(ev.title) + '</h3>' +
+      '<p class="paper-find">' + esc(ev.points[0]) + '</p>' +
+      '<div class="linkrow"><button type="button" class="btn btn-sub" data-evidence="' + k + '">자세히 보기</button><a href="' + esc(ev.url) + '" target="_blank" rel="noopener">GitHub에서 보기</a></div></article>';
+  }).join('');
+  var sn = $('storageNote');
+  if(store && store.kind === 'localStorage'){
+    sn.textContent = '모든 기록과 사진은 이 기기의 브라우저(localStorage)에만 저장되고 서버로 보내지 않아요. 회원가입도 광고도 없습니다.';
+  }
+}
+function renderAll(){
+  var now = today();
+  renderStats(now);
+  renderSampleNote();
+  renderProducts(now);
+  renderGuarantees(now);
+  renderRepairs(now);
+  renderEvidence();
+}
+
+/* ════════════ 탭 전환 ════════════ */
+var TABS = ['warranty','repairs','centers','evidence'];
+function switchTab(name, opts){
+  if(TABS.indexOf(name) < 0) name = 'warranty';
+  Array.prototype.forEach.call(document.querySelectorAll('.panel'), function(sec){ sec.hidden = sec.getAttribute('data-panel') !== name; });
+  Array.prototype.forEach.call(document.querySelectorAll('.tabbtn[data-tab]'), function(b){
+    if(b.getAttribute('data-tab') === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  try { history.replaceState(null, '', '#' + name); } catch(e){}
+  if(!opts || !opts.noScroll) window.scrollTo(0, 0);
+}
+
+/* ════════════ 토스트·확인 ════════════ */
+var toastTimer = null;
+function toast(msg){
+  var t = $('toast');
+  t.textContent = msg; t.hidden = false;
+  requestAnimationFrame(function(){ t.classList.add('show'); });
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); setTimeout(function(){ t.hidden = true; }, 260); }, 2800);
+}
+var confirmHandler = null;
+function askConfirm(cfg){
+  $('confirmTitle').textContent = cfg.title;
+  $('confirmBody').textContent = cfg.body;
+  var ok = $('confirmOk');
+  ok.textContent = cfg.okLabel || '확인';
+  ok.className = 'btn ' + (cfg.danger ? 'btn-danger' : 'btn-primary');
+  confirmHandler = cfg.onOk;
+  $('confirmDialog').showModal();
+}
+$('confirmCancel').addEventListener('click', function(){ $('confirmDialog').close(); });
+$('confirmDialog').addEventListener('close', function(){ confirmHandler = null; });
+$('confirmOk').addEventListener('click', function(){
+  var h = confirmHandler; $('confirmDialog').close(); if(typeof h === 'function') h();
+});
+
+/* ════════════ 제품 다이얼로그 ════════════ */
+var productDialog = $('productDialog'), repairDialog = $('repairDialog'), photoDialog = $('photoDialog'), evidenceDialog = $('evidenceDialog');
+var editingId = null, pendingPhotos = { receipt:null, label:null }, warrantyMode = 12;
+
+function currentBasis(){ var el = document.querySelector('input[name="basis"]:checked'); return el ? el.value : 'purchase'; }
+function setBasis(v){
+  var el = document.querySelector('input[name="basis"][value="' + v + '"]');
+  if(el) el.checked = true;
+  applyBasisUi();
+}
+function applyBasisUi(){
+  var m = currentBasis() === 'manufacture';
+  $('purchaseField').hidden = m;
+  $('mfgLabel').innerHTML = m ? '제조일<span class="req">필수</span>' : '제조일<span class="opt">선택 · 부품보유기간 계산용</span>';
+  $('basisHint').textContent = m
+    ? '제조일은 정격라벨 스티커에서 확인하세요. 제조일부터 3개월이 지난 날부터 무상보증 기간을 셉니다.'
+    : '영수증이 있으면 구입일부터 무상보증 기간을 셉니다. 영수증이 없다면 위에서 “제조일 + 3개월”을 고르세요.';
+  updateCalcHint();
+}
+function updateCatHint(){
+  var cat = CATEGORIES[$('fCat').value] || CATEGORIES.other;
+  var extra = $('fCat').value === 'other' ? ' 별도 기간이 정해지지 않은 품목이라 공정위 기준 5년으로 계산해요.' : '';
+  $('catHint').textContent = '공정위 기준 부품보유기간 ' + cat.partsYears + '년 (' + cat.partsWhy + ').' + extra + ' 무상보증은 1년으로 채워 두었으니 품질보증서에 적힌 기간으로 바꿔 주세요.';
+}
+function syncWarrantyButtons(){
+  Array.prototype.forEach.call(document.querySelectorAll('#productDialog .segbtn[data-months]'), function(b){
+    var v = b.getAttribute('data-months');
+    var on = (v === 'custom') ? (warrantyMode === 'custom') : (warrantyMode !== 'custom' && Number(v) === warrantyMode);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  $('customMonthsWrap').hidden = warrantyMode !== 'custom';
+}
+function getWarrantyMonths(){
+  if(warrantyMode !== 'custom') return warrantyMode;
+  var m = parseInt($('fMonths').value, 10);
+  return (m >= 1 && m <= 120) ? m : null;
+}
+function updateCalcHint(){
+  var h = $('mfgCalcHint'), txt = '';
+  var months = getWarrantyMonths();
+  if(currentBasis() === 'manufacture'){
+    var mfg = parseDate($('fMfgDate').value);
+    if(mfg && months){
+      var start = addMonths(mfg, 3), end = addMonths(start, months);
+      txt = '제조일 ' + fmtDot(mfg) + ' + 3개월 = ' + fmtDot(start) + '부터 기산 → 무상보증 ' + fmtDot(end) + '까지.';
+    } else if(!mfg){
+      txt = '제조일을 고르면 기산일과 만료일을 바로 계산해 드려요.';
+    }
+  } else {
+    var pd = parseDate($('fPurchaseDate').value);
+    if(pd && months){
+      var e2 = addMonths(pd, months);
+      txt = '구입일 ' + fmtDot(pd) + '부터 기산 → 무상보증 ' + fmtDot(e2) + '까지.';
+    }
+  }
+  var mfg2 = parseDate($('fMfgDate').value);
+  if(mfg2){
+    var cat = CATEGORIES[$('fCat').value] || CATEGORIES.other;
+    var pe = addMonths(mfg2, cat.partsYears * 12);
+    txt += (txt ? ' ' : '') + '부품보유기간은 ' + fmtDot(pe) + '까지예요.';
+  }
+  h.textContent = txt;
+}
+function renderPhotoPreviews(){
+  ['receipt','label'].forEach(function(kind){
+    var box = $(kind === 'receipt' ? 'pvReceipt' : 'pvLabel');
+    var rmBtn = document.querySelector('[data-photo-remove="' + kind + '"]');
+    var lbl = $(kind === 'receipt' ? 'lblReceipt' : 'lblLabel');
+    var src = pendingPhotos[kind];
+    if(src){
+      box.innerHTML = '';
+      var img = document.createElement('img'); img.src = src; img.alt = '';
+      box.appendChild(img);
+      rmBtn.hidden = false;
+      lbl.textContent = '사진 바꾸기';
+    } else {
+      box.textContent = kind === 'receipt' ? '영수증 사진 없음' : '정격라벨 사진 없음';
+      rmBtn.hidden = true;
+      lbl.textContent = kind === 'receipt' ? '영수증 사진 고르기' : '정격라벨 사진 고르기';
+    }
+  });
+}
+function showErr(id, on){ $(id).hidden = !on; }
+function openProductDialog(id){
+  editingId = id || null;
+  var p = id ? state.products.find(function(x){ return x.id === id; }) : null;
+  $('pdTitle').textContent = p ? '보증서 수정' : '제품 추가';
+  $('pdSave').textContent = p ? '수정 저장' : '저장하기';
+  $('fName').value = p ? p.name : '';
+  $('fBrand').value = p ? (BRANDS.indexOf(p.brand) >= 0 ? p.brand : '기타') : '삼성';
+  $('fCat').value = p ? p.category : 'tv';
+  setBasis(p ? p.basis : 'purchase');
+  $('fPurchaseDate').value = p && p.purchaseDate ? p.purchaseDate : '';
+  $('fMfgDate').value = p && p.manufactureDate ? p.manufactureDate : '';
+  var months = p ? p.warrantyMonths : 12;
+  if(months === 12 || months === 24 || months === 36){ warrantyMode = months; } else { warrantyMode = 'custom'; $('fMonths').value = months; }
+  syncWarrantyButtons();
+  $('fPrice').value = p && p.price != null ? p.price : '';
+  $('fSerial').value = p ? (p.serial || '') : '';
+  $('fSeller').value = p ? (p.seller || '') : '';
+  pendingPhotos = { receipt: p && p.photos ? p.photos.receipt || null : null, label: p && p.photos ? p.photos.label || null : null };
+  renderPhotoPreviews();
+  ['fNameErr','purchaseErr','mfgErr','monthsErr'].forEach(function(e){ showErr(e, false); });
+  $('fReceipt').value = ''; $('fLabel').value = '';
+  updateCatHint(); applyBasisUi();
+  productDialog.showModal();
+  setTimeout(function(){ try { $('fName').focus(); } catch(e){} }, 30);
+}
+$('btnAddProduct').addEventListener('click', function(){ openProductDialog(null); });
+$('emptyAdd').addEventListener('click', function(){ openProductDialog(null); });
+$('pdClose').addEventListener('click', function(){ productDialog.close(); });
+$('pdCancel').addEventListener('click', function(){ productDialog.close(); });
+productDialog.addEventListener('click', function(e){ if(e.target === productDialog) productDialog.close(); });
+$('fCat').addEventListener('change', function(){
+  warrantyMode = 12; syncWarrantyButtons();
+  updateCatHint(); updateCalcHint();
+});
+Array.prototype.forEach.call(document.querySelectorAll('input[name="basis"]'), function(r){ r.addEventListener('change', applyBasisUi); });
+$('fPurchaseDate').addEventListener('input', updateCalcHint);
+$('fPurchaseDate').addEventListener('change', updateCalcHint);
+$('fMfgDate').addEventListener('input', updateCalcHint);
+$('fMfgDate').addEventListener('change', updateCalcHint);
+Array.prototype.forEach.call(document.querySelectorAll('#productDialog .segbtn[data-months]'), function(b){
+  b.addEventListener('click', function(){
+    var v = b.getAttribute('data-months');
+    warrantyMode = (v === 'custom') ? 'custom' : Number(v);
+    if(warrantyMode === 'custom'){ var cur = b.getAttribute('data-last') || '12'; if(!$('fMonths').value) $('fMonths').value = cur; }
+    syncWarrantyButtons(); updateCalcHint();
+  });
+});
+$('fMonths').addEventListener('input', function(){ showErr('monthsErr', false); updateCalcHint(); });
+
+function handlePhotoFile(kind, file){
+  if(!file) return;
+  if(!/^image\//.test(file.type || '')){ toast('이미지 파일만 넣을 수 있어요.'); return; }
+  var reader = new FileReader();
+  reader.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      try {
+        var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        if(!w || !h){ toast('사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.'); return; }
+        var MAXSIDE = 1280, scale = Math.min(1, MAXSIDE / Math.max(w, h));
+        var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+        var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+        var ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch); ctx.drawImage(img, 0, 0, cw, ch);
+        var out;
+        try { out = c.toDataURL('image/jpeg', 0.82); } catch(e){ out = reader.result; }
+        pendingPhotos[kind] = out;
+        renderPhotoPreviews();
+      } catch(e){ toast('사진을 줄이지 못했어요. 다른 사진으로 다시 시도해 주세요.'); }
+    };
+    img.onerror = function(){ toast('사진을 읽지 못했어요. 다른 사진으로 다시 시도해 주세요.'); };
+    img.src = reader.result;
+  };
+  reader.onerror = function(){ toast('사진을 읽지 못했어요. 다시 시도해 주세요.'); };
+  reader.readAsDataURL(file);
+}
+$('fReceipt').addEventListener('change', function(e){ handlePhotoFile('receipt', e.target.files && e.target.files[0]); e.target.value = ''; });
+$('fLabel').addEventListener('change', function(e){ handlePhotoFile('label', e.target.files && e.target.files[0]); e.target.value = ''; });
+Array.prototype.forEach.call(document.querySelectorAll('[data-photo-remove]'), function(b){
+  b.addEventListener('click', function(){ pendingPhotos[b.getAttribute('data-photo-remove')] = null; renderPhotoPreviews(); });
+});
+
+$('productForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var ok = true;
+  var name = $('fName').value.trim();
+  if(!name){ showErr('fNameErr', true); ok = false; } else showErr('fNameErr', false);
+  var basis = currentBasis();
+  var purchaseDate = $('fPurchaseDate').value;
+  var mfgDate = $('fMfgDate').value;
+  if(basis === 'purchase' && !purchaseDate){ showErr('purchaseErr', true); ok = false; } else showErr('purchaseErr', false);
+  if(basis === 'manufacture' && !mfgDate){ showErr('mfgErr', true); ok = false; } else showErr('mfgErr', false);
+  var months = getWarrantyMonths();
+  if(months == null){ showErr('monthsErr', true); ok = false; } else showErr('monthsErr', false);
+  if(!ok){
+    var target = !$('fNameErr').hidden ? $('fName') : (!$('purchaseErr').hidden ? $('fPurchaseDate') : (!$('mfgErr').hidden ? $('fMfgDate') : $('fMonths')));
+    target.focus();
+    return;
+  }
+  var existing = editingId ? state.products.find(function(x){ return x.id === editingId; }) : null;
+  var priceRaw = $('fPrice').value.trim();
+  var price = priceRaw === '' ? null : Math.max(0, Math.round(Number(priceRaw)));
+  if(price != null && isNaN(price)) price = null;
+  var nowIso = new Date().toISOString();
+  var obj = {
+    id: existing ? existing.id : uid('p'),
+    name: name,
+    brand: $('fBrand').value,
+    category: $('fCat').value,
+    basis: basis,
+    purchaseDate: basis === 'purchase' ? purchaseDate : '',
+    manufactureDate: mfgDate || '',
+    warrantyMonths: months,
+    price: price,
+    serial: $('fSerial').value.trim(),
+    seller: $('fSeller').value.trim(),
+    photos: { receipt: pendingPhotos.receipt || null, label: pendingPhotos.label || null },
+    sample: existing ? !!existing.sample : false,
+    createdAt: existing ? existing.createdAt : nowIso,
+    updatedAt: nowIso
+  };
+  if(existing){ state.products = state.products.map(function(x){ return x.id === existing.id ? obj : x; }); }
+  else { state.products.push(obj); }
+  persist().then(function(){
+    productDialog.close();
+    renderAll();
+    toast(existing ? '보증서를 수정했어요.' : '보증서를 저장했어요.');
+  });
+});
+
+/* ════════════ 목록 이벤트 ════════════ */
+productList.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-act]'); if(!btn) return;
+  var card = btn.closest('.product'); if(!card) return;
+  var id = card.getAttribute('data-id');
+  var act = btn.getAttribute('data-act');
+  if(act === 'edit') openProductDialog(id);
+  else if(act === 'ics') downloadIcs(id);
+  else if(act === 'repair') openRepairDialog(id);
+  else if(act === 'delete') askDeleteProduct(id);
+  else if(act === 'photo') openPhoto(id, btn.getAttribute('data-kind'));
+});
+sampleNote.addEventListener('click', function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  if(b.id === 'btnClearSamples'){
+    state.products = state.products.filter(function(p){ return !p.sample; });
+    state.repairs = state.repairs.filter(function(r){ return !r.sample; });
+    persist().then(function(){ renderAll(); toast('예시 보증서를 지웠어요. 필요하면 “예시 복원”으로 다시 넣을 수 있어요.'); });
+  } else if(b.id === 'btnRestoreSamples'){
+    var added = 0;
+    sampleProducts().forEach(function(sp){
+      if(!state.products.some(function(p){ return p.id === sp.id; })){ state.products.push(clone(sp)); added++; }
+    });
+    sampleRepairs().forEach(function(sr){
+      if(state.products.some(function(p){ return p.id === sr.productId; }) && !state.repairs.some(function(r){ return r.id === sr.id; })){ state.repairs.push(clone(sr)); added++; }
+    });
+    persist().then(function(){ renderAll(); toast(added ? '예시 보증서를 다시 넣었어요.' : '예시는 이미 들어 있어요.'); });
+  }
+});
+Array.prototype.forEach.call(document.querySelectorAll('.chip[data-filter]'), function(ch){
+  ch.addEventListener('click', function(){
+    filter = ch.getAttribute('data-filter');
+    Array.prototype.forEach.call(document.querySelectorAll('.chip[data-filter]'), function(c){ c.setAttribute('aria-pressed', c === ch ? 'true' : 'false'); });
+    renderProducts(today());
+  });
+});
+$('searchInput').addEventListener('input', function(e){ query = e.target.value; renderProducts(today()); });
+
+function askDeleteProduct(id){
+  var p = state.products.find(function(x){ return x.id === id; }); if(!p) return;
+  var rc = state.repairs.filter(function(r){ return r.productId === id; }).length;
+  askConfirm({
+    title:'이 보증서를 삭제할까요?',
+    body:'「' + p.name + '」' + (rc ? '과 수리 기록 ' + rc + '건' : '') + ', 영수증 사진이 함께 지워집니다. 되돌릴 수 없어요.',
+    okLabel:'삭제', danger:true,
+    onOk:function(){
+      state.products = state.products.filter(function(x){ return x.id !== id; });
+      state.repairs = state.repairs.filter(function(r){ return r.productId !== id; });
+      persist().then(function(){ renderAll(); toast('보증서를 삭제했어요.'); });
+    }
+  });
+}
+
+/* 사진 크게 보기 */
+function openPhoto(id, kind){
+  var p = state.products.find(function(x){ return x.id === id; }); if(!p || !p.photos) return;
+  var src = kind === 'label' ? p.photos.label : p.photos.receipt; if(!src) return;
+  $('photoBig').src = src;
+  $('photoBig').alt = p.name + (kind === 'label' ? ' 정격라벨 사진' : ' 영수증 사진');
+  $('photoCap').textContent = p.name + ' · ' + (kind === 'label' ? '정격라벨' : '영수증');
+  photoDialog.showModal();
+}
+$('photoClose').addEventListener('click', function(){ photoDialog.close(); });
+photoDialog.addEventListener('click', function(e){ if(e.target === photoDialog) photoDialog.close(); });
+
+/* ════════════ .ics 내보내기 ════════════ */
+function icsEsc(s){ return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+function icsStampUTC(d){ return d.getUTCFullYear() + pad2(d.getUTCMonth()+1) + pad2(d.getUTCDate()) + 'T' + pad2(d.getUTCHours()) + pad2(d.getUTCMinutes()) + pad2(d.getUTCSeconds()) + 'Z'; }
+function buildIcs(p){
+  var now = today();
+  var info = productInfo(p, now); if(!info || info.status === 'expired') return null;
+  var stamp = icsStampUTC(new Date());
+  var defs = [ { days:30, label:'만료 30일 전' }, { days:7, label:'만료 7일 전' }, { days:0, label:'만료일' } ];
+  var events = [];
+  defs.forEach(function(def){
+    var d = addDays(info.end, -def.days);
+    if(diffDays(now, d) < 0) return;
+    events.push({ date:d, days:def.days, label:def.label });
+  });
+  if(!events.length) return null;
+  var lines = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//House On//Warranty Keeper//KO', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:보증서 & A/S 알리미'
+  ];
+  events.forEach(function(ev){
+    var ds = toISO(ev.date).replace(/-/g, '');
+    var de = toISO(addDays(ev.date, 1)).replace(/-/g, '');
+    var summary = '무상보증 ' + ev.label + ' · ' + p.name;
+    var desc = '무상보증 만료일 ' + fmtDot(info.end) + ' (' + (p.brand || '') + ' ' + p.name + ')' + (p.serial ? ' · 시리얼 ' + p.serial : '');
+    lines.push('BEGIN:VEVENT');
+    lines.push('UID:warranty-' + p.id + '-d' + ev.days + '@warranty-keeper');
+    lines.push('DTSTAMP:' + stamp);
+    lines.push('DTSTART;VALUE=DATE:' + ds);
+    lines.push('DTEND;VALUE=DATE:' + de);
+    lines.push('SUMMARY:' + icsEsc(summary));
+    lines.push('DESCRIPTION:' + icsEsc(desc));
+    lines.push('BEGIN:VALARM');
+    lines.push('TRIGGER:-PT9H');
+    lines.push('ACTION:DISPLAY');
+    lines.push('DESCRIPTION:' + icsEsc(summary));
+    lines.push('END:VALARM');
+    lines.push('END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  return lines.join('\r\n') + '\r\n';
+}
+function safeFileName(s){ return String(s).replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim().slice(0, 40) || '보증서'; }
+function downloadBlob(filename, content, mime){
+  var blob = new Blob([content], { type: mime });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = filename; a.style.display = 'none';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 1500);
+}
+function downloadIcs(id){
+  var p = state.products.find(function(x){ return x.id === id; }); if(!p) return;
+  var ics = buildIcs(p);
+  if(!ics){ toast('이미 만료된 보증서라 알림을 만들 수 없어요.'); return; }
+  downloadBlob('보증서-알림-' + safeFileName(p.name) + '.ics', ics, 'text/calendar;charset=utf-8');
+  toast('캘린더 알림 파일(.ics)을 내려받았어요. 파일을 열면 캘린더에 추가돼요.');
+}
+
+/* ════════════ 수리 기록 ════════════ */
+function currentRepairType(){ var el = document.querySelector('input[name="rtype"]:checked'); return el ? el.value : 'paid'; }
+function applyRepairTypeUi(){
+  var paid = currentRepairType() === 'paid';
+  $('rCost').disabled = !paid;
+  if(!paid){ $('rCost').value = ''; }
+  $('rCostOpt').textContent = paid ? '유상 수리 필수' : '무상 수리는 0원';
+  showErr('rCostErr', false);
+}
+function openRepairDialog(productId){
+  if(state.products.length === 0){ toast('먼저 「내 보증서」에서 제품을 추가해 주세요.'); switchTab('warranty'); return; }
+  var sel = $('rProduct');
+  sel.innerHTML = state.products.map(function(p){ return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>'; }).join('');
+  sel.value = productId && state.products.some(function(p){ return p.id === productId; }) ? productId : state.products[0].id;
+  $('rDate').value = toISO(today());
+  $('rPart').value = ''; $('rCost').value = ''; $('rMemo').value = '';
+  var paidEl = document.querySelector('input[name="rtype"][value="paid"]'); if(paidEl) paidEl.checked = true;
+  applyRepairTypeUi();
+  showErr('rDateErr', false); showErr('rPartErr', false);
+  repairDialog.showModal();
+  setTimeout(function(){ try { $('rPart').focus(); } catch(e){} }, 30);
+}
+$('btnAddRepair').addEventListener('click', function(){ openRepairDialog(null); });
+$('rdClose').addEventListener('click', function(){ repairDialog.close(); });
+$('rdCancel').addEventListener('click', function(){ repairDialog.close(); });
+repairDialog.addEventListener('click', function(e){ if(e.target === repairDialog) repairDialog.close(); });
+Array.prototype.forEach.call(document.querySelectorAll('input[name="rtype"]'), function(r){ r.addEventListener('change', applyRepairTypeUi); });
+$('repairForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var ok = true;
+  var productId = $('rProduct').value;
+  if(!state.products.some(function(p){ return p.id === productId; })){ toast('제품을 골라 주세요.'); ok = false; }
+  var date = $('rDate').value;
+  if(!parseDate(date)){ showErr('rDateErr', true); ok = false; } else showErr('rDateErr', false);
+  var part = $('rPart').value.trim();
+  if(!part){ showErr('rPartErr', true); ok = false; } else showErr('rPartErr', false);
+  var type = currentRepairType();
+  var costRaw = $('rCost').value.trim();
+  var cost = 0;
+  if(type === 'paid'){
+    if(costRaw === '' || isNaN(Number(costRaw)) || Number(costRaw) < 0){ showErr('rCostErr', true); ok = false; }
+    else { cost = Math.round(Number(costRaw)); }
+  }
+  if(!ok){ (!parseDate(date) ? $('rDate') : (!part ? $('rPart') : $('rCost'))).focus(); return; }
+  var r = { id: uid('r'), productId: productId, date: date, part: part, type: type, cost: cost, memo: $('rMemo').value.trim(), sample:false, createdAt:new Date().toISOString() };
+  state.repairs.push(r);
+  persist().then(function(){
+    repairDialog.close();
+    renderAll();
+    var info = repairInfo(r, today());
+    if(info && info.active){
+      toast('유상수리 2개월 보증을 기록했어요. ' + fmtDot(info.end) + '까지 같은 부위 재고장은 무상 재수리 대상이에요.');
+    } else {
+      toast('수리 기록을 저장했어요.');
+    }
+  });
+});
+$('repairFilter').addEventListener('change', function(e){ repairFilter = e.target.value; renderRepairs(today()); });
+repairList.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-repair-del]'); if(!btn) return;
+  var card = btn.closest('.repair'); if(!card) return;
+  var id = card.getAttribute('data-id');
+  var r = state.repairs.find(function(x){ return x.id === id; }); if(!r) return;
+  askConfirm({
+    title:'수리 기록을 삭제할까요?',
+    body:'「' + r.part + '」 ' + r.date + ' 수리 기록을 지웁니다. 2개월 보증 D-day도 함께 사라져요.',
+    okLabel:'삭제', danger:true,
+    onOk:function(){
+      state.repairs = state.repairs.filter(function(x){ return x.id !== id; });
+      persist().then(function(){ renderAll(); toast('수리 기록을 삭제했어요.'); });
+    }
+  });
+});
+
+/* ════════════ 근거 자세히 보기 ════════════ */
+document.addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('[data-evidence]') : null; if(!b) return;
+  var ev = EVIDENCE[b.getAttribute('data-evidence')]; if(!ev) return;
+  $('evTitle').textContent = ev.kind;
+  $('evBody').innerHTML = '<h3 style="font-size:17px;font-weight:800;line-height:1.4;letter-spacing:-.01em">' + esc(ev.title) + '</h3>' + '<p class="paper-meta">' + esc(ev.meta) + '</p>' + evidenceDialogHtml(ev);
+  evidenceDialog.showModal();
+});
+$('evClose').addEventListener('click', function(){ evidenceDialog.close(); });
+evidenceDialog.addEventListener('click', function(e){ if(e.target === evidenceDialog) evidenceDialog.close(); });
+
+/* ════════════ 백업 · 복원 · 초기화 ════════════ */
+$('btnExport').addEventListener('click', function(){
+  var payload = { app:'warranty-keeper', version:1, exportedAt:new Date().toISOString(), products:state.products, repairs:state.repairs };
+  downloadBlob('보증서-백업-' + toISO(today()) + '.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
+  toast('백업 파일을 내려받았어요. 이 파일로 다른 기기에서 되살릴 수 있어요.');
+});
+function showImportMsg(msg){ var el = $('importMsg'); if(!msg){ el.hidden = true; el.textContent = ''; return; } el.textContent = msg; el.hidden = false; }
+$('importFile').addEventListener('change', function(e){
+  var file = e.target.files && e.target.files[0]; if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var obj;
+    try { obj = JSON.parse(String(reader.result)); } catch(err){ obj = null; }
+    if(!obj || typeof obj !== 'object' || !Array.isArray(obj.products) || !Array.isArray(obj.repairs)){
+      showImportMsg('백업 파일을 읽지 못했어요. 이 앱에서 내보낸 JSON 파일인지 확인해 주세요.');
+      toast('백업 파일을 읽지 못했어요.');
+      return;
+    }
+    showImportMsg('');
+    var next = normalize(obj);
+    askConfirm({
+      title:'백업 파일로 바꿀까요?',
+      body:'지금 기록 ' + state.products.length + '개(수리 ' + state.repairs.length + '건)가 백업 파일의 보증서 ' + next.products.length + '개(수리 ' + next.repairs.length + '건)로 바뀝니다.',
+      okLabel:'불러오기',
+      onOk:function(){
+        state = next;
+        persist().then(function(){ renderAll(); toast('백업에서 보증서 ' + state.products.length + '개, 수리 기록 ' + state.repairs.length + '건을 불러왔어요.'); });
+      }
+    });
+  };
+  reader.onerror = function(){ showImportMsg('파일을 읽지 못했어요. 다시 시도해 주세요.'); };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+$('btnReset').addEventListener('click', function(){
+  if(state.products.length === 0 && state.repairs.length === 0){ toast('지울 기록이 없어요.'); return; }
+  askConfirm({
+    title:'모든 기록을 지울까요?',
+    body:'보증서 ' + state.products.length + '개, 수리 기록 ' + state.repairs.length + '건과 사진이 모두 지워집니다. 되돌릴 수 없어요.',
+    okLabel:'전부 지우기', danger:true,
+    onOk:function(){
+      state = { v:1, products:[], repairs:[] };
+      persist().then(function(){ renderAll(); toast('모든 기록을 지웠어요. “예시 복원”으로 예시 보증서를 다시 볼 수 있어요.'); });
+    }
+  });
+});
+
+/* ════════════ 탭 · 초기화 ════════════ */
+Array.prototype.forEach.call(document.querySelectorAll('.tabbtn[data-tab]'), function(b){
+  b.addEventListener('click', function(){ switchTab(b.getAttribute('data-tab')); });
+});
+window.addEventListener('hashchange', function(){ var h = location.hash.replace('#',''); if(TABS.indexOf(h) >= 0) switchTab(h, { noScroll:true }); });
+
+/* 서비스워커 (http/https에서만) */
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('./sw.js').catch(function(){});
+  });
+}
+
+function boot(){
+  renderCenters();
+  var initial = location.hash.replace('#', '');
+  switchTab(TABS.indexOf(initial) >= 0 ? initial : 'warranty', { noScroll:true });
+  initStorage().then(function(){
+    document.documentElement.dataset.storage = store ? store.kind : '';
+    renderAll();
+  }).catch(function(){
+    document.documentElement.dataset.storage = store ? store.kind : '';
+    renderAll();
+  });
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+</body>
+</html>
