@@ -4,10 +4,10 @@
 
 - **라이브 앱**: https://hakmin0509.github.io/world-fuel-lab/
 - **소개 페이지**: https://hakmin0509.github.io/world-fuel-lab/intro.html
-- **앱 허브**: https://hakmin0509.github.io/apps/ (유틸/게임 카테고리, 전체 43개 · 유틸 23개)
+- **앱 허브**: https://hakmin0509.github.io/apps/ (유틸/게임 카테고리. 내 앱 추가 시점 전체 43·유틸 23, 같은 시각 다른 작업의 슬립 마켓 1건이 더해져 현재 전체 44·유틸 23)
 - **PC용 단독 HTML**: `/workspace/downloads/세계_주유소_기름값_랩.html` (더블클릭해 `file://`로 열림, manifest·서비스워커 없음, 아이콘 인라인 data URI)
 - **소스 폴더**: `/workspace/projects/world-fuel-lab/` → 배포 저장소 `world-fuel-lab/`
-- **추가 커밋**: `aa13ce0` (앱·허브·sitemap), README·라이브 스크린샷 커밋은 아래 참고
+- **커밋**: `aa13ce0` (앱·허브·sitemap), `57cf701` (README·라이브 스크린샷·검수 로그)
 
 ---
 
@@ -91,7 +91,7 @@ tmp-fuel/               # 조립 소스: 01_head.html, style.css, 02_body.html, 
 | 로컬 전수 테스트 (`tmp-fuel-local-test.py`) | **200/200 PASS** | 111개국·정렬·대륙/구간/복합 필터·검색·빈 상태·목록표·환율(입력·슬라이더 동기화, 실시간 반영)·경유 전환·CSV(BOM·행·필터)·풀탱크 계산(5개국·탱크·빠른 선택·오피넷 링크)·장부(검증·추가·연비·월별·새로고침 유지·삭제·JSON 백업·복원·에러)·시뮬레이터·프리셋·고통 지수·출처·PWA(SW active·제어·manifest·아이콘)·키보드 탭·1440/1024/768/390/320 넘침 0·터치 타깃 44px·다크 설정에서 라이트 고정·콘솔 에러 0 |
 | 소개 페이지 (`tmp-fuel-intro-test.py`) | **45/45 PASS** | 문구·이미지 15장 로드·alt·앵커·CTA→앱 이동·1440/1024/768/390/320 넘침 0·터치 타깃·콘솔 0 |
 | PC 단독 HTML `file://` (`tmp-fuel-standalone-test.py`) | **33/33 PASS** | manifest·SW 없음, 아이콘 인라인 data URI, 외부 icons 참조 0, 외부 요청 0, 검색·필터·환율·목록표·CSV·계산기·장부 저장/유지/삭제·시뮬레이터·출처·설치 안내·320~1440 넘침 0·콘솔 0 |
-| 앱 허브 (`tmp-fuel-hub-test.py`) | **25/25 PASS** | DOM 재집계 전체 43 = 칩 43, 유틸 23 = 칩 23(건강 10·학습 5·사업 5), 카드·아이콘·링크·필터·sitemap 2건·XML 유효·중복 0·콘솔 0·넘침 0 |
+| 앱 허브 (`tmp-fuel-hub-test.py`) | **25/25 PASS** | DOM 재집계로 칩 = DOM 일치 확인(내 커밋 시점 전체 43·유틸 23 → 동시 작업 후 전체 44·유틸 23 상태로도 재검증 PASS), 카드·아이콘·링크·필터·sitemap 2건·XML 유효·중복 0·콘솔 0·넘침 0 |
 | 라이브 검증 (`tmp-fuel-live-test.py`) | **38/38 PASS** | HTTP 200, 카드 111, SW active·제어·캐시 `world-fuel-lab-v1`, 검색·필터·환율·목록표·CSV·계산기·장부 유지/삭제·시뮬레이터·출처, 콘솔/페이지 에러 0, 4xx/5xx 0, 외부 도메인 요청 0, 모바일 390 넘침 0, 소개 페이지 이미지 15장 로드, 허브 라이브 카드·카운트 일치 |
 | `impeccable detect` | **0건 / 0건** | `index.html` 0건, `intro.html` 0건 (`assets/test/detect-index.json`, `detect-intro.json`) |
 
