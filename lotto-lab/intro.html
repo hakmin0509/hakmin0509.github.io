@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>로또 번호 랩 — 6/45 번호를 근거와 함께 고르는 무료 웹앱</title>
+<meta name="description" content="6/45 로또 번호를 다섯 가지 모드(무작위·나눠먹기 회피형·균형형·핫·콜드)로 뽑고, 고른 회차의 당첨번호와 대조해 1~5등·낙첨을 판정합니다. 홀짝·고저·합계·연속수와 남들과 겹칠 위험도, 최근 100회 출현 빈도와 미출현 기간, 저장함과 1080×1350 요약 카드까지. 모든 조합의 당첨 확률은 8,145,060분의 1로 같습니다.">
+<meta name="theme-color" content="#F2F4F6">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="로또 번호 랩 — 번호 여섯 개를, 근거와 함께 고릅니다">
+<meta property="og:description" content="다섯 가지 모드로 6/45 조합을 뽑고, 당첨 대조·조합 통계·남들과 겹칠 위험도·최근 100회 출현 빈도까지. 모든 조합의 당첨 확률은 8,145,060분의 1로 같습니다.">
+<meta property="og:url" content="https://hakmin0509.github.io/lotto-lab/intro.html">
+<meta property="og:locale" content="ko_KR">
+<link rel="canonical" href="https://hakmin0509.github.io/lotto-lab/intro.html">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23047857'/%3E%3Ccircle cx='16' cy='14' r='9' fill='%23fff'/%3E%3Ccircle cx='8' cy='26' r='2.4' fill='%23F59E0B'/%3E%3Ccircle cx='16' cy='26.5' r='2.4' fill='%23DC2626'/%3E%3Ccircle cx='24' cy='26' r='2.4' fill='%2316A34A'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+  --ink: #191F28;
+  --ink-2: #3F4A59;
+  --ink-3: #566272;
+  --line: #E1E6EC;
+  --bg: #FFFFFF;
+  --surface: #F2F4F6;
+  --surface-2: #E6EBF0;
+  --accent: #047857;
+  --accent-strong: #065F46;
+  --accent-tint: #D1FAE5;
+  --accent-tint-2: #A7F3D0;
+  --warn: #92400E;
+  --warn-tint: #FEF3C7;
+  --bad: #B42318;
+  --bad-tint: #FDECEA;
+  --deep: #022C22;
+  --on-deep: #FFFFFF;
+  --on-deep-2: #A7F3D0;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --container: 1160px;
+  --pad: 20px;
+  --header-h: 64px;
+  --shadow-soft: 0 1px 2px rgba(25, 31, 40, .05), 0 14px 36px rgba(25, 31, 40, .09);
+  --shadow-shot: 0 2px 4px rgba(25, 31, 40, .08), 0 24px 56px rgba(25, 31, 40, .16);
+  --sans: "Pretendard", "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+@media (min-width: 720px){ :root{ --pad: 32px; } }
+
+*, *::before, *::after{ box-sizing: border-box; }
+html{
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-padding-top: calc(var(--header-h) + 16px);
+}
+body{
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.62;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ul, ol, figure, dl, dd{ margin: 0; }
+ul, ol{ padding: 0; list-style: none; }
+img{ display: block; max-width: 100%; height: auto; }
+a{ color: inherit; }
+button{ font: inherit; }
+:focus-visible{ outline: 3px solid var(--accent); outline-offset: 3px; }
+::selection{ background: #A7F3D0; color: var(--ink); }
+.sr-only{
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip{
+  position: absolute; left: 16px; top: -72px; z-index: 30;
+  padding: 12px 16px; border-radius: 12px; background: var(--ink); color: #fff;
+  font-size: 15px; font-weight: 700; text-decoration: none;
+  transition: top 160ms var(--ease-out);
+}
+.skip:focus{ top: 12px; }
+.wrap{ max-width: var(--container); margin: 0 auto; padding-left: var(--pad); padding-right: var(--pad); }
+.narrow{ max-width: 820px; }
+h2{
+  font-size: clamp(28px, 3.5vw, 46px);
+  font-weight: 800; line-height: 1.24; letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.lead{
+  margin-top: 18px; max-width: 62ch;
+  font-size: clamp(17px, 1.5vw, 20px); line-height: 1.6; color: var(--ink-2);
+  text-wrap: pretty;
+}
+.small-note{ margin-top: 22px; max-width: 66ch; font-size: 14px; line-height: 1.6; color: var(--ink-3); text-wrap: pretty; }
+
+/* 상단 머리 */
+.site-head{
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(255, 255, 255, .96);
+  border-bottom: 1px solid var(--line);
+}
+.head-in{
+  max-width: var(--container); margin: 0 auto; height: var(--header-h);
+  padding: 0 var(--pad);
+  display: flex; align-items: center; gap: 16px;
+}
+.brand{
+  display: inline-flex; align-items: center; gap: 9px; flex-shrink: 0;
+  font-size: 16px; font-weight: 800; letter-spacing: -0.02em; text-decoration: none; color: var(--ink);
+  border-radius: 10px;
+}
+.brand-mark{
+  display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px;
+  background: var(--accent); color: #fff; flex-shrink: 0;
+}
+.head-nav{ display: none; margin-left: auto; gap: 2px; }
+.head-nav a{
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px;
+  border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--ink-2); text-decoration: none;
+  transition: color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+}
+.head-cta{
+  margin-left: auto; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 18px; border-radius: 12px;
+  background: var(--accent); color: #fff; font-size: 15px; font-weight: 700; text-decoration: none;
+  transition: background-color 160ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.head-cta:active{ transform: scale(.97); }
+@media (min-width: 900px){
+  .head-nav{ display: flex; }
+  .head-cta{ margin-left: 8px; }
+}
+
+/* 버튼 */
+.btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 52px; padding: 0 24px; border-radius: 14px;
+  font-size: 16px; font-weight: 700; text-decoration: none;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.btn:active{ transform: scale(.97); }
+.btn-primary{ background: var(--accent); color: #fff; }
+.btn-quiet{ background: var(--surface); color: var(--ink); }
+
+/* 첫 화면 */
+.hero{ padding: 48px 0 56px; overflow: hidden; }
+.hero-grid{ display: grid; gap: 36px; align-items: center; }
+.hero-copy h1{
+  font-size: clamp(32px, 3.4vw, 44px);
+  font-weight: 800; line-height: 1.18; letter-spacing: -0.03em;
+  text-wrap: balance;
+  animation: riseIn 600ms var(--ease-reveal) both;
+}
+.hero-lead{
+  margin-top: 20px; max-width: 34em;
+  font-size: clamp(17px, 1.5vw, 20px); line-height: 1.62; color: var(--ink-2);
+  text-wrap: pretty;
+  animation: riseIn 600ms 60ms var(--ease-reveal) both;
+}
+.hero-actions{ margin-top: 28px; display: flex; flex-wrap: wrap; gap: 10px; animation: riseIn 600ms 120ms var(--ease-reveal) both; }
+.hero-actions .btn{ flex: 1 1 100%; }
+.hero-meta{ margin-top: 18px; font-size: 14px; line-height: 1.55; color: var(--ink-3); animation: riseIn 600ms 160ms var(--ease-reveal) both; }
+@keyframes riseIn{ from{ opacity: 0; transform: translateY(14px); } to{ opacity: 1; transform: none; } }
+.hero-shot{ animation: riseIn 700ms 140ms var(--ease-reveal) both; }
+.hero-shot img{
+  width: 100%; border-radius: 18px;
+  box-shadow: var(--shadow-shot);
+  background: var(--surface);
+}
+figcaption{ margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--ink-3); }
+
+@media (min-width: 900px){
+  .hero{ padding: 72px 0 88px; }
+  .hero-grid{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
+  .hero-actions .btn{ flex: 0 0 auto; }
+}
+
+/* 문제 제기 띠 */
+.band{ background: var(--surface); padding: 72px 0; }
+.band h2{ max-width: 18em; }
+.band p{ margin-top: 18px; max-width: 64ch; font-size: clamp(16px, 1.35vw, 19px); line-height: 1.68; color: var(--ink-2); text-wrap: pretty; }
+.band p + p{ margin-top: 14px; }
+.band .cite{
+  margin-top: 24px; padding-left: 16px; border-left: 3px solid var(--accent);
+  font-size: 15px; line-height: 1.6; color: var(--ink-2);
+}
+.band .cite b{ display: block; font-size: 14px; color: var(--ink-3); font-weight: 600; margin-top: 4px; }
+.odds{
+  margin-top: 26px; padding: 16px 18px; border-radius: var(--r-md);
+  background: var(--accent-tint); color: var(--accent-strong);
+  font-size: 15px; line-height: 1.62; max-width: 64ch;
+}
+.odds b{ font-weight: 800; }
+
+/* 일반 섹션 */
+.sec{ padding: 76px 0; }
+.sec-tint{ background: var(--surface); }
+.sec-head{ max-width: 760px; }
+.sec > .wrap > h2{ max-width: 20em; }
+
+/* 제품 창 */
+.window{ margin-top: 36px; }
+.window img{
+  width: 100%; border-radius: 18px;
+  box-shadow: var(--shadow-shot);
+  background: var(--surface);
+}
+.points{
+  margin-top: 36px; display: grid; gap: 24px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.points li{ min-width: 0; }
+.points h3{ font-size: 18px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.35; }
+.points p{ margin-top: 8px; font-size: 15px; line-height: 1.62; color: var(--ink-2); text-wrap: pretty; }
+@media (min-width: 960px){
+  .points{ grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; }
+}
+
+/* 글 + 휴대폰 화면 */
+.split{ display: grid; gap: 36px; align-items: center; }
+.split-copy p{ margin-top: 18px; max-width: 56ch; font-size: 17px; line-height: 1.68; color: var(--ink-2); text-wrap: pretty; }
+.ticks{ margin-top: 22px; display: grid; gap: 14px; }
+.ticks li{
+  position: relative; padding-left: 26px;
+  font-size: 16px; line-height: 1.62; color: var(--ink-2); max-width: 58ch; text-wrap: pretty;
+}
+.ticks li::before{
+  content: ""; position: absolute; left: 2px; top: 9px; width: 12px; height: 7px;
+  border-left: 2.2px solid var(--accent); border-bottom: 2.2px solid var(--accent);
+  transform: rotate(-45deg);
+}
+.ticks b{ color: var(--ink); font-weight: 700; }
+.phone-shot{ margin: 0 auto; max-width: 300px; }
+.phone-shot img{ width: 100%; border-radius: 28px; box-shadow: var(--shadow-shot); background: var(--surface); }
+.phone-shot figcaption{ text-align: center; }
+@media (min-width: 900px){
+  .sec-tint.split-wrap .split{ grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 60px; }
+  .phone-shot{ max-width: 320px; }
+}
+
+/* 두 장 나란히 */
+.shots-2{ margin-top: 36px; display: grid; gap: 28px; }
+.shots-2 figure{ min-width: 0; }
+.shots-2 img{ width: 100%; border-radius: 16px; box-shadow: var(--shadow-soft); background: var(--surface); }
+.shots-2 figcaption{ margin-top: 12px; font-size: 14px; line-height: 1.6; color: var(--ink-2); max-width: 54ch; }
+.card-shot{ max-width: 340px; margin: 0 auto; }
+.card-shot img{ border-radius: 18px; box-shadow: var(--shadow-shot); }
+.card-shot figcaption{ text-align: center; }
+@media (min-width: 900px){
+  .shots-2{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: center; }
+}
+
+/* 논문 */
+.papers{ margin-top: 32px; display: grid; gap: 0; }
+.paper{ padding: 22px 0; border-top: 1px solid var(--line); }
+.paper:first-child{ border-top: 0; padding-top: 6px; }
+.paper-meta{ font-size: 13px; font-weight: 700; color: var(--accent-strong); }
+.paper h3{ margin-top: 6px; font-size: 17px; font-weight: 800; line-height: 1.45; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.paper-by{ margin-top: 4px; font-size: 14px; line-height: 1.5; color: var(--ink-3); overflow-wrap: anywhere; }
+.paper-find{ margin-top: 10px; font-size: 16px; line-height: 1.66; color: var(--ink-2); max-width: 64ch; text-wrap: pretty; }
+.paper a{ display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 700; color: var(--accent-strong); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.sub-h{ margin-top: 36px; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.35; }
+.oss{ margin-top: 14px; display: grid; gap: 14px; }
+.oss li{ font-size: 15px; line-height: 1.62; color: var(--ink-2); max-width: 64ch; text-wrap: pretty; }
+.oss b{ color: var(--ink); font-weight: 700; }
+.oss a{ color: var(--accent-strong); font-weight: 700; text-underline-offset: 3px; overflow-wrap: anywhere; }
+
+/* 안 하는 일 띠 */
+.band-dark{ background: var(--deep); padding: 76px 0; }
+.band-dark h2{ color: var(--on-deep); }
+.band-dark p{ color: var(--on-deep-2); margin-top: 16px; max-width: 62ch; font-size: clamp(16px, 1.35vw, 19px); line-height: 1.66; }
+.dark-list{ margin-top: 28px; display: grid; gap: 16px; }
+.dark-list li{
+  padding-left: 24px; position: relative;
+  font-size: 16px; line-height: 1.66; color: var(--on-deep-2); max-width: 64ch; text-wrap: pretty;
+}
+.dark-list li::before{
+  content: ""; position: absolute; left: 2px; top: 10px; width: 10px; height: 10px; border-radius: 50%;
+  background: #6EE7B7;
+}
+.dark-list b{ color: var(--on-deep); font-weight: 700; }
+
+/* 설치 안내 */
+.steps{ margin-top: 32px; display: grid; gap: 24px; counter-reset: step; }
+.steps li{ counter-increment: step; position: relative; padding-left: 52px; min-width: 0; }
+.steps li::before{
+  content: counter(step);
+  position: absolute; left: 0; top: 0;
+  width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--accent-tint); color: var(--accent-strong);
+  font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.steps h3{ font-size: 18px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.4; }
+.steps p{ margin-top: 6px; font-size: 16px; line-height: 1.64; color: var(--ink-2); max-width: 56ch; text-wrap: pretty; }
+.steps b{ color: var(--ink); font-weight: 700; }
+@media (min-width: 860px){
+  .steps{ grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+}
+
+/* FAQ */
+.faq{ margin-top: 28px; display: grid; gap: 10px; }
+.faq details{
+  border-radius: var(--r-md); background: var(--surface); overflow: hidden;
+}
+.faq summary{
+  list-style: none; cursor: pointer; touch-action: manipulation;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  min-height: 56px; padding: 14px 20px;
+  font-size: 17px; font-weight: 700; line-height: 1.45; color: var(--ink);
+}
+.faq summary::-webkit-details-marker{ display: none; }
+.faq summary::after{
+  content: ""; flex-shrink: 0; width: 10px; height: 10px;
+  border-right: 2px solid var(--ink-2); border-bottom: 2px solid var(--ink-2);
+  transform: rotate(45deg); transition: transform 180ms var(--ease-out);
+}
+.faq details[open] summary::after{ transform: rotate(-135deg); }
+.faq-a{ padding: 0 20px 18px; }
+.faq-a p{ font-size: 16px; line-height: 1.66; color: var(--ink-2); max-width: 64ch; text-wrap: pretty; }
+
+/* 마무리 CTA */
+.cta{ background: var(--accent-tint); padding: 72px 0; }
+.cta-in{ max-width: 760px; margin: 0 auto; text-align: center; }
+.cta h2{ max-width: 20em; margin: 0 auto; }
+.cta p{ margin: 16px auto 0; max-width: 50ch; font-size: clamp(16px, 1.4vw, 19px); line-height: 1.62; color: var(--ink-2); text-wrap: pretty; }
+.cta-actions{ margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.cta-actions .btn{ flex: 1 1 100%; max-width: 320px; margin: 0 auto; }
+
+/* 바닥글 */
+.foot{ padding: 28px 0 40px; border-top: 1px solid var(--line); background: var(--bg); }
+.foot-in{ display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--ink-3); }
+.foot nav{ display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.foot a{ color: var(--ink-2); text-underline-offset: 3px; border-radius: 6px; }
+
+@media (min-width: 900px){
+  .band{ padding: 96px 0; }
+  .sec{ padding: 104px 0; }
+  .sec-tint{ padding: 96px 0; }
+  .band-dark{ padding: 104px 0; }
+  .cta{ padding: 104px 0; }
+}
+
+@media (hover: hover) and (pointer: fine){
+  .head-nav a:hover{ color: var(--accent-strong); background: var(--accent-tint); }
+  .head-cta:hover{ background: var(--accent-strong); }
+  .btn-primary:hover{ background: var(--accent-strong); }
+  .btn-quiet:hover{ background: var(--surface-2); }
+  .paper a:hover, .oss a:hover, .foot a:hover{ color: var(--accent-strong); }
+  .faq summary:hover{ background: #E9EDF1; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .hero-copy h1, .hero-lead, .hero-actions, .hero-meta, .hero-shot{ animation: none; }
+  .faq summary::after, .btn, .head-cta, .skip{ transition-property: opacity, background-color, color; }
+  .btn:active, .head-cta:active{ transform: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="10" cy="10" r="6" fill="currentColor"/>
+          <circle cx="17.5" cy="17.5" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </span>
+      로또 번호 랩
+    </a>
+    <nav class="head-nav" aria-label="소개 페이지 메뉴">
+      <a href="#modes">생성 모드</a>
+      <a href="#analyze">분석·대조</a>
+      <a href="#profile">통계 프로필</a>
+      <a href="#stats">빈도·저장함</a>
+      <a href="#science">근거</a>
+      <a href="#install">설치</a>
+    </nav>
+    <a class="head-cta" href="./">앱 열기</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- 첫 화면 -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1 id="hero-title">번호 여섯 개를,<br>근거와 함께 고릅니다</h1>
+        <p class="hero-lead">「로또 번호 랩」은 6/45 조합을 다섯 가지 모드로 뽑고, 고른 회차의 당첨번호와 대조해 1~5등·낙첨을 판정합니다. 조합이 남들과 얼마나 겹칠지 점수로 보여 주고, 최근 100회 출현 빈도와 미출현 기간도 정리했습니다.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="./">로또 번호 랩 열기</a>
+          <a class="btn btn-quiet" href="#modes">어떤 모드가 있는지 보기</a>
+        </div>
+        <p class="hero-meta">무료 · 설치 없이 브라우저에서 · 저장한 조합은 이 기기에만</p>
+      </div>
+      <figure class="hero-shot">
+        <img src="assets/intro/shot-hero-1440.png" width="1440" height="900" alt="로또 번호 랩 생성기 화면. 왼쪽에 다섯 가지 모드 목록과 게임 수 5가 있고, 오른쪽 1~45 번호판에서 고정수 7·23과 제외수 12가 표시되어 있으며, 아래에 재현 시드 LOTTO-LAB과 나눠먹기 회피형 5게임이 보입니다." fetchpriority="high">
+        <figcaption>나눠먹기 회피형으로 5게임을 뽑고, 고정수 7·23과 제외수 12를 정한 화면입니다.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 문제 제기 -->
+  <section class="band" id="why" aria-labelledby="why-title">
+    <div class="wrap">
+      <h2 id="why-title">당첨 확률은 그대로,<br>달라지는 건 나눠 갖는 사람</h2>
+      <p>6/45 로또는 45개 중 6개를 고르는 조합이 8,145,060가지이고, 어느 조합이든 당첨 확률은 8,145,060분의 1로 같습니다. 그런데도 1등 당첨자가 여럿 나오는 회차가 있습니다. 추첨이 조작돼서가 아니라 구매자들이 비슷한 번호를 고르기 때문이라는 연구가 있습니다.</p>
+      <p class="cite">정우진·장원철(2025)은 동행복권 6/45 역대 데이터가 무작위성을 만족한다는 것을 적합도 검정으로 확인한 뒤, 구매자의 번호 선택이 비랜덤하게 편중되면 1등 당첨자가 여럿 나올 수 있음을 시뮬레이션으로 보였습니다. 같은 조합을 고른 사람이 적을수록 1등을 나눠 갖는 인원이 줄어드는 쪽으로 기대 분배 인원이 달라집니다.
+        <b>정우진·장원철 (2025), 응용통계연구 38(1), 89–101 · doi:10.5351/KJAS.2025.38.1.089</b>
+      </p>
+      <p class="odds"><b>모든 6/45 조합의 당첨 확률은 8,145,060분의 1로 동일하며, 이 앱은 통계 탐색과 남들과 덜 겹치는 조합(기대 분배 인원 분산) 설계를 돕는 도구입니다.</b> 당첨 번호를 예측하지 않고, 확률을 올려 주지 않으며, 대리구매도 하지 않습니다.</p>
+    </div>
+  </section>
+
+  <!-- 생성 모드 -->
+  <section class="sec" id="modes" aria-labelledby="modes-title">
+    <div class="wrap">
+      <h2 id="modes-title">다섯 가지 방식으로<br>번호를 뽑습니다</h2>
+      <p class="lead">모드를 고르고 게임 수(1~5게임)를 정한 뒤 「번호 만들기」를 누르면 됩니다. 1~45 번호판을 눌러 고정수(최대 5개)와 제외수를 정할 수 있고, 조건이 서로 맞지 않으면 원인을 함께 알려 줍니다. 결과마다 재현 시드가 붙어 같은 설정에서 그대로 다시 뽑을 수 있습니다.</p>
+      <figure class="window">
+        <img src="assets/intro/shot-gen-full-1440.png" width="1440" height="1353" alt="로또 번호 랩 생성기 전체 화면. 왼쪽에 모드 목록·게임 수·시드 입력·번호 만들기 버튼, 오른쪽에 고정수와 제외수를 표시한 1~45 번호판과 A~E 다섯 게임 조합이 보입니다." loading="lazy">
+        <figcaption>게임 수 5를 고르면 A~E 다섯 조합이 나오고, 각 게임의 「저장」이나 「분석기로」를 바로 누를 수 있습니다.</figcaption>
+      </figure>
+      <ul class="points">
+        <li>
+          <h3>완전 무작위</h3>
+          <p>1~45에서 6개를 균등한 확률로 뽑습니다. 모든 조합의 당첨 확률은 같습니다.</p>
+        </li>
+        <li>
+          <h3>나눠먹기 회피형</h3>
+          <p>1~12(생일수) 4개 이상, 연속번호 3쌍 이상, 같은 끝수 4개 이상, 등차수열을 피합니다. 연구에서 인기 있는 선택으로 보고된 패턴을 뺍니다.</p>
+        </li>
+        <li>
+          <h3>균형형</h3>
+          <p>홀짝 2:4~4:2, 고저(1~22 / 23~45) 2:4~4:2, 합계 100~175를 맞춘 조합만 뽑습니다.</p>
+        </li>
+        <li>
+          <h3>핫·콜드 기반</h3>
+          <p>최근 100회 출현이 많거나 오래 안 나온 번호에 가중치를 둡니다. 과거 출현이 다음 회차 확률을 바꾸지는 않습니다.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 분석·대조 -->
+  <section class="sec sec-tint split-wrap" id="analyze" aria-labelledby="analyze-title">
+    <div class="wrap split">
+      <div class="split-copy">
+        <h2 id="analyze-title">여섯 번호를 넣으면<br>등수와 일치 개수가 나옵니다</h2>
+        <p>번호판에서 여섯 번호를 고르거나 생성 조합·저장한 게임을 불러오면, 고른 회차의 당첨번호와 자동으로 대조해 1등부터 5등, 낙첨까지 판정합니다. 보너스 번호 일치와 4·5등 당첨금도 함께 보여 줍니다.</p>
+        <ul class="ticks">
+          <li><b>회차 선택</b>: 내장 스냅샷의 최신 100회(1156~1255회)를 기본으로 고르고, 버튼으로 공개 미러의 최신 회차를 불러옵니다.</li>
+          <li><b>직접 입력</b>: 추첨 직후 공개 전이라면 최신 회차 번호와 보너스를 직접 넣어 저장할 수 있습니다.</li>
+          <li><b>판정 규칙</b>: 6개 일치 1등, 5개+보너스 2등, 5개 3등, 4개 4등, 3개 5등, 그 아래는 낙첨입니다.</li>
+          <li><b>30초면 끝</b>: 일치한 공은 진한 테두리로, 빗나간 공은 사선으로 표시합니다.</li>
+        </ul>
+      </div>
+      <figure class="phone-shot">
+        <img src="assets/intro/shot-mobile-analyze-390.png" width="780" height="1688" alt="휴대폰 로또 번호 랩 분석 화면. 생성한 조합 05·09·10·29·42·43을 불러와 여섯 번호가 채워졌고, 1~45 번호판에서 고른 번호가 초록으로 표시되어 있습니다." loading="lazy">
+        <figcaption>휴대폰에서 번호를 고르는 화면</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 통계 프로필 -->
+  <section class="sec" id="profile" aria-labelledby="profile-title">
+    <div class="wrap">
+      <h2 id="profile-title">내 조합이 남들과<br>얼마나 겹치는지 봅니다</h2>
+      <p class="lead">여섯 번호가 정해지면 홀짝 비율, 고저 비율, 합계, 연속수 쌍을 계산하고, 논문에서 보고된 인기 선택 경향을 합산한 0~100점의 겹침 위험도를 보여 줍니다. 실제 판매 데이터로 측정한 값이 아니라 이 앱의 휴리스틱임을 화면에 함께 적어 두었습니다.</p>
+      <figure class="window">
+        <img src="assets/intro/shot-analyze-1440.png" width="1440" height="1758" alt="로또 번호 랩 분석 화면. 내 번호 4·14·16·23·31·40을 넣자 1255회 기준 3등, 5개 일치, 이 회차 당첨금 1,456,484원(3,266명)이라고 표시되고, 아래 조합 통계 프로필에 홀 2:짝 4, 저 3:고 3, 합계 128, 연속수 없음, 인기 편중 점수 0/100(낮음)이 보입니다." loading="lazy">
+        <figcaption>1255회 당첨번호 중 다섯 개를 맞춘 조합으로 대조한 화면입니다. 위험도는 0점(낮음)으로 나왔습니다.</figcaption>
+      </figure>
+      <ul class="points">
+        <li>
+          <h3>홀짝·고저</h3>
+          <p>홀수와 짝수의 비율, 1~22(저)와 23~45(고)의 비율을 6:0부터 0:6까지 그대로 보여 줍니다.</p>
+        </li>
+        <li>
+          <h3>합계·연속수</h3>
+          <p>번호 합계와 바로 이어지는 번호 쌍(예: 12-13)을 찾아 몇 쌍인지 적어 줍니다.</p>
+        </li>
+        <li>
+          <h3>겹침 위험도</h3>
+          <p>생일수 몰림, 7 포함, 등차수열, 연속번호, 같은 끝수, 31 이하 몰림에 점수를 매겨 낮음·보통·높음으로 나눕니다.</p>
+        </li>
+        <li>
+          <h3>근거 있는 항목</h3>
+          <p>점수 항목마다 어느 연구에서 온 경향인지 함께 적습니다. 점수가 낮아도 당첨 확률은 그대로입니다.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 빈도·저장함 -->
+  <section class="sec sec-tint" id="stats" aria-labelledby="stats-title">
+    <div class="wrap">
+      <h2 id="stats-title">최근 100회의 흐름과<br>저장한 게임을 한곳에</h2>
+      <p class="lead">최근 100회 당첨번호에서 번호별 출현 횟수와 오래 안 나온 번호 TOP 5를 보여 줍니다. 저장한 게임은 회차 메모와 함께 모아 두고, 한 번에 당첨 대조하거나 카톡·메모용 문구로 복사합니다.</p>
+      <figure class="window">
+        <img src="assets/intro/shot-freq-1440.png" width="1000" height="918" alt="번호별 출현 빈도 화면. 1번부터 45번까지 가로 막대와 출현 횟수가 3열로 놓여 있고, 상위 5개는 진한 초록, 하위 5개는 회색 막대입니다. 아래에 오래 안 나온 번호 TOP 5로 17번(29회째), 30번(27회째), 3번(25회째), 15번(20회째), 37번(18회째)이 보입니다." loading="lazy">
+        <figcaption>1156~1255회 기준 출현 빈도와 미출현 기간입니다. 막대 색과 함께 횟수를 숫자로 적어 색만으로 구분하지 않습니다.</figcaption>
+      </figure>
+      <ul class="points">
+        <li>
+          <h3>출현 빈도</h3>
+          <p>45개 번호의 막대와 횟수를 3열로 정리했습니다. 상위 5개와 하위 5개는 색과 함께 번호로 표시합니다.</p>
+        </li>
+        <li>
+          <h3>미출현 TOP 5</h3>
+          <p>가장 오래 나오지 않은 번호 다섯 개와 마지막 출현 회차를 보여 줍니다.</p>
+        </li>
+        <li>
+          <h3>저장함</h3>
+          <p>게임별 회차 메모, 복사, 분석기로 보내기, 두 번 눌러 삭제. 일괄 대조 회차를 골라 한 번에 등수를 매깁니다.</p>
+        </li>
+        <li>
+          <h3>백업</h3>
+          <p>JSON으로 내보내고 다른 기기에서 불러옵니다. 전체 초기화는 두 번 눌러야 실행됩니다.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 요약 카드 -->
+  <section class="sec" id="card" aria-labelledby="card-title">
+    <div class="wrap">
+      <h2 id="card-title">복사하거나, 1080×1350<br>카드로 간직하거나</h2>
+      <p class="lead">저장한 게임을 카톡·메모용 문구로 복사하고, 1080×1350 요약 카드 이미지로 내려받습니다. 카드에는 게임별 번호, 회차 메모와 함께 “당첨 확률은 모든 조합이 8,145,060분의 1로 같습니다”라는 문장이 항상 들어갑니다.</p>
+      <div class="shots-2">
+        <figure class="card-shot">
+          <img src="assets/intro/shot-card-1080.png" width="1080" height="1350" alt="1080×1350 로또 번호 랩 요약 카드. 초록 머리글에 로또 번호 랩과 저장한 게임 5개·2026-12-26이 적혀 있고, 흰 영역에 A~E 다섯 게임의 색 공 번호가 줄지어 있으며, 아래에 당첨 확률 안내가 있습니다." loading="lazy">
+          <figcaption>1080×1350 요약 카드 — 게임별 번호와 회차 메모, 확률 안내를 한 장에 담습니다.</figcaption>
+        </figure>
+        <figure>
+          <div class="phone-shot" style="max-width:300px">
+            <img src="assets/intro/shot-mobile-gen-390.png" width="780" height="1688" alt="휴대폰 생성기 화면. 재현 시드 2228-5GGA와 균형형 3게임의 A·B·C 조합이 색 공으로 표시되고, 각 게임 아래에 저장·분석기로 버튼이 있습니다." loading="lazy">
+          </div>
+          <figcaption>휴대폰 생성기 — 조합 옆의 저장·분석기로 버튼으로 바로 이어집니다.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 근거 -->
+  <section class="sec sec-tint" id="science" aria-labelledby="science-title">
+    <div class="wrap">
+      <h2 id="science-title">규칙은 연구 7편에서<br>가져왔습니다</h2>
+      <div class="papers">
+        <article class="paper">
+          <p class="paper-meta">해외 논문 · Management Science 39(12), 1521–1525 · doi:10.1287/mnsc.39.12.1521</p>
+          <h3>Notes: The “Gambler’s Fallacy” in Lottery Play</h3>
+          <p class="paper-by">Clotfelter, C. T., &amp; Cook, P. J. (1993).</p>
+          <p class="paper-find">메릴랜드 3자리 숫자 복권에서 어떤 번호가 나온 직후 그 번호의 판매가 급감하고 몇 달에 걸쳐 천천히 회복됐습니다. 사람들이 최근 당첨번호를 ‘돌아올 차례’라는 믿음으로 피한다는 증거입니다.</p>
+          <a href="https://doi.org/10.1287/mnsc.39.12.1521" target="_blank" rel="noopener">doi:10.1287/mnsc.39.12.1521</a>
+        </article>
+        <article class="paper">
+          <p class="paper-meta">해외 논문 · Journal of Gambling Studies 26(3), 421–439 · doi:10.1007/s10899-009-9171-7 · PubMed 20047083</p>
+          <h3>Lottery ticket preferences as indicated by the variation in the number of winners</h3>
+          <p class="paper-by">Turner, N. E. (2010).</p>
+          <p class="paper-find">캐나다 로또의 판매량과 등수별 당첨자 수 변화로 번호 선호를 추정했습니다. 추첨 결과는 무작위와 잘 맞았고, 티켓 선호에는 7번과 낮은 번호 쪽 쏠림, 높은 번호와 인접 번호 회피가 뚜렷했습니다.</p>
+          <a href="https://pubmed.ncbi.nlm.nih.gov/20047083/" target="_blank" rel="noopener">PubMed 20047083</a>
+        </article>
+        <article class="paper">
+          <p class="paper-meta">해외 논문 · Management Science 66(2), 844–862 (2019년 8월 온라인 공개) · doi:10.1287/mnsc.2018.3233</p>
+          <h3>Judgment Error in Lottery Play: When the Hot Hand Meets the Gambler’s Fallacy</h3>
+          <p class="paper-by">Kong, Q., Granic, G. D., Lambert, N. S., &amp; Teo, C.-P. (2020).</p>
+          <p class="paper-find">중국 3D·동남아 4D 복권 자료와 온라인 실험(210명)에서, 단일 상금 게임은 최근 당첨번호를 피하는 도박꾼의 오류 쪽으로, 여러 상금이 걸린 게임은 최근 당첨번호를 고르는 핫핸드 쪽으로 기울었습니다.</p>
+          <a href="https://doi.org/10.1287/mnsc.2018.3233" target="_blank" rel="noopener">doi:10.1287/mnsc.2018.3233</a>
+        </article>
+        <article class="paper">
+          <p class="paper-meta">해외 논문 · Judgment and Decision Making 18, e23 · doi:10.1017/jdm.2023.23</p>
+          <h3>A longitudinal analysis of the hot hand and gambler’s fallacy biases</h3>
+          <p class="paper-by">Polin, B. A., &amp; Benisaac, E. (2023).</p>
+          <p class="paper-find">2018년 이스라엘 로또 118회차의 수동 선택 8억 건 이상을 분석했습니다. 개별 번호는 최근 당첨번호를 잠시 피했고, 조합은 과거 당첨 조합과 연속 번호·일정한 간격·대각선 같은 규칙적 조합을 몇 년간 더 고르는 핫핸드가 나타났습니다.</p>
+          <a href="https://doi.org/10.1017/jdm.2023.23" target="_blank" rel="noopener">doi:10.1017/jdm.2023.23</a>
+        </article>
+        <article class="paper">
+          <p class="paper-meta">국내 논문 · 응용통계연구 38(1), 89–101 (2025) · doi:10.5351/KJAS.2025.38.1.089 · KCI ART003180179</p>
+          <h3>로또 번호의 비밀은 무엇인가요? — 로또의 공정성과 당첨자 숫자에 관한 고찰</h3>
+          <p class="paper-by">정우진, 장원철 (서울대학교 통계학과, 2025).</p>
+          <p class="paper-find">동행복권 6/45 역대 데이터를 적합도 검정으로 확인한 결과 추첨은 무작위성을 만족했습니다. 이어 구매자들의 번호 선택 시나리오로 시뮬레이션을 돌려, 추첨이 공정해도 번호 선택이 비랜덤하게 편중되면 1등 당첨자가 여럿 나올 수 있음을 보였습니다.</p>
+          <a href="https://www.kjas.or.kr/journal/view.html?doi=10.5351%2FKJAS.2025.38.1.089" target="_blank" rel="noopener">KJAS 원문</a>
+        </article>
+        <article class="paper">
+          <p class="paper-meta">국내 논문 · Asia-pacific Journal of Convergent Research Interchange 11(2), 597–610 (2025) · doi:10.47116/apjcri.2025.02.43 · KCI ART003176560</p>
+          <h3>6/45 로또에서의 시계열 통계량과 통계적 유의성</h3>
+          <p class="paper-by">정재영 (동양대학교, 2025).</p>
+          <p class="paper-find">1~1100회 당첨번호에서 같은 번호의 연속 출현 길이(run)와 출현 간격(offset)을 뽑아 카이제곱 적합도 검정, ANOVA, 벤포드 법칙 분석을 했습니다. 24개 가설 중 1개만 기각되고 나머지는 채택돼 당첨번호가 거의 무작위적으로 추출됐음을 확인했습니다.</p>
+          <a href="http://apjcriweb.org/content/vol11no2/43.html" target="_blank" rel="noopener">APJCRI 논문</a>
+        </article>
+        <article class="paper">
+          <p class="paper-meta">국내 논문 · 응용통계연구 27(1), 115–122 (2014) · doi:10.5351/KJAS.2014.27.1.115</p>
+          <h3>이진확률수열의 무작위성 검정</h3>
+          <p class="paper-by">여인권 (숙명여자대학교, 2014).</p>
+          <p class="paper-find">1일 확률이 1/2이 아닌 이진확률수열에도 쓸 수 있는 무작위성 검정통계량(연의 평균 길이 기반)을 제안하고, 1~569회 로또 6/45의 각 번호 출현 여부 수열에 적용했습니다. 모든 번호가 무작위성을 만족했습니다(최대 z²=4.63, 임계값 5.99).</p>
+          <a href="https://doi.org/10.5351/KJAS.2014.27.1.115" target="_blank" rel="noopener">doi:10.5351/KJAS.2014.27.1.115</a>
+        </article>
+      </div>
+
+      <h3 class="sub-h">참고한 오픈소스 3곳</h3>
+      <ul class="oss">
+        <li><b>pcw7/lotto-stats</b>: 로또 6/45 당첨번호 수집·분석과 통계 웹페이지. 회차 데이터 수집과 통계 화면 구성을 참고했습니다. <a href="https://github.com/pcw7/lotto-stats" target="_blank" rel="noopener">github.com/pcw7/lotto-stats</a></li>
+        <li><b>JustinSJung/LOT</b> (MIT): 당첨번호 분석과 번호 생성 도구의 구조를 참고했습니다. <a href="https://github.com/JustinSJung/LOT" target="_blank" rel="noopener">github.com/JustinSJung/LOT</a></li>
+        <li><b>gnuinu/lotto-gak</b>: 조건을 걸고 시드로 재현하는 로또 6/45 번호 생성기·오프라인 PWA. 고정수·제외수, 시드 재현, 오프라인 동작 구성을 참고했습니다. <a href="https://github.com/gnuinu/lotto-gak" target="_blank" rel="noopener">github.com/gnuinu/lotto-gak</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 하지 않는 일 -->
+  <section class="band-dark" id="notdoing" aria-labelledby="notdoing-title">
+    <div class="wrap">
+      <h2 id="notdoing-title">이 앱이 하지 않는 일을<br>먼저 밝힙니다</h2>
+      <p>로또 번호를 알려 준다는 광고가 사회적 문제가 된 지 오래입니다. 「로또 번호 랩」은 그런 약속을 하지 않습니다.</p>
+      <ul class="dark-list">
+        <li><b>당첨을 예측하지 않습니다</b>: 모든 6/45 조합의 당첨 확률은 8,145,060분의 1로 같고, 최근 100회의 출현 빈도도 다음 회차 확률을 바꾸지 않습니다.</li>
+        <li><b>확률을 올려 주지 않습니다</b>: 이 앱이 바꿀 수 있는 것은 같은 조합을 고른 사람이 적을 때 1등을 나눠 갖는 인원이 줄어들 수 있다는 기대 분배 인원 쪽입니다.</li>
+        <li><b>구매를 대신하지 않습니다</b>: 대리구매, 결제, 로그인 기능이 없습니다. 복권 구매는 만 19세 이상만 할 수 있고, 이 앱은 동행복권과 무관합니다.</li>
+        <li><b>데이터는 이 기기에만</b>: 저장한 게임과 직접 입력한 회차는 브라우저의 localStorage에만 남습니다. 서버로 보내지 않으며, JSON 백업으로 직접 옮깁니다.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 설치 -->
+  <section class="sec" id="install" aria-labelledby="install-title">
+    <div class="wrap">
+      <h2 id="install-title">홈 화면에 두고<br>필요할 때 열어 보세요</h2>
+      <ol class="steps">
+        <li>
+          <h3>안드로이드 크롬</h3>
+          <p>앱을 연 뒤 오른쪽 위 <b>⋮ 메뉴 → 홈 화면에 추가</b>를 누르면 아이콘이 생기고, 한 번 열어 둔 화면은 인터넷 없이도 열립니다.</p>
+        </li>
+        <li>
+          <h3>아이폰 사파리</h3>
+          <p>공유 버튼을 누르고 <b>홈 화면에 추가</b>를 고르세요. 앱처럼 전체 화면으로 열립니다.</p>
+        </li>
+        <li>
+          <h3>PC · 단독 파일</h3>
+          <p>PC 브라우저에서는 주소창의 설치 아이콘으로 설치하거나, 내려받은 <b>단독 HTML 파일</b>을 더블클릭해 인터넷 없이 열 수 있습니다.</p>
+        </li>
+      </ol>
+      <p class="small-note">회차 데이터는 동행복권 공개 결과를 옮긴 공개 미러(smok95.github.io/lotto)를 씁니다. 내장 스냅샷은 2026-12-26 기준 최근 100회(1156회 2025-01-25 ~ 1255회 2026-12-19)이며, 공식 확인은 동행복권(dhlottery.co.kr)에서 하세요.</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="sec sec-tint" id="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <h2 id="faq-title">자주 묻는 질문</h2>
+      <div class="faq">
+        <details>
+          <summary>당첨 확률이 올라가나요?</summary>
+          <div class="faq-a"><p>아니요. 모든 6/45 조합의 당첨 확률은 8,145,060분의 1로 같습니다. 이 앱은 번호 선택의 통계와 남들과 겹칠 위험을 보여 주는 도구입니다.</p></div>
+        </details>
+        <details>
+          <summary>핫넘버·콜드넘버가 정말 유리한가요?</summary>
+          <div class="faq-a"><p>아니요. 과거 출현은 다음 회차 확률을 바꾸지 않습니다. 모드를 고르면 그 기준으로 가중치를 둔 번호를 뽑아 줄 뿐입니다. ‘이제 나올 차례’라는 뜻이 아닙니다.</p></div>
+        </details>
+        <details>
+          <summary>회차 데이터는 어디서 오나요?</summary>
+          <div class="faq-a"><p>동행복권 공개 결과를 옮긴 공개 미러(smok95.github.io/lotto)의 latest.json을 씁니다. 최근 100회 스냅샷을 앱에 넣어 두어 오프라인에서도 대조됩니다. 공식 확인은 동행복권에서 하세요.</p></div>
+        </details>
+        <details>
+          <summary>인터넷 없이 써도 되나요?</summary>
+          <div class="faq-a"><p>예. 한 번 열어 두면 화면과 내장 100회 데이터로 동작합니다(PWA). 최신 회차를 미러에서 불러오는 기능만 인터넷이 필요하고, 실패해도 내장 데이터로 계속 쓸 수 있습니다.</p></div>
+        </details>
+        <details>
+          <summary>저장한 번호는 어디에 있나요?</summary>
+          <div class="faq-a"><p>이 브라우저의 localStorage에만 저장됩니다. 서버로 보내지 않고, JSON 백업과 복원으로 다른 기기로 옮길 수 있습니다.</p></div>
+        </details>
+        <details>
+          <summary>복권을 대신 사 주나요?</summary>
+          <div class="faq-a"><p>아니요. 구매 대행이나 결제 기능은 없습니다. 복권 구매는 만 19세 이상만 할 수 있고, 이 앱은 동행복권과 무관합니다.</p></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 마무리 -->
+  <section class="cta" aria-labelledby="cta-title">
+    <div class="wrap cta-in">
+      <h2 id="cta-title">오늘의 여섯 번호를,<br>근거와 함께 골라 보세요</h2>
+      <p>가입도 설치도 필요 없습니다. 생성기에서 모드를 고르고 「번호 만들기」를 눌러 바로 시작하세요.</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="./">로또 번호 랩 열기</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p>© 2026 김학민 · 로또 번호 랩</p>
+    <nav aria-label="바닥글 메뉴">
+      <a href="./">앱 열기</a>
+      <a href="https://hakmin0509.github.io/apps/">앱 모음</a>
+      <a href="#main">맨 위로</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>
