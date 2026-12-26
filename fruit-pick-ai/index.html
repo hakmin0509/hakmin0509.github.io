@@ -1,0 +1,2367 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>과일 픽 AI — 매대를 찍으면 제일 맛있는 과일을 골라 주는 장보기 앱</title>
+<meta name="description" content="마트 매대를 한 번에 찍으면 가장 맛있어 보이는 과일을 1·2·3등으로 골라 주는 무료 장보기 앱. 사진은 기기 안에서만 분석하고, 8가지 과일 고르는 법과 장바구니 후기 기록까지 담았습니다.">
+<meta name="theme-color" content="#F2F4F6">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="과일 픽 AI — 매대 사진 한 장으로 1등 과일 찾기">
+<meta property="og:description" content="마트 매대를 찍으면 색·숙도·균일도·갈변 멍을 계산해 1·2·3등을 골라 줍니다. 100% 무료, 사진은 기기 밖으로 나가지 않아요.">
+<meta property="og:url" content="https://hakmin0509.github.io/fruit-pick-ai/">
+<meta property="og:locale" content="ko_KR">
+<link rel="canonical" href="https://hakmin0509.github.io/fruit-pick-ai/">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23059669'/%3E%3Cpath d='M16 11c-4.6 0-7 3.1-7 7 0 4.3 3.2 7 6.2 7 .8 0 1.2-.3 1.8-.3s1 .3 1.8.3c3 0 6.2-2.7 6.2-7 0-3.9-2.4-7-7-7z' fill='%23fff'/%3E%3Cpath d='M16.4 11.2c.3-2 1.7-3.2 3.4-3.4.2 1.7-.6 3.3-3.4 3.4z' fill='%23A7F3D0'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --dur-press: 140ms;
+  --bg: #F2F4F6;
+  --surface: #FFFFFF;
+  --surface-2: #E9EDF2;
+  --ink: #191F28;
+  --ink-2: #4E5968;
+  --ink-3: #5A6573;
+  --line: #E3E7EC;
+  --line-strong: #C9D0D9;
+  --accent: #10B981;
+  --accent-deep: #059669;
+  --accent-ink: #047857;
+  --accent-press: #036847;
+  --accent-soft: #E6F7F0;
+  --accent-soft-2: #D1F2E5;
+  --warn-soft: #FEF3C7;
+  --warn-ink: #8A4B08;
+  --r-card: 22px;
+  --r-btn: 14px;
+  --r-chip: 16px;
+  --shadow-card: 0 1px 2px rgba(25, 31, 40, .04), 0 8px 20px rgba(25, 31, 40, .05);
+  --shadow-pop: 0 2px 6px rgba(25, 31, 40, .08), 0 16px 36px rgba(25, 31, 40, .14);
+  --pad-x: 16px;
+  --maxw: 960px;
+}
+@media (min-width: 600px){ :root{ --pad-x: 24px; } }
+*, *::before, *::after{ box-sizing: border-box; }
+html{
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-padding-top: 76px;
+}
+body{
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  font-optical-sizing: auto;
+}
+h1, h2, h3, p, dl, dd, dt, ul, ol, figure{ margin: 0; }
+ul, ol{ padding: 0; list-style: none; }
+img{ display: block; max-width: 100%; }
+a{ color: inherit; }
+button{ font: inherit; color: inherit; }
+input{ font: inherit; }
+:focus-visible{ outline: 3px solid var(--accent-deep); outline-offset: 2px; }
+::selection{ background: #C7EFE0; color: var(--ink); }
+[hidden]{ display: none !important; }
+.sr-only{
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip{
+  position: absolute; left: 16px; top: -64px; z-index: 60;
+  padding: 12px 16px; border-radius: 12px; background: var(--ink); color: #fff;
+  font-size: 15px; font-weight: 600; text-decoration: none;
+  transition: top 160ms var(--ease-out);
+}
+.skip:focus{ top: 12px; }
+
+/* ── 머리글 ── */
+.app-head{ position: sticky; top: 0; z-index: 30; background: var(--bg); }
+.head-in{
+  max-width: var(--maxw); margin: 0 auto;
+  padding: calc(10px + env(safe-area-inset-top)) var(--pad-x) 8px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.brand{ display: flex; align-items: center; gap: 10px; text-decoration: none; min-width: 0; }
+.brand-ico{ width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0; }
+.brand-name{ font-size: 17px; font-weight: 800; letter-spacing: -.015em; line-height: 1.25; }
+.brand-sub{ font-size: 13px; color: var(--ink-3); line-height: 1.35; margin-top: 1px; display: none; }
+@media (min-width: 720px){ .brand-sub{ display: block; } }
+.icon-btn{
+  flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border: 0; border-radius: 14px;
+  background: var(--surface); color: var(--ink-2); cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: background-color 160ms ease, color 160ms ease, transform var(--dur-press) var(--ease-out);
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+.icon-btn:active{ transform: scale(.95); }
+.icon-btn[aria-pressed="true"]{ background: var(--accent-soft); color: var(--accent-ink); }
+.icon-btn[aria-pressed="false"]{ color: var(--ink-3); }
+.icon-btn .off-line{ display: none; }
+.icon-btn[aria-pressed="false"] .off-line{ display: block; }
+
+/* ── 탭 ── */
+.tabbar{
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding: 5px 8px calc(5px + env(safe-area-inset-bottom));
+}
+.tabbar-in{
+  max-width: 560px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px;
+}
+.tab{
+  appearance: none; -webkit-appearance: none; border: 0; background: transparent;
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  min-height: 56px; padding: 5px 2px 4px; border-radius: 14px;
+  font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--ink-3);
+  cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  transition: color 160ms ease;
+}
+.tab .ico-wrap{
+  display: grid; place-items: center; width: 46px; height: 28px; border-radius: 999px;
+  transition: background-color 160ms ease;
+}
+.tab svg{ width: 24px; height: 24px; }
+.tab[aria-selected="true"]{ color: var(--accent-ink); font-weight: 700; }
+.tab[aria-selected="true"] .ico-wrap{ background: var(--accent-soft); }
+@media (min-width: 900px){
+  .tabbar{
+    position: static; background: none; border: 0; padding: 0;
+    max-width: 560px; margin: 2px auto 0;
+  }
+  .tabbar-in{
+    background: var(--surface); border-radius: 20px; box-shadow: var(--shadow-card);
+    padding: 6px; gap: 4px;
+  }
+  .tab{ min-height: 58px; font-size: 13px; }
+  .tab .ico-wrap{ width: 52px; }
+}
+
+/* ── 본문 ── */
+main{
+  max-width: var(--maxw); margin: 0 auto;
+  padding: 6px var(--pad-x) calc(92px + env(safe-area-inset-bottom));
+}
+@media (min-width: 900px){ main{ padding-bottom: 56px; } }
+.view{ display: grid; gap: 14px; }
+.view-head{ padding: 8px 2px 2px; }
+.view-h1{
+  font-size: clamp(22px, 2.7vw, 28px); font-weight: 800; line-height: 1.3;
+  letter-spacing: -.025em; text-wrap: balance;
+}
+.view-lead{ margin-top: 6px; font-size: 15px; line-height: 1.55; color: var(--ink-2); max-width: 60ch; text-wrap: pretty; }
+.card{
+  background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow-card);
+  padding: 20px 18px;
+  min-width: 0;
+}
+@media (min-width: 600px){ .card{ padding: 24px 22px; } }
+.sec-title{ font-size: 18px; font-weight: 800; letter-spacing: -.015em; line-height: 1.4; text-wrap: balance; }
+.sec-sub{ margin-top: 4px; font-size: 14px; color: var(--ink-3); line-height: 1.5; text-wrap: pretty; }
+.sec-title + .fruit-grid, .sec-title + .seg, .sec-title + .seg-note{ margin-top: 14px; }
+
+/* 과일 선택 */
+.fruit-grid{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 860px){ .fruit-grid{ grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+.fruit-btn{
+  appearance: none; -webkit-appearance: none; border: 0; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: 82px; padding: 10px 4px 8px; border-radius: var(--r-chip);
+  background: var(--bg); color: var(--ink-2); font-size: 13px; font-weight: 600; line-height: 1.25;
+  text-align: center; text-wrap: balance;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  transition: background-color 160ms ease, color 160ms ease, transform var(--dur-press) var(--ease-out);
+}
+.fruit-btn .f-emoji{ font-size: 25px; line-height: 1; }
+.fruit-btn[aria-pressed="true"]{ background: var(--accent-soft); color: var(--accent-ink); box-shadow: inset 0 0 0 2px var(--accent); font-weight: 700; }
+.fruit-btn:active{ transform: scale(.96); }
+.sub-q{ margin-top: 22px; font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+
+.seg{
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  padding: 4px; border-radius: 18px; background: var(--bg);
+}
+.seg-btn{
+  appearance: none; -webkit-appearance: none; border: 0; cursor: pointer;
+  min-height: 48px; padding: 6px 8px; border-radius: 14px;
+  background: transparent; color: var(--ink-2); font-size: 15px; font-weight: 700; line-height: 1.3;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease, transform var(--dur-press) var(--ease-out);
+}
+.seg-btn[aria-pressed="true"]{ background: var(--surface); color: var(--accent-ink); box-shadow: 0 1px 2px rgba(25,31,40,.08), 0 3px 10px rgba(25,31,40,.08); }
+.seg-btn:active{ transform: scale(.97); }
+.seg-note{ margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--ink-3); text-wrap: pretty; }
+
+/* 사진 카드 */
+.photo-empty{
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 178px; padding: 24px 18px; border-radius: 18px; background: var(--bg); text-align: center;
+}
+.photo-empty svg{ color: var(--accent-deep); margin-bottom: 2px; }
+.photo-empty .pe-main{ font-size: 15px; font-weight: 700; color: var(--ink); text-wrap: balance; }
+.photo-empty .pe-hint{ font-size: 14px; color: var(--ink-3); max-width: 46ch; text-wrap: pretty; }
+.shot-wrap{
+  position: relative; border-radius: 18px; overflow: hidden; background: var(--surface-2);
+  line-height: 0; cursor: crosshair; touch-action: manipulation;
+}
+.shot-wrap img{ width: 100%; height: auto; user-select: none; -webkit-user-select: none; }
+.shot-overlay{ position: absolute; inset: 0; pointer-events: none; }
+.zone-mark{
+  position: absolute; border-radius: 14px; border: 2px solid rgba(255,255,255,.9);
+  box-shadow: 0 0 0 1.5px rgba(25,31,40,.32);
+  transition: border-color 160ms ease;
+}
+.zone-mark.circle{ border-radius: 50%; }
+.zone-mark.rank1{ border: 3px solid var(--accent-deep); box-shadow: 0 0 0 2px #fff, 0 4px 14px rgba(25,31,40,.28); }
+.zone-mark.rank2{ border: 3px solid #fff; box-shadow: 0 0 0 2px #1F2937, 0 3px 10px rgba(25,31,40,.22); }
+.zone-mark.rank3{ border: 3px solid #fff; box-shadow: 0 0 0 2px #B45309, 0 3px 10px rgba(25,31,40,.18); }
+.zone-mark.rank4{ border: 2px dashed rgba(255,255,255,.95); box-shadow: 0 0 0 1px rgba(25,31,40,.28); }
+.zone-tag{
+  position: absolute; left: 5px; top: 5px; display: inline-flex; align-items: center; gap: 3px;
+  padding: 1px 8px; border-radius: 999px; background: #fff; color: var(--ink);
+  font-size: 12px; font-weight: 800; line-height: 1.6; white-space: nowrap;
+  font-variant-numeric: tabular-nums; box-shadow: 0 1px 4px rgba(25,31,40,.28);
+}
+.zone-mark.rank1 .zone-tag{ background: var(--accent-press); color: #fff; }
+.zone-mark.rank2 .zone-tag{ background: #1F2937; color: #fff; }
+.zone-mark.rank3 .zone-tag{ background: #B45309; color: #fff; }
+.tap-hint{ margin-top: 10px; font-size: 13px; color: var(--ink-3); line-height: 1.5; }
+.zone-controls{
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px;
+}
+.zc-label{ font-size: 13px; font-weight: 600; color: var(--ink-3); margin-right: 2px; }
+.zc-btn{
+  appearance: none; -webkit-appearance: none; border: 0; cursor: pointer;
+  min-height: 38px; padding: 0 13px; border-radius: 999px; background: var(--bg);
+  font-size: 14px; font-weight: 600; color: var(--ink-2);
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  transition: background-color 160ms ease, color 160ms ease, transform var(--dur-press) var(--ease-out);
+}
+.zc-btn[aria-pressed="true"]{ background: var(--accent-soft-2); color: var(--accent-ink); font-weight: 700; }
+.zc-btn:active{ transform: scale(.96); }
+.analyze-error{ margin-top: 10px; font-size: 14px; font-weight: 600; color: var(--warn-ink); background: var(--warn-soft); padding: 10px 14px; border-radius: 12px; line-height: 1.5; }
+
+.photo-actions{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.photo-actions .btn-primary, .photo-actions .btn-secondary, .photo-actions .btn-link{ grid-column: 1 / -1; }
+@media (min-width: 720px){
+  .photo-actions{ grid-template-columns: auto auto auto; justify-content: start; align-items: center; }
+  .photo-actions .btn-primary, .photo-actions .btn-link{ grid-column: auto; }
+}
+.btn{
+  appearance: none; -webkit-appearance: none; border: 0; cursor: pointer; text-decoration: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 50px; padding: 0 20px; border-radius: var(--r-btn);
+  font-size: 16px; font-weight: 700; line-height: 1.2; text-align: center;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  transition: background-color 160ms ease, color 160ms ease, transform var(--dur-press) var(--ease-out);
+}
+.btn:active{ transform: scale(.97); }
+.btn svg{ flex-shrink: 0; }
+.btn-primary{ background: var(--accent-ink); color: #fff; }
+.btn-primary:active{ background: var(--accent-press); }
+.btn-soft{ background: var(--accent-soft); color: var(--accent-ink); }
+.btn-secondary{ background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.btn-secondary:active{ background: var(--bg); }
+.btn-link{
+  appearance: none; -webkit-appearance: none; border: 0; background: transparent; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; padding: 0 8px; font-size: 15px; font-weight: 600; color: var(--accent-ink);
+  text-decoration: underline; text-underline-offset: 3px; touch-action: manipulation;
+}
+.photo-note{ margin-top: 10px; font-size: 13px; color: var(--ink-3); line-height: 1.5; }
+.btn-link-left{ display: flex; justify-content: flex-start; text-align: left; padding: 0; margin-top: 8px; line-height: 1.45; font-size: 14px; }
+.file-note{ margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--accent-ink); }
+
+/* 분석 결과 */
+.result-layout{ display: grid; gap: 14px; min-width: 0; }
+@media (min-width: 980px){
+  #viewScan.has-result .scan-cols{ display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr); gap: 14px; align-items: start; }
+  #viewScan.has-result .scan-cols .card{ padding: 22px 20px; }
+}
+.scan-cols{ display: grid; gap: 14px; min-width: 0; }
+.result-col{ display: grid; gap: 14px; min-width: 0; }
+.pick-top{ display: flex; align-items: center; gap: 12px; }
+.pick-medal{ font-size: 34px; line-height: 1; flex-shrink: 0; }
+.pick-name{ font-size: 20px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3; min-width: 0; }
+.pick-sub{ margin-top: 2px; font-size: 14px; color: var(--ink-3); line-height: 1.4; }
+.pick-score{ margin-left: auto; flex-shrink: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.pick-score strong{ font-size: 36px; font-weight: 800; letter-spacing: -.03em; line-height: 1; color: var(--accent-ink); }
+.pick-score span{ font-size: 15px; font-weight: 700; color: var(--accent-ink); margin-left: 1px; }
+.pick-reason{ margin-top: 12px; font-size: 15px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+.bars{ margin-top: 14px; display: grid; gap: 8px; }
+.bar-row{ display: grid; grid-template-columns: 72px minmax(0, 1fr) 34px; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-2); }
+.bar-row .bar-label{ font-weight: 600; }
+.bar-track{ height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.bar-fill{ display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width 280ms var(--ease-out); }
+.bar-val{ text-align: right; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.metrics-line{ margin-top: 12px; font-size: 13px; line-height: 1.6; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.pick-actions{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.pick-actions .btn{ flex: 1 1 150px; min-height: 48px; font-size: 15px; padding: 0 14px; }
+.gemini-box{ margin-top: 12px; }
+.gemini-out{ margin-top: 8px; font-size: 14px; line-height: 1.6; color: var(--ink-2); white-space: pre-wrap; text-wrap: pretty; }
+.gemini-out[data-kind="error"]{ color: var(--warn-ink); }
+.gemini-out[data-kind="ok"]{ color: var(--ink); }
+
+.zones-list{ margin-top: 12px; display: grid; gap: 2px; }
+.zone-row{ display: flex; align-items: baseline; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); }
+.zone-row:first-child{ border-top: 0; }
+.zone-rank{ flex-shrink: 0; width: 30px; font-size: 15px; font-weight: 800; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.zone-main{ min-width: 0; flex: 1; }
+.zone-name{ font-size: 15px; font-weight: 700; line-height: 1.4; }
+.zone-reason{ margin-top: 1px; font-size: 13px; color: var(--ink-3); line-height: 1.45; text-wrap: pretty; }
+.zone-score{ flex-shrink: 0; font-size: 17px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.zone-row[data-rank="1"] .zone-score{ color: var(--accent-ink); }
+.zone-row.invalid .zone-name{ color: var(--ink-3); font-weight: 600; }
+.zone-row.invalid .zone-score{ font-size: 13px; font-weight: 600; color: var(--ink-3); }
+
+/* ── 과일별 고르는 법 ── */
+.guide-list{ margin-top: 14px; display: grid; gap: 8px; }
+.guide-item{ border-radius: 18px; background: var(--bg); overflow: hidden; }
+.g-h{ font-size: 16px; line-height: 1.4; }
+.guide-head{
+  appearance: none; -webkit-appearance: none; border: 0; background: transparent; cursor: pointer;
+  width: 100%; display: flex; align-items: center; gap: 10px; padding: 13px 14px; text-align: left;
+  touch-action: manipulation; border-radius: 18px;
+}
+.g-emoji{ font-size: 24px; line-height: 1; flex-shrink: 0; }
+.g-title-wrap{ min-width: 0; flex: 1; }
+.g-title{ display: block; font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
+.g-line{ display: block; margin-top: 2px; font-size: 13px; font-weight: 500; color: var(--ink-3); line-height: 1.4; text-wrap: pretty; }
+.g-chev{ flex-shrink: 0; color: var(--ink-3); transition: transform 180ms var(--ease-out); }
+.guide-head[aria-expanded="true"] .g-chev{ transform: rotate(180deg); }
+.guide-body{ padding: 0 14px 14px; }
+.g-list{ display: grid; gap: 10px; }
+.g-list > div{ display: grid; gap: 2px; }
+.g-list dt{ font-size: 13px; font-weight: 700; color: var(--accent-ink); }
+.g-list dd{ font-size: 15px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+.guide-body .btn-link{ margin-top: 8px; padding-left: 0; justify-content: flex-start; }
+.guide-all{ margin-top: 12px; }
+
+/* ── 장바구니 ── */
+.stats{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.stat{ padding: 14px 10px 12px; border-radius: 16px; background: var(--bg); text-align: center; min-width: 0; }
+.stat-v{ display: block; font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; }
+.stat-v.accent{ color: var(--accent-ink); }
+.stat-l{ display: block; margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.hit-note{ margin-top: 10px; font-size: 14px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+.chips{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.chip{
+  appearance: none; -webkit-appearance: none; border: 0; cursor: pointer;
+  min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--bg);
+  font-size: 14px; font-weight: 600; color: var(--ink-2); line-height: 1;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  transition: background-color 160ms ease, color 160ms ease, transform var(--dur-press) var(--ease-out);
+}
+.chip[aria-pressed="true"]{ background: var(--accent-ink); color: #fff; }
+.chip:active{ transform: scale(.96); }
+.chip .n{ font-variant-numeric: tabular-nums; margin-left: 4px; }
+.rec-list{ margin-top: 14px; display: grid; gap: 10px; }
+.rec{ background: var(--bg); border-radius: 18px; padding: 14px; min-width: 0; }
+.rec-head{ display: flex; align-items: center; gap: 10px; }
+.rec-emoji{ font-size: 26px; line-height: 1; flex-shrink: 0; }
+.rec-title-wrap{ min-width: 0; flex: 1; }
+.rec-name{ font-size: 16px; font-weight: 800; letter-spacing: -.01em; line-height: 1.35; }
+.rec-meta{ margin-top: 1px; font-size: 13px; color: var(--ink-3); line-height: 1.4; }
+.rec-score{ flex-shrink: 0; font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; padding: 4px 10px; border-radius: 12px; background: var(--accent-soft); color: var(--accent-ink); }
+.rec-score.mid{ background: var(--surface); color: var(--ink-2); }
+.rec-score.low{ background: var(--warn-soft); color: var(--warn-ink); }
+.rec-reason{ margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.rec-foot{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.rate-label{ font-size: 13px; font-weight: 600; color: var(--ink-3); margin-right: 2px; }
+.rate-btn{
+  appearance: none; -webkit-appearance: none; border: 0; cursor: pointer;
+  min-height: 40px; padding: 0 13px; border-radius: 999px; background: var(--surface);
+  font-size: 14px; font-weight: 600; color: var(--ink-2);
+  touch-action: manipulation; user-select: none; -webkit-user-select: none;
+  transition: background-color 160ms ease, color 160ms ease, transform var(--dur-press) var(--ease-out);
+}
+.rate-btn[aria-pressed="true"]{ background: var(--accent-ink); color: #fff; }
+.rate-btn[data-rating="meh"][aria-pressed="true"]{ background: var(--warn-ink); }
+.rate-btn:active{ transform: scale(.96); }
+.rec-del{
+  appearance: none; -webkit-appearance: none; border: 0; background: transparent; cursor: pointer;
+  margin-left: auto; display: inline-flex; align-items: center; gap: 4px;
+  min-height: 40px; padding: 0 8px; border-radius: 10px; font-size: 13px; font-weight: 600; color: var(--ink-3);
+  touch-action: manipulation;
+}
+.empty-state{ margin-top: 14px; padding: 26px 18px; border-radius: 18px; background: var(--bg); text-align: center; }
+.empty-state p{ font-size: 15px; font-weight: 700; color: var(--ink); }
+.empty-state span{ display: block; margin-top: 4px; font-size: 14px; color: var(--ink-3); line-height: 1.5; }
+
+/* ── 설정 ── */
+.set-list{ margin-top: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.set-list > *{ min-width: 0; }
+.field-label{ display: block; font-size: 14px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+.field-row{ display: flex; gap: 8px; }
+.text-input{
+  flex: 1; min-width: 0; min-height: 48px; padding: 0 14px; border-radius: 14px;
+  border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink);
+  font-size: 16px; line-height: 1.4;
+}
+.text-input::placeholder{ color: var(--ink-3); }
+.text-input:focus{ outline: none; border-color: var(--accent-deep); box-shadow: 0 0 0 3px var(--accent-soft-2); }
+.btn-sm{ min-height: 48px; padding: 0 16px; font-size: 15px; }
+.status-line{ margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--ink-3); text-wrap: pretty; }
+.status-line.on{ color: var(--accent-ink); font-weight: 600; }
+.status-line.err{ color: var(--warn-ink); font-weight: 600; }
+.switch-row{ display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.switch-row + .switch-row{ margin-top: 8px; }
+.switch-text{ min-width: 0; }
+.switch-title{ font-size: 15px; font-weight: 700; line-height: 1.4; }
+.switch-desc{ margin-top: 2px; font-size: 13px; color: var(--ink-3); line-height: 1.45; text-wrap: pretty; }
+.switch{ position: relative; flex-shrink: 0; display: inline-flex; align-items: center; cursor: pointer; }
+.switch input{ position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch-track{
+  width: 52px; height: 32px; border-radius: 999px; background: var(--line-strong);
+  transition: background-color 180ms ease; display: block; position: relative;
+}
+.switch-track::after{
+  content: ""; position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(25,31,40,.28);
+  transition: transform 180ms var(--ease-out);
+}
+.switch input:checked + .switch-track{ background: var(--accent-deep); }
+.switch input:checked + .switch-track::after{ transform: translateX(20px); }
+.switch input:focus-visible + .switch-track{ outline: 3px solid var(--accent-deep); outline-offset: 2px; }
+.manage-row{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.confirm-row{ margin-top: 10px; padding: 14px; border-radius: 14px; background: var(--warn-soft); }
+.confirm-row p{ font-size: 14px; font-weight: 600; color: var(--warn-ink); line-height: 1.5; }
+.confirm-row .manage-row{ margin-top: 8px; }
+.confirm-row .btn-secondary{ box-shadow: inset 0 0 0 1.5px rgba(138,75,8,.4); }
+.science-list{ margin-top: 12px; display: grid; gap: 10px; }
+.sci-item{ padding: 12px 14px; border-radius: 16px; background: var(--bg); }
+.sci-tag{ font-size: 12px; font-weight: 700; color: var(--accent-ink); }
+.sci-title{ margin-top: 2px; font-size: 15px; font-weight: 700; line-height: 1.45; text-wrap: pretty; }
+.sci-src{ margin-top: 2px; font-size: 13px; color: var(--ink-3); line-height: 1.45; }
+.sci-item p{ margin-top: 6px; font-size: 14px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+.disclaimer{ margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); font-size: 13px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+.about-list{ margin-top: 10px; display: grid; gap: 6px; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+.about-list strong{ color: var(--ink); }
+.link-inline{ color: var(--accent-ink); font-weight: 600; text-underline-offset: 3px; }
+
+/* ── 과학 근거 대화상자 ── */
+dialog.dlg{
+  border: 0; padding: 0; border-radius: 24px; max-width: min(660px, calc(100vw - 28px));
+  width: 100%; max-height: min(86dvh, 820px); background: var(--surface); color: var(--ink);
+  box-shadow: var(--shadow-pop);
+}
+dialog.dlg::backdrop{ background: rgba(17, 24, 39, .48); }
+.dlg-in{ padding: 22px 20px 20px; overflow: auto; max-height: min(86dvh, 820px); }
+.dlg-head{ display: flex; align-items: flex-start; gap: 12px; }
+.dlg-title{ font-size: 21px; font-weight: 800; letter-spacing: -.02em; line-height: 1.35; flex: 1; }
+.dlg-close{
+  appearance: none; -webkit-appearance: none; border: 0; cursor: pointer; flex-shrink: 0;
+  width: 40px; height: 40px; border-radius: 12px; background: var(--bg); color: var(--ink-2);
+  display: grid; place-items: center;
+}
+.dlg-body{ margin-top: 14px; display: grid; gap: 10px; }
+.dlg-body .sci-item{ background: var(--bg); }
+.dlg-body a{ color: var(--accent-ink); font-weight: 600; text-underline-offset: 3px; overflow-wrap: anywhere; }
+
+/* ── 토스트 ── */
+.toast{
+  position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 70;
+  transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+  max-width: min(420px, calc(100vw - 32px)); padding: 12px 18px; border-radius: 14px;
+  background: var(--ink); color: #fff; font-size: 15px; font-weight: 600; line-height: 1.45;
+  box-shadow: var(--shadow-pop); text-align: center;
+  transition: opacity 300ms ease, transform 300ms var(--ease-out);
+}
+.toast.show{ opacity: 1; transform: translate(-50%, 0); }
+@media (min-width: 900px){ .toast{ bottom: 32px; } }
+
+/* ── 호버(포인터가 있는 기기만) ── */
+@media (hover: hover) and (pointer: fine){
+  .fruit-btn[aria-pressed="false"]:hover{ background: var(--surface-2); color: var(--ink); }
+  .fruit-btn[aria-pressed="true"]:hover{ background: var(--accent-soft-2); }
+  .seg-btn[aria-pressed="false"]:hover{ color: var(--ink); }
+  .btn-primary:hover{ background: var(--accent-press); }
+  .btn-soft:hover{ background: var(--accent-soft-2); }
+  .btn-secondary:hover{ background: #F7F9FA; }
+  .btn-link:hover{ color: var(--accent-press); }
+  .icon-btn:hover{ color: var(--ink); }
+  .zc-btn[aria-pressed="false"]:hover{ background: var(--surface-2); color: var(--ink); }
+  .guide-head:hover{ background: var(--surface-2); }
+  .chip[aria-pressed="false"]:hover{ background: var(--surface-2); color: var(--ink); }
+  .rate-btn[aria-pressed="false"]:hover{ background: var(--surface-2); }
+  .rec-del:hover{ color: var(--ink); }
+  .dlg-close:hover{ background: var(--surface-2); }
+}
+
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{ scroll-behavior: auto !important; }
+  .bar-fill{ transition: none; }
+  .btn, .fruit-btn, .seg-btn, .chip, .rate-btn, .icon-btn, .zc-btn{ transition-property: background-color, color, box-shadow; }
+  .btn:active, .fruit-btn:active, .seg-btn:active, .chip:active, .rate-btn:active, .icon-btn:active, .zc-btn:active{ transform: none; }
+  .toast{ transition: opacity 200ms ease; transform: translate(-50%, 0); }
+  .g-chev{ transition: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="app-head">
+  <div class="head-in">
+    <a class="brand" href="./">
+      <img class="brand-ico" src="./icons/icon-192.png" width="36" height="36" alt="">
+      <span>
+        <span class="brand-name">과일 픽 AI</span>
+        <span class="brand-sub">매대 사진 한 장으로 1등 과일 찾기</span>
+      </span>
+    </a>
+    <button id="btnTtsQuick" class="icon-btn" type="button" aria-pressed="true" aria-label="음성 안내 켜기 또는 끄기">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z"/>
+        <path d="M15.5 9a4.2 4.2 0 0 1 0 6"/>
+        <path d="M18 6.5a7.5 7.5 0 0 1 0 11"/>
+        <path class="off-line" d="M16 9.5l5 5M21 9.5l-5 5"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<nav class="tabbar" aria-label="주요 메뉴">
+  <div class="tabbar-in" role="tablist" aria-label="과일 픽 AI 메뉴">
+    <button class="tab" id="tabScan" type="button" role="tab" aria-selected="true" aria-controls="viewScan" data-view="scan">
+      <span class="ico-wrap" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5"/><circle cx="12" cy="12" r="3.2"/></svg>
+      </span>
+      <span>매대 스캔</span>
+    </button>
+    <button class="tab" id="tabGuide" type="button" role="tab" aria-selected="false" aria-controls="viewGuide" data-view="guide" tabindex="-1">
+      <span class="ico-wrap" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5v-15z"/><path d="M5 20.5A2.5 2.5 0 0 0 7.5 23H19v-5"/><path d="M9 8h6M9 11.5h4"/></svg>
+      </span>
+      <span>고르는 법</span>
+    </button>
+    <button class="tab" id="tabBasket" type="button" role="tab" aria-selected="false" aria-controls="viewBasket" data-view="basket" tabindex="-1">
+      <span class="ico-wrap" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 11.2a2 2 0 0 1-2 1.8H8a2 2 0 0 1-2-1.8L5 8z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/></svg>
+      </span>
+      <span>장바구니</span>
+    </button>
+    <button class="tab" id="tabSettings" type="button" role="tab" aria-selected="false" aria-controls="viewSettings" data-view="settings" tabindex="-1">
+      <span class="ico-wrap" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.95 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.95a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01A1.7 1.7 0 0 0 20.9 10H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg>
+      </span>
+      <span>설정</span>
+    </button>
+  </div>
+</nav>
+
+<main id="main">
+  <!-- ───────── 매대 스캔 ───────── -->
+  <section id="viewScan" class="view" role="tabpanel" aria-labelledby="tabScan">
+    <div class="view-head">
+      <h1 class="view-h1">매대를 찍으면, 제일 맛있는 과일을 골라 드려요</h1>
+      <p class="view-lead">색·숙도·균일도·갈변 멍을 기기 안에서 바로 계산해 1·2·3등을 매깁니다. 사진은 서버로 보내지 않아요.</p>
+    </div>
+
+    <div class="card" id="selectCard">
+      <h2 class="sec-title">어떤 과일을 고르나요?</h2>
+      <div class="fruit-grid" role="group" aria-label="과일 선택" id="fruitGrid"></div>
+      <h2 class="sub-q" id="timingQ">언제 먹을 건가요?</h2>
+      <div class="seg" role="group" aria-label="먹을 시기" id="timingSeg" aria-labelledby="timingQ">
+        <button class="seg-btn" type="button" data-timing="today" aria-pressed="true">오늘 바로 먹기</button>
+        <button class="seg-btn" type="button" data-timing="later" aria-pressed="false">3~5일 두고 먹기</button>
+      </div>
+      <p class="seg-note" id="timingNote"></p>
+    </div>
+
+    <div class="scan-cols" id="scanCols">
+      <div class="card" id="photoCard">
+        <h2 class="sec-title">매대 사진</h2>
+        <div id="photoEmpty" class="photo-empty" style="margin-top:14px">
+          <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1-1.6h6.6l1 1.6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5v-8z"/>
+            <circle cx="12" cy="12.5" r="3.2"/>
+          </svg>
+          <p class="pe-main">과일들이 한 화면에 담기게 찍어 주세요</p>
+          <p class="pe-hint">매대 전체를 찍으면 칸마다 점수를 매겨 1·2·3등을 골라요. 사진이 없으면 예시 사진으로 먼저 해 볼 수 있어요.</p>
+        </div>
+
+        <div id="photoStage" hidden style="margin-top:14px">
+          <div class="shot-wrap" id="shotWrap">
+            <img id="shotImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="분석할 매대 사진">
+            <div class="shot-overlay" id="shotOverlay" aria-hidden="true"></div>
+          </div>
+          <p class="tap-hint">사진 속 다른 과일을 누르면 그 자리도 따로 분석해 드려요.</p>
+          <div class="zone-controls" role="group" aria-label="칸 나누기" id="zoneControls">
+            <span class="zc-label">칸 나누기</span>
+            <button class="zc-btn" type="button" data-grid="auto" aria-pressed="false">자동</button>
+            <button class="zc-btn" type="button" data-grid="2x2" aria-pressed="false">2×2</button>
+            <button class="zc-btn" type="button" data-grid="3x2" aria-pressed="true">3×2</button>
+            <button class="zc-btn" type="button" data-grid="3x3" aria-pressed="false">3×3</button>
+          </div>
+          <p class="analyze-error" id="analyzeError" hidden></p>
+        </div>
+
+        <div class="photo-actions">
+          <button class="btn btn-primary" type="button" id="btnCamera">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1-1.6h6.6l1 1.6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5v-8z"/><circle cx="12" cy="12.5" r="3.2"/></svg>
+            카메라로 찍기
+          </button>
+          <button class="btn btn-secondary" type="button" id="btnGallery">앨범에서 고르기</button>
+          <button class="btn-link" type="button" id="btnDemo">예시 사진으로 해보기</button>
+        </div>
+        <input type="file" id="fileCamera" accept="image/*" capture="environment" hidden>
+        <input type="file" id="fileGallery" accept="image/*" hidden>
+        <p class="file-note" id="fileNote" hidden></p>
+        <p class="photo-note">사진은 이 기기 안에서만 분석해요. Gemini AI 정밀 분석을 직접 누른 경우에만 사진이 Google로 전송됩니다.</p>
+      </div>
+
+      <div class="result-col" id="resultCol">
+        <div class="card" id="resultCard" hidden aria-live="polite">
+          <div class="pick-top">
+            <span class="pick-medal" id="pickMedal" aria-hidden="true">🥇</span>
+            <div style="min-width:0">
+              <h2 class="pick-name" id="pickName">1등</h2>
+              <p class="pick-sub" id="pickSub"></p>
+            </div>
+            <p class="pick-score"><strong id="pickScore">0</strong><span>점</span></p>
+          </div>
+          <p class="pick-reason" id="pickReason"></p>
+          <div class="bars" id="pickBars">
+            <div class="bar-row">
+              <span class="bar-label" id="barLabelR">색·숙도</span>
+              <span class="bar-track" aria-hidden="true"><span class="bar-fill" id="barR" style="width:0%"></span></span>
+              <span class="bar-val" id="barValR">0</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">균일도</span>
+              <span class="bar-track" aria-hidden="true"><span class="bar-fill" id="barU" style="width:0%"></span></span>
+              <span class="bar-val" id="barValU">0</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">흠집 없음</span>
+              <span class="bar-track" aria-hidden="true"><span class="bar-fill" id="barB" style="width:0%"></span></span>
+              <span class="bar-val" id="barValB">0</span>
+            </div>
+          </div>
+          <p class="metrics-line" id="pickMetrics"></p>
+          <div class="pick-actions">
+            <button class="btn btn-soft" type="button" id="btnSave">장바구니에 담기</button>
+            <button class="btn btn-secondary" type="button" id="btnSpeak">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+              1등 읽어 주기
+            </button>
+          </div>
+          <div class="gemini-box" id="geminiBox" hidden>
+            <button class="btn btn-secondary" type="button" id="btnGemini" style="width:100%">Gemini로 사진 한 번 더 보기</button>
+            <p class="gemini-out" id="geminiOut" aria-live="polite"></p>
+          </div>
+          <button class="btn-link btn-link-left" type="button" id="btnScience">이 점수는 어떻게 계산하나요? 과학적 근거 보기</button>
+        </div>
+
+        <div class="card" id="allZonesCard" hidden>
+          <h2 class="sec-title">칸별 점수</h2>
+          <p class="sec-sub" id="allZonesSub"></p>
+          <div class="zones-list" id="zonesList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── 고르는 법 ───────── -->
+  <section id="viewGuide" class="view" role="tabpanel" aria-labelledby="tabGuide" hidden>
+    <div class="view-head">
+      <h1 class="view-h1" style="font-size:clamp(22px,2.7vw,28px)">과일별 고르는 법, 장보기 치트키</h1>
+      <p class="view-lead">꼭지·배꼽부터 무게·소리까지, 매대 앞에서 3초 만에 볼 수 있는 것만 모았습니다. 듣기 버튼을 누르면 소리로도 읽어 드려요.</p>
+    </div>
+    <div class="card">
+      <h2 class="sec-title">8가지 과일 한눈에 보기</h2>
+      <div class="guide-list" id="guideList"></div>
+    </div>
+  </section>
+
+  <!-- ───────── 장바구니 ───────── -->
+  <section id="viewBasket" class="view" role="tabpanel" aria-labelledby="tabBasket" hidden>
+    <div class="view-head">
+      <h1 class="view-h1" style="font-size:clamp(22px,2.7vw,28px)">내 장바구니와 후기 기록</h1>
+      <p class="view-lead">고른 과일을 담아 두고, 먹어 본 뒤 꿀맛·보통·아쉬움으로 남겨 보세요. 점수가 실제로 잘 맞았는지 적중률로 보여 드려요.</p>
+    </div>
+    <div class="card">
+      <h2 class="sec-title">적중률</h2>
+      <div class="stats">
+        <div class="stat"><span class="stat-v" id="statTotal">0</span><span class="stat-l">고른 기록</span></div>
+        <div class="stat"><span class="stat-v" id="statRated">0</span><span class="stat-l">평가 완료</span></div>
+        <div class="stat"><span class="stat-v accent" id="statHit">–</span><span class="stat-l">꿀맛 적중률</span></div>
+      </div>
+      <p class="hit-note" id="hitNote"></p>
+    </div>
+    <div class="card">
+      <h2 class="sec-title">기록 목록</h2>
+      <div class="chips" role="group" aria-label="기록 필터" id="basketFilters">
+        <button class="chip" type="button" data-filter="all" aria-pressed="true">전체<span class="n" id="cntAll">0</span></button>
+        <button class="chip" type="button" data-filter="honey" aria-pressed="false">꿀맛<span class="n" id="cntHoney">0</span></button>
+        <button class="chip" type="button" data-filter="soso" aria-pressed="false">보통<span class="n" id="cntSoso">0</span></button>
+        <button class="chip" type="button" data-filter="meh" aria-pressed="false">아쉬움<span class="n" id="cntMeh">0</span></button>
+        <button class="chip" type="button" data-filter="none" aria-pressed="false">평가 전<span class="n" id="cntNone">0</span></button>
+      </div>
+      <div class="rec-list" id="basketList"></div>
+      <div class="empty-state" id="basketEmpty">
+        <p>아직 담은 과일이 없어요</p>
+        <span>매대 스캔에서 과일을 고르고 “장바구니에 담기”를 누르면 여기에 쌓입니다.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── 설정 ───────── -->
+  <section id="viewSettings" class="view" role="tabpanel" aria-labelledby="tabSettings" hidden>
+    <div class="view-head">
+      <h1 class="view-h1" style="font-size:clamp(22px,2.7vw,28px)">설정과 과학적 근거</h1>
+      <p class="view-lead">기본 분석은 무료·오프라인으로 동작합니다. Gemini 키를 넣으면 사진을 한 번 더 AI로 살펴보는 기능이 열려요.</p>
+    </div>
+
+    <div class="card">
+      <h2 class="sec-title">Gemini API 키 (선택)</h2>
+      <p class="sec-sub">키 없이도 아래 무료 분석 엔진이 100% 동작해요. 키를 넣으면 결과 화면에 “Gemini로 사진 한 번 더 보기” 버튼이 생깁니다.</p>
+      <div class="set-list">
+        <div>
+          <label class="field-label" for="geminiKey">API 키</label>
+          <div class="field-row">
+            <input class="text-input" id="geminiKey" type="password" inputmode="text" autocomplete="off" spellcheck="false" placeholder="AIza로 시작하는 키">
+            <button class="btn btn-secondary btn-sm" type="button" id="btnToggleKey" aria-pressed="false">보기</button>
+          </div>
+        </div>
+        <div class="manage-row">
+          <button class="btn btn-primary btn-sm" type="button" id="btnSaveKey" style="flex:1">키 저장</button>
+          <button class="btn btn-secondary btn-sm" type="button" id="btnClearKey">키 지우기</button>
+        </div>
+        <p class="status-line" id="keyStatus" aria-live="polite"></p>
+        <p class="status-line">무료 키 발급: <a class="link-inline" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. 키는 이 브라우저에만 저장되고, Gemini 분석 버튼을 직접 눌렀을 때만 사진이 Google로 전송돼요.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec-title">음성 안내</h2>
+      <div class="set-list" style="margin-top:6px">
+        <div class="switch-row">
+          <div class="switch-text">
+            <p class="switch-title" id="lblTts">소리로 읽어 주기</p>
+            <p class="switch-desc">“1등 읽어 주기”와 고르는 법 듣기 버튼을 쓸 수 있어요.</p>
+          </div>
+          <label class="switch" for="swTts">
+            <input type="checkbox" id="swTts" checked aria-labelledby="lblTts">
+            <span class="switch-track" aria-hidden="true"></span>
+          </label>
+        </div>
+        <div class="switch-row">
+          <div class="switch-text">
+            <p class="switch-title" id="lblAutoTts">분석이 끝나면 자동으로 읽기</p>
+            <p class="switch-desc">1등 과일과 이유를 바로 읽어 드려요. 장보는 중 손이 바쁠 때 좋아요.</p>
+          </div>
+          <label class="switch" for="swAutoTts">
+            <input type="checkbox" id="swAutoTts" aria-labelledby="lblAutoTts">
+            <span class="switch-track" aria-hidden="true"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec-title">기록 관리</h2>
+      <p class="sec-sub">장바구니 기록은 이 브라우저(localStorage)에만 저장됩니다. 백업 파일로 내보내 두면 기기를 바꿔도 남길 수 있어요.</p>
+      <div class="manage-row" style="margin-top:12px">
+        <button class="btn btn-secondary btn-sm" type="button" id="btnExport">기록 JSON 내보내기</button>
+        <button class="btn btn-secondary btn-sm" type="button" id="btnClearHistory">기록 전체 삭제</button>
+      </div>
+      <div class="confirm-row" id="clearConfirm" hidden>
+        <p id="clearConfirmText">기록을 모두 지울까요? 되돌릴 수 없어요.</p>
+        <div class="manage-row">
+          <button class="btn btn-primary btn-sm" type="button" id="clearYes" style="background:#8A4B08">지우기</button>
+          <button class="btn btn-secondary btn-sm" type="button" id="clearNo">취소</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec-title">과학적 근거</h2>
+      <p class="sec-sub">이 앱의 점수는 스마트폰 사진의 색을 CIELAB(L*, a*, b*, C*)과 HSV, 중심부 R/B·B/G 비율, 색 균일도, 갈변·멍 비율로 바꿔 계산합니다. 아래 연구들이 그 바탕입니다.</p>
+      <div class="science-list" id="scienceList"></div>
+      <div class="disclaimer">
+        <strong>참고용 안내:</strong> 사진으로 보는 점수는 장보기 참고용이에요. 실험실 당도계(Brix)처럼 과일 속 당도를 직접 재는 값이 아니며, 조명·각도·가림에 따라 달라질 수 있습니다.
+      </div>
+      <button class="btn btn-secondary btn-sm" type="button" id="btnScience2" style="margin-top:12px">근거와 출처 자세히 보기</button>
+    </div>
+
+    <div class="card">
+      <h2 class="sec-title">앱 정보</h2>
+      <div class="about-list">
+        <p><strong>과일 픽 AI</strong> v1.0 · 무료</p>
+        <p>오프라인 분석 엔진: 사진을 서버로 보내지 않고 이 기기에서만 계산합니다. 한 번 열어 두면 인터넷이 없어도 다시 열려요(PWA).</p>
+        <p>기본 엔진 참고 오픈소스: <a class="link-inline" href="https://github.com/adveith/FINAL-YEAR-PROJECT" target="_blank" rel="noopener">adveith/FINAL-YEAR-PROJECT (SmartFruit)</a>, <a class="link-inline" href="https://github.com/Rovhona/FreshQ" target="_blank" rel="noopener">Rovhona/FreshQ (Visual Freshness Index 0–100)</a></p>
+        <p><a class="link-inline" href="./intro.html">과일 픽 AI 소개 페이지 보기</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog class="dlg" id="scienceModal" aria-labelledby="scienceModalTitle">
+  <div class="dlg-in">
+    <div class="dlg-head">
+      <h2 class="dlg-title" id="scienceModalTitle">점수는 이렇게 계산합니다</h2>
+      <button class="dlg-close" type="button" id="scienceClose" aria-label="닫기">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="dlg-body" id="scienceModalBody"></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:16px;text-align:center">과일 픽 AI는 JavaScript를 켜야 사진 분석이 동작합니다.</p></noscript>
+
+<script>
+(function(){
+'use strict';
+
+/* ══════════════════════════════════════════════════════════
+   0. 도우미
+   ══════════════════════════════════════════════════════════ */
+var $ = function(id){ return document.getElementById(id); };
+function clamp(v, lo, hi){ return v < lo ? lo : (v > hi ? hi : v); }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+function lsGet(k, fallback){ try{ var raw = localStorage.getItem(k); if(!raw) return fallback; var v = JSON.parse(raw); return v == null ? fallback : v; }catch(e){ return fallback; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+
+var LS_HIST = 'fruit_pick_history_v1';
+var LS_SET = 'fruit_pick_settings_v1';
+
+var toastTimer = null;
+function toast(msg){
+  var el = $('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2800);
+}
+
+/* ══════════════════════════════════════════════════════════
+   1. 데이터: 과일 8종 · 목표 색값(CIELAB/HSV) · 문구
+   ══════════════════════════════════════════════════════════ */
+var FRUITS = [
+  {
+    id:'apple', emoji:'🍎', name:'사과(부사)', short:'사과', pattern:false, uBase:.27,
+    w:{ r:.55, u:.25, b:.20, p:0 },
+    tol:{ L:7, a:11, b:8, C:11, h:5 },
+    wt:{ L:.15, a:.33, b:.15, C:.12, h:.25 },
+    tgt:{
+      today:{ L:38.2, a:51.7, b:30.6, C:61.9, h:30.7 },
+      later:{ L:46.6, a:56.1, b:35.2, C:68.1, h:32.1 }
+    },
+    phrase:{
+      todayHigh:'붉은 색소(a*)가 진하게 오른 완숙',
+      laterHigh:'3~5일 두기 좋은 선홍빛',
+      mid:'붉은기가 조금 약해요',
+      low:'덜 익어 노란기가 돌아요'
+    },
+    noteToday:'오늘 먹을 거라면 짙고 진한 붉은색을 찾아요.',
+    noteLater:'3~5일 뒤 먹을 거라면 살짝 밝고 단단한 붉은색을 찾아요.',
+    ripWords:['덜 익음(노란기)', '익는 중', '완숙']
+  },
+  {
+    id:'tangerine', emoji:'🍊', name:'귤/오렌지', short:'귤', pattern:false, uBase:.17,
+    w:{ r:.55, u:.25, b:.20, p:0 },
+    tol:{ L:8, a:12, b:9, C:10, h:7 },
+    wt:{ L:.15, a:.32, b:.16, C:.12, h:.25 },
+    tgt:{
+      today:{ L:61.6, a:34.5, b:60.4, C:69.8, h:60.7 },
+      later:{ L:68.2, a:21.9, b:58.6, C:62.8, h:70.0 }
+    },
+    phrase:{
+      todayHigh:'진한 주황색이 오늘 먹기 딱',
+      laterHigh:'3~5일 두기 좋은 밝은 주황',
+      mid:'주황기가 살짝 약해요',
+      low:'덜 익어 노란빛이 돌아요'
+    },
+    noteToday:'오늘 먹을 거라면 진하고 짙은 주황색을 찾아요.',
+    noteLater:'3~5일 뒤 먹을 거라면 살짝 밝고 노란기가 도는 주황을 찾아요.',
+    ripWords:['덜 익음(노란빛)', '익는 중', '완숙']
+  },
+  {
+    id:'banana', emoji:'🍌', name:'바나나', short:'바나나', pattern:false, uBase:.22,
+    w:{ r:.55, u:.25, b:.20, p:0 },
+    tol:{ L:7, a:10, b:8, C:10, h:6 },
+    wt:{ L:.15, a:.30, b:.18, C:.12, h:.25 },
+    tgt:{
+      today:{ L:83.4, a:-4.2, b:66.7, C:66.9, h:93.9 },
+      later:{ L:88.0, a:-16.2, b:64.4, C:66.5, h:104.1 }
+    },
+    phrase:{
+      todayHigh:'노란색(b*)이 알맞게 오른 오늘 먹기 딱',
+      laterHigh:'초록기가 남아 3~5일 두기 좋아요',
+      mid:'익어 가는 중이에요',
+      low:'아직 많이 푸르러요'
+    },
+    noteToday:'오늘 먹을 거라면 노란색이 고른 것을 찾아요. 반점이 살짝 생긴 것도 좋아요.',
+    noteLater:'3~5일 뒤 먹을 거라면 꼭지에 초록기가 남은 것을 찾아요.',
+    ripWords:['아직 푸름', '익는 중', '알맞게 익음']
+  },
+  {
+    id:'strawberry', emoji:'🍓', name:'딸기', short:'딸기', pattern:false, uBase:.50,
+    w:{ r:.55, u:.25, b:.20, p:0 },
+    tol:{ L:7, a:11, b:8, C:11, h:5 },
+    wt:{ L:.15, a:.33, b:.15, C:.12, h:.25 },
+    tgt:{
+      today:{ L:47.8, a:47.6, b:32.3, C:65.9, h:35.7 },
+      later:{ L:49.4, a:45.2, b:32.5, C:63.9, h:37.1 }
+    },
+    phrase:{
+      todayHigh:'짙고 고른 빨강',
+      laterHigh:'단단해 보이는 선홍빛',
+      mid:'빨간기가 조금 옅어요',
+      low:'덜 익어 하얀기가 보여요'
+    },
+    noteToday:'딸기는 딴 뒤에 더 익지 않아요. 짙고 균일한 빨강을 찾아요.',
+    noteLater:'딸기는 딴 뒤에 더 익지 않아요. 두 시기 모두 짙고 고른 빨강이 기준이에요.',
+    ripWords:['덜 익음(하얀기)', '조금 옅음', '완숙']
+  },
+  {
+    id:'watermelon', emoji:'🍉', name:'수박', short:'수박', pattern:true, uBase:.24,
+    w:{ r:.50, u:.10, b:.20, p:.20 },
+    tol:{ L:9, a:14, b:9, C:13, h:8 },
+    wt:{ L:.25, a:.25, b:.10, C:.15, h:.25 },
+    tgt:{
+      today:{ L:29.8, a:-27.2, b:15.5, C:31.4, h:151.2 },
+      later:{ L:29.8, a:-27.2, b:15.5, C:31.4, h:151.2 }
+    },
+    phrase:{
+      todayHigh:'진한 초록 줄무늬가 선명',
+      laterHigh:'진한 초록 줄무늬가 선명',
+      mid:'초록빛이 조금 옅어요',
+      low:'빛이 바랬어요'
+    },
+    noteToday:'수박은 딴 뒤에 크게 변하지 않아요. 진한 줄무늬와 탄탄한 껍질을 봐요.',
+    noteLater:'수박은 딴 뒤에 크게 변하지 않아요. 두 시기 모두 진한 줄무늬가 기준이에요.',
+    ripWords:['빛이 바램', '조금 옅음', '진한 초록']
+  },
+  {
+    id:'chamoe', emoji:'🍈', name:'참외/멜론', short:'참외', pattern:false, uBase:.16,
+    w:{ r:.55, u:.25, b:.20, p:0 },
+    tol:{ L:7, a:10, b:8, C:10, h:6 },
+    wt:{ L:.15, a:.32, b:.16, C:.12, h:.25 },
+    tgt:{
+      today:{ L:75.4, a:3.0, b:67.5, C:67.7, h:87.8 },
+      later:{ L:81.7, a:-6.6, b:65.9, C:66.3, h:96.1 }
+    },
+    phrase:{
+      todayHigh:'진한 노란색이 잘 익은 상태',
+      laterHigh:'3~5일 두기 좋은 밝은 노랑',
+      mid:'노란기가 조금 옅어요',
+      low:'아직 푸른기가 남았어요'
+    },
+    noteToday:'오늘 먹을 거라면 진하고 짙은 노란색을 찾아요.',
+    noteLater:'3~5일 뒤 먹을 거라면 살짝 밝은 연노랑을 찾아요.',
+    ripWords:['덜 익음(푸른기)', '익는 중', '완숙']
+  },
+  {
+    id:'grape', emoji:'🍇', name:'포도(샤인머스캣)', short:'포도', pattern:false, uBase:.17,
+    w:{ r:.55, u:.25, b:.20, p:0 },
+    tol:{ L:7, a:10, b:8, C:10, h:6 },
+    wt:{ L:.15, a:.30, b:.18, C:.12, h:.25 },
+    tgt:{
+      today:{ L:79.3, a:-20.4, b:52.4, C:56.2, h:111.4 },
+      later:{ L:78.3, a:-24.3, b:46.7, C:52.7, h:117.6 }
+    },
+    phrase:{
+      todayHigh:'노란빛이 도는 완숙',
+      laterHigh:'연두빛이 남아 3~5일 두기 좋아요',
+      mid:'색이 조금 옅어요',
+      low:'덜 익고 푸르러요'
+    },
+    noteToday:'오늘 먹을 거라면 노란빛이 도는 연황록색을 찾아요.',
+    noteLater:'3~5일 뒤 먹을 거라면 연두빛이 남은 알을 찾아요.',
+    ripWords:['덜 익음(푸른기)', '익는 중', '완숙']
+  },
+  {
+    id:'avocado', emoji:'🥑', name:'아보카도/키위', short:'아보카도', pattern:false, uBase:.10,
+    w:{ r:.52, u:.20, b:.28, p:0 },
+    tol:{ L:8, a:9, b:7, C:8, h:12 },
+    wt:{ L:.25, a:.25, b:.15, C:.10, h:.25 },
+    tgt:{
+      today:{ L:27.2, a:-14.5, b:12.2, C:19.0, h:140.1 },
+      later:{ L:41.3, a:-21.8, b:25.3, C:33.5, h:130.7 }
+    },
+    phrase:{
+      todayHigh:'검푸른 껍질로 오늘 먹기 딱',
+      laterHigh:'푸른기가 남아 3~5일 두기 좋아요',
+      mid:'익어 가는 중이에요',
+      low:'아직 덜 익었어요'
+    },
+    noteToday:'오늘 먹을 거라면 검푸른 껍질(잘 익은 것)을 찾아요.',
+    noteLater:'3~5일 뒤 먹을 거라면 푸른기가 남은 것을 찾아요.',
+    ripWords:['덜 익음(푸름)', '익는 중', '잘 익음']
+  }
+];
+function fruitById(id){ for(var i=0;i<FRUITS.length;i++) if(FRUITS[i].id === id) return FRUITS[i]; return FRUITS[0]; }
+
+/* 과학적 근거 (앱 + 소개 페이지 공통) */
+var PAPERS = [
+  { tag:'해외 논문 1', title:'스마트폰 RGB 사진과 머신러닝으로 과일 당도(TSS)·경도 예측',
+    src:'Barbosa Júnior et al., 2025 · Heliyon 11(3):e42288 · PMC11834081',
+    url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC11834081/',
+    sum:'스마트폰으로 찍은 블루베리 RGB 사진에서 색 특징을 뽑아 8가지 머신러닝 모델로 가용성 고형분(TSS, 당도)과 경도를 비파괴로 예측했습니다. 결정계수 R² = 0.71~0.99.' },
+  { tag:'해외 논문 2', title:'스마트폰 사진 중심부 R/B·B/G 비율과 후숙 품질',
+    src:'Li et al., 2022 · Foods 11(14):2113 · PMC9316195',
+    url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC9316195/',
+    sum:'키위 사진의 중심부 빨강/파랑(R/B), 파랑/초록(B/G) 비율이 저장 기간과 가용성 고형분·경도·산도 같은 품질 지표와 강하게 연관됐습니다. 이 앱의 R/B·B/G 수치가 이 지표입니다.' },
+  { tag:'국내 논문 1', title:'딥러닝을 이용한 바나나 3단계 숙도 결정',
+    src:'모찬미·민세철, 2025 · 산업식품공학 29(2):138-144',
+    url:'https://www.foodengprog.org/archive/view_article?pid=fep-29-2-138',
+    sum:'스마트폰(iPhone 14)으로 찍은 바나나 영상을 덜 익음·익음·과숙 3단계로 나눠 분류했고, 정밀도·재현율·mAP 모두 90%를 넘겼습니다.' },
+  { tag:'국내 논문 2', title:'색상에 따른 후숙 과일 숙성도 분류 방법',
+    src:'허은화·박승보, 2024 · 인공지능융합기술연구 4(2):43-48 · KCI ART003146880',
+    url:'https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART003146880',
+    sum:'과일의 색상 분포를 K-Means로 군집화해 후숙 정도를 데이터로 만들고 분류하는 방법을 제안했습니다.' },
+  { tag:'국내 논문 3', title:'스마트폰 카메라 기반 사과 당도 측정 시스템 연구',
+    src:'이상훈 외, 2019 · 대한전자공학회 2019 추계학술대회 논문집 · DBpia NODE09282395',
+    url:'https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE09282395',
+    sum:'부사 사과 1,000개를 스마트폰 카메라로 찍어 색상과 형상(shape)을 추출하고, 그 값이 당도와 상관관계가 있음을 분석했습니다.' }
+];
+var OPEN_SRC = '기본 엔진은 오픈소스 SmartFruit(adveith/FINAL-YEAR-PROJECT, 브라우저 안 HSV+질감 분산 엔진)와 FreshQ(Rovhona/FreshQ, Visual Freshness Index 0~100)의 아이디어를 참고했습니다.';
+
+/* ══════════════════════════════════════════════════════════
+   2. 고르는 법 데이터
+   ══════════════════════════════════════════════════════════ */
+var GUIDE = {
+  apple: { line:'꼭지가 싱싱하고, 들었을 때 묵직한 것', items:[
+    ['꼭지·배꼽', '꼭지가 마르지 않고 초록빛이 도는 것. 반대쪽 배꼽이 깊고 넓게 자리한 것'],
+    ['색깔', '껍질 전체가 짙고 선명한 붉은색. 위쪽만 붉고 아래가 누렇게 뜬 것보다 꼭지까지 붉은 기가 오른 것'],
+    ['무늬·껍질', '매끈하고 윤기가 돌며 잔점무늬가 고른 것. 껍질에 주름이 없는 것'],
+    ['무게·소리', '같은 크기라면 묵직한 것. 손가락으로 톡 쳤을 때 “똑” 하고 단단한 소리'],
+    ['피해야 할 신호', '멍든 갈색 반점, 껍질이 미끄러지거나 주름진 것, 눌렀을 때 물러지는 것']
+  ]},
+  tangerine: { line:'껍질이 팽팽하고 묵직한 것', items:[
+    ['꼭지·배꼽', '꼭지가 작고 단단하게 붙어 있고, 꼭지 주변에 노란 기가 도는 것'],
+    ['색깔', '진한 주황색이 껍질 전체에 고루 돈 것'],
+    ['무늬·껍질', '표피가 얇고 매끈하며 기름샘이 촘촘하고 반짝이는 것'],
+    ['무게·소리', '손에 쥐었을 때 묵직하고 탄력 있는 것. 껍질과 알이 붙어 있는 느낌'],
+    ['피해야 할 신호', '껍질이 푸석하거나 눌린 자국, 곰팡이, 지나치게 가벼운 것(속이 마름)']
+  ]},
+  banana: { line:'오늘 먹을 땐 노란 몸통, 두고 먹을 땐 초록 꼭지', items:[
+    ['꼭지·배꼽', '꼭지가 초록이면 3~5일 두고 먹기, 노랗게 익었으면 바로 먹기 좋은 것'],
+    ['색깔', '몸통 전체가 밝고 고른 노란색. 오늘 먹을 땐 갈색 반점이 살짝 생긴 것'],
+    ['무늬·껍질', '껍질이 매끈하고 탄력 있는 것. 꼭지 바로 아래까지 노란색이 이어진 것'],
+    ['무게·소리', '들었을 때 살짝 묵직하고, 눌렀을 때 껍질이 단단히 버티는 것'],
+    ['피해야 할 신호', '검은 멍이 넓게 번진 것, 꼭지가 검게 무른 것, 껍질이 끈적이거나 터진 것']
+  ]},
+  strawberry: { line:'꼭지가 초록으로 쫑긋하고, 씨방이 고른 것', items:[
+    ['꼭지·배꼽', '꼭지가 선명한 초록색으로 위로 쫑긋 서 있고, 끝까지 마르지 않은 것'],
+    ['색깔', '꼭지 주변까지 고루 빨간 것. 하얀 부분이 넓게 남은 것은 덜 익은 것'],
+    ['무늬·껍질', '표면의 씨방(작은 알)이 고르고 촘촘하며 윤기가 도는 것'],
+    ['무게·소리', '같은 크기라면 묵직하고, 만졌을 때 살짝 탄력 있는 것'],
+    ['피해야 할 신호', '눌린 반점이나 무른 곳, 꼭지가 갈색으로 마른 것, 곰팡이 기운']
+  ]},
+  watermelon: { line:'진한 줄무늬, 작고 오목한 배꼽, 통통 울리는 소리', items:[
+    ['꼭지·배꼽', '꼭지(덩굴)가 초록으로 굽어 있으면 갓 딴 것. 배꼽 자국이 작고 오목한 것'],
+    ['색깔', '진한 녹색 바탕에 검은 줄무늬가 선명하고 경계가 또렷한 것'],
+    ['무늬·껍질', '줄무늬가 촘촘하고 껍질에 윤기가 도는 것. 한쪽에 노란 땅자국이 있으면 잘 익은 신호'],
+    ['무게·소리', '들었을 때 묵직하고, 손바닥으로 두드리면 “통통” 울리는 소리'],
+    ['피해야 할 신호', '줄무늬가 흐리고 칙칙한 것, 배꼽이 크게 움푹하거나 갈변한 것, “똑” 또는 “푹” 소리']
+  ]},
+  chamoe: { line:'골이 선명한 참외, 그물무늬가 촘촘한 멜론', items:[
+    ['꼭지·배꼽', '참외는 꼭지 쪽이 노랗게 뜬 것. 멜론은 꼭지가 떨어졌거나 꼭지 주변에서 향이 나는 것'],
+    ['색깔', '참외는 진한 노란색, 멜론은 연두빛이 도는 베이지색'],
+    ['무늬·껍질', '참외는 골이 깊고 선명한 것, 멜론은 그물무늬가 촘촘하고 선명하게 솟은 것'],
+    ['무게·소리', '들었을 때 묵직하고, 참외는 배꼽 쪽에서 단 향이 나는 것'],
+    ['피해야 할 신호', '무늬가 흐리거나 눌린 멍, 물러진 껍질, 향이 거의 없는 것']
+  ]},
+  grape: { line:'줄기가 초록이고, 알이 꽉 차고 맑은 것', items:[
+    ['꼭지·배꼽', '송이 줄기가 초록이고 탄력 있는 것. 마르거나 갈색이면 딴 지 오래된 것'],
+    ['색깔', '샤인머스캣은 알이 연두빛이 도는 밝은 황록색인 것'],
+    ['무늬·껍질', '알 표면에 윤기가 돌고 속이 비칠 듯 맑은 것. 알이 서로 꽉 붙어 있는 것'],
+    ['무게·소리', '송이를 들었을 때 묵직하고, 알이 단단히 달려 있는 것'],
+    ['피해야 할 신호', '알 표면의 갈색 반점, 껍질이 미끄럽거나 주름진 것, 줄기가 마른 것']
+  ]},
+  avocado: { line:'오늘 먹을 땐 검푸른 껍질, 두고 먹을 땐 푸른 기가 남은 것', items:[
+    ['꼭지·배꼽', '아보카도는 꼭지가 떨어진 자리가 노란빛이면 오늘 먹기, 갈색이면 과숙. 키위는 꼭지가 마르지 않은 것'],
+    ['색깔', '아보카도는 익을수록 검푸른색. 키위는 고른 갈색으로 털이 깨끗한 것'],
+    ['무늬·껍질', '아보카도는 울퉁불퉁한 껍질에 갈라짐이 없는 것. 키위는 털이 고르게 덮인 것'],
+    ['무게·소리', '같은 크기라면 묵직한 것. 아보카도를 눌렀을 때 살짝 탄력 있으면 먹기 직전'],
+    ['피해야 할 신호', '아보카도의 움푹 들어간 멍과 무른 곳, 키위의 곰팡이·주름·푹신한 느낌']
+  ]}
+};
+
+/* ══════════════════════════════════════════════════════════
+   3. 상태 · 설정 · 기록
+   ══════════════════════════════════════════════════════════ */
+var state = {
+  view: 'scan', fruit: 'apple', timing: 'today', grid: '3x2',
+  img: null, imgW: 0, imgH: 0, isDemo: false,
+  analysis: null, saved: false,
+  custom: [], customSeq: 0,
+  basketFilter: 'all',
+  geminiBusy: false, geminiText: ''
+};
+var settings = lsGet(LS_SET, {});
+if(typeof settings.geminiKey !== 'string') settings.geminiKey = '';
+if(typeof settings.tts !== 'boolean') settings.tts = true;
+if(typeof settings.autoTts !== 'boolean') settings.autoTts = false;
+function saveSettings(){ lsSet(LS_SET, settings); }
+var history = lsGet(LS_HIST, []);
+if(!Array.isArray(history)) history = [];
+history = history.filter(function(r){ return r && typeof r === 'object' && typeof r.score === 'number'; });
+function saveHistory(){ lsSet(LS_HIST, history); }
+
+/* ══════════════════════════════════════════════════════════
+   4. 색 변환 · 분석 엔진 (100% 브라우저, 무료)
+   ══════════════════════════════════════════════════════════ */
+function rgb2lab(r, g, b, out, i){
+  r /= 255; g /= 255; b /= 255;
+  r = r > 0.04045 ? Math.pow((r + 0.055) / 1.055, 2.4) : r / 12.92;
+  g = g > 0.04045 ? Math.pow((g + 0.055) / 1.055, 2.4) : g / 12.92;
+  b = b > 0.04045 ? Math.pow((b + 0.055) / 1.055, 2.4) : b / 12.92;
+  var X = (0.4124564 * r + 0.3575761 * g + 0.1804375 * b) / 0.95047;
+  var Y = (0.2126729 * r + 0.7151522 * g + 0.0721750 * b);
+  var Z = (0.0193339 * r + 0.1191920 * g + 0.9503041 * b) / 1.08883;
+  var fx = X > 0.008856 ? Math.cbrt(X) : (7.787 * X + 16 / 116);
+  var fy = Y > 0.008856 ? Math.cbrt(Y) : (7.787 * Y + 16 / 116);
+  var fz = Z > 0.008856 ? Math.cbrt(Z) : (7.787 * Z + 16 / 116);
+  var L = 116 * fy - 16;
+  var a = 500 * (fx - fy);
+  var bb = 200 * (fy - fz);
+  out.L[i] = L; out.A[i] = a; out.B[i] = bb;
+  out.C[i] = Math.sqrt(a * a + bb * bb);
+  var h = Math.atan2(bb, a) * 180 / Math.PI; if(h < 0) h += 360;
+  out.H[i] = h;
+}
+function hueDist(a, b){ var d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; }
+function gauss(d, tol){ var t = d / tol; return Math.exp(-t * t); }
+
+var ROW_NAMES = { 2: ['위', '아래'], 3: ['위', '가운데', '아래'] };
+var COL_NAMES = { 2: ['왼쪽', '오른쪽'], 3: ['왼쪽', '가운데', '오른쪽'] };
+function cellLabel(r, c, rows, cols){
+  var rn = ROW_NAMES[rows][r], cn = COL_NAMES[cols][c];
+  if(rows === 3 && cols === 3 && r === 1 && c === 1) return '가운데';
+  return rn + ' ' + cn;
+}
+function buildGridZones(mode){
+  var rows, cols;
+  if(mode === '2x2'){ rows = 2; cols = 2; }
+  else if(mode === '3x3'){ rows = 3; cols = 3; }
+  else { rows = 2; cols = 3; }   // 3×2: 가로 3칸 × 세로 2줄
+  var zones = [];
+  for(var r = 0; r < rows; r++){
+    for(var c = 0; c < cols; c++){
+      zones.push({
+        key: 'g' + r + '-' + c, type: 'rect', label: cellLabel(r, c, rows, cols),
+        x0: c / cols, y0: r / rows, x1: (c + 1) / cols, y1: (r + 1) / rows
+      });
+    }
+  }
+  return zones;
+}
+
+/* 자동 감지: 촘촘한 격자로 줄여서 ‘과일 색’ 덩어리를 찾고 중심·반지름을 잡는다 */
+function autoZones(FM, W, H){
+  var GW = 96, GH = Math.max(12, Math.round(GW * H / W));
+  var cnt = new Uint8Array(GW * GH);
+  var gx, gy, x, y;
+  for(gy = 0; gy < GH; gy++){
+    for(gx = 0; gx < GW; gx++){
+      var sx = Math.min(W - 1, Math.floor((gx + 0.5) * W / GW));
+      var sy = Math.min(H - 1, Math.floor((gy + 0.5) * H / GH));
+      var nF = 0, nA = 0;
+      for(y = Math.max(0, sy - 1); y <= Math.min(H - 1, sy + 1); y++)
+        for(x = Math.max(0, sx - 1); x <= Math.min(W - 1, sx + 1); x++){ nA++; nF += FM[y * W + x]; }
+      cnt[gy * GW + gx] = (nF / nA > 0.5) ? 1 : 0;
+    }
+  }
+  var seen = new Uint8Array(GW * GH), comps = [], minArea = GW * GH * 0.015;
+  for(gy = 0; gy < GH; gy++){
+    for(gx = 0; gx < GW; gx++){
+      var idx = gy * GW + gx;
+      if(!cnt[idx] || seen[idx]) continue;
+      var stack = [idx], area = 0, sxSum = 0, sySum = 0;
+      seen[idx] = 1;
+      while(stack.length){
+        var cur = stack.pop(), cy2 = Math.floor(cur / GW), cx2 = cur % GW;
+        area++; sxSum += cx2 + 0.5; sySum += cy2 + 0.5;
+        var nb = [[cx2 + 1, cy2], [cx2 - 1, cy2], [cx2, cy2 + 1], [cx2, cy2 - 1]];
+        for(var k = 0; k < 4; k++){
+          var nx = nb[k][0], ny = nb[k][1];
+          if(nx < 0 || ny < 0 || nx >= GW || ny >= GH) continue;
+          var ni = ny * GW + nx;
+          if(cnt[ni] && !seen[ni]){ seen[ni] = 1; stack.push(ni); }
+        }
+      }
+      if(area < minArea) continue;
+      var cx = sxSum / area / GW, cy = sySum / area / GH;   // 0..1
+      var cellW = W / GW, cellH = H / GH;
+      var rPx = Math.sqrt(area * cellW * cellH / Math.PI) * 1.02;
+      comps.push({ cx: cx, cy: cy, area: area, r: rPx / W });
+    }
+  }
+  comps.sort(function(p, q){ return q.area - p.area; });
+  comps = comps.slice(0, 6);
+  if(comps.length < 2) return null;
+  // 위→아래, 왼→오른 순으로 정렬해서 번호를 붙임
+  comps.sort(function(p, q){ return (Math.round(p.cy * 2) - Math.round(q.cy * 2)) || (p.cx - q.cx); });
+  return comps.map(function(comp, i){
+    return {
+      key: 'a' + i, type: 'circle', label: '자동 ' + (i + 1),
+      cx: comp.cx, cy: comp.cy, r: clamp(comp.r, 0.07, 0.30)
+    };
+  });
+}
+
+function zoneBounds(zone, aspect){
+  // aspect = W / H. 반환값: 0..1 정규화 경계
+  if(zone.type === 'rect'){
+    return { x: zone.x0, y: zone.y0, w: zone.x1 - zone.x0, h: zone.y1 - zone.y0, circle: false };
+  }
+  var ry = zone.r * aspect; // 세로 비율
+  return { x: zone.cx - zone.r, y: zone.cy - ry, w: zone.r * 2, h: ry * 2, circle: true };
+}
+
+function measureZone(zone, feat, W, H){
+  var bounds = zoneBounds(zone, W / H);
+  var x0 = Math.max(0, Math.floor(bounds.x * W)), x1 = Math.min(W - 1, Math.ceil((bounds.x + bounds.w) * W) - 1);
+  var y0 = Math.max(0, Math.floor(bounds.y * H)), y1 = Math.min(H - 1, Math.ceil((bounds.y + bounds.h) * H) - 1);
+  var aspect = W / H;
+  var idxs = [], n = 0;
+  var sumL = 0, sumA = 0, sumB = 0, sumC = 0, sumR = 0, sumG = 0, sumBl = 0, sumCos = 0, sumSin = 0;
+  var sumL2 = 0, sumA2 = 0, sumB2 = 0;
+  var step = (x1 - x0 + 1) * (y1 - y0 + 1) > 60000 ? 2 : 1;
+  for(var y = y0; y <= y1; y += step){
+    var py = (y + 0.5) / H;
+    for(var x = x0; x <= x1; x += step){
+      var i = y * W + x;
+      if(!feat.FM[i]) continue;
+      if(zone.type === 'circle'){
+        var dx = (x + 0.5) / W - zone.cx, dy = (py - zone.cy) / aspect;
+        var rr = zone.r * zone.r;
+        if(dx * dx + dy * dy > rr) continue;
+      }
+      idxs.push(i); n++;
+      var L = feat.L[i], a = feat.A[i], b = feat.B[i], C = feat.C[i];
+      sumL += L; sumA += a; sumB += b; sumC += C;
+      sumL2 += L * L; sumA2 += a * a; sumB2 += b * b;
+      sumR += feat.R[i]; sumG += feat.G[i]; sumBl += feat.Bl[i];
+      var hr = feat.H[i] * Math.PI / 180;
+      sumCos += Math.cos(hr); sumSin += Math.sin(hr);
+    }
+  }
+  if(n < 40) return { valid: false, n: n, reason: '과일이 잘 안 보여요' };
+  var mL = sumL / n, mA = sumA / n, mB = sumB / n, mC = sumC / n;
+  var varL = Math.max(0, sumL2 / n - mL * mL);
+  var varA = Math.max(0, sumA2 / n - mA * mA);
+  var varB = Math.max(0, sumB2 / n - mB * mB);
+  var stdL = Math.sqrt(varL);
+  var spread = Math.sqrt(Math.max(0, varA + varB));
+  var hue = Math.atan2(sumSin, sumCos) * 180 / Math.PI; if(hue < 0) hue += 360;
+  var rBar = Math.sqrt(sumCos * sumCos + sumSin * sumSin) / n;
+  var hueStd = Math.sqrt(-2 * Math.log(Math.max(rBar, 1e-6))) * 180 / Math.PI;   // 색상각 퍼짐(도)
+  var mR = sumR / n, mG = sumG / n, mBl = sumBl / n;
+  // 갈변·멍: 갈색(색상 18~72°, 채도 낮음, 어두움) 또는 거의 검은 점
+  var blemish = 0, brown = 0, dark = 0;
+  for(var j = 0; j < idxs.length; j++){
+    var ii = idxs[j], Lj = feat.L[ii], Cj = feat.C[ii], hj = feat.H[ii];
+    var isBrown = (hj >= 18 && hj <= 72 && Cj < 36 && Lj < 58);
+    var isDark = (Lj < 20 && Cj < 9);
+    if(isBrown || isDark){ blemish++; if(isBrown) brown++; else dark++; }
+  }
+  var blemishPct = blemish / n * 100;
+  // 색 균일도: a*·b* 퍼짐을 평균 채도로 나눈 상대 퍼짐
+  var relSpread = spread / Math.max(mC, 12);
+  return {
+    valid: true, n: n,
+    L: mL, a: mA, b: mB, C: mC, h: hue, stdL: stdL, relSpread: relSpread, hueStd: hueStd,
+    RB: mR / Math.max(mBl, 1), BG: mBl / Math.max(mG, 1),
+    blemishPct: blemishPct, brownPct: brown / n * 100, darkPct: dark / n * 100,
+    coverage: 0
+  };
+}
+
+function scoreZone(m, fruit, timing){
+  var tgt = fruit.tgt[timing] || fruit.tgt.today;
+  var tol = fruit.tol, wt = fruit.wt;
+  var rSum = 0, wSum = 0;
+  var dims = [
+    ['L', gauss(m.L - tgt.L, tol.L), wt.L],
+    ['a', gauss(m.a - tgt.a, tol.a), wt.a],
+    ['b', gauss(m.b - tgt.b, tol.b), wt.b],
+    ['C', gauss(m.C - tgt.C, tol.C), wt.C],
+    ['h', gauss(hueDist(m.h, tgt.h), tol.h), wt.h]
+  ];
+  for(var i = 0; i < dims.length; i++){ rSum += dims[i][1] * dims[i][2]; wSum += dims[i][2]; }
+  var ripeness = 100 * rSum / wSum;
+  var uniform = clamp(100 - Math.max(0, m.relSpread - ((fruit.uBase || 0.20) + 0.04)) * 600, 0, 100);
+  var blemishS = clamp(100 - m.blemishPct * 6.5, 0, 100);
+  var pattern = 0;
+  if(fruit.w.p > 0){
+    pattern = clamp((m.stdL / 11) * 100, 0, 100);
+  }
+  var total = fruit.w.r * ripeness + fruit.w.u * uniform + fruit.w.b * blemishS + fruit.w.p * pattern;
+  return {
+    score: Math.min(99, Math.round(clamp(total, 0, 100))),
+    ripeness: Math.round(ripeness), uniform: Math.round(uniform),
+    blemish: Math.round(blemishS), pattern: Math.round(pattern)
+  };
+}
+
+function reasonFor(m, sc, fruit, timing){
+  var hiKey = timing === 'today' ? 'todayHigh' : 'laterHigh';
+  var phrase;
+  if(sc.ripeness >= 76) phrase = fruit.phrase[hiKey];
+  else if(sc.ripeness >= 52) phrase = fruit.phrase.mid;
+  else phrase = fruit.phrase.low;
+  var uni = sc.uniform >= 70 ? '색 균일도 ' + sc.uniform + '점' : '색 얼룩 있음(균일도 ' + sc.uniform + '점)';
+  var bp = m.blemishPct < 0.05 ? '0.0' : m.blemishPct.toFixed(1);
+  var ble = m.blemishPct <= 0.6 ? '갈변 멍 거의 없음(' + bp + '%)' : '갈변 멍 ' + bp + '%';
+  return phrase + ' · ' + uni + ' · ' + ble;
+}
+
+/* 이미지 → 특징 배열 → 칸별 측정 → 순위 */
+function analyzeImage(img, fruit, timing, gridMode, customZones){
+  var nw = img.naturalWidth || img.width, nh = img.naturalHeight || img.height;
+  var scale = Math.min(1, 560 / Math.max(nw, nh));
+  var W = Math.max(1, Math.round(nw * scale)), H = Math.max(1, Math.round(nh * scale));
+  var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  var cx = cv.getContext('2d', { willReadFrequently: true });
+  cx.drawImage(img, 0, 0, W, H);
+  var px = cx.getImageData(0, 0, W, H).data;
+  var N = W * H;
+  var feat = { L: new Float32Array(N), A: new Float32Array(N), B: new Float32Array(N), C: new Float32Array(N), H: new Float32Array(N), R: new Uint8ClampedArray(N), G: new Uint8ClampedArray(N), Bl: new Uint8ClampedArray(N), FM: new Uint8Array(N) };
+  for(var i = 0, p = 0; i < N; i++, p += 4){
+    var r = px[p], g = px[p + 1], bl = px[p + 2];
+    rgb2lab(r, g, bl, feat, i);
+    feat.R[i] = r; feat.G[i] = g; feat.Bl[i] = bl;
+    var C = feat.C[i], L = feat.L[i];
+    feat.FM[i] = (C >= 16 || (L < 52 && C >= 9)) ? 1 : 0;  // 배경(무채색 회색·흰 하이라이트) 제외
+  }
+  var zones;
+  if(gridMode === 'auto'){
+    zones = autoZones(feat.FM, W, H);
+    if(!zones) zones = buildGridZones('3x2');
+  } else {
+    zones = buildGridZones(gridMode);
+  }
+  zones = zones.concat(customZones || []);
+  var out = [];
+  for(var z = 0; z < zones.length; z++){
+    var zone = zones[z];
+    var m = measureZone(zone, feat, W, H);
+    if(m.valid){
+      var sc = scoreZone(m, fruit, timing);
+      m.score = sc.score; m.ripeness = sc.ripeness; m.uniform = sc.uniform; m.blemish = sc.blemish; m.pattern = sc.pattern;
+      m.reason = reasonFor(m, sc, fruit, timing);
+      zone.metrics = m; zone.valid = true;
+    } else {
+      zone.metrics = m; zone.valid = false;
+    }
+    out.push(zone);
+  }
+  var ranked = out.filter(function(z){ return z.valid; }).sort(function(a, b){ return b.metrics.score - a.metrics.score; });
+  for(var k = 0; k < ranked.length; k++) ranked[k].rank = k + 1;
+  return { W: W, H: H, aspect: W / H, zones: out, ranked: ranked };
+}
+
+/* ══════════════════════════════════════════════════════════
+   5. 예시 매대 사진 (캔버스로 그리는 합성 사진)
+   ══════════════════════════════════════════════════════════ */
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function hsl(h, s, l){ return 'hsl(' + ((h % 360 + 360) % 360) + ',' + clamp(s, 0, 100) + '%,' + clamp(l, 0, 100) + '%)'; }
+function hsla(h, s, l, a){ return 'hsla(' + ((h % 360 + 360) % 360) + ',' + clamp(s, 0, 100) + '%,' + clamp(l, 0, 100) + '%,' + a + ')'; }
+
+/* variant index 0..5 → 각 과일의 6가지 표본 (0=오늘 최적, 1=3~5일 최적, 2=덜 익음, 3=멍, 4=과숙·반점, 5=얼룩) */
+var DEMO_ORDER = [1, 4, 3, 0, 5, 2];
+var DEMO_POS = [[5, 5], [-6, -3], [7, 4], [-4, 3], [6, -5], [-5, 4]];
+var DEMO_RSCALE = [0.93, 0.98, 0.99, 1.01, 0.96, 0.92];
+var DEMO_SPECS = {
+  apple: [
+    { h:354, s:78, l:40 }, { h:357, s:72, l:50 }, { h:12, s:55, l:62 },
+    { h:354, s:78, l:40, patch:1 }, { h:348, s:55, l:32, spots:16 }, { h:8, s:48, l:58, uneven:1 }
+  ],
+  tangerine: [
+    { h:28, s:88, l:50 }, { h:33, s:84, l:55 }, { h:44, s:62, l:62 },
+    { h:28, s:88, l:50, patch:1 }, { h:24, s:70, l:44, spots:14 }, { h:38, s:60, l:58, uneven:1 }
+  ],
+  banana: [
+    { h:50, s:92, l:57 }, { h:60, s:80, l:59 }, { h:72, s:64, l:55 },
+    { h:50, s:92, l:57, patch:1 }, { h:44, s:78, l:46, spots:18 }, { h:64, s:70, l:58, uneven:1 }
+  ],
+  strawberry: [
+    { h:352, s:80, l:45 }, { h:355, s:72, l:48 }, { h:10, s:55, l:62 },
+    { h:352, s:80, l:45, patch:1 }, { h:348, s:60, l:36, spots:12 }, { h:6, s:50, l:58, uneven:1 }
+  ],
+  watermelon: [
+    { h:140, s:55, l:26, stripe:13 }, { h:138, s:50, l:29, stripe:12 }, { h:130, s:35, l:42, stripe:7 },
+    { h:140, s:55, l:26, stripe:13, patch:1 }, { h:120, s:32, l:30, stripe:5, spots:16 }, { h:136, s:40, l:34, stripe:4, uneven:1 }
+  ],
+  chamoe: [
+    { h:46, s:88, l:55 }, { h:52, s:82, l:60 }, { h:62, s:55, l:64 },
+    { h:46, s:88, l:55, patch:1 }, { h:40, s:70, l:48, spots:12 }, { h:56, s:60, l:58, uneven:1 }
+  ],
+  grape: [
+    { h:68, s:56, l:58 }, { h:76, s:52, l:60 }, { h:86, s:42, l:66 },
+    { h:68, s:56, l:58, patch:1 }, { h:62, s:48, l:50, spots:10 }, { h:78, s:40, l:62, uneven:1 }
+  ],
+  avocado: [
+    { h:115, s:22, l:23 }, { h:97, s:34, l:31 }, { h:80, s:45, l:46 },
+    { h:115, s:22, l:23, patch:1 }, { h:110, s:20, l:16, spots:12 }, { h:92, s:30, l:38, uneven:1 }
+  ]
+};
+
+function paintShadow(ctx, cx, cy, r){
+  ctx.save();
+  ctx.fillStyle = 'rgba(20, 24, 31, .20)';
+  ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.98, r * 0.9, r * 0.14, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+function paintPatch(ctx, cx, cy, r, rnd){
+  ctx.save();
+  var px = cx + (rnd() - 0.5) * r * 0.5, py = cy + (rnd() - 0.5) * r * 0.4;
+  ctx.fillStyle = 'hsla(26,45%,28%,.9)';
+  for(var i = 0; i < 6; i++){
+    ctx.beginPath();
+    ctx.ellipse(px + (rnd() - 0.5) * r * 0.32, py + (rnd() - 0.5) * r * 0.32, r * (0.14 + rnd() * 0.14), r * (0.11 + rnd() * 0.12), rnd() * 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+function paintSpots(ctx, cx, cy, r, count, rnd){
+  ctx.save();
+  for(var i = 0; i < count; i++){
+    var a = rnd() * 6.283, d = Math.sqrt(rnd()) * r * 0.72;
+    var sr = r * (0.028 + rnd() * 0.032);
+    ctx.fillStyle = 'hsla(28,48%,22%,.88)';
+    ctx.beginPath(); ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.9, sr, 0, 6.283); ctx.fill();
+  }
+  ctx.restore();
+}
+function paintUneven(ctx, cx, cy, r, rnd){
+  ctx.save(); ctx.globalAlpha = 0.42;
+  for(var i = 0; i < 5; i++){
+    var a = rnd() * 6.283, d = rnd() * r * 0.5;
+    ctx.fillStyle = i % 2 ? 'hsl(44,50%,76%)' : 'hsla(20,40%,28%,.75)';
+    ctx.beginPath();
+    ctx.ellipse(cx + Math.cos(a) * d, cy + Math.sin(a) * d, r * (0.3 + rnd() * 0.2), r * (0.24 + rnd() * 0.16), rnd() * 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+function paintGloss(ctx, cx, cy, r){
+  ctx.save();
+  ctx.translate(cx - r * 0.34, cy - r * 0.38); ctx.rotate(-0.5);
+  ctx.fillStyle = 'rgba(255,255,255,.42)';
+  ctx.beginPath(); ctx.ellipse(0, 0, r * 0.24, r * 0.11, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+function radialBall(ctx, cx, cy, r, h, s, l, lift, shade){
+  var g = ctx.createRadialGradient(cx - r * 0.34, cy - r * 0.38, r * 0.06, cx, cy, r * 1.08);
+  g.addColorStop(0, hsl(h, s - 6, Math.min(94, l + (lift || 18))));
+  g.addColorStop(0.55, hsl(h, s, l));
+  g.addColorStop(1, hsl(h, s + 6, Math.max(6, l - (shade || 14))));
+  return g;
+}
+
+function paintFruit(ctx, kind, cx, cy, r, spec, seed){
+  var rnd = mulberry32(seed);
+  var h = spec.h, s = spec.s, l = spec.l;
+  ctx.save();
+  if(kind === 'apple'){
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + r * 0.04, r * 0.98, r * 0.93, 0, 0, Math.PI * 2);
+    ctx.fillStyle = radialBall(ctx, cx, cy, r, h, s, l, 16, 16);
+    ctx.fill();
+    ctx.clip();
+    // 위쪽 오목한 꼭지 자리
+    ctx.fillStyle = 'rgba(40,10,10,.22)';
+    ctx.beginPath(); ctx.ellipse(cx, cy - r * 0.84, r * 0.3, r * 0.11, 0, 0, Math.PI * 2); ctx.fill();
+    if(spec.uneven) paintUneven(ctx, cx, cy, r, rnd);
+    if(spec.spots) paintSpots(ctx, cx, cy, r, spec.spots, rnd);
+    if(spec.patch) paintPatch(ctx, cx, cy, r, rnd);
+    paintGloss(ctx, cx, cy, r);
+    ctx.restore();
+    // 줄기·잎
+    ctx.save();
+    ctx.strokeStyle = '#5B3A1E'; ctx.lineWidth = r * 0.075; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx, cy - r * 0.6); ctx.quadraticCurveTo(cx + r * 0.05, cy - r * 0.84, cx + r * 0.11, cy - r * 0.96); ctx.stroke();
+    ctx.fillStyle = hsl(105, 52, 38);
+    ctx.beginPath(); ctx.ellipse(cx + r * 0.32, cy - r * 0.86, r * 0.24, r * 0.1, -0.55, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  } else if(kind === 'tangerine'){
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.95, 0, Math.PI * 2);
+    ctx.fillStyle = radialBall(ctx, cx, cy, r, h, s, l, 16, 14);
+    ctx.fill(); ctx.clip();
+    // 기름샘 점무늬
+    for(var i = 0; i < 90; i++){
+      var a = rnd() * 6.283, d = Math.sqrt(rnd()) * r * 0.94;
+      ctx.fillStyle = hsla(h, s, l - 14, 0.22);
+      ctx.beginPath(); ctx.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, r * 0.02, 0, 6.283); ctx.fill();
+    }
+    if(spec.uneven) paintUneven(ctx, cx, cy, r, rnd);
+    if(spec.spots) paintSpots(ctx, cx, cy, r, spec.spots, rnd);
+    if(spec.patch) paintPatch(ctx, cx, cy, r, rnd);
+    paintGloss(ctx, cx, cy, r);
+    ctx.restore();
+    // 꼭지
+    ctx.save();
+    ctx.fillStyle = hsl(95, 46, 34);
+    ctx.beginPath(); ctx.ellipse(cx, cy - r * 0.93, r * 0.11, r * 0.065, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  } else if(kind === 'banana'){
+    // 초승달 모양: 두 곡선 사이를 채움
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.9, cy - r * 0.28);
+    ctx.quadraticCurveTo(cx, cy + r * 1.78, cx + r * 0.9, cy - r * 0.28);
+    ctx.quadraticCurveTo(cx, cy + r * 0.5, cx - r * 0.9, cy - r * 0.28);
+    ctx.closePath();
+    var bg = ctx.createLinearGradient(cx - r * 0.7, cy - r * 0.3, cx + r * 0.7, cy + r * 0.7);
+    bg.addColorStop(0, hsl(h, s - 6, Math.min(94, l + 15)));
+    bg.addColorStop(0.5, hsl(h, s, l));
+    bg.addColorStop(1, hsl(h, s + 6, Math.max(8, l - 15)));
+    ctx.fillStyle = bg; ctx.fill(); ctx.clip();
+    if(spec.uneven) paintUneven(ctx, cx, cy + r * 0.4, r, rnd);
+    if(spec.spots) paintSpots(ctx, cx, cy + r * 0.38, r, spec.spots, rnd);
+    if(spec.patch) paintPatch(ctx, cx, cy + r * 0.42, r, rnd);
+    // 하이라이트 띠
+    ctx.strokeStyle = 'rgba(255,255,255,.34)'; ctx.lineWidth = r * 0.09; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx - r * 0.6, cy + r * 0.16); ctx.quadraticCurveTo(cx, cy + r * 0.86, cx + r * 0.6, cy + r * 0.16); ctx.stroke();
+    ctx.restore();
+    // 양 끝 꼭지 (진한 노랑갈색)
+    ctx.save();
+    ctx.fillStyle = hsl(40, 62, 26);
+    ctx.beginPath(); ctx.arc(cx - r * 0.9, cy - r * 0.28, r * 0.062, 0, 6.283); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx + r * 0.9, cy - r * 0.28, r * 0.062, 0, 6.283); ctx.fill();
+    ctx.restore();
+  } else if(kind === 'strawberry'){
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - r * 0.6);
+    ctx.bezierCurveTo(cx + r * 0.86, cy - r * 0.96, cx + r * 1.04, cy - r * 0.04, cx + r * 0.64, cy + r * 0.52);
+    ctx.bezierCurveTo(cx + r * 0.42, cy + r * 0.94, cx + r * 0.12, cy + r * 1.1, cx, cy + r * 1.06);
+    ctx.bezierCurveTo(cx - r * 0.12, cy + r * 1.1, cx - r * 0.42, cy + r * 0.94, cx - r * 0.64, cy + r * 0.52);
+    ctx.bezierCurveTo(cx - r * 1.04, cy - r * 0.04, cx - r * 0.86, cy - r * 0.96, cx, cy - r * 0.6);
+    ctx.closePath();
+    ctx.fillStyle = radialBall(ctx, cx, cy + r * 0.1, r * 1.05, h, s, l, 15, 14);
+    ctx.fill(); ctx.clip();
+    // 씨방
+    for(var si = 0; si < 26; si++){
+      var ang = rnd() * 6.283, dd = Math.sqrt(rnd()) * r * 0.82;
+      var sxp = cx + Math.cos(ang) * dd, syp = cy + r * 0.12 + Math.sin(ang) * dd * 0.95;
+      ctx.fillStyle = 'rgba(253,230,138,.9)';
+      ctx.beginPath(); ctx.ellipse(sxp, syp, r * 0.028, r * 0.045, ang, 0, 6.283); ctx.fill();
+    }
+    if(spec.uneven) paintUneven(ctx, cx, cy, r, rnd);
+    if(spec.spots) paintSpots(ctx, cx, cy + r * 0.1, r, spec.spots, rnd);
+    if(spec.patch) paintPatch(ctx, cx, cy + r * 0.08, r, rnd);
+    paintGloss(ctx, cx, cy, r);
+    ctx.restore();
+    // 꼭지 잎
+    ctx.save();
+    ctx.fillStyle = hsl(106, 54, 36);
+    for(var li = 0; li < 5; li++){
+      var la = -Math.PI / 2 + (li - 2) * 0.62;
+      ctx.beginPath();
+      ctx.ellipse(cx + Math.cos(la) * r * 0.26, cy - r * 0.64 + Math.sin(la) * r * 0.08, r * 0.26, r * 0.1, la, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.strokeStyle = hsl(106, 45, 30); ctx.lineWidth = r * 0.06; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx, cy - r * 0.64); ctx.lineTo(cx, cy - r * 0.92); ctx.stroke();
+    ctx.restore();
+  } else if(kind === 'watermelon'){
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = radialBall(ctx, cx, cy, r, h, s, l, 10, 8);
+    ctx.fill(); ctx.clip();
+    var stripeL = Math.max(6, l - (spec.stripe || 6));
+    for(var k = -2; k <= 2; k++){
+      ctx.strokeStyle = hsl(h + 8, s + 8, stripeL);
+      ctx.lineWidth = r * (0.16 + 0.02 * (2 - Math.abs(k)));
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx + k * r * 0.34, cy - r * 1.02);
+      ctx.quadraticCurveTo(cx + k * r * 0.56, cy, cx + k * r * 0.34, cy + r * 1.02);
+      ctx.stroke();
+    }
+    if(spec.uneven) paintUneven(ctx, cx, cy, r, rnd);
+    if(spec.spots) paintSpots(ctx, cx, cy, r, spec.spots, rnd);
+    if(spec.patch) paintPatch(ctx, cx, cy, r, rnd);
+    paintGloss(ctx, cx, cy, r);
+    ctx.restore();
+    ctx.save();
+    ctx.strokeStyle = hsl(100, 40, 28); ctx.lineWidth = r * 0.06; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx + r * 0.04, cy - r * 0.98); ctx.quadraticCurveTo(cx + r * 0.16, cy - r * 1.14, cx + r * 0.3, cy - r * 1.04); ctx.stroke();
+    ctx.restore();
+  } else if(kind === 'chamoe'){
+    ctx.beginPath(); ctx.ellipse(cx, cy, r * 0.86, r * 1.04, 0, 0, Math.PI * 2);
+    ctx.fillStyle = radialBall(ctx, cx, cy, r, h, s, l, 14, 14);
+    ctx.fill(); ctx.clip();
+    // 골
+    ctx.strokeStyle = hsla(h - 5, s - 4, Math.max(8, l - 20), 0.6);
+    ctx.lineWidth = r * 0.045;
+    for(var ri = -3; ri <= 3; ri++){
+      ctx.beginPath();
+      ctx.moveTo(cx + ri * r * 0.22, cy - r * 1.05);
+      ctx.quadraticCurveTo(cx + ri * r * 0.31, cy, cx + ri * r * 0.22, cy + r * 1.05);
+      ctx.stroke();
+    }
+    if(spec.uneven) paintUneven(ctx, cx, cy, r, rnd);
+    if(spec.spots) paintSpots(ctx, cx, cy, r, spec.spots, rnd);
+    if(spec.patch) paintPatch(ctx, cx, cy, r, rnd);
+    paintGloss(ctx, cx, cy, r);
+    ctx.restore();
+    ctx.save();
+    ctx.fillStyle = hsl(90, 44, 36);
+    ctx.beginPath(); ctx.ellipse(cx, cy - r * 1.0, r * 0.14, r * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  } else if(kind === 'grape'){
+    var rows = [-0.74, -0.39, -0.04, 0.31, 0.65];
+    var counts = [3, 4, 4, 3, 2];
+    var br = r * 0.27;
+    var berries = [];
+    for(var rr = 0; rr < rows.length; rr++){
+      var cn = counts[rr];
+      for(var cc = 0; cc < cn; cc++){
+        var bx = cx + (cc - (cn - 1) / 2) * br * 1.72 + (rr % 2 ? br * 0.34 : 0);
+        var by = cy + rows[rr] * r + (rnd() - 0.5) * br * 0.2;
+        berries.push([bx, by, (rnd() - 0.5) * 6]);
+      }
+    }
+    // 줄기
+    ctx.save();
+    ctx.strokeStyle = '#6B4A2A'; ctx.lineWidth = r * 0.08; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(cx, cy - r * 0.82); ctx.lineTo(cx + r * 0.08, cy - r * 1.08); ctx.stroke();
+    ctx.restore();
+    for(var bi = 0; bi < berries.length; bi++){
+      var bx2 = berries[bi][0], by2 = berries[bi][1], dl = berries[bi][2] + (spec.uneven && bi % 3 === 0 ? 9 : 0);
+      ctx.beginPath(); ctx.arc(bx2, by2, br, 0, Math.PI * 2);
+      ctx.fillStyle = radialBall(ctx, bx2, by2, br, h, s, l + dl, 14, 12);
+      ctx.fill();
+      ctx.strokeStyle = hsla(h, s + 5, Math.max(8, l - 20), 0.45); ctx.lineWidth = r * 0.018; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.4)';
+      ctx.beginPath(); ctx.ellipse(bx2 - br * 0.32, by2 - br * 0.36, br * 0.22, br * 0.11, -0.5, 0, Math.PI * 2); ctx.fill();
+    }
+    if(spec.spots){ paintSpots(ctx, cx, cy, r * 0.9, spec.spots, rnd); }
+    if(spec.patch) paintPatch(ctx, cx, cy, r * 0.9, rnd);
+    ctx.restore();
+  } else if(kind === 'avocado'){
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - r * 0.24, r * 0.68, r * 0.8, 0, 0, Math.PI * 2);
+    ctx.moveTo(cx + r * 0.84, cy + r * 0.25);
+    ctx.arc(cx, cy + r * 0.25, r * 0.84, 0, Math.PI * 2);
+    ctx.fillStyle = radialBall(ctx, cx, cy, r, h, s, l, 10, 8);
+    ctx.fill(); ctx.clip();
+    for(var di = 0; di < 70; di++){
+      var da = rnd() * 6.283, dd2 = Math.sqrt(rnd()) * r * 0.85;
+      ctx.fillStyle = hsla(h, s + 4, l + 10, 0.18);
+      ctx.beginPath(); ctx.arc(cx + Math.cos(da) * dd2, cy + Math.sin(da) * dd2, r * 0.022, 0, 6.283); ctx.fill();
+    }
+    if(spec.uneven) paintUneven(ctx, cx, cy, r, rnd);
+    if(spec.spots) paintSpots(ctx, cx, cy, r, spec.spots, rnd);
+    if(spec.patch) paintPatch(ctx, cx, cy, r, rnd);
+    paintGloss(ctx, cx, cy + r * 0.05, r * 0.9);
+    ctx.restore();
+    ctx.save();
+    ctx.fillStyle = '#5B4630';
+    ctx.beginPath(); ctx.ellipse(cx, cy - r * 1.0, r * 0.075, r * 0.06, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  } else {
+    ctx.restore();
+  }
+  if(kind !== 'grape' && kind !== 'banana') { /* 그리기는 함수 안에서 끝남 */ }
+}
+
+function makeDemoImage(fruitId){
+  var W = 900, H = 600;
+  var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  var ctx = cv.getContext('2d');
+  // 매대 배경 (무채색 회색)
+  var bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#F3F4F5'); bg.addColorStop(1, '#DDE0E4');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  var rnd = mulberry32(4242);
+  for(var i = 0; i < 2400; i++){
+    ctx.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.035)';
+    ctx.fillRect(rnd() * W, rnd() * H, 2, 2);
+  }
+  // 매대 앞턱 (무채색 금속)
+  [300, 600].forEach(function(y){
+    var g = ctx.createLinearGradient(0, y - 240, 0, y - 218);
+    g.addColorStop(0, '#C9CDD3'); g.addColorStop(1, '#AEB4BC');
+    ctx.fillStyle = g; ctx.fillRect(0, y - 22, W, 22);
+    ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(0, y - 22, W, 2);
+  });
+  var specs = DEMO_SPECS[fruitId] || DEMO_SPECS.apple;
+  var kind = fruitId;
+  var baseR = kind === 'banana' ? 92 : (kind === 'strawberry' ? 92 : 100);
+  for(var cell = 0; cell < 6; cell++){
+    var col = cell % 3, row = Math.floor(cell / 3);
+    var variant = DEMO_ORDER[cell];
+    var spec = specs[variant];
+    var pos = DEMO_POS[cell];
+    var cx = 150 + col * 300 + pos[0];
+    var cy = (row === 0 ? 140 : 438) + pos[1];
+    var r = baseR * DEMO_RSCALE[cell];
+    paintShadow(ctx, cx, cy, r);
+    paintFruit(ctx, kind, cx, cy, r, spec, 1000 + cell * 37 + variant * 7);
+  }
+  return cv;
+}
+
+/* ══════════════════════════════════════════════════════════
+   6. 화면 그리기 · 이벤트
+   ══════════════════════════════════════════════════════════ */
+var MEDALS = ['🥇', '🥈', '🥉'];
+
+function renderFruitGrid(){
+  var html = '';
+  for(var i = 0; i < FRUITS.length; i++){
+    var f = FRUITS[i];
+    html += '<button class="fruit-btn" type="button" data-fruit="' + f.id + '" aria-pressed="' + (f.id === state.fruit ? 'true' : 'false') + '">' +
+      '<span class="f-emoji" aria-hidden="true">' + f.emoji + '</span><span>' + esc(f.name) + '</span></button>';
+  }
+  $('fruitGrid').innerHTML = html;
+}
+function renderTiming(){
+  var btns = $('timingSeg').querySelectorAll('[data-timing]');
+  for(var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-timing') === state.timing ? 'true' : 'false');
+  var f = fruitById(state.fruit);
+  $('timingNote').textContent = state.timing === 'today' ? f.noteToday : f.noteLater;
+}
+
+function renderGuide(){
+  var html = '';
+  for(var i = 0; i < FRUITS.length; i++){
+    var f = FRUITS[i], g = GUIDE[f.id];
+    var open = i === 0;
+    html += '<div class="guide-item" data-guide="' + f.id + '">' +
+      '<h3 class="g-h"><button class="guide-head" type="button" id="gh-' + f.id + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="gb-' + f.id + '">' +
+        '<span class="g-emoji" aria-hidden="true">' + f.emoji + '</span>' +
+        '<span class="g-title-wrap"><span class="g-title">' + esc(f.name) + '</span><span class="g-line">' + esc(g.line) + '</span></span>' +
+        '<svg class="g-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>' +
+      '</button></h3>' +
+      '<div class="guide-body" id="gb-' + f.id + '" role="region" aria-labelledby="gh-' + f.id + '"' + (open ? '' : ' hidden') + '>' +
+        '<dl class="g-list">' + g.items.map(function(it){ return '<div><dt>' + esc(it[0]) + '</dt><dd>' + esc(it[1]) + '</dd></div>'; }).join('') + '</dl>' +
+        '<button class="btn-link guide-speak" type="button" data-speak-guide="' + f.id + '">' +
+          '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/></svg>' +
+          '이 과일 요령 읽어 주기</button>' +
+      '</div></div>';
+  }
+  $('guideList').innerHTML = html;
+}
+
+function renderScience(){
+  function itemHtml(p){
+    var s = '<div class="sci-item"><p class="sci-tag">' + esc(p.tag) + '</p>' +
+      '<p class="sci-title">' + esc(p.title) + '</p>' +
+      '<p class="sci-src">' + esc(p.src) + '</p><p>' + esc(p.sum) + '</p>' +
+      '<p class="sci-src"><a class="link-inline" href="' + esc(p.url) + '" target="_blank" rel="noopener">논문 보기</a></p></div>';
+    return s;
+  }
+  var all = PAPERS.map(itemHtml).join('');
+  $('scienceList').innerHTML = all;
+  $('scienceModalBody').innerHTML = all +
+    '<div class="disclaimer"><strong>오픈소스 참고:</strong> ' + esc(OPEN_SRC) + '</div>' +
+    '<div class="disclaimer"><strong>계산 방식:</strong> 칸마다 RGB를 CIELAB(L*, a*, b*)과 채도(C*), 색상각(h)으로 바꾸고, HSV 계열의 색 분포, 중심부 R/B·B/G 비율, 색 퍼짐(균일도), 갈색·어두운 픽셀 비율(갈변·멍)을 구합니다. 과일·시기에 맞춘 목표 색값과의 가까움(숙도) 55%, 균일도 25%, 흠집 없음 20%로 0~100점을 만듭니다(수박은 줄무늬 대비 20% 포함).</div>' +
+    '<div class="disclaimer"><strong>참고용 안내:</strong> 사진으로 보는 점수는 장보기 참고용이며 실험실 당도계(Brix)처럼 과일 속 당도를 직접 재는 값이 아닙니다. 조명·각도·가림에 따라 달라질 수 있어요.</div>';
+}
+
+function openScience(){
+  var dlg = $('scienceModal');
+  if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+}
+function closeScience(){
+  var dlg = $('scienceModal');
+  if(dlg.close) dlg.close(); else dlg.removeAttribute('open');
+}
+
+/* ── 분석 실행 & 결과 표시 ── */
+function runAnalysis(){
+  if(!state.img) return;
+  var fruit = fruitById(state.fruit);
+  var res = analyzeImage(state.img, fruit, state.timing, state.grid, state.custom);
+  state.analysis = res;
+  state.saved = false;
+  state.geminiText = '';
+  $('geminiOut').textContent = '';
+  $('geminiOut').removeAttribute('data-kind');
+  renderAnalysis(res, fruit);
+}
+
+function renderOverlay(res){
+  var ov = $('shotOverlay');
+  var html = '';
+  var aspect = res.aspect;
+  for(var i = 0; i < res.ranked.length; i++){
+    var z = res.ranked[i];
+    var b = zoneBounds(z, aspect);
+    var rank = z.rank;
+    var cls = 'zone-mark ' + (b.circle ? 'circle ' : '') + (rank <= 3 ? 'rank' + rank : 'rank4');
+    var tag;
+    if(rank === 1) tag = '🥇 ' + z.metrics.score;
+    else if(rank === 2) tag = '🥈 ' + z.metrics.score;
+    else if(rank === 3) tag = '🥉 ' + z.metrics.score;
+    else tag = rank + '위 ' + z.metrics.score;
+    html += '<div class="' + cls + '" style="left:' + (b.x * 100).toFixed(2) + '%;top:' + (b.y * 100).toFixed(2) + '%;width:' + (b.w * 100).toFixed(2) + '%;height:' + (b.h * 100).toFixed(2) + '%">' +
+      '<span class="zone-tag">' + tag + '</span></div>';
+  }
+  ov.innerHTML = html;
+}
+
+function wayWord(rank){
+  if(rank === 1) return '1등';
+  if(rank === 2) return '2등';
+  if(rank === 3) return '3등';
+  return rank + '위';
+}
+
+function renderAnalysis(res, fruit){
+  var ranked = res.ranked;
+  $('analyzeError').hidden = true;
+  renderOverlay(res);
+  if(!ranked.length){
+    $('resultCard').hidden = true;
+    $('allZonesCard').hidden = true;
+    $('viewScan').classList.remove('has-result');
+    $('analyzeError').textContent = '과일로 보이는 부분이 적어요. 과일이 화면에 크게 담기게 다시 찍어 보세요.';
+    $('analyzeError').hidden = false;
+    return;
+  }
+  var best = ranked[0], m = best.metrics;
+  var timingLabel = state.timing === 'today' ? '오늘 바로 먹기' : '3~5일 두고 먹기';
+  $('resultCard').hidden = false;
+  $('allZonesCard').hidden = false;
+  $('viewScan').classList.add('has-result');
+
+  $('pickMedal').textContent = '🥇';
+  $('pickName').textContent = '1등 · ' + fruit.name;
+  $('pickSub').textContent = (best.type === 'rect' ? best.label + ' 칸' : best.label) + ' · ' + timingLabel + (state.isDemo ? ' · 예시 사진' : '');
+  $('pickScore').textContent = String(m.score);
+  $('pickReason').textContent = m.reason;
+  $('barLabelR').textContent = fruit.pattern ? '색·줄무늬' : '색·숙도';
+  $('barR').style.width = m.ripeness + '%'; $('barValR').textContent = String(m.ripeness);
+  $('barU').style.width = m.uniform + '%'; $('barValU').textContent = String(m.uniform);
+  $('barB').style.width = m.blemish + '%'; $('barValB').textContent = String(m.blemish);
+  $('pickMetrics').textContent = 'L* ' + m.L.toFixed(1) + ' · a* ' + m.a.toFixed(1) + ' · b* ' + m.b.toFixed(1) +
+    ' · C* ' + m.C.toFixed(1) + ' · R/B ' + m.RB.toFixed(2) + ' · B/G ' + m.BG.toFixed(2) +
+    ' · 갈변 멍 ' + m.blemishPct.toFixed(1) + '%';
+
+  $('btnSave').disabled = false;
+  $('btnSave').textContent = '장바구니에 담기';
+  $('btnSave').classList.remove('btn-secondary');
+  $('btnSave').classList.add('btn-soft');
+  $('geminiBox').hidden = !settings.geminiKey;
+
+  // 전체 칸 목록
+  $('allZonesSub').textContent = ranked.length + '칸을 비교했어요. ' + (state.timing === 'today' ? '오늘 먹기 기준' : '3~5일 두기 기준') + '으로 점수를 매겼습니다.';
+  var listHtml = '';
+  for(var i = 0; i < res.zones.length; i++){
+    var z = res.zones[i];
+    if(!z.valid){
+      listHtml += '<div class="zone-row invalid"><span class="zone-rank">–</span><div class="zone-main"><p class="zone-name">' + esc(z.label) + '</p><p class="zone-reason">과일이 잘 안 보여서 제외했어요</p></div><span class="zone-score">제외</span></div>';
+      continue;
+    }
+    var mm = z.metrics;
+    var medal = z.rank <= 3 ? MEDALS[z.rank - 1] : String(z.rank);
+    listHtml += '<div class="zone-row" data-rank="' + z.rank + '"><span class="zone-rank">' + medal + '</span>' +
+      '<div class="zone-main"><p class="zone-name">' + esc(z.label) + '</p><p class="zone-reason">' + esc(mm.reason) + '</p></div>' +
+      '<span class="zone-score">' + mm.score + '점</span></div>';
+  }
+  $('zonesList').innerHTML = listHtml;
+}
+
+/* ── 이미지 불러오기 ── */
+function useImageSource(src, isDemo, altText){
+  var img = new Image();
+  img.onload = function(){
+    state.img = img; state.imgW = img.naturalWidth; state.imgH = img.naturalHeight;
+    state.isDemo = isDemo; state.custom = []; state.customSeq = 0;
+    $('shotImg').src = src;
+    $('shotImg').alt = altText || '분석할 매대 사진';
+    $('photoEmpty').hidden = true;
+    $('photoStage').hidden = false;
+    $('fileNote').hidden = true;
+    runAnalysis();
+    if(settings.autoTts && state.analysis && state.analysis.ranked.length){ speakPick(); }
+  };
+  img.onerror = function(){
+    toast('사진을 불러오지 못했어요. 다른 사진으로 다시 시도해 주세요.');
+  };
+  img.src = src;
+}
+function useFile(file){
+  if(!file) return;
+  if(!/^image\//.test(file.type || '')){ toast('이미지 파일만 고를 수 있어요. 사진을 골라 주세요.'); return; }
+  var reader = new FileReader();
+  reader.onload = function(){ useImageSource(String(reader.result), false, '직접 찍거나 고른 매대 사진'); };
+  reader.onerror = function(){ toast('사진을 읽지 못했어요. 다시 시도해 주세요.'); };
+  reader.readAsDataURL(file);
+}
+function useDemo(){
+  var cv = makeDemoImage(state.fruit);
+  var url;
+  try{ url = cv.toDataURL('image/jpeg', 0.92); }catch(e){ url = cv.toDataURL('image/png'); }
+  useImageSource(url, true, '예시 매대 사진(합성)');
+}
+
+/* ── 탭 ── */
+function setView(name){
+  if(['scan', 'guide', 'basket', 'settings'].indexOf(name) < 0) name = 'scan';
+  state.view = name;
+  var views = { scan: 'viewScan', guide: 'viewGuide', basket: 'viewBasket', settings: 'viewSettings' };
+  Object.keys(views).forEach(function(k){ $(views[k]).hidden = (k !== name); });
+  var tabs = document.querySelectorAll('.tab');
+  for(var i = 0; i < tabs.length; i++){
+    var sel = tabs[i].getAttribute('data-view') === name;
+    tabs[i].setAttribute('aria-selected', sel ? 'true' : 'false');
+    tabs[i].tabIndex = sel ? 0 : -1;
+  }
+  try{ history.replaceState(null, '', name === 'scan' ? location.pathname + location.search : '#' + name); }catch(e){}
+  if(name === 'basket') renderBasket();
+  window.scrollTo(0, 0);
+}
+
+/* ── 음성 ── */
+function speechSupported(){ return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined'; }
+function speak(text, force){
+  if(!speechSupported()){ toast('이 브라우저는 소리로 읽기를 지원하지 않아요.'); return false; }
+  if(!settings.tts && !force){ toast('음성 안내가 꺼져 있어요. 설정에서 켤 수 있어요.'); return false; }
+  try{
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ko-KR'; u.rate = 1.02; u.pitch = 1.0;
+    window.speechSynthesis.speak(u);
+    return true;
+  }catch(e){ toast('소리로 읽기를 시작하지 못했어요.'); return false; }
+}
+function speakPick(){
+  var res = state.analysis; if(!res || !res.ranked.length) return;
+  var f = fruitById(state.fruit);
+  var b = res.ranked[0];
+  var txt = '1등은 ' + b.label + ', ' + f.name + ', ' + b.metrics.score + '점이에요. ' + b.metrics.reason + '.';
+  if(res.ranked[1]) txt += ' 2등은 ' + res.ranked[1].label + ', ' + res.ranked[1].metrics.score + '점이에요.';
+  speak(txt);
+}
+function speakGuide(fruitId){
+  var f = fruitById(fruitId), g = GUIDE[fruitId];
+  var txt = f.name + ' 고르는 법. ' + g.line + '. ' + g.items.map(function(it){ return it[0] + '은 ' + it[1] + '.'; }).join(' ');
+  speak(txt);
+}
+
+/* ── 장바구니 ── */
+function fmtDate(ts){
+  var d = new Date(ts);
+  var now = new Date();
+  var opts = { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' };
+  if(d.getFullYear() !== now.getFullYear()) opts.year = 'numeric';
+  try{ return new Intl.DateTimeFormat('ko-KR', opts).format(d); }catch(e){ return d.toLocaleString(); }
+}
+var RATE_LABEL = { honey: '꿀맛', soso: '보통', meh: '아쉬움' };
+function renderBasket(){
+  var total = history.length;
+  var rated = history.filter(function(r){ return r.rating === 'honey' || r.rating === 'soso' || r.rating === 'meh'; });
+  var honey = rated.filter(function(r){ return r.rating === 'honey'; });
+  var soso = rated.filter(function(r){ return r.rating === 'soso'; });
+  var meh = rated.filter(function(r){ return r.rating === 'meh'; });
+  var none = history.filter(function(r){ return !(r.rating === 'honey' || r.rating === 'soso' || r.rating === 'meh'); });
+  $('statTotal').textContent = String(total);
+  $('statRated').textContent = String(rated.length);
+  $('statHit').textContent = rated.length ? Math.round(honey.length / rated.length * 100) + '%' : '–';
+  $('cntAll').textContent = String(total);
+  $('cntHoney').textContent = String(honey.length);
+  $('cntSoso').textContent = String(soso.length);
+  $('cntMeh').textContent = String(meh.length);
+  $('cntNone').textContent = String(none.length);
+
+  var hi = rated.filter(function(r){ return r.score >= 80; });
+  var hiHoney = hi.filter(function(r){ return r.rating === 'honey'; });
+  var lo = rated.filter(function(r){ return r.score < 80; });
+  var loHoney = lo.filter(function(r){ return r.rating === 'honey'; });
+  var note;
+  if(!rated.length){
+    note = total ? '먹어 본 뒤 꿀맛·보통·아쉬움을 눌러 주면 적중률이 쌓여요.' : '과일을 고르고 담아 두면, 먹어 본 뒤 평가해서 적중률을 볼 수 있어요.';
+  } else {
+    note = '80점 이상으로 고른 과일 ' + hi.length + '개 중 꿀맛 ' + hiHoney.length + '개';
+    if(lo.length) note += ' · 80점 미만 ' + lo.length + '개 중 꿀맛 ' + loHoney.length + '개';
+    note += '.';
+  }
+  $('hitNote').textContent = note;
+
+  var filter = state.basketFilter;
+  var shown = history.filter(function(r){
+    if(filter === 'all') return true;
+    if(filter === 'none') return !(r.rating === 'honey' || r.rating === 'soso' || r.rating === 'meh');
+    return r.rating === filter;
+  }).slice().sort(function(a, b){ return b.ts - a.ts; });
+
+  var fbtns = $('basketFilters').querySelectorAll('[data-filter]');
+  for(var i = 0; i < fbtns.length; i++) fbtns[i].setAttribute('aria-pressed', fbtns[i].getAttribute('data-filter') === filter ? 'true' : 'false');
+
+  if(!shown.length){
+    $('basketList').innerHTML = '';
+    $('basketEmpty').hidden = false;
+    $('basketEmpty').querySelector('p').textContent = total ? '이 분류에 해당하는 기록이 없어요' : '아직 담은 과일이 없어요';
+    $('basketEmpty').querySelector('span').textContent = total ? '다른 분류를 눌러 보세요.' : '매대 스캔에서 과일을 고르고 “장바구니에 담기”를 누르면 여기에 쌓입니다.';
+    return;
+  }
+  $('basketEmpty').hidden = true;
+  var html = '';
+  for(var k = 0; k < shown.length; k++){
+    var r = shown[k];
+    var scoreCls = r.score >= 80 ? '' : (r.score >= 60 ? ' mid' : ' low');
+    var tLabel = r.timing === 'today' ? '오늘 바로 먹기' : '3~5일 두고 먹기';
+    var srcLabel = r.source === 'gemini' ? 'Gemini 분석' : (r.source === 'demo' ? '예시 사진' : '찍은 사진');
+    html += '<article class="rec" data-id="' + esc(r.id) + '">' +
+      '<div class="rec-head">' +
+        '<span class="rec-emoji" aria-hidden="true">' + (r.emoji || '🍎') + '</span>' +
+        '<div class="rec-title-wrap"><p class="rec-name">' + esc(r.fruitName) + '</p>' +
+        '<p class="rec-meta">' + esc(fmtDate(r.ts)) + ' · ' + tLabel + ' · ' + srcLabel + '</p></div>' +
+        '<span class="rec-score' + scoreCls + '">' + r.score + '점</span>' +
+      '</div>' +
+      '<p class="rec-reason">' + esc(r.reason || '') + '</p>' +
+      '<div class="rec-foot">' +
+        '<span class="rate-label">먹어 봤나요?</span>' +
+        '<button class="rate-btn" type="button" data-rating="honey" aria-pressed="' + (r.rating === 'honey' ? 'true' : 'false') + '" aria-label="' + esc(r.fruitName) + ' 꿀맛으로 평가">꿀맛</button>' +
+        '<button class="rate-btn" type="button" data-rating="soso" aria-pressed="' + (r.rating === 'soso' ? 'true' : 'false') + '" aria-label="' + esc(r.fruitName) + ' 보통으로 평가">보통</button>' +
+        '<button class="rate-btn" type="button" data-rating="meh" aria-pressed="' + (r.rating === 'meh' ? 'true' : 'false') + '" aria-label="' + esc(r.fruitName) + ' 아쉬움으로 평가">아쉬움</button>' +
+        '<button class="rec-del" type="button" data-del="' + esc(r.id) + '" aria-label="' + esc(r.fruitName) + ' 기록 삭제">' +
+          '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6.5 7l.8 12a2 2 0 0 0 2 1.8h5.4a2 2 0 0 0 2-1.8l.8-12"/></svg>삭제</button>' +
+      '</div>' +
+    '</article>';
+  }
+  $('basketList').innerHTML = html;
+}
+
+function savePick(){
+  var res = state.analysis;
+  if(!res || !res.ranked.length){ return; }
+  if(state.saved){ toast('이미 장바구니에 담았어요.'); return; }
+  var b = res.ranked[0], m = b.metrics, f = fruitById(state.fruit);
+  var rec = {
+    id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    ts: Date.now(), fruitId: f.id, fruitName: f.name, emoji: f.emoji,
+    timing: state.timing, score: m.score, reason: m.reason,
+    source: state.geminiText ? 'gemini' : (state.isDemo ? 'demo' : 'photo'),
+    metrics: { L: +m.L.toFixed(1), a: +m.a.toFixed(1), b: +m.b.toFixed(1), C: +m.C.toFixed(1), h: +m.h.toFixed(1), RB: +m.RB.toFixed(2), BG: +m.BG.toFixed(2), uniformity: m.uniform, blemishPct: +m.blemishPct.toFixed(1) },
+    rating: null
+  };
+  history.push(rec);
+  saveHistory();
+  state.saved = true;
+  $('btnSave').textContent = '장바구니에 담김 ✓';
+  $('btnSave').disabled = true;
+  $('btnSave').classList.remove('btn-soft');
+  $('btnSave').classList.add('btn-secondary');
+  toast('장바구니에 담았어요. 먹어 본 뒤 꿀맛인지 기록해 보세요.');
+}
+
+function exportHistory(){
+  var payload = { app: '과일 픽 AI', exportedAt: new Date().toISOString(), count: history.length, history: history };
+  var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  var d = new Date();
+  var ymd = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  a.href = url; a.download = 'fruit-pick-history-' + ymd + '.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1500);
+  toast(history.length ? '기록 ' + history.length + '개를 JSON 파일로 내보냈어요.' : '내보낼 기록이 없어 빈 파일을 만들었어요.');
+}
+
+/* ── Gemini 선택 기능 ── */
+function geminiAnalyze(){
+  if(!settings.geminiKey){ toast('설정에서 Gemini API 키를 먼저 넣어 주세요.'); return; }
+  if(!state.img || !state.analysis || !state.analysis.ranked.length) return;
+  if(state.geminiBusy) return;
+  state.geminiBusy = true;
+  var out = $('geminiOut'), btn = $('btnGemini');
+  out.textContent = 'Gemini가 사진을 보고 있어요...'; out.removeAttribute('data-kind');
+  btn.disabled = true;
+  // 분석용으로 살짝 줄인 JPEG
+  var nw = state.img.naturalWidth || state.img.width, nh = state.img.naturalHeight || state.img.height;
+  var sc = Math.min(1, 720 / Math.max(nw, nh));
+  var cv = document.createElement('canvas'); cv.width = Math.round(nw * sc); cv.height = Math.round(nh * sc);
+  cv.getContext('2d').drawImage(state.img, 0, 0, cv.width, cv.height);
+  var b64 = cv.toDataURL('image/jpeg', 0.82).split(',')[1];
+  var f = fruitById(state.fruit);
+  var timingTxt = state.timing === 'today' ? '오늘 바로 먹기' : '3~5일 두고 먹기';
+  var best = state.analysis.ranked[0];
+  var prompt = '이 사진은 마트 과일 매대입니다. 고른 과일: ' + f.name + '. 먹을 시기: ' + timingTxt + '.\n' +
+    '기기 안 색 분석에서는 "' + best.label + '"이(가) ' + best.metrics.score + '점으로 1등이었습니다.\n' +
+    '사진에서 가장 맛있어 보이는 과일의 위치(예: 왼쪽 위, 가운데)와 그 이유를 한국어 3문장 이내로 말해 주세요. ' +
+    '색(L*·a*·b*), 갈변·멍, 색 균일도를 근거로 짧게 쓰고, 사진만으로 확신하기 어려우면 솔직히 말하세요.';
+  var models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+  var idx = 0;
+  function finish(msg, kind){ state.geminiBusy = false; btn.disabled = false; out.textContent = msg; if(kind) out.setAttribute('data-kind', kind); }
+  function next(){
+    if(idx >= models.length){ finish('Gemini 응답을 받지 못했어요. 잠시 뒤 다시 눌러 주세요.', 'error'); return; }
+    var model = models[idx++];
+    var body = {
+      contents: [{ role: 'user', parts: [{ inline_data: { mime_type: 'image/jpeg', data: b64 } }, { text: prompt }] }],
+      generationConfig: { temperature: 0.3, maxOutputTokens: 400 }
+    };
+    if(model.indexOf('gemini-2.5') === 0) body.generationConfig.thinkingConfig = { thinkingBudget: 0 };
+    fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': settings.geminiKey }, body: JSON.stringify(body)
+    }).then(function(res){
+      if(!res.ok) return res.text().then(function(et){
+        if(res.status === 400 && /API_KEY_INVALID|API key not valid|API key expired/i.test(et)) throw new Error('badkey');
+        if(res.status === 403) throw new Error('badkey');
+        if(res.status === 404 || res.status === 429 || res.status >= 500){ next(); return; }
+        throw new Error('fail');
+      });
+      return res.json().then(function(data){
+        var c = data && data.candidates && data.candidates[0];
+        var txt = c && c.content && Array.isArray(c.content.parts) ? c.content.parts.map(function(p){ return p && p.text ? p.text : ''; }).join('').trim() : '';
+        if(!txt){ next(); return; }
+        state.geminiText = txt;
+        finish(txt, 'ok');
+      });
+    }).catch(function(err){
+      if(err && err.message === 'badkey') finish('API 키가 올바르지 않아요. 설정에서 키를 다시 확인해 주세요.', 'error');
+      else if(err && err.message === 'fail') finish('Gemini 요청에 실패했어요. 잠시 뒤 다시 시도해 주세요.', 'error');
+      else next();
+    });
+  }
+  next();
+}
+
+/* ── 설정 화면 ── */
+function renderSettings(){
+  var has = !!settings.geminiKey;
+  $('geminiKey').value = settings.geminiKey;
+  $('keyStatus').textContent = has ? '키가 저장돼 있어요. 결과 화면에서 “Gemini로 사진 한 번 더 보기”를 쓸 수 있습니다.' : '아직 키가 없어요. 기본 무료 엔진으로 모든 기능이 그대로 동작합니다.';
+  $('keyStatus').className = 'status-line' + (has ? ' on' : '');
+  $('swTts').checked = !!settings.tts;
+  $('swAutoTts').checked = !!settings.autoTts;
+  $('btnTtsQuick').setAttribute('aria-pressed', settings.tts ? 'true' : 'false');
+  $('btnTtsQuick').setAttribute('aria-label', settings.tts ? '음성 안내 끄기' : '음성 안내 켜기');
+  $('geminiBox').hidden = !(has && state.analysis && state.analysis.ranked.length);
+}
+
+/* ══════════════════════════════════════════════════════════
+   7. 이벤트 연결
+   ══════════════════════════════════════════════════════════ */
+function bind(){
+  // 탭
+  var tablist = document.querySelector('[role="tablist"]');
+  tablist.addEventListener('click', function(e){
+    var t = e.target.closest ? e.target.closest('.tab') : null; if(!t) return;
+    setView(t.getAttribute('data-view'));
+  });
+  tablist.addEventListener('keydown', function(e){
+    var tabs = Array.prototype.slice.call(tablist.querySelectorAll('.tab'));
+    var cur = tabs.indexOf(document.activeElement);
+    if(cur < 0) return;
+    var nxt = null;
+    if(e.key === 'ArrowRight') nxt = (cur + 1) % tabs.length;
+    else if(e.key === 'ArrowLeft') nxt = (cur - 1 + tabs.length) % tabs.length;
+    else if(e.key === 'Home') nxt = 0;
+    else if(e.key === 'End') nxt = tabs.length - 1;
+    if(nxt == null) return;
+    e.preventDefault();
+    tabs[nxt].focus(); setView(tabs[nxt].getAttribute('data-view'));
+  });
+
+  // 과일 선택
+  $('fruitGrid').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-fruit]') : null; if(!b) return;
+    var id = b.getAttribute('data-fruit');
+    if(id === state.fruit) return;
+    state.fruit = id;
+    renderFruitGrid(); renderTiming();
+    if(state.img && state.isDemo){ useDemo(); }
+    else if(state.img){ state.customSeq = 0; state.custom = []; runAnalysis(); }
+  });
+
+  // 시기 선택
+  $('timingSeg').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-timing]') : null; if(!b) return;
+    var t = b.getAttribute('data-timing');
+    if(t === state.timing) return;
+    state.timing = t;
+    renderTiming();
+    if(state.img) runAnalysis();
+  });
+
+  // 사진 입력
+  $('btnCamera').addEventListener('click', function(){ $('fileCamera').value = ''; $('fileCamera').click(); });
+  $('btnGallery').addEventListener('click', function(){ $('fileGallery').value = ''; $('fileGallery').click(); });
+  $('fileCamera').addEventListener('change', function(e){ useFile(e.target.files && e.target.files[0]); });
+  $('fileGallery').addEventListener('change', function(e){ useFile(e.target.files && e.target.files[0]); });
+  $('btnDemo').addEventListener('click', useDemo);
+
+  // 칸 나누기
+  $('zoneControls').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-grid]') : null; if(!b) return;
+    var g = b.getAttribute('data-grid');
+    if(g === state.grid) return;
+    state.grid = g;
+    var all = $('zoneControls').querySelectorAll('[data-grid]');
+    for(var i = 0; i < all.length; i++) all[i].setAttribute('aria-pressed', all[i].getAttribute('data-grid') === g ? 'true' : 'false');
+    if(state.img) runAnalysis();
+  });
+
+  // 사진을 눌러 그 자리 추가 분석
+  $('shotWrap').addEventListener('click', function(e){
+    if(!state.img || !state.analysis) return;
+    if(state.custom.length >= 5){ toast('직접 찍는 곳은 5개까지 더할 수 있어요.'); return; }
+    var rect = $('shotImg').getBoundingClientRect();
+    if(!rect.width || !rect.height) return;
+    var nx = (e.clientX - rect.left) / rect.width;
+    var ny = (e.clientY - rect.top) / rect.height;
+    if(nx < 0 || nx > 1 || ny < 0 || ny > 1) return;
+    var aspect = state.analysis.aspect;
+    var r = 0.115;
+    var ry = r * aspect;
+    nx = clamp(nx, r, 1 - r); ny = clamp(ny, ry, 1 - ry);
+    state.customSeq++;
+    state.custom.push({ key: 'c' + state.customSeq, type: 'circle', label: '내가 찍은 곳 ' + state.customSeq, cx: nx, cy: ny, r: r });
+    runAnalysis();
+    toast('누른 자리를 “내가 찍은 곳 ' + state.customSeq + '”으로 분석했어요.');
+  });
+
+  // 결과 버튼
+  $('btnSave').addEventListener('click', savePick);
+  $('btnSpeak').addEventListener('click', speakPick);
+  $('btnGemini').addEventListener('click', geminiAnalyze);
+  $('btnScience').addEventListener('click', openScience);
+  $('btnScience2').addEventListener('click', openScience);
+  $('scienceClose').addEventListener('click', closeScience);
+  $('scienceModal').addEventListener('click', function(e){ if(e.target === $('scienceModal')) closeScience(); });
+
+  // 고르는 법
+  $('guideList').addEventListener('click', function(e){
+    var head = e.target.closest ? e.target.closest('.guide-head') : null;
+    if(head){
+      var exp = head.getAttribute('aria-expanded') === 'true';
+      head.setAttribute('aria-expanded', exp ? 'false' : 'true');
+      var body = $(head.getAttribute('aria-controls'));
+      if(body) body.hidden = exp;
+      return;
+    }
+    var sp = e.target.closest ? e.target.closest('[data-speak-guide]') : null;
+    if(sp) speakGuide(sp.getAttribute('data-speak-guide'));
+  });
+
+  // 장바구니
+  $('basketFilters').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-filter]') : null; if(!b) return;
+    state.basketFilter = b.getAttribute('data-filter');
+    renderBasket();
+  });
+  $('basketList').addEventListener('click', function(e){
+    var del = e.target.closest ? e.target.closest('[data-del]') : null;
+    if(del){
+      var id = del.getAttribute('data-del');
+      var rec = history.filter(function(r){ return r.id === id; })[0];
+      history = history.filter(function(r){ return r.id !== id; });
+      saveHistory(); renderBasket();
+      toast((rec ? rec.fruitName + ' 기록을' : '기록을') + ' 지웠어요.');
+      return;
+    }
+    var rb = e.target.closest ? e.target.closest('[data-rating]') : null;
+    if(!rb) return;
+    var art = rb.closest('.rec'); if(!art) return;
+    var rid = art.getAttribute('data-id');
+    var rating = rb.getAttribute('data-rating');
+    var r = history.filter(function(x){ return x.id === rid; })[0];
+    if(!r) return;
+    r.rating = (r.rating === rating) ? null : rating;
+    saveHistory(); renderBasket();
+    if(r.rating) toast(r.fruitName + ' → ' + RATE_LABEL[r.rating] + '으로 남겼어요.');
+  });
+
+  // 설정
+  $('btnToggleKey').addEventListener('click', function(){
+    var inp = $('geminiKey'), show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    this.setAttribute('aria-pressed', show ? 'true' : 'false');
+    this.textContent = show ? '숨기기' : '보기';
+  });
+  $('btnSaveKey').addEventListener('click', function(){
+    var k = $('geminiKey').value.trim();
+    if(k && !/^AIza[\w-]{10,}$/.test(k)){
+      $('keyStatus').textContent = '키 형식이 조금 이상해요. 보통 “AIza”로 시작하는 긴 문자열이에요.';
+      $('keyStatus').className = 'status-line err';
+      return;
+    }
+    settings.geminiKey = k; saveSettings(); renderSettings();
+    if(k) $('keyStatus').textContent = '키를 저장했어요. 결과 화면에서 “Gemini로 사진 한 번 더 보기”를 쓸 수 있습니다.';
+    else $('keyStatus').textContent = '저장된 키를 지웠어요. 기본 무료 엔진으로 모든 기능이 동작합니다.';
+    $('keyStatus').className = 'status-line' + (k ? ' on' : '');
+    if(state.analysis) $('geminiBox').hidden = !k || !state.analysis.ranked.length;
+    toast(k ? 'Gemini 키를 저장했어요.' : '키를 비웠어요.');
+  });
+  $('btnClearKey').addEventListener('click', function(){
+    settings.geminiKey = ''; saveSettings(); $('geminiKey').value = ''; renderSettings();
+    toast('저장된 Gemini 키를 지웠어요.');
+  });
+  $('swTts').addEventListener('change', function(){ settings.tts = this.checked; saveSettings(); renderSettings(); toast(settings.tts ? '음성 안내를 켰어요.' : '음성 안내를 껐어요.'); });
+  $('swAutoTts').addEventListener('change', function(){ settings.autoTts = this.checked; saveSettings(); if(settings.autoTts && !settings.tts){ settings.tts = true; saveSettings(); renderSettings(); } });
+  $('btnTtsQuick').addEventListener('click', function(){
+    settings.tts = !settings.tts; saveSettings(); renderSettings();
+    toast(settings.tts ? '음성 안내를 켰어요.' : '음성 안내를 껐어요.');
+  });
+  $('btnExport').addEventListener('click', exportHistory);
+  $('btnClearHistory').addEventListener('click', function(){
+    if(!history.length){ toast('지울 기록이 없어요.'); return; }
+    $('clearConfirmText').textContent = '기록 ' + history.length + '개를 모두 지울까요? 되돌릴 수 없어요.';
+    $('clearConfirm').hidden = false;
+  });
+  $('clearNo').addEventListener('click', function(){ $('clearConfirm').hidden = true; });
+  $('clearYes').addEventListener('click', function(){
+    var n = history.length;
+    history = []; saveHistory(); $('clearConfirm').hidden = true; renderBasket();
+    toast('기록 ' + n + '개를 모두 지웠어요.');
+  });
+
+  // ESC로 dialog 닫힘은 기본, 배경 클릭도 위에서 처리
+  var hash = (location.hash || '').replace('#', '');
+  if(hash && ['scan', 'guide', 'basket', 'settings'].indexOf(hash) >= 0) setView(hash);
+}
+
+/* ══════════════════════════════════════════════════════════
+   8. 시작
+   ══════════════════════════════════════════════════════════ */
+function init(){
+  renderFruitGrid();
+  renderTiming();
+  renderGuide();
+  renderScience();
+  renderSettings();
+  renderBasket();
+  bind();
+  if('serviceWorker' in navigator && /^https?:/.test(location.protocol)){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('./sw.js').catch(function(){});
+    });
+  }
+}
+
+/* 디버그·검수용 (화면에는 쓰이지 않음) */
+window.__fp = {
+  FRUITS: FRUITS, DEMO_SPECS: DEMO_SPECS, DEMO_ORDER: DEMO_ORDER,
+  makeDemoImage: makeDemoImage, analyzeImage: analyzeImage,
+  getState: function(){ return { fruit: state.fruit, timing: state.timing, grid: state.grid, analysis: state.analysis, custom: state.custom }; }
+};
+
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+</body>
+</html>
