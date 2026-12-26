@@ -1,0 +1,2425 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0F766E">
+<meta name="color-scheme" content="light">
+<meta name="description" content="하우스온(House On) 베란다 곰팡이 현장 운영 CRM. 문의·실측·시공예정·완료·A/S점검 파이프라인, Magnus-Tetens 이슬점·결로 위험 계산기, 단가 프리셋 견적과 카톡 안내문, 3·6·12개월 사후 점검 D-Day, 시공 완료 확인 카드 PNG, 매출·정산까지. 모든 기록은 이 기기에만 저장됩니다.">
+<meta name="app-version" content="v1.0">
+<title>하우스온 곰팡이 관리 시스템 — 현장·견적·사후관리</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="하우스온 관리">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F766E'/%3E%3Cpath d='M16 6 6 14h3v10h14V14h3L16 6Z' fill='%23fff'/%3E%3Cpath d='M12 18l3 3 5-6' fill='none' stroke='%230F766E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --bg: #F2F4F6;
+  --surface: #FFFFFF;
+  --surface-2: #EEF1F4;
+  --ink: #191F28;
+  --ink-2: #4E5968;
+  --ink-3: #5B6675;
+  --line: #E3E8EE;
+  --line-input: #8A94A1;
+  --accent: #0F766E;
+  --accent-strong: #115E59;
+  --accent-tint: #E6F4F1;
+  --accent-tint-2: #CDE9E3;
+  --ok: #047857;
+  --ok-tint: #E7F6EF;
+  --warn: #92400E;
+  --warn-tint: #FEF3C7;
+  --bad: #B42318;
+  --bad-tint: #FDECEA;
+  --info: #1D4E89;
+  --info-tint: #E8F1FB;
+  --focus: #0F766E;
+  --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 10px 30px rgba(16, 24, 40, .07);
+  --r-card: 22px;
+  --sans: "Pretendard", "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", Arial, sans-serif;
+}
+*, *::before, *::after{ box-sizing: border-box; }
+html{
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+html, body{ margin: 0; }
+body{
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.55;
+  min-height: 100dvh;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, p, ul, ol, dl, dt, dd, figure, fieldset{ margin: 0; }
+ul, ol{ padding: 0; list-style: none; }
+fieldset{ border: 0; padding: 0; min-width: 0; }
+button, input, select, textarea{ font: inherit; }
+input, textarea, select{ font-size: 16px; }
+button{ cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+a{ color: inherit; }
+:focus-visible{ outline: 3px solid var(--focus); outline-offset: 2px; }
+::selection{ background: #BFE5DB; color: var(--ink); }
+[hidden]{ display: none !important; }
+.sr-only{
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ── 상단 바 ─────────────────────────────── */
+.appbar{ position: sticky; top: 0; z-index: 30; background: var(--bg); }
+.appbar-in{
+  max-width: 1080px; margin: 0 auto;
+  padding: calc(12px + env(safe-area-inset-top)) 20px 12px;
+  display: flex; align-items: center; gap: 14px;
+}
+.brand{
+  display: inline-flex; align-items: center; gap: 10px;
+  text-decoration: none; color: var(--ink); min-width: 0;
+}
+.brand-mark{
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 38px; height: 38px; border-radius: 12px;
+  background: var(--accent); color: #fff;
+}
+.brand-mark svg{ width: 24px; height: 24px; display: block; }
+.brand-text{ display: flex; flex-direction: column; min-width: 0; }
+.brand-name{ font-size: 16px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; white-space: nowrap; }
+.brand-sub{ font-size: 12px; color: var(--ink-3); line-height: 1.3; white-space: nowrap; }
+.topnav{ display: none; margin-left: auto; gap: 4px; background: var(--surface); padding: 5px; border-radius: 999px; box-shadow: var(--shadow); }
+.top-tab{
+  min-height: 42px; padding: 0 16px; border: 0; border-radius: 999px;
+  background: transparent; color: var(--ink-2);
+  font-size: 15px; font-weight: 700; line-height: 1;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+.top-tab[aria-current="true"]{ background: var(--accent); color: #fff; }
+
+/* ── 본문 ────────────────────────────────── */
+main{
+  max-width: 1080px; margin: 0 auto;
+  padding: 8px 20px calc(104px + env(safe-area-inset-bottom));
+}
+.panel-head{ padding: 6px 2px 18px; }
+.panel-head-row{ display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.panel-head-row > div{ min-width: 0; flex: 1 1 260px; }
+.panel-title{ font-size: 28px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.25; text-wrap: balance; }
+.panel-lead{ margin-top: 8px; max-width: 62ch; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+.stack{ display: grid; gap: 18px; align-content: start; }
+.card{ background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow); padding: 22px 20px; }
+.card-title{ font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+.card-sub{ margin-top: 6px; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+h3.card-title + .card-sub{ margin-top: 6px; }
+.hint{ margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.req{ font-size: 12px; font-weight: 700; color: var(--accent-strong); background: var(--accent-tint); border-radius: 6px; padding: 1px 6px; margin-left: 4px; }
+
+/* ── 버튼 ────────────────────────────────── */
+.btn-primary, .btn-secondary, .btn-tonal{
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 20px; border: 0; border-radius: 12px;
+  font-size: 15px; font-weight: 700; line-height: 1.2; text-decoration: none; text-align: center;
+  transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out);
+}
+.btn-primary{ background: var(--accent); color: #fff; }
+.btn-secondary{ background: var(--surface-2); color: var(--ink); }
+.btn-tonal{ background: var(--accent-tint); color: var(--accent-strong); }
+.btn-primary:active, .btn-secondary:active, .btn-tonal:active{ transform: scale(0.97); }
+.btn-sm{ min-height: 44px; padding: 0 14px; font-size: 14px; }
+.btn-primary:disabled, .btn-secondary:disabled, .btn-tonal:disabled{ opacity: .5; cursor: default; }
+.btn-text{
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 10px; border: 0; background: none;
+  color: var(--accent-strong); font-size: 14px; font-weight: 700;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1.5px;
+}
+.btn-danger{ color: var(--bad); }
+.icon-btn{
+  display: grid; place-items: center; width: 44px; height: 44px; flex-shrink: 0;
+  border: 0; border-radius: 12px; background: var(--surface-2); color: var(--ink);
+}
+.icon-btn svg{ width: 20px; height: 20px; display: block; }
+@media (hover: hover) and (pointer: fine){
+  .btn-primary:hover{ background: var(--accent-strong); }
+  .btn-secondary:hover{ background: #E3E8EE; }
+  .btn-tonal:hover{ background: var(--accent-tint-2); }
+  .icon-btn:hover{ background: #E3E8EE; }
+  .top-tab:hover{ color: var(--ink); }
+  .top-tab[aria-current="true"]:hover{ color: #fff; }
+  .chip:hover{ color: var(--ink); }
+}
+
+/* ── 칩·툴바 ─────────────────────────────── */
+.toolbar{ display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.search-wrap{ position: relative; flex: 1 1 240px; min-width: 0; }
+.search-wrap svg{ position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--ink-2); pointer-events: none; }
+.select-inline select{ width: auto; min-width: 128px; }
+.chips{ display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.chip{
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px;
+  background: var(--surface); color: var(--ink-2); font-size: 14px; font-weight: 700;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+.chip .n{ font-size: 13px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.chip[aria-pressed="true"]{ background: var(--accent); color: #fff; }
+.chip[aria-pressed="true"] .n{ color: #E6F4F1; }
+
+/* ── 입력 ────────────────────────────────── */
+input[type="text"], input[type="tel"], input[type="number"], input[type="date"], input[type="search"], select, textarea{
+  width: 100%; min-height: 46px; padding: 10px 12px;
+  border: 1.5px solid var(--line-input); border-radius: 12px;
+  background: #fff; color: var(--ink); font-size: 16px; line-height: 1.4;
+}
+.search-wrap input[type="search"]{ padding-left: 40px; }
+textarea{ min-height: 88px; resize: vertical; }
+input:focus, select:focus, textarea:focus{ border-color: var(--accent); outline: 3px solid rgba(15, 118, 110, .25); outline-offset: 0; }
+input[aria-invalid="true"]{ border-color: var(--bad); }
+input[type="checkbox"], input[type="radio"]{ width: 22px; height: 22px; margin: 0; flex-shrink: 0; accent-color: var(--accent); }
+.field{ display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field-label{ font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.field-grow{ flex: 1 1 260px; }
+.field-error{ margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--bad); }
+.form-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+.field-wide{ grid-column: 1 / -1; }
+
+/* ── 현장 목록 ───────────────────────────── */
+.site-list{ display: grid; gap: 12px; }
+.site-card{
+  display: flex; align-items: stretch; gap: 8px;
+  background: var(--surface); border-radius: 18px; box-shadow: var(--shadow);
+  padding: 6px 10px 6px 6px;
+}
+.site-main{
+  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px;
+  padding: 12px 10px 12px 14px; border: 0; border-radius: 14px; background: transparent;
+  text-align: left; color: inherit;
+}
+.site-row{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.site-name{ font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+.ch-tag{
+  display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border-radius: 8px;
+  background: var(--surface-2); color: var(--ink-2); font-size: 12px; font-weight: 700;
+}
+.status-badge{
+  display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 800;
+}
+.st-inquiry{ background: var(--info-tint); color: var(--info); }
+.st-survey{ background: var(--warn-tint); color: var(--warn); }
+.st-scheduled{ background: var(--accent-tint); color: var(--accent-strong); }
+.st-done{ background: var(--ok-tint); color: var(--ok); }
+.st-as{ background: var(--surface-2); color: var(--ink); }
+.site-meta{ font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+.site-sub{ font-size: 13px; color: var(--ink-3); line-height: 1.5; font-variant-numeric: tabular-nums; }
+.site-side{ display: flex; align-items: center; flex-shrink: 0; }
+.site-main:active{ background: var(--surface-2); }
+
+.empty{ text-align: left; }
+.empty-title{ font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
+.empty-text{ margin: 6px 0 16px; max-width: 54ch; font-size: 15px; color: var(--ink-2); line-height: 1.6; }
+.list-empty{ margin-top: 12px; padding: 20px 4px; font-size: 15px; color: var(--ink-2); text-align: center; }
+
+/* ── 다이얼로그 ──────────────────────────── */
+dialog.sheet{
+  border: 0; padding: 0; width: min(600px, calc(100vw - 24px));
+  max-height: min(88dvh, 840px); border-radius: 22px;
+  background: var(--surface); color: var(--ink);
+  box-shadow: 0 24px 64px rgba(16, 24, 40, .24); overflow: hidden;
+}
+dialog.sheet::backdrop{ background: rgba(15, 23, 42, .48); }
+dialog.sheet[open]{ display: flex; flex-direction: column; }
+.sheet-head{ display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 20px 20px 12px; }
+.sheet-title{ font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+.sheet-sub{ margin-top: 4px; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+.sheet-body{ padding: 4px 20px calc(20px + env(safe-area-inset-bottom)); overflow-y: auto; }
+.sheet-foot{ display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+.sd-status{ display: flex; gap: 8px; flex-wrap: wrap; margin: 2px 0 16px; }
+.status-chip{
+  min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px;
+  background: var(--surface-2); color: var(--ink-2); font-size: 14px; font-weight: 700;
+}
+.status-chip[aria-pressed="true"]{ background: var(--accent); color: #fff; }
+.sd-links{ display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.sd-foot{ display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+@media (max-width: 560px){
+  dialog.sheet{ width: 100vw; max-width: 100vw; margin: auto 0 0; border-radius: 22px 22px 0 0; max-height: 92dvh; }
+  .form-grid{ grid-template-columns: 1fr; }
+}
+
+/* ── 견적 화면 ───────────────────────────── */
+.quote-target{ display: flex; align-items: flex-end; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; padding: 16px 18px; }
+.target-note{ flex: 1 1 200px; font-size: 13px; color: var(--ink-2); line-height: 1.5; padding-bottom: 10px; }
+.quote-grid{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+@media (min-width: 940px){ .quote-grid{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+.field-row{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+@media (max-width: 420px){ .field-row{ grid-template-columns: 1fr; } }
+.unit{ font-size: 12px; font-weight: 600; color: var(--ink-3); margin-left: 2px; }
+.dew-result{
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  margin-top: 14px; padding: 16px; border-radius: 16px; background: var(--surface-2);
+}
+.dew-cell{ min-width: 0; flex: 1 1 110px; }
+.dew-label{ font-size: 13px; font-weight: 600; color: var(--ink-2); line-height: 1.4; }
+.dew-value{ margin-top: 2px; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.dew-unit{ font-size: 15px; font-weight: 700; color: var(--ink-2); margin-left: 2px; }
+.grade-badge{
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 40px; padding: 0 16px; border-radius: 999px; font-size: 15px; font-weight: 800; white-space: nowrap;
+}
+.grade-danger{ background: var(--bad-tint); color: var(--bad); }
+.grade-caution{ background: var(--warn-tint); color: var(--warn); }
+.grade-safe{ background: var(--ok-tint); color: var(--ok); }
+.grade-none{ background: var(--surface); color: var(--ink-2); }
+.dew-advice{ margin-top: 10px; font-size: 15px; line-height: 1.6; color: var(--ink); }
+.rh-table-wrap{ margin-top: 14px; overflow-x: auto; }
+.rh-table{ width: 100%; border-collapse: collapse; font-size: 14px; }
+.rh-table caption{ text-align: left; padding-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.rh-table th, .rh-table td{ padding: 8px 6px; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.rh-table th{ font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.rh-table th:first-child, .rh-table td:first-child{ text-align: left; }
+.rh-table tr.is-near td{ font-weight: 800; color: var(--accent-strong); }
+
+.preset-list{ margin-top: 14px; }
+.preset-opt{
+  display: flex; align-items: center; gap: 12px; min-height: 58px;
+  padding: 10px 14px; border-radius: 14px; background: var(--surface-2); cursor: pointer;
+}
+.preset-opt + .preset-opt{ margin-top: 8px; }
+.preset-body{ display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.preset-name{ font-size: 15px; font-weight: 700; line-height: 1.4; }
+.preset-hint{ font-size: 13px; color: var(--ink-2); line-height: 1.4; }
+.preset-price{ font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.preset-opt:has(input:checked){ background: var(--accent-tint); }
+.preset-opt:has(input:checked) .preset-name{ color: var(--accent-strong); }
+.preset-opt:has(input:focus-visible){ outline: 3px solid var(--focus); outline-offset: 2px; }
+.preset-opt:has(input:disabled){ opacity: .55; cursor: default; }
+
+.opt-block{ margin-top: 14px; display: grid; gap: 4px; }
+.check-line{ display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; cursor: pointer; }
+.check-line .opt-price{ margin-left: auto; font-size: 14px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.inline-num{ display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.inline-num input{ width: 130px; }
+.vat-row{ display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.vat-row .field-label{ margin-right: 4px; }
+.seg-btn{
+  min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px;
+  background: var(--surface-2); color: var(--ink-2); font-size: 14px; font-weight: 700;
+}
+.seg-btn[aria-pressed="true"]{ background: var(--accent); color: #fff; }
+.quote-lines{ margin: 14px 0 0; display: grid; gap: 6px; }
+.quote-lines > div{ display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.quote-lines dt{ color: var(--ink-2); }
+.quote-lines dd{ font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+.quote-total{ display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 14px; border-top: 1.5px solid var(--line); font-size: 15px; font-weight: 700; }
+.quote-total strong{ font-size: 28px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.quote-note{ margin-top: 4px; font-size: 13px; color: var(--ink-2); }
+.quote-actions{ display: grid; gap: 10px; margin-top: 16px; }
+@media (min-width: 520px){ .quote-actions{ grid-template-columns: 1fr 1fr; } }
+
+.check-list{ margin-top: 12px; display: grid; gap: 2px; }
+.check-row{ display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 4px 0; cursor: pointer; }
+.check-text{ display: flex; flex-direction: column; min-width: 0; }
+.check-name{ font-size: 15px; font-weight: 700; line-height: 1.4; }
+.check-hint{ font-size: 13px; color: var(--ink-2); line-height: 1.4; }
+.check-row:has(input:checked) .check-name{ color: var(--accent-strong); }
+.check-progress{ margin-top: 10px; font-size: 14px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+.photo-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+@media (max-width: 420px){ .photo-grid{ grid-template-columns: 1fr; } }
+.photo-slot{ display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.photo-frame{
+  position: relative; aspect-ratio: 4 / 3; border-radius: 14px; background: var(--surface-2);
+  display: grid; place-items: center; overflow: hidden; padding: 12px;
+}
+.photo-frame img{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-empty{ font-size: 13px; color: var(--ink-3); }
+.photo-cap{ font-size: 14px; font-weight: 700; }
+.photo-actions{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.file-btn{ position: relative; cursor: pointer; overflow: hidden; }
+.file-btn:focus-within{ outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* ── 사후관리 ────────────────────────────── */
+.care-list{ display: grid; gap: 12px; }
+.care-item{
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  background: var(--surface); border-radius: 18px; box-shadow: var(--shadow); padding: 16px 18px;
+}
+.care-main{ min-width: 0; flex: 1 1 240px; }
+.care-title{ font-size: 16px; font-weight: 800; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.care-months{ font-size: 12px; font-weight: 700; color: var(--accent-strong); background: var(--accent-tint); padding: 2px 8px; border-radius: 8px; }
+.care-meta{ margin-top: 3px; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.care-side{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dday-badge{
+  display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 999px;
+  font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.dday-late{ background: var(--bad-tint); color: var(--bad); }
+.dday-soon{ background: var(--warn-tint); color: var(--warn); }
+.dday-upcoming{ background: var(--surface-2); color: var(--ink-2); }
+.dday-done{ background: var(--ok-tint); color: var(--ok); }
+.care-card{ margin-top: 22px; }
+.care-card-grid{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 16px; }
+@media (min-width: 820px){ .care-card-grid{ grid-template-columns: minmax(0, 1fr) minmax(0, 320px); align-items: start; } }
+.care-card-side{ display: flex; flex-direction: column; gap: 14px; align-items: flex-start; min-width: 0; }
+.care-card-side .field{ width: 100%; }
+.warranty-list{ width: 100%; display: grid; gap: 8px; }
+.warranty-list > div{ display: flex; justify-content: space-between; gap: 12px; font-size: 14px; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+.warranty-list dt{ color: var(--ink-2); flex-shrink: 0; }
+.warranty-list dd{ font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.care-card-preview{ background: var(--surface-2); border-radius: 16px; padding: 14px; }
+.care-card-preview canvas{ display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto; border-radius: 12px; }
+
+/* ── 매출·정산 ───────────────────────────── */
+.kpi-grid{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+@media (min-width: 820px){ .kpi-grid{ grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.kpi{ padding: 18px; }
+.kpi-label{ font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.kpi-value{ margin-top: 6px; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.kpi-unit{ font-size: 14px; font-weight: 700; color: var(--ink-2); margin-left: 3px; }
+.kpi-sub{ margin-top: 4px; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+#panel-revenue .card + .card{ margin-top: 18px; }
+.chan-list{ margin-top: 14px; display: grid; gap: 10px; }
+.chan-row{ display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 12px; font-size: 14px; }
+.chan-name{ font-weight: 700; }
+.chan-track{ height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.chan-fill{ display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.chan-val{ font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.settle-list{ margin-top: 12px; display: grid; gap: 2px; }
+.settle-row{ display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.settle-row:last-child{ border-bottom: 0; }
+.settle-main{ min-width: 0; flex: 1 1 220px; }
+.settle-name{ font-size: 15px; font-weight: 800; }
+.settle-meta{ font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+.settle-amt{ display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.settle-amt .amt{ font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pay-badge{ font-size: 12px; font-weight: 700; }
+.pay-paid{ color: var(--ok); }
+.pay-unpaid{ color: var(--bad); }
+.data-actions{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+
+/* ── 근거·정보 ───────────────────────────── */
+.info-block + .info-block{ margin-top: 18px; }
+.source-list{ margin-top: 12px; display: grid; }
+.source-item{ padding: 14px 0; border-top: 1px solid var(--line); }
+.source-title{ font-size: 15px; font-weight: 800; line-height: 1.45; }
+.source-meta{ margin-top: 2px; font-size: 13px; color: var(--ink-2); line-height: 1.5; }
+.source-desc{ margin-top: 4px; font-size: 14px; color: var(--ink); line-height: 1.55; }
+.source-link{ display: inline-block; margin-top: 4px; font-size: 13px; color: var(--accent-strong); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.info-table{ width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 14px; }
+.info-table caption{ text-align: left; padding-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.info-table th, .info-table td{ padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+.info-table th{ font-size: 13px; color: var(--ink-2); font-weight: 700; }
+.info-table td:last-child, .info-table th:last-child{ text-align: right; font-variant-numeric: tabular-nums; }
+.formula{ margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); font-size: 14px; line-height: 1.7; overflow-x: auto; }
+.formula code{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.prose{ font-size: 15px; line-height: 1.65; color: var(--ink); }
+.prose + .prose{ margin-top: 8px; }
+.prose a{ color: var(--accent-strong); text-underline-offset: 3px; }
+.foot-info{ display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); line-height: 1.6; font-variant-numeric: tabular-nums; }
+
+/* ── 하단 탭 바 ──────────────────────────── */
+.bottomnav{
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  background: var(--surface); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.nav-item{
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: 60px; padding: 6px 2px; border: 0; background: transparent;
+  color: var(--ink-3); font-size: 12px; font-weight: 700;
+  transition: color 160ms var(--ease-out);
+}
+.nav-item svg{ width: 22px; height: 22px; display: block; }
+.nav-item[aria-current="true"]{ color: var(--accent-strong); }
+
+/* ── 토스트 ──────────────────────────────── */
+.toast{
+  position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 60;
+  transform: translate(-50%, 12px); max-width: calc(100vw - 40px);
+  padding: 12px 18px; border-radius: 14px; background: #191F28; color: #fff;
+  font-size: 14px; font-weight: 600; line-height: 1.45; text-align: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 300ms ease, transform 300ms var(--ease-out);
+}
+.toast.show{ opacity: 1; transform: translate(-50%, 0); }
+
+@media (min-width: 900px){
+  .topnav{ display: flex; }
+  .bottomnav{ display: none; }
+  main{ padding: 8px 24px 72px; }
+  .toast{ bottom: 32px; }
+  .panel-title{ font-size: 30px; }
+}
+@media (max-width: 899px){
+  .brand-sub{ display: none; }
+}
+@media (prefers-reduced-motion: reduce){
+  .btn-primary, .btn-secondary, .btn-tonal, .toast, .chip, .top-tab, .nav-item{ transition: none; }
+  .btn-primary:active, .btn-secondary:active, .btn-tonal:active{ transform: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <div class="appbar-in">
+    <a class="brand" href="./" aria-label="하우스온 곰팡이 관리 시스템 처음으로">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 3.5 10.5h2.2V19h12.6v-8.5h2.2L12 3.5Z" fill="currentColor"/><path d="M9 13.6l2.1 2.1 3.9-4.4" stroke="#0F766E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">하우스온 곰팡이 관리</span>
+        <span class="brand-sub">House On Mold Ops</span>
+      </span>
+    </a>
+    <nav class="topnav" aria-label="주요 화면">
+      <button class="top-tab" type="button" data-tab="sites" aria-current="true">현장</button>
+      <button class="top-tab" type="button" data-tab="quote" aria-current="false">이슬점·견적</button>
+      <button class="top-tab" type="button" data-tab="care" aria-current="false">사후관리</button>
+      <button class="top-tab" type="button" data-tab="revenue" aria-current="false">매출·정산</button>
+      <button class="top-tab" type="button" data-tab="info" aria-current="false">근거·정보</button>
+    </nav>
+  </div>
+</header>
+
+<h1 class="sr-only">하우스온 곰팡이 관리 시스템</h1>
+
+<main>
+  <!-- ── 현장 ─────────────────────────────── -->
+  <section class="panel" id="panel-sites" aria-labelledby="title-sites">
+    <div class="panel-head panel-head-row">
+      <div>
+        <h2 class="panel-title" id="title-sites">현장</h2>
+        <p class="panel-lead" id="sitesSummary">문의부터 A/S점검까지 단계별로 모아 봅니다.</p>
+      </div>
+      <button class="btn-primary" type="button" id="btnNewSite">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+        새 현장 등록
+      </button>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="siteSearch" type="search" placeholder="이름·연락처·동네 검색" aria-label="현장 검색" autocomplete="off">
+      </div>
+      <label class="select-inline">
+        <span class="sr-only">유입 채널</span>
+        <select id="channelFilter">
+          <option value="all">채널 전체</option>
+          <option value="danggeun">당근</option>
+          <option value="soomgo">숨고</option>
+          <option value="phone">전화</option>
+          <option value="referral">소개</option>
+          <option value="other">기타</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="chips" id="statusChips" role="group" aria-label="상태 필터">
+      <button class="chip" type="button" data-status="all" aria-pressed="true">전체<span class="n" data-count="all">0</span></button>
+      <button class="chip" type="button" data-status="inquiry" aria-pressed="false">문의<span class="n" data-count="inquiry">0</span></button>
+      <button class="chip" type="button" data-status="survey" aria-pressed="false">실측<span class="n" data-count="survey">0</span></button>
+      <button class="chip" type="button" data-status="scheduled" aria-pressed="false">시공예정<span class="n" data-count="scheduled">0</span></button>
+      <button class="chip" type="button" data-status="done" aria-pressed="false">완료<span class="n" data-count="done">0</span></button>
+      <button class="chip" type="button" data-status="as" aria-pressed="false">A/S점검<span class="n" data-count="as">0</span></button>
+    </div>
+
+    <div class="empty card" id="sitesEmpty" hidden>
+      <p class="empty-title">아직 등록한 현장이 없습니다</p>
+      <p class="empty-text">고객명만 넣으면 10초 안에 문의 단계로 들어갑니다. 먼저 둘러보려면 예시 현장 4건을 불러오세요.</p>
+      <button class="btn-secondary" type="button" id="btnLoadSamples">예시 현장 4건 불러오기</button>
+    </div>
+
+    <ul class="site-list" id="siteList"></ul>
+    <p class="list-empty" id="siteListEmpty" hidden>조건에 맞는 현장이 없습니다. 검색어나 필터를 바꿔 보세요.</p>
+  </section>
+
+  <!-- ── 이슬점·견적 ──────────────────────── -->
+  <section class="panel" id="panel-quote" aria-labelledby="title-quote" hidden>
+    <div class="panel-head">
+      <h2 class="panel-title" id="title-quote">이슬점·견적</h2>
+      <p class="panel-lead">실내 온도·습도·벽면 온도로 결로 위험을 먼저 보고, 단가 프리셋으로 견적과 카톡 안내문을 만듭니다.</p>
+    </div>
+
+    <div class="quote-target card">
+      <label class="field field-grow" for="quoteSite">
+        <span class="field-label">현장 선택</span>
+        <select id="quoteSite"></select>
+      </label>
+      <p class="target-note" id="quoteTargetNote">현장을 고르지 않으면 임시 견적으로 계산합니다.</p>
+    </div>
+
+    <div class="quote-grid">
+      <div class="stack">
+        <section class="card" aria-labelledby="dewTitle">
+          <h3 class="card-title" id="dewTitle">이슬점·결로 위험 계산</h3>
+          <p class="card-sub">Magnus-Tetens 식으로 이슬점을 구하고, 벽면 온도와의 차이로 결로 위험을 가릅니다.</p>
+          <div class="field-row">
+            <label class="field" for="tempIn">
+              <span class="field-label">실내 온도 (℃)</span>
+              <input id="tempIn" type="number" inputmode="decimal" step="0.5" min="-30" max="50" value="22">
+            </label>
+            <label class="field" for="rh">
+              <span class="field-label">상대습도 (%)</span>
+              <input id="rh" type="number" inputmode="numeric" step="1" min="1" max="100" value="60">
+            </label>
+            <label class="field" for="tempWall">
+              <span class="field-label">벽면 추정온도 (℃)</span>
+              <input id="tempWall" type="number" inputmode="decimal" step="0.5" min="-30" max="50" value="16">
+            </label>
+          </div>
+          <div class="dew-result" id="dewResult">
+            <div class="dew-cell">
+              <p class="dew-label">이슬점</p>
+              <p class="dew-value"><span id="dewValue">13.9</span><span class="dew-unit">℃</span></p>
+            </div>
+            <div class="dew-cell">
+              <p class="dew-label">벽면 여유 (벽면 − 이슬점)</p>
+              <p class="dew-value"><span id="dewGap">+2.1</span><span class="dew-unit">℃</span></p>
+            </div>
+            <span class="grade-badge grade-caution" id="dewGrade">주의</span>
+          </div>
+          <p class="dew-advice" id="dewAdvice">이슬점과 벽면 온도의 차가 1.5~3℃입니다. 환기를 늘리고 실내 습도를 50% 아래로 낮춰 두세요.</p>
+          <p class="field-error" id="dewError" role="alert" hidden></p>
+          <div class="rh-table-wrap">
+            <table class="rh-table">
+              <caption id="rhTableCap">실내 온도 22.0℃ 기준, 습도별 이슬점</caption>
+              <thead>
+                <tr><th scope="col">상대습도</th><th scope="col">이슬점</th><th scope="col">벽면 여유</th></tr>
+              </thead>
+              <tbody id="rhTableBody">
+                <tr><td>40%</td><td>8.4℃</td><td>+7.6℃</td></tr>
+                <tr><td>50%</td><td>11.1℃</td><td>+4.9℃</td></tr>
+                <tr class="is-near"><td>60%</td><td>13.9℃</td><td>+2.1℃</td></tr>
+                <tr><td>70%</td><td>16.3℃</td><td>−0.3℃</td></tr>
+                <tr><td>80%</td><td>18.4℃</td><td>−2.4℃</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="checkTitle">
+          <h3 class="card-title" id="checkTitle">작업 체크리스트</h3>
+          <p class="card-sub">현장에서 끝낸 순서대로 체크합니다. 시공 완료 리포트에 그대로 담깁니다.</p>
+          <ul class="check-list" id="checkList">
+            <li><label class="check-row"><input type="checkbox" data-check="cause"><span class="check-text"><span class="check-name">원인 진단</span><span class="check-hint">결로·열교·누수·환기 중 원인을 확인</span></span></label></li>
+            <li><label class="check-row"><input type="checkbox" data-check="dry"><span class="check-text"><span class="check-name">표면 건조</span><span class="check-hint">표면을 말리고 느슨한 오염물을 정리</span></span></label></li>
+            <li><label class="check-row"><input type="checkbox" data-check="remove"><span class="check-text"><span class="check-name">곰팡이 제거</span><span class="check-hint">오염 부위를 제거하고 세척</span></span></label></li>
+            <li><label class="check-row"><input type="checkbox" data-check="coat"><span class="check-text"><span class="check-name">일라이트 코팅</span><span class="check-hint">제거 뒤 일라이트 코팅 시공</span></span></label></li>
+            <li><label class="check-row"><input type="checkbox" data-check="vent"><span class="check-text"><span class="check-name">환기 안내</span><span class="check-hint">30분 환기와 습도 관리 방법을 안내</span></span></label></li>
+          </ul>
+          <p class="check-progress" id="checkProgress">0 / 5 완료</p>
+        </section>
+
+        <section class="card" aria-labelledby="photoTitle">
+          <h3 class="card-title" id="photoTitle">시공 전·후 사진</h3>
+          <p class="card-sub">사진은 기기 안에만 저장되고 서버로 보내지 않습니다.</p>
+          <div class="photo-grid">
+            <figure class="photo-slot">
+              <div class="photo-frame">
+                <img id="photoImgBefore" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='3'/%3E" alt="시공 전 사진" hidden>
+                <span class="photo-empty" id="photoEmptyBefore">사진 없음</span>
+              </div>
+              <figcaption class="photo-cap">시공 전</figcaption>
+              <div class="photo-actions">
+                <label class="btn-secondary btn-sm file-btn">사진 넣기<input type="file" accept="image/*" capture="environment" id="photoBeforeInput" class="sr-only"></label>
+                <button type="button" class="btn-text btn-danger" id="photoClearBefore" hidden>지우기</button>
+              </div>
+            </figure>
+            <figure class="photo-slot">
+              <div class="photo-frame">
+                <img id="photoImgAfter" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='3'/%3E" alt="시공 후 사진" hidden>
+                <span class="photo-empty" id="photoEmptyAfter">사진 없음</span>
+              </div>
+              <figcaption class="photo-cap">시공 후</figcaption>
+              <div class="photo-actions">
+                <label class="btn-secondary btn-sm file-btn">사진 넣기<input type="file" accept="image/*" capture="environment" id="photoAfterInput" class="sr-only"></label>
+                <button type="button" class="btn-text btn-danger" id="photoClearAfter" hidden>지우기</button>
+              </div>
+            </figure>
+          </div>
+          <p class="hint" id="photoHint">현장을 선택하면 시공 전·후 사진을 붙일 수 있습니다.</p>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="card" aria-labelledby="quoteTitle">
+          <h3 class="card-title" id="quoteTitle">견적</h3>
+          <p class="card-sub">하우스온 단가 프리셋에 부가세와 할인을 적용합니다.</p>
+          <fieldset class="preset-list">
+            <legend class="sr-only">시공 항목</legend>
+            <label class="preset-opt">
+              <input type="radio" name="preset" value="partial">
+              <span class="preset-body"><span class="preset-name">베란다 곰팡이 부분 제거</span><span class="preset-hint">오염이 좁은 부위에만 있을 때</span></span>
+              <span class="preset-price">150,000원~</span>
+            </label>
+            <label class="preset-opt">
+              <input type="radio" name="preset" value="coat" checked>
+              <span class="preset-body"><span class="preset-name">베란다 곰팡이 제거 + 일라이트 코팅</span><span class="preset-hint">대표 시공. 제거 뒤 일라이트 코팅까지</span></span>
+              <span class="preset-price">250,000원~</span>
+            </label>
+            <label class="preset-opt">
+              <input type="radio" name="preset" value="full">
+              <span class="preset-body"><span class="preset-name">베란다 한 면 전체 제거 + 일라이트 코팅</span><span class="preset-hint">한 면 전체가 오염됐을 때</span></span>
+              <span class="preset-price">300,000원~</span>
+            </label>
+            <label class="preset-opt">
+              <input type="radio" name="preset" value="drain">
+              <span class="preset-body"><span class="preset-name">하수구 막힘·악취 클리닝</span><span class="preset-hint">단독 또는 추가 시공</span></span>
+              <span class="preset-price">50,000원~</span>
+            </label>
+          </fieldset>
+
+          <div class="opt-block">
+            <label class="check-line"><input type="checkbox" id="drainAdd"><span>하수구 막힘·악취 클리닝 추가</span><span class="opt-price">+50,000원</span></label>
+            <label class="check-line"><input type="checkbox" id="coupon"><span>당근 1만 원 쿠폰</span><span class="opt-price">−10,000원</span></label>
+            <label class="inline-num" for="extraDiscount"><span>기타 할인</span><input id="extraDiscount" type="number" inputmode="numeric" min="0" step="1000" value="0"><span>원</span></label>
+          </div>
+
+          <div class="vat-row" role="group" aria-label="부가세">
+            <span class="field-label">부가세</span>
+            <button type="button" class="seg-btn" id="vatIncluded" aria-pressed="true">부가세 포함</button>
+            <button type="button" class="seg-btn" id="vatExcluded" aria-pressed="false">부가세 별도</button>
+          </div>
+
+          <dl class="quote-lines">
+            <div><dt>시공 금액</dt><dd id="lineBase">250,000원</dd></div>
+            <div><dt>할인</dt><dd id="lineDiscount">0원</dd></div>
+            <div><dt>공급가</dt><dd id="lineSupply">250,000원</dd></div>
+            <div><dt>부가세</dt><dd id="lineVat">포함 (25,000원)</dd></div>
+          </dl>
+          <p class="quote-total"><span>최종 금액</span><strong id="quoteTotal">250,000원</strong></p>
+          <p class="quote-note" id="quoteNote">부가세 포함 기준입니다.</p>
+
+          <div class="quote-actions">
+            <button type="button" class="btn-primary" id="copyQuote">카톡 견적 안내문 복사</button>
+            <button type="button" class="btn-secondary" id="copyReport">시공 완료 리포트 복사</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 사후관리 ─────────────────────────── -->
+  <section class="panel" id="panel-care" aria-labelledby="title-care" hidden>
+    <div class="panel-head">
+      <h2 class="panel-title" id="title-care">사후관리</h2>
+      <p class="panel-lead">완료된 현장마다 시공일 기준 3·6·12개월 점검 일정을 만들고, 다가오거나 지난 점검을 먼저 보여 줍니다.</p>
+    </div>
+
+    <div class="chips" id="careChips" role="group" aria-label="점검 일정 필터">
+      <button class="chip" type="button" data-carefilter="all" aria-pressed="true">전체<span class="n" data-carecount="all">0</span></button>
+      <button class="chip" type="button" data-carefilter="soon" aria-pressed="false">임박 30일<span class="n" data-carecount="soon">0</span></button>
+      <button class="chip" type="button" data-carefilter="late" aria-pressed="false">지남<span class="n" data-carecount="late">0</span></button>
+      <button class="chip" type="button" data-carefilter="done" aria-pressed="false">점검 완료<span class="n" data-carecount="done">0</span></button>
+    </div>
+
+    <ul class="care-list" id="careList"></ul>
+    <p class="list-empty" id="careEmpty" hidden>완료된 현장이 생기면 시공일 기준 3·6·12개월 점검 일정이 자동으로 만들어집니다.</p>
+    <p class="list-empty" id="careNoMatch" hidden>이 조건에 맞는 점검 일정이 없습니다.</p>
+
+    <section class="card care-card" aria-labelledby="careCardTitle">
+      <h3 class="card-title" id="careCardTitle">시공 보증서 · 관리 확인 카드</h3>
+      <p class="card-sub">고객에게 보내는 1080×1350 PNG 카드입니다. 하우스온 상호, 연락처, 시공일, 일라이트 코팅, 30분 환기 수칙을 담습니다.</p>
+      <div class="care-card-grid">
+        <div class="care-card-side">
+          <label class="field" for="careCardSite">
+            <span class="field-label">완료 현장</span>
+            <select id="careCardSite"></select>
+          </label>
+          <dl class="warranty-list" id="warrantyInfo"></dl>
+          <button type="button" class="btn-primary" id="btnSaveCard">PNG 카드 저장 (1080×1350)</button>
+          <p class="hint" id="careCardEmpty" hidden>완료된 현장이 생기면 카드를 만들 수 있습니다.</p>
+        </div>
+        <div class="care-card-preview" id="careCardPreview">
+          <canvas id="careCardCanvas" width="1080" height="1350" aria-label="시공 완료·관리 확인 카드 미리보기"></canvas>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ── 매출·정산 ────────────────────────── -->
+  <section class="panel" id="panel-revenue" aria-labelledby="title-revenue" hidden>
+    <div class="panel-head">
+      <h2 class="panel-title" id="title-revenue">매출·정산</h2>
+      <p class="panel-lead">완료된 현장의 금액과 입금 상태, 유입 채널 비중을 모아 봅니다.</p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi card">
+        <p class="kpi-label">이번 달 완료</p>
+        <p class="kpi-value"><span id="kpiMonthDone">0</span><span class="kpi-unit">건</span></p>
+        <p class="kpi-sub" id="kpiMonthDoneSub">전체 완료 0건</p>
+      </div>
+      <div class="kpi card">
+        <p class="kpi-label">총 매출</p>
+        <p class="kpi-value" id="kpiTotalRevenue">0원</p>
+        <p class="kpi-sub" id="kpiTotalSub">이번 달 0원</p>
+      </div>
+      <div class="kpi card">
+        <p class="kpi-label">수금 완료</p>
+        <p class="kpi-value" id="kpiPaid">0원</p>
+        <p class="kpi-sub" id="kpiPaidSub">0건 입금</p>
+      </div>
+      <div class="kpi card">
+        <p class="kpi-label">미수금</p>
+        <p class="kpi-value" id="kpiUnpaid">0원</p>
+        <p class="kpi-sub" id="kpiUnpaidSub">0건 입금 대기</p>
+      </div>
+    </div>
+
+    <section class="card" aria-labelledby="chanTitle">
+      <h3 class="card-title" id="chanTitle">채널별 유입 비중</h3>
+      <ul class="chan-list" id="channelBars"></ul>
+      <p class="list-empty" id="channelEmpty" hidden>현장을 등록하면 채널별 유입 비중이 나타납니다.</p>
+    </section>
+
+    <section class="card" aria-labelledby="settleTitle">
+      <h3 class="card-title" id="settleTitle">정산 목록</h3>
+      <ul class="settle-list" id="settleList"></ul>
+      <p class="list-empty" id="settleEmpty" hidden>완료된 현장이 아직 없습니다.</p>
+    </section>
+
+    <section class="card" aria-labelledby="dataTitle">
+      <h3 class="card-title" id="dataTitle">데이터 백업·복원</h3>
+      <p class="card-sub">현장·견적·사후관리 기록을 JSON 파일로 내려받거나 다시 불러옵니다. 사진은 기기 안에만 있어 백업 파일에 들어가지 않습니다.</p>
+      <div class="data-actions">
+        <button type="button" class="btn-secondary" id="btnBackup">JSON 백업</button>
+        <label class="btn-secondary file-btn">JSON 복원<input type="file" accept="application/json,.json" id="restoreInput" class="sr-only"></label>
+        <button type="button" class="btn-text btn-danger" id="btnReset">전체 초기화</button>
+      </div>
+    </section>
+  </section>
+
+  <!-- ── 근거·정보 ────────────────────────── -->
+  <section class="panel" id="panel-info" aria-labelledby="title-info" hidden>
+    <div class="panel-head">
+      <h2 class="panel-title" id="title-info">근거·정보</h2>
+      <p class="panel-lead">계산식과 위험 등급 기준, 참고한 논문 4편과 오픈소스 3곳, 하우스온 정보를 모았습니다.</p>
+    </div>
+
+    <div class="stack">
+      <section class="card info-block" aria-labelledby="calcTitle">
+        <h3 class="card-title" id="calcTitle">이슬점·결로 위험 계산 방법</h3>
+        <div class="formula">
+          <code>γ = ln(RH / 100) + (17.62 × T) / (243.12 + T)</code><br>
+          <code>Td = (243.12 × γ) / (17.62 − γ)</code><br>
+          벽면 여유 = 벽면 추정온도 − 이슬점(Td)
+        </div>
+        <p class="prose" style="margin-top:12px">T는 실내 온도(℃), RH는 상대습도(%), Td는 이슬점(℃)입니다. Magnus-Tetens 식(계수 17.62 / 243.12)을 씁니다. 벽면 온도가 이슬점과 같거나 아래면 표면에 결로가 생기는 조건입니다.</p>
+        <table class="info-table">
+          <caption>결로 위험 등급 기준</caption>
+          <thead><tr><th scope="col">등급</th><th scope="col">벽면 여유</th><th scope="col">현장 판단</th></tr></thead>
+          <tbody>
+            <tr><td>위험</td><td>1.5℃ 미만</td><td>결로 발생 조건. 원인 확인과 시공 필요</td></tr>
+            <tr><td>주의</td><td>1.5℃ 이상 ~ 3.0℃ 미만</td><td>환기·습도 관리 안내</td></tr>
+            <tr><td>안전</td><td>3.0℃ 이상</td><td>현재 조건에서 표면 결로 가능성 낮음</td></tr>
+          </tbody>
+        </table>
+        <p class="hint">계산값은 현장 계측 없이 입력값으로 구한 참고용 추정치입니다. 실제 결로와 곰팡이는 단열·환기·누수 상태를 함께 보고 판단합니다.</p>
+      </section>
+
+      <section class="card info-block" aria-labelledby="papersTitle">
+        <h3 class="card-title" id="papersTitle">논문 4편</h3>
+        <ul class="source-list">
+          <li class="source-item">
+            <p class="source-title">Kempton, L., Kokogiannakis, G., &amp; Cooper, P. (2021). Mould risk evaluations in residential buildings via site audits and longitudinal monitoring.</p>
+            <p class="source-meta">Building and Environment, 191, 107584 · DOI 10.1016/j.buildenv.2020.107584</p>
+            <p class="source-desc">곰팡이 처리 후 12개월 안에 40%가 재발했습니다. 원인을 다루지 않은 처리는 재발을 막지 못했고, 실내 습도와 벽면 온도·이슬점의 관계를 함께 봐야 한다고 정리했습니다.</p>
+            <a class="source-link" href="https://doi.org/10.1016/j.buildenv.2020.107584" target="_blank" rel="noopener">doi.org/10.1016/j.buildenv.2020.107584</a>
+          </li>
+          <li class="source-item">
+            <p class="source-title">최상일, 김정훈, 공석민, 변요셉, 이성원 (2024). 공동구 내 결로 예방을 위한 경고 알고리즘 및 모니터링 시스템 개발.</p>
+            <p class="source-meta">한국터널지하공간학회 논문집, 26(5), 551–561 · DOI 10.9711/KTAJ.2024.26.5.551</p>
+            <p class="source-desc">Magnus-Tetens 식으로 노점온도를 구해 건구온도와의 차이로 결로 위험 단계(관심·주의·경계)를 나누는 방법을 제시했습니다. 이 앱의 이슬점 계산과 3단계 등급의 바탕입니다.</p>
+            <a class="source-link" href="https://doi.org/10.9711/KTAJ.2024.26.5.551" target="_blank" rel="noopener">doi.org/10.9711/KTAJ.2024.26.5.551</a>
+          </li>
+          <li class="source-item">
+            <p class="source-title">손유라, 김승빈, 양정훈 (2023). ESP-NOW 통신을 이용한 공동주택 환기시스템 사용 형태에 따른 실내공기질 모니터링에 관한 연구.</p>
+            <p class="source-meta">설비공학논문집, 35(9), 421–433 · DOI 10.6110/kjacr.2023.35.9.421</p>
+            <p class="source-desc">샤워 뒤 배기팬을 30분가량 돌려야 습도가 내려갔고, 습도가 내려가도 응축된 수분은 남아 곰팡이의 원인이 될 수 있다고 보고했습니다. 재발 방지 수칙의 30분 환기 기준으로 삼았습니다.</p>
+            <a class="source-link" href="https://doi.org/10.6110/kjacr.2023.35.9.421" target="_blank" rel="noopener">doi.org/10.6110/kjacr.2023.35.9.421</a>
+          </li>
+          <li class="source-item">
+            <p class="source-title">장건영, 류동우 (2018). 다가구 주택 반지하세대의 주거환경 분석.</p>
+            <p class="source-meta">대한건축학회논문집 구조계, 34(2), 83–90 · DOI 10.5659/JAIK_SC.2018.34.2.83</p>
+            <p class="source-desc">수도권 반지하 10가구를 약 13개월 관찰하니 전 가구에 결로와 곰팡이가 있었습니다. 계절별 온·습도 편차가 크므로 현장마다 온도와 습도를 직접 재서 확인해야 한다는 근거입니다.</p>
+            <a class="source-link" href="https://doi.org/10.5659/JAIK_SC.2018.34.2.83" target="_blank" rel="noopener">doi.org/10.5659/JAIK_SC.2018.34.2.83</a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="card info-block" aria-labelledby="ossTitle">
+        <h3 class="card-title" id="ossTitle">오픈소스 3곳</h3>
+        <p class="card-sub">현장 서비스 관리(FSM) 흐름과 항목 구성을 참고했습니다. 코드는 쓰지 않았습니다.</p>
+        <ul class="source-list">
+          <li class="source-item">
+            <p class="source-title">OpenFieldService <span class="ch-tag">MIT</span></p>
+            <p class="source-meta">clawnify/OpenFieldService · Preact + Hono + SQLite</p>
+            <p class="source-desc">고객·작업 일정·견적·송장·체크리스트·활동 로그 흐름을 참고했습니다.</p>
+            <a class="source-link" href="https://github.com/clawnify/OpenFieldService" target="_blank" rel="noopener">github.com/clawnify/OpenFieldService</a>
+          </li>
+          <li class="source-item">
+            <p class="source-title">OpenFSM <span class="ch-tag">AGPL-3.0</span></p>
+            <p class="source-meta">will-garrett/open-fsm · 현장 기술자 PWA</p>
+            <p class="source-desc">고객 → 작업 → 견적 → 송장 → 입금 → 리포트로 이어지는 운영 루프와 모바일 현장 화면 구성을 참고했습니다.</p>
+            <a class="source-link" href="https://github.com/will-garrett/open-fsm" target="_blank" rel="noopener">github.com/will-garrett/open-fsm</a>
+          </li>
+          <li class="source-item">
+            <p class="source-title">OpenFieldPro <span class="ch-tag">AGPL-3.0 core</span></p>
+            <p class="source-meta">niko4244/openfieldpro · Postgres + Fastify + Next.js</p>
+            <p class="source-desc">고객·현장(property)·견적·마감 큐·오프라인 기술자 앱 개념을 참고했습니다.</p>
+            <a class="source-link" href="https://github.com/niko4244/openfieldpro" target="_blank" rel="noopener">github.com/niko4244/openfieldpro</a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="card info-block" aria-labelledby="houseonTitle">
+        <h3 class="card-title" id="houseonTitle">하우스온 정보</h3>
+        <div class="foot-info" style="margin-top:12px">
+          <p>상호: 하우스온 (House On) · 대표: 김학민</p>
+          <p>연락처: <a href="tel:01030014507" style="color:var(--accent-strong)">010-3001-4507</a></p>
+          <p>사업자등록번호: 123-37-76546</p>
+          <p>기본 지역: 군포·산본·평촌·의왕·분당(25km)</p>
+        </div>
+        <p class="prose" style="margin-top:12px">이 앱은 하우스온의 베란다 곰팡이 제거 시공을 안내하는 현장 운영 도구입니다. 시공 항목의 이름은 '일라이트 코팅'으로 통일해 쓰고, 시험성적서 없이 효과를 단정하는 표현은 쓰지 않습니다.</p>
+        <p class="hint">기록은 이 브라우저(localStorage·IndexedDB)에만 저장됩니다. 다른 기기와 자동으로 맞춰지지 않으므로 매출·정산 화면의 JSON 백업으로 옮겨 주세요.</p>
+        <p class="hint">앱 버전 v1.0 · <a href="./intro.html" style="color:var(--accent-strong)">소개 페이지 보기</a> · <a href="https://hakmin0509.github.io/houseon/" target="_blank" rel="noopener" style="color:var(--accent-strong)">하우스온 홈페이지</a></p>
+      </section>
+    </div>
+  </section>
+</main>
+
+<nav class="bottomnav" aria-label="화면 전환">
+  <button class="nav-item" type="button" data-tab="sites" aria-current="true">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-11Z" stroke="currentColor" stroke-width="1.9"/><path d="M8 9h8M8 13h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+    현장
+  </button>
+  <button class="nav-item" type="button" data-tab="quote" aria-current="false">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5c3.2 4 5.5 6.6 5.5 9.6a5.5 5.5 0 0 1-11 0c0-3 2.3-5.6 5.5-9.6Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9.5 14.2a2.6 2.6 0 0 0 2.5 2.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+    이슬점·견적
+  </button>
+  <button class="nav-item" type="button" data-tab="care" aria-current="false">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5" stroke="currentColor" stroke-width="1.9"/><path d="M8 3.5v4M16 3.5v4M8 13l2.6 2.6 5-5.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    사후관리
+  </button>
+  <button class="nav-item" type="button" data-tab="revenue" aria-current="false">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19V11M12 19V5M19 19v-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    매출·정산
+  </button>
+  <button class="nav-item" type="button" data-tab="info" aria-current="false">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.9"/><path d="M12 11v5.5M12 7.6v.4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+    근거·정보
+  </button>
+</nav>
+
+<dialog id="newDialog" class="sheet" aria-labelledby="newTitle">
+  <form id="newForm" novalidate>
+    <div class="sheet-head">
+      <div>
+        <h3 id="newTitle" class="sheet-title">새 현장 등록</h3>
+        <p class="sheet-sub">고객명만 있으면 10초 안에 문의 단계로 들어갑니다.</p>
+      </div>
+      <button type="button" class="icon-btn" id="newClose" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="sheet-body">
+      <div class="form-grid">
+        <label class="field field-wide" for="newName"><span class="field-label">고객명<span class="req">필수</span></span>
+          <input id="newName" type="text" autocomplete="off" aria-describedby="newNameError">
+        </label>
+        <p class="field-error field-wide" id="newNameError" hidden>고객명을 넣어 주세요.</p>
+        <label class="field" for="newPhone"><span class="field-label">연락처</span>
+          <input id="newPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="010-0000-0000">
+        </label>
+        <label class="field" for="newChannel"><span class="field-label">유입 채널</span>
+          <select id="newChannel">
+            <option value="danggeun">당근</option>
+            <option value="soomgo">숨고</option>
+            <option value="phone">전화</option>
+            <option value="referral">소개</option>
+            <option value="other">기타</option>
+          </select>
+        </label>
+        <label class="field field-wide" for="newAddr"><span class="field-label">주소(동네)</span>
+          <input id="newAddr" type="text" autocomplete="off" placeholder="예: 산본동">
+        </label>
+        <label class="field field-wide" for="newService"><span class="field-label">희망 서비스</span>
+          <select id="newService">
+            <option value="partial">베란다 곰팡이 부분 제거 · 150,000원~</option>
+            <option value="coat" selected>베란다 곰팡이 제거 + 일라이트 코팅 · 250,000원~</option>
+            <option value="full">베란다 한 면 전체 제거 + 일라이트 코팅 · 300,000원~</option>
+            <option value="drain">하수구 막힘·악취 클리닝 · 50,000원~</option>
+          </select>
+        </label>
+      </div>
+      <div class="sheet-foot">
+        <button type="button" class="btn-secondary" id="newCancel">취소</button>
+        <button type="submit" class="btn-primary" id="newSubmit">문의로 등록</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="siteDialog" class="sheet" aria-labelledby="sdTitle">
+  <div class="sheet-head">
+    <div>
+      <h3 id="sdTitle" class="sheet-title">현장</h3>
+      <p class="sheet-sub" id="sdSub"></p>
+    </div>
+    <button type="button" class="icon-btn" id="sdClose" aria-label="닫기">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="sheet-body">
+    <div class="sd-status" role="group" aria-label="상태 변경" id="sdStatusBtns"></div>
+    <div class="form-grid">
+      <label class="field" for="sdNameInput"><span class="field-label">고객명</span><input id="sdNameInput" type="text" autocomplete="off"></label>
+      <label class="field" for="sdPhoneInput"><span class="field-label">연락처</span><input id="sdPhoneInput" type="tel" inputmode="tel" autocomplete="off"></label>
+      <label class="field field-wide" for="sdAddrInput"><span class="field-label">주소(동네)</span><input id="sdAddrInput" type="text" autocomplete="off"></label>
+      <label class="field" for="sdChannel"><span class="field-label">유입 채널</span>
+        <select id="sdChannel">
+          <option value="danggeun">당근</option>
+          <option value="soomgo">숨고</option>
+          <option value="phone">전화</option>
+          <option value="referral">소개</option>
+          <option value="other">기타</option>
+        </select>
+      </label>
+      <label class="field" for="sdService"><span class="field-label">희망 서비스</span>
+        <select id="sdService">
+          <option value="partial">베란다 곰팡이 부분 제거</option>
+          <option value="coat">제거 + 일라이트 코팅</option>
+          <option value="full">한 면 전체 제거 + 일라이트 코팅</option>
+          <option value="drain">하수구 막힘·악취 클리닝</option>
+        </select>
+      </label>
+      <label class="field" for="sdScheduled"><span class="field-label">시공 예정일</span><input id="sdScheduled" type="date"></label>
+      <label class="field" for="sdDone"><span class="field-label">시공일</span><input id="sdDone" type="date"></label>
+      <label class="field field-wide" for="sdNote"><span class="field-label">메모</span><textarea id="sdNote" rows="3"></textarea></label>
+    </div>
+    <div class="sd-links">
+      <button type="button" class="btn-tonal" id="sdQuoteLink">이 현장 견적·이슬점 계산</button>
+      <button type="button" class="btn-secondary" id="sdCareLink">사후관리 보기</button>
+    </div>
+    <div class="sd-foot">
+      <button type="button" class="btn-text btn-danger" id="sdDelete">현장 삭제</button>
+      <button type="button" class="btn-primary" id="sdSaveClose">저장하고 닫기</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <p style="max-width:1080px;margin:0 auto;padding:16px 20px;color:#B42318;font-weight:700">이 앱은 자바스크립트가 필요합니다. 브라우저에서 자바스크립트를 켜고 다시 열어 주세요.</p>
+</noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ── 상수 ─────────────────────────────── */
+  var STORAGE_KEY = 'houseon-mold-ops-v1';
+  var DB_NAME = 'houseon-mold-ops-photos';
+  var DRAIN_ADD = 50000;
+  var COUPON = 10000;
+  var STATUSES = [
+    { key: 'inquiry', label: '문의' },
+    { key: 'survey', label: '실측' },
+    { key: 'scheduled', label: '시공예정' },
+    { key: 'done', label: '완료' },
+    { key: 'as', label: 'A/S점검' }
+  ];
+  var CHANNELS = [
+    { key: 'danggeun', label: '당근' },
+    { key: 'soomgo', label: '숨고' },
+    { key: 'phone', label: '전화' },
+    { key: 'referral', label: '소개' },
+    { key: 'other', label: '기타' }
+  ];
+  var PRESETS = [
+    { key: 'partial', name: '베란다 곰팡이 부분 제거', price: 150000 },
+    { key: 'coat', name: '베란다 곰팡이 제거 + 일라이트 코팅', price: 250000 },
+    { key: 'full', name: '베란다 한 면 전체 제거 + 일라이트 코팅', price: 300000 },
+    { key: 'drain', name: '하수구 막힘·악취 클리닝', price: 50000 }
+  ];
+  var CHECKS = [
+    { key: 'cause', label: '원인 진단' },
+    { key: 'dry', label: '표면 건조' },
+    { key: 'remove', label: '곰팡이 제거' },
+    { key: 'coat', label: '일라이트 코팅' },
+    { key: 'vent', label: '환기 안내' }
+  ];
+  var NEXT_STEP = {
+    inquiry: { to: 'survey', label: '실측으로' },
+    survey: { to: 'scheduled', label: '시공예정으로' },
+    scheduled: { to: 'done', label: '완료 처리' },
+    done: { to: 'as', label: 'A/S점검으로' },
+    as: { to: 'done', label: '완료로 되돌리기' }
+  };
+
+  /* ── 도우미 ───────────────────────────── */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function todayStr() { return ymd(new Date()); }
+  function parseYmd(s) {
+    var p = String(s || '').split('-').map(Number);
+    return new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
+  }
+  function addMonths(s, n) {
+    var d = parseYmd(s);
+    var day = d.getDate();
+    var nd = new Date(d.getFullYear(), d.getMonth() + n, 1);
+    var last = new Date(nd.getFullYear(), nd.getMonth() + 1, 0).getDate();
+    nd.setDate(Math.min(day, last));
+    return ymd(nd);
+  }
+  function diffDays(fromStr, toStr) {
+    return Math.round((parseYmd(toStr) - parseYmd(fromStr)) / 86400000);
+  }
+  function fmtWon(n) { return Math.round(Number(n) || 0).toLocaleString('ko-KR') + '원'; }
+  function fmtDate(s) {
+    if (!s) return '';
+    var p = String(s).split('-').map(Number);
+    if (p.length < 3 || !p[0]) return s;
+    return p[1] + '월 ' + p[2] + '일';
+  }
+  function uid() { return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function statusLabel(k) { for (var i = 0; i < STATUSES.length; i++) if (STATUSES[i].key === k) return STATUSES[i].label; return k; }
+  function channelLabel(k) { for (var i = 0; i < CHANNELS.length; i++) if (CHANNELS[i].key === k) return CHANNELS[i].label; return '기타'; }
+  function presetOf(key) {
+    for (var i = 0; i < PRESETS.length; i++) if (PRESETS[i].key === key) return PRESETS[i];
+    return PRESETS[1];
+  }
+  function hasCoating(key) { return key === 'coat' || key === 'full'; }
+
+  /* ── 상태 ─────────────────────────────── */
+  var sites = [];
+  var ui = {
+    tab: 'sites',
+    siteFilter: 'all',
+    siteQuery: '',
+    siteChannel: 'all',
+    careFilter: 'all',
+    careCardId: '',
+    quoteSiteId: '',
+    vatExcluded: false,
+    dialogSiteId: ''
+  };
+  var saveTimer = null;
+
+  function normalizeSite(raw) {
+    var s = raw || {};
+    var out = {
+      id: s.id || uid(),
+      name: s.name || '',
+      phone: s.phone || '',
+      addr: s.addr || '',
+      channel: s.channel || 'other',
+      service: s.service || (s.quote && s.quote.preset) || 'coat',
+      status: s.status || 'inquiry',
+      createdAt: s.createdAt || todayStr(),
+      scheduledAt: s.scheduledAt || '',
+      doneAt: s.doneAt || '',
+      note: s.note || '',
+      survey: Object.assign({ tempIn: 22, rh: 60, tempWall: 16 }, s.survey || {}),
+      quote: Object.assign({ preset: s.service || 'coat', drainAdd: false, coupon: false, extraDiscount: 0, vatMode: 'included', paid: false, paidAt: '' }, s.quote || {}),
+      checklist: Object.assign({ cause: false, dry: false, remove: false, coat: false, vent: false }, s.checklist || {}),
+      care: Array.isArray(s.care) ? s.care : [],
+      photos: Object.assign({ before: false, after: false }, s.photos || {})
+    };
+    if (out.doneAt) ensureCare(out);
+    return out;
+  }
+
+  function createSite(d) {
+    return normalizeSite(Object.assign({
+      id: uid(), name: '', phone: '', addr: '', channel: 'other', service: 'coat', status: 'inquiry',
+      createdAt: todayStr(), scheduledAt: '', doneAt: '', note: ''
+    }, d));
+  }
+
+  function getSite(id) {
+    for (var i = 0; i < sites.length; i++) if (sites[i].id === id) return sites[i];
+    return null;
+  }
+
+  function ensureCare(site) {
+    if (!site.doneAt) { site.care = []; return; }
+    var prev = site.care || [];
+    site.care = [3, 6, 12].map(function (m) {
+      var old = null;
+      for (var i = 0; i < prev.length; i++) if (prev[i].months === m) old = prev[i];
+      return { months: m, due: addMonths(site.doneAt, m), done: !!(old && old.done), doneAt: (old && old.doneAt) || '' };
+    });
+  }
+
+  function setStatus(site, status) {
+    site.status = status;
+    if (status === 'done' || status === 'as') {
+      if (!site.doneAt) site.doneAt = todayStr();
+      ensureCare(site);
+    }
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.sites)) sites = parsed.sites.map(normalizeSite);
+    } catch (e) { /* 손상된 저장값은 빈 상태로 시작 */ }
+  }
+  function save() {
+    clearTimeout(saveTimer);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, savedAt: new Date().toISOString(), sites: sites }));
+    } catch (e) {
+      toast('저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.');
+    }
+  }
+  function saveSoon() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, 250);
+  }
+
+  /* ── 토스트 ───────────────────────────── */
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+
+  /* ── 사진 저장(IndexedDB) ─────────────── */
+  var dbPromise = null;
+  function openDB() {
+    if (!window.indexedDB) return Promise.resolve(null);
+    if (!dbPromise) {
+      dbPromise = new Promise(function (resolve) {
+        try {
+          var req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = function () { req.result.createObjectStore('photos'); };
+          req.onsuccess = function () { resolve(req.result); };
+          req.onerror = function () { resolve(null); };
+        } catch (e) { resolve(null); }
+      });
+    }
+    return dbPromise;
+  }
+  function idbSet(key, val) {
+    return openDB().then(function (db) {
+      if (!db) return false;
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction('photos', 'readwrite');
+          tx.objectStore('photos').put(val, key);
+          tx.oncomplete = function () { resolve(true); };
+          tx.onerror = function () { resolve(false); };
+        } catch (e) { resolve(false); }
+      });
+    });
+  }
+  function idbGet(key) {
+    return openDB().then(function (db) {
+      if (!db) return null;
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction('photos', 'readonly');
+          var rq = tx.objectStore('photos').get(key);
+          rq.onsuccess = function () { resolve(rq.result || null); };
+          rq.onerror = function () { resolve(null); };
+        } catch (e) { resolve(null); }
+      });
+    });
+  }
+  function idbDel(key) {
+    return openDB().then(function (db) {
+      if (!db) return false;
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction('photos', 'readwrite');
+          tx.objectStore('photos').delete(key);
+          tx.oncomplete = function () { resolve(true); };
+          tx.onerror = function () { resolve(false); };
+        } catch (e) { resolve(false); }
+      });
+    });
+  }
+  function idbClear() {
+    return openDB().then(function (db) {
+      if (!db) return false;
+      return new Promise(function (resolve) {
+        try {
+          var tx = db.transaction('photos', 'readwrite');
+          tx.objectStore('photos').clear();
+          tx.oncomplete = function () { resolve(true); };
+          tx.onerror = function () { resolve(false); };
+        } catch (e) { resolve(false); }
+      });
+    });
+  }
+  function fileToDataURL(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var side = 1280;
+        var scale = Math.min(1, side / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.width * scale));
+        c.height = Math.max(1, Math.round(img.height * scale));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        try { resolve(c.toDataURL('image/jpeg', 0.82)); } catch (e) { reject(e); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('image')); };
+      img.src = url;
+    });
+  }
+
+  /* ── 계산 ─────────────────────────────── */
+  function dewPoint(t, rh) {
+    var a = 17.62, b = 243.12;
+    var g = Math.log(rh / 100) + (a * t) / (b + t);
+    return (b * g) / (a - g);
+  }
+  function calcQuote(q) {
+    q = q || {};
+    var pr = presetOf(q.preset);
+    var drainAdd = !!q.drainAdd && pr.key !== 'drain';
+    var base = pr.price + (drainAdd ? DRAIN_ADD : 0);
+    var coupon = q.coupon ? COUPON : 0;
+    var extraRaw = Math.round(Number(q.extraDiscount) || 0);
+    var extra = Math.max(0, Math.min(base, isFinite(extraRaw) ? extraRaw : 0));
+    var discount = Math.min(base, coupon + extra);
+    var supply = base - discount;
+    var vat = Math.round(supply * 0.1);
+    var excluded = q.vatMode === 'excluded';
+    var total = excluded ? supply + vat : supply;
+    return { pr: pr, drainAdd: drainAdd, base: base, coupon: coupon, extra: extra, discount: discount, supply: supply, vat: vat, excluded: excluded, total: total };
+  }
+  function completedSites() {
+    return sites.filter(function (s) { return (s.status === 'done' || s.status === 'as') && s.doneAt; });
+  }
+
+  /* ── 화면 전환 ────────────────────────── */
+  function showTab(tab) {
+    ui.tab = tab;
+    $$('.panel').forEach(function (p) { p.hidden = p.id !== 'panel-' + tab; });
+    $$('.top-tab').forEach(function (b) { b.setAttribute('aria-current', b.getAttribute('data-tab') === tab ? 'true' : 'false'); });
+    $$('.nav-item').forEach(function (b) { b.setAttribute('aria-current', b.getAttribute('data-tab') === tab ? 'true' : 'false'); });
+    window.scrollTo(0, 0);
+  }
+
+  /* ── 현장 목록 ────────────────────────── */
+  function filteredSites() {
+    var q = ui.siteQuery.trim().toLowerCase();
+    return sites.filter(function (s) {
+      if (ui.siteFilter !== 'all' && s.status !== ui.siteFilter) return false;
+      if (ui.siteChannel !== 'all' && s.channel !== ui.siteChannel) return false;
+      if (q) {
+        var hay = [s.name, s.phone, s.addr, s.note].join(' ').toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    }).sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); });
+  }
+
+  function siteSubText(s) {
+    if (s.status === 'scheduled') {
+      return s.scheduledAt ? ('시공 예정 ' + s.scheduledAt) : (fmtDate(s.createdAt) + ' 등록');
+    }
+    if ((s.status === 'done' || s.status === 'as') && s.doneAt) {
+      var c = calcQuote(s.quote);
+      return '시공일 ' + s.doneAt + ' · ' + fmtWon(c.total) + (s.quote && s.quote.paid ? ' · 입금 완료' : ' · 입금 대기');
+    }
+    return fmtDate(s.createdAt) + ' 등록' + (s.scheduledAt ? ' · 예정 ' + s.scheduledAt : '');
+  }
+
+  function renderSites() {
+    var total = sites.length;
+    var active = sites.filter(function (s) { return s.status !== 'done' && s.status !== 'as'; }).length;
+    var doneCount = total - active;
+    $('#sitesSummary').textContent = total
+      ? ('전체 ' + total + '건 · 진행 중 ' + active + '건 · 완료 ' + doneCount + '건')
+      : '문의부터 A/S점검까지 단계별로 모아 봅니다.';
+
+    var counts = { all: total, inquiry: 0, survey: 0, scheduled: 0, done: 0, as: 0 };
+    sites.forEach(function (s) { if (counts[s.status] != null) counts[s.status]++; });
+    $$('#statusChips .chip').forEach(function (b) {
+      var k = b.getAttribute('data-status');
+      b.setAttribute('aria-pressed', k === ui.siteFilter ? 'true' : 'false');
+      var n = b.querySelector('.n');
+      if (n) n.textContent = counts[k] != null ? counts[k] : 0;
+    });
+
+    $('#sitesEmpty').hidden = total !== 0;
+    var list = filteredSites();
+    $('#siteList').innerHTML = list.map(function (s) {
+      var step = NEXT_STEP[s.status] || NEXT_STEP.inquiry;
+      var name = s.name || '(이름 없음)';
+      var pr = presetOf(s.quote ? s.quote.preset : s.service);
+      return '<li><article class="site-card" data-id="' + esc(s.id) + '">' +
+        '<button class="site-main" type="button" data-act="open" aria-label="' + esc(name) + ' 현장 자세히 보기">' +
+          '<span class="site-row"><span class="site-name">' + esc(name) + '</span>' +
+            '<span class="ch-tag">' + esc(channelLabel(s.channel)) + '</span>' +
+            '<span class="status-badge st-' + esc(s.status) + '">' + esc(statusLabel(s.status)) + '</span></span>' +
+          '<span class="site-meta">' + esc(s.addr || '주소 미기재') + ' · ' + esc(pr.name) + '</span>' +
+          '<span class="site-sub">' + esc(siteSubText(s)) + '</span>' +
+        '</button>' +
+        '<div class="site-side"><button class="btn-tonal btn-sm" type="button" data-act="advance">' + esc(step.label) + '</button></div>' +
+      '</article></li>';
+    }).join('');
+    $('#siteListEmpty').hidden = !(total > 0 && list.length === 0);
+  }
+
+  function advanceSite(s) {
+    var step = NEXT_STEP[s.status];
+    if (!step) return;
+    setStatus(s, step.to);
+    save();
+    renderAll();
+    if (step.to === 'done' && step.label === '완료 처리') {
+      toast(s.name + '님 시공을 완료로 옮기고 3·6·12개월 점검 일정을 만들었습니다.');
+    } else {
+      toast(s.name + '님 현장을 ' + statusLabel(step.to) + ' 단계로 옮겼습니다.');
+    }
+  }
+
+  $('#siteList').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var card = btn.closest('.site-card');
+    var s = card ? getSite(card.getAttribute('data-id')) : null;
+    if (!s) return;
+    if (btn.getAttribute('data-act') === 'open') openSiteDialog(s.id);
+    else if (btn.getAttribute('data-act') === 'advance') advanceSite(s);
+  });
+
+  $('#statusChips').addEventListener('click', function (e) {
+    var chip = e.target.closest ? e.target.closest('.chip') : null;
+    if (!chip) return;
+    ui.siteFilter = chip.getAttribute('data-status');
+    renderSites();
+  });
+  $('#siteSearch').addEventListener('input', function (e) {
+    ui.siteQuery = e.target.value;
+    renderSites();
+  });
+  $('#channelFilter').addEventListener('change', function (e) {
+    ui.siteChannel = e.target.value;
+    renderSites();
+  });
+
+  /* ── 예시 현장 4건 ────────────────────── */
+  function daysFromToday(n) {
+    var d = new Date();
+    d.setDate(d.getDate() + n);
+    return ymd(d);
+  }
+  function loadSamples() {
+    if (sites.length) return;
+    var samples = [
+      {
+        name: '박서연', phone: '010-2481-7315', addr: '산본동', channel: 'danggeun', service: 'coat',
+        status: 'inquiry', createdAt: daysFromToday(-2),
+        note: '베란다 창틀 아래 검은 점 오염. 사진 2장 받음.',
+        survey: { tempIn: 22, rh: 62, tempWall: 17 },
+        quote: { preset: 'coat', vatMode: 'included' }
+      },
+      {
+        name: '이준호', phone: '010-5520-1846', addr: '평촌동', channel: 'soomgo', service: 'full',
+        status: 'survey', createdAt: daysFromToday(-1), scheduledAt: daysFromToday(3),
+        note: '확장 베란다 한 면. 벽면 온도 14℃, 습도 68% 측정.',
+        survey: { tempIn: 22, rh: 68, tempWall: 14 },
+        quote: { preset: 'full', vatMode: 'included' }
+      },
+      {
+        name: '최미경', phone: '010-8734-2091', addr: '의왕 내손동', channel: 'referral', service: 'coat',
+        status: 'scheduled', createdAt: daysFromToday(-4), scheduledAt: daysFromToday(2),
+        note: '소개 고객. 오전 10시 방문 예약.',
+        survey: { tempIn: 21, rh: 58, tempWall: 17 },
+        quote: { preset: 'coat', coupon: true, vatMode: 'included' }
+      },
+      {
+        name: '정다은', phone: '010-3190-6627', addr: '범계동', channel: 'phone', service: 'coat',
+        status: 'done', createdAt: daysFromToday(-100), doneAt: daysFromToday(-95),
+        note: '베란다 곰팡이 제거와 일라이트 코팅 완료. 입금 확인 필요.',
+        survey: { tempIn: 22, rh: 65, tempWall: 15 },
+        quote: { preset: 'coat', vatMode: 'included', paid: false },
+        checklist: { cause: true, dry: true, remove: true, coat: true, vent: true }
+      }
+    ];
+    sites = samples.map(createSite);
+    save();
+    renderAll();
+    toast('예시 현장 4건을 불러왔습니다. 카드를 눌러 열어 보세요.');
+  }
+  $('#btnLoadSamples').addEventListener('click', loadSamples);
+
+  /* ── 새 현장 등록 ─────────────────────── */
+  function openNewDialog() {
+    $('#newForm').reset();
+    $('#newName').setAttribute('aria-invalid', 'false');
+    $('#newNameError').hidden = true;
+    $('#newDialog').showModal();
+    setTimeout(function () { try { $('#newName').focus(); } catch (e) {} }, 30);
+  }
+  $('#btnNewSite').addEventListener('click', openNewDialog);
+  $('#newClose').addEventListener('click', function () { $('#newDialog').close(); });
+  $('#newCancel').addEventListener('click', function () { $('#newDialog').close(); });
+  $('#newName').addEventListener('input', function () {
+    if ($('#newName').value.trim()) {
+      $('#newName').setAttribute('aria-invalid', 'false');
+      $('#newNameError').hidden = true;
+    }
+  });
+  $('#newForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('#newName').value.trim();
+    if (!name) {
+      $('#newName').setAttribute('aria-invalid', 'true');
+      $('#newNameError').hidden = false;
+      $('#newName').focus();
+      return;
+    }
+    var s = createSite({
+      name: name,
+      phone: $('#newPhone').value.trim(),
+      addr: $('#newAddr').value.trim(),
+      channel: $('#newChannel').value,
+      service: $('#newService').value,
+      status: 'inquiry',
+      createdAt: todayStr(),
+      quote: { preset: $('#newService').value, vatMode: 'included' }
+    });
+    sites.unshift(s);
+    save();
+    $('#newDialog').close();
+    renderAll();
+    toast(name + ' 현장을 문의 단계로 등록했습니다.');
+  });
+
+  /* ── 현장 상세 다이얼로그 ─────────────── */
+  function dialogSite() { return getSite(ui.dialogSiteId); }
+
+  function renderDialogStatus(s) {
+    $('#sdStatusBtns').innerHTML = STATUSES.map(function (st) {
+      return '<button type="button" class="status-chip" data-sdstatus="' + st.key + '" aria-pressed="' + (s.status === st.key ? 'true' : 'false') + '">' + esc(st.label) + '</button>';
+    }).join('');
+  }
+  function updateDialogMeta(s) {
+    var bits = [];
+    bits.push(statusLabel(s.status));
+    if (s.phone) bits.push(s.phone);
+    if (s.doneAt && (s.status === 'done' || s.status === 'as')) bits.push('시공일 ' + s.doneAt);
+    else if (s.scheduledAt) bits.push('예정 ' + s.scheduledAt);
+    $('#sdSub').textContent = bits.join(' · ');
+  }
+  function openSiteDialog(id) {
+    var s = getSite(id);
+    if (!s) return;
+    ui.dialogSiteId = id;
+    $('#sdTitle').textContent = s.name || '(이름 없음)';
+    $('#sdNameInput').value = s.name;
+    $('#sdPhoneInput').value = s.phone;
+    $('#sdAddrInput').value = s.addr;
+    $('#sdChannel').value = s.channel;
+    $('#sdService').value = s.service;
+    $('#sdScheduled').value = s.scheduledAt || '';
+    $('#sdDone').value = s.doneAt || '';
+    $('#sdNote').value = s.note || '';
+    renderDialogStatus(s);
+    updateDialogMeta(s);
+    $('#siteDialog').showModal();
+  }
+  $('#sdClose').addEventListener('click', function () { $('#siteDialog').close(); });
+  $('#sdSaveClose').addEventListener('click', function () { $('#siteDialog').close(); });
+  $('#siteDialog').addEventListener('close', function () {
+    ui.dialogSiteId = '';
+    save();
+    renderAll();
+  });
+  $('#sdStatusBtns').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-sdstatus]') : null;
+    if (!btn) return;
+    var s = dialogSite();
+    if (!s) return;
+    setStatus(s, btn.getAttribute('data-sdstatus'));
+    save();
+    $('#sdDone').value = s.doneAt || '';
+    renderDialogStatus(s);
+    updateDialogMeta(s);
+    renderAll();
+  });
+  [['#sdNameInput', 'name'], ['#sdPhoneInput', 'phone'], ['#sdAddrInput', 'addr'], ['#sdNote', 'note']].forEach(function (pair) {
+    $(pair[0]).addEventListener('input', function (e) {
+      var s = dialogSite();
+      if (!s) return;
+      s[pair[1]] = e.target.value;
+      if (pair[1] === 'name') {
+        $('#sdTitle').textContent = s.name || '(이름 없음)';
+        updateDialogMeta(s);
+      }
+      saveSoon();
+      renderSites();
+    });
+  });
+  $('#sdChannel').addEventListener('change', function (e) {
+    var s = dialogSite(); if (!s) return;
+    s.channel = e.target.value; save(); renderAll();
+  });
+  $('#sdService').addEventListener('change', function (e) {
+    var s = dialogSite(); if (!s) return;
+    s.service = e.target.value; save(); renderAll();
+  });
+  $('#sdScheduled').addEventListener('change', function (e) {
+    var s = dialogSite(); if (!s) return;
+    s.scheduledAt = e.target.value; save(); renderSites(); updateDialogMeta(s);
+  });
+  $('#sdDone').addEventListener('change', function (e) {
+    var s = dialogSite(); if (!s) return;
+    s.doneAt = e.target.value;
+    if (s.doneAt) ensureCare(s);
+    else s.care = [];
+    save(); renderAll(); updateDialogMeta(s);
+  });
+  $('#sdQuoteLink').addEventListener('click', function () {
+    var s = dialogSite(); if (!s) return;
+    ui.quoteSiteId = s.id;
+    $('#siteDialog').close();
+    renderQuoteSiteOptions();
+    fillQuoteForm(s);
+    showTab('quote');
+  });
+  $('#sdCareLink').addEventListener('click', function () {
+    var s = dialogSite(); if (!s) return;
+    ui.careCardId = s.id;
+    $('#siteDialog').close();
+    showTab('care');
+    renderCare();
+  });
+  $('#sdDelete').addEventListener('click', function () {
+    var s = dialogSite(); if (!s) return;
+    if (!window.confirm("'" + (s.name || '이 현장') + "'과 견적·사후관리 기록을 지웁니다. 되돌릴 수 없습니다.")) return;
+    sites = sites.filter(function (x) { return x.id !== s.id; });
+    idbDel(s.id + ':before');
+    idbDel(s.id + ':after');
+    if (ui.quoteSiteId === s.id) ui.quoteSiteId = '';
+    if (ui.careCardId === s.id) ui.careCardId = '';
+    save();
+    $('#siteDialog').close();
+    renderAll();
+    toast('현장을 삭제했습니다.');
+  });
+
+  /* ── 이슬점·견적 화면 ─────────────────── */
+  function renderQuoteSiteOptions() {
+    var sel = $('#quoteSite');
+    var cur = ui.quoteSiteId && getSite(ui.quoteSiteId) ? ui.quoteSiteId : '';
+    ui.quoteSiteId = cur;
+    sel.innerHTML = '<option value="">현장 선택 안 함 (임시 견적)</option>' + sites.map(function (s) {
+      return '<option value="' + esc(s.id) + '">' + esc(s.name || '(이름 없음)') + ' · ' + esc(s.addr || '주소 미기재') + ' · ' + esc(statusLabel(s.status)) + '</option>';
+    }).join('');
+    sel.value = cur;
+    var s = getSite(cur);
+    $('#quoteTargetNote').textContent = s
+      ? s.name + ' 현장의 이슬점·견적·체크리스트에 바로 저장됩니다.'
+      : '현장을 고르지 않으면 임시 견적으로 계산하며 저장되지 않습니다.';
+  }
+
+  function readQuoteInputs() {
+    var checked = null;
+    $$('input[name="preset"]').forEach(function (r) { if (r.checked) checked = r; });
+    return {
+      preset: checked ? checked.value : 'coat',
+      drainAdd: $('#drainAdd').checked,
+      coupon: $('#coupon').checked,
+      extraDiscount: Math.max(0, Math.round(Number($('#extraDiscount').value) || 0)),
+      vatMode: ui.vatExcluded ? 'excluded' : 'included'
+    };
+  }
+  function readChecklist() {
+    var out = {};
+    $$('#checkList input[data-check]').forEach(function (c) { out[c.getAttribute('data-check')] = c.checked; });
+    return out;
+  }
+  function setVatButtons(excluded) {
+    ui.vatExcluded = !!excluded;
+    $('#vatIncluded').setAttribute('aria-pressed', excluded ? 'false' : 'true');
+    $('#vatExcluded').setAttribute('aria-pressed', excluded ? 'true' : 'false');
+  }
+
+  function fillQuoteForm(site) {
+    var sv = site ? site.survey : { tempIn: 22, rh: 60, tempWall: 16 };
+    var q = site ? site.quote : { preset: 'coat', drainAdd: false, coupon: false, extraDiscount: 0, vatMode: 'included' };
+    $('#tempIn').value = sv.tempIn;
+    $('#rh').value = sv.rh;
+    $('#tempWall').value = sv.tempWall;
+    $$('input[name="preset"]').forEach(function (r) { r.checked = r.value === (q.preset || 'coat'); });
+    $('#drainAdd').checked = !!q.drainAdd;
+    $('#coupon').checked = !!q.coupon;
+    $('#extraDiscount').value = q.extraDiscount || 0;
+    setVatButtons(q.vatMode === 'excluded');
+    var chk = site ? site.checklist : { cause: false, dry: false, remove: false, coat: false, vent: false };
+    $$('#checkList input[data-check]').forEach(function (c) { c.checked = !!chk[c.getAttribute('data-check')]; });
+    updateCheckProgress();
+    updateQuoteCalc();
+    refreshPhotoState();
+  }
+
+  function updateCheckProgress() {
+    var all = $$('#checkList input[data-check]');
+    var done = all.filter(function (c) { return c.checked; }).length;
+    $('#checkProgress').textContent = done + ' / ' + all.length + ' 완료';
+  }
+
+  function persistQuoteInputs() {
+    var s = getSite(ui.quoteSiteId);
+    if (!s) return;
+    var t = parseFloat($('#tempIn').value), rh = parseFloat($('#rh').value), tw = parseFloat($('#tempWall').value);
+    if (isFinite(t) && isFinite(rh) && isFinite(tw) && t >= -30 && t <= 50 && rh >= 1 && rh <= 100 && tw >= -30 && tw <= 50) {
+      s.survey = { tempIn: t, rh: rh, tempWall: tw };
+    }
+    var q = readQuoteInputs();
+    s.quote = Object.assign({}, s.quote, q);
+    s.checklist = readChecklist();
+    saveSoon();
+  }
+
+  function updateQuoteCalc() {
+    var rawT = $('#tempIn').value, rawH = $('#rh').value, rawW = $('#tempWall').value;
+    var t = parseFloat(rawT), rh = parseFloat(rawH), tw = parseFloat(rawW);
+    var err = '';
+    if (rawT === '' || !isFinite(t) || t < -30 || t > 50) err = '실내 온도는 -30~50℃ 사이 숫자로 넣어 주세요.';
+    else if (rawH === '' || !isFinite(rh) || rh < 1 || rh > 100) err = '상대습도는 1~100% 사이 숫자로 넣어 주세요.';
+    else if (rawW === '' || !isFinite(tw) || tw < -30 || tw > 50) err = '벽면 추정온도는 -30~50℃ 사이 숫자로 넣어 주세요.';
+
+    var errEl = $('#dewError');
+    if (err) {
+      errEl.textContent = err;
+      errEl.hidden = false;
+      $('#dewValue').textContent = '—';
+      $('#dewGap').textContent = '—';
+      $('#dewGrade').textContent = '—';
+      $('#dewGrade').className = 'grade-badge grade-none';
+      $('#dewAdvice').textContent = '값을 고치면 이슬점과 결로 위험을 다시 계산합니다.';
+      $('#rhTableCap').textContent = '실내 온도를 올바르게 넣으면 습도별 이슬점이 나옵니다';
+      $('#rhTableBody').innerHTML = '';
+    } else {
+      errEl.hidden = true;
+      var td = dewPoint(t, rh);
+      var gap = tw - td;
+      var gradeKey = gap < 1.5 ? 'danger' : (gap < 3 ? 'caution' : 'safe');
+      var gradeLabel = gradeKey === 'danger' ? '위험' : (gradeKey === 'caution' ? '주의' : '안전');
+      $('#dewValue').textContent = td.toFixed(1);
+      $('#dewGap').textContent = (gap >= 0 ? '+' : '−') + Math.abs(gap).toFixed(1);
+      var gEl = $('#dewGrade');
+      gEl.textContent = gradeLabel;
+      gEl.className = 'grade-badge grade-' + gradeKey;
+      var adv;
+      if (gradeKey === 'danger') {
+        adv = gap <= 0
+          ? '벽면 온도(' + tw.toFixed(1) + '℃)가 이슬점(' + td.toFixed(1) + '℃)과 같거나 아래입니다. 지금 표면에 결로가 생기는 조건입니다. 원인을 확인하고 곰팡이 제거 뒤 일라이트 코팅과 환기 안내까지 진행하세요.'
+          : '벽면 온도와 이슬점의 차가 ' + gap.toFixed(1) + '℃뿐입니다. 조금만 식어도 결로가 생깁니다. 원인을 확인하고 곰팡이 제거 뒤 일라이트 코팅과 환기 안내까지 진행하세요.';
+      } else if (gradeKey === 'caution') {
+        adv = '이슬점과 벽면 온도의 차가 1.5~3℃입니다. 환기를 늘리고 실내 습도를 50% 아래로 낮춰 두세요.';
+      } else {
+        adv = '벽면 온도가 이슬점보다 3℃ 이상 높습니다. 지금 조건에서는 표면 결로 가능성이 낮습니다.';
+      }
+      $('#dewAdvice').textContent = adv;
+      $('#rhTableCap').textContent = '실내 온도 ' + t.toFixed(1) + '℃ 기준, 습도별 이슬점';
+      $('#rhTableBody').innerHTML = [40, 50, 60, 70, 80].map(function (p) {
+        var d = dewPoint(t, p);
+        var diff = tw - d;
+        var near = Math.abs(p - rh) < 5;
+        return '<tr' + (near ? ' class="is-near"' : '') + '><td>' + p + '%</td><td>' + d.toFixed(1) + '℃</td><td>' + (diff >= 0 ? '+' : '−') + Math.abs(diff).toFixed(1) + '℃</td></tr>';
+      }).join('');
+    }
+
+    var c = calcQuote(readQuoteInputs());
+    $('#lineBase').textContent = fmtWon(c.base);
+    $('#lineDiscount').textContent = c.discount ? '−' + fmtWon(c.discount) : '0원';
+    $('#lineSupply').textContent = fmtWon(c.supply);
+    $('#lineVat').textContent = c.excluded ? '+' + fmtWon(c.vat) : '포함 (' + fmtWon(c.vat) + ')';
+    $('#quoteTotal').textContent = fmtWon(c.total);
+    $('#quoteNote').textContent = c.excluded ? '부가세 별도 기준입니다. 부가세 10%를 더했습니다.' : '부가세 포함 기준입니다.';
+    $('#drainAdd').disabled = c.pr.key === 'drain';
+
+    persistQuoteInputs();
+  }
+
+  $('#quoteSite').addEventListener('change', function (e) {
+    ui.quoteSiteId = e.target.value;
+    renderQuoteSiteOptions();
+    fillQuoteForm(getSite(ui.quoteSiteId));
+  });
+  ['#tempIn', '#rh', '#tempWall', '#extraDiscount'].forEach(function (sel) {
+    $(sel).addEventListener('input', updateQuoteCalc);
+  });
+  $$('input[name="preset"]').forEach(function (r) { r.addEventListener('change', updateQuoteCalc); });
+  $('#drainAdd').addEventListener('change', updateQuoteCalc);
+  $('#coupon').addEventListener('change', updateQuoteCalc);
+  $('#vatIncluded').addEventListener('click', function () { setVatButtons(false); updateQuoteCalc(); });
+  $('#vatExcluded').addEventListener('click', function () { setVatButtons(true); updateQuoteCalc(); });
+
+  $('#checkList').addEventListener('change', function (e) {
+    if (!e.target.matches('input[data-check]')) return;
+    updateCheckProgress();
+    persistQuoteInputs();
+  });
+
+  /* ── 사진 ─────────────────────────────── */
+  var PHOTO_BLANK = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='3'/%3E";
+  function cap(kind) { return kind === 'before' ? 'Before' : 'After'; }
+  function setPhotoPreview(kind, dataUrl) {
+    var img = $('#photoImg' + cap(kind));
+    var empty = $('#photoEmpty' + cap(kind));
+    var clearBtn = $('#photoClear' + cap(kind));
+    if (dataUrl) {
+      img.src = dataUrl;
+      img.hidden = false;
+      empty.hidden = true;
+      clearBtn.hidden = false;
+    } else {
+      img.src = PHOTO_BLANK;
+      img.hidden = true;
+      empty.hidden = false;
+      clearBtn.hidden = true;
+    }
+  }
+  function refreshPhotoState() {
+    var s = getSite(ui.quoteSiteId);
+    var inputs = [$('#photoBeforeInput'), $('#photoAfterInput')];
+    inputs.forEach(function (inp) { inp.disabled = !s; });
+    $('#photoHint').textContent = s
+      ? s.name + ' 현장에 사진이 저장됩니다. 사진은 이 기기에만 보관됩니다.'
+      : '현장을 선택하면 시공 전·후 사진을 붙일 수 있습니다.';
+    if (!s) { setPhotoPreview('before', null); setPhotoPreview('after', null); return; }
+    ['before', 'after'].forEach(function (kind) {
+      idbGet(s.id + ':' + kind).then(function (dataUrl) {
+        if (ui.quoteSiteId !== s.id) return;
+        setPhotoPreview(kind, dataUrl);
+      });
+    });
+  }
+  function pickPhoto(kind, input) {
+    var file = input.files && input.files[0];
+    if (!file) return;
+    var s = getSite(ui.quoteSiteId);
+    if (!s) { toast('먼저 현장을 골라 주세요.'); input.value = ''; return; }
+    if (!/^image\//.test(file.type)) { toast('사진 파일만 붙일 수 있습니다.'); input.value = ''; return; }
+    fileToDataURL(file).then(function (dataUrl) {
+      return idbSet(s.id + ':' + kind, dataUrl).then(function (ok) {
+        if (!ok) { toast('사진을 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.'); return; }
+        s.photos[kind] = true;
+        save();
+        if (ui.quoteSiteId === s.id) setPhotoPreview(kind, dataUrl);
+        toast(kind === 'before' ? '시공 전 사진을 붙였습니다.' : '시공 후 사진을 붙였습니다.');
+      });
+    }).catch(function () {
+      toast('사진을 읽지 못했습니다. 다른 사진으로 다시 시도해 주세요.');
+    }).then(function () { input.value = ''; });
+  }
+  $('#photoBeforeInput').addEventListener('change', function (e) { pickPhoto('before', e.target); });
+  $('#photoAfterInput').addEventListener('change', function (e) { pickPhoto('after', e.target); });
+  function clearPhoto(kind) {
+    var s = getSite(ui.quoteSiteId);
+    if (!s) return;
+    idbDel(s.id + ':' + kind).then(function () {
+      s.photos[kind] = false;
+      save();
+      setPhotoPreview(kind, null);
+      toast((kind === 'before' ? '시공 전' : '시공 후') + ' 사진을 지웠습니다.');
+    });
+  }
+  $('#photoClearBefore').addEventListener('click', function () { clearPhoto('before'); });
+  $('#photoClearAfter').addEventListener('click', function () { clearPhoto('after'); });
+
+  /* ── 카톡 문구 ────────────────────────── */
+  function quoteMessage() {
+    var s = getSite(ui.quoteSiteId);
+    var c = calcQuote(readQuoteInputs());
+    var lines = [];
+    lines.push('[하우스온] 베란다 곰팡이 견적 안내');
+    lines.push('');
+    lines.push('안녕하세요, 하우스온 김학민입니다.');
+    lines.push('문의 주신 내용으로 견적 안내드립니다.');
+    lines.push('');
+    if (s) lines.push('· 고객: ' + (s.name || '-') + (s.addr ? ' / ' + s.addr : ''));
+    lines.push('· 시공: ' + c.pr.name);
+    if (c.drainAdd) lines.push('· 추가: 하수구 막힘·악취 클리닝 ' + fmtWon(DRAIN_ADD));
+    if (c.coupon) lines.push('· 할인: 당근 1만 원 쿠폰 −' + fmtWon(COUPON));
+    if (c.extra) lines.push('· 할인: ' + fmtWon(c.extra));
+    lines.push('· 금액: ' + fmtWon(c.total) + (c.excluded ? ' (부가세 별도)' : ' (부가세 포함)'));
+    lines.push('');
+    lines.push('현장 상태(벽면 온도·오염 범위)에 따라 금액이 달라질 수 있습니다.');
+    lines.push('방문 실측 뒤 확정해 드립니다.');
+    lines.push('');
+    lines.push('하우스온 (House On) · 김학민 · 010-3001-4507');
+    lines.push('서비스 지역: 군포·산본·평촌·의왕·분당(25km)');
+    return lines.join('\n');
+  }
+
+  function reportMessage() {
+    var s = getSite(ui.quoteSiteId);
+    var c = calcQuote(s ? s.quote : readQuoteInputs());
+    var chk = s ? s.checklist : readChecklist();
+    var lines = [];
+    lines.push('[하우스온] 시공 완료 리포트');
+    lines.push('');
+    if (s) lines.push('고객: ' + (s.name || '-') + (s.addr ? ' / ' + s.addr : ''));
+    lines.push('시공일: ' + (s && s.doneAt ? s.doneAt : todayStr() + ' (예정)'));
+    lines.push('시공 내용: ' + c.pr.name + (c.drainAdd ? ' + 하수구 막힘·악취 클리닝' : ''));
+    lines.push('금액: ' + fmtWon(c.total) + (c.excluded ? ' (부가세 별도)' : ' (부가세 포함)'));
+    lines.push('');
+    lines.push('작업 확인');
+    CHECKS.forEach(function (k) { lines.push('· ' + k.label + ': ' + (chk[k.key] ? '완료' : '미확인')); });
+    lines.push('');
+    lines.push('시공 후 재발 방지 수칙');
+    lines.push('1. 시공 후 30분 이상 환기해 주세요.');
+    lines.push('2. 실내 습도는 50% 아래로 유지해 주세요.');
+    lines.push('3. 결로나 변색이 보이면 바로 연락 주세요.');
+    var careList = (s && s.care && s.care.length)
+      ? s.care
+      : [3, 6, 12].map(function (m) { return { months: m, due: addMonths((s && s.doneAt) || todayStr(), m) }; });
+    lines.push('');
+    lines.push('사후 점검: ' + careList.map(function (x) { return x.months + '개월 ' + x.due; }).join(' · ') + '에 재발 여부를 확인합니다.');
+    lines.push('');
+    lines.push('하우스온 (House On) · 김학민 · 010-3001-4507');
+    return lines.join('\n');
+  }
+
+  function copyText(text, okMsg) {
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        ta.remove();
+        if (ok) { toast(okMsg); return; }
+      } catch (e) { /* 아래 안내로 */ }
+      toast('복사하지 못했습니다. 내용을 길게 눌러 직접 복사해 주세요.');
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { toast(okMsg); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+  $('#copyQuote').addEventListener('click', function () { copyText(quoteMessage(), '카톡 견적 안내문을 복사했습니다.'); });
+  $('#copyReport').addEventListener('click', function () { copyText(reportMessage(), '시공 완료 리포트를 복사했습니다.'); });
+
+  /* ── 사후관리 ─────────────────────────── */
+  function careItems() {
+    var items = [];
+    sites.forEach(function (s) {
+      if (!((s.status === 'done' || s.status === 'as') && s.doneAt && s.care)) return;
+      s.care.forEach(function (c) { items.push({ site: s, c: c }); });
+    });
+    return items;
+  }
+  function careState(item) {
+    if (item.c.done) return 'done';
+    var n = diffDays(todayStr(), item.c.due);
+    if (n < 0) return 'late';
+    if (n <= 30) return 'soon';
+    return 'upcoming';
+  }
+  function ddayInfo(item) {
+    var st = careState(item);
+    var n = diffDays(todayStr(), item.c.due);
+    if (st === 'done') return { text: '점검 완료', cls: 'dday-done' };
+    if (st === 'late') return { text: (-n) + '일 지남', cls: 'dday-late' };
+    if (n === 0) return { text: 'D-DAY', cls: 'dday-soon' };
+    return { text: 'D-' + n, cls: st === 'soon' ? 'dday-soon' : 'dday-upcoming' };
+  }
+  function careMessage(site, c) {
+    var lines = [];
+    lines.push('[하우스온] 베란다 곰팡이 재발 방지 점검 안내');
+    lines.push('');
+    lines.push((site.name || '고객') + ' 고객님, 하우스온입니다.');
+    lines.push(site.doneAt + ' 시공하신 베란다의 ' + c.months + '개월 점검 시기입니다. (예정일 ' + c.due + ')');
+    lines.push('');
+    lines.push('시공 후 한 번씩 상태를 확인해 드리고 있습니다.');
+    lines.push('· 환기는 한 번에 30분 이상 해 주세요.');
+    lines.push('· 실내 습도는 50% 아래로 유지해 주세요.');
+    lines.push('· 결로 자국이나 변색이 보이면 사진을 찍어 보내 주세요.');
+    lines.push('');
+    lines.push('방문이 필요하면 이 번호로 답장 주세요.');
+    lines.push('하우스온 · 김학민 · 010-3001-4507');
+    return lines.join('\n');
+  }
+
+  function renderCare() {
+    var items = careItems();
+    var counts = { all: items.length, soon: 0, late: 0, done: 0 };
+    items.forEach(function (it) {
+      var st = careState(it);
+      if (counts[st] != null) counts[st]++;
+    });
+    $$('#careChips .chip').forEach(function (b) {
+      var k = b.getAttribute('data-carefilter');
+      b.setAttribute('aria-pressed', k === ui.careFilter ? 'true' : 'false');
+      var n = b.querySelector('.n');
+      if (n) n.textContent = counts[k] != null ? counts[k] : 0;
+    });
+    var rank = { late: 0, soon: 1, upcoming: 2, done: 3 };
+    var shown = items.filter(function (it) {
+      if (ui.careFilter === 'all') return true;
+      return careState(it) === ui.careFilter;
+    }).sort(function (a, b) {
+      var ra = rank[careState(a)], rb = rank[careState(b)];
+      if (ra !== rb) return ra - rb;
+      return String(a.c.due).localeCompare(String(b.c.due));
+    });
+    $('#careList').innerHTML = shown.map(function (it) {
+      var s = it.site, c = it.c;
+      var dd = ddayInfo(it);
+      var st = careState(it);
+      var actions = st === 'done'
+        ? '<button class="btn-text" type="button" data-act="careundo" data-id="' + esc(s.id) + '" data-months="' + c.months + '">완료 취소</button>'
+        : '<button class="btn-tonal btn-sm" type="button" data-act="caredone" data-id="' + esc(s.id) + '" data-months="' + c.months + '">점검 완료</button>' +
+          '<button class="btn-text" type="button" data-act="carecopy" data-id="' + esc(s.id) + '" data-months="' + c.months + '">안내문 복사</button>';
+      return '<li class="care-item">' +
+        '<div class="care-main">' +
+          '<p class="care-title">' + esc(s.name || '(이름 없음)') + '<span class="care-months">' + c.months + '개월 점검</span></p>' +
+          '<p class="care-meta">' + esc(s.addr || '주소 미기재') + ' · 시공일 ' + esc(s.doneAt) + ' · 점검 예정일 ' + esc(c.due) + (c.done && c.doneAt ? ' · 완료 ' + esc(c.doneAt) : '') + '</p>' +
+        '</div>' +
+        '<div class="care-side"><span class="dday-badge ' + dd.cls + '">' + dd.text + '</span>' + actions + '</div>' +
+      '</li>';
+    }).join('');
+    $('#careEmpty').hidden = !(items.length === 0);
+    $('#careNoMatch').hidden = !(items.length > 0 && shown.length === 0);
+    renderCareCard();
+  }
+
+  $('#careChips').addEventListener('click', function (e) {
+    var chip = e.target.closest ? e.target.closest('.chip') : null;
+    if (!chip) return;
+    ui.careFilter = chip.getAttribute('data-carefilter');
+    renderCare();
+  });
+  $('#careList').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var s = getSite(btn.getAttribute('data-id'));
+    var months = Number(btn.getAttribute('data-months'));
+    if (!s || !s.care) return;
+    var c = null;
+    s.care.forEach(function (x) { if (x.months === months) c = x; });
+    if (!c) return;
+    var act = btn.getAttribute('data-act');
+    if (act === 'caredone') {
+      c.done = true; c.doneAt = todayStr();
+      save(); renderCare();
+      toast(s.name + '님 ' + months + '개월 점검을 완료로 표시했습니다.');
+    } else if (act === 'careundo') {
+      c.done = false; c.doneAt = '';
+      save(); renderCare();
+      toast(months + '개월 점검 완료를 취소했습니다.');
+    } else if (act === 'carecopy') {
+      copyText(careMessage(s, c), '카톡 점검 안내문을 복사했습니다.');
+    }
+  });
+
+  /* ── 시공 완료·관리 확인 카드 (1080×1350) ── */
+  var canvasFont = '"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function fitText(ctx, text, x, y, maxW, lineH) {
+    var words = String(text).split(' ');
+    var line = '';
+    var yy = y;
+    for (var i = 0; i < words.length; i++) {
+      var test = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(test).width > maxW && line) {
+        ctx.fillText(line, x, yy);
+        yy += lineH;
+        line = words[i];
+      } else {
+        line = test;
+      }
+    }
+    if (line) ctx.fillText(line, x, yy);
+    return yy;
+  }
+  function drawCareCard(site) {
+    var c = $('#careCardCanvas');
+    var ctx = c.getContext('2d');
+    var W = 1080, H = 1350;
+    ctx.clearRect(0, 0, W, H);
+    ctx.textBaseline = 'alphabetic';
+
+    ctx.fillStyle = '#F2F4F6';
+    ctx.fillRect(0, 0, W, H);
+
+    roundRect(ctx, 48, 48, W - 96, H - 96, 56);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+
+    // 브랜드 표식
+    roundRect(ctx, 112, 104, 96, 96, 26);
+    ctx.fillStyle = '#0F766E';
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.moveTo(160, 124);
+    ctx.lineTo(130, 148);
+    ctx.lineTo(140, 148);
+    ctx.lineTo(140, 178);
+    ctx.lineTo(180, 178);
+    ctx.lineTo(180, 148);
+    ctx.lineTo(190, 148);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#0F766E';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(149, 158);
+    ctx.lineTo(157, 166);
+    ctx.lineTo(171, 151);
+    ctx.stroke();
+
+    ctx.fillStyle = '#191F28';
+    ctx.font = '800 46px ' + canvasFont;
+    ctx.fillText('하우스온', 232, 150);
+    ctx.fillStyle = '#5B6675';
+    ctx.font = '600 26px ' + canvasFont;
+    ctx.fillText('House On · Mold Ops', 232, 190);
+
+    // 제목
+    ctx.fillStyle = '#191F28';
+    ctx.font = '800 62px ' + canvasFont;
+    ctx.fillText('시공 완료 · 관리 확인 카드', 112, 300);
+
+    ctx.strokeStyle = '#E3E8EE';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(112, 336);
+    ctx.lineTo(968, 336);
+    ctx.stroke();
+
+    // 정보
+    var pr = presetOf(site.quote ? site.quote.preset : site.service);
+    var info = [
+      ['고객', (site.name || '-') + (site.addr ? ' · ' + site.addr : '')],
+      ['시공일', site.doneAt || todayStr()],
+      ['시공 내용', pr.name],
+      ['사후 점검', (site.care && site.care.length ? site.care.map(function (x) { return x.months + '개월 ' + x.due; }).join(' · ') : '3·6·12개월')]
+    ];
+    var yy = 400;
+    info.forEach(function (row) {
+      ctx.fillStyle = '#5B6675';
+      ctx.font = '600 28px ' + canvasFont;
+      ctx.fillText(row[0], 112, yy);
+      ctx.fillStyle = '#191F28';
+      ctx.font = '700 34px ' + canvasFont;
+      var maxW = 620;
+      ctx.font = row[0] === '사후 점검' ? '600 26px ' + canvasFont : (row[0] === '시공 내용' ? '700 34px ' + canvasFont : '700 34px ' + canvasFont);
+      var lines = [];
+      var words = String(row[1]).split(' ');
+      var line = '';
+      words.forEach(function (w) {
+        var t = line ? line + ' ' + w : w;
+        if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else { line = t; }
+      });
+      if (line) lines.push(line);
+      var lh = row[0] === '사후 점검' ? 38 : 44;
+      lines.forEach(function (ln, i) { ctx.fillText(ln, 340, yy + i * lh); });
+      yy += Math.max(1, lines.length) * lh + (row[0] === '시공 내용' ? 26 : 24);
+    });
+
+    // 재발 방지 수칙
+    var py = Math.max(740, Math.min(yy + 24, 820));
+    roundRect(ctx, 96, py, 888, 286, 40);
+    ctx.fillStyle = '#0F766E';
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '800 40px ' + canvasFont;
+    ctx.fillText('재발 방지 수칙', 136, py + 68);
+    ctx.fillStyle = '#E6F4F1';
+    ctx.font = '600 32px ' + canvasFont;
+    ctx.fillText('1. 시공 후 30분 이상 환기하세요.', 136, py + 132);
+    ctx.fillText('2. 실내 습도는 50% 아래로 유지하세요.', 136, py + 186);
+    ctx.fillText('3. 결로·변색이 보이면 바로 연락 주세요.', 136, py + 240);
+
+    // 연락처
+    ctx.fillStyle = '#191F28';
+    ctx.font = '800 36px ' + canvasFont;
+    ctx.fillText('하우스온 (House On) · 대표 김학민', 112, 1148);
+    ctx.font = '700 34px ' + canvasFont;
+    ctx.fillStyle = '#0F766E';
+    ctx.fillText('010-3001-4507', 112, 1200);
+    ctx.fillStyle = '#4E5968';
+    ctx.font = '600 26px ' + canvasFont;
+    ctx.fillText('사업자등록번호 123-37-76546', 380, 1200);
+    ctx.fillText('서비스 지역: 군포·산본·평촌·의왕·분당(25km)', 112, 1246);
+    ctx.fillStyle = '#5B6675';
+    ctx.font = '500 24px ' + canvasFont;
+    ctx.fillText('시공 후 3·6·12개월에 재발 방지 점검을 안내드립니다.', 112, 1286);
+  }
+  function clearCareCanvas() {
+    var c = $('#careCardCanvas');
+    var ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+  }
+
+  function renderCareCard() {
+    var comp = completedSites();
+    var sel = $('#careCardSite');
+    var cur = '';
+    for (var i = 0; i < comp.length; i++) if (comp[i].id === ui.careCardId) cur = comp[i].id;
+    if (!cur && comp.length) cur = comp[0].id;
+    ui.careCardId = cur;
+    sel.innerHTML = comp.map(function (s) {
+      return '<option value="' + esc(s.id) + '">' + esc(s.name || '(이름 없음)') + ' · ' + esc(s.doneAt) + '</option>';
+    }).join('');
+    sel.value = cur;
+    sel.disabled = comp.length === 0;
+    var s = getSite(cur);
+    $('#btnSaveCard').disabled = !s;
+    $('#careCardEmpty').hidden = !!s;
+    $('#careCardPreview').hidden = !s;
+    if (!s) {
+      $('#warrantyInfo').innerHTML = '';
+      clearCareCanvas();
+      return;
+    }
+    var c = calcQuote(s.quote);
+    var rows = [
+      ['고객', (s.name || '-') + (s.addr ? ' · ' + s.addr : '')],
+      ['시공일', s.doneAt],
+      ['시공 내용', c.pr.name],
+      ['일라이트 코팅', hasCoating(c.pr.key) ? '포함' : '미포함'],
+      ['금액', fmtWon(c.total) + (c.excluded ? ' (부가세 별도)' : ' (부가세 포함)')]
+    ];
+    (s.care || []).forEach(function (x) {
+      rows.push([x.months + '개월 점검', x.due + (x.done ? ' · 완료' : '')]);
+    });
+    $('#warrantyInfo').innerHTML = rows.map(function (r) {
+      return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>';
+    }).join('');
+    drawCareCard(s);
+  }
+  $('#careCardSite').addEventListener('change', function (e) {
+    ui.careCardId = e.target.value;
+    renderCareCard();
+  });
+  $('#btnSaveCard').addEventListener('click', function () {
+    var s = getSite(ui.careCardId);
+    if (!s) { toast('보증서를 만들 완료 현장을 골라 주세요.'); return; }
+    drawCareCard(s);
+    var c = $('#careCardCanvas');
+    if (!c.toBlob) { toast('이 브라우저에서는 PNG 저장을 지원하지 않습니다.'); return; }
+    c.toBlob(function (blob) {
+      if (!blob) { toast('이미지를 만들지 못했습니다. 다시 시도해 주세요.'); return; }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = '하우스온_시공확인_' + (s.name || '고객') + '_' + (s.doneAt || todayStr()) + '.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+      toast('시공 완료·관리 확인 카드 PNG를 저장했습니다.');
+    }, 'image/png');
+  });
+
+  /* ── 매출·정산 ────────────────────────── */
+  function renderRevenue() {
+    var comp = completedSites();
+    var monthKey = todayStr().slice(0, 7);
+    var monthDone = comp.filter(function (s) { return String(s.doneAt).slice(0, 7) === monthKey; });
+    var totalAll = 0, monthRev = 0, paidSum = 0, paidCount = 0, unpaidSum = 0, unpaidCount = 0;
+    comp.forEach(function (s) {
+      var t = calcQuote(s.quote).total;
+      totalAll += t;
+      if (String(s.doneAt).slice(0, 7) === monthKey) monthRev += t;
+      if (s.quote && s.quote.paid) { paidSum += t; paidCount++; } else { unpaidSum += t; unpaidCount++; }
+    });
+    $('#kpiMonthDone').textContent = monthDone.length;
+    $('#kpiMonthDoneSub').textContent = '전체 완료 ' + comp.length + '건';
+    $('#kpiTotalRevenue').textContent = fmtWon(totalAll);
+    $('#kpiTotalSub').textContent = '이번 달 ' + fmtWon(monthRev);
+    $('#kpiPaid').textContent = fmtWon(paidSum);
+    $('#kpiPaidSub').textContent = paidCount + '건 입금';
+    $('#kpiUnpaid').textContent = fmtWon(unpaidSum);
+    $('#kpiUnpaidSub').textContent = unpaidCount + '건 입금 대기';
+
+    var total = sites.length;
+    var chanHtml = CHANNELS.map(function (ch) {
+      var n = sites.filter(function (s) { return s.channel === ch.key; }).length;
+      return { label: ch.label, n: n, pct: total ? Math.round((n / total) * 100) : 0 };
+    }).sort(function (a, b) { return b.n - a.n; });
+    $('#channelBars').innerHTML = chanHtml.map(function (r) {
+      return '<li class="chan-row">' +
+        '<span class="chan-name">' + esc(r.label) + '</span>' +
+        '<span class="chan-track" role="img" aria-label="' + esc(r.label) + ' ' + r.pct + '%"><span class="chan-fill" style="width:' + r.pct + '%"></span></span>' +
+        '<span class="chan-val">' + r.n + '건 · ' + r.pct + '%</span>' +
+      '</li>';
+    }).join('');
+    $('#channelEmpty').hidden = total !== 0;
+
+    $('#settleList').innerHTML = comp.slice().sort(function (a, b) { return String(b.doneAt).localeCompare(String(a.doneAt)); }).map(function (s) {
+      var c = calcQuote(s.quote);
+      var paid = !!(s.quote && s.quote.paid);
+      var payText = paid ? ('입금 완료' + (s.quote.paidAt ? ' · ' + s.quote.paidAt : '')) : '입금 대기';
+      return '<li class="settle-row">' +
+        '<div class="settle-main"><p class="settle-name">' + esc(s.name || '(이름 없음)') + '</p>' +
+          '<p class="settle-meta">' + esc(s.doneAt) + ' · ' + esc(channelLabel(s.channel)) + ' · ' + esc(c.pr.name) + '</p></div>' +
+        '<div class="settle-amt"><p class="amt">' + fmtWon(c.total) + '</p><p class="pay-badge ' + (paid ? 'pay-paid' : 'pay-unpaid') + '">' + esc(payText) + '</p></div>' +
+        '<button class="btn-tonal btn-sm" type="button" data-act="togglepaid" data-id="' + esc(s.id) + '">' + (paid ? '입금 취소' : '입금 완료로 표시') + '</button>' +
+      '</li>';
+    }).join('');
+    $('#settleEmpty').hidden = comp.length !== 0;
+  }
+
+  $('#settleList').addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button[data-act="togglepaid"]') : null;
+    if (!btn) return;
+    var s = getSite(btn.getAttribute('data-id'));
+    if (!s) return;
+    s.quote = Object.assign({}, s.quote);
+    if (s.quote.paid) {
+      s.quote.paid = false; s.quote.paidAt = '';
+      toast(s.name + '님 입금을 대기로 되돌렸습니다.');
+    } else {
+      s.quote.paid = true; s.quote.paidAt = todayStr();
+      toast(s.name + '님 ' + fmtWon(calcQuote(s.quote).total) + ' 입금 완료로 표시했습니다.');
+    }
+    save();
+    renderAll();
+  });
+
+  function backupData() {
+    var payload = { app: 'houseon-mold-ops', version: 1, exportedAt: new Date().toISOString(), sites: sites };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '하우스온_곰팡이_관리_백업_' + todayStr() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    toast('JSON 백업 파일을 내려받았습니다.');
+  }
+  $('#btnBackup').addEventListener('click', backupData);
+
+  $('#restoreInput').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var parsed = null;
+      try { parsed = JSON.parse(String(reader.result)); } catch (err) { parsed = null; }
+      if (!parsed || !Array.isArray(parsed.sites)) {
+        toast('백업 파일을 읽지 못했습니다. 이 앱에서 내려받은 JSON 파일인지 확인해 주세요.');
+        e.target.value = '';
+        return;
+      }
+      if (!window.confirm('지금 기록 ' + sites.length + '건을 백업 파일의 ' + parsed.sites.length + '건으로 바꿉니다. 계속할까요?')) {
+        e.target.value = '';
+        return;
+      }
+      sites = parsed.sites.map(normalizeSite);
+      save();
+      ui.quoteSiteId = '';
+      ui.careCardId = '';
+      renderAll();
+      fillQuoteForm(null);
+      toast('백업 파일에서 현장 ' + sites.length + '건을 불러왔습니다.');
+      e.target.value = '';
+    };
+    reader.onerror = function () {
+      toast('파일을 읽지 못했습니다. 다시 시도해 주세요.');
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  $('#btnReset').addEventListener('click', function () {
+    if (!window.confirm('모든 현장·견적·사후관리 기록과 사진을 지웁니다. 되돌릴 수 없습니다. 계속할까요?')) return;
+    sites = [];
+    ui.quoteSiteId = '';
+    ui.careCardId = '';
+    ui.siteFilter = 'all';
+    ui.careFilter = 'all';
+    ui.siteQuery = '';
+    ui.siteChannel = 'all';
+    $('#siteSearch').value = '';
+    $('#channelFilter').value = 'all';
+    save();
+    idbClear();
+    renderAll();
+    fillQuoteForm(null);
+    toast('모든 기록을 지웠습니다.');
+  });
+
+  /* ── 전체 렌더 ────────────────────────── */
+  function renderAll() {
+    renderSites();
+    renderQuoteSiteOptions();
+    renderCare();
+    renderRevenue();
+  }
+
+  /* ── 초기화 ───────────────────────────── */
+  $$('.top-tab, .nav-item').forEach(function (b) {
+    b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+  });
+
+  load();
+  renderAll();
+  fillQuoteForm(getSite(ui.quoteSiteId));
+  showTab('sites');
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
