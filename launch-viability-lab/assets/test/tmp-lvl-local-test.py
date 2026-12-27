@@ -35,6 +35,68 @@ def canvas_sig(pg, sel):
 def overflow(pg):
     return pg.evaluate("() => ({sw: document.documentElement.scrollWidth, iw: window.innerWidth, bw: document.body.scrollWidth})")
 
+# ── AI 자동 채점 모킹용 (Gemini API 직접 호출을 가로채 응답) ──
+KEY = 'AIzaSyTESTKEY1234567890abcdef'
+AI_FIXTURE = {
+    'ideaName': 'AI 테스트 사업',
+    'scores': [
+        {'score': 4.2, 'comment': '문제 근거 코멘트'},
+        {'score': 3.8, 'comment': '재무 근거 코멘트'},
+        {'score': 3.6, 'comment': '시장 근거 코멘트'},
+        {'score': 3.1, 'comment': '경쟁 근거 코멘트'},
+        {'score': 4.0, 'comment': '실행 근거 코멘트'},
+        {'score': 3.4, 'comment': '리스크 근거 코멘트'},
+    ],
+    'redFlags': [False, False, True],
+    'panel': {'pct': 44, 'reasons': ['거절 사유 하나', '거절 사유 둘', '거절 사유 셋']},
+    'finance': {'initial': 800000, 'monthlyFixed': 120000, 'price': 39000, 'unitCost': 9000, 'cac': 8000, 'retention': 5, 'units': 20},
+    'leanCanvas': {'problem': 'AI 문제', 'customer': 'AI 고객', 'value': 'AI 가치', 'solution': 'AI 해결', 'channel': 'AI 채널',
+                   'revenue': 'AI 수익', 'cost': 'AI 비용', 'metric': 'AI 지표', 'moat': 'AI 해자', 'firstStep': '오늘 지인 3명에게 의향만 묻는다.'},
+    'experiment': {'assumption': 'As a 공부방 원장, I state that 월 29,000원을 낼 의향이 있다.', 'criterion': '7일 안에 문의 3건이면 수용'},
+    'summary': '냉정한 AI 총평입니다.',
+}
+captured = {'mode': 'ok', 'posts': [], 'gets': [], 'get_status': 200}
+
+def ai_route(route):
+    req = route.request
+    hdr = {'content-type': 'application/json', 'access-control-allow-origin': '*',
+           'access-control-allow-headers': 'content-type,x-goog-api-key', 'access-control-allow-methods': 'POST, GET, OPTIONS'}
+    if req.method == 'OPTIONS':
+        route.fulfill(status=204, headers=hdr); return
+    if req.method == 'GET':
+        captured['gets'].append({'url': req.url, 'key': req.headers.get('x-goog-api-key')})
+        if captured['get_status'] == 200:
+            route.fulfill(status=200, headers=hdr, body=json.dumps({'name': 'models/gemini-2.5-flash'}))
+        else:
+            route.fulfill(status=captured['get_status'], headers=hdr, body=json.dumps({'error': {'message': 'API key not valid'}}))
+        return
+    try:
+        body = json.loads(req.post_data or '{}')
+    except Exception:
+        body = {}
+    captured['posts'].append({'url': req.url, 'key': req.headers.get('x-goog-api-key'), 'body': body})
+    mode = captured['mode']
+    ok_payload = {'candidates': [{'content': {'parts': [{'text': json.dumps(AI_FIXTURE, ensure_ascii=False)}]}, 'finishReason': 'STOP'}]}
+    if mode == 'ok':
+        route.fulfill(status=200, headers=hdr, body=json.dumps(ok_payload, ensure_ascii=False))
+    elif mode == '401':
+        route.fulfill(status=401, headers=hdr, body=json.dumps({'error': {'message': 'API key not valid'}}))
+    elif mode == '429':
+        route.fulfill(status=429, headers=hdr, body=json.dumps({'error': {'message': 'Resource exhausted'}}))
+    elif mode == '400model':
+        if '/gemini-2.5-flash:' in req.url:
+            route.fulfill(status=400, headers=hdr, body=json.dumps({'error': {'message': 'models/gemini-2.5-flash is not supported for generateContent'}}))
+        else:
+            route.fulfill(status=200, headers=hdr, body=json.dumps(ok_payload, ensure_ascii=False))
+    elif mode == 'badjson':
+        route.fulfill(status=200, headers=hdr, body=json.dumps({'candidates': [{'content': {'parts': [{'text': '이건 JSON이 아닙니다'}]}, 'finishReason': 'STOP'}]}, ensure_ascii=False))
+    elif mode == 'blocked':
+        route.fulfill(status=200, headers=hdr, body=json.dumps({'promptFeedback': {'blockReason': 'SAFETY'}}))
+    elif mode == 'network':
+        route.abort('failed')
+    else:
+        route.fulfill(status=200, headers=hdr, body=json.dumps(ok_payload, ensure_ascii=False))
+
 srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(PORT), '--bind', '127.0.0.1'], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1.0)
 try:
@@ -45,9 +107,17 @@ try:
         pg = ctx.new_page()
         errs = []
         reqs = []
-        pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
+        def on_console(m):
+            if m.type != 'error':
+                return
+            loc = m.location.get('url', '') if isinstance(m.location, dict) else ''
+            if m.text.startswith('Failed to load resource') and loc.startswith('https://generativelanguage.googleapis.com/'):
+                return  # 의도적으로 모킹한 Gemini 오류 응답
+            errs.append(m.text)
+        pg.on('console', on_console)
         pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e)))
         pg.on('request', lambda r: reqs.append(r.url))
+        pg.route('https://generativelanguage.googleapis.com/**', ai_route)
         pg.goto(BASE, wait_until='networkidle'); pg.wait_for_timeout(500)
 
         # ── 1. 초기 로드·프리셋 1 ──
@@ -335,6 +405,164 @@ try:
         pg.click('#saveIdeaBtn'); pg.wait_for_timeout(200)
         check('save empty name error', '이름을 먼저' in txt(pg, '#saveNote') and 'is-bad' in (pg.get_attribute('#saveNote', 'class') or ''), txt(pg, '#saveNote'))
 
+        # ── 11.5 AI 자동 채점 (Gemini 모킹·오류·데모·키 저장/삭제) ──
+        check('ai no call before use', len(captured['posts']) == 0 and len(captured['gets']) == 0, str(len(captured['posts'])) + '/' + str(len(captured['gets'])))
+        check('ai card visible', pg.is_visible('#t-ai') and pg.is_visible('#aiRunBtn'))
+        check('ai no key state', '아직 없어요' in txt(pg, '#aiKeyState'), txt(pg, '#aiKeyState')[:60])
+        check('ai demo btn visible & label', pg.is_visible('#aiDemoBtn') and '데모 자동 채점(규칙 기반 키워드 분석)' in txt(pg, '#aiDemoBtn'), txt(pg, '#aiDemoBtn'))
+        check('ai dim notes hidden initially', pg.get_attribute('#dimAi0', 'hidden') is not None)
+        pg.click('#aiRunBtn'); pg.wait_for_timeout(200)
+        check('ai empty line error', '먼저 적어 주세요' in txt(pg, '#aiStatus') and 'is-bad' in (pg.get_attribute('#aiStatus', 'class') or ''), txt(pg, '#aiStatus'))
+        check('ai empty no call', len(captured['posts']) == 0)
+        pg.fill('#aiIdea', '짧음'); pg.click('#aiRunBtn'); pg.wait_for_timeout(200)
+        check('ai short line error', '너무 짧습니다' in txt(pg, '#aiStatus'), txt(pg, '#aiStatus'))
+        # 키 없이 입력 후 AI 버튼 → 설정 모달
+        pg.fill('#aiIdea', '군포 아파트 입주민에게 베란다 곰팡이 제거·코팅을 사진 견적 후 25만 원에 시공한다')
+        pg.click('#aiRunBtn'); pg.wait_for_timeout(300)
+        check('ai no key opens dialog', pg.evaluate("() => document.getElementById('keyDialog').open") is True)
+        check('ai no key dialog note', '키를 먼저 저장' in txt(pg, '#keyNote'), txt(pg, '#keyNote'))
+        check('ai dialog privacy note', '입력한 키와 아이디어는 서버에 저장되지 않고 브라우저에서 Google Gemini API로만 직접 전송됩니다' in txt(pg, '.key-privacy'), txt(pg, '.key-privacy'))
+        check('key input password type', pg.get_attribute('#keyInput', 'type') == 'password')
+        check('key saved state none', '저장된 키 없음' in txt(pg, '#keySavedState'), txt(pg, '#keySavedState'))
+        check('key delete hidden when none', pg.get_attribute('#keyDeleteBtn', 'hidden') is not None)
+        pg.fill('#keyInput', KEY)
+        pg.click('#keyEye'); pg.wait_for_timeout(100)
+        check('key eye shows text', pg.get_attribute('#keyInput', 'type') == 'text' and txt(pg, '#keyEye') == '숨기기' and pg.get_attribute('#keyEye', 'aria-pressed') == 'true')
+        pg.click('#keyEye'); pg.wait_for_timeout(100)
+        check('key eye hides again', pg.get_attribute('#keyInput', 'type') == 'password' and txt(pg, '#keyEye') == '보기')
+        pg.fill('#keyInput', 'AIza123'); pg.click('#keySaveBtn'); pg.wait_for_timeout(150)
+        check('key short save error', '올바르지 않습니다' in txt(pg, '#keyNote') and 'is-bad' in (pg.get_attribute('#keyNote', 'class') or ''), txt(pg, '#keyNote'))
+        check('key short not stored', pg.evaluate("() => localStorage.getItem('launch-viability-lab.gemini-key.v1')") is None)
+        pg.fill('#keyInput', KEY); pg.click('#keySaveBtn'); pg.wait_for_timeout(250)
+        check('key stored in localStorage', pg.evaluate("() => localStorage.getItem('launch-viability-lab.gemini-key.v1')") == KEY)
+        check('key input cleared after save', pg.input_value('#keyInput') == '')
+        check('key save note ok', '이 브라우저에 저장했습니다' in txt(pg, '#keyNote'), txt(pg, '#keyNote'))
+        check('key saved state masked', '••••cdef' in txt(pg, '#keySavedState') and KEY not in txt(pg, '#keySavedState'), txt(pg, '#keySavedState'))
+        check('key delete btn visible after save', pg.get_attribute('#keyDeleteBtn', 'hidden') is None)
+        check('key save btn label change', '키 바꾸기' in txt(pg, '#keySaveBtn'), txt(pg, '#keySaveBtn'))
+        check('key btn has-key class', 'has-key' in (pg.get_attribute('#keyBtn', 'class') or ''))
+        captured['get_status'] = 200
+        pg.click('#keyTestBtn'); pg.wait_for_timeout(400)
+        check('key test success note', '연결 성공' in txt(pg, '#keyNote') and 'gemini-2.5-flash' in txt(pg, '#keyNote'), txt(pg, '#keyNote'))
+        check('key test GET called with key', len(captured['gets']) == 1 and captured['gets'][0]['key'] == KEY and captured['gets'][0]['url'].endswith('/models/gemini-2.5-flash'), str(captured['gets'])[:100])
+        captured['get_status'] = 401
+        pg.click('#keyTestBtn'); pg.wait_for_timeout(400)
+        check('key test 401 note', '연결 실패' in txt(pg, '#keyNote') and 'API 키가 올바르지 않거나' in txt(pg, '#keyNote'), txt(pg, '#keyNote'))
+        pg.select_option('#keyModel', 'gemini-2.5-flash-lite'); pg.wait_for_timeout(200)
+        check('model select stored', pg.evaluate("() => localStorage.getItem('launch-viability-lab.gemini-model.v1')") == 'gemini-2.5-flash-lite')
+        check('model change note', 'gemini-2.5-flash-lite' in txt(pg, '#keyNote'), txt(pg, '#keyNote'))
+        pg.select_option('#keyModel', 'gemini-2.5-flash'); pg.wait_for_timeout(200)
+        pg.click('#keyClose'); pg.wait_for_timeout(200)
+        check('key dialog closes', pg.evaluate("() => document.getElementById('keyDialog').open") is False)
+        check('ai key state saved & demo hidden', ('••••cdef' in txt(pg, '#aiKeyState')) and pg.get_attribute('#aiDemoBtn', 'hidden') is not None, txt(pg, '#aiKeyState')[:80])
+        # ── AI 자동 채점 모킹 성공 ──
+        captured['mode'] = 'ok'; captured['posts'].clear()
+        pg.evaluate("""() => { window.__aiLog=[]; const s=document.getElementById('aiStatus'); const btn=document.getElementById('aiRunBtn'); const rec=()=>window.__aiLog.push({t:s.textContent, cls:s.className, hid:s.hidden, busy:btn.getAttribute('aria-busy'), dis:btn.disabled, bt:btn.textContent}); new MutationObserver(rec).observe(s,{childList:true,characterData:true,subtree:true,attributes:true}); new MutationObserver(rec).observe(btn,{childList:true,characterData:true,subtree:true,attributes:true}); }""")
+        pg.click('#aiRunBtn'); pg.wait_for_timeout(700)
+        check('ai request 1 post', len(captured['posts']) == 1, str(len(captured['posts'])))
+        post = captured['posts'][0] if captured['posts'] else {'url': '', 'key': '', 'body': {}}
+        check('ai endpoint model', post['url'].endswith('/models/gemini-2.5-flash:generateContent'), post['url'])
+        check('ai header key', post['key'] == KEY, str(post['key']))
+        body = post['body']
+        check('ai responseMimeType json', body.get('generationConfig', {}).get('responseMimeType') == 'application/json', str(body.get('generationConfig')))
+        check('ai thinking off', body.get('generationConfig', {}).get('thinkingConfig', {}).get('thinkingBudget') == 0)
+        sys_txt = ''.join(p.get('text', '') for p in body.get('system_instruction', {}).get('parts', []))
+        check('ai founder-skill prompt', 'founder-skill' in sys_txt and '레드플래그' in sys_txt and 'JSON' in sys_txt)
+        user_txt = ''.join(p.get('text', '') for p in body.get('contents', [{}])[0].get('parts', []))
+        check('ai prompt includes line', '베란다 곰팡이 제거' in user_txt and '25만 원' in user_txt, user_txt[:120])
+        log = pg.evaluate("() => window.__aiLog")
+        check('ai loading state observed', any(('채점하는 중' in (x.get('t') or '')) and x.get('dis') is True and x.get('busy') == 'true' for x in log), str(log[:4])[:200])
+        check('ai button label restored', txt(pg, '#aiRunBtn') == '🤖 AI 자동 채점' and pg.evaluate("() => document.getElementById('aiRunBtn').disabled") is False)
+        check('ai success status', 'is-ok' in (pg.get_attribute('#aiStatus', 'class') or '') and 'AI 자동 채점 완료 (gemini-2.5-flash)' in txt(pg, '#aiStatus') and '냉정한 AI 총평입니다.' in txt(pg, '#aiStatus'), txt(pg, '#aiStatus')[:160])
+        check('ai scores applied', pg.input_value('#score0') == '4.2' and txt(pg, '#scoreVal0') == '4.2' and pg.input_value('#score1') == '3.8' and pg.input_value('#score3') == '3.1' and pg.input_value('#score5') == '3.4')
+        check('ai weighted 3.76', txt(pg, '#weightedScore') == '3.76 / 5', txt(pg, '#weightedScore'))
+        check('ai board 7.5', txt(pg, '#boardScore') == '7.5 / 10', txt(pg, '#boardScore'))
+        check('ai red flag applied', pg.is_checked('#flag2') and not pg.is_checked('#flag0') and not pg.is_checked('#flag1'))
+        check('ai forced verdict', txt(pg, '#sixVerdict') == 'NO-GO (보류)' and txt(pg, '#boardVerdict') == 'Not yet' and pg.get_attribute('#flagBanner', 'hidden') is None, txt(pg, '#sixVerdict') + ' ' + txt(pg, '#boardVerdict'))
+        check('ai panel pct 44', txt(pg, '#panelPct') == '44%' and pg.input_value('#panelPctInput') == '44', txt(pg, '#panelPct'))
+        check('ai reasons applied', [pg.input_value('#reason%d' % i) for i in range(3)] == ['거절 사유 하나', '거절 사유 둘', '거절 사유 셋'])
+        check('ai override note ai', 'AI가 제시한 비율' in txt(pg, '#panelOverrideNote'), txt(pg, '#panelOverrideNote'))
+        check('ai dim notes all 6', all(pg.get_attribute('#dimAi%d' % i, 'hidden') is None for i in range(6)))
+        check('ai dim note text', txt(pg, '#dimAi0') == 'AI 근거 · 문제 근거 코멘트' and txt(pg, '#dimAi3') == 'AI 근거 · 경쟁 근거 코멘트', txt(pg, '#dimAi0'))
+        check('ai finance inputs', [pg.input_value(s) for s in ['#finInitial', '#finFixed', '#finPrice', '#finUnitCost', '#finCac', '#finRetention', '#finUnits']] == ['800000', '120000', '39000', '9000', '8000', '5', '20'])
+        check('ai finance computed', txt(pg, '#finContrib') == '30,000원' and txt(pg, '#finBep') == '6건' and txt(pg, '#finPayback') == '2.5개월' and txt(pg, '#finLtvCac') == '18.8 : 1', ' '.join(txt(pg, s) for s in ['#finContrib', '#finBep', '#finPayback', '#finLtvCac']))
+        check('ai ideaName filled', pg.input_value('#ideaName') == 'AI 테스트 사업', pg.input_value('#ideaName'))
+        check('ai preset cleared', pg.get_attribute('#presetNote', 'hidden') is not None and pg.evaluate("() => document.querySelectorAll('.preset-btn.is-active').length") == 0)
+        check('ai canvas applied', all(pg.input_value('#lc' + k) == 'AI ' + v for k, v in [('Problem', '문제'), ('Customer', '고객'), ('Value', '가치'), ('Solution', '해결'), ('Channel', '채널'), ('Revenue', '수익'), ('Cost', '비용'), ('Metric', '지표'), ('Moat', '해자')]))
+        check('ai experiment applied', pg.input_value('#expAssumption') == 'As a 공부방 원장, I state that 월 29,000원을 낼 의향이 있다.' and pg.input_value('#expCriterion') == '7일 안에 문의 3건이면 수용', pg.input_value('#expAssumption'))
+        check('ai first step applied', pg.input_value('#expDesign') == '오늘 해볼 0원 실험: 오늘 지인 3명에게 의향만 묻는다.' and pg.evaluate("() => document.querySelector('#expChecklist .check-text').textContent") == '오늘 지인 3명에게 의향만 묻는다.')
+        check('ai exp progress 2/5', '2/5' in txt(pg, '#expProgress'), txt(pg, '#expProgress'))
+        pg.click('[data-tab="canvas"]'); pg.wait_for_timeout(300)
+        rep = txt(pg, '#reportPreview')
+        check('ai report notes', 'AI 채점 근거 (Gemini gemini-2.5-flash)' in rep and 'AI 총평: 냉정한 AI 총평입니다.' in rep and '문제 근거 코멘트' in rep, rep[:260])
+        pg.click('[data-tab="score"]'); pg.wait_for_timeout(200)
+        store_raw = pg.evaluate("() => localStorage.getItem('launch-viability-lab.v1') || ''")
+        check('key never in app store', KEY not in store_raw and '"mode":"gemini"' in store_raw.replace(' ', ''), store_raw[:80])
+        pg.reload(wait_until='networkidle'); pg.wait_for_timeout(500)
+        check('ai reload keeps scores', pg.input_value('#score0') == '4.2' and txt(pg, '#weightedScore') == '3.76 / 5')
+        check('ai reload keeps notes', pg.get_attribute('#dimAi0', 'hidden') is None and txt(pg, '#dimAi0') == 'AI 근거 · 문제 근거 코멘트')
+        check('ai reload keeps line & key', pg.input_value('#aiIdea').startswith('군포 아파트 입주민') and '••••cdef' in txt(pg, '#aiKeyState'))
+        check('ai reload status hidden', pg.get_attribute('#aiStatus', 'hidden') is not None)
+        # ── 오류 처리: 기존 값 유지 + 한국어 안내 ──
+        captured['mode'] = '401'; captured['posts'].clear()
+        pg.click('#aiRunBtn'); pg.wait_for_timeout(500)
+        check('ai 401 error status', 'is-bad' in (pg.get_attribute('#aiStatus', 'class') or '') and 'API 키가 올바르지 않거나' in txt(pg, '#aiStatus') and '기존 화면 값은 그대로 두었습니다' in txt(pg, '#aiStatus'), txt(pg, '#aiStatus'))
+        check('ai 401 keeps values', txt(pg, '#weightedScore') == '3.76 / 5' and pg.input_value('#score0') == '4.2' and txt(pg, '#panelPct') == '44%' and pg.input_value('#lcProblem') == 'AI 문제')
+        captured['mode'] = '429'; pg.click('#aiRunBtn'); pg.wait_for_timeout(500)
+        check('ai 429 error status', '무료 사용량 한도' in txt(pg, '#aiStatus') and '기존 화면 값은 그대로 두었습니다' in txt(pg, '#aiStatus'), txt(pg, '#aiStatus'))
+        captured['mode'] = '400model'; captured['posts'].clear()
+        pg.click('#aiRunBtn'); pg.wait_for_timeout(700)
+        check('ai 400 model fallback tried 2 models', len(captured['posts']) == 2 and 'gemini-2.5-flash-lite' in captured['posts'][1]['url'], str([p['url'][-40:] for p in captured['posts']]))
+        check('ai 400 fallback success', 'is-ok' in (pg.get_attribute('#aiStatus', 'class') or '') and 'gemini-2.5-flash-lite' in txt(pg, '#aiStatus'), txt(pg, '#aiStatus')[:120])
+        check('ai fallback keeps values', txt(pg, '#weightedScore') == '3.76 / 5')
+        captured['mode'] = 'badjson'; pg.click('#aiRunBtn'); pg.wait_for_timeout(500)
+        check('ai bad json error', 'JSON으로 읽지 못했습니다' in txt(pg, '#aiStatus') and 'is-bad' in (pg.get_attribute('#aiStatus', 'class') or ''), txt(pg, '#aiStatus'))
+        captured['mode'] = 'blocked'; pg.click('#aiRunBtn'); pg.wait_for_timeout(500)
+        check('ai blocked error', '채점하지 못했습니다' in txt(pg, '#aiStatus') and txt(pg, '#weightedScore') == '3.76 / 5', txt(pg, '#aiStatus'))
+        captured['mode'] = 'network'; pg.click('#aiRunBtn'); pg.wait_for_timeout(500)
+        check('ai network error', '네트워크에 연결하지 못했습니다' in txt(pg, '#aiStatus') and '기존 화면 값은 그대로 두었습니다' in txt(pg, '#aiStatus') and txt(pg, '#weightedScore') == '3.76 / 5', txt(pg, '#aiStatus'))
+        check('ai error button restored', txt(pg, '#aiRunBtn') == '🤖 AI 자동 채점' and pg.evaluate("() => document.getElementById('aiRunBtn').disabled") is False)
+        # ── 키 삭제 & 데모 자동 채점(키 없이) ──
+        pg.click('#aiKeyOpenBtn'); pg.wait_for_timeout(250)
+        check('ai key btn opens dialog', pg.evaluate("() => document.getElementById('keyDialog').open") is True)
+        pg.click('#keyDeleteBtn'); pg.wait_for_timeout(250)
+        check('key deleted storage', pg.evaluate("() => localStorage.getItem('launch-viability-lab.gemini-key.v1')") is None)
+        check('key delete note', '삭제했습니다' in txt(pg, '#keyNote'), txt(pg, '#keyNote'))
+        check('key delete UI reset', '저장된 키 없음' in txt(pg, '#keySavedState') and pg.get_attribute('#keyDeleteBtn', 'hidden') is not None and 'has-key' not in (pg.get_attribute('#keyBtn', 'class') or ''))
+        pg.click('#keyClose'); pg.wait_for_timeout(200)
+        check('ai state after delete demo visible', pg.is_visible('#aiDemoBtn') and '아직 없어요' in txt(pg, '#aiKeyState'))
+        pg.once('dialog', lambda x: x.accept()); pg.click('#newIdeaBtn'); pg.wait_for_timeout(300)
+        check('demo start blank', pg.input_value('#ideaName') == '' and txt(pg, '#weightedScore') == '3.00 / 5')
+        pg.fill('#aiIdea', '군포 아파트 입주민에게 베란다 곰팡이 제거·코팅을 사진 견적 후 25만 원에 시공한다')
+        posts_before = len(captured['posts']); gets_before = len(captured['gets'])
+        pg.click('#aiDemoBtn'); pg.wait_for_timeout(400)
+        check('demo makes no network call', len(captured['posts']) == posts_before and len(captured['gets']) == gets_before)
+        check('demo status warn', 'is-warn' in (pg.get_attribute('#aiStatus', 'class') or '') and '데모 자동 채점(규칙 기반 키워드 분석) 완료' in txt(pg, '#aiStatus'), txt(pg, '#aiStatus')[:120])
+        check('demo clean weighted 3.74', txt(pg, '#weightedScore') == '3.74 / 5', txt(pg, '#weightedScore'))
+        check('demo board 7.5', txt(pg, '#boardScore') == '7.5 / 10', txt(pg, '#boardScore'))
+        check('demo panel 33%', txt(pg, '#panelPct') == '33%', txt(pg, '#panelPct'))
+        check('demo no flags', not pg.is_checked('#flag0') and not pg.is_checked('#flag1') and not pg.is_checked('#flag2'))
+        check('demo finance clean', [pg.input_value(s) for s in ['#finInitial', '#finFixed', '#finPrice', '#finUnitCost', '#finCac', '#finRetention', '#finUnits']] == ['1500000', '300000', '250000', '60000', '25000', '1', '4'], str([pg.input_value(s) for s in ['#finInitial', '#finPrice', '#finUnitCost', '#finUnits']]))
+        check('demo canvas line embedded', '베란다 곰팡이 제거' in pg.input_value('#lcProblem') and '25만원' in pg.input_value('#lcRevenue'), pg.input_value('#lcRevenue'))
+        check('demo first step', '오늘 당근 동네 소식에' in pg.input_value('#expDesign') and pg.input_value('#expCriterion').startswith('48시간 안에'))
+        check('demo ideaName from line', pg.input_value('#ideaName').startswith('군포 아파트 입주민에게'), pg.input_value('#ideaName'))
+        check('demo dim notes', all(pg.get_attribute('#dimAi%d' % i, 'hidden') is None for i in range(6)) and '보수적으로' in txt(pg, '#dimAi0'))
+        check('demo report mode', 'AI 채점 근거 (데모 규칙 기반)' in txt(pg, '#reportPreview'))
+        pg.fill('#aiIdea', '동물병원에 체온 마이크로칩을 수출 인증 준비 중이고 12만 원에 판매한다')
+        pg.click('#aiDemoBtn'); pg.wait_for_timeout(400)
+        check('demo commerce flags', pg.is_checked('#flag0') and pg.is_checked('#flag1') and not pg.is_checked('#flag2'))
+        check('demo commerce price 120000', pg.input_value('#finPrice') == '120000' and pg.input_value('#finInitial') == '12000000', pg.input_value('#finPrice') + '/' + pg.input_value('#finInitial'))
+        check('demo legal score 2.2', pg.input_value('#score5') == '2.2', pg.input_value('#score5'))
+        check('demo legal note', '인증' in txt(pg, '#dimAi5'), txt(pg, '#dimAi5'))
+        pg.once('dialog', lambda x: x.accept()); pg.click('#newIdeaBtn'); pg.wait_for_timeout(250)
+        pg.fill('#aiIdea', '공부방 원장에게 AI 학습 리포트를 월 29,000원에 구독으로 판매한다')
+        pg.click('#aiRunBtn'); pg.wait_for_timeout(250)
+        check('ai no key opens dialog again', pg.evaluate("() => document.getElementById('keyDialog').open") is True)
+        pg.click('#keyDemoBtn'); pg.wait_for_timeout(400)
+        check('dialog demo closes & runs', pg.evaluate("() => document.getElementById('keyDialog').open") is False and 'is-warn' in (pg.get_attribute('#aiStatus', 'class') or '') and '데모 자동 채점' in txt(pg, '#aiStatus'))
+        check('dialog demo edu category', '학습·교육·코칭' in txt(pg, '#aiStatus') and pg.input_value('#finPrice') == '29000', pg.input_value('#finPrice'))
+        check('keyless preset still works', (pg.click('[data-preset="mold"]'), pg.wait_for_timeout(250), txt(pg, '#weightedScore') == '4.04 / 5' and pg.get_attribute('#aiStatus', 'hidden') is not None and pg.get_attribute('#dimAi0', 'hidden') is not None)[-1])
+
         # ── 12. 반응형 넘침·터치 타깃 ──
         pg.click('[data-preset="mold"]'); pg.wait_for_timeout(200)
         widths = [1440, 1024, 768, 390, 320]
@@ -398,7 +626,7 @@ try:
         check('service worker active', sw_state['state'] == 'activated', str(sw_state))
         check('sw scope', sw_state['scope'].endswith('/launch-viability-lab/'), sw_state['scope'])
         cache_keys = pg.evaluate("async () => await caches.keys()")
-        check('cache launch-viability-lab-v1', any(k == 'launch-viability-lab-v1' for k in cache_keys), str(cache_keys))
+        check('cache launch-viability-lab-v2', any(k == 'launch-viability-lab-v2' for k in cache_keys), str(cache_keys))
         man = pg.evaluate("async () => { const r = await fetch('./manifest.json'); return await r.json(); }")
         check('manifest name', '사업 냉정 검증 스튜디오' in man.get('name', ''))
         check('manifest icons 4', len(man.get('icons', [])) == 4)
@@ -413,8 +641,10 @@ try:
 
         # ── 14. 콘솔·외부 요청 ──
         check('no console errors', len(errs) == 0, str(errs[:5]))
-        ext = [u for u in reqs if not u.startswith(f'http://127.0.0.1:{PORT}/')]
+        ext = [u for u in reqs if not u.startswith(f'http://127.0.0.1:{PORT}/') and not u.startswith('https://generativelanguage.googleapis.com/')]
         check('no external requests', len(ext) == 0, str(ext[:5]))
+        ext_other = [u for u in reqs if u.startswith('http') and not u.startswith(f'http://127.0.0.1:{PORT}/') and not u.startswith('https://generativelanguage.googleapis.com/')]
+        check('only mocked gemini domain external', len(ext_other) == 0, str(ext_other[:5]))
         ext_dark = [e for e in dctx_errs]
         check('no dark ctx errors', len(ext_dark) == 0, str(ext_dark))
 

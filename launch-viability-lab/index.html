@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#F7F8FA">
 <meta name="color-scheme" content="light">
-<meta name="description" content="사업 아이디어를 6차원 가중 채점(문제-해결·재무·시장·차별화·실행·법적 리스크)과 이사회 점수(10점)·가상 고객 패널 10인으로 냉정하게 판정하고, 단위경제·손익분기·투자 회수 개월·LTV:CAC, 9칸 린 캔버스와 0원 검증 실험까지 정리하는 무료 웹앱입니다.">
-<meta name="app-version" content="v1.0">
+<meta name="description" content="사업 아이디어를 한 줄로 적으면 무료 Gemini AI 자동 채점으로 6차원 점수·근거와 이사회 점수(10점)·가상 고객 패널 10인·재무 숫자·9칸 린 캔버스를 채우고, 손익분기·투자 회수·LTV:CAC·0원 검증 실험까지 정리하는 무료 웹앱입니다. API 키 없이도 프리셋·계산기가 그대로 동작합니다.">
+<meta name="app-version" content="v1.1">
 <title>사업 냉정 검증 스튜디오 · GO/NO-GO 판정·이사회 점수·손익분기 계산기</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
@@ -130,8 +130,19 @@ body.modal-open{ overflow: hidden; }
   font-size: 14px; font-weight: 700; color: var(--navy-2); text-decoration: underline;
   text-underline-offset: 3px; white-space: nowrap;
 }
+.appbar-tools{ margin-left: auto; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.key-btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  width: 44px; min-height: 44px; padding: 0; flex-shrink: 0;
+  border-radius: 12px; border: 1px solid #9AA8BD; background: var(--surface); color: var(--navy);
+  font-size: 13px; font-weight: 800; white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.key-btn:active{ transform: scale(.97); }
+.key-btn.has-key{ background: var(--green-tint); border-color: #6EE7B7; color: var(--green-deep); }
+.key-btn-label{ display: none; }
 .install-btn{
-  margin-left: auto; flex-shrink: 0;
+  flex-shrink: 0;
   display: inline-flex; align-items: center; gap: 4px;
   min-height: 44px; padding: 0 12px; border-radius: 12px;
   border: 1px solid #9AA8BD; background: var(--navy-tint); color: var(--navy);
@@ -213,6 +224,8 @@ main{
   transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms var(--ease-out);
 }
 .btn:active{ transform: scale(.97); }
+.btn:disabled{ opacity: .55; cursor: not-allowed; }
+.btn:disabled:active{ transform: none; }
 .btn-primary{ background: var(--navy); color: #fff; }
 .btn-quiet{ background: var(--surface-2); color: var(--ink); }
 .btn-ghost{ background: transparent; color: var(--navy-2); text-decoration: underline; text-underline-offset: 3px; }
@@ -527,11 +540,54 @@ main{
 }
 .foot a{ display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--navy-2); text-decoration: underline; text-underline-offset: 3px; }
 
+/* ── AI 자동 채점 ────────────────────────── */
+.ai-actions{ margin-top: 14px; }
+.ai-actions .btn{ min-height: 48px; }
+.ai-key-state{
+  margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+  background: var(--navy-tint); color: var(--navy);
+  font-size: 13.5px; font-weight: 600; line-height: 1.5; text-wrap: pretty;
+}
+.ai-key-state.is-ready{ background: var(--green-tint); color: var(--green-deep); }
+.ai-status{
+  margin-top: 10px; padding: 12px 14px; border-radius: 12px;
+  background: var(--surface-2); color: var(--ink);
+  font-size: 14px; font-weight: 600; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; text-wrap: pretty;
+}
+.ai-status.is-ok{ background: var(--green-tint); color: var(--green-deep); }
+.ai-status.is-warn{ background: var(--amber-tint); color: var(--amber-deep); }
+.ai-status.is-bad{ background: var(--red-tint); color: var(--red-deep); }
+.dim-ai{
+  margin-top: 6px; padding: 6px 10px; border-radius: 10px;
+  background: var(--surface-2); color: var(--ink-2);
+  font-size: 13px; font-weight: 600; line-height: 1.5; text-wrap: pretty;
+}
+
+/* ── API 키 설정 다이얼로그 ──────────────── */
+.dlg-body .key-privacy{
+  padding: 10px 12px; border-radius: 12px; background: var(--navy-tint); color: var(--navy);
+  font-size: 13.5px; font-weight: 700; line-height: 1.55;
+}
+.key-input-row{ display: flex; gap: 8px; align-items: stretch; }
+.key-input-row .input{ flex: 1; min-width: 0; }
+.key-eye{ flex-shrink: 0; min-width: 68px; }
+.dlg-body .key-saved{ margin-top: 14px; font-size: 13.5px; font-weight: 700; line-height: 1.5; color: var(--ink-2); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.dlg-body .key-fine{ margin-top: 14px; font-size: 13px; line-height: 1.6; color: var(--ink-3); text-wrap: pretty; }
+.dlg-body .save-note{ margin-top: 12px; font-size: 13.5px; font-weight: 700; line-height: 1.5; color: var(--green-deep); }
+.dlg-body .save-note.is-bad{ color: var(--red-deep); }
+.key-link{
+  display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px;
+  font-size: 13.5px; font-weight: 700; color: var(--green-deep);
+  text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere;
+}
+
 /* ── 반응형 ──────────────────────────────── */
 @media (min-width: 560px){
   .brand-name-full{ display: inline; }
   .brand-name-short{ display: none; }
   .brand{ font-size: 16px; }
+  .key-btn{ width: auto; padding: 0 12px; }
+  .key-btn-label{ display: inline; }
   .card{ padding: 24px 24px 22px; }
   .preset-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stat-row{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -546,7 +602,7 @@ main{
 }
 @media (min-width: 1024px){
   .topnav{ display: flex; }
-  .install-btn{ margin-left: 8px; }
+  .appbar-tools{ margin-left: 8px; }
   .tabbar{ display: none; }
   main{ padding-bottom: 40px; }
   .cols{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
@@ -557,6 +613,7 @@ main{
 }
 @media (max-width: 520px){
   .row-actions .btn{ flex: 1 1 100%; }
+  .dlg-body .key-actions .btn{ flex: 1 1 auto; }
   .vh-v{ font-size: 21px; }
   .verdict-v{ font-size: 18px; }
   .banner-title{ font-size: 17px; }
@@ -584,13 +641,15 @@ main{
   .nav-item.is-active:hover{ color: #fff; }
   .tab:hover{ color: var(--navy); }
   .install-btn:hover{ background: #D5DEEA; }
+  .key-btn:hover{ background: var(--surface-2); }
+  .key-btn.has-key:hover{ background: var(--green-tint-2); }
   .paper a:hover, .oss a:hover, .foot a:hover, .appbar-intro:hover{ color: var(--green-strong); }
   .check-item:hover{ background: #FAFBFC; }
 }
 @media (prefers-reduced-motion: reduce){
   .skip{ transition-property: top; }
-  .btn, .pill-btn, .nav-item, .tab, .preset-btn, .install-btn, .check-item input{ transition-property: background-color, color, border-color; }
-  .btn:active, .pill-btn:active, .nav-item:active, .tab:active, .preset-btn:active, .install-btn:active{ transform: none; }
+  .btn, .pill-btn, .nav-item, .tab, .preset-btn, .install-btn, .key-btn, .check-item input{ transition-property: background-color, color, border-color; }
+  .btn:active, .pill-btn:active, .nav-item:active, .tab:active, .preset-btn:active, .install-btn:active, .key-btn:active{ transform: none; }
   .meter-fill{ transition: none; }
   .dlg[open]{ animation: none; }
 }
@@ -620,8 +679,14 @@ main{
       <button class="nav-item" type="button" data-tab="canvas">실험·캔버스</button>
       <button class="nav-item" type="button" data-tab="guide">근거·가이드</button>
     </nav>
-    <a class="appbar-intro" href="./intro.html">소개</a>
-    <button class="install-btn" type="button" id="installBtn" aria-label="앱 설치">📲 앱 설치</button>
+    <div class="appbar-tools">
+      <a class="appbar-intro" href="./intro.html">소개</a>
+      <button class="key-btn" type="button" id="keyBtn" aria-label="Gemini API 키 설정">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="key-btn-label">API 키</span>
+      </button>
+      <button class="install-btn" type="button" id="installBtn" aria-label="앱 설치">📲 앱 설치</button>
+    </div>
   </div>
 </header>
 
@@ -636,6 +701,25 @@ main{
 
     <div class="cols">
       <div class="col">
+
+        <section class="card card-ai" aria-labelledby="t-ai">
+          <div class="card-head-row">
+            <h2 class="card-title" id="t-ai">🤖 AI 자동 채점</h2>
+            <button class="btn btn-quiet btn-sm" type="button" id="aiKeyOpenBtn">⚙️ API 키</button>
+          </div>
+          <p class="card-note">아이디어를 한 줄로 적으면 Gemini가 6차원 점수와 근거, 레드플래그, 고객 패널 의향·거절 사유, 현실적인 재무 숫자, 9칸 린 캔버스와 오늘 해볼 0원 실험까지 한 번에 채워 줍니다.</p>
+          <div class="field field-gap">
+            <label class="field-label" for="aiIdea">아이디어 한 줄 설명 (누구에게 무엇을 얼마에 파는지)</label>
+            <textarea class="textarea textarea-sm" id="aiIdea" rows="2" maxlength="300" placeholder="예: 군포 아파트 입주민에게 베란다 곰팡이 제거·코팅을 사진 견적 후 25만 원에 시공한다" aria-describedby="aiIdeaHint"></textarea>
+            <p class="field-hint" id="aiIdeaHint">고객·제공 가치·가격을 넣을수록 정확해집니다. 입력한 설명은 이 브라우저에만 저장됩니다.</p>
+          </div>
+          <div class="row-actions ai-actions">
+            <button class="btn btn-primary" type="button" id="aiRunBtn">🤖 AI 자동 채점</button>
+            <button class="btn btn-quiet" type="button" id="aiDemoBtn" hidden>키가 아직 없어요 · 데모 자동 채점(규칙 기반 키워드 분석)으로 채워보기</button>
+          </div>
+          <p class="ai-key-state" id="aiKeyState"></p>
+          <div class="ai-status" id="aiStatus" role="status" aria-live="polite" hidden></div>
+        </section>
 
         <section class="card" aria-labelledby="t-preset">
           <h2 class="card-title" id="t-preset">원클릭 실전 프리셋</h2>
@@ -666,6 +750,7 @@ main{
               <p class="dim-hint" id="dimHint0">창업자 착각과 고객의 진짜 고통을 가릅니다. 고객이 직접 돈을 낼 만큼 아픈 문제인가요? (김재현·남정민, 2018)</p>
               <input class="range-full" type="range" id="score0" min="1" max="5" step="0.1" value="4.4" aria-describedby="dimHint0">
               <div class="dim-scale"><span>1 창업자만의 착각</span><span>5 고객이 먼저 찾는 고통</span></div>
+              <p class="dim-ai" id="dimAi0" hidden></p>
             </div>
             <div class="dim">
               <div class="dim-head">
@@ -675,6 +760,7 @@ main{
               <p class="dim-hint" id="dimHint1">선투입 비용, 마진, 회수 속도를 봅니다. 지금 가진 현금으로 버티며 시작할 수 있는가요?</p>
               <input class="range-full" type="range" id="score1" min="1" max="5" step="0.1" value="4.2" aria-describedby="dimHint1">
               <div class="dim-scale"><span>1 선투입 큼·회수 불투명</span><span>5 선투입 작음·회수 빠름</span></div>
+              <p class="dim-ai" id="dimAi1" hidden></p>
             </div>
             <div class="dim">
               <div class="dim-head">
@@ -684,6 +770,7 @@ main{
               <p class="dim-hint" id="dimHint2">단발성인지, 단골·재구매가 반복되는지 봅니다. 고정고객 매출 비중이 성과에 큰 영향을 줍니다. (진재근, 2019)</p>
               <input class="range-full" type="range" id="score2" min="1" max="5" step="0.1" value="3.8" aria-describedby="dimHint2">
               <div class="dim-scale"><span>1 좁고 단발성</span><span>5 넓고 반복 구매</span></div>
+              <p class="dim-ai" id="dimAi2" hidden></p>
             </div>
             <div class="dim">
               <div class="dim-head">
@@ -693,6 +780,7 @@ main{
               <p class="dim-hint" id="dimHint3">무료 대안이나 동네 경쟁자 대신 나를 골라야 할 이유가 있는가요?</p>
               <input class="range-full" type="range" id="score3" min="1" max="5" step="0.1" value="3.2" aria-describedby="dimHint3">
               <div class="dim-scale"><span>1 흔한 아이디어</span><span>5 대체 불가</span></div>
+              <p class="dim-ai" id="dimAi3" hidden></p>
             </div>
             <div class="dim">
               <div class="dim-head">
@@ -702,6 +790,7 @@ main{
               <p class="dim-hint" id="dimHint4">내 경험·장비·시간으로 지금 바로 첫 고객을 만날 수 있는가요?</p>
               <input class="range-full" type="range" id="score4" min="1" max="5" step="0.1" value="4.5" aria-describedby="dimHint4">
               <div class="dim-scale"><span>1 준비 안 됨</span><span>5 내일 바로 시작</span></div>
+              <p class="dim-ai" id="dimAi4" hidden></p>
             </div>
             <div class="dim">
               <div class="dim-head">
@@ -711,6 +800,7 @@ main{
               <p class="dim-hint" id="dimHint5">인증, 규제, 표시광고, 개인정보 문제가 남아 있나요? 높을수록 법적·운영 리스크가 작습니다.</p>
               <input class="range-full" type="range" id="score5" min="1" max="5" step="0.1" value="4.0" aria-describedby="dimHint5">
               <div class="dim-scale"><span>1 인증·법규 미해결</span><span>5 리스크 없음</span></div>
+              <p class="dim-ai" id="dimAi5" hidden></p>
             </div>
           </div>
         </section>
@@ -1140,7 +1230,7 @@ main{
         <section class="card" aria-labelledby="t-privacy">
           <h2 class="card-title" id="t-privacy">개인정보와 한계</h2>
           <ul class="ticks">
-            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>입력값, 저장한 아이디어, 캔버스, 실험 기록은 <b>이 브라우저의 localStorage</b>에만 저장됩니다. 서버 전송과 로그인이 없습니다.</li>
+            <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>입력값, 저장한 아이디어, 캔버스, 실험 기록은 <b>이 브라우저의 localStorage</b>에만 저장됩니다. 서버와 로그인이 없습니다. 다만 <b>🤖 AI 자동 채점을 직접 실행할 때만</b>, 입력한 한 줄 설명과 내 Gemini API 키가 브라우저에서 Google Gemini API로 직접 전송됩니다. 키도 이 브라우저의 localStorage에만 저장됩니다.</li>
             <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>브라우저의 사이트 데이터를 지우면 저장한 기록도 사라지니, 오래 둘 아이디어는 <b>JSON으로 백업</b>하세요.</li>
             <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>프리셋에 들어 있는 사업 내용은 학민님이 그동안 정리한 공개 사업 메모를 바탕으로 한 <b>시작용 예시</b>입니다. 실제 숫자와 시장 반응은 바뀔 수 있습니다.</li>
             <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>가상 고객 패널은 <b>점수에서 계산한 시뮬레이션</b>입니다. 실제 고객 인터뷰나 선결제를 대신하지 않습니다.</li>
@@ -1219,7 +1309,7 @@ main{
         <section class="card" aria-labelledby="t-how">
           <h2 class="card-title" id="t-how">이렇게 씁니다</h2>
           <ol class="steps">
-            <li><b>프리셋을 고르거나 새 아이디어 이름을 적습니다.</b> 5개 프리셋은 하우스온 곰팡이, 순공코치·AI 공부 매니저, 몇도냥·숨이랑, 해외 AI 꽃배달, 검증 사이트 유료 서비스입니다.</li>
+            <li><b>프리셋을 고르거나, 한 줄 설명으로 🤖 AI 자동 채점을 돌리거나, 새 아이디어 이름을 적습니다.</b> 5개 프리셋은 하우스온 곰팡이, 순공코치·AI 공부 매니저, 몇도냥·숨이랑, 해외 AI 꽃배달, 검증 사이트 유료 서비스입니다. AI 자동 채점은 무료 Gemini API 키가 있을 때 동작하고, 키가 없으면 데모 자동 채점(규칙 기반 키워드 분석)으로 체험할 수 있습니다.</li>
             <li><b>6차원 슬라이더와 레드플래그를 조절합니다.</b> 판정과 레이더 차트, 이사회 점수, 고객 패널 의향이 바로 바뀝니다.</li>
             <li><b>재무·손익 탭에서 실제 숫자를 넣습니다.</b> 손익분기 판매량, 회수 개월, LTV:CAC와 3개 시나리오를 확인합니다.</li>
             <li><b>실험·캔버스 탭에서 0원 실험을 정합니다.</b> 린 캔버스 9칸을 다듬고, 이번 주에 할 0원 액션을 체크한 뒤 심사 리포트를 복사합니다.</li>
@@ -1236,7 +1326,11 @@ main{
             </details>
             <details>
               <summary>입력한 내용은 어디로 보내지나요?</summary>
-              <p>어디에도 보내지 않습니다. 모든 계산은 이 브라우저 안에서 하고, 기록은 localStorage에만 남습니다.</p>
+              <p>🤖 AI 자동 채점을 쓰지 않으면 어디에도 보내지 않습니다. 모든 계산은 이 브라우저 안에서 하고, 기록은 localStorage에만 저장됩니다. AI 자동 채점을 직접 실행할 때만 입력한 아이디어 한 줄 설명이 브라우저에서 Google Gemini API로 직접 전송되고, 앱을 거치는 서버는 없습니다.</p>
+            </details>
+            <details>
+              <summary>AI 자동 채점은 어떻게 쓰나요?</summary>
+              <p>Google AI Studio에서 받은 무료 Gemini API 키를 ⚙️ API 키 설정에 저장하고, 아이디어 한 줄 설명을 적은 뒤 🤖 AI 자동 채점을 누르면 6차원 점수·근거, 레드플래그, 고객 패널, 재무 숫자, 린 캔버스 9칸, 오늘 해볼 0원 실험이 한 번에 채워집니다. 키가 없어도 데모 자동 채점(규칙 기반 키워드 분석)으로 체험할 수 있고, 프리셋·슬라이더·계산기·린 캔버스는 키 없이 그대로 동작합니다.</p>
             </details>
           </div>
         </section>
@@ -1288,6 +1382,43 @@ main{
     <p>주소창 오른쪽의 설치 아이콘을 누르거나 브라우저 메뉴에서 <b>앱 설치</b>를 고르면 창처럼 열 수 있습니다.</p>
     <h3 class="dlg-h">인터넷 없이 쓰기</h3>
     <p>한 번 설치하면 인터넷이 없어도 계산과 저장이 동작합니다. 입력값은 이 기기의 브라우저에만 저장됩니다.</p>
+  </div>
+</dialog>
+
+<dialog id="keyDialog" class="dlg" aria-labelledby="keyTitle">
+  <div class="dlg-head">
+    <h2 id="keyTitle">⚙️ Gemini API 키 설정</h2>
+    <button class="icon-btn" type="button" id="keyClose" aria-label="닫기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
+  <div class="dlg-body">
+    <p class="key-privacy"><b>입력한 키와 아이디어는 서버에 저장되지 않고 브라우저에서 Google Gemini API로만 직접 전송됩니다.</b></p>
+    <div class="field field-gap">
+      <label class="field-label" for="keyInput">Gemini API 키</label>
+      <div class="key-input-row">
+        <input class="input" id="keyInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…" aria-describedby="keyInputHint">
+        <button class="btn btn-quiet btn-sm key-eye" type="button" id="keyEye" aria-label="키 보기" aria-pressed="false">보기</button>
+      </div>
+      <p class="field-hint" id="keyInputHint">무료 키는 Google AI Studio에서 발급받습니다. 저장한 키는 이 브라우저의 localStorage에만 남고, 입력 칸에는 다시 표시하지 않습니다.</p>
+    </div>
+    <div class="field field-gap">
+      <label class="field-label" for="keyModel">AI 모델</label>
+      <select class="input" id="keyModel">
+        <option value="gemini-2.5-flash">gemini-2.5-flash (기본 · 정확)</option>
+        <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (빠름 · 가벼움)</option>
+      </select>
+    </div>
+    <p class="key-saved" id="keySavedState">저장된 키 없음</p>
+    <div class="row-actions key-actions">
+      <button class="btn btn-primary" type="button" id="keySaveBtn">키 저장</button>
+      <button class="btn btn-quiet" type="button" id="keyTestBtn">연결 테스트</button>
+      <button class="btn btn-quiet btn-danger" type="button" id="keyDeleteBtn" hidden>키 삭제</button>
+    </div>
+    <p class="save-note" id="keyNote" role="status" aria-live="polite"></p>
+    <div class="row-actions">
+      <button class="btn btn-quiet btn-sm" type="button" id="keyDemoBtn">키 없이 데모 자동 채점(규칙 기반 키워드 분석)으로 채워보기</button>
+    </div>
+    <p class="key-fine">API 키가 없어도 원클릭 프리셋 5종·슬라이더·손익 계산기·린 캔버스·0원 실험은 그대로 동작합니다. 🤖 AI 자동 채점을 누를 때만 브라우저가 이 키로 Google Gemini API를 직접 호출합니다.</p>
+    <a class="key-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio에서 무료 키 받기 ↗</a>
   </div>
 </dialog>
 
@@ -1482,7 +1613,212 @@ window.LVL_DATA = {
         ]
       }
     }
-  }
+  },
+  AI_SYSTEM_PROMPT: [
+    '너는 「사업 냉정 검증 스튜디오」의 냉정한 사업 심사역이다. founder-skill 방식으로 창업자의 아이디어를 감정 없이 숫자와 증거 기준으로 심사한다.',
+    '격려·자기 칭찬·완곡한 표현을 최소화하고, 근거가 약하면 주저 없이 낮은 점수를 준다.',
+    '',
+    '[레드플래그 3가지 — 해당하면 true, 아니면 false]',
+    '1) 선투입 현금이 1,000만 원 이상으로 추정되는데 사전 구매 검증이 0건이다.',
+    '2) 인증(FDA·FCC·KC·허가 등)·법규가 미해결인데 판매하려 한다.',
+    '3) 고객의 진짜 고통이 아니라 창업자 머릿속 아이디어에 가깝다.',
+    '',
+    '[6차원 점수 — 1.0~5.0, 0.1 단위, 아래 순서의 배열 6개]',
+    '1) 문제-해결 적합성(25%): 고객이 직접 돈을 낼 만큼 아픈 문제인가',
+    '2) 재무·현금흐름 적합성(25%): 선투입이 작고 마진이 남고 회수가 빠른가',
+    '3) 시장 크기·수요 빈도(20%): 고객 수와 재구매·반복 빈도',
+    '4) 경쟁 우위·차별화(15%): 무료 대안·경쟁자 대신 나를 골라야 할 이유',
+    '5) 실행 준비도·창업자 적합(10%): 지금 가진 경험·장비·시간으로 바로 시작할 수 있는가(창업자 정보가 없으면 일반 예비창업자 기준으로 보수적으로)',
+    '6) 법적·운영 리스크(5%): 인증·규제·표시광고·개인정보 리스크가 작을수록 높게',
+    '각 점수에는 근거 코멘트(한국어 40자 이내)를 붙인다.',
+    '',
+    '[고객 패널 10인] pct: 10명 중 지갑 열 의향 비율(0~100 정수, 보수적으로). reasons: 거절 사유 3가지(각 40자 이내, 구체적으로).',
+    '[재무] 모두 대한민국 원(KRW) 정수, 과장 없이 현실적인 국내 시장 가격: initial(초기 선투입), monthlyFixed(월 고정비), price(건당 판매가), unitCost(건당 원가·수수료), cac(고객 획득 비용), retention(월 예상 재구매·유지 개월, 1~60), units(월 예상 판매 건수).',
+    '[9칸 린 캔버스] problem, customer, value, solution, channel, revenue, cost, metric, moat — 각각 한국어 1~2문장 120자 이내. firstStep: 오늘 하루 0원으로 바로 해볼 수 있는 검증 실험 1단계(문장 하나).',
+    '[실험] assumption: "As a [역할], I state that [문장]" 형식. criterion: 숫자로 판정 가능한 수용 기준.',
+    '[총평] summary: 아이디어에 대한 냉정한 총평 1~2문장. ideaName: 20자 이내 짧은 사업 이름.',
+    '',
+    '반드시 아래 구조의 JSON 객체 하나만 출력한다. 코드펜스·설명 문장 금지.',
+    '{"ideaName":"...","scores":[{"score":3.4,"comment":"..."},{"score":3.4,"comment":"..."},{"score":3.4,"comment":"..."},{"score":3.4,"comment":"..."},{"score":3.4,"comment":"..."},{"score":3.4,"comment":"..."}],"redFlags":[false,false,false],"panel":{"pct":28,"reasons":["...","...","..."]},"finance":{"initial":1500000,"monthlyFixed":300000,"price":450000,"unitCost":110000,"cac":25000,"retention":1,"units":4},"leanCanvas":{"problem":"...","customer":"...","value":"...","solution":"...","channel":"...","revenue":"...","cost":"...","metric":"...","moat":"...","firstStep":"..."},"experiment":{"assumption":"...","criterion":"..."},"summary":"..."}'
+  ].join('\n'),
+  DEMO_CATS: [
+    {
+      id: 'clean', name: '베란다·집 청소·시공',
+      kw: ['곰팡이', '청소', '하수구', '누수', '방수', '시공', '인테리어', '수리', '도배', '장판', '줄눈', '베란다', '이사', '집수리', '리모델링', '코팅', '정리수납'],
+      scores: [4.1, 3.9, 3.4, 3.0, 4.2, 3.8],
+      price: 250000, costRatio: 0.24, initial: 1500000, fixed: 300000, cac: 25000, retention: 1, units: 4,
+      role: '베란다 곰팡이로 고생하는 아파트 입주민',
+      assumption: '사진 견적과 사후 점검까지 해 주는 업체에 {priceText}을 낼 의향이 있다.',
+      firstStep: '오늘 당근 동네 소식에 시공 전·후 사진과 가격을 올려 사진 견적 문의 수를 세어 본다.',
+      reasons: { p: '지금도 락스를 직접 뿌리며 버틴다 · 급하지 않다고 느낀다', f: '견적이 천차만별이라 믿기 어렵다 · 사례·후기가 부족하다', d: '동네 다른 업체나 직접 시공으로 충분하다고 본다' },
+      canvas: {
+        problem: '{line} 같은 문제를 겪는 고객이 지금도 직접 해결하거나, 어디가 잘하는지 모른 채 여러 업체를 비교하느라 시간을 쓴다.',
+        customer: '이 문제를 돈을 내고 해결하려는 지역 고객. 한 줄 설명: {line}',
+        value: '현장 경험으로 원인까지 짚고, 사진 견적과 사후 점검으로 다시 생기지 않게 한다.',
+        solution: '{line} — 상담 · 사진 견적 · 시공 · 사후 점검 순서로 진행한다.',
+        channel: '당근 비즈프로필·무료 소식, 숨고, 지역 커뮤니티, 지인 소개.',
+        revenue: '건당 {priceText}. 사후 점검·추가 시공은 별도.',
+        cost: '초기 선투입 약 {initialText}, 월 고정비 약 {fixedText}, 건당 원가 약 {unitCostText}, CAC 약 {cacText}.',
+        metric: '사진 견적 문의 수, 계약 전환율, 건당 마진, 재발·재의뢰 수.',
+        moat: '지역 밀착 후기와 시공 전·후 사례 축적, 원인 진단 공법.'
+      },
+      criterion: '48시간 안에 사진 견적 문의 3건 이상이면 가정 수용, 0건이면 소개 문구와 가격을 고친다.'
+    },
+    {
+      id: 'edu', name: '학습·교육·코칭',
+      kw: ['공부', '과외', '학원', '입시', '논술', '코칭', '학습', '영어', '수학', '시험', '학생', '학부모', '공부방', '교습소', '독서', '멘토', '수업', '강의'],
+      scores: [3.6, 3.4, 3.1, 2.6, 3.6, 3.5],
+      price: 29000, costRatio: 0.11, initial: 400000, fixed: 50000, cac: 10000, retention: 6, units: 15,
+      role: '동네 공부방 원장',
+      assumption: '학생별 학습 리포트를 학부모에게 보여 줄 수 있다면 매달 {priceText}을 낼 의향이 있다.',
+      firstStep: '오늘 공부방 3곳 원장에게 체험 링크와 1장 소개서를 보내 답장 수를 센다.',
+      reasons: { p: '지금도 무료 학습 앱·학교 공지만으로 버틴다', f: '학부모가 매달 구독료를 낼 만큼 차이가 안 보인다', d: '무료 앱과 비교해 특별한 점이 아직 없다' },
+      canvas: {
+        problem: '{line} — 학생·학부모가 지금도 무료 앱이나 학원으로 해결하려 하지만, 꾸준히 쓰게 하는 관리 수단이 없다.',
+        customer: '자녀 학습을 관리하는 학부모와 공부방·교습소 원장. 한 줄 설명: {line}',
+        value: '학생이 스스로 하게 만드는 관리 근거와 리포트를 원장·학부모에게 준다.',
+        solution: '{line} — 무료 체험 링크 → 4주 파일럿 → 월 구독.',
+        channel: '공부방·교습소 직접 방문, 학부모 단톡, 지인 코치 소개.',
+        revenue: '월 구독 {priceText} (공부방 B2B 또는 학부모).',
+        cost: '초기 선투입 약 {initialText}, 월 고정비 약 {fixedText}, 건당 변동비 약 {unitCostText}, CAC 약 {cacText}.',
+        metric: '체험 링크 방문 수, 파일럿 전환 수, 재구독 유지율.',
+        moat: '리포트·처방 콘텐츠와 공부방 원장과의 관계.'
+      },
+      criterion: '2주 안에 파일럿 응답 2곳 또는 유료 의향 1건이면 가정 수용.'
+    },
+    {
+      id: 'app', name: '앱·AI·구독 서비스',
+      kw: ['앱', '에이아이', 'saas', '구독', '플랫폼', '웹사이트', '챗봇', '자동화', '소프트웨어', '프로그램', '사이트', 'ai'],
+      scores: [3.3, 3.2, 3.2, 2.4, 3.5, 3.4],
+      price: 9900, costRatio: 0.12, initial: 300000, fixed: 150000, cac: 5000, retention: 4, units: 30,
+      role: '예비 구독자',
+      assumption: '이 문제를 10분 만에 해결해 준다면 매달 {priceText}을 낼 의향이 있다.',
+      firstStep: '오늘 지인 5명에게 체험 링크를 보내 실제로 써 본 사람 수를 센다.',
+      reasons: { p: '비슷한 무료 앱이 이미 많다', f: '한 달 써 보고 다시 결제할 이유가 약하다', d: '이 기능만으로는 돈을 낼 만큼 급하지 않다' },
+      canvas: {
+        problem: '{line} — 사용자는 지금도 검색·스프레드시트·무료 앱으로 버티지만 번거롭고 꾸준히 쓰기 어렵다.',
+        customer: '이 문제를 겪는 개인 또는 소규모 사업자. 한 줄 설명: {line}',
+        value: '귀찮은 일을 줄이고 결과를 한눈에 보여 준다.',
+        solution: '{line} — 가입 없이 링크로 체험 → 구독 전환.',
+        channel: '앱 모음 허브, 인스타·스레드·틱톡, 커뮤니티, 입소문.',
+        revenue: '월 구독 {priceText} 또는 건당 결제.',
+        cost: '초기 선투입 약 {initialText}, 월 고정비 약 {fixedText}, 건당 원가 약 {unitCostText}, CAC 약 {cacText}.',
+        metric: '체험 후 재방문율, 무료→유료 전환율, 재구독률.',
+        moat: '한국어 특화 기능과 데이터·후기 축적.'
+      },
+      criterion: '2주 안에 유료 의향 3건 또는 재방문 20명이면 가정 수용.'
+    },
+    {
+      id: 'food', name: '음식·카페·배달',
+      kw: ['카페', '커피', '음식', '베이커리', '빵', '디저트', '도시락', '반찬', '식당', '배달', '푸드', '케이터링', '정육', '과일', '마카롱', '분식', '샌드위치'],
+      scores: [3.8, 2.8, 3.6, 2.2, 3.0, 3.0],
+      price: 12000, costRatio: 0.5, initial: 3000000, fixed: 600000, cac: 3000, retention: 2, units: 150,
+      role: '동네 직장인',
+      assumption: '매일 편하게 받을 수 있다면 한 번에 {priceText}을 낼 의향이 있다.',
+      firstStep: '오늘 지인 10명에게 메뉴 사진과 가격을 보내 사전 주문 의향만 세어 본다.',
+      reasons: { p: '동네에 비슷한 가게가 이미 많다', f: '가격이 조금만 비싸도 다른 곳으로 간다', d: '재방문할 만큼 맛·가격 차이가 뚜렷하지 않다' },
+      canvas: {
+        problem: '{line} — 직장인·주민이 매일 끼니·간식을 고르는 데 시간을 쓰고 질린다.',
+        customer: '동네 직장인·학생·주민. 한 줄 설명: {line}',
+        value: '빠르고 반복해도 질리지 않는 선택지와 가격.',
+        solution: '{line} — 사전 주문 → 픽업·배달 → 재주문.',
+        channel: '당근·배달앱, 아파트 단톡, 직장 동료 입소문.',
+        revenue: '건당 {priceText} × 재구매.',
+        cost: '초기 선투입 약 {initialText}, 월 고정비 약 {fixedText}, 건당 재료·수수료 약 {unitCostText}, CAC 약 {cacText}.',
+        metric: '재주문율, 건당 마진, 하루 판매 수.',
+        moat: '단골 입맛과 빠른 반복 주문.'
+      },
+      criterion: '48시간 안에 사전 주문 의향 5건이면 가정 수용.'
+    },
+    {
+      id: 'pet', name: '반려동물',
+      kw: ['동물', '반려', '펫', '강아지', '고양이', '수의', '사료', '간식', '훈련'],
+      scores: [3.9, 2.9, 3.8, 3.0, 2.8, 2.4],
+      price: 60000, costRatio: 0.45, initial: 3000000, fixed: 500000, cac: 20000, retention: 3, units: 25,
+      role: '반려견 보호자',
+      assumption: '우리 아이에게 안전하고 편하다면 {priceText}을 낼 의향이 있다.',
+      firstStep: '오늘 반려동물 커뮤니티에 사용 사례 1건을 올려 반응 수를 센다.',
+      reasons: { p: '병원·기존 제품으로 이미 해결하고 있다', f: '온라인 최저가와 비교해 비싸다고 느낀다', d: '비슷한 제품이 이미 많아 차이가 안 보인다' },
+      canvas: {
+        problem: '{line} — 보호자는 반려동물 상태를 매일 확인하고 싶지만 집에서 잴 수 있는 도구가 마땅치 않다.',
+        customer: '반려동물 보호자와 동물병원. 한 줄 설명: {line}',
+        value: '집에서 안전하고 번거롭지 않게 확인·관리한다.',
+        solution: '{line} — 체험 → 정기 구매·병원 납품.',
+        channel: '반려동물 커뮤니티, 동물병원, 아마존·스마트스토어.',
+        revenue: '건당 {priceText} × 재구매.',
+        cost: '초기 선투입 약 {initialText}, 월 고정비 약 {fixedText}, 건당 원가 약 {unitCostText}, CAC 약 {cacText}.',
+        metric: '재구매율, 병원 도입 수, 반품·불만율.',
+        moat: '병원 신뢰와 안전 인증·후기.'
+      },
+      criterion: '2주 안에 사전 구매 의향 5건이면 가정 수용.'
+    },
+    {
+      id: 'beauty', name: '미용·건강·운동',
+      kw: ['미용', '헤어', '네일', '피부', '다이어트', '헬스', '운동', '필라테스', '요가', '건강', '영양', '단식', '탈모', '마사지', '스파', '의료', '병원', '치과', '케어', '시술'],
+      scores: [3.8, 3.1, 3.5, 2.5, 3.2, 2.8],
+      price: 50000, costRatio: 0.3, initial: 3000000, fixed: 400000, cac: 15000, retention: 3, units: 20,
+      role: '관리가 필요한 고객',
+      assumption: '눈에 보이는 관리 결과를 준다면 1회 {priceText}을 낼 의향이 있다.',
+      firstStep: '오늘 지인 5명에게 전·후 사례 사진과 가격을 보내 예약 의향만 묻는다.',
+      reasons: { p: '집에서 무료로 관리하는 방법이 이미 많다', f: '가격이 오르면 정기적으로 오지 않는다', d: '효과가 눈에 보인다는 믿음이 아직 없다' },
+      canvas: {
+        problem: '{line} — 고객은 집에서 관리하거나 비슷한 업체를 찾아보지만 꾸준히 관리할 기준이 없다.',
+        customer: '관리에 돈과 시간을 쓰는 고객. 한 줄 설명: {line}',
+        value: '눈에 보이는 결과와 정기 관리 계획을 준다.',
+        solution: '{line} — 상담 → 1회 체험 → 정기 관리.',
+        channel: '당근·숨고, 인스타 전·후 사진, 지인 소개.',
+        revenue: '1회 {priceText} 또는 정기권.',
+        cost: '초기 선투입 약 {initialText}, 월 고정비 약 {fixedText}, 건당 재료·시술 원가 약 {unitCostText}, CAC 약 {cacText}.',
+        metric: '예약 전환율, 정기 재방문율, 건당 마진.',
+        moat: '전·후 사례와 개인별 관리 기록.'
+      },
+      criterion: '1주 안에 예약 의향 3건이면 가정 수용.'
+    },
+    {
+      id: 'commerce', name: '제품 판매·유통·수출',
+      kw: ['아마존', '수출', '유통', '쇼핑몰', '스마트스토어', '제품', '소싱', '무역', '인증', 'fcc', 'fda', '건어물', '오징어', '도매', '리셀', '중고', '렌탈', '임대', '판매'],
+      scores: [3.4, 2.7, 3.6, 2.6, 2.8, 2.6],
+      price: 30000, costRatio: 0.55, initial: 5000000, fixed: 500000, cac: 8000, retention: 2, units: 60,
+      role: '구매 고객',
+      assumption: '가격과 품질이 납득되면 {priceText}을 낼 의향이 있다.',
+      firstStep: '오늘 지인 5명에게 상품 사진과 가격을 보내 살 의향만 묻는다(선결제 아님).',
+      reasons: { p: '온라인 최저가와 비교한다 · 급하지 않다', f: '반품·배송 문제가 생기면 다시 안 산다', d: '비슷한 제품이 이미 많아 고를 이유가 약하다' },
+      canvas: {
+        problem: '{line} — 고객은 비슷한 제품을 여러 곳에서 비교하며 어디서 사야 믿을 수 있는지 모른다.',
+        customer: '이 제품을 반복 구매하거나 사업자로 납품받을 고객. 한 줄 설명: {line}',
+        value: '가격·품질·배송을 예측 가능하게 만든다.',
+        solution: '{line} — 소량 테스트 판매 → 반응 확인 → 재고 확대.',
+        channel: '스마트스토어·아마존, 지역 커뮤니티, 도매 거래처.',
+        revenue: '건당 {priceText} × 판매 수량.',
+        cost: '초기 선투입 약 {initialText}, 월 고정비 약 {fixedText}, 건당 원가·수수료 약 {unitCostText}, CAC 약 {cacText}.',
+        metric: '재구매율, 반품률, 건당 마진, 재고 회전.',
+        moat: '공급처·인증·후기.'
+      },
+      criterion: '2주 안에 사전 구매·예약 의향 5건이면 가정 수용.'
+    },
+    {
+      id: 'generic', name: '상담·대행·B2B 서비스',
+      kw: [],
+      scores: [3.4, 3.5, 3.0, 2.5, 3.4, 3.4],
+      price: 100000, costRatio: 0.25, initial: 500000, fixed: 200000, cac: 15000, retention: 2, units: 10,
+      role: '이 문제를 겪는 고객',
+      assumption: '결과를 믿을 수 있다면 1회 {priceText}을 낼 의향이 있다.',
+      firstStep: '오늘 지인 5명에게 서비스 소개 한 장을 보내 의향만 묻는다(선결제 아님).',
+      reasons: { p: '지금도 지인·무료 채널로 해결하고 있다', f: '가격 대비 결과를 미리 믿기 어렵다', d: '기존 업체와 비교해 뚜렷한 차이가 안 보인다' },
+      canvas: {
+        problem: '{line} — 고객은 이 문제를 직접 하거나 아는 사람에게 부탁하며 시간을 잃는다.',
+        customer: '이 문제를 돈을 내고 맡기려는 개인·사업자. 한 줄 설명: {line}',
+        value: '귀찮은 일을 맡기고 결과만 받으면 된다.',
+        solution: '{line} — 상담 → 견적 → 1회 시범 → 정기 계약.',
+        channel: '지인 소개, 당근·숨고, 지역 커뮤니티.',
+        revenue: '건당 {priceText} 또는 월 계약.',
+        cost: '초기 선투입 약 {initialText}, 월 고정비 약 {fixedText}, 건당 원가 약 {unitCostText}, CAC 약 {cacText}.',
+        metric: '문의 수, 계약 전환율, 재의뢰율.',
+        moat: '경험·후기·지역 관계.'
+      },
+      criterion: '1주 안에 문의 3건 또는 계약 의향 1건이면 가정 수용.'
+    }
+  ]
 };
 
 </script>
@@ -1495,6 +1831,12 @@ window.LVL_DATA = {
   var WEIGHTS = DATA.WEIGHTS;
   var PRESETS = DATA.PRESETS;
   var STORE_KEY = 'launch-viability-lab.v1';
+  var GEMINI_KEY_STORAGE = 'launch-viability-lab.gemini-key.v1';
+  var GEMINI_MODEL_STORAGE = 'launch-viability-lab.gemini-model.v1';
+  var GEMINI_MODEL_DEFAULT = 'gemini-2.5-flash';
+  var GEMINI_MODEL_CHOICES = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+  var GEMINI_FALLBACK_MODELS = ['gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+  var GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
   var TABS = ['score', 'finance', 'canvas', 'guide'];
   var LEAN_KEYS = ['problem', 'customer', 'value', 'solution', 'channel', 'revenue', 'cost', 'metric', 'moat'];
   var LEAN_IDS = ['lcProblem', 'lcCustomer', 'lcValue', 'lcSolution', 'lcChannel', 'lcRevenue', 'lcCost', 'lcMetric', 'lcMoat'];
@@ -1518,6 +1860,8 @@ window.LVL_DATA = {
   var compareId = null;
   var currentTab = 'score';
   var installEvt = null;
+  var aiBusy = false;
+  var keyBusy = false;
 
   function $(id) { return document.getElementById(id); }
   function forEach(list, fn) { Array.prototype.forEach.call(list, fn); }
@@ -1585,11 +1929,15 @@ window.LVL_DATA = {
   function panelAuto(drivers) {
     return clamp(Math.round(drivers[0] * 3.5 + drivers[1] * 3.0 + drivers[2] * 2.3), 0, 100);
   }
+  function blankAi() {
+    return { mode: '', model: '', at: '', ideaLine: '', summary: '', notes: ['', '', '', '', '', ''], panelPct: null };
+  }
   function blankState() {
     var drivers = [3.0, 3.0, 3.0];
     return {
       presetId: 'custom',
       ideaName: '',
+      ai: blankAi(),
       scores: [3.0, 3.0, 3.0, 3.0, 3.0, 3.0],
       flags: [false, false, false],
       panel: { drivers: drivers, driversDirty: false, pctOverride: false, pct: panelAuto(drivers), reasons: autoReasons(drivers), reasonsDirty: false },
@@ -1608,6 +1956,7 @@ window.LVL_DATA = {
     var s = {
       presetId: key,
       ideaName: p.ideaName,
+      ai: blankAi(),
       scores: p.scores.slice(),
       flags: p.flags.slice(),
       panel: { drivers: drivers.slice(), driversDirty: false, pctOverride: false, pct: panelAuto(drivers), reasons: autoReasons(drivers), reasonsDirty: false },
@@ -1679,6 +2028,19 @@ window.LVL_DATA = {
         s.experiment.checks = [];
         for (var c = 0; c < 10; c++) s.experiment.checks.push(!!e.checks[c]);
       }
+    }
+    if (o.ai && typeof o.ai === 'object') {
+      var a = o.ai;
+      s.ai.mode = (a.mode === 'gemini' || a.mode === 'demo') ? a.mode : '';
+      if (typeof a.model === 'string') s.ai.model = a.model.slice(0, 40);
+      if (typeof a.at === 'string') s.ai.at = a.at.slice(0, 20);
+      if (typeof a.ideaLine === 'string') s.ai.ideaLine = a.ideaLine.slice(0, 300);
+      if (typeof a.summary === 'string') s.ai.summary = a.summary.slice(0, 300);
+      if (Array.isArray(a.notes)) {
+        s.ai.notes = [];
+        for (var an = 0; an < 6; an++) s.ai.notes.push(String(a.notes[an] == null ? '' : a.notes[an]).slice(0, 200));
+      }
+      if (typeof a.panelPct === 'number' && isFinite(a.panelPct)) s.ai.panelPct = clamp(Math.round(a.panelPct), 0, 100);
     }
     return s;
   }
@@ -1832,6 +2194,7 @@ window.LVL_DATA = {
     $('verdictNote').textContent = note;
 
     renderPanel(false);
+    renderDimAi();
     drawRadar(v);
     updateReportPreview();
   }
@@ -1854,8 +2217,9 @@ window.LVL_DATA = {
     $('panelMeter').style.width = clamp(pct, 0, 100) + '%';
     $('panelMeter').className = 'meter-fill ' + (pct >= 20 ? 'is-pass' : '');
     if (document.activeElement !== $('panelPctInput')) $('panelPctInput').value = pct;
+    var pctFromAi = state.panel.pctOverride && state.ai && state.ai.mode && state.ai.panelPct === pct;
     $('panelOverrideNote').textContent = state.panel.pctOverride
-      ? '직접 수정한 비율(' + pct + '%)을 사용합니다. 자동 계산으로 되돌리려면 왼쪽 버튼을 누르세요.'
+      ? ((pctFromAi ? 'AI가 제시한 비율(' : '직접 수정한 비율(') + pct + '%)을 사용합니다. 자동 계산으로 되돌리려면 왼쪽 버튼을 누르세요.')
       : (state.panel.driversDirty
         ? '세부 값으로 자동 계산한 비율입니다. 비율 칸을 직접 고치면 그 값이 우선합니다.'
         : '지금은 자동 계산값입니다. 비율 칸을 직접 고치면 그 값이 우선합니다.');
@@ -2202,6 +2566,12 @@ window.LVL_DATA = {
     lines.push('- 이사회 점수: ' + v.board.toFixed(1) + ' / 10 → ' + v.founder + ' (패널 ' + v.pct + '%)');
     lines.push('- 레드플래그: ' + (v.flagIdx.length ? v.flagIdx.map(function (i) { return DATA.FLAG_SHORT[i]; }).join(' / ') : '없음'));
     lines.push('- 차원별: ' + DATA.DIM_NAMES.map(function (n, i) { return n + ' ' + state.scores[i].toFixed(1); }).join(' · '));
+    if (state.ai && state.ai.mode && state.ai.notes && state.ai.notes.some(function (n) { return String(n || '').trim(); })) {
+      lines.push('- AI 채점 근거 (' + (state.ai.mode === 'demo' ? '데모 규칙 기반' : 'Gemini ' + (state.ai.model || '')) + '): ' + DATA.DIM_NAMES.map(function (n, i) {
+        return n + ' ' + (String(state.ai.notes[i] || '').trim() || '-');
+      }).join(' / '));
+    }
+    if (state.ai && state.ai.summary) lines.push('- AI 총평: ' + state.ai.summary);
     lines.push('- 고객 패널 10인: ' + Math.round(v.pct / 10) + '명 지갑 열 의향 (' + v.pct + '%)');
     lines.push('  거절 사유: ' + state.panel.reasons.map(function (r, i) { return (i + 1) + ') ' + r; }).join(' '));
     lines.push('');
@@ -2337,7 +2707,7 @@ window.LVL_DATA = {
   }
   function snapshotCurrent() {
     return deepCopy({
-      presetId: state.presetId, ideaName: state.ideaName, scores: state.scores, flags: state.flags, panel: state.panel,
+      presetId: state.presetId, ideaName: state.ideaName, ai: state.ai, scores: state.scores, flags: state.flags, panel: state.panel,
       finance: state.finance, canvas: state.canvas, experiment: state.experiment
     });
   }
@@ -2373,6 +2743,7 @@ window.LVL_DATA = {
       state = normalizeState(deepCopy(it.snapshot));
       persist();
       syncAllInputs();
+      clearAiStatus();
       renderAll();
       showToast('불러왔습니다: ' + (state.ideaName || '이름 없음'));
     } else if (action === 'compare') {
@@ -2397,6 +2768,7 @@ window.LVL_DATA = {
     state = blankState();
     persist();
     syncAllInputs();
+    clearAiStatus();
     renderAll();
     var note = $('saveNote');
     note.className = 'save-note';
@@ -2407,6 +2779,7 @@ window.LVL_DATA = {
   /* ────────── 입력 동기화 ────────── */
   function syncAllInputs() {
     $('ideaName').value = state.ideaName || '';
+    if ($('aiIdea')) $('aiIdea').value = (state.ai && state.ai.ideaLine) || '';
     for (var i = 0; i < 6; i++) $('score' + i).value = round1(state.scores[i]);
     for (var f = 0; f < 3; f++) $('flag' + f).checked = !!state.flags[f];
     for (var d = 0; d < 3; d++) $('pDriver' + d).value = round1(state.panel.drivers[d]);
@@ -2443,6 +2816,7 @@ window.LVL_DATA = {
     renderFinance();
     renderChecklist();
     renderRanking();
+    renderAiUI();
     autoGrowAll();
   }
 
@@ -2452,6 +2826,7 @@ window.LVL_DATA = {
     state = stateFromPreset(key);
     persist();
     syncAllInputs();
+    clearAiStatus();
     renderAll();
     var note = $('saveNote');
     note.className = 'save-note';
@@ -2497,6 +2872,7 @@ window.LVL_DATA = {
         compareId = typeof obj.compareId === 'string' && ideas.some(function (it) { return it.id === obj.compareId; }) ? obj.compareId : null;
         persist();
         syncAllInputs();
+        clearAiStatus();
         renderAll();
         note.className = 'save-note';
         note.textContent = '불러왔습니다: 현재 아이디어 "' + (state.ideaName || '이름 없음') + '", 저장한 아이디어 ' + ideas.length + '개.';
@@ -2519,6 +2895,7 @@ window.LVL_DATA = {
     compareId = null;
     state = stateFromPreset('mold');
     syncAllInputs();
+    clearAiStatus();
     renderAll();
     var note = $('backupNote');
     note.className = 'save-note';
@@ -2570,6 +2947,562 @@ window.LVL_DATA = {
     if (name === 'score') drawRadar(compute());
     if (name === 'finance') { renderFinance(); drawFinanceChart(computeFinance()); }
     if (name === 'canvas') updateReportPreview();
+  }
+
+  /* ────────── AI 자동 채점 (선택 · 무료 Gemini API) ────────── */
+  function getGeminiKey() {
+    try { return String(localStorage.getItem(GEMINI_KEY_STORAGE) || '').trim(); } catch (e) { return ''; }
+  }
+  function getGeminiModel() {
+    var m = '';
+    try { m = String(localStorage.getItem(GEMINI_MODEL_STORAGE) || ''); } catch (e) {}
+    return GEMINI_MODEL_CHOICES.indexOf(m) >= 0 ? m : GEMINI_MODEL_DEFAULT;
+  }
+  function maskKey(k) {
+    return k.length <= 8 ? '••••' : '••••' + k.slice(-4);
+  }
+  function setAiStatus(kind, text) {
+    var box = $('aiStatus');
+    if (!box) return;
+    box.hidden = false;
+    box.className = 'ai-status' + (kind === 'ok' ? ' is-ok' : (kind === 'warn' ? ' is-warn' : (kind === 'bad' ? ' is-bad' : '')));
+    box.textContent = text;
+    box.setAttribute('aria-busy', kind === 'loading' ? 'true' : 'false');
+  }
+  function clearAiStatus() {
+    var box = $('aiStatus');
+    if (!box) return;
+    box.hidden = true;
+    box.textContent = '';
+    box.className = 'ai-status';
+  }
+  function renderDimAi() {
+    var notes = state.ai && state.ai.notes ? state.ai.notes : [];
+    for (var i = 0; i < 6; i++) {
+      var el = $('dimAi' + i);
+      if (!el) continue;
+      var t = String(notes[i] || '').trim();
+      if (t) {
+        el.hidden = false;
+        el.textContent = 'AI 근거 · ' + t;
+      } else {
+        el.hidden = true;
+        el.textContent = '';
+      }
+    }
+  }
+  function renderAiUI() {
+    var key = getGeminiKey();
+    var model = getGeminiModel();
+    var ks = $('aiKeyState');
+    if (ks) {
+      if (key) {
+        ks.className = 'ai-key-state is-ready';
+        ks.textContent = '🔑 Gemini API 키가 저장되어 있습니다 (' + maskKey(key) + ') · 모델 ' + model + ' — 키는 이 브라우저에만 저장됩니다.';
+      } else {
+        ks.className = 'ai-key-state';
+        ks.textContent = '🔑 Gemini API 키가 아직 없어요. ⚙️ API 키에서 무료 키를 저장하거나, 아래 데모 자동 채점(규칙 기반 키워드 분석) 버튼으로 키 없이 체험할 수 있습니다. 프리셋·슬라이더·계산기·린 캔버스는 키 없이도 그대로 동작합니다.';
+      }
+    }
+    var demoBtn = $('aiDemoBtn');
+    if (demoBtn) demoBtn.hidden = !!key;
+    var kb = $('keyBtn');
+    if (kb) {
+      kb.classList.toggle('has-key', !!key);
+      kb.setAttribute('aria-label', key ? 'Gemini API 키 설정 (키 저장됨)' : 'Gemini API 키 설정 (키 없음)');
+    }
+    var saveBtn = $('keySaveBtn');
+    if (saveBtn) saveBtn.textContent = key ? '키 바꾸기' : '키 저장';
+    var delBtn = $('keyDeleteBtn');
+    if (delBtn) delBtn.hidden = !key;
+    var saved = $('keySavedState');
+    if (saved) saved.textContent = key ? '저장된 키: ' + maskKey(key) + ' (이 브라우저에만 저장됨)' : '저장된 키 없음';
+  }
+  function setAiBusy(busy, label) {
+    aiBusy = busy;
+    var btn = $('aiRunBtn');
+    if (btn) {
+      btn.disabled = busy;
+      btn.setAttribute('aria-busy', busy ? 'true' : 'false');
+      btn.textContent = busy ? (label || '🤖 AI 채점 중…') : '🤖 AI 자동 채점';
+    }
+    var demo = $('aiDemoBtn');
+    if (demo) demo.disabled = busy;
+  }
+  function setKeyNote(kind, text) {
+    var n = $('keyNote');
+    if (!n) return;
+    n.className = 'save-note' + (kind === 'bad' ? ' is-bad' : '');
+    n.textContent = text;
+  }
+  function openKeyDialog() {
+    var inp = $('keyInput');
+    inp.value = '';
+    inp.type = 'password';
+    var eye = $('keyEye');
+    eye.textContent = '보기';
+    eye.setAttribute('aria-pressed', 'false');
+    eye.setAttribute('aria-label', '키 보기');
+    $('keyModel').value = getGeminiModel();
+    setKeyNote('ok', '');
+    renderAiUI();
+    openDialog('keyDialog');
+    try { inp.focus(); } catch (e) {}
+  }
+  function toggleKeyVisibility() {
+    var inp = $('keyInput');
+    var eye = $('keyEye');
+    var show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    eye.textContent = show ? '숨기기' : '보기';
+    eye.setAttribute('aria-pressed', show ? 'true' : 'false');
+    eye.setAttribute('aria-label', show ? '키 숨기기' : '키 보기');
+  }
+  function saveGeminiKey() {
+    var inp = $('keyInput');
+    var v = inp.value.trim();
+    if (!v) {
+      setKeyNote('bad', 'Gemini API 키를 입력해 주세요. 무료 키는 아래 Google AI Studio 링크에서 받을 수 있습니다.');
+      inp.focus();
+      return;
+    }
+    if (v.length < 20 || /\s/.test(v)) {
+      setKeyNote('bad', 'Gemini API 키가 올바르지 않습니다. AI Studio에서 받은 키를 그대로 붙여 넣어 주세요.');
+      inp.focus();
+      return;
+    }
+    try {
+      localStorage.setItem(GEMINI_KEY_STORAGE, v);
+    } catch (e) {
+      setKeyNote('bad', '키를 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.');
+      return;
+    }
+    inp.value = '';
+    inp.type = 'password';
+    $('keyEye').textContent = '보기';
+    $('keyEye').setAttribute('aria-pressed', 'false');
+    renderAiUI();
+    setKeyNote('ok', '키를 이 브라우저에 저장했습니다. 이제 🤖 AI 자동 채점을 누르면 Gemini가 채점합니다.');
+    showToast('Gemini API 키를 저장했습니다');
+  }
+  function deleteGeminiKey() {
+    try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch (e) {}
+    renderAiUI();
+    setKeyNote('ok', '저장한 Gemini 키를 삭제했습니다. 키 없이도 프리셋·슬라이더·계산기·린 캔버스는 그대로 동작합니다.');
+    showToast('Gemini 키를 삭제했습니다');
+  }
+  function onModelChange() {
+    var v = this.value;
+    if (GEMINI_MODEL_CHOICES.indexOf(v) < 0) v = GEMINI_MODEL_DEFAULT;
+    try { localStorage.setItem(GEMINI_MODEL_STORAGE, v); } catch (e) {}
+    renderAiUI();
+    setKeyNote('ok', '모델을 ' + v + '로 바꿨습니다.');
+  }
+  function fetchWithTimeout(url, opts, ms) {
+    if (typeof AbortController === 'undefined') return fetch(url, opts);
+    return new Promise(function (resolve, reject) {
+      var ac = new AbortController();
+      var done = false;
+      var timer = setTimeout(function () {
+        if (done) return;
+        done = true;
+        try { ac.abort(); } catch (e) {}
+        reject({ code: 'timeout' });
+      }, ms);
+      fetch(url, assign({}, opts, { signal: ac.signal })).then(function (res) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        resolve(res);
+      }, function () {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        reject({ code: 'network' });
+      });
+    });
+  }
+  function aiErrorText(err) {
+    var c = err && err.code;
+    if (c === 400 || c === 401 || c === 403) return 'API 키가 올바르지 않거나 사용할 수 없습니다. ⚙️ API 키에서 키를 다시 확인해 주세요.';
+    if (c === 429) return '무료 사용량 한도(분당·일일)에 잠시 걸렸습니다. 1~2분 뒤 다시 시도하거나 ⚙️ API 키에서 gemini-2.5-flash-lite 모델로 바꿔 보세요.';
+    if (c === 404) return '지금 선택한 Gemini 모델을 이 키로 쓸 수 없습니다. ⚙️ API 키에서 다른 모델을 골라 주세요.';
+    if (c === 'network') return '네트워크에 연결하지 못했습니다. 인터넷 연결을 확인하고 다시 시도해 주세요.';
+    if (c === 'timeout') return 'Gemini 응답이 너무 오래 걸렸습니다. 잠시 뒤 다시 시도해 주세요.';
+    if (c === 'blocked') return 'AI가 이 설명을 채점하지 못했습니다. 아이디어 설명을 조금 더 구체적으로 바꿔 다시 시도해 주세요.';
+    if (c === 'parse') return 'AI 응답을 JSON으로 읽지 못했습니다. 잠시 뒤 다시 시도해 주세요.';
+    return 'Gemini 요청에 실패했습니다. 잠시 뒤 다시 시도해 주세요.';
+  }
+  function testGeminiKey() {
+    if (keyBusy) return;
+    var typed = $('keyInput').value.trim();
+    var key = typed || getGeminiKey();
+    if (!key) {
+      setKeyNote('bad', '먼저 키를 입력하거나 저장해 주세요.');
+      $('keyInput').focus();
+      return;
+    }
+    if (key.length < 20 || /\s/.test(key)) {
+      setKeyNote('bad', 'Gemini API 키가 올바르지 않습니다. AI Studio에서 받은 키를 그대로 붙여 넣어 주세요.');
+      $('keyInput').focus();
+      return;
+    }
+    var model = getGeminiModel();
+    var btn = $('keyTestBtn');
+    keyBusy = true;
+    btn.disabled = true;
+    btn.textContent = '확인 중…';
+    setKeyNote('ok', '선택한 모델(' + model + ')로 연결을 확인하는 중입니다…');
+    fetchWithTimeout(GEMINI_API_BASE + model, {
+      method: 'GET',
+      headers: { 'x-goog-api-key': key }
+    }, 20000).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) throw { code: res.status, message: (data && data.error && data.error.message) || '' };
+        return data;
+      });
+    }).then(function () {
+      keyBusy = false; btn.disabled = false; btn.textContent = '연결 테스트';
+      var saved = getGeminiKey();
+      var extra = (typed && typed !== saved) ? ' 입력한 키로 확인했습니다. 저장하려면 [키 저장]을 누르세요.' : '';
+      setKeyNote('ok', '연결 성공: ' + model + ' 모델을 이 키로 사용할 수 있습니다.' + extra);
+      showToast('Gemini 연결에 성공했습니다');
+    }).catch(function (err) {
+      keyBusy = false; btn.disabled = false; btn.textContent = '연결 테스트';
+      setKeyNote('bad', '연결 실패: ' + aiErrorText(err));
+    });
+  }
+  function parseAiJson(txt) {
+    var s = String(txt || '').trim();
+    s = s.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+    try { return JSON.parse(s); } catch (e) {}
+    var a = s.indexOf('{'), b = s.lastIndexOf('}');
+    if (a >= 0 && b > a) {
+      try { return JSON.parse(s.slice(a, b + 1)); } catch (e2) {}
+    }
+    return null;
+  }
+  function asBool(v) {
+    return v === true || v === 'true' || v === 1 || v === '1' || (v && typeof v === 'object' && (v.flag === true || v.value === true));
+  }
+  function sanitizeAiResult(o) {
+    if (!o || typeof o !== 'object') return null;
+    var sc = o.scores, scores = [], notes = [], i;
+    if (Array.isArray(sc) && sc.length >= 6) {
+      for (i = 0; i < 6; i++) {
+        var it = sc[i];
+        if (it && typeof it === 'object') {
+          var sv = it.score != null ? it.score : it.value;
+          scores.push(round1(clamp(num(sv, 3, 1, 5), 1, 5)));
+          notes.push(String(it.comment != null ? it.comment : (it.reason != null ? it.reason : '')).trim().slice(0, 200));
+        } else {
+          scores.push(round1(clamp(num(it, 3, 1, 5), 1, 5)));
+          notes.push('');
+        }
+      }
+    } else if (sc && typeof sc === 'object') {
+      var keys = ['problem', 'finance', 'market', 'competition', 'execution', 'legal'];
+      for (i = 0; i < 6; i++) {
+        var v = sc[keys[i]];
+        if (v && typeof v === 'object') {
+          var sv2 = v.score != null ? v.score : v.value;
+          scores.push(round1(clamp(num(sv2, 3, 1, 5), 1, 5)));
+          notes.push(String(v.comment != null ? v.comment : (v.reason != null ? v.reason : '')).trim().slice(0, 200));
+        } else {
+          var nv = parseFloat(v);
+          if (!isFinite(nv)) return null;
+          scores.push(round1(clamp(nv, 1, 5)));
+          notes.push('');
+        }
+      }
+    } else {
+      return null;
+    }
+    if (!notes.some(function (x) { return !!x; })) {
+      var flat = Array.isArray(o.scoreComments) ? o.scoreComments : (Array.isArray(o.comments) ? o.comments : null);
+      if (flat) for (i = 0; i < 6; i++) notes[i] = String(flat[i] == null ? '' : flat[i]).trim().slice(0, 200);
+    }
+    var flags = [false, false, false];
+    var rf = o.redFlags;
+    if (Array.isArray(rf)) {
+      for (i = 0; i < 3; i++) flags[i] = asBool(rf[i]);
+    } else if (rf && typeof rf === 'object') {
+      flags[0] = asBool(rf[0] != null ? rf[0] : (rf.initialCash != null ? rf.initialCash : rf.preinvestment != null ? rf.preinvestment : rf.preInvestment));
+      flags[1] = asBool(rf[1] != null ? rf[1] : (rf.legal != null ? rf.legal : rf.compliance));
+      flags[2] = asBool(rf[2] != null ? rf[2] : (rf.headIdea != null ? rf.headIdea : rf.ideaOnly != null ? rf.ideaOnly : rf.mindIdea));
+    }
+    var p = (o.panel && typeof o.panel === 'object') ? o.panel : {};
+    var drivers = [scores[0], scores[1], scores[3]];
+    var rawPct = p.pct != null ? p.pct : (p.walletPct != null ? p.walletPct : p.walletOpenPct);
+    var pct = clamp(Math.round(num(rawPct, panelAuto(drivers), 0, 100)), 0, 100);
+    var rs = Array.isArray(p.reasons) ? p.reasons : (Array.isArray(p.rejectionReasons) ? p.rejectionReasons : []);
+    var reasons = [0, 1, 2].map(function (k) {
+      var r = rs[k];
+      if (r && typeof r === 'object') r = r.reason != null ? r.reason : r.text;
+      return String(r == null ? '' : r).trim().slice(0, 80);
+    });
+    if (!reasons[0] && !reasons[1] && !reasons[2]) reasons = autoReasons(drivers);
+    var f = (o.finance && typeof o.finance === 'object') ? o.finance : {};
+    function pick() {
+      for (var j = 0; j < arguments.length; j++) if (arguments[j] != null && arguments[j] !== '') return arguments[j];
+      return undefined;
+    }
+    var price = Math.round(num(pick(f.price, f.salePrice, f.avgPrice), 100000, 0, 1e12));
+    var unitCost = Math.round(num(pick(f.unitCost, f.variableCost, f.cost), Math.round(price * 0.4), 0, 1e12));
+    var fin = {
+      initial: Math.round(num(pick(f.initial, f.initialInvestment, f.startupCost), 1000000, 0, 1e12)),
+      monthlyFixed: Math.round(num(pick(f.monthlyFixed, f.fixed, f.monthlyCost), 300000, 0, 1e12)),
+      price: price,
+      unitCost: unitCost,
+      cac: Math.round(num(pick(f.cac, f.customerAcquisitionCost), 10000, 0, 1e12)),
+      retention: clamp(Math.round(num(pick(f.retention, f.months, f.retentionMonths), 1, 1, 60)), 1, 60),
+      units: Math.max(0, Math.round(num(pick(f.units, f.monthlyUnits, f.monthlySales), 10, 0, 1e9)))
+    };
+    var lc = (o.leanCanvas && typeof o.leanCanvas === 'object') ? o.leanCanvas : {};
+    var alias = {
+      problem: ['problem'], customer: ['customer', 'customers'], value: ['value', 'uniqueValue'],
+      solution: ['solution', 'solutions'], channel: ['channel', 'channels'], revenue: ['revenue', 'revenues'],
+      cost: ['cost', 'costs'], metric: ['metric', 'metrics', 'keyMetric'], moat: ['moat', 'advantage', 'unfairAdvantage']
+    };
+    var canvas = {};
+    LEAN_KEYS.forEach(function (k) {
+      var raw = '';
+      for (var j = 0; j < alias[k].length; j++) {
+        if (typeof lc[alias[k][j]] === 'string' && lc[alias[k][j]].trim()) { raw = lc[alias[k][j]]; break; }
+      }
+      canvas[k] = raw.trim().slice(0, 600);
+    });
+    var firstStep = '';
+    var fsCand = pick(lc.firstStep, lc.firstExperiment, o.firstStep, o.todayExperiment);
+    if (typeof fsCand === 'string') firstStep = fsCand.trim().slice(0, 300);
+    var ex = (o.experiment && typeof o.experiment === 'object') ? o.experiment : {};
+    var assumption = String(pick(ex.assumption, o.assumption) || '').trim().slice(0, 600);
+    var criterion = String(pick(ex.criterion, o.criterion) || '').trim().slice(0, 120);
+    var ideaName = String(o.ideaName || '').trim().slice(0, 60);
+    var summary = String(o.summary || o.verdict || '').trim().slice(0, 300);
+    return {
+      scores: scores, notes: notes, flags: flags, panel: { pct: pct, reasons: reasons }, finance: fin,
+      canvas: canvas, firstStep: firstStep, experiment: { assumption: assumption, criterion: criterion },
+      ideaName: ideaName, summary: summary
+    };
+  }
+  function callGeminiAuto(key, model, line, ideaName) {
+    var models = [model].concat(GEMINI_FALLBACK_MODELS.filter(function (m) { return m !== model; }));
+    var prompt = '아이디어 한 줄 설명: ' + line + (ideaName ? '\n아이디어 이름: ' + ideaName : '') + '\n위 아이디어를 냉정하게 채점해 JSON만 출력해.';
+    function tryModel(idx, lastErr) {
+      if (idx >= models.length) return Promise.reject(lastErr || { code: 'fail' });
+      var m = models[idx];
+      var gc = { temperature: 0.4, maxOutputTokens: 4096, responseMimeType: 'application/json' };
+      if (m.indexOf('gemini-2.5') === 0) gc.thinkingConfig = { thinkingBudget: 0 };
+      var body = {
+        system_instruction: { parts: [{ text: DATA.AI_SYSTEM_PROMPT }] },
+        contents: [{ role: 'user', parts: [{ text: prompt }] }],
+        generationConfig: gc
+      };
+      return fetchWithTimeout(GEMINI_API_BASE + m + ':generateContent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify(body)
+      }, 45000).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          if (!res.ok) {
+            var msg = (data && data.error && data.error.message) || '';
+            var e = { code: res.status, message: msg, model: m };
+            if (res.status === 404 || (res.status === 400 && /model|not found|unsupported/i.test(msg))) return tryModel(idx + 1, e);
+            throw e;
+          }
+          var cand = data && data.candidates && data.candidates[0];
+          var txt = (cand && cand.content && Array.isArray(cand.content.parts))
+            ? cand.content.parts.map(function (p) { return p.text || ''; }).join('').trim() : '';
+          var pf = data && data.promptFeedback && data.promptFeedback.blockReason;
+          var fr = cand && cand.finishReason;
+          if (!txt) throw { code: (pf || fr === 'SAFETY' || fr === 'PROHIBITED_CONTENT' || fr === 'BLOCKLIST') ? 'blocked' : 'parse' };
+          var obj = parseAiJson(txt);
+          if (!obj) throw { code: 'parse' };
+          var clean = sanitizeAiResult(obj);
+          if (!clean) throw { code: 'parse' };
+          clean.meta = { mode: 'gemini', model: m };
+          return clean;
+        });
+      });
+    }
+    return tryModel(0, null);
+  }
+  function applyAiResult(res, meta, line) {
+    var fromPreset = state.presetId !== 'custom';
+    state.presetId = 'custom';
+    state.scores = res.scores.slice();
+    state.flags = res.flags.slice();
+    state.panel = {
+      drivers: [res.scores[0], res.scores[1], res.scores[3]],
+      driversDirty: true, pctOverride: true, pct: res.panel.pct,
+      reasons: res.panel.reasons.slice(), reasonsDirty: true
+    };
+    state.finance = assign({}, res.finance);
+    state.canvas = assign({}, res.canvas);
+    var e = state.experiment;
+    e.assumption = res.experiment.assumption || e.assumption;
+    if (res.firstStep) {
+      e.design = '오늘 해볼 0원 실험: ' + res.firstStep;
+      e.checkTexts = [res.firstStep].concat(GENERIC_CHECKS.slice(1));
+    }
+    if (res.experiment.criterion) e.criterion = res.experiment.criterion;
+    e.executed = false; e.execNote = ''; e.inquiries = 0; e.preorders = 0; e.evidence = ''; e.decision = 'pending';
+    e.checks = GENERIC_CHECKS.map(function () { return false; });
+    if (fromPreset || !String(state.ideaName || '').trim()) state.ideaName = res.ideaName || String(line || '').trim().slice(0, 60);
+    state.ai = {
+      mode: meta.mode, model: meta.model || '', at: nowLabel(), ideaLine: String(line || '').slice(0, 300),
+      summary: res.summary || '', notes: res.notes.slice(), panelPct: res.panel.pct
+    };
+    persist();
+    syncAllInputs();
+    renderAll();
+  }
+  function readAiLine() { return String($('aiIdea').value || '').trim(); }
+  function runAiAuto() {
+    if (aiBusy) return;
+    var line = readAiLine();
+    if (!line) {
+      setAiStatus('bad', '아이디어 한 줄 설명을 먼저 적어 주세요. 예: 군포 아파트 입주민에게 베란다 곰팡이 제거를 25만 원에 시공한다');
+      $('aiIdea').focus();
+      return;
+    }
+    if (line.length < 8) {
+      setAiStatus('bad', '설명이 너무 짧습니다. 누구에게 무엇을 얼마에 파는지 한 문장으로 조금 더 적어 주세요.');
+      $('aiIdea').focus();
+      return;
+    }
+    var key = getGeminiKey();
+    if (!key) {
+      openKeyDialog();
+      setKeyNote('ok', 'Gemini API 키를 먼저 저장해 주세요. 키 없이 체험하려면 키 입력 칸 아래 [키 없이 데모 자동 채점(규칙 기반 키워드 분석)으로 채워보기] 버튼을 누르세요.');
+      return;
+    }
+    var model = getGeminiModel();
+    setAiBusy(true, '🤖 AI 채점 중…');
+    setAiStatus('loading', 'Gemini가 아이디어를 냉정하게 채점하는 중입니다… (보통 5~20초 걸립니다)');
+    callGeminiAuto(key, model, line, String(state.ideaName || '').trim()).then(function (res) {
+      setAiBusy(false);
+      applyAiResult(res, res.meta, line);
+      renderAiUI();
+      setAiStatus('ok', '✅ AI 자동 채점 완료 (' + res.meta.model + ') — 6차원 점수·근거, 레드플래그, 고객 패널, 재무 숫자, 린 캔버스 9칸, 오늘 해볼 0원 실험을 모두 채웠습니다. 마음에 안 드는 값은 아래에서 직접 고치세요.' + (res.summary ? '\n' + res.summary : ''));
+      showToast('AI 자동 채점을 반영했습니다');
+    }).catch(function (err) {
+      setAiBusy(false);
+      renderAiUI();
+      setAiStatus('bad', '⚠️ ' + aiErrorText(err) + ' 기존 화면 값은 그대로 두었습니다.');
+      showToast('AI 자동 채점에 실패했습니다');
+    });
+  }
+  function kwHit(t, lower, k) {
+    var kl = k.toLowerCase();
+    if (/^[a-z0-9]+$/.test(kl)) return new RegExp('(^|[^a-z0-9])' + kl + '([^a-z0-9]|$)').test(lower);
+    return t.indexOf(k) >= 0;
+  }
+  function parsePriceFromText(text) {
+    var s = String(text || '').replace(/,/g, '');
+    var re = /(\d+(?:\.\d+)?)\s*만\s*(?:(\d+(?:\.\d+)?)\s*천\s*)?원?|(\d{3,})\s*원/g;
+    var m;
+    while ((m = re.exec(s))) {
+      var before = s.slice(Math.max(0, m.index - 10), m.index);
+      if (/선투입|투자|초기|고정|자부담|재고|매출|예산/.test(before)) continue;
+      var won = m[3] ? parseInt(m[3], 10) : parseFloat(m[1]) * 10000 + (m[2] ? parseFloat(m[2]) * 1000 : 0);
+      if (won >= 100 && won <= 50000000) return Math.round(won / 100) * 100;
+    }
+    return 0;
+  }
+  function demoScoreIdea(line, name) {
+    var cats = DATA.DEMO_CATS;
+    var t = String(line || '') + ' ' + String(name || '');
+    var lower = t.toLowerCase();
+    var cat = cats[cats.length - 1];
+    var best = 0;
+    for (var i = 0; i < cats.length - 1; i++) {
+      var hits = 0;
+      for (var k = 0; k < cats[i].kw.length; k++) if (kwHit(t, lower, cats[i].kw[k])) hits++;
+      if (hits > best) { best = hits; cat = cats[i]; }
+    }
+    var scores = cat.scores.slice();
+    var parsedPrice = parsePriceFromText(t);
+    var price = parsedPrice || cat.price;
+    var initial = cat.initial, fixed = cat.fixed, cac = cat.cac, retention = cat.retention, units = cat.units;
+    var legalFlag = false;
+    if (/무료|공짜/.test(t)) scores[3] -= 0.3;
+    if (/구독|정기|매달|매월|반복|재구매|단골|유지|매주/.test(t)) scores[2] += 0.4;
+    if (/당근|숨고|지인|sns|인스타|유튜브|틱톡|커뮤니티|블로그|소개/.test(lower)) { scores[4] += 0.2; cac = Math.round(cac * 0.6 / 100) * 100; }
+    if (/(^|[^a-z])ai([^a-z]|$)|에이아이|자동화|자동/.test(lower)) { scores[3] += 0.2; scores[4] += 0.1; }
+    if (/매장|임대|창업/.test(t)) { initial = Math.max(initial, 15000000); fixed = Math.max(fixed, 1200000); }
+    if (/재고|사입|대량|수출|아마존|해외/.test(t)) initial = Math.max(initial, 12000000);
+    if (/인증|허가|fda|fcc|식약처|kc/.test(lower) && !/인증\s*완료|허가\s*완료/.test(t)) { scores[5] = Math.min(scores[5], 2.2); legalFlag = true; }
+    if (price < 2000) scores[1] -= 0.4;
+    if (price >= 1000000) scores[1] -= 0.3;
+    scores = scores.map(function (v) { return round1(clamp(v, 1, 5)); });
+    var unitCost = Math.round(price * cat.costRatio / 100) * 100;
+    if (unitCost >= price) unitCost = Math.round(price * 0.5 / 100) * 100;
+    if (cac > price) cac = Math.round(price * 0.15 / 100) * 100;
+    if (price < 10000) { units = Math.max(units, 30); retention = Math.max(retention, 2); }
+    var drivers = [scores[0], scores[1], scores[3]];
+    var pct = panelAuto(drivers);
+    var gaps = [5 - drivers[0], 5 - drivers[1], 5 - drivers[2]];
+    var keys = ['p', 'f', 'd'];
+    var order = keys.slice().sort(function (a, b) { return gaps[keys.indexOf(b)] - gaps[keys.indexOf(a)]; });
+    var reasons = order.map(function (kk) { return String(cat.reasons[kk]).slice(0, 80); });
+    var tokens = {
+      line: String(line).trim(),
+      priceText: shortMoney(price) + '원',
+      initialText: shortMoney(initial) + '원',
+      fixedText: shortMoney(fixed) + '원',
+      unitCostText: shortMoney(unitCost) + '원',
+      cacText: shortMoney(cac) + '원'
+    };
+    var canvas = {};
+    LEAN_KEYS.forEach(function (kk) {
+      canvas[kk] = String(cat.canvas[kk] || '').replace(/\{[a-zA-Z]+\}/g, function (mm) {
+        var key = mm.slice(1, -1);
+        return tokens[key] != null ? tokens[key] : mm;
+      }).slice(0, 600);
+    });
+    var firstStep = cat.firstStep;
+    var notes = [
+      '고객이 실제로 돈을 내는지 문의·후기로 확인하기 전이라 보수적으로 매겼습니다.',
+      '선투입 약 ' + shortMoney(initial) + '원, 건당 원가 ' + Math.round(cat.costRatio * 100) + '%로 추정했습니다.',
+      '반복 구매·재이용 빈도는 아직 가설 수준입니다.',
+      '무료 대안·경쟁자와의 차이를 한 줄로 증명해야 합니다.',
+      '창업자 경험·장비 정보가 없어 일반 예비창업자 기준으로 매겼습니다.',
+      legalFlag ? '인증·허가가 아직 확인되지 않아 리스크가 큽니다.' : '특별한 인증·규제 언급이 없어 일반 기준으로 매겼습니다.'
+    ];
+    var flags = [initial >= 10000000, legalFlag, false];
+    return {
+      scores: scores, notes: notes, flags: flags,
+      panel: { pct: pct, reasons: reasons },
+      finance: { initial: Math.round(initial), monthlyFixed: Math.round(fixed), price: Math.round(price), unitCost: Math.round(unitCost), cac: Math.round(cac), retention: Math.round(retention), units: Math.round(units) },
+      canvas: canvas, firstStep: firstStep,
+      experiment: {
+        assumption: 'As a ' + cat.role + ', I state that ' + cat.assumption.replace('{priceText}', tokens.priceText),
+        criterion: cat.criterion
+      },
+      ideaName: String(line || '').trim().slice(0, 40),
+      summary: '규칙 기반 데모 자동 채점입니다. ‘' + cat.name + '’ 유형 키워드' + (parsedPrice ? '와 금액 ' + shortMoney(price) + '원' : '') + '로 추정했습니다. 점수·금액은 예시이니 직접 확인해 고치세요.'
+    };
+  }
+  function runAiDemo() {
+    if (aiBusy) return;
+    var line = readAiLine();
+    if (!line) {
+      setAiStatus('bad', '데모 자동 채점도 아이디어 한 줄 설명이 필요합니다. 위 칸에 한 줄 적어 주세요.');
+      $('aiIdea').focus();
+      return;
+    }
+    if (line.length < 5) {
+      setAiStatus('bad', '설명이 너무 짧습니다. 누구에게 무엇을 얼마에 파는지 한 줄로 조금 더 적어 주세요.');
+      $('aiIdea').focus();
+      return;
+    }
+    var res = demoScoreIdea(line, String(state.ideaName || '').trim());
+    applyAiResult(res, { mode: 'demo', model: '' }, line);
+    renderAiUI();
+    setAiStatus('warn', '🧪 데모 자동 채점(규칙 기반 키워드 분석) 완료 — 키워드로 채운 예시값입니다. 무료 Gemini 키를 연결하면 더 구체적으로 채워 줍니다.' + (res.summary ? '\n' + res.summary : ''));
+    showToast('데모 자동 채점을 반영했습니다');
   }
 
   /* ────────── 이벤트 연결 ────────── */
@@ -2720,6 +3653,25 @@ window.LVL_DATA = {
       this.value = '';
     });
     $('resetAllBtn').addEventListener('click', resetAll);
+
+    $('aiRunBtn').addEventListener('click', runAiAuto);
+    $('aiDemoBtn').addEventListener('click', runAiDemo);
+    $('aiIdea').addEventListener('input', function () {
+      state.ai.ideaLine = this.value.slice(0, 300);
+      autoGrow(this);
+      persist();
+    });
+    $('keyBtn').addEventListener('click', openKeyDialog);
+    $('aiKeyOpenBtn').addEventListener('click', openKeyDialog);
+    $('keyClose').addEventListener('click', function () { closeDialog('keyDialog'); });
+    $('keyDialog').addEventListener('click', function (e) { if (e.target === $('keyDialog')) closeDialog('keyDialog'); });
+    $('keyDialog').addEventListener('close', function () { document.body.classList.remove('modal-open'); });
+    $('keyEye').addEventListener('click', toggleKeyVisibility);
+    $('keySaveBtn').addEventListener('click', saveGeminiKey);
+    $('keyTestBtn').addEventListener('click', testGeminiKey);
+    $('keyDeleteBtn').addEventListener('click', deleteGeminiKey);
+    $('keyModel').addEventListener('change', onModelChange);
+    $('keyDemoBtn').addEventListener('click', function () { closeDialog('keyDialog'); runAiDemo(); });
 
     window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; });
     $('installBtn').addEventListener('click', onInstallClick);

@@ -36,7 +36,8 @@ try:
         if card:
             check('card data-cat biz', card.get_attribute('data-cat') == 'biz')
             check('card name', '사업 냉정 검증 스튜디오' in card.inner_text())
-            check('card meta', '사업 · v1.0' in card.inner_text())
+            check('card meta', '사업 · v1.1' in card.inner_text())
+            check('card desc ai', 'AI 자동 채점' in card.inner_text() and 'Gemini' in card.inner_text())
             go = card.query_selector('.btn-go'); more = card.query_selector('.btn-more')
             check('card app link', go.get_attribute('href') == 'https://hakmin0509.github.io/launch-viability-lab/', go.get_attribute('href'))
             check('card intro link', more.get_attribute('href') == 'https://hakmin0509.github.io/launch-viability-lab/intro.html', more.get_attribute('href'))
