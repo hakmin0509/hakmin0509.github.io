@@ -8,7 +8,7 @@
 - **PC용 단독 HTML**: `/workspace/downloads/원인_분석_10프레임_스튜디오.html` (더블클릭해 `file://`로 열림, manifest·서비스워커 없음, 아이콘 인라인 data URI)
 - **소스 폴더**: `/workspace/projects/root-cause-10/` → 배포 저장소 `root-cause-10/`
 - **조립 소스**: `/workspace/tmp-rc10/` (`01_head.html` · `style.css` · `02_body.html` · `app-data.js` · `app-logic.js` · `03_tail.html` · `build.py`)
-- **배포 커밋**: `f846f76` (앱·허브·sitemap). 이 README와 라이브 스크린샷은 그다음 커밋에 포함됩니다.
+- **배포 커밋**: `f846f76` (앱·허브·sitemap), `86359af` (README·라이브 스크린샷·검수 로그)
 
 ---
 
