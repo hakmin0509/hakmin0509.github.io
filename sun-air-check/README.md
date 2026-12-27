@@ -4,7 +4,8 @@
 
 - 라이브: https://hakmin0509.github.io/sun-air-check/ · 소개: https://hakmin0509.github.io/sun-air-check/intro.html
 - PC 단독 파일: `downloads/채광_단열_환기_현장_진단_스튜디오.html` (`file://` 동작, manifest 링크 제거·SW 등록 제거·apple-touch-icon data URI 인라인·`standalone-file` 메타)
-- 허브: `/apps/` **사업** 카테고리 (DOM 재집계 전체 54 · 건강/운동 11 · 학습/코칭 7 · 유틸/게임 28 · 사업 8)
+- 허브: `/apps/` **사업** 카테고리 (커밋 시점 DOM 재집계 전체 54 · 건강/운동 11 · 학습/코칭 7 · 유틸/게임 28 · 사업 8)
+- 커밋: `83c9a50` (hakmin0509.github.io-repo main, 앱·허브·sitemap·README) + 라이브 검수·README 커밋
 - 피클 미니앱은 만들지 않음(웹앱·PWA만). 외부 라이브러리 0개.
 
 ## 파일
@@ -59,8 +60,11 @@
 - 소개 페이지(`tmp-sunair-intro-test.py`): **36/36** (이미지 7장 로드, h1 2줄·54px, 6개 해상도 넘침 0, 앵커·FAQ·DOI·GitHub 링크·터치 타깃·콘솔 에러 0)
 - PC 단독 파일(`tmp-sunair-standalone-test.py`, file://): **29/29** (meta·manifest 제거·SW 없음·설치 버튼 숨김·핵심 계산·저장·복사·JSON·리로드 유지·리사이즈·콘솔 0)
 - 허브 로컬(`tmp-sunair-hub-test.py`): **16/16** (전체 54 = 11+7+28+8, 칩·lead·og 문구 일치, 내 카드 사업·링크·아이콘 200, 사업 필터 8개)
-- 라이브: (아래 라이브 검수 항목 참고)
+- 라이브(`tmp-sunair-live-test.py`): **46/46** — 앱·소개·manifest·sw.js·아이콘 4종·허브 HTTP 200, sitemap 2개 URL, 라이브 기본값·방위 145°·하지 76.1°·거리 80m 5시간 39분 충족·환기 판정·장마철 닫기·현장 진단 73점 B·기록 저장/새로고침 유지·요약 리포트 복사, **SW active(activated)·scope `/sun-air-check/`·페이지 제어**, manifest 아이콘 3종, 모바일 390 넘침 0·하단 탭, 소개 이미지 7장·콘솔 에러 0, 허브 54(11/7/28/8)·내 카드·사업 필터 8
 
-## 라이브 검수
-- 푸시 후 `https://hakmin0509.github.io/sun-air-check/` HTTP 200, SW active, 라이브 Playwright·스크린샷 3장:
-  `assets/live/live-desktop-1440.png`, `assets/live/live-mobile-390.png`, `assets/live/live-intro-1440.png`
+## 라이브 검수 (2026-12-27)
+- `https://hakmin0509.github.io/sun-air-check/` HTTP 200, `intro.html` 200, `sw.js` active, manifest 아이콘 3종 200
+- 필수 스크린샷 3장: `assets/live/live-desktop-1440.png`, `assets/live/live-mobile-390.png`, `assets/live/live-intro-1440.png`
+- 추가: `assets/live/live-1440-air.png`, `live-1440-site.png`, `live-mobile-390-air.png`, `live-intro-1440-full.png`, `live-intro-1440-install.png`, `live-intro-390.png`, `live-hub-1440.png`
+- 노트: 페이지 전체 스크린샷은 sticky 헤더가 중간에 겹쳐 찍히지 않도록 캡처 중에만 `.appbar{position:static}`을 적용함(캡처 장면 외 동작은 라이브 그대로).
+- 라이브 허브: 전체 54 = 건강/운동 11 · 학습/코칭 7 · 유틸/게임 28 · 사업 8 (DOM·칩·hero·og 문구 일치)
