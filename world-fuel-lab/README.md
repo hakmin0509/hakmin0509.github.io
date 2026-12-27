@@ -99,11 +99,12 @@ python3 /workspace/tmp-fuel-hub-v2-update.py      # 앱 허브 카드 v2.0 문�
 | 소개 페이지 (`tmp-fuel-intro-test.py`) | **53/53 PASS** | v2 h1·섹션 9+·이미지 16장 로드·alt·앵커 7개·CTA→앱 이동·1440/1024/768/390/320 넘침 0·터치 타깃·콘솔 0 |
 | PC 단독 HTML `file://` (`tmp-fuel-standalone-test.py`) | **43/43 PASS** | v1 33건 회귀 + 국내 최저가·즐겨찾기·가격 제보·새로고침 유지·광고 설정 기본·외부 요청 0·5탭 5해상도 넘침 0 |
 | 앱 허브 (`tmp-fuel-hub-test.py`) | **25/25 PASS** | 전체 58·유틸/게임 29 DOM 일치, 카드 v2.0 문구, 아이콘, 링크, sitemap, 넘침 0 |
-| 라이브 검증 (`tmp-fuel-live-test.py`) | **아래 로그 참고** | HTTP 200, 기본 국내 최저가 카드 11, 세계 111개국 회귀, SW 캐시 `world-fuel-lab-v2`, **실제 Geolocation(군포 산본)+Overpass 실시간 검색 성공**, 광고·오피넷 설정, 모바일 390, 소개 페이지, 허브 카드, 콘솔·4xx·외부 요청 0 |
+| 라이브 검증 (`tmp-fuel-live-test.py`) | **51/51 PASS** | HTTP 200, 기본 국내 최저가 카드 11·요약 팩트, 세계 111개국 회귀(검색·유럽 31·환율·목록표·CSV·경유 110), SW active·제어·캐시 `world-fuel-lab-v2`, **실제 Geolocation(군포 산본)+Overpass 실시간 — OSM 3곳+내장 DB 4곳=7곳**, live 칩·내 위치 거리, 광고 설정 저장→AdSense ins·스크립트→제휴 링크→초기화, 오피넷 키 저장·초기화, 모바일 390 5탭·내려침 0, 소개 페이지 이미지 16장·앱 이동, 허브 카드 v2.0, 콘솔·4xx·외부 요청 0 |
 | `impeccable detect` | **0건 / 0건 / 0건** | `index.html`, `intro.html`, 프로젝트 폴더 (`assets/test/detect-index.json`, `detect-intro.json`, `detect-folder.json`) |
 
 - 테스트 스크립트: `/workspace/tmp-fuel-local-test.py`, `tmp-fuel-intro-test.py`, `tmp-fuel-standalone-test.py`, `tmp-fuel-hub-test.py`, `tmp-fuel-live-test.py`, `tmp-fuel-shots.py`, `tmp-fuel-hub-v2-update.py` (사본은 `assets/test/`)
 - **필수 라이브 스크린샷 3장**: `assets/live/live-desktop-1440.png`, `assets/live/live-mobile-390.png`, `assets/live/live-intro-1440.png` (+ `live-nearby-1440.png`, `live-nearby-geo-1440.png`, `live-ranking-1440.png`, `live-mycar-1440.png`, `live-causes-1440.png`, `live-guide-1440.png`, `live-mobile-nearby-cards-390.png`, `live-mobile-ranking-390.png`, `live-mobile-mycar-390.png`, `live-hub-card-1440.png`)
+- **배포 커밋**: `19bf78e` (v2.0 본배포: 앱·소개·허브 카드·sitemap·검수 로그), 라이브 스크린샷·README 갱신 커밋은 `git log` 참고
 
 ---
 
