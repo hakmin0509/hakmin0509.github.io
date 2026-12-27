@@ -94,6 +94,14 @@ python3 build.py --deploy   # index.html·단독 HTML·배포 저장소 복사
 - 스크린샷: `assets/live/live-desktop-1440.png`, `live-mobile-390.png`, `live-guide-1440.png`, `live-search-1440.png`, `live-rank-1440.png`, `live-mobile-rank-cards-390.png`, `live-mobile-search-390.png`, `live-mobile-guide-sb-390.png`, `live-desktop-1440-en.png`, `live-map-1440.png`, `live-mobile-390-en/ja/zh.png`, `live-mobile-map-390.png`, `live-mobile-report-390.png`, `live-mobile-guide-390.png`, `live-mobile-geo-390.png`, `live-intro-1440.png`, `live-hub-card-1440.png`.
 - sw 캐시: `clean-toilet-rank-v3`
 
+### 2026-12-28 패치 — Supabase `cleanloo-db` 기본 자동 연결
+- `DEFAULT_SB_URL = https://dikjsvdeogqmncjddljr.supabase.co`, `DEFAULT_SB_KEY = sb_publishable_2PmvPmGe0gekmf2JBnGlRg_Arho4veu` — 저장 설정이 없고 `cleanloo_supabase_disconnected_v1` 플래그가 없으면 첫 진입부터 **실시간 공유 모드**, 바로 `toilets`·`toilet_reviews` GET.
+- `sbFetch()`: `sb_publishable_…` 키는 `apikey` 헤더만 전송(레거시 `eyJ…` anon JWT일 때만 `Authorization: Bearer` 동반).
+- `supabase-schema.sql`·앱 `[SQL 복사]`에 `anon` grant 4줄(`grant usage on schema public`, `grant select, insert, update on public.toilets`, `grant select, insert on public.toilet_reviews`, `grant usage, select on all sequences in schema public`) 추가.
+- `연결 해제(내 기기 모드로)` → 로컬 모드 + 플래그 저장(새로고침 유지, Supabase 요청 0), `연결 테스트 및 저장` → 재연결·플래그 삭제. 전체 초기화는 해제 선택을 보존.
+- 검수: **로컬 Playwright 32/32**, **라이브 Playwright 20/20** (배지 `실시간 공유 모드`, Supabase GET 200, `Authorization` 미전송, 해제·재로드·재연결, JWT 모의 시 Bearer 동반, `file://` 단독 HTML 자동 연결, 콘솔·HTTP 오류 0).
+- 라이브 스크린샷 갱신: `assets/live/live-desktop-1440.png`, `assets/live/live-mobile-390.png`.
+
 ## 6. 알려진 한계
 - 청결 별점·평가 수는 공식 실측이 아닌 **초기 시드(예시)** 값이며 화면에 그렇게 표시합니다. 사용자 리뷰·별점은 기본 실시간 공유 모드에서 공유 DB에 저장·공유되고, 연결을 해제하면 이 기기에만 저장됩니다.
 - 실시간 검색은 OpenStreetMap Overpass API 공개 서버를 쓰므로 일시적으로 느리거나 막힐 수 있고, 이때 내장 정선 DB로 자동 폴백합니다. 5km 검색은 결과가 많아 최대 300곳까지만 표시합니다.
