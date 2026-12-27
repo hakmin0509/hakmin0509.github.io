@@ -87,9 +87,9 @@ python3 build.py --deploy   # index.html·단독 HTML·배포 저장소 복사
 ## 5. 검수 기록 (2026-12-28, v1.2)
 - **로컬 Playwright: 379/379 통과** — v1.1 회귀(4개 국어 전환·자동 감지, 프리셋 전환, 정렬·필터, 리뷰 저장/평가 갱신(4.6·평가 53), 즐겨찾기, 제보 추가/삭제, 지도 핀(1km 9곳·5km 13곳), 가이드 링크·논문, 광고 검증, 시니어, 탭 키보드, 넘침 0·터치 44px) + 프리미엄 UI(배경 `rgb(244,246,242)`, 골드/실버/브론즈 메달+`is-top1/2/3`, 프로그레스 바 94%·is-high·aria, EN aria 일치) + 데이터(181곳·권역 12·서울 25개 자치구 각 3곳 이상·서울 전체 103·권역별 13~24) + 검색(송파 3·홍대입구 1·성수역·강남구·빈 결과·지우기·프리셋 초기화·전체 권역 검색) + OSM 반경(기본 2km `around:2000`, 5km 12곳·1km 2곳, 상태 문구 `5 km`) + Supabase(설정 위치·SQL 내용·클립보드 복사·빈 값/URL/키 형식 오류·`service_role` JWT·문자열·`sb_secret_`·role=authenticated 즉시 차단·테이블 없음 404·네트워크 실패·연결 성공·리뷰 POST 본문·제보 POST 본문·실패 대기열 2건·동기화 일괄 전송·연결 해제·해제 후 요청 0·재연결 시 대기열 자동 전송·새로고침 유지·전체 초기화·기본 상태 외부 요청 0) + `impeccable detect` 0건.
 - **PC 단독 HTML(`file://`): 133/133 통과** — manifest·SW 없음, 181곳·12권역, 서울 전체 103·검색 3, 프리미엄 메달/바, Supabase SQL·`service_role` 차단·SQL 복사·`file://`에서도 연결 테스트 성공(모의 fetch)·해제, 4개 국어·자동 감지, 4개 국어 × 5해상도 × 4탭 넘침 0, 외부 요청 0(모의 연결 제외), 콘솔 에러 0.
-- **라이브 Playwright(GitHub Pages)**: 아래 `assets/live` 스크린샷·README 검수 결과 참고.
-- **`impeccable detect` 0건** — index(1440·390), intro(1440).
-- 스크린샷: `assets/live/live-desktop-1440.png`, `assets/live/live-mobile-390.png`, `assets/live/live-guide-1440.png` 등.
+- **라이브 Playwright(GitHub Pages): 114/114 통과** — v1.2 메타·카드 13곳·프리셋 12·스폰서 3번째 카드 뒤·SW 캐시 `clean-toilet-rank-v3`·기본 외부 요청 0·4xx/5xx 0·콘솔 에러 0, 프리미엄 UI(배경 `rgb(244,246,242)`, 골드/실버/브론즈 메달·`is-top1`·프로그레스 바 13), 서울 전체 103·검색 `송파구` 3곳·권역 전환(강남 20)·정렬·필터, 리뷰·즐겨찾기·제보·새로고침 유지, 가이드 Supabase 설정·SQL·`service_role` 차단·모의 Supabase 연결/해제, EN/JA/ZH 전환(한글 잔존 0·번역 확인), 모바일 390 4개 국어 × 4탭 넘침 0·터치 44px, 실제 Overpass 실시간 검색(**2km 83곳** → **5km 233곳**), 자동 감지 3개 언어, 소개 페이지(이미지 10장 로드·v1.2 문구·외부 요청 0), 허브 카드 v1.2.
+- **`impeccable detect` 0건** — index(1440·390), intro(1440) (`assets/test/detect-index.json`, `detect-intro.json`, `detect-mobile.json`, `detect-folder.json` 모두 `[]`).
+- 스크린샷: `assets/live/live-desktop-1440.png`, `live-mobile-390.png`, `live-guide-1440.png`, `live-search-1440.png`, `live-rank-1440.png`, `live-mobile-rank-cards-390.png`, `live-mobile-search-390.png`, `live-mobile-guide-sb-390.png`, `live-desktop-1440-en.png`, `live-map-1440.png`, `live-mobile-390-en/ja/zh.png`, `live-mobile-map-390.png`, `live-mobile-report-390.png`, `live-mobile-guide-390.png`, `live-mobile-geo-390.png`, `live-intro-1440.png`, `live-hub-card-1440.png`.
 - sw 캐시: `clean-toilet-rank-v3`
 
 ## 6. 알려진 한계
