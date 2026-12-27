@@ -68,7 +68,7 @@
 ```
 projects/world-fuel-lab/
   index.html            # 앱 본체 (조립된 단일 HTML, v2.0)
-  intro.html            # 소개 페이지 (v2.0 · 실제 앱 스크린샷 16장)
+  intro.html            # 소개 페이지 (v2.0 · 실제 앱 스크린샷 15장)
   manifest.json · sw.js
   icons/                # icon.svg, icon-maskable.svg, icon-192.png, icon-512.png, icon-maskable-512.png
   assets/intro/         # 소개 페이지용 실제 앱 스크린샷 23장 (1440/390)
