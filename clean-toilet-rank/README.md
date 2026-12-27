@@ -57,6 +57,14 @@
 ### ⑦ 4개 국어
 - 브라우저 언어 자동 감지(en/ja/zh/그 외 ko) + 상단 `KO·EN·JP·CN` 전환(`localStorage.cleanloo_lang_v1` 우선). 모드 배지·검색창·반경 버튼·Supabase 설정·SQL 안내 문구·오류 메시지·토스트까지 전부 번역. 외국어에서는 Google Maps 길찾기를 첫 버튼으로 제공하고 Kakao·Naver도 유지.
 
+### ⑥ ☁️ 실시간 별점 공유(Supabase) 설정 (가이드 탭 하단, `#supabase-settings`)
+- **기본값은 빈 문자열** — Project URL·Anon Key를 넣지 않으면 외부 요청 0건으로 기존 `localStorage` 모드 그대로 동작합니다. 상단 모드 배지는 `내 기기 저장 모드`.
+- 저장(우리 앱이 아니라 사용자의 Supabase 프로젝트): `localStorage.cleanloo_supabase_v1` = `{url, anonKey}`. 「저장하고 연결 테스트」·「연결 테스트」·「공유 설정 초기화」 버튼, JSON 백업에도 설정이 있으면 `supabase` 항목으로 포함됩니다.
+- **연결되면**: `https://<프로젝트>.supabase.co/rest/v1/reviews`, `/toilets`를 `apikey`+`Authorization: Bearer <anon>` 헤더로 GET → 다른 기기 리뷰를 초기 시드·내 리뷰와 합산(cid로 중복 제거)하고 공유 제보를 `공유 제보` 배지로 목록에 표시. 상단 배지가 `실시간 공유 모드`(연결 실패 시 주황 점 + 설정 카드에 안내).
+- **새 리뷰·제보 제출 시**: `localStorage` 저장 + Supabase POST 동시 시도. 실패하면 리뷰/제보는 로컬에 그대로 남고 `cleanloo_supa_pending_v1` 대기열에 보관 → `업로드 대기 N건 · 기기 보관 중` 배지 → 다시 연결/저장할 때 자동 재전송.
+- **검증**: URL은 `https://<id>.supabase.co` 형식만, Key는 anon public만 허용(`service_role`·`sb_secret_` 키는 JWT role 검사로 거부). 401/403·404(스키마 미실행)·네트워크 오류를 구분해 안내.
+- **SQL/안내**: [`supabase-schema.sql`](./supabase-schema.sql) — `toilets`·`reviews` 표 + 익명 읽기/추가 RLS 정책(개인정보 열 없음) / [`SUPABASE-SETUP.md`](./SUPABASE-SETUP.md) — 무료 계정·SQL 실행·URL/Key 입력 3단계.
+
 ---
 
 ## 2. 디자인·품질
