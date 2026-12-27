@@ -1,0 +1,3022 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#F7F8FA">
+<meta name="color-scheme" content="light">
+<meta name="description" content="실수·불량·클레임의 원인을 5 Whys, 피시본, 파레토, 8D, PDCA, A3, FMEA(RPN 자동 계산), FTA, 타임라인 역추적, 사전 부검까지 10가지 틀로 정리하는 웹앱. 메모의 전화번호·이메일·주소를 자동으로 가리고, AI용 명령문과 인쇄용 보고서를 만들어 줍니다.">
+<meta name="app-version" content="v1.0">
+<title>원인 분석 10프레임 스튜디오 · 5 Whys부터 사전 부검까지</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="원인분석 10">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234F46E5'/%3E%3Cpath d='M9 10l7 8M16 10v8M23 10l-7 8' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='9' cy='9' r='2.6' fill='%23fff'/%3E%3Ccircle cx='23' cy='9' r='2.6' fill='%23fff'/%3E%3Crect x='12' y='19' width='8' height='8' rx='2' fill='%23FBBF24'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme: light;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 120ms;
+  --dur-ui: 180ms;
+  --bg: #F7F8FA;
+  --surface: #FFFFFF;
+  --surface-2: #EEF2F6;
+  --surface-3: #E3E9F0;
+  --ink: #1E293B;
+  --ink-2: #475569;
+  --ink-3: #5B6B80;
+  --line: #DCE3EB;
+  --line-strong: #C3CEDB;
+  --line-input: #76869A;
+  --accent: #4F46E5;
+  --accent-strong: #3730A3;
+  --accent-tint: #EEF0FF;
+  --accent-tint-2: #C7CBFB;
+  --amber: #D97706;
+  --amber-ink: #92400E;
+  --amber-tint: #FEF3C7;
+  --amber-line: #F2D28B;
+  --danger: #B42318;
+  --danger-tint: #FCEBE8;
+  --ok: #047857;
+  --ok-tint: #E0F3EB;
+  --focus: #4F46E5;
+  --overlay: rgba(15, 23, 42, .5);
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 8px 22px rgba(15, 23, 42, .06);
+  --appbar-h: 58px;
+  --tabbar-h: 64px;
+  --pad: 16px;
+  --container: 1120px;
+  --sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+@media (min-width: 420px){ :root{ --pad: 20px; } }
+@media (min-width: 720px){ :root{ --pad: 28px; } }
+@media (min-width: 1024px){ :root{ --appbar-h: 66px; --pad: 32px; } }
+
+*, *::before, *::after{ box-sizing: border-box; }
+[hidden]{ display: none !important; }
+html{
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce){ html{ scroll-behavior: auto; } }
+html, body{ margin: 0; }
+body{
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.55;
+  min-height: 100dvh;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 20px);
+}
+@media (min-width: 768px){
+  body{ padding-bottom: 24px; }
+}
+h1, h2, h3, h4, h5, p, ul, ol, dl, dd, dt, figure{ margin: 0; }
+ul, ol{ padding: 0; list-style: none; }
+fieldset{ border: 0; margin: 0; padding: 0; min-width: 0; }
+legend{ padding: 0; }
+button, input, select, textarea{ font: inherit; color: inherit; }
+button, a, label, summary, [role="tab"]{ touch-action: manipulation; }
+button, [role="tab"], .chip, .seg-btn, .preset, .fw-card, .pchip, summary{ user-select: none; -webkit-user-select: none; }
+button{ cursor: pointer; }
+a{ color: var(--accent-strong); }
+img{ display: block; max-width: 100%; height: auto; }
+:focus-visible{ outline: 3px solid var(--focus); outline-offset: 2px; }
+::selection{ background: var(--accent-tint-2); color: var(--ink); }
+.sr-only{
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip{
+  position: absolute; left: 12px; top: -64px; z-index: 60;
+  padding: 12px 16px; border-radius: 12px; background: var(--ink); color: #fff;
+  font-size: 15px; font-weight: 700; text-decoration: none;
+  transition: top 160ms var(--ease-out);
+}
+.skip:focus{ top: 10px; }
+
+/* ── 상단 바 ────────────────────────────── */
+.appbar{
+  position: sticky; top: 0; z-index: 30;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.appbar-in{
+  max-width: var(--container); margin: 0 auto;
+  padding: 0 var(--pad);
+  min-height: var(--appbar-h);
+  display: flex; align-items: center; gap: 10px;
+}
+.brand{
+  display: inline-flex; align-items: center; gap: 9px; flex-shrink: 0; min-width: 0;
+  color: var(--ink);
+  font-size: 16px; font-weight: 800; letter-spacing: -0.02em;
+  line-height: 1.2;
+  min-height: 44px;
+}
+.brand-mark{ width: 30px; height: 30px; flex-shrink: 0; border-radius: 8px; }
+.brand-text{ display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.brand-sub{ font-size: 12px; font-weight: 600; color: var(--ink-3); letter-spacing: 0.01em; }
+.install-btn{
+  margin-left: auto; flex-shrink: 0;
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--line-strong); border-radius: 12px;
+  background: var(--surface); color: var(--accent-strong);
+  font-size: 13px; font-weight: 700;
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-ui) ease;
+}
+.install-btn:active{ transform: scale(0.97); }
+.install-btn[data-done="1"]{ color: var(--ok); }
+.install-btn svg{ flex-shrink: 0; }
+@media (max-width: 420px){
+  .brand{ font-size: 14px; gap: 7px; }
+  .brand-mark{ width: 26px; height: 26px; }
+  .brand-sub{ display: none; }
+  .install-btn{ padding: 0 10px; font-size: 12px; gap: 4px; }
+}
+
+/* ── 데스크톱 상단 탭 (768px+) ─────────── */
+.tabs{
+  display: none;
+  max-width: var(--container); margin: 0 auto;
+  padding: 10px var(--pad) 0;
+  gap: 6px;
+}
+.tab{
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 16px;
+  border: 0; border-radius: 12px;
+  background: transparent; color: var(--ink-2);
+  font-size: 15px; font-weight: 700; letter-spacing: -0.01em;
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-ui) ease, color var(--dur-ui) ease;
+}
+.tab:active{ transform: scale(0.97); }
+.tab[aria-selected="true"]{ background: var(--accent); color: #fff; }
+@media (min-width: 768px){
+  .tabs{ display: flex; flex-wrap: wrap; }
+}
+
+/* ── 모바일 하단 탭 바 (767px 이하) ─────── */
+.tabbar{
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+  box-shadow: 0 -6px 18px rgba(15, 23, 42, .06);
+}
+.tabbar .tab{
+  flex-direction: column; gap: 3px;
+  min-height: 54px; padding: 4px 2px;
+  border-radius: 12px;
+  font-size: 12px; font-weight: 700;
+}
+.tabbar .tab svg{ flex-shrink: 0; }
+.tabbar .tab[aria-selected="true"]{ background: var(--accent-tint); color: var(--accent-strong); }
+@media (min-width: 768px){
+  .tabbar{ display: none; }
+}
+
+/* ── 본문 ──────────────────────────────── */
+main{ display: block; }
+.wrap{
+  max-width: var(--container); margin: 0 auto;
+  padding: 18px var(--pad) 40px;
+}
+.panel-head{ margin: 4px 0 4px; max-width: 760px; }
+.panel-head h2{
+  font-size: clamp(23px, 3.4vw, 32px);
+  font-weight: 800; letter-spacing: -0.02em; line-height: 1.25;
+  text-wrap: balance;
+}
+.panel-head .lead{
+  margin-top: 10px;
+  font-size: 16px; line-height: 1.6; color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* ── 카드 ──────────────────────────────── */
+.card{
+  background: var(--surface);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+  padding: 18px;
+  margin-top: 16px;
+  min-width: 0;
+}
+@media (min-width: 620px){
+  .card{ padding: 24px; margin-top: 18px; }
+}
+.card > h3{
+  font-size: 21px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.3;
+  margin: 0 0 6px;
+}
+.card .hint, .hint{
+  font-size: 14px; line-height: 1.55; color: var(--ink-3);
+}
+.card .hint + *{ margin-top: 10px; }
+
+/* ── 프리셋 ────────────────────────────── */
+.preset-grid{
+  display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px;
+}
+@media (min-width: 640px){
+  .preset-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.preset{
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+  text-align: left; min-height: 64px; padding: 12px 14px;
+  border: 1px solid var(--line-strong); border-radius: 14px;
+  background: var(--surface); color: var(--ink);
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-ui) ease, border-color var(--dur-ui) ease;
+}
+.preset:active{ transform: scale(0.98); }
+.preset-name{ display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 800; line-height: 1.35; }
+.preset-name svg{ flex-shrink: 0; opacity: 0; color: var(--accent); }
+.preset-desc{ font-size: 13px; color: var(--ink-3); line-height: 1.45; }
+.preset[aria-pressed="true"]{ background: var(--accent-tint); border-color: var(--accent); }
+.preset[aria-pressed="true"] .preset-name svg{ opacity: 1; }
+
+/* ── 메모 입력 ─────────────────────────── */
+.row-head{ display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.field-title{ font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+.switch{
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 0 4px; cursor: pointer;
+  font-size: 14px; font-weight: 700; color: var(--ink-2);
+}
+.switch input{ width: 22px; height: 22px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+textarea, input[type="text"], input[type="number"], input:not([type]), select{
+  width: 100%; min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-input); border-radius: var(--r-sm);
+  background: var(--surface); color: var(--ink);
+  font-size: 16px; line-height: 1.5;
+}
+textarea{ min-height: 76px; resize: vertical; display: block; }
+select{ padding-right: 32px; }
+::placeholder{ color: var(--ink-3); opacity: 1; }
+textarea:focus, input:focus, select:focus{ outline: 3px solid var(--focus); outline-offset: 1px; border-color: var(--accent); }
+#memoInput{ margin-top: 10px; min-height: 168px; }
+.memo-meta{ display: flex; justify-content: flex-end; margin-top: 6px; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* ── 보안 검사기 ───────────────────────── */
+.checker{
+  margin-top: 10px; padding: 12px 14px; border-radius: 12px;
+  background: var(--surface-2);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.checker-head{ display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: var(--ink); }
+.checker-head svg{ flex-shrink: 0; }
+.checker[data-state="masked"] .checker-head svg{ color: var(--ok); }
+.checker[data-state="off"]{ background: var(--amber-tint); }
+.checker[data-state="off"] .checker-head{ color: var(--amber-ink); }
+.checker[data-state="off"] .checker-head svg{ color: var(--amber-ink); }
+.checker-list{ display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink-2); }
+.checker-list li{ display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.checker-list .chk-type{ font-weight: 700; color: var(--ink); }
+.checker[data-state="off"] .checker-list .chk-type{ color: var(--amber-ink); }
+.checker-list code{ font-family: inherit; font-size: 13px; font-weight: 700; color: var(--accent-strong); background: var(--accent-tint); padding: 1px 6px; border-radius: 6px; }
+.checker[data-state="off"] .checker-list .chk-type{ background: transparent; padding: 0; }
+
+.masked-preview{ margin-top: 12px; }
+.preview-head{ display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--ink-2); margin-bottom: 6px; }
+.mask-tag{ font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent-tint); color: var(--accent-strong); }
+.mask-tag[data-on="0"]{ background: var(--amber-tint); color: var(--amber-ink); }
+.preview-box{
+  background: var(--surface-2); border-radius: 12px; padding: 12px 14px;
+  font-size: 15px; line-height: 1.65; color: var(--ink);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  max-height: 260px; overflow: auto;
+}
+.preview-box .mask-mark{ background: var(--accent-tint-2); color: var(--accent-strong); font-weight: 700; padding: 1px 4px; border-radius: 5px; }
+.preview-empty{ color: var(--ink-3); }
+
+/* ── 세그먼트 버튼 ─────────────────────── */
+.seg{
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+  background: var(--surface-2); padding: 4px; border-radius: 14px; margin-top: 12px;
+}
+.seg-sm{ display: inline-grid; grid-template-columns: 1fr 1fr; margin-top: 0; width: 100%; max-width: 420px; }
+.seg-btn{
+  min-height: 44px; padding: 6px 12px;
+  border: 0; border-radius: 10px; background: transparent; color: var(--ink-2);
+  font-size: 14.5px; font-weight: 700; line-height: 1.3;
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-ui) ease, color var(--dur-ui) ease;
+}
+.seg-btn:active{ transform: scale(0.98); }
+.seg-btn[aria-checked="true"]{ background: var(--surface); color: var(--accent-strong); box-shadow: 0 1px 3px rgba(15, 23, 42, .12); }
+
+/* ── 경고 박스 ─────────────────────────── */
+.warn-box{
+  margin-top: 12px; padding: 14px 16px; border-radius: 14px;
+  background: var(--amber-tint); border: 1px solid var(--amber-line);
+  color: var(--amber-ink);
+}
+.warn-box strong{ display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 800; }
+.warn-box strong svg{ flex-shrink: 0; }
+.warn-box p{ margin-top: 4px; font-size: 14px; line-height: 1.55; }
+.warn-actions{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.warn-actions .btn{ min-height: 44px; font-size: 14px; background: var(--surface); border-color: var(--amber-line); color: var(--amber-ink); }
+.warn-box .btn{ min-height: 44px; }
+
+/* ── 틀 선택기 ─────────────────────────── */
+.fw-grid{ display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+@media (min-width: 640px){
+  .fw-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.fw-card{
+  display: flex; align-items: center; gap: 12px; text-align: left;
+  min-height: 64px; padding: 10px 12px;
+  border: 1px solid var(--line-strong); border-radius: 14px;
+  background: var(--surface); color: var(--ink);
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-ui) ease, border-color var(--dur-ui) ease;
+}
+.fw-card:active{ transform: scale(0.98); }
+.fw-num{
+  flex-shrink: 0; width: 32px; height: 32px; display: grid; place-items: center;
+  border-radius: 999px; background: var(--surface-2); color: var(--ink-2);
+  font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.fw-body{ display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.fw-name{ font-size: 15px; font-weight: 800; line-height: 1.3; }
+.fw-sub{ font-size: 13px; color: var(--ink-3); line-height: 1.4; }
+.fw-check{ flex-shrink: 0; width: 20px; height: 20px; color: var(--accent); opacity: 0; }
+.fw-badge{
+  flex-shrink: 0; font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+  background: var(--amber-tint); color: var(--amber-ink); white-space: nowrap;
+}
+.fw-warn{ flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--danger); white-space: nowrap; }
+.fw-card[aria-checked="true"]{ background: var(--accent-tint); border-color: var(--accent); }
+.fw-card[aria-checked="true"] .fw-num{ background: var(--accent); color: #fff; }
+.fw-card[aria-checked="true"] .fw-check{ opacity: 1; }
+.selected-hint{ margin-top: 12px; font-size: 14px; color: var(--ink-2); }
+.selected-hint strong{ color: var(--accent-strong); }
+.start-actions{ margin-top: 14px; }
+
+/* ── 버튼 ──────────────────────────────── */
+.btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 46px; padding: 0 16px;
+  border: 1px solid var(--line-strong); border-radius: 12px;
+  background: var(--surface); color: var(--ink);
+  font-size: 15px; font-weight: 700; line-height: 1.2;
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-ui) ease, border-color var(--dur-ui) ease;
+}
+.btn:active{ transform: scale(0.97); }
+.btn svg{ flex-shrink: 0; }
+.btn-primary{ background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-add{ margin-top: 12px; border-style: dashed; color: var(--accent-strong); }
+.btn:disabled{ opacity: .5; cursor: not-allowed; }
+.icon-btn{
+  flex-shrink: 0; display: inline-grid; place-items: center;
+  width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 10px; background: transparent; color: var(--ink-3);
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-ui) ease, color var(--dur-ui) ease;
+}
+.icon-btn:active{ transform: scale(0.94); }
+.icon-btn svg{ pointer-events: none; }
+@media (max-width: 640px){
+  .start-actions .btn{ width: 100%; }
+}
+
+/* ── 보고서 빌더 ───────────────────────── */
+.builder-toolbar{
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-top: 16px;
+}
+.title-field{ flex: 1 1 240px; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.title-field label{ font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.toolbar-actions{ display: flex; flex-wrap: wrap; gap: 8px; }
+.form-msg{
+  margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+  background: var(--danger-tint); color: var(--danger);
+  font-size: 14px; font-weight: 700; line-height: 1.5;
+}
+.builder-grid{ display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 16px; align-items: start; }
+@media (min-width: 1180px){
+  .builder-grid{ grid-template-columns: minmax(0, 1fr) 300px; }
+}
+.builder-grid .card{ margin-top: 0; }
+.builder-side{ display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.builder-side .card > h3{ font-size: 16px; display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.count{
+  display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 6px;
+  border-radius: 999px; background: var(--accent-tint); color: var(--accent-strong);
+  font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.memo-card .memo-text{
+  font-size: 14px; line-height: 1.6; color: var(--ink-2);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  max-height: 220px; overflow: auto;
+}
+.memo-tags{ margin-top: 8px; font-size: 12.5px; color: var(--ink-3); line-height: 1.5; }
+
+.saved-list{ display: flex; flex-direction: column; }
+.saved-list .empty{ font-size: 14px; color: var(--ink-3); line-height: 1.55; }
+.saved-item{ display: flex; align-items: center; gap: 4px; border-top: 1px solid var(--line); border-radius: 10px; }
+.saved-item:first-child{ border-top: 0; }
+.saved-item.is-active{ background: var(--accent-tint); }
+.saved-open{
+  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; align-items: flex-start;
+  min-height: 48px; padding: 8px 6px; border: 0; border-radius: 10px; background: transparent;
+  text-align: left; color: var(--ink);
+}
+.saved-title{ font-size: 14px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.saved-meta{ font-size: 12px; color: var(--ink-3); line-height: 1.4; }
+.saved-del{ color: var(--ink-3); }
+
+/* ── 빌더: 공통 폼 ─────────────────────── */
+.builder-main{ min-width: 0; }
+.b-head h3{ font-size: 21px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.3; }
+.b-head p{ margin-top: 4px; font-size: 14.5px; color: var(--ink-3); line-height: 1.55; max-width: 62ch; }
+.b-head + *{ margin-top: 16px; }
+.field{ display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field > label, .field-label{ font-size: 13px; font-weight: 700; color: var(--ink-2); line-height: 1.4; }
+.field + .field, .field + .seg, .field + .field-label{ margin-top: 12px; }
+.form-progress{ margin-top: 12px; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* ── 5 Whys 흐름 ───────────────────────── */
+.flow{ position: relative; margin-top: 16px; }
+.flow::before{
+  content: ""; position: absolute; left: 27px; top: 24px; bottom: 30px; width: 2px;
+  background: var(--accent-tint-2);
+}
+.flow-node{ position: relative; padding-left: 64px; padding-bottom: 12px; }
+.flow-node:last-child{ padding-bottom: 0; }
+.flow-tag{
+  position: absolute; left: 0; top: 2px; width: 56px; min-height: 28px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 999px; background: var(--surface); border: 1px solid var(--accent-tint-2);
+  color: var(--accent-strong); font-size: 13px; font-weight: 800;
+}
+.flow-node textarea{ min-height: 64px; }
+.root-field{ margin-top: 6px; padding: 12px; border-radius: 12px; background: var(--accent-tint); }
+.root-field textarea{ border-color: var(--accent-tint-2); }
+
+/* ── 피시본 ────────────────────────────── */
+.fish-wrap{ margin-top: 14px; background: var(--surface-2); border-radius: 12px; padding: 6px; }
+.fish-wrap svg{ display: block; width: 100%; height: auto; }
+.fish-wrap text{ font-family: var(--sans); }
+.m-grid{ display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 14px; }
+@media (min-width: 640px){
+  .m-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.m-block{ display: flex; flex-direction: column; gap: 8px; padding-top: 10px; border-top: 2px solid var(--ink); }
+.m-block legend{ font-size: 15px; font-weight: 800; color: var(--ink); padding: 0 8px 0 0; background: var(--surface); }
+.m-hint{ font-size: 13px; color: var(--ink-3); margin-bottom: 2px; }
+
+/* ── 파레토 ────────────────────────────── */
+.pareto-chart-wrap{ margin-top: 14px; background: var(--surface-2); border-radius: 12px; padding: 8px; overflow: hidden; }
+.pareto-chart-wrap canvas{ display: block; max-width: 100%; }
+.pareto-summary{ margin-top: 10px; font-size: 14.5px; font-weight: 700; color: var(--ink); line-height: 1.55; }
+.edit-rows{ margin-top: 12px; }
+.edit-row{ display: flex; align-items: end; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+.edit-row:first-child{ border-top: 0; padding-top: 2px; }
+.edit-row .grow{ flex: 1; }
+.edit-row .count-field{ width: 108px; flex-shrink: 0; }
+.del-x{ color: var(--ink-3); }
+
+/* ── 8D ────────────────────────────────── */
+.d-list{ margin-top: 14px; }
+.d-step{ padding: 14px 0; border-top: 1px solid var(--line); }
+.d-step:first-child{ border-top: 0; padding-top: 2px; }
+.d-head{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.d-tag{
+  flex-shrink: 0; display: inline-grid; place-items: center; min-width: 38px; height: 28px; padding: 0 8px;
+  border-radius: 8px; background: var(--accent-tint); color: var(--accent-strong);
+  font-size: 13px; font-weight: 800;
+}
+.d-step[data-done="1"] .d-tag{ background: var(--accent); color: #fff; }
+.d-title{ flex: 1; min-width: 0; }
+.d-title h4{ font-size: 16px; font-weight: 800; line-height: 1.35; }
+.d-title p{ font-size: 13px; color: var(--ink-3); line-height: 1.45; }
+.check{
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 44px; padding: 0 6px; cursor: pointer;
+  font-size: 14px; font-weight: 700; color: var(--ink-2);
+}
+.check input{ width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
+.d-step textarea{ margin-top: 8px; min-height: 60px; }
+.d-progress{ display: flex; align-items: center; gap: 12px; margin-top: 16px; font-size: 14px; font-weight: 700; color: var(--ink); }
+.d-progress .bar{ flex: 1; height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.d-progress .bar span{ display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+
+/* ── PDCA ──────────────────────────────── */
+.pdca-strip{ display: flex; align-items: center; gap: 6px; margin-top: 14px; }
+.pdca-step{
+  flex: 1; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 40px; border-radius: 10px; background: var(--surface-2);
+  color: var(--ink-3); font-size: 14px; font-weight: 800;
+}
+.pdca-step[data-filled="1"]{ background: var(--accent); color: #fff; }
+.pdca-count{ margin-top: 8px; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.pdca-grid{ display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 12px; }
+@media (min-width: 720px){
+  .pdca-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.pdca-block{ display: flex; flex-direction: column; gap: 5px; padding-top: 10px; border-top: 2px solid var(--ink); }
+.pdca-block h4{ font-size: 15px; font-weight: 800; }
+.pdca-block .hint{ font-size: 13px; }
+
+/* ── A3 한 장 ──────────────────────────── */
+.a3-sheet{
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 14px;
+  padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0;
+}
+@media (min-width: 620px){ .a3-sheet{ padding: 22px; } }
+.a3-top{ padding-bottom: 10px; border-bottom: 2px solid var(--ink); }
+.a3-grid{ display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 768px){
+  .a3-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.a3-box{ display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 2px solid var(--ink); min-width: 0; }
+.a3-box h4{ font-size: 15px; font-weight: 800; }
+.a3-box textarea{ min-height: 92px; }
+.a3-plan textarea{ min-height: 64px; }
+.plan-row{ display: grid; grid-template-columns: 118px minmax(0, 1fr) 44px; gap: 8px; align-items: end; }
+@media (max-width: 480px){
+  .plan-row{ grid-template-columns: 1fr 44px; }
+  .plan-row .plan-what{ grid-column: 1; }
+  .plan-row .icon-btn{ grid-column: 2; grid-row: 1 / span 2; align-self: end; }
+}
+
+/* ── FMEA ──────────────────────────────── */
+.fmea-formula{ font-size: 14px; color: var(--ink-2); line-height: 1.55; }
+.fmea-formula strong{ color: var(--amber-ink); }
+.fmea-list{ margin-top: 10px; }
+.fmea-row{ padding: 14px 0; border-top: 1px solid var(--line); min-width: 0; }
+.fmea-row:first-child{ border-top: 0; padding-top: 4px; }
+.fmea-row[data-high="1"]{ background: var(--amber-tint); border-radius: 12px; padding: 12px; border-top-color: transparent; margin: 6px 0; }
+.fmea-row[data-high="1"] + .fmea-row{ border-top-color: transparent; }
+.fmea-top{ display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 680px){
+  .fmea-top{ grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.fmea-scores{ display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; align-items: end; }
+@media (min-width: 680px){
+  .fmea-scores{ grid-template-columns: repeat(3, minmax(0, 1fr)) 118px 44px; }
+}
+.fmea-field{ min-width: 0; }
+.fmea-rpn{
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-height: 62px; padding: 6px 4px; border-radius: 10px;
+  background: var(--surface-2); border: 1px solid var(--line);
+}
+.rpn-label{ font-size: 12px; font-weight: 700; color: var(--ink-3); }
+.rpn-val{ font-size: 20px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.15; }
+.rpn-flag{ font-size: 12px; font-weight: 800; color: var(--amber-ink); }
+.fmea-row[data-high="1"] .fmea-rpn{ background: var(--amber); border-color: var(--amber); }
+.fmea-row[data-high="1"] .rpn-label, .fmea-row[data-high="1"] .rpn-val, .fmea-row[data-high="1"] .rpn-flag{ color: #fff; }
+.row-del{ color: var(--ink-3); }
+.del-text{ display: inline; font-size: 13px; font-weight: 700; white-space: nowrap; }
+@media (min-width: 680px){
+  .del-text{ display: none; }
+  .fmea-scores .row-del, .pm-scores .row-del{ width: 44px; }
+}
+@media (max-width: 679px){
+  .fmea-scores .row-del, .pm-scores .row-del{ grid-column: 1 / -1; width: auto; justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--danger); }
+}
+.fmea-summary{ margin-top: 12px; font-size: 14.5px; font-weight: 700; line-height: 1.55; color: var(--ink); }
+
+/* ── FTA ───────────────────────────────── */
+.fta-causes{ margin-top: 12px; display: flex; flex-direction: column; }
+.fta-cause{ padding: 12px 0; border-top: 1px solid var(--line); }
+.fta-cause:first-child{ border-top: 0; }
+.fta-sub{ display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
+@media (min-width: 640px){
+  .fta-sub{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.fta-preview{ margin-top: 14px; padding: 14px; border-radius: 12px; background: var(--surface-2); }
+.preview-title{ font-size: 13px; font-weight: 700; color: var(--ink-2); margin-bottom: 10px; }
+.fta-tree{ display: flex; flex-direction: column; align-items: center; gap: 0; }
+.tn-node{
+  display: inline-block; padding: 7px 12px; border-radius: 10px;
+  background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink);
+  font-size: 14px; font-weight: 700; line-height: 1.4; text-align: center;
+}
+.tn-node-top{ background: var(--ink); border-color: var(--ink); color: #fff; }
+.tn-node-sub{ font-weight: 600; font-size: 13.5px; }
+.tn-gate-row{ padding: 4px 0; }
+.gate{
+  display: inline-block; padding: 2px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 800; letter-spacing: 0.02em;
+}
+.gate-or{ background: var(--accent-tint); color: var(--accent-strong); }
+.gate-and{ background: var(--amber-tint); color: var(--amber-ink); }
+.tn-row{ display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 2px; }
+.tn-item{
+  flex: 1 1 140px; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0;
+  padding: 8px 4px 0; position: relative;
+}
+.tn-item::before{ content: ""; position: absolute; top: 0; left: 50%; width: 1px; height: 8px; background: var(--line-strong); }
+.tn-row{ border-top: 1px solid var(--line-strong); padding-top: 0; }
+.tn-item:first-child::after{ content: ""; position: absolute; top: 0; left: 50%; width: 50%; height: 1px; background: var(--surface-2); }
+.tn-subrow{ display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 2px; }
+.tn-subrow li{ display: flex; }
+.tn-empty{ color: var(--ink-3); font-size: 14px; flex: 1 1 100%; padding-top: 8px; }
+.tn-empty::before{ display: none; }
+.fta-sentence{ margin-top: 12px; font-size: 14px; color: var(--ink-2); line-height: 1.55; }
+
+/* ── 타임라인 ──────────────────────────── */
+.tl-list{ margin-top: 10px; }
+.tl-row{ padding: 12px 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr; gap: 8px; }
+.tl-row:first-child{ border-top: 0; }
+@media (min-width: 640px){
+  .tl-row{ grid-template-columns: 160px 130px minmax(0, 1fr) 44px; align-items: start; }
+}
+.tl-row .row-del{ align-self: end; }
+@media (max-width: 639px){
+  .tl-row .row-del{ width: auto; justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--danger); }
+}
+.tl-preview{ margin-top: 14px; padding: 14px; border-radius: 12px; background: var(--surface-2); }
+.tl-preview-list{ position: relative; display: flex; flex-direction: column; gap: 12px; padding-left: 22px; }
+.tl-preview-list::before{ content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 2px; background: var(--line-strong); }
+.tl-item{ position: relative; display: flex; flex-direction: column; gap: 2px; }
+.tl-dot{ position: absolute; left: -22px; top: 5px; width: 14px; height: 14px; border-radius: 999px; background: var(--ink-3); box-shadow: 0 0 0 3px var(--surface-2); }
+.tl-item.kind-signal .tl-dot{ background: var(--amber); }
+.tl-item.kind-event .tl-dot{ background: var(--accent); }
+.tl-meta{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.tl-time{ font-size: 13px; font-weight: 800; color: var(--ink); }
+.tl-kind{ font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--surface-3); color: var(--ink-2); }
+.tl-item.kind-signal .tl-kind{ background: var(--amber-tint); color: var(--amber-ink); }
+.tl-item.kind-event .tl-kind{ background: var(--accent-tint); color: var(--accent-strong); }
+.tl-text{ font-size: 14.5px; color: var(--ink); line-height: 1.55; }
+.tl-empty{ font-size: 14px; color: var(--ink-3); padding-left: 0; }
+.tl-preview-list .tl-empty + .tl-empty{ display: none; }
+
+/* ── 사전 부검 ─────────────────────────── */
+.pm-list{ margin-top: 10px; }
+.pm-row{ padding: 14px 0; border-top: 1px solid var(--line); min-width: 0; }
+.pm-row:first-child{ border-top: 0; padding-top: 4px; }
+.pm-row[data-high="1"]{ background: var(--amber-tint); border-radius: 12px; padding: 12px; border-top-color: transparent; margin: 6px 0; }
+.pm-row[data-high="1"] + .pm-row{ border-top-color: transparent; }
+.pm-scores{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; align-items: end; }
+@media (min-width: 680px){
+  .pm-scores{ grid-template-columns: repeat(2, minmax(0, 1fr)) 110px 44px; }
+}
+.pm-row .field + .field{ margin-top: 10px; }
+.pm-row .pm-scores + .field{ margin-top: 10px; }
+.pm-row .pm-scores .field + .field{ margin-top: 0; }
+.pm-score{
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-height: 62px; padding: 6px 4px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line);
+}
+.pm-score-label{ font-size: 12px; font-weight: 700; color: var(--ink-3); }
+.pm-score-val{ font-size: 20px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.15; }
+.pm-flag{ font-size: 12px; font-weight: 800; color: var(--amber-ink); }
+.pm-row[data-high="1"] .pm-score{ background: var(--amber); border-color: var(--amber); }
+.pm-row[data-high="1"] .pm-score-label, .pm-row[data-high="1"] .pm-score-val, .pm-row[data-high="1"] .pm-flag{ color: #fff; }
+.pm-summary{ margin-top: 12px; font-size: 14.5px; font-weight: 700; line-height: 1.55; color: var(--ink); }
+
+/* ── AI 명령문 ─────────────────────────── */
+.prompt-block{ margin-top: 16px; }
+.prompt-block + .prompt-block{ margin-top: 26px; }
+.prompt-block > h3{ font-size: 17px; font-weight: 800; margin: 0 0 4px; }
+.pchip-grid{ display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 10px; }
+@media (min-width: 640px){
+  .pchip-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.pchip{
+  display: flex; align-items: center; gap: 8px; text-align: left;
+  min-height: 48px; padding: 8px 12px;
+  border: 1px solid var(--line-strong); border-radius: 12px;
+  background: var(--surface); color: var(--ink); font-size: 14.5px; font-weight: 700; line-height: 1.35;
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-ui) ease, border-color var(--dur-ui) ease;
+}
+.pchip:active{ transform: scale(0.98); }
+.pchip[aria-pressed="true"]{ background: var(--accent-tint); border-color: var(--accent); color: var(--accent-strong); }
+.pchip-num{ flex-shrink: 0; font-size: 15px; }
+.opt-list{ display: flex; flex-direction: column; gap: 2px; margin-top: 10px; }
+.opt{
+  display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer;
+  font-size: 15px; font-weight: 600; color: var(--ink);
+}
+.opt input{ width: 22px; height: 22px; margin: 0; accent-color: var(--accent); flex-shrink: 0; }
+.prompt-note{ margin-top: 12px; font-size: 13.5px; font-weight: 700; color: var(--ok); line-height: 1.5; }
+.prompt-note[data-state="off"]{ color: var(--amber-ink); }
+.prompt-out{
+  margin: 12px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--surface-2);
+  font-family: var(--sans); font-size: 14.5px; line-height: 1.7; color: var(--ink);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  max-height: 560px; overflow: auto;
+}
+.prompt-actions{ display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+.prompt-meta{ font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* ── 틀 사전 ───────────────────────────── */
+.pick-list{ display: flex; flex-direction: column; margin-top: 10px; }
+.pick-item{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); }
+.pick-item:first-child{ border-top: 0; }
+.pick-what{ font-size: 14.5px; font-weight: 700; color: var(--ink); }
+.pick-arrow{ color: var(--ink-3); font-size: 14px; }
+.pick-fws{ display: flex; flex-wrap: wrap; gap: 6px; }
+.pick-btn{
+  min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--accent-tint-2);
+  background: var(--accent-tint); color: var(--accent-strong); font-size: 13.5px; font-weight: 700;
+  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-ui) ease;
+}
+.pick-btn:active{ transform: scale(0.97); }
+.guide-grid{ display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 16px; }
+@media (min-width: 900px){
+  .guide-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.guide-card{
+  background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow);
+  padding: 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0;
+}
+.guide-head{ display: flex; align-items: center; gap: 10px; }
+.guide-num{ font-size: 24px; line-height: 1; color: var(--accent); flex-shrink: 0; }
+.guide-head h3{ font-size: 18px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.3; }
+.guide-sub{ font-size: 13px; color: var(--ink-3); line-height: 1.4; }
+.guide-dl{ display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.guide-dl > div{ display: grid; grid-template-columns: 66px minmax(0, 1fr); gap: 8px; }
+.guide-dl dt{ font-size: 12.5px; font-weight: 700; color: var(--ink-3); padding-top: 1px; }
+.guide-dl dd{ margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+.guide-use{ align-self: flex-start; margin-top: 2px; min-height: 44px; font-size: 14px; }
+
+/* ── 푸터 ──────────────────────────────── */
+.foot{
+  max-width: var(--container); margin: 8px auto 0;
+  padding: 18px var(--pad) 28px;
+  border-top: 1px solid var(--line);
+  font-size: 13px; color: var(--ink-3); line-height: 1.6;
+}
+.foot p + p{ margin-top: 4px; }
+
+/* ── 토스트 ────────────────────────────── */
+.toast{
+  position: fixed; left: 50%; bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 14px);
+  transform: translate(-50%, 8px); opacity: 0; pointer-events: none;
+  max-width: calc(100vw - 32px); padding: 12px 16px; border-radius: 12px;
+  background: var(--ink); color: #fff; font-size: 14px; font-weight: 600; line-height: 1.45;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .22);
+  transition: opacity 400ms ease, transform 400ms ease;
+  z-index: 60; text-align: center;
+}
+.toast.show{ opacity: 1; transform: translate(-50%, 0); }
+@media (min-width: 768px){
+  .toast{ bottom: 24px; }
+}
+
+/* ── 호버 (포인터 기기만) ──────────────── */
+@media (hover: hover) and (pointer: fine){
+  .install-btn:hover{ background: var(--accent-tint); }
+  .preset[aria-pressed="false"]:hover, .fw-card[aria-checked="false"]:hover, .pchip[aria-pressed="false"]:hover{ background: var(--surface-2); }
+  .btn:hover{ background: var(--surface-2); }
+  .btn-primary:hover{ background: var(--accent-strong); border-color: var(--accent-strong); }
+  .btn-add:hover{ background: var(--accent-tint); }
+  .icon-btn:hover{ background: var(--surface-2); color: var(--ink); }
+  .saved-open:hover, .tab:hover{ color: var(--accent-strong); }
+  .tabs .tab[aria-selected="true"]:hover{ color: #fff; }
+  .pick-btn:hover{ background: var(--accent-tint-2); }
+  .guide-use:hover{ background: var(--accent-tint); }
+  .warn-actions .btn:hover{ background: var(--amber-tint); }
+}
+
+/* ── 축소 모션 ─────────────────────────── */
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior: auto; }
+  .skip, .install-btn, .tab, .preset, .seg-btn, .fw-card, .btn, .icon-btn, .pchip, .pick-btn, .saved-open, .toast{ transition-duration: 0.01ms; }
+  .install-btn:active, .tab:active, .preset:active, .seg-btn:active, .fw-card:active, .btn:active, .icon-btn:active, .pchip:active, .pick-btn:active{ transform: none; }
+  .toast{ transition-property: opacity; transform: translate(-50%, 0); }
+}
+
+/* ── 인쇄 / PDF (A4 한 장) ─────────────── */
+#printSheet{ display: none; }
+@media print{
+  @page{ size: A4; margin: 11mm 12mm; }
+  html, body{ background: #fff !important; }
+  body{ padding: 0 !important; min-height: 0; font-size: 9.5pt; line-height: 1.45; color: #111827; }
+  body > *{ display: none !important; }
+  #printSheet{ display: block !important; }
+  .ps-head{ display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; border-bottom: 2px solid #1E293B; padding-bottom: 5px; margin-bottom: 8px; }
+  .ps-app{ font-size: 8.5pt; color: #475569; margin: 0; }
+  .ps-title{ font-size: 16pt; font-weight: 800; margin: 2px 0 0; line-height: 1.25; }
+  .ps-meta{ display: flex; flex-direction: column; align-items: flex-end; gap: 1px; font-size: 8.5pt; color: #334155; white-space: nowrap; }
+  .ps-sec{ margin-top: 7px; break-inside: avoid; }
+  .ps-sec h3{ font-size: 9.5pt; font-weight: 800; margin: 0 0 3px; padding-bottom: 2px; border-bottom: 1px solid #94A3B8; }
+  .ps-sec p{ margin: 0; white-space: pre-wrap; }
+  .ps-grid2{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ps-cols{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ps-table{ width: 100%; border-collapse: collapse; font-size: 9pt; }
+  .ps-table th, .ps-table td{ border: 1px solid #94A3B8; padding: 3px 5px; text-align: left; vertical-align: top; }
+  .ps-table th{ background: #EEF2F6; font-weight: 700; }
+  .ps-high td{ background: #FEF3C7; font-weight: 700; }
+  .ps-tag{ display: inline-block; font-size: 7.5pt; font-weight: 700; padding: 0 4px; border-radius: 3px; background: #FEF3C7; color: #92400E; }
+  .ps-memo{ margin-top: 8px; padding-top: 4px; border-top: 1px solid #CBD5E1; font-size: 8pt; color: #475569; white-space: pre-wrap; }
+  .ps-memo strong{ color: #334155; }
+  .ps-img{ max-width: 100%; max-height: 58mm; display: block; margin-top: 4px; }
+  .ps-foot{ margin-top: 7px; font-size: 7.5pt; color: #64748B; border-top: 1px solid #CBD5E1; padding-top: 3px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="appbar">
+  <div class="appbar-in">
+    <h1 class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#4F46E5"/><path d="M9 11l7 7M16 11v7M23 11l-7 7" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/><circle cx="9" cy="10" r="2.6" fill="#fff"/><circle cx="16" cy="10" r="2.6" fill="#fff"/><circle cx="23" cy="10" r="2.6" fill="#fff"/><rect x="12" y="19" width="8" height="8" rx="2" fill="#FBBF24"/></svg>
+      <span class="brand-text">원인 분석 10프레임 스튜디오<span class="brand-sub">Root Cause 10</span></span>
+    </h1>
+    <button class="install-btn" id="btnInstall" type="button" data-done="0" aria-label="📲 앱 설치: 홈 화면에 원인 분석 10프레임 스튜디오 앱으로 설치">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.6" stroke="currentColor" stroke-width="1.9"/><path d="M12 7.5v7M9 11.5l3 3 3-3M10.5 17.5h3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="btnInstallLabel">앱 설치</span>
+    </button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="화면 전환">
+  <button class="tab" type="button" role="tab" id="tab-start" data-tab="start" aria-controls="panel-start" aria-selected="true">분석 시작</button>
+  <button class="tab" type="button" role="tab" id="tab-builder" data-tab="builder" aria-controls="panel-builder" aria-selected="false" tabindex="-1">보고서 빌더</button>
+  <button class="tab" type="button" role="tab" id="tab-prompt" data-tab="prompt" aria-controls="panel-prompt" aria-selected="false" tabindex="-1">AI 명령문</button>
+  <button class="tab" type="button" role="tab" id="tab-guide" data-tab="guide" aria-controls="panel-guide" aria-selected="false" tabindex="-1">틀 사전</button>
+</nav>
+
+<main id="main">
+
+  <!-- ───────── 분석 시작 ───────── -->
+  <section class="panel" id="panel-start" role="tabpanel" aria-labelledby="tab-start">
+    <div class="wrap">
+      <div class="panel-head">
+        <h2>어떤 일이 있었나요?</h2>
+        <p class="lead">메모를 붙여넣고 분석 틀 하나를 고르면, 보고서 빌더와 AI에 붙여넣을 명령문이 바로 만들어집니다.</p>
+      </div>
+
+      <div class="card" id="presetCard">
+        <h3>사업 프리셋으로 시작하기</h3>
+        <p class="hint">하우스온의 실제 상황과 비슷한 메모 예시입니다. 누르면 메모·시점·틀·보고서 초안이 함께 채워집니다.</p>
+        <div class="preset-grid" role="group" aria-label="사업 프리셋 4종">
+          <button class="preset" type="button" data-preset="mold" aria-pressed="false">
+            <span class="preset-name"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>하우스온 곰팡이·인테리어</span>
+            <span class="preset-desc">시공 후 재발·하자 클레임 메모 (8D 보고서)</span>
+          </button>
+          <button class="preset" type="button" data-preset="bio" aria-pressed="false">
+            <span class="preset-name"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>하우스온 바이오 영업</span>
+            <span class="preset-desc">동물병원·유통 거래처 거절·납품 지연 메모 (A3 보고서)</span>
+          </button>
+          <button class="preset" type="button" data-preset="study" aria-pressed="false">
+            <span class="preset-name"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>입시 코칭·순공코치</span>
+            <span class="preset-desc">학생 모의고사 하락·학습 이탈 메모 (타임라인 역추적)</span>
+          </button>
+          <button class="preset" type="button" data-preset="newwork" aria-pressed="false">
+            <span class="preset-name"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>신사업·앱 영업 실행 전</span>
+            <span class="preset-desc">사전 부검(Pre-mortem) 전용 시나리오</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card" id="memoCard">
+        <div class="row-head">
+          <label class="field-title" for="memoInput">메모</label>
+          <label class="switch" for="maskToggle">
+            <input type="checkbox" id="maskToggle" role="switch" checked>
+            <span>개인정보 자동 마스킹</span>
+          </label>
+        </div>
+        <textarea id="memoInput" rows="8" placeholder="예: 10월 14일 군포 아파트 베란다 코팅 시공. 11월 28일 같은 자리 곰팡이 재발. 입주민 연락처 010-0000-0000, 계좌 환불 요구는 없고 재시공 요청."></textarea>
+        <div class="memo-meta"><span id="memoCount">0자</span></div>
+
+        <div class="checker" id="checker" data-state="clear" role="status" aria-live="polite">
+          <div class="checker-head">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span id="checkerSummary">개인정보 검사: 탐지된 개인정보가 없습니다.</span>
+          </div>
+          <ul class="checker-list" id="checkerList"></ul>
+        </div>
+
+        <div class="masked-preview" id="maskedPreviewWrap">
+          <div class="preview-head">가려진 메모 미리보기 <span class="mask-tag" id="maskStateTag" data-on="1">마스킹 켜짐</span></div>
+          <div class="preview-box" id="maskedPreview"><span class="preview-empty">메모를 입력하면 여기에 가려진 결과가 보입니다.</span></div>
+        </div>
+      </div>
+
+      <div class="card" id="whenCard">
+        <h3>지금 어느 시점인가요?</h3>
+        <div class="seg" role="radiogroup" aria-label="시점 선택">
+          <button class="seg-btn" type="button" role="radio" data-when="happened" aria-checked="true">이미 발생한 문제</button>
+          <button class="seg-btn" type="button" role="radio" data-when="planned" aria-checked="false">아직 안 한 일 (실행 전)</button>
+        </div>
+        <p class="hint" id="whenHint">이미 벌어진 일입니다. 사후에 원인을 찾는 틀(5 Whys, 피시본, 8D, FTA, 타임라인)을 쓰세요.</p>
+        <div class="warn-box" id="premortemWarn" role="alert" hidden>
+          <strong><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4l9 15H3L12 4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>사전 부검은 실행 전 전용 틀입니다</strong>
+          <p>이미 발생한 문제에 사전 부검을 쓰면 원인 대신 짐작만 늘어납니다. 사후 원인 분석 틀로 바꿔 보세요.</p>
+          <div class="warn-actions">
+            <button class="btn" type="button" data-switch-fw="5whys">5 Whys로 바꾸기</button>
+            <button class="btn" type="button" data-switch-fw="timeline">타임라인 역추적으로 바꾸기</button>
+            <button class="btn" type="button" data-switch-fw="fta">FTA로 바꾸기</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="frameworkCard">
+        <h3>원인 분석 10가지 틀</h3>
+        <p class="hint">하나를 고르면 보고서 빌더에 그 틀의 입력 화면이 열립니다. 어떤 틀을 고를지 모르겠다면 "틀 사전" 탭을 보세요.</p>
+        <div class="fw-grid" id="fwGrid" role="radiogroup" aria-label="분석 틀 선택">
+          <button class="fw-card" type="button" role="radio" data-fw="5whys" aria-checked="true"><span class="fw-num" aria-hidden="true">1</span><span class="fw-body"><span class="fw-name">5 Whys</span><span class="fw-sub">왜? 5번 꼬리물기</span></span><svg class="fw-check" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="fw-card" type="button" role="radio" data-fw="fishbone" aria-checked="false"><span class="fw-num" aria-hidden="true">2</span><span class="fw-body"><span class="fw-name">피시본 (특성요인도)</span><span class="fw-sub">4M: 사람·방법·자재·장비</span></span><svg class="fw-check" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="fw-card" type="button" role="radio" data-fw="pareto" aria-checked="false"><span class="fw-num" aria-hidden="true">3</span><span class="fw-body"><span class="fw-name">파레토 분석</span><span class="fw-sub">80:20 핵심 원인 우선순위</span></span><svg class="fw-check" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="fw-card" type="button" role="radio" data-fw="8d" aria-checked="false"><span class="fw-num" aria-hidden="true">4</span><span class="fw-body"><span class="fw-name">8D 보고서</span><span class="fw-sub">고객 클레임·재발 방지 8단계</span></span><svg class="fw-check" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="fw-card" type="button" role="radio" data-fw="pdca" aria-checked="false"><span class="fw-num" aria-hidden="true">5</span><span class="fw-body"><span class="fw-name">PDCA 사이클</span><span class="fw-sub">계획-실행-점검-개선</span></span><svg class="fw-check" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="fw-card" type="button" role="radio" data-fw="a3" aria-checked="false"><span class="fw-num" aria-hidden="true">6</span><span class="fw-body"><span class="fw-name">A3 한 장 보고서</span><span class="fw-sub">배경-현황-원인-대책-일정</span></span><svg class="fw-check" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="fw-card" type="button" role="radio" data-fw="fmea" aria-checked="false"><span class="fw-num" aria-hidden="true">7</span><span class="fw-body"><span class="fw-name">FMEA</span><span class="fw-sub">고장 형태·영향 분석 · RPN = S×O×D</span></span><svg class="fw-check" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="fw-card" type="button" role="radio" data-fw="fta" aria-checked="false"><span class="fw-num" aria-hidden="true">8</span><span class="fw-body"><span class="fw-name">FTA 결함 나무</span><span class="fw-sub">AND/OR 게이트로 원인 분해</span></span><svg class="fw-check" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="fw-card" type="button" role="radio" data-fw="timeline" aria-checked="false"><span class="fw-num" aria-hidden="true">9</span><span class="fw-body"><span class="fw-name">타임라인 역추적</span><span class="fw-sub">사건 전후 시퀀스 분해</span></span><svg class="fw-check" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="fw-card" type="button" role="radio" data-fw="premortem" aria-checked="false"><span class="fw-num" aria-hidden="true">10</span><span class="fw-body"><span class="fw-name">사전 부검 Pre-mortem</span><span class="fw-sub">실행 전 실패 시나리오 역추적</span></span><span class="fw-badge">실행 전 전용</span><span class="fw-warn" hidden>시점 주의</span><svg class="fw-check" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <p class="selected-hint" id="selectedHint">선택한 틀: <strong>5 Whys</strong> · 왜? 5번 꼬리물기</p>
+        <div class="start-actions">
+          <button class="btn btn-primary" id="btnGoBuilder" type="button">5 Whys 보고서 만들기</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── 보고서 빌더 ───────── -->
+  <section class="panel" id="panel-builder" role="tabpanel" aria-labelledby="tab-builder" hidden>
+    <div class="wrap">
+      <div class="panel-head">
+        <h2>보고서 빌더</h2>
+        <p class="lead" id="builderLead">선택한 틀에 맞춰 항목을 채우면 보고서가 완성됩니다.</p>
+      </div>
+
+      <div class="warn-box" id="builderWarn" role="alert" hidden>
+        <strong><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4l9 15H3L12 4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>사전 부검은 실행 전 전용 틀입니다</strong>
+        <p>지금 메모는 "이미 발생한 문제"로 표시되어 있습니다. 사후 원인 분석 틀로 바꾸면 원인을 더 정확히 찾을 수 있습니다.</p>
+        <div class="warn-actions">
+          <button class="btn" type="button" data-switch-fw="5whys">5 Whys로 바꾸기</button>
+          <button class="btn" type="button" data-switch-fw="timeline">타임라인 역추적으로 바꾸기</button>
+          <button class="btn" type="button" data-switch-fw="fta">FTA로 바꾸기</button>
+        </div>
+      </div>
+
+      <div class="builder-toolbar">
+        <div class="title-field">
+          <label for="reportTitle">보고서 제목</label>
+          <input id="reportTitle" maxlength="60" placeholder="비워 두면 틀 이름과 시각으로 저장됩니다">
+        </div>
+        <div class="toolbar-actions">
+          <button class="btn btn-primary" id="btnSaveReport" type="button">보고서 저장</button>
+          <button class="btn" id="btnPrint" type="button">인쇄 · PDF</button>
+          <button class="btn" id="btnExportJson" type="button">JSON 백업</button>
+          <button class="btn" id="btnImportJson" type="button">JSON 복원</button>
+          <input type="file" id="importFile" accept="application/json,.json" hidden>
+        </div>
+      </div>
+      <p class="form-msg" id="builderMsg" role="alert" hidden></p>
+
+      <div class="builder-grid">
+        <div class="card builder-main" id="builderForm"></div>
+        <aside class="builder-side" aria-label="저장한 보고서와 메모">
+          <div class="card">
+            <h3>저장한 보고서 <span class="count" id="savedCount">0</span></h3>
+            <div class="saved-list" id="savedList"></div>
+          </div>
+          <div class="card memo-card">
+            <h3>메모 요약</h3>
+            <p class="memo-text" id="builderMemo">메모가 비어 있습니다.</p>
+            <p class="memo-tags" id="builderMeta"></p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── AI 명령문 ───────── -->
+  <section class="panel" id="panel-prompt" role="tabpanel" aria-labelledby="tab-prompt" hidden>
+    <div class="wrap">
+      <div class="panel-head">
+        <h2>AI에 붙여넣을 명령문</h2>
+        <p class="lead">가려진 메모와 고른 틀을 합쳐, ChatGPT·Claude·Pickle에 그대로 붙여넣을 한국어 명령문을 만듭니다.</p>
+      </div>
+
+      <div class="card">
+        <div class="prompt-block">
+          <h3>함께 쓸 틀 고르기</h3>
+          <p class="hint">여러 개를 고르면 명령문에 순서대로 들어갑니다.</p>
+          <div class="pchip-grid" id="promptChips" role="group" aria-label="AI 명령문에 넣을 틀"></div>
+        </div>
+
+        <div class="prompt-block">
+          <h3>더 담을 항목</h3>
+          <div class="opt-list">
+            <label class="opt" for="optEvidence"><input type="checkbox" id="optEvidence" checked><span>원인마다 확인 방법·근거 붙이기</span></label>
+            <label class="opt" for="optChecklist"><input type="checkbox" id="optChecklist" checked><span>내일 바로 할 확인 체크리스트</span></label>
+            <label class="opt" for="optQuestions"><input type="checkbox" id="optQuestions" checked><span>추가로 물어야 할 질문 3개</span></label>
+          </div>
+          <p class="prompt-note" id="promptMaskNote" data-state="masked">메모에 탐지된 개인정보가 없습니다.</p>
+        </div>
+
+        <div class="prompt-block">
+          <h3>완성된 명령문</h3>
+          <pre class="prompt-out" id="promptOut" tabindex="0">분석 틀을 하나 이상 골라 주세요.</pre>
+          <div class="prompt-actions">
+            <button class="btn btn-primary" id="btnCopyPrompt" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M16 8V6.5A2.5 2.5 0 0013.5 4h-7A2.5 2.5 0 004 6.5v7A2.5 2.5 0 006.5 16H8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              명령문 복사
+            </button>
+            <span class="prompt-meta" id="promptMeta">0개 틀</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────── 틀 사전 ───────── -->
+  <section class="panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide" hidden>
+    <div class="wrap">
+      <div class="panel-head">
+        <h2>10가지 틀 한눈에 비교</h2>
+        <p class="lead">언제 쓰는지, 무엇이 강한지, 어디서 실수하기 쉬운지 한 카드씩 정리했습니다. 틀 이름을 누르면 바로 보고서 빌더로 넘어갑니다.</p>
+      </div>
+
+      <div class="card">
+        <h3>이런 상황에는 이 틀</h3>
+        <ul class="pick-list" id="pickList"></ul>
+      </div>
+
+      <div class="guide-grid" id="guideGrid"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>원인 분석 10프레임 스튜디오 · 메모와 보고서는 이 브라우저에만 저장되고 밖으로 보내지 않습니다.</p>
+  <p>인스타그램 <a href="https://www.instagram.com/_choosit/" target="_blank" rel="noopener">@_choosit</a>의 「실수·불량 원인 찾는 10가지 프레임워크」에서 출발했습니다.</p>
+</footer>
+
+<nav class="tabbar" role="tablist" aria-label="하단 화면 전환">
+  <button class="tab" type="button" role="tab" id="tabbar-start" data-tab="start" aria-controls="panel-start" aria-selected="true">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19l1-4L16.5 4.5a2.1 2.1 0 013 3L9 18l-4 1z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    분석
+  </button>
+  <button class="tab" type="button" role="tab" id="tabbar-builder" data-tab="builder" aria-controls="panel-builder" aria-selected="false" tabindex="-1">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M10 10v10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    보고서
+  </button>
+  <button class="tab" type="button" role="tab" id="tabbar-prompt" data-tab="prompt" aria-controls="panel-prompt" aria-selected="false" tabindex="-1">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5h14a1.5 1.5 0 011.5 1.5v8A1.5 1.5 0 0119 16h-7l-4.5 3.5V16H5a1.5 1.5 0 01-1.5-1.5v-8A1.5 1.5 0 015 5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+    AI
+  </button>
+  <button class="tab" type="button" role="tab" id="tabbar-guide" data-tab="guide" aria-controls="panel-guide" aria-selected="false" tabindex="-1">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5.5A1.5 1.5 0 016.5 4H19v15H6.5A1.5 1.5 0 005 20.5v-15z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M5 17.5A1.5 1.5 0 016.5 16H19M9 8h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    사전
+  </button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="printSheet" aria-hidden="true"></div>
+<script>
+/* 원인 분석 10프레임 스튜디오 — 틀 정의·프리셋·마스킹 규칙 */
+var APP_META = {
+  id: 'root-cause-10',
+  version: '1.0',
+  storageReports: 'root-cause-10.reports.v1',
+  storageWork: 'root-cause-10.work.v1'
+};
+
+var NUM_CIRCLED = ['', '①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
+
+var FRAMEWORKS = [
+  {
+    id: '5whys', num: 1, name: '5 Whys', sub: '왜? 5번 꼬리물기',
+    lead: '문제 한 줄을 적고 "왜?"를 다섯 번 이어 붙여 근본 원인까지 내려갑니다.',
+    when: '반복되는 문제 하나의 원인이 겉으로 보이지 않을 때',
+    strength: '도구 없이 5분이면 원인 가설에서 대책까지 내려갑니다.',
+    caution: '"누가 잘못했나"로 흐르지 않게 사람이 아니라 구조·절차를 묻습니다. 다섯 번째 답은 꼭 기록으로 확인합니다.',
+    fit: '시공 후 같은 하자 재발, 반복되는 단순 실수',
+    prompt: '5 Whys 형식으로 "왜 1"부터 "왜 5"까지 원인 사슬을 잇고, 근본 원인과 재발 방지 대책, 확인 방법을 적으세요.'
+  },
+  {
+    id: 'fishbone', num: 2, name: '피시본 (특성요인도)', sub: '4M: 사람·방법·자재·장비',
+    lead: '사람·방법·자재·장비 네 갈래로 원인 후보를 펼치고 가장 의심되는 원인을 고릅니다.',
+    when: '원인이 여러 갈래로 의심되어 빠뜨리지 않고 훑어야 할 때',
+    strength: '4M 칸에 원인을 나눠 적으면 시야가 좁아지지 않습니다.',
+    caution: '원인을 모으는 데서 끝내지 말고 가장 의심되는 하나를 골라 확인 계획을 붙입니다.',
+    fit: '납품 지연, 불량 원인 회의, 현장 점검',
+    prompt: '피시본(4M)으로 사람·방법·자재·장비마다 원인 후보를 2개 이상 적고, 가장 의심되는 원인과 확인 계획을 제시하세요.'
+  },
+  {
+    id: 'pareto', num: 3, name: '파레토 분석', sub: '80:20 핵심 원인 우선순위',
+    lead: '원인별 발생 건수를 내림차순으로 줄 세우고, 누적 80% 안에 드는 핵심 원인을 찾습니다.',
+    when: '원인이 여러 개이고 어디부터 고칠지 순서를 정해야 할 때',
+    strength: '소수 핵심 원인에 시간과 돈을 먼저 씁니다.',
+    caution: '발생 건수·금액의 기준을 먼저 정하고, 데이터가 부족하면 추정임을 표시합니다.',
+    fit: '클레임 유형 정리, 고객 문의 다발 원인',
+    prompt: '파레토 형식으로 원인별 발생 건수와 누적 비율을 표로 만들고, 상위 20% 핵심 원인을 골라 주세요. 건수가 추정이면 추정이라고 표시하세요.'
+  },
+  {
+    id: '8d', num: 4, name: '8D 보고서', sub: '고객 클레임·재발 방지 8단계',
+    lead: '고객 클레임을 D1부터 D8까지 8단계로 나눠 대응과 재발 방지를 함께 기록합니다.',
+    when: '고객 항의·하자 클레임처럼 대응과 재발 방지를 함께 보고해야 할 때',
+    strength: '임시 조치와 근본 대책을 구분해 보고 형식으로 남습니다.',
+    caution: 'D3(임시 봉쇄)를 건너뛰지 말고, D4 원인은 검증된 것만 적습니다.',
+    fit: '시공 하자 클레임, 납품 불량 대응',
+    prompt: '8D 보고서 형식으로 D1 팀 구성부터 D8 팀 인정·종결까지 8단계를 모두 채우세요. 임시 봉쇄 조치(D3)와 근본 대책(D5)을 구분하세요.'
+  },
+  {
+    id: 'pdca', num: 5, name: 'PDCA 사이클', sub: '계획-실행-점검-개선',
+    lead: '계획-실행-점검-개선 네 칸을 채우며 개선을 한 바퀴 돌립니다.',
+    when: '개선을 한 바퀴 돌리고 효과를 확인해야 할 때',
+    strength: '실행과 점검을 한 사이클로 묶어 표준화까지 이어 갑니다.',
+    caution: 'Check 없이 Act로 넘어가지 않습니다. 점검 지표를 먼저 정합니다.',
+    fit: '작업 절차 개선, 학습 루틴 조정',
+    prompt: 'PDCA 형식으로 계획(Plan)·실행(Do)·점검(Check)·개선(Act) 네 칸을 채우세요. Check에는 개선 전후를 비교할 지표를 넣으세요.'
+  },
+  {
+    id: 'a3', num: 6, name: 'A3 한 장 보고서', sub: '배경-현황-원인-대책-일정',
+    lead: '배경-현황-원인-대책-일정을 한 장에 압축해 상대에게 빠르게 설명합니다.',
+    when: '상사·고객·거래처에 한 장으로 설명해야 할 때',
+    strength: '배경에서 일정까지 한 화면에서 이어져 회의가 짧아집니다.',
+    caution: '배경과 현황은 사실 데이터로 쓰고, 대책에는 담당과 기한을 적습니다.',
+    fit: '거래처 거절 원인, 영업 미팅 후 정리',
+    prompt: 'A3 한 장 보고서 형식으로 배경·현황·원인·대책·일정 다섯 칸을 채우세요. 현황에는 숫자나 사실만, 대책에는 담당과 기한을 적으세요.'
+  },
+  {
+    id: 'fmea', num: 7, name: 'FMEA', sub: '고장 형태·영향 분석 · RPN = S×O×D',
+    lead: '고장 형태마다 심각도(S)·발생도(O)·검출도(D)를 매겨 RPN으로 위험 순서를 정합니다.',
+    when: '여러 실패가 예상되고 위험 순서를 매겨야 할 때',
+    strength: 'RPN = S×O×D를 자동으로 계산해 100 이상 고위험을 먼저 보여 줍니다.',
+    caution: '점수는 초안입니다. 근거와 함께 다시 검토하고, 점수가 왜 그런지 적습니다.',
+    fit: '시공 공정 위험, 신제품·신사업 출시 전 점검',
+    prompt: 'FMEA 표로 고장 형태·영향·원인마다 심각도(S)·발생도(O)·검출도(D)를 1~10 점수로 제안하고 RPN(S×O×D)을 계산하세요. 100 이상은 고위험으로 표시하고 각 점수의 근거를 적으세요.'
+  },
+  {
+    id: 'fta', num: 8, name: 'FTA 결함 나무', sub: 'AND/OR 게이트로 원인 분해',
+    lead: '정상 사상(맨 위 결함)에서 AND/OR 게이트로 원인을 아래로 쪼개 내려갑니다.',
+    when: '사고·결함 하나가 어떤 조건 조합에서 나오는지 따질 때',
+    strength: '"모두 있어야(AND)"와 "하나라도(OR)"를 구분해 조건 조합을 보여 줍니다.',
+    caution: '가설 나무이므로 맨 끝 세부 원인마다 확인 방법을 붙입니다.',
+    fit: '결로·곰팡이 재발 조건, 장비·시스템 장애 원인',
+    prompt: 'FTA 형식으로 정상 사상에서 시작해 AND/OR 게이트로 원인을 2단계까지 내려가며 나무로 정리하세요. 각 세부 원인의 확인 방법을 적으세요.'
+  },
+  {
+    id: 'timeline', num: 9, name: '타임라인 역추적', sub: '사건 전후 시퀀스 분해',
+    lead: '사건 전후에 무슨 일이 있었는지 시간순으로 늘어놓고 결정적 변화 지점을 찾습니다.',
+    when: '사건 전후에 무슨 일이 있었는지 순서로 재구성해야 할 때',
+    strength: '이상 신호를 시간순으로 보면 결정적 변화 지점이 드러납니다.',
+    caution: '기억이 아니라 기록(문자 시각, 사진, 로그)을 기준으로 적습니다.',
+    fit: '학업 이탈, 납품 지연 경위, 거래처 이탈',
+    prompt: '타임라인 역추적 형식으로 사건 전후를 시간순으로 나열하고, 각 시점을 정상·이상 신호·사건으로 표시하세요. 결정적 변화 지점과 그때 확인할 기록을 짚으세요.'
+  },
+  {
+    id: 'premortem', num: 10, name: '사전 부검 Pre-mortem', sub: '실행 전 실패 시나리오 역추적', preOnly: true,
+    lead: '"6개월 뒤 이 계획은 완전히 실패했다"고 가정하고, 실패 이유를 먼저 적습니다.',
+    when: '아직 실행하지 않은 계획의 실패를 미리 막을 때',
+    strength: '이미 실패했다고 가정하면 말하기 어려웠던 위험이 먼저 나옵니다.',
+    caution: '실행 전 전용 틀입니다. 이미 벌어진 문제에는 5 Whys·8D·FTA를 씁니다.',
+    fit: '신사업·영업 실행 전, 앱 출시 전',
+    prompt: '사전 부검(Pre-mortem) 형식으로 "6개월 뒤 이 계획이 완전히 실패했다"고 가정하고 실패 시나리오를 5개 이상 적으세요. 가능성(1~5)×영향(1~5) 위험도를 매기고, 위험도가 높은 것부터 예방 행동을 정하세요.'
+  }
+];
+
+var FOURM = [
+  { key: 'man', label: '사람 (Man)', hint: '누가, 어떤 숙련도·컨디션으로' },
+  { key: 'method', label: '방법 (Method)', hint: '절차·순서·기준은 어땠나' },
+  { key: 'material', label: '자재 (Material)', hint: '재료·부품·약품 상태' },
+  { key: 'machine', label: '장비 (Machine)', hint: '장비·공구·측정기 상태' }
+];
+
+var D8_STEPS = [
+  { tag: 'D1', title: '팀 구성', desc: '누가 모이고 각자 무엇을 맡나' },
+  { tag: 'D2', title: '문제 기술', desc: '고객이 본 증상과 기준을 사실로' },
+  { tag: 'D3', title: '임시 봉쇄 조치', desc: '재발·확산을 당장 막는 조치' },
+  { tag: 'D4', title: '근본 원인', desc: '검증된 원인만 남긴다' },
+  { tag: 'D5', title: '영구 대책 선택', desc: '재발을 막는 구조·절차 변경' },
+  { tag: 'D6', title: '실행 및 검증', desc: '적용하고 효과를 숫자로 확인' },
+  { tag: 'D7', title: '재발 방지', desc: '표준·체크리스트·교육으로 굳히기' },
+  { tag: 'D8', title: '팀 인정·종결', desc: '성과 공유와 종결 확인' }
+];
+
+var PDCA_BLOCKS = [
+  { key: 'plan', mark: 'P', title: 'Plan · 계획', hint: '무엇을 바꿀지, 목표와 가설', ph: '예: 재시공 전 창호 줄눈 점검을 체크리스트에 넣는다. 목표: 2주 내 재발 0건.' },
+  { key: 'do', mark: 'D', title: 'Do · 실행', hint: '누가 언제 무엇을 했나', ph: '예: 12월 5일 재시공 때 줄눈 보수 후 습도 측정값 기록.' },
+  { key: 'check', mark: 'C', title: 'Check · 점검', hint: '결과와 지표, 계획과의 차이', ph: '예: 2주 뒤 재방문 사진 3장, 습도 55% 이하 확인.' },
+  { key: 'act', mark: 'A', title: 'Act · 개선', hint: '표준화와 다음 바퀴', ph: '예: 체크리스트 항목 확정, 전체 기사 공유, 다음 현장에 적용.' }
+];
+
+/* ── 원인 분석 10프레임: 시드 초안 ───────────── */
+function fmeaSeedRow() { return { mode: '', effect: '', cause: '', s: '', o: '', d: '' }; }
+function tlSeedRow() { return { time: '', kind: 'normal', event: '' }; }
+function pmSeedRow() { return { fail: '', likelihood: '', impact: '', prevent: '' }; }
+
+var DEFAULT_DRAFTS = {
+  '5whys': function () { return { problem: '', why: ['', '', '', '', ''], root: '', action: '', evidence: '' }; },
+  fishbone: function () { return { top: '', man: ['', '', ''], method: ['', '', ''], material: ['', '', ''], machine: ['', '', ''], key: '', check: '' }; },
+  pareto: function () {
+    return { rows: [{ name: '', count: '' }, { name: '', count: '' }, { name: '', count: '' }, { name: '', count: '' }, { name: '', count: '' }] };
+  },
+  '8d': function () {
+    return { steps: D8_STEPS.map(function () { return { text: '', done: false }; }) };
+  },
+  pdca: function () { return { plan: '', do: '', check: '', act: '' }; },
+  a3: function () {
+    return { theme: '', bg: '', status: '', cause: '', counter: '', plan: [{ when: '', what: '' }, { when: '', what: '' }, { when: '', what: '' }], followup: '' };
+  },
+  fmea: function () { return { rows: [fmeaSeedRow(), fmeaSeedRow(), fmeaSeedRow()] }; },
+  fta: function () {
+    return {
+      top: '', gate: 'OR',
+      causes: [
+        { text: '', gate: '', sub: ['', ''] },
+        { text: '', gate: '', sub: ['', ''] },
+        { text: '', gate: '', sub: ['', ''] }
+      ]
+    };
+  },
+  timeline: function () { return { title: '', rows: [tlSeedRow(), tlSeedRow(), tlSeedRow(), tlSeedRow()] }; },
+  premortem: function () { return { plan: '', rows: [pmSeedRow(), pmSeedRow(), pmSeedRow()] }; }
+};
+
+/* ── 원클릭 사업 프리셋 4종 ─────────────────── */
+var PRESETS = [
+  {
+    id: 'mold', label: '하우스온 곰팡이·인테리어', fw: '8d', when: 'happened',
+    title: '베란다 곰팡이 재발 8D 보고서',
+    memo: '10월 14일 군포 아파트 베란다 일라이트 코팅 시공. 11월 28일 같은 자리 창틀 아래 곰팡이 재발.\n입주민 김OO(010-2481-7735, kim_house@naver.com)가 항의 전화. 주소는 경기도 군포시 산본로 323-12 101동 1203호.\n현장 사진 확인 결과 창호 주변 실리콘 줄눈이 벌어져 결로수가 실내로 스며듦. 시공 당일 습도 측정 기록 없음.\n계좌 환불 요구는 없고 재시공 요청. 담당 기사는 그날 3건 현장을 오후 4시에 마무리. 다음 시공은 12월 5일 예정.',
+    draft: {
+      steps: [
+        { text: '현장 담당 기사, 시공팀장, 접수 담당(나). 입주민 대응 창구는 접수 담당 한 곳으로 통일.', done: true },
+        { text: '10월 14일 시공한 베란다 창틀 아래 같은 자리에서 11월 28일 곰팡이 재발. 재시공 요청 접수.', done: true },
+        { text: '재발 부위 사진 촬영·기록. 입주민에게 12월 5일 재방문 일정 안내. 같은 방식으로 시공한 최근 3건 현장 점검 예약.', done: true },
+        { text: '창호 주변 실리콘 줄눈이 벌어져 결로수가 실내로 스며든 것. 시공 당일 습도 측정 기록이 없어 건조 조건을 확인하지 못한 절차 누락.', done: false },
+        { text: '코팅 전 창호 줄눈 상태 점검·보수를 체크리스트에 추가. 시공 당일 습도·표면 함수율 측정값 기록 의무화.', done: false },
+        { text: '12월 5일 재시공 때 줄눈 보수 후 습도 측정값 기록. 2주 뒤 재방문 확인.', done: false },
+        { text: '체크리스트에 줄눈·습도 항목 추가, 시공 완료 보고서에 측정값 첨부.', done: false },
+        { text: '2주 뒤 재발 없음 확인되면 종결. 담당 기사에게 작업 표준 공유.', done: false }
+      ]
+    }
+  },
+  {
+    id: 'bio', label: '하우스온 바이오 영업', fw: 'a3', when: 'happened',
+    title: 'A동물병원 방문 거절 A3 보고서',
+    memo: '12월 18일 분당 A동물병원 원장님 미팅. 체온 마이크로칩 몇도냥 샘플 10개 전달.\n원장님 "기존에 쓰는 제품이 있는데 굳이 바꿀 이유가?"라며 거절. 제안가 1개당 35,000원, 경쟁 제품 28,000원.\n우리 제품은 체온 측정 정확도 ±0.1도, 전용 리더기 별도. 원장님 연락처 031-8015-2240, 이메일 vet_a@example.com.\n법인 계좌 국민은행 123456-01-234567로 결제하면 납품은 요청 후 10일 소요. 다음 방문은 1월 첫째 주 예정.',
+    draft: {
+      theme: '몇도냥 동물병원 방문 거절 원인과 다음 미팅 대책',
+      bg: '하우스온 바이오가 체온 마이크로칩 몇도냥을 동물병원에 유통하기 시작한 단계. 12월 18일 분당 A동물병원 방문에서 샘플 10개를 전달했으나 도입을 거절당했다.',
+      status: '제안가 1개당 35,000원, 경쟁 제품 28,000원. 원장님 반응은 "기존 제품으로 충분하다". 정확도 ±0.1도, 전용 리더기 별도라는 차이점은 전달. 납품 리드타임은 요청 후 10일.',
+      cause: '가격 차이 7,000원에 대한 가치 설명 부족. 교체할 때 기존 리더기·기록 방식과 호환되는지 답할 자료가 없었음. 원장님이 실제로 불편을 겪는 지점(측정 시간, 기록 누락)을 묻지 않고 제품 사양부터 설명함.',
+      counter: '방문 전 질문지 3문항(측정 시간, 기록 방식, 리더기 교체 비용) 준비. 7,000원 차이를 회수 시간으로 환산한 1장 비교표 제작. 리더기 대여 조건 정리. 담당: 대표, 기한: 1월 첫째 주 방문 전.',
+      plan: [
+        { when: '12월 22일', what: '질문지·비교표 초안 작성' },
+        { when: '12월 26일', what: '기존 거래처 1곳에 비교표 테스트' },
+        { when: '1월 첫째 주', what: 'A동물병원 2차 방문' }
+      ],
+      followup: '1월 첫째 주 재방문 후 질문지 3문항에 답이 오는지 확인. 2주 안에 2차 미팅 잡으면 성공.'
+    }
+  },
+  {
+    id: 'study', label: '입시 코칭·순공코치', fw: 'timeline', when: 'happened',
+    title: '모의고사 하락 타임라인 역추적',
+    memo: '정현 학생 12월 모의고사에서 수학 3등급에서 4등급으로 하락. 11월부터 순공코치 사용 시간이 하루 평균 2시간에서 40분으로 줄음.\n학원 숙제가 늘어서 저녁 10시 이후에 공부. 모의고사 전날 카페인 음료 2잔. 오답노트 작성은 수학만. 국어는 3등급 유지.\n12월 22일 학부모 상담 예정 (학부모 010-3102-5561, mother.jung@daum.net, 군포2동 123-4).',
+    draft: {
+      title: '수학 3등급 → 4등급 하락',
+      rows: [
+        { time: '11월 1일 주', kind: 'normal', event: '순공코치 하루 평균 사용 시간 2시간. 수학 3등급 유지.' },
+        { time: '11월 둘째 주', kind: 'signal', event: '학원 숙제 증가. 공부 시작 시각이 저녁 10시 이후로 밀림.' },
+        { time: '11월 말', kind: 'signal', event: '하루 순공 시간 40분으로 감소. 오답노트는 수학만 작성.' },
+        { time: '12월 모의고사 전날', kind: 'signal', event: '카페인 음료 2잔 음용.' },
+        { time: '12월 모의고사', kind: 'event', event: '수학 3등급에서 4등급으로 하락. 국어 3등급 유지.' }
+      ]
+    }
+  },
+  {
+    id: 'newwork', label: '신사업·앱 영업 실행 전', fw: 'premortem', when: 'planned',
+    title: '1월 순공코치 영업 사전 부검',
+    memo: '2027년 1월에 학부모·공부방 원장 10곳에 순공코치 유료 구독(월 9,900원)을 영업할 예정.\n지난 12월 공부방 5곳에 무료 체험을 제안했고 응답은 1곳. 홍보는 인스타그램과 카카오톡 단체방.\n지난달 매출 0원. 개발은 혼자. 환불 정책은 아직 없음. 1월 말까지 유료 구독자 20명이 목표. 문의 전화 010-7742-3098.',
+    draft: {
+      plan: '2027년 1월 학부모·공부방 원장 10곳에 순공코치 유료 구독(월 9,900원) 영업. 1월 말까지 유료 구독자 20명 목표.',
+      rows: [
+        { fail: '12월 무료 체험 제안 5곳 중 응답이 1곳이라 1월 영업 리스트 10곳을 채우지 못한다', likelihood: '4', impact: '4', prevent: '12월 안에 공부방 10곳을 더 찾아 두고, 전화 대신 방문 예약 문자를 먼저 보낸다' },
+        { fail: '무료 체험만 하고 유료 구독으로 전환되지 않는다', likelihood: '4', impact: '5', prevent: '체험 첫날 학부모에게 3줄 사용 리포트를 보내고, 2주 뒤 전환 상담을 잡는다' },
+        { fail: '환불 정책이 없어 첫 결제에서 망설이거나 분쟁이 난다', likelihood: '3', impact: '3', prevent: '1주 체험 후 결제, 7일 내 전액 환불 규정을 1장으로 만든다' },
+        { fail: '혼자 개발하다 보니 문의 대응이 늦어져 체험자가 이탈한다', likelihood: '3', impact: '4', prevent: '문의 응대 시간(오후 2시·8시 두 번)을 정해 소개 페이지에 적는다' }
+      ]
+    }
+  }
+];
+
+/* ── 개인정보 자동 마스킹 규칙 ───────────────── */
+var ADDR_RE = /(?:서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)[가-힣]*(?:특별시|광역시|특별자치시|특별자치도|도)?\s+[가-힣0-9]{1,6}(?:시|군|구)\s+[가-힣0-9]{1,8}(?:로|길|동|읍|면)\s*\d+(?:-\d+)?(?:\s*\d+동)?(?:\s*\d+호)?|(?:[가-힣]{1,5}(?:시|군)\s+)?[가-힣0-9]{1,5}(?:읍|면|동)\s+\d{1,4}(?:-\d{1,4})?(?:\s*\d+호)?/g;
+
+var MASK_RULES = [
+  { type: 'email', label: '이메일', tag: '[이메일]', re: /[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+/g },
+  { type: 'bizno', label: '사업자번호', tag: '[사업자번호]', re: /\d{3}-\d{2}-\d{5}/g, guard: function (b, a) { return !/[0-9\-]/.test(b) && !/[0-9]/.test(a); } },
+  { type: 'phone', label: '전화번호', tag: '[연락처]', re: /(?:\+82[-\s]?)?0\d{1,2}[-\s.]?\d{3,4}[-\s.]?\d{4}/g, guard: function (b, a) { return !/[0-9]/.test(b) && !/[0-9]/.test(a); } },
+  { type: 'card', label: '계좌·카드', tag: '[계좌·카드]', re: /(?:\d{4}[-\s]?\d{4}[-\s]?\d{4}[-\s]?\d{4}|\d{2,6}-\d{2,6}-\d{4,8})/g, guard: function (b, a) { return !/[0-9]/.test(b) && !/[0-9]/.test(a); } },
+  { type: 'addr', label: '주소', tag: '[주소]', re: ADDR_RE }
+];
+
+var GUIDE_PICKS = [
+  { what: '시공 후 같은 하자 재발', fws: ['5whys', '8d'] },
+  { what: '고객 항의·클레임 보고', fws: ['8d'] },
+  { what: '거래처 거절·납품 지연', fws: ['a3', 'timeline'] },
+  { what: '원인이 여러 개, 어디부터 고칠까', fws: ['pareto', 'fmea'] },
+  { what: '성적 하락·학습 이탈 경위', fws: ['timeline', '5whys'] },
+  { what: '실행 전 실패를 미리 막기', fws: ['premortem'] }
+];
+
+/* 원인 분석 10프레임 스튜디오 — 앱 로직 */
+(function () {
+  'use strict';
+
+  var FW_MAP = {};
+  FRAMEWORKS.forEach(function (f) { FW_MAP[f.id] = f; });
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function val(v) { return esc(v == null ? '' : v); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function dateTimeLabel(iso) {
+    var d = iso ? new Date(iso) : new Date();
+    if (isNaN(d.getTime())) d = new Date();
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function tip(s) { return s.length > 14 ? s.slice(0, 13) + '…' : s; }
+
+  var ICON_TRASH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 11v5M14 11v5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  /* ── 상태 ─────────────────────────────── */
+  var state = {
+    tab: 'start',
+    memo: '',
+    when: 'happened',
+    mask: true,
+    selected: '5whys',
+    presetId: null,
+    drafts: {},
+    title: '',
+    activeReportId: null,
+    reports: [],
+    promptFws: null,
+    promptOpts: { evidence: true, checklist: true, questions: true }
+  };
+  var builderRenderedFw = null;
+  var toastTimer = null;
+
+  function toast(msg) {
+    var el = $('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2800);
+  }
+
+  /* ── 초안 모양 맞추기 ─────────────────── */
+  function copyShape(base, src) {
+    if (Array.isArray(base)) {
+      if (!Array.isArray(src)) return base;
+      if (base.length && typeof base[0] === 'object' && !Array.isArray(base[0])) {
+        var out = src.map(function (item) { return copyShape(base[0], item); });
+        while (out.length < base.length) out.push(copyShape(base[0], null));
+        return out;
+      }
+      var arr = src.map(function (v) { return typeof v === 'string' ? v : (v == null ? '' : String(v)); });
+      while (arr.length < base.length) arr.push('');
+      return arr;
+    }
+    if (typeof base === 'string') return typeof src === 'string' ? src : (src == null ? '' : String(src));
+    if (typeof base === 'boolean') return !!src;
+    if (base && typeof base === 'object') {
+      var o = {};
+      Object.keys(base).forEach(function (k) {
+        o[k] = copyShape(base[k], (src && typeof src === 'object') ? src[k] : undefined);
+      });
+      return o;
+    }
+    return base;
+  }
+
+  /* ── 저장 ─────────────────────────────── */
+  function loadReports() {
+    try {
+      var raw = localStorage.getItem(APP_META.storageReports);
+      if (!raw) return [];
+      var a = JSON.parse(raw);
+      if (!Array.isArray(a)) return [];
+      return a.filter(function (r) {
+        return r && typeof r.id === 'string' && FW_MAP[r.framework] && r.fields && typeof r.fields === 'object';
+      }).map(function (r) {
+        return {
+          id: r.id,
+          title: typeof r.title === 'string' && r.title ? r.title : (FW_MAP[r.framework].name + ' 보고서'),
+          framework: r.framework,
+          memo: typeof r.memo === 'string' ? r.memo : '',
+          when: r.when === 'planned' ? 'planned' : 'happened',
+          fields: copyShape(DEFAULT_DRAFTS[r.framework](), r.fields),
+          createdAt: typeof r.createdAt === 'string' ? r.createdAt : new Date().toISOString(),
+          updatedAt: typeof r.updatedAt === 'string' ? r.updatedAt : new Date().toISOString()
+        };
+      });
+    } catch (e) { return []; }
+  }
+  function saveReportsStorage() {
+    try { localStorage.setItem(APP_META.storageReports, JSON.stringify(state.reports)); return true; }
+    catch (e) { return false; }
+  }
+  function loadWork() {
+    try {
+      var raw = localStorage.getItem(APP_META.storageWork);
+      if (!raw) return null;
+      var w = JSON.parse(raw);
+      return (w && typeof w === 'object') ? w : null;
+    } catch (e) { return null; }
+  }
+  function applyWork(w) {
+    if (typeof w.memo === 'string') state.memo = w.memo;
+    if (w.when === 'planned' || w.when === 'happened') state.when = w.when;
+    if (typeof w.mask === 'boolean') state.mask = w.mask;
+    if (typeof w.selected === 'string' && FW_MAP[w.selected]) state.selected = w.selected;
+    if (typeof w.presetId === 'string') state.presetId = w.presetId;
+    if (typeof w.title === 'string') state.title = w.title;
+    if (typeof w.activeReportId === 'string') state.activeReportId = w.activeReportId;
+    if (w.drafts && typeof w.drafts === 'object') {
+      FRAMEWORKS.forEach(function (f) {
+        if (w.drafts[f.id]) state.drafts[f.id] = copyShape(DEFAULT_DRAFTS[f.id](), w.drafts[f.id]);
+      });
+    }
+    if (Array.isArray(w.promptFws)) state.promptFws = w.promptFws.filter(function (id) { return !!FW_MAP[id]; });
+    else if (w.promptFws === null) state.promptFws = null;
+    if (w.promptOpts && typeof w.promptOpts === 'object') {
+      state.promptOpts.evidence = w.promptOpts.evidence !== false;
+      state.promptOpts.checklist = w.promptOpts.checklist !== false;
+      state.promptOpts.questions = w.promptOpts.questions !== false;
+    }
+  }
+  var persistTimer = null;
+  function schedulePersist() {
+    if (persistTimer) clearTimeout(persistTimer);
+    persistTimer = setTimeout(persistWork, 250);
+  }
+  function persistWork() {
+    try {
+      var w = {
+        memo: state.mask ? maskText(state.memo).masked : state.memo,
+        when: state.when, mask: state.mask, selected: state.selected, presetId: state.presetId,
+        title: state.title, activeReportId: state.activeReportId, drafts: state.drafts,
+        promptFws: state.promptFws, promptOpts: state.promptOpts
+      };
+      localStorage.setItem(APP_META.storageWork, JSON.stringify(w));
+    } catch (e) { /* 저장 공간이 없어도 앱은 동작 */ }
+  }
+
+  /* ── 개인정보 마스킹 ──────────────────── */
+  function maskText(text) {
+    var out = text || '';
+    var findings = [];
+    MASK_RULES.forEach(function (rule) {
+      var n = 0;
+      out = out.replace(rule.re, function (match, offset, whole) {
+        var before = offset > 0 ? whole.charAt(offset - 1) : '';
+        var after = offset + match.length < whole.length ? whole.charAt(offset + match.length) : '';
+        if (rule.guard && !rule.guard(before, after, match)) return match;
+        n++;
+        return rule.tag;
+      });
+      if (n) findings.push({ type: rule.type, label: rule.label, tag: rule.tag, count: n });
+    });
+    return { masked: out, findings: findings };
+  }
+  function totalFindings(res) {
+    return res.findings.reduce(function (a, b) { return a + b.count; }, 0);
+  }
+  function highlightMasked(masked) {
+    var html = esc(masked);
+    return html.replace(/\[(연락처|이메일|주소|계좌·카드|사업자번호)\]/g, '<mark class="mask-mark">[$1]</mark>');
+  }
+
+  /* ── 분석 시작 탭 ─────────────────────── */
+  function updateMemoUI() {
+    var res = maskText(state.memo);
+    var memo = state.memo || '';
+    $('memoCount').textContent = memo.length ? (memo.length.toLocaleString('ko-KR') + '자') : '0자';
+
+    var total = totalFindings(res);
+    var checker = $('checker');
+    var sum = $('checkerSummary');
+    var list = $('checkerList');
+    list.innerHTML = '';
+    if (total === 0) {
+      checker.setAttribute('data-state', 'clear');
+      sum.textContent = '개인정보 검사: 탐지된 개인정보가 없습니다.';
+    } else if (state.mask) {
+      checker.setAttribute('data-state', 'masked');
+      sum.textContent = '개인정보 ' + total + '건을 가렸습니다.';
+      res.findings.forEach(function (t) {
+        var li = document.createElement('li');
+        li.innerHTML = '<span class="chk-type">' + esc(t.label) + ' ' + t.count + '건</span><span aria-hidden="true">→</span><code>' + esc(t.tag) + '</code><span>로 가림</span>';
+        list.appendChild(li);
+      });
+    } else {
+      checker.setAttribute('data-state', 'off');
+      sum.textContent = '마스킹이 꺼져 있어 개인정보 ' + total + '건이 그대로 들어갑니다.';
+      res.findings.forEach(function (t) {
+        var li = document.createElement('li');
+        li.innerHTML = '<span class="chk-type">' + esc(t.label) + ' ' + t.count + '건</span><span>그대로 노출</span>';
+        list.appendChild(li);
+      });
+    }
+
+    var preview = $('maskedPreview');
+    if (state.mask) {
+      preview.innerHTML = memo ? highlightMasked(res.masked) : '<span class="preview-empty">메모를 입력하면 여기에 가려진 결과가 보입니다.</span>';
+    } else {
+      preview.innerHTML = memo ? esc(memo) : '<span class="preview-empty">메모를 입력하면 여기에 가려진 결과가 보입니다.</span>';
+    }
+    var tag = $('maskStateTag');
+    tag.textContent = state.mask ? '마스킹 켜짐' : '마스킹 꺼짐';
+    tag.setAttribute('data-on', state.mask ? '1' : '0');
+
+    renderBuilderMeta();
+    if (state.tab === 'prompt') renderPrompt();
+    schedulePersist();
+  }
+
+  function updateWhenUI() {
+    Array.prototype.forEach.call(document.querySelectorAll('.seg-btn[data-when]'), function (b) {
+      b.setAttribute('aria-checked', b.getAttribute('data-when') === state.when ? 'true' : 'false');
+    });
+    $('whenHint').textContent = state.when === 'happened'
+      ? '이미 벌어진 일입니다. 사후에 원인을 찾는 틀(5 Whys, 피시본, 8D, FTA)을 쓰세요.'
+      : '아직 하지 않은 계획입니다. 10번 사전 부검(Pre-mortem)이 이 시점에 맞습니다.';
+    var misuse = state.when === 'happened' && state.selected === 'premortem';
+    $('premortemWarn').hidden = !misuse;
+    $('builderWarn').hidden = !misuse;
+  }
+
+  function updatePickerUI() {
+    Array.prototype.forEach.call(document.querySelectorAll('.fw-card'), function (c) {
+      c.setAttribute('aria-checked', c.getAttribute('data-fw') === state.selected ? 'true' : 'false');
+    });
+    var fw = FW_MAP[state.selected];
+    $('selectedHint').innerHTML = '선택한 틀: <strong>' + esc(fw.name) + '</strong> · ' + esc(fw.sub);
+    $('btnGoBuilder').textContent = fw.name + ' 보고서 만들기';
+    var misuse = state.when === 'happened' && state.selected === 'premortem';
+    var warnChip = document.querySelector('.fw-card[data-fw="premortem"] .fw-warn');
+    if (warnChip) warnChip.hidden = !misuse;
+    $('premortemWarn').hidden = !misuse;
+    $('builderWarn').hidden = !misuse;
+  }
+
+  function selectFramework(id) {
+    if (!FW_MAP[id]) return;
+    state.selected = id;
+    if (state.activeReportId) {
+      var ar = state.reports.filter(function (r) { return r.id === state.activeReportId; })[0];
+      if (!ar || ar.framework !== id) state.activeReportId = null;
+    }
+    builderRenderedFw = null;
+    updatePickerUI();
+    updateWhenUI();
+    schedulePersist();
+  }
+
+  function setWhen(w) {
+    if (w !== 'happened' && w !== 'planned') return;
+    state.when = w;
+    updateWhenUI();
+    updatePickerUI();
+    renderBuilderMeta();
+    schedulePersist();
+  }
+
+  function applyPreset(id) {
+    var p = PRESETS.filter(function (x) { return x.id === id; })[0];
+    if (!p) return;
+    state.presetId = id;
+    state.memo = p.memo;
+    state.when = p.when;
+    state.selected = p.fw;
+    state.drafts[p.fw] = copyShape(DEFAULT_DRAFTS[p.fw](), p.draft);
+    state.title = p.title;
+    state.activeReportId = null;
+    state.promptFws = null;
+    builderRenderedFw = null;
+    $('memoInput').value = state.memo;
+    $('reportTitle').value = state.title;
+    Array.prototype.forEach.call(document.querySelectorAll('.preset'), function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-preset') === id ? 'true' : 'false');
+    });
+    updateMemoUI();
+    updateWhenUI();
+    updatePickerUI();
+    renderBuilderMeta();
+    schedulePersist();
+    toast(p.label + ' 예시를 불러왔어요.');
+  }
+
+  /* ── 빌더: 틀별 입력 화면 ─────────────── */
+  function bHead(fw) {
+    return '<div class="b-head"><h3>' + NUM_CIRCLED[fw.num] + ' ' + esc(fw.name) + '</h3><p>' + esc(fw.lead) + '</p></div>';
+  }
+
+  function html5whys(d) {
+    var fw = FW_MAP['5whys'];
+    var ph = ['왜 이런 일이 일어났나요?', '그 원인은 왜 생겼나요?', '그것은 왜 일어났나요?', '그 배경에는 무엇이 있었나요?', '마지막으로, 왜 그것을 막지 못했나요?'];
+    var h = bHead(fw);
+    h += '<div class="field"><label for="f-5whys-problem">문제(현상) 한 줄</label><input id="f-5whys-problem" data-f="problem" value="' + val(d.problem) + '" placeholder="예: 시공 6주 뒤 같은 자리에 곰팡이가 다시 폈다"></div>';
+    h += '<ol class="flow">';
+    for (var i = 0; i < 5; i++) {
+      h += '<li class="flow-node"><span class="flow-tag">왜 ' + (i + 1) + '</span>'
+        + '<label class="sr-only" for="f-5whys-why-' + i + '">왜 ' + (i + 1) + '</label>'
+        + '<textarea id="f-5whys-why-' + i + '" data-f="why" data-i="' + i + '" rows="2" placeholder="' + ph[i] + '">' + esc(d.why[i]) + '</textarea></li>';
+    }
+    h += '</ol>';
+    h += '<div class="field root-field"><label for="f-5whys-root">근본 원인</label><textarea id="f-5whys-root" data-f="root" rows="2" placeholder="다섯 번째 답을 한 문장으로">' + esc(d.root) + '</textarea></div>';
+    h += '<div class="field"><label for="f-5whys-action">재발 방지 대책</label><textarea id="f-5whys-action" data-f="action" rows="2" placeholder="구조·절차에서 무엇을 바꿀지">' + esc(d.action) + '</textarea></div>';
+    h += '<div class="field"><label for="f-5whys-evidence">확인 방법 · 증거</label><input id="f-5whys-evidence" data-f="evidence" value="' + val(d.evidence) + '" placeholder="예: 시공 당일 습도 기록, 재시공 2주 뒤 사진"></div>';
+    h += '<p class="form-progress" id="whyProgress"></p>';
+    return h;
+  }
+
+  function htmlFishbone(d) {
+    var fw = FW_MAP.fishbone;
+    var h = bHead(fw);
+    h += '<div class="fish-wrap"><svg id="fishSvg" viewBox="0 0 760 340" role="img" aria-label="4M 피시본 미리보기"></svg></div>';
+    h += '<div class="field"><label for="f-fishbone-top">문제(현상) 한 줄</label><input id="f-fishbone-top" data-f="top" value="' + val(d.top) + '" placeholder="예: 납품이 10일 약속에서 3주로 밀렸다"></div>';
+    h += '<div class="m-grid">';
+    FOURM.forEach(function (cat) {
+      h += '<fieldset class="m-block"><legend>' + esc(cat.label) + '</legend><p class="m-hint">' + esc(cat.hint) + '</p>';
+      for (var i = 0; i < 3; i++) {
+        h += '<label class="sr-only" for="f-fishbone-' + cat.key + '-' + i + '">' + esc(cat.label) + ' 원인 ' + (i + 1) + '</label>'
+          + '<input id="f-fishbone-' + cat.key + '-' + i + '" data-f="' + cat.key + '" data-i="' + i + '" value="' + val(d[cat.key][i]) + '" placeholder="원인 ' + (i + 1) + '">';
+      }
+      h += '</fieldset>';
+    });
+    h += '</div>';
+    h += '<div class="field"><label for="f-fishbone-key">가장 의심되는 원인 (가설)</label><input id="f-fishbone-key" data-f="key" value="' + val(d.key) + '" placeholder="네 갈래 중 하나만"></div>';
+    h += '<div class="field"><label for="f-fishbone-check">확인 계획</label><input id="f-fishbone-check" data-f="check" value="' + val(d.check) + '" placeholder="무엇을 보면 확인되나"></div>';
+    return h;
+  }
+
+  function paretoRowHtml(r, i) {
+    return '<div class="edit-row" data-i="' + i + '">'
+      + '<div class="field grow"><label for="f-pareto-name-' + i + '">원인</label><input id="f-pareto-name-' + i + '" data-f="name" data-i="' + i + '" value="' + val(r.name) + '" placeholder="원인 이름"></div>'
+      + '<div class="field count-field"><label for="f-pareto-count-' + i + '">발생 건수</label><input id="f-pareto-count-' + i + '" type="number" min="0" step="1" inputmode="numeric" data-f="count" data-i="' + i + '" value="' + val(r.count) + '" placeholder="0"></div>'
+      + '<button class="icon-btn del-x" type="button" data-act="del-pareto" data-i="' + i + '" aria-label="' + (i + 1) + '번 원인 삭제">' + ICON_TRASH + '</button>'
+      + '</div>';
+  }
+  function htmlPareto(d) {
+    var fw = FW_MAP.pareto;
+    var h = bHead(fw);
+    h += '<div class="pareto-chart-wrap"><canvas id="paretoCanvas" role="img" aria-label="파레토 차트"></canvas></div>';
+    h += '<p class="pareto-summary" id="paretoSummary"></p>';
+    h += '<div class="edit-rows" id="paretoRows">';
+    d.rows.forEach(function (r, i) { h += paretoRowHtml(r, i); });
+    h += '</div>';
+    h += '<button class="btn btn-add" type="button" data-act="add-pareto">원인 추가</button>';
+    return h;
+  }
+
+  function html8d(d) {
+    var fw = FW_MAP['8d'];
+    var h = bHead(fw);
+    h += '<ol class="d-list">';
+    D8_STEPS.forEach(function (s, i) {
+      h += '<li class="d-step" data-i="' + i + '" data-done="' + (d.steps[i].done ? '1' : '0') + '">'
+        + '<div class="d-head"><span class="d-tag">' + s.tag + '</span>'
+        + '<div class="d-title"><h4>' + esc(s.title) + '</h4><p>' + esc(s.desc) + '</p></div>'
+        + '<label class="check" for="f-8d-done-' + i + '"><input type="checkbox" id="f-8d-done-' + i + '" data-f="done" data-i="' + i + '"' + (d.steps[i].done ? ' checked' : '') + '><span>완료</span></label></div>'
+        + '<label class="sr-only" for="f-8d-text-' + i + '">' + s.tag + ' ' + esc(s.title) + ' 내용</label>'
+        + '<textarea id="f-8d-text-' + i + '" data-f="text" data-i="' + i + '" rows="2" placeholder="' + esc(s.tag) + ' ' + esc(s.title) + '에 해당하는 내용">' + esc(d.steps[i].text) + '</textarea></li>';
+    });
+    h += '</ol>';
+    h += '<div class="d-progress"><span id="dProgressText">8단계 중 0단계 완료</span><div class="bar" aria-hidden="true"><span id="dProgressBar" style="width:0%"></span></div></div>';
+    return h;
+  }
+
+  function htmlPdca(d) {
+    var fw = FW_MAP.pdca;
+    var h = bHead(fw);
+    h += '<div class="pdca-strip" aria-hidden="true">';
+    PDCA_BLOCKS.forEach(function (b) { h += '<span class="pdca-step" data-k="' + b.key + '" data-filled="0">' + b.mark + '</span>'; });
+    h += '</div><p class="pdca-count" id="pdcaCount">4단계 중 0단계 입력</p>';
+    h += '<div class="pdca-grid">';
+    PDCA_BLOCKS.forEach(function (b) {
+      h += '<div class="pdca-block"><h4>' + esc(b.title) + '</h4><p class="hint">' + esc(b.hint) + '</p>'
+        + '<label class="sr-only" for="f-pdca-' + b.key + '">' + esc(b.title) + '</label>'
+        + '<textarea id="f-pdca-' + b.key + '" data-f="' + b.key + '" rows="3" placeholder="' + esc(b.ph) + '">' + esc(d[b.key]) + '</textarea></div>';
+    });
+    h += '</div>';
+    return h;
+  }
+
+  function a3PlanRowHtml(r, i) {
+    return '<div class="plan-row" data-i="' + i + '">'
+      + '<div class="field"><label for="f-a3-when-' + i + '">기한</label><input id="f-a3-when-' + i + '" data-f="planWhen" data-i="' + i + '" value="' + val(r.when) + '" placeholder="예: 12월 22일"></div>'
+      + '<div class="field plan-what"><label for="f-a3-what-' + i + '">할 일</label><input id="f-a3-what-' + i + '" data-f="planWhat" data-i="' + i + '" value="' + val(r.what) + '" placeholder="할 일"></div>'
+      + '<button class="icon-btn" type="button" data-act="del-a3plan" data-i="' + i + '" aria-label="' + (i + 1) + '번 일정 삭제">' + ICON_TRASH + '</button>'
+      + '</div>';
+  }
+  function htmlA3(d) {
+    var fw = FW_MAP.a3;
+    var h = '<div class="a3-top"><div class="field"><label for="f-a3-theme">과제명 (A3 제목)</label><input id="f-a3-theme" data-f="theme" value="' + val(d.theme) + '" placeholder="한 장으로 정리할 과제"></div></div>';
+    h += '<div class="a3-grid">'
+      + '<div class="a3-box"><h4>배경</h4><textarea id="f-a3-bg" data-f="bg" rows="3" placeholder="왜 이 일을 다루나">' + esc(d.bg) + '</textarea></div>'
+      + '<div class="a3-box"><h4>현황</h4><textarea id="f-a3-status" data-f="status" rows="3" placeholder="지금 숫자와 사실">' + esc(d.status) + '</textarea></div>'
+      + '<div class="a3-box"><h4>원인</h4><textarea id="f-a3-cause" data-f="cause" rows="3" placeholder="검증된 원인">' + esc(d.cause) + '</textarea></div>'
+      + '<div class="a3-box"><h4>대책</h4><textarea id="f-a3-counter" data-f="counter" rows="3" placeholder="무엇을, 누가, 언제까지">' + esc(d.counter) + '</textarea></div>'
+      + '</div>';
+    h += '<div class="a3-box a3-plan"><h4>일정</h4><div class="a3-plan-rows" id="a3PlanRows">';
+    d.plan.forEach(function (r, i) { h += a3PlanRowHtml(r, i); });
+    h += '</div><button class="btn btn-add" type="button" data-act="add-a3plan">일정 추가</button>'
+      + '<div class="field"><label for="f-a3-followup">확인 방법</label><input id="f-a3-followup" data-f="followup" value="' + val(d.followup) + '" placeholder="무엇을 보면 효과가 있었다고 볼 수 있나"></div></div>';
+    return h;
+  }
+
+  function fmeaRowHtml(r, i) {
+    return '<div class="fmea-row" data-i="' + i + '" data-high="0">'
+      + '<div class="fmea-top">'
+      + '<div class="field fmea-field"><label for="f-fmea-mode-' + i + '">고장 형태</label><input id="f-fmea-mode-' + i + '" data-f="mode" data-i="' + i + '" value="' + val(r.mode) + '" placeholder="예: 줄눈 벌어짐"></div>'
+      + '<div class="field fmea-field"><label for="f-fmea-effect-' + i + '">영향</label><input id="f-fmea-effect-' + i + '" data-f="effect" data-i="' + i + '" value="' + val(r.effect) + '" placeholder="예: 결로수 유입, 곰팡이 재발"></div>'
+      + '<div class="field fmea-field"><label for="f-fmea-cause-' + i + '">원인</label><input id="f-fmea-cause-' + i + '" data-f="cause" data-i="' + i + '" value="' + val(r.cause) + '" placeholder="예: 줄눈 상태 미점검"></div>'
+      + '</div>'
+      + '<div class="fmea-scores">'
+      + '<div class="field"><label for="f-fmea-s-' + i + '">심각도 S</label><input id="f-fmea-s-' + i + '" type="number" min="1" max="10" step="1" inputmode="numeric" data-f="s" data-i="' + i + '" value="' + val(r.s) + '" placeholder="1~10"></div>'
+      + '<div class="field"><label for="f-fmea-o-' + i + '">발생도 O</label><input id="f-fmea-o-' + i + '" type="number" min="1" max="10" step="1" inputmode="numeric" data-f="o" data-i="' + i + '" value="' + val(r.o) + '" placeholder="1~10"></div>'
+      + '<div class="field"><label for="f-fmea-d-' + i + '">검출도 D</label><input id="f-fmea-d-' + i + '" type="number" min="1" max="10" step="1" inputmode="numeric" data-f="d" data-i="' + i + '" value="' + val(r.d) + '" placeholder="1~10"></div>'
+      + '<div class="fmea-rpn"><span class="rpn-label">RPN</span><output class="rpn-val" id="fmea-rpn-' + i + '">–</output><span class="rpn-flag" id="fmea-flag-' + i + '" hidden>고위험</span></div>'
+      + '<button class="icon-btn row-del" type="button" data-act="del-fmea" data-i="' + i + '" aria-label="' + (i + 1) + '번 항목 삭제">' + ICON_TRASH + '<span class="del-text">이 항목 삭제</span></button>'
+      + '</div></div>';
+  }
+  function htmlFmea(d) {
+    var fw = FW_MAP.fmea;
+    var h = bHead(fw);
+    h += '<p class="fmea-formula">RPN = 심각도(S) × 발생도(O) × 검출도(D). <strong>100 이상은 고위험</strong>으로 표시합니다.</p>';
+    h += '<div class="fmea-list" id="fmeaList">';
+    d.rows.forEach(function (r, i) { h += fmeaRowHtml(r, i); });
+    h += '</div>';
+    h += '<p class="fmea-summary" id="fmeaSummary"></p>';
+    h += '<button class="btn btn-add" type="button" data-act="add-fmea">항목 추가</button>';
+    return h;
+  }
+
+  function htmlFta(d) {
+    var fw = FW_MAP.fta;
+    var h = bHead(fw);
+    h += '<div class="field"><label for="f-fta-top">정상 사상 (맨 위 결함·사고)</label><input id="f-fta-top" data-f="top" value="' + val(d.top) + '" placeholder="예: 베란다 코팅 후 곰팡이 재발"></div>';
+    h += '<div class="field"><span class="field-label" id="ftaGateLabel">1단계 게이트</span>'
+      + '<div class="seg seg-sm" role="radiogroup" aria-labelledby="ftaGateLabel">'
+      + '<button class="seg-btn" type="button" role="radio" data-act="fta-gate" data-gate="OR" aria-checked="' + (d.gate === 'OR' ? 'true' : 'false') + '">OR · 하나만 일어나도</button>'
+      + '<button class="seg-btn" type="button" role="radio" data-act="fta-gate" data-gate="AND" aria-checked="' + (d.gate === 'AND' ? 'true' : 'false') + '">AND · 모두 일어나야</button>'
+      + '</div></div>';
+    h += '<div class="fta-causes">';
+    for (var i = 0; i < 3; i++) {
+      var c = d.causes[i];
+      h += '<div class="fta-cause">'
+        + '<div class="field"><label for="f-fta-c-' + i + '">원인 ' + (i + 1) + '</label><input id="f-fta-c-' + i + '" data-f="causeText" data-i="' + i + '" value="' + val(c.text) + '" placeholder="원인 ' + (i + 1) + '"></div>'
+        + '<div class="field"><label for="f-fta-g-' + i + '">이 원인의 세부 게이트</label>'
+        + '<select id="f-fta-g-' + i + '" data-f="causeGate" data-i="' + i + '">'
+        + '<option value=""' + (c.gate === '' ? ' selected' : '') + '>세부 원인 없음</option>'
+        + '<option value="OR"' + (c.gate === 'OR' ? ' selected' : '') + '>OR · 하나라도 일어나면</option>'
+        + '<option value="AND"' + (c.gate === 'AND' ? ' selected' : '') + '>AND · 모두 일어나면</option>'
+        + '</select></div>'
+        + '<div class="fta-sub" data-sub="' + i + '"' + (c.gate ? '' : ' hidden') + '>'
+        + '<div class="field"><label for="f-fta-s-' + i + '-0">세부 원인 A</label><input id="f-fta-s-' + i + '-0" data-f="sub" data-i="' + i + '" data-j="0" value="' + val(c.sub[0]) + '" placeholder="세부 원인 A"></div>'
+        + '<div class="field"><label for="f-fta-s-' + i + '-1">세부 원인 B</label><input id="f-fta-s-' + i + '-1" data-f="sub" data-i="' + i + '" data-j="1" value="' + val(c.sub[1]) + '" placeholder="세부 원인 B"></div>'
+        + '</div></div>';
+    }
+    h += '</div>';
+    h += '<div class="fta-preview"><p class="preview-title">결함 나무 미리보기</p><div id="ftaTree" class="fta-tree"></div><p class="fta-sentence" id="ftaSentence"></p></div>';
+    return h;
+  }
+
+  function tlRowHtml(r, i) {
+    var kinds = [['normal', '정상'], ['signal', '이상 신호'], ['event', '사건']];
+    var opts = kinds.map(function (k) { return '<option value="' + k[0] + '"' + (r.kind === k[0] ? ' selected' : '') + '>' + k[1] + '</option>'; }).join('');
+    return '<div class="tl-row" data-i="' + i + '">'
+      + '<div class="field"><label for="f-tl-time-' + i + '">시각</label><input id="f-tl-time-' + i + '" data-f="time" data-i="' + i + '" value="' + val(r.time) + '" placeholder="예: 11월 둘째 주"></div>'
+      + '<div class="field"><label for="f-tl-kind-' + i + '">구분</label><select id="f-tl-kind-' + i + '" data-f="kind" data-i="' + i + '">' + opts + '</select></div>'
+      + '<div class="field"><label for="f-tl-event-' + i + '">사건 내용</label><textarea id="f-tl-event-' + i + '" data-f="event" data-i="' + i + '" rows="2" placeholder="그때 무슨 일이 있었나">' + esc(r.event) + '</textarea></div>'
+      + '<button class="icon-btn row-del" type="button" data-act="del-timeline" data-i="' + i + '" aria-label="' + (i + 1) + '번 시점 삭제">' + ICON_TRASH + '<span class="del-text">이 시점 삭제</span></button>'
+      + '</div>';
+  }
+  function htmlTimeline(d) {
+    var fw = FW_MAP.timeline;
+    var h = bHead(fw);
+    h += '<div class="field"><label for="f-tl-title">사건(문제) 한 줄</label><input id="f-tl-title" data-f="title" value="' + val(d.title) + '" placeholder="예: 수학 3등급에서 4등급으로 하락"></div>';
+    h += '<div class="tl-list" id="tlList">';
+    d.rows.forEach(function (r, i) { h += tlRowHtml(r, i); });
+    h += '</div>';
+    h += '<button class="btn btn-add" type="button" data-act="add-timeline">시점 추가</button>';
+    h += '<div class="tl-preview"><p class="preview-title">타임라인 미리보기</p><ol id="tlPreview" class="tl-preview-list"></ol></div>';
+    return h;
+  }
+
+  function pmRowHtml(r, i) {
+    return '<div class="pm-row" data-i="' + i + '" data-high="0">'
+      + '<div class="field"><label for="f-pm-fail-' + i + '">실패 시나리오</label><input id="f-pm-fail-' + i + '" data-f="fail" data-i="' + i + '" value="' + val(r.fail) + '" placeholder="예: 체험만 하고 유료로 전환되지 않는다"></div>'
+      + '<div class="pm-scores">'
+      + '<div class="field"><label for="f-pm-l-' + i + '">가능성 (1~5)</label><input id="f-pm-l-' + i + '" type="number" min="1" max="5" step="1" inputmode="numeric" data-f="likelihood" data-i="' + i + '" value="' + val(r.likelihood) + '" placeholder="1~5"></div>'
+      + '<div class="field"><label for="f-pm-i-' + i + '">영향 (1~5)</label><input id="f-pm-i-' + i + '" type="number" min="1" max="5" step="1" inputmode="numeric" data-f="impact" data-i="' + i + '" value="' + val(r.impact) + '" placeholder="1~5"></div>'
+      + '<div class="pm-score"><span class="pm-score-label">위험도</span><output class="pm-score-val" id="pm-score-' + i + '">–</output><span class="pm-flag" id="pm-flag-' + i + '" hidden>높음</span></div>'
+      + '<button class="icon-btn row-del" type="button" data-act="del-premortem" data-i="' + i + '" aria-label="' + (i + 1) + '번 시나리오 삭제">' + ICON_TRASH + '<span class="del-text">이 시나리오 삭제</span></button>'
+      + '</div>'
+      + '<div class="field"><label for="f-pm-prev-' + i + '">예방 행동</label><input id="f-pm-prev-' + i + '" data-f="prevent" data-i="' + i + '" value="' + val(r.prevent) + '" placeholder="실행 전에 할 수 있는 가장 작은 행동"></div>'
+      + '</div>';
+  }
+  function htmlPremortem(d) {
+    var fw = FW_MAP.premortem;
+    var h = bHead(fw);
+    h += '<div class="field"><label for="f-pm-plan">실행할 계획</label><textarea id="f-pm-plan" data-f="plan" rows="2" placeholder="아직 하지 않은 계획">' + esc(d.plan) + '</textarea></div>';
+    h += '<p class="hint" style="margin-top:10px">"6개월 뒤 이 계획은 완전히 실패했다."고 가정하고, 실패한 이유를 먼저 적습니다. 위험도 = 가능성 × 영향, 15점 이상은 높음.</p>';
+    h += '<div class="pm-list" id="pmList">';
+    d.rows.forEach(function (r, i) { h += pmRowHtml(r, i); });
+    h += '</div>';
+    h += '<button class="btn btn-add" type="button" data-act="add-premortem">실패 시나리오 추가</button>';
+    h += '<p class="pm-summary" id="pmSummary"></p>';
+    return h;
+  }
+
+  var BUILDERS = {
+    '5whys': html5whys, fishbone: htmlFishbone, pareto: htmlPareto, '8d': html8d, pdca: htmlPdca,
+    a3: htmlA3, fmea: htmlFmea, fta: htmlFta, timeline: htmlTimeline, premortem: htmlPremortem
+  };
+
+  function buildBuilderForm(fwId) {
+    var form = $('builderForm');
+    var d = state.drafts[fwId];
+    form.className = 'builder-main ' + (fwId === 'a3' ? 'a3-sheet' : 'card');
+    form.innerHTML = BUILDERS[fwId](d);
+    builderRenderedFw = fwId;
+  }
+
+  /* ── 빌더: 파생 계산 ──────────────────── */
+  function paretoRows() {
+    var rows = state.drafts.pareto.rows.map(function (r) {
+      var n = Number(r.count);
+      return { name: (r.name || '').trim(), count: (r.count === '' || r.count == null) ? NaN : n };
+    }).filter(function (r) { return isFinite(r.count) && r.count > 0; });
+    rows.sort(function (a, b) { return b.count - a.count; });
+    return rows;
+  }
+  function paretoStats() {
+    var rows = paretoRows();
+    var total = rows.reduce(function (a, b) { return a + b.count; }, 0);
+    var cum = 0;
+    var cums = [];
+    var k = 0;
+    rows.forEach(function (r, i) {
+      cum += r.count;
+      var p = total ? cum / total * 100 : 0;
+      cums.push(p);
+      if (k === 0 && p >= 80 - 1e-9) k = i + 1;
+    });
+    return { rows: rows, total: total, cums: cums, k: k, pctAtK: k ? cums[k - 1] : 0 };
+  }
+  function refreshPareto() {
+    var st = paretoStats();
+    var sum = $('paretoSummary');
+    if (sum) {
+      if (!st.total) {
+        sum.textContent = '원인과 발생 건수를 입력하면 차트와 80% 핵심 원인이 계산됩니다.';
+      } else {
+        var top = st.rows[0];
+        var topName = top.name || '1위 원인';
+        sum.textContent = '총 ' + st.total + '건 · 1위 "' + topName + '" ' + top.count + '건 · 상위 ' + st.k + '개 원인이 ' + st.pctAtK.toFixed(1) + '%를 차지합니다. ' + (st.k === 1 ? '이 원인부터' : '이 ' + st.k + '개부터') + ' 고치세요.';
+      }
+    }
+    var c = $('paretoCanvas');
+    if (c) c.setAttribute('aria-label', '파레토 차트. ' + sum.textContent);
+    drawPareto();
+  }
+  function drawPareto() {
+    var c = $('paretoCanvas');
+    if (!c) return;
+    var wrap = c.parentElement;
+    var cssW = Math.max(240, (wrap ? wrap.clientWidth : 600) - 16);
+    var cssH = 280;
+    var dpr = window.devicePixelRatio || 1;
+    c.width = Math.round(cssW * dpr);
+    c.height = Math.round(cssH * dpr);
+    c.style.width = cssW + 'px';
+    c.style.height = cssH + 'px';
+    var ctx = c.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+
+    var st = paretoStats();
+    var font = '12px "Pretendard Variable", Pretendard, "Noto Sans KR", sans-serif';
+    if (!st.total) {
+      ctx.fillStyle = '#5B6B80';
+      ctx.font = '14px "Pretendard Variable", Pretendard, "Noto Sans KR", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('원인과 발생 건수를 입력하면 차트가 여기에 그려집니다.', cssW / 2, cssH / 2);
+      return;
+    }
+    var L = 40, R = 42, T = 18, B = 60;
+    var plotW = cssW - L - R;
+    var plotH = cssH - T - B;
+    var max = st.rows[0].count;
+    var yMax = Math.max(4, Math.ceil(max / 4) * 4);
+
+    // 가로 격자 + 왼쪽(건수)·오른쪽(누적 %) 눈금
+    ctx.font = font;
+    ctx.textBaseline = 'middle';
+    for (var g = 0; g <= 4; g++) {
+      var gy = T + plotH * (1 - g / 4);
+      ctx.strokeStyle = g === 0 ? '#94A3B8' : '#DCE3EB';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(L, gy); ctx.lineTo(L + plotW, gy); ctx.stroke();
+      ctx.fillStyle = '#5B6B80';
+      ctx.textAlign = 'right';
+      ctx.fillText(String(Math.round(yMax * g / 4)), L - 6, gy);
+      ctx.textAlign = 'left';
+      ctx.fillText((g * 25) + '%', L + plotW + 6, gy);
+    }
+
+    var n = st.rows.length;
+    var slot = plotW / n;
+    var barW = Math.max(10, Math.min(56, slot * 0.56));
+    var centers = [];
+    for (var i = 0; i < n; i++) {
+      var r = st.rows[i];
+      var cx = L + slot * i + slot / 2;
+      centers.push(cx);
+      var bh = plotH * (r.count / yMax);
+      var x = cx - barW / 2;
+      var y = T + plotH - bh;
+      ctx.fillStyle = (i < st.k) ? '#4F46E5' : '#A5B4FC';
+      if (ctx.roundRect) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, barW, Math.max(1, bh), [4, 4, 0, 0]);
+        ctx.fill();
+      } else {
+        ctx.fillRect(x, y, barW, Math.max(1, bh));
+      }
+      // 건수 라벨
+      ctx.fillStyle = '#1E293B';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.font = '700 12px "Pretendard Variable", Pretendard, "Noto Sans KR", sans-serif';
+      ctx.fillText(String(r.count), cx, y - 3);
+      // x축 이름
+      ctx.fillStyle = '#475569';
+      ctx.textBaseline = 'top';
+      ctx.font = (slot < 40 ? '11px' : '12px') + ' "Pretendard Variable", Pretendard, "Noto Sans KR", sans-serif';
+      var nm = r.name || ('원인 ' + (i + 1));
+      var short = nm.length > 6 ? nm.slice(0, 5) + '…' : nm;
+      ctx.fillText(short, cx, T + plotH + 8);
+    }
+
+    // 80% 기준선
+    var y80 = T + plotH * 0.2;
+    ctx.strokeStyle = '#92400E';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(L, y80); ctx.lineTo(L + plotW, y80); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#92400E';
+    ctx.font = '700 11px "Pretendard Variable", Pretendard, "Noto Sans KR", sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('누적 80%', L + plotW - 4, y80 - 3);
+
+    // 누적선
+    ctx.strokeStyle = '#D97706';
+    ctx.lineWidth = 2.5;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (var j = 0; j < n; j++) {
+      var py = T + plotH * (1 - st.cums[j] / 100);
+      if (j === 0) ctx.moveTo(centers[j], py); else ctx.lineTo(centers[j], py);
+    }
+    ctx.stroke();
+    for (var q = 0; q < n; q++) {
+      var qy = T + plotH * (1 - st.cums[q] / 100);
+      ctx.fillStyle = '#D97706';
+      ctx.beginPath(); ctx.arc(centers[q], qy, 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function fmeaScore(r) {
+    var s = parseInt(r.s, 10), o = parseInt(r.o, 10), d = parseInt(r.d, 10);
+    if (!(s >= 1 && s <= 10 && o >= 1 && o <= 10 && d >= 1 && d <= 10)) return null;
+    return s * o * d;
+  }
+  function refreshFmea() {
+    var rows = state.drafts.fmea.rows;
+    var maxVal = 0, maxIdx = -1, high = 0, valid = 0;
+    rows.forEach(function (r, i) {
+      var v = fmeaScore(r);
+      var row = document.querySelector('#fmeaList .fmea-row[data-i="' + i + '"]');
+      var out = $('fmea-rpn-' + i), flag = $('fmea-flag-' + i);
+      if (out) out.textContent = v == null ? '–' : String(v);
+      var isHigh = v != null && v >= 100;
+      if (flag) flag.hidden = !isHigh;
+      if (row) row.setAttribute('data-high', isHigh ? '1' : '0');
+      if (v != null) { valid++; if (v > maxVal) { maxVal = v; maxIdx = i; } if (isHigh) high++; }
+    });
+    var sum = $('fmeaSummary');
+    if (!sum) return;
+    if (!valid) {
+      sum.textContent = 'S·O·D를 1~10으로 입력하면 RPN이 자동으로 계산됩니다.';
+      return;
+    }
+    var m = rows[maxIdx] || {};
+    var mName = (m.mode || '').trim() || ('항목 ' + (maxIdx + 1));
+    sum.textContent = '최고 RPN ' + maxVal + ' (' + tip(mName) + ') · 고위험(100 이상) ' + high + '건' + (high ? ' → 고위험 항목부터 대책을 정하세요.' : ' → 100 미만입니다. 점수 근거를 다시 확인해 보세요.');
+  }
+
+  function refresh8d() {
+    var steps = state.drafts['8d'].steps;
+    var done = 0;
+    steps.forEach(function (s, i) {
+      if (s.done) done++;
+      var li = document.querySelector('#builderForm .d-step[data-i="' + i + '"]');
+      if (li) li.setAttribute('data-done', s.done ? '1' : '0');
+    });
+    var t = $('dProgressText'), bar = $('dProgressBar');
+    if (t) t.textContent = '8단계 중 ' + done + '단계 완료';
+    if (bar) bar.style.width = (done / 8 * 100) + '%';
+  }
+
+  function refreshPdca() {
+    var d = state.drafts.pdca;
+    var filled = 0;
+    PDCA_BLOCKS.forEach(function (b) {
+      var on = !!(d[b.key] || '').trim();
+      if (on) filled++;
+      var el = document.querySelector('.pdca-step[data-k="' + b.key + '"]');
+      if (el) el.setAttribute('data-filled', on ? '1' : '0');
+    });
+    var c = $('pdcaCount');
+    if (c) c.textContent = '4단계 중 ' + filled + '단계 입력' + (filled === 4 ? ' · 한 바퀴가 채워졌습니다.' : '');
+  }
+
+  function refreshWhyProgress() {
+    var d = state.drafts['5whys'];
+    var n = d.why.filter(function (s) { return (s || '').trim(); }).length;
+    var el = $('whyProgress');
+    if (el) el.textContent = '왜? 5단계 중 ' + n + '단계 답변' + (d.root.trim() ? ' · 근본 원인 작성됨' : '');
+  }
+
+  function drawFishbone() {
+    var svg = $('fishSvg');
+    if (!svg) return;
+    var d = state.drafts.fishbone;
+    var ink = '#1E293B', accent = '#4F46E5', muted = '#5B6B80';
+    var counts = {};
+    FOURM.forEach(function (c) { counts[c.key] = d[c.key].filter(function (s) { return (s || '').trim(); }).length; });
+    var top = (d.top || '').trim();
+    var p = [];
+    p.push('<line x1="30" y1="170" x2="568" y2="170" stroke="' + ink + '" stroke-width="3" stroke-linecap="round"/>');
+    p.push('<path d="M566 160 L586 170 L566 180 Z" fill="' + ink + '"/>');
+    p.push('<rect x="590" y="144" width="158" height="52" rx="10" fill="#EEF0FF" stroke="#C7CBFB" stroke-width="1.5"/>');
+    p.push('<text x="669" y="166" text-anchor="middle" font-size="14" font-weight="700" fill="' + ink + '">' + esc(top ? tip(top) : '문제(현상)') + '</text>');
+    p.push('<text x="669" y="184" text-anchor="middle" font-size="11" fill="' + muted + '">' + (top ? '현상' : '입력하면 여기에') + '</text>');
+    var bones = [
+      { key: 'man', x: 190, dir: -1 }, { key: 'material', x: 380, dir: -1 },
+      { key: 'method', x: 285, dir: 1 }, { key: 'machine', x: 475, dir: 1 }
+    ];
+    bones.forEach(function (b) {
+      var cat = FOURM.filter(function (c) { return c.key === b.key; })[0];
+      var n = counts[b.key];
+      var ex = b.x - 74, ey = b.dir < 0 ? 66 : 274;
+      p.push('<line x1="' + b.x + '" y1="170" x2="' + ex + '" y2="' + ey + '" stroke="' + (n ? accent : '#94A3B8') + '" stroke-width="' + (n ? 3 : 2) + '" stroke-linecap="round"/>');
+      var label = cat.label.split(' (')[0] + ' ' + n;
+      var ly = b.dir < 0 ? ey - 14 : ey + 24;
+      p.push('<text x="' + ex + '" y="' + ly + '" text-anchor="middle" font-size="15" font-weight="700" fill="' + (n ? ink : muted) + '">' + esc(label) + '</text>');
+      var firstCause = (d[b.key].filter(function (s) { return (s || '').trim(); })[0] || '').trim();
+      if (firstCause) {
+        p.push('<text x="' + ex + '" y="' + (b.dir < 0 ? ly - 18 : ly + 18) + '" text-anchor="middle" font-size="12" fill="' + muted + '">' + esc(firstCause.length > 12 ? firstCause.slice(0, 11) + '…' : firstCause) + '</text>');
+      }
+    });
+    var key = (d.key || '').trim();
+    p.push('<text x="30" y="326" font-size="13" font-weight="700" fill="' + (key ? '#92400E' : muted) + '">' + esc(key ? '가장 의심되는 원인: ' + tip(key) : '가장 의심되는 원인을 입력하면 여기에 표시됩니다') + '</text>');
+    svg.innerHTML = p.join('');
+    svg.setAttribute('aria-label', '4M 피시본 미리보기. 사람 ' + counts.man + '개, 방법 ' + counts.method + '개, 자재 ' + counts.material + '개, 장비 ' + counts.machine + '개 원인.');
+  }
+
+  function ftaData() {
+    var d = state.drafts.fta;
+    var causes = d.causes.map(function (c, i) {
+      return {
+        idx: i, text: (c.text || '').trim(), gate: c.gate || '',
+        sub: c.sub.map(function (s) { return (s || '').trim(); })
+      };
+    });
+    return { top: (d.top || '').trim(), gate: d.gate === 'AND' ? 'AND' : 'OR', causes: causes };
+  }
+  function refreshFta() {
+    var d = state.drafts.fta;
+    var data = ftaData();
+    data.causes.forEach(function (c, i) {
+      var box = document.querySelector('.fta-sub[data-sub="' + i + '"]');
+      if (box) box.hidden = !c.gate;
+    });
+    var tree = $('ftaTree'), sent = $('ftaSentence');
+    if (!tree) return;
+    var filled = data.causes.filter(function (c) { return c.text || c.sub.some(Boolean); });
+    var h = '<div class="tn-top"><span class="tn-node tn-node-top">' + esc(data.top || '정상 사상(맨 위 결함)') + '</span></div>';
+    if (filled.length) {
+      h += '<div class="tn-gate-row"><span class="gate gate-' + data.gate.toLowerCase() + '">' + data.gate + '</span></div>';
+      h += '<ul class="tn-row">';
+      filled.forEach(function (c) {
+        h += '<li class="tn-item"><span class="tn-node">' + esc(c.text || ('원인 ' + (c.idx + 1))) + '</span>';
+        if (c.gate && c.sub.some(Boolean)) {
+          h += '<div class="tn-gate-row"><span class="gate gate-' + c.gate.toLowerCase() + '">' + c.gate + '</span></div>';
+          h += '<ul class="tn-subrow">' + c.sub.filter(Boolean).map(function (s) { return '<li><span class="tn-node tn-node-sub">' + esc(s) + '</span></li>'; }).join('') + '</ul>';
+        }
+        h += '</li>';
+      });
+      h += '</ul>';
+    } else {
+      h += '<ul class="tn-row"><li class="tn-item tn-empty">원인을 입력하면 나무가 그려집니다.</li></ul>';
+    }
+    tree.innerHTML = h;
+    if (sent) {
+      var names = data.causes.filter(function (c) { return c.text; }).map(function (c) { return '"' + c.text + '"'; });
+      if (names.length) {
+        sent.textContent = '정상 사상 "' + (data.top || '정상 사상') + '"은 ' + names.join(' · ') + ' 중 ' + (data.gate === 'AND' ? '모두(AND) 일어나면' : '하나라도(OR) 일어나면') + ' 발생합니다.';
+      } else {
+        sent.textContent = '';
+      }
+    }
+  }
+
+  function refreshTimeline() {
+    var d = state.drafts.timeline;
+    var ol = $('tlPreview');
+    if (!ol) return;
+    var kindLabel = { normal: '정상', signal: '이상 신호', event: '사건' };
+    var items = d.rows.filter(function (r) { return (r.event || '').trim() || (r.time || '').trim(); });
+    if (!items.length) {
+      ol.innerHTML = '<li class="tl-empty">시각과 사건 내용을 입력하면 시간순 타임라인이 그려집니다.</li>';
+      return;
+    }
+    ol.innerHTML = items.map(function (r) {
+      var k = kindLabel[r.kind] ? r.kind : 'normal';
+      return '<li class="tl-item kind-' + k + '"><span class="tl-dot" aria-hidden="true"></span>'
+        + '<div class="tl-meta"><span class="tl-time">' + esc((r.time || '').trim() || '시각 미입력') + '</span><span class="tl-kind">' + kindLabel[k] + '</span></div>'
+        + '<p class="tl-text">' + esc((r.event || '').trim()) + '</p></li>';
+    }).join('');
+  }
+
+  function pmScore(r) {
+    var l = parseInt(r.likelihood, 10), i = parseInt(r.impact, 10);
+    if (!(l >= 1 && l <= 5 && i >= 1 && i <= 5)) return null;
+    return l * i;
+  }
+  function refreshPremortem() {
+    var rows = state.drafts.premortem.rows;
+    var best = null, bestIdx = -1, high = 0;
+    rows.forEach(function (r, i) {
+      var v = pmScore(r);
+      var out = $('pm-score-' + i), flag = $('pm-flag-' + i);
+      var row = document.querySelector('#pmList .pm-row[data-i="' + i + '"]');
+      if (out) out.textContent = v == null ? '–' : String(v);
+      var isHigh = v != null && v >= 15;
+      if (flag) flag.hidden = !isHigh;
+      if (row) row.setAttribute('data-high', isHigh ? '1' : '0');
+      if (v != null) { if (isHigh) high++; if (!best || v > best.v) { best = { v: v, i: i }; bestIdx = i; } }
+    });
+    var sum = $('pmSummary');
+    if (!sum) return;
+    if (!best) { sum.textContent = '실패 시나리오마다 가능성과 영향을 1~5로 매기면 위험도가 계산됩니다.'; return; }
+    var name = (rows[bestIdx].fail || '').trim() || ('시나리오 ' + (bestIdx + 1));
+    sum.textContent = '가장 먼저 막을 시나리오: "' + tip(name) + '" (' + best.v + '점, 가능성×영향) · 높음(15 이상) ' + high + '건';
+  }
+
+  function refreshDerived(fw) {
+    if (fw === 'fmea') refreshFmea();
+    else if (fw === 'pareto') refreshPareto();
+    else if (fw === '8d') refresh8d();
+    else if (fw === 'premortem') refreshPremortem();
+    else if (fw === 'fta') refreshFta();
+    else if (fw === 'timeline') refreshTimeline();
+    else if (fw === 'pdca') refreshPdca();
+    else if (fw === 'fishbone') drawFishbone();
+    else if (fw === '5whys') refreshWhyProgress();
+  }
+
+  function renderBuilderMeta() {
+    var fw = FW_MAP[state.selected];
+    var res = maskText(state.memo);
+    var total = totalFindings(res);
+    var used = state.mask ? res.masked : state.memo;
+    var bm = $('builderMemo');
+    if (bm) bm.textContent = used.trim() || '메모가 비어 있습니다. "분석 시작" 탭에서 메모를 적어 주세요.';
+    var meta = $('builderMeta');
+    if (meta) {
+      meta.textContent = fw.name + ' · ' + (state.when === 'planned' ? '실행 전' : '이미 발생') + ' · '
+        + (state.mask ? (total ? '개인정보 ' + total + '건 가림' : '마스킹 켜짐 · 개인정보 없음') : '마스킹 꺼짐');
+    }
+    var lead = $('builderLead');
+    if (lead) lead.textContent = NUM_CIRCLED[fw.num] + ' ' + fw.name + ' · ' + fw.sub;
+  }
+
+  function renderBuilder(force) {
+    var fw = state.selected;
+    if (builderRenderedFw !== fw || force) buildBuilderForm(fw);
+    refreshDerived(fw);
+    renderBuilderMeta();
+    renderSavedList();
+    $('reportTitle').value = state.title;
+    var misuse = state.when === 'happened' && fw === 'premortem';
+    $('builderWarn').hidden = !misuse;
+  }
+
+  /* ── 빌더: 입력·클릭 이벤트 ───────────── */
+  function applyField(fw, d, f, i, j, v) {
+    if (fw === '5whys') {
+      if (f === 'why') d.why[i] = v; else d[f] = v;
+    }
+    else if (fw === 'fishbone') {
+      if (f === 'man' || f === 'method' || f === 'material' || f === 'machine') d[f][i] = v;
+      else d[f] = v;
+    }
+    else if (fw === 'pareto') { d.rows[i][f] = v; }
+    else if (fw === '8d') {
+      if (f === 'done') d.steps[i].done = !!v; else d.steps[i].text = v;
+    }
+    else if (fw === 'pdca') { d[f] = v; }
+    else if (fw === 'a3') {
+      if (f === 'planWhen') d.plan[i].when = v;
+      else if (f === 'planWhat') d.plan[i].what = v;
+      else d[f] = v;
+    }
+    else if (fw === 'fmea') { d.rows[i][f] = v; }
+    else if (fw === 'fta') {
+      if (f === 'top') d.top = v;
+      else if (f === 'causeText') d.causes[i].text = v;
+      else if (f === 'causeGate') d.causes[i].gate = v;
+      else if (f === 'sub') d.causes[i].sub[j] = v;
+    }
+    else if (fw === 'timeline') {
+      if (f === 'title') d.title = v; else d.rows[i][f] = v;
+    }
+    else if (fw === 'premortem') {
+      if (f === 'plan') d.plan = v; else d.rows[i][f] = v;
+    }
+  }
+
+  function bindBuilderEvents() {
+    var form = $('builderForm');
+
+    form.addEventListener('input', function (e) {
+      var t = e.target;
+      if (!t || !t.getAttribute) return;
+      var f = t.getAttribute('data-f');
+      if (!f) return;
+      var fw = state.selected;
+      var d = state.drafts[fw];
+      var i = t.getAttribute('data-i');
+      var j = t.getAttribute('data-j');
+      i = i === null ? null : parseInt(i, 10);
+      j = j === null ? null : parseInt(j, 10);
+      var v = t.type === 'checkbox' ? t.checked : t.value;
+      applyField(fw, d, f, i, j, v);
+      if (fw === 'fmea') refreshFmea();
+      else if (fw === 'pareto') refreshPareto();
+      else if (fw === '8d') refresh8d();
+      else if (fw === 'premortem') refreshPremortem();
+      else if (fw === 'fta') refreshFta();
+      else if (fw === 'timeline') refreshTimeline();
+      else if (fw === 'pdca') refreshPdca();
+      else if (fw === 'fishbone') drawFishbone();
+      else if (fw === '5whys') refreshWhyProgress();
+      if (fw === 'a3' && f === 'theme') { /* 제목과 별개로 과제명만 */ }
+      schedulePersist();
+    });
+
+    form.addEventListener('change', function (e) {
+      var t = e.target;
+      if (!t || !t.getAttribute) return;
+      var f = t.getAttribute('data-f');
+      if (!f) return;
+      var fw = state.selected;
+      var d = state.drafts[fw];
+      var i = t.getAttribute('data-i');
+      i = i === null ? null : parseInt(i, 10);
+      if (fw === 'fmea' && (f === 's' || f === 'o' || f === 'd')) {
+        var raw = t.value.trim();
+        if (raw === '') { d.rows[i][f] = ''; t.value = ''; }
+        else {
+          var n = parseInt(raw, 10);
+          if (isNaN(n)) n = '';
+          else n = Math.min(10, Math.max(1, n));
+          d.rows[i][f] = n === '' ? '' : String(n);
+          t.value = d.rows[i][f];
+        }
+        refreshFmea(); schedulePersist();
+      }
+      if (fw === 'premortem' && (f === 'likelihood' || f === 'impact')) {
+        var raw2 = t.value.trim();
+        if (raw2 === '') { d.rows[i][f] = ''; t.value = ''; }
+        else {
+          var n2 = parseInt(raw2, 10);
+          if (isNaN(n2)) n2 = '';
+          else n2 = Math.min(5, Math.max(1, n2));
+          d.rows[i][f] = n2 === '' ? '' : String(n2);
+          t.value = d.rows[i][f];
+        }
+        refreshPremortem(); schedulePersist();
+      }
+      if (fw === 'fta' && f === 'causeGate') { refreshFta(); schedulePersist(); }
+    });
+
+    form.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-act]') : null;
+      if (!btn) return;
+      var act = btn.getAttribute('data-act');
+      var fw = state.selected;
+      var d = state.drafts[fw];
+      var idx = btn.getAttribute('data-i');
+      idx = idx === null ? null : parseInt(idx, 10);
+      var focusId = null;
+
+      if (act === 'add-pareto') { d.rows.push({ name: '', count: '' }); focusId = 'f-pareto-name-' + (d.rows.length - 1); }
+      else if (act === 'del-pareto') { if (d.rows.length <= 1) { d.rows[0] = { name: '', count: '' }; } else { d.rows.splice(idx, 1); } }
+      else if (act === 'add-fmea') { d.rows.push(fmeaSeedRow()); focusId = 'f-fmea-mode-' + (d.rows.length - 1); }
+      else if (act === 'del-fmea') { if (d.rows.length <= 1) { d.rows[0] = fmeaSeedRow(); } else { d.rows.splice(idx, 1); } }
+      else if (act === 'add-timeline') { d.rows.push(tlSeedRow()); focusId = 'f-tl-time-' + (d.rows.length - 1); }
+      else if (act === 'del-timeline') { if (d.rows.length <= 1) { d.rows[0] = tlSeedRow(); } else { d.rows.splice(idx, 1); } }
+      else if (act === 'add-premortem') { d.rows.push(pmSeedRow()); focusId = 'f-pm-fail-' + (d.rows.length - 1); }
+      else if (act === 'del-premortem') { if (d.rows.length <= 1) { d.rows[0] = pmSeedRow(); } else { d.rows.splice(idx, 1); } }
+      else if (act === 'add-a3plan') { d.plan.push({ when: '', what: '' }); focusId = 'f-a3-when-' + (d.plan.length - 1); }
+      else if (act === 'del-a3plan') { if (d.plan.length <= 1) { d.plan[0] = { when: '', what: '' }; } else { d.plan.splice(idx, 1); } }
+      else if (act === 'fta-gate') {
+        d.gate = btn.getAttribute('data-gate') === 'AND' ? 'AND' : 'OR';
+        Array.prototype.forEach.call(form.querySelectorAll('[data-act="fta-gate"]'), function (b) {
+          b.setAttribute('aria-checked', b.getAttribute('data-gate') === d.gate ? 'true' : 'false');
+        });
+        refreshFta(); schedulePersist();
+        return;
+      }
+      else { return; }
+
+      buildBuilderForm(fw);
+      refreshDerived(fw);
+      renderBuilderMeta();
+      schedulePersist();
+      if (focusId) { var el = $(focusId); if (el) el.focus(); }
+    });
+  }
+
+  /* ── 보고서 저장소 ────────────────────── */
+  function showBuilderMsg(msg) {
+    var el = $('builderMsg');
+    el.textContent = msg;
+    el.hidden = false;
+  }
+  function hideBuilderMsg() { $('builderMsg').hidden = true; }
+
+  function renderSavedList() {
+    var list = $('savedList');
+    if (!list) return;
+    var n = state.reports.length;
+    $('savedCount').textContent = n;
+    if (!n) {
+      list.innerHTML = '<p class="empty">저장한 보고서가 없습니다. 위의 "보고서 저장"을 누르면 이 기기에 저장됩니다.</p>';
+      return;
+    }
+    list.innerHTML = state.reports.map(function (r) {
+      var fw = FW_MAP[r.framework] || { name: '보고서' };
+      return '<div class="saved-item' + (r.id === state.activeReportId ? ' is-active' : '') + '">'
+        + '<button type="button" class="saved-open" data-open="' + esc(r.id) + '" aria-label="' + esc(r.title) + ' 보고서 불러오기">'
+        + '<span class="saved-title">' + esc(r.title) + '</span>'
+        + '<span class="saved-meta">' + esc(fw.name) + ' · ' + esc(dateTimeLabel(r.updatedAt || r.createdAt)) + '</span>'
+        + '</button>'
+        + '<button type="button" class="icon-btn saved-del" data-del="' + esc(r.id) + '" aria-label="' + esc(r.title) + ' 보고서 삭제">' + ICON_TRASH + '</button>'
+        + '</div>';
+    }).join('');
+  }
+
+  function saveReport() {
+    var fw = state.selected;
+    var now = new Date().toISOString();
+    var title = (state.title || '').trim();
+    if (!title) title = FW_MAP[fw].name + ' 보고서 ' + dateTimeLabel(now);
+    if (title.length > 60) title = title.slice(0, 60);
+    var rec = null;
+    if (state.activeReportId) {
+      rec = state.reports.filter(function (r) { return r.id === state.activeReportId; })[0] || null;
+    }
+    var isNew = false;
+    if (!rec) {
+      rec = { id: 'r-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 46656).toString(36) };
+      isNew = true;
+    }
+    rec.title = title;
+    rec.framework = fw;
+    rec.memo = state.mask ? maskText(state.memo).masked : state.memo;
+    rec.when = state.when;
+    rec.fields = copyShape(DEFAULT_DRAFTS[fw](), state.drafts[fw]);
+    rec.createdAt = rec.createdAt || now;
+    rec.updatedAt = now;
+    if (isNew) state.reports.unshift(rec);
+    state.activeReportId = rec.id;
+    state.title = title;
+    $('reportTitle').value = title;
+    if (!saveReportsStorage()) {
+      if (isNew) state.reports.shift();
+      showBuilderMsg('브라우저 저장 공간을 쓸 수 없어 보고서를 저장하지 못했어요. 저장 공간이 가득 찼는지 확인하거나 JSON 백업으로 파일을 내려받아 주세요.');
+      toast('보고서를 저장하지 못했어요.');
+      return;
+    }
+    hideBuilderMsg();
+    renderSavedList();
+    renderBuilderMeta();
+    schedulePersist();
+    toast(isNew ? '"' + title + '" 보고서를 이 기기에 저장했어요.' : '"' + title + '" 보고서를 업데이트했어요.');
+  }
+
+  function loadReport(id) {
+    var r = state.reports.filter(function (x) { return x.id === id; })[0];
+    if (!r) return;
+    var fw = FW_MAP[r.framework];
+    if (!fw) return;
+    state.activeReportId = r.id;
+    state.selected = fw.id;
+    state.when = r.when === 'planned' ? 'planned' : 'happened';
+    state.title = r.title || '';
+    state.memo = r.memo || '';
+    state.mask = true;
+    state.presetId = null;
+    state.drafts[fw.id] = copyShape(DEFAULT_DRAFTS[fw.id](), r.fields);
+    builderRenderedFw = null;
+    $('memoInput').value = state.memo;
+    $('maskToggle').checked = state.mask;
+    $('reportTitle').value = state.title;
+    Array.prototype.forEach.call(document.querySelectorAll('.preset'), function (b) { b.setAttribute('aria-pressed', 'false'); });
+    updateMemoUI(); updateWhenUI(); updatePickerUI();
+    showTab('builder');
+    toast('"' + (r.title || '보고서') + '"을 불러왔어요.');
+  }
+
+  function deleteReport(id) {
+    var before = state.reports.length;
+    state.reports = state.reports.filter(function (r) { return r.id !== id; });
+    if (state.reports.length === before) return;
+    if (state.activeReportId === id) state.activeReportId = null;
+    saveReportsStorage();
+    renderSavedList();
+    schedulePersist();
+    toast('보고서를 삭제했어요. 남은 보고서 ' + state.reports.length + '건.');
+  }
+
+  function exportJson() {
+    var payload = { app: 'root-cause-10', version: 1, exportedAt: new Date().toISOString(), reports: state.reports };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '원인분석_10프레임_보고서_' + todayStr() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    toast(state.reports.length ? '보고서 ' + state.reports.length + '건을 JSON 파일로 내보냈어요.' : '보고서가 없어 빈 백업 파일을 내보냈어요.');
+  }
+
+  function importJsonText(text) {
+    var data;
+    try { data = JSON.parse(text); }
+    catch (e) {
+      showBuilderMsg('JSON 파일을 읽지 못했어요. 이 앱에서 내보낸 백업 파일(.json)인지 확인해 주세요.');
+      toast('백업 복원 실패: JSON 형식이 아닙니다.');
+      return false;
+    }
+    if (!data || data.app !== 'root-cause-10' || !Array.isArray(data.reports)) {
+      showBuilderMsg('백업 파일의 형식이 달라요. 이 앱에서 내보낸 파일인지 확인해 주세요.');
+      toast('백업 복원 실패: 다른 형식의 파일입니다.');
+      return false;
+    }
+    var added = 0, updated = 0, skipped = 0;
+    var now = new Date().toISOString();
+    data.reports.forEach(function (r) {
+      if (!r || typeof r.id !== 'string' || !FW_MAP[r.framework] || !r.fields || typeof r.fields !== 'object') { skipped++; return; }
+      var rec = {
+        id: r.id,
+        title: (typeof r.title === 'string' && r.title.trim()) ? r.title.trim().slice(0, 60) : (FW_MAP[r.framework].name + ' 보고서'),
+        framework: r.framework,
+        memo: typeof r.memo === 'string' ? r.memo : '',
+        when: r.when === 'planned' ? 'planned' : 'happened',
+        fields: copyShape(DEFAULT_DRAFTS[r.framework](), r.fields),
+        createdAt: (typeof r.createdAt === 'string' && r.createdAt) ? r.createdAt : now,
+        updatedAt: (typeof r.updatedAt === 'string' && r.updatedAt) ? r.updatedAt : now
+      };
+      var idx = -1;
+      for (var k = 0; k < state.reports.length; k++) { if (state.reports[k].id === rec.id) { idx = k; break; } }
+      if (idx >= 0) { state.reports[idx] = rec; updated++; } else { state.reports.push(rec); added++; }
+    });
+    if (!added && !updated) {
+      showBuilderMsg('불러올 수 있는 보고서가 없었어요' + (skipped ? ' (형식이 맞지 않는 항목 ' + skipped + '개는 건너뜀).' : '.'));
+      toast('복원할 보고서가 없습니다.');
+      return false;
+    }
+    if (!saveReportsStorage()) {
+      showBuilderMsg('브라우저 저장 공간을 쓸 수 없어 복원한 보고서를 저장하지 못했어요.');
+      return false;
+    }
+    hideBuilderMsg();
+    renderSavedList();
+    schedulePersist();
+    toast('보고서 ' + (added + updated) + '건을 불러왔어요' + (added ? ' (새 ' + added + ' · 갱신 ' + updated + ')' : '') + '.');
+    return true;
+  }
+
+  /* ── 인쇄 / PDF ───────────────────────── */
+  function psSec(title, text, raw) {
+    if (!text || !String(text).trim()) return '';
+    return '<div class="ps-sec"><h3>' + esc(title) + '</h3>' + (raw ? text : '<p>' + esc(text) + '</p>') + '</div>';
+  }
+  function buildPrintSheet() {
+    var fw = FW_MAP[state.selected];
+    var d = state.drafts[state.selected];
+    var res = maskText(state.memo);
+    var memoUsed = state.mask ? res.masked : state.memo;
+    var title = (state.title || '').trim() || (fw.name + ' 보고서');
+    var body = '';
+
+    if (state.selected === '5whys') {
+      body += psSec('문제(현상)', d.problem);
+      var rows = d.why.map(function (w, i) {
+        return '<tr><th style="width:56px">왜 ' + (i + 1) + '</th><td>' + esc(w || '') + '</td></tr>';
+      }).join('');
+      body += '<div class="ps-sec"><h3>5 Whys</h3><table class="ps-table">' + rows + '</table></div>';
+      body += psSec('근본 원인', d.root);
+      body += psSec('재발 방지 대책', d.action);
+      body += psSec('확인 방법 · 증거', d.evidence);
+    } else if (state.selected === 'fishbone') {
+      body += psSec('문제(현상)', d.top);
+      var cells = FOURM.map(function (c) {
+        var items = d[c.key].filter(function (s) { return (s || '').trim(); }).map(function (s) { return '<div>· ' + esc(s) + '</div>'; }).join('') || '<div>–</div>';
+        return '<tr><th style="width:92px">' + esc(c.label) + '</th><td>' + items + '</td></tr>';
+      }).join('');
+      body += '<div class="ps-sec"><h3>4M 특성요인</h3><table class="ps-table">' + cells + '</table></div>';
+      body += psSec('가장 의심되는 원인 (가설)', d.key);
+      body += psSec('확인 계획', d.check);
+    } else if (state.selected === 'pareto') {
+      var st = paretoStats();
+      var trows = st.rows.map(function (r, i) {
+        return '<tr><td>' + (i + 1) + '</td><td>' + esc(r.name || ('원인 ' + (i + 1))) + '</td><td>' + r.count + '</td><td>' + st.cums[i].toFixed(1) + '%</td><td>' + (i < st.k ? '핵심' : '') + '</td></tr>';
+      }).join('');
+      body += '<div class="ps-sec"><h3>파레토 표</h3><table class="ps-table"><thead><tr><th>순위</th><th>원인</th><th>발생 건수</th><th>누적 비율</th><th>80% 안</th></tr></thead><tbody>' + (trows || '<tr><td colspan="5">입력된 원인이 없습니다.</td></tr>') + '</tbody></table></div>';
+      var ps = $('paretoSummary');
+      body += psSec('해석', ps ? ps.textContent : '');
+      var cv = $('paretoCanvas');
+      if (cv && cv.width > 0) {
+        try { body += '<div class="ps-sec"><img class="ps-img" alt="파레토 차트" src="' + cv.toDataURL('image/png') + '"></div>'; } catch (e) { /* 캔버스를 읽지 못하면 표만 인쇄 */ }
+      }
+    } else if (state.selected === '8d') {
+      var d8 = D8_STEPS.map(function (s, i) {
+        return '<tr><th style="width:44px">' + s.tag + '</th><th style="width:104px">' + esc(s.title) + (d.steps[i].done ? ' ✓' : '') + '</th><td>' + esc(d.steps[i].text || '') + '</td></tr>';
+      }).join('');
+      body += '<div class="ps-sec"><h3>8D 보고서</h3><table class="ps-table">' + d8 + '</table></div>';
+    } else if (state.selected === 'pdca') {
+      body += '<div class="ps-grid2">' + PDCA_BLOCKS.map(function (b) { return psSec(b.title, d[b.key]); }).join('') + '</div>';
+    } else if (state.selected === 'a3') {
+      body += psSec('과제명', d.theme);
+      body += '<div class="ps-grid2">' + psSec('배경', d.bg) + psSec('현황', d.status) + psSec('원인', d.cause) + psSec('대책', d.counter) + '</div>';
+      var pl = d.plan.filter(function (r) { return (r.when || '').trim() || (r.what || '').trim(); });
+      if (pl.length) {
+        body += '<div class="ps-sec"><h3>일정</h3><table class="ps-table"><thead><tr><th style="width:110px">기한</th><th>할 일</th></tr></thead><tbody>'
+          + pl.map(function (r) { return '<tr><td>' + esc(r.when || '') + '</td><td>' + esc(r.what || '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+      }
+      body += psSec('확인 방법', d.followup);
+    } else if (state.selected === 'fmea') {
+      var fr = d.rows.map(function (r, i) {
+        var v = fmeaScore(r);
+        return '<tr' + (v != null && v >= 100 ? ' class="ps-high"' : '') + '><td>' + esc(r.mode || '') + '</td><td>' + esc(r.effect || '') + '</td><td>' + esc(r.cause || '') + '</td><td>' + esc(r.s || '') + '</td><td>' + esc(r.o || '') + '</td><td>' + esc(r.d || '') + '</td><td>' + (v == null ? '–' : v) + (v != null && v >= 100 ? ' <span class="ps-tag">고위험</span>' : '') + '</td></tr>';
+      }).join('');
+      body += '<div class="ps-sec"><h3>FMEA (RPN = S × O × D)</h3><table class="ps-table"><thead><tr><th>고장 형태</th><th>영향</th><th>원인</th><th>S</th><th>O</th><th>D</th><th>RPN</th></tr></thead><tbody>' + fr + '</tbody></table></div>';
+      var fs = $('fmeaSummary');
+      body += psSec('요약', fs ? fs.textContent : '');
+    } else if (state.selected === 'fta') {
+      var data = ftaData();
+      body += psSec('정상 사상', data.top);
+      var frows = data.causes.filter(function (c) { return c.text || c.sub.some(Boolean); }).map(function (c) {
+        var subTxt = c.gate && c.sub.some(Boolean) ? ' [' + c.gate + '] ' + c.sub.filter(Boolean).join(' / ') : '';
+        return '<tr><td>' + esc(c.text || ('원인 ' + (c.idx + 1))) + '</td><td>' + esc(subTxt) + '</td></tr>';
+      }).join('');
+      body += '<div class="ps-sec"><h3>원인 분해 (' + data.gate + ' 게이트)</h3><table class="ps-table"><thead><tr><th>원인</th><th>세부 원인</th></tr></thead><tbody>' + (frows || '<tr><td colspan="2">입력된 원인이 없습니다.</td></tr>') + '</tbody></table></div>';
+      var s = $('ftaSentence');
+      body += psSec('해석', s ? s.textContent : '');
+    } else if (state.selected === 'timeline') {
+      body += psSec('사건(문제)', d.title);
+      var kindLabel = { normal: '정상', signal: '이상 신호', event: '사건' };
+      var tr = d.rows.filter(function (r) { return (r.event || '').trim() || (r.time || '').trim(); }).map(function (r) {
+        return '<tr><td style="width:130px">' + esc(r.time || '') + '</td><td style="width:66px">' + (kindLabel[r.kind] || '정상') + '</td><td>' + esc(r.event || '') + '</td></tr>';
+      }).join('');
+      body += '<div class="ps-sec"><h3>타임라인</h3><table class="ps-table"><thead><tr><th>시각</th><th>구분</th><th>사건 내용</th></tr></thead><tbody>' + (tr || '<tr><td colspan="3">입력된 시점이 없습니다.</td></tr>') + '</tbody></table></div>';
+    } else if (state.selected === 'premortem') {
+      body += psSec('실행할 계획', d.plan);
+      var pr = d.rows.map(function (r, i) {
+        var v = pmScore(r);
+        return '<tr' + (v != null && v >= 15 ? ' class="ps-high"' : '') + '><td>' + esc(r.fail || '') + '</td><td>' + esc(r.likelihood || '') + '</td><td>' + esc(r.impact || '') + '</td><td>' + (v == null ? '–' : v) + '</td><td>' + esc(r.prevent || '') + '</td></tr>';
+      }).join('');
+      body += '<div class="ps-sec"><h3>실패 시나리오 (위험도 = 가능성 × 영향)</h3><table class="ps-table"><thead><tr><th>실패 시나리오</th><th>가능성</th><th>영향</th><th>위험도</th><th>예방 행동</th></tr></thead><tbody>' + pr + '</tbody></table></div>';
+      var pms = $('pmSummary');
+      body += psSec('요약', pms ? pms.textContent : '');
+    }
+
+    var memoShort = (memoUsed || '').trim();
+    if (memoShort.length > 900) memoShort = memoShort.slice(0, 900) + '…';
+    var html = '<div class="ps-head"><div><p class="ps-app">원인 분석 10프레임 스튜디오</p><h1 class="ps-title">' + esc(title) + '</h1></div>'
+      + '<div class="ps-meta"><span>틀: ' + esc(NUM_CIRCLED[fw.num] + ' ' + fw.name) + '</span><span>시점: ' + (state.when === 'planned' ? '실행 전' : '이미 발생한 문제') + '</span><span>날짜: ' + todayStr() + '</span></div></div>'
+      + body
+      + (memoShort ? '<div class="ps-memo"><strong>메모' + (state.mask ? ' (개인정보 가림)' : '') + ':</strong> ' + esc(memoShort) + '</div>' : '')
+      + '<div class="ps-foot">메모와 보고서는 이 브라우저에만 저장됩니다. 점수·원인은 초안이므로 근거와 함께 다시 확인하세요.</div>';
+    $('printSheet').innerHTML = html;
+  }
+
+  function openPrint() {
+    buildPrintSheet();
+    window.print();
+  }
+
+  /* ── AI 명령문 ────────────────────────── */
+  function promptFwList() {
+    if (state.promptFws === null) return [state.selected];
+    if (!Array.isArray(state.promptFws)) return [state.selected];
+    return state.promptFws.filter(function (id) { return !!FW_MAP[id]; });
+  }
+  function buildPrompt() {
+    var ids = promptFwList();
+    var res = maskText(state.memo);
+    var total = totalFindings(res);
+    var memo = state.mask ? res.masked : state.memo;
+    if (!ids.length) return { text: '', meta: '' };
+    var whenTxt = state.when === 'planned' ? '아직 하지 않은 일 (실행 전 계획)' : '이미 발생한 문제 (사후 원인 분석)';
+    var L = [];
+    L.push('당신은 현장의 문제를 구조적으로 정리해 주는 원인 분석 코치입니다.');
+    L.push('아래 메모를 읽고, 지정한 분석 틀에 맞춰 근본 원인과 재발 방지 대책을 정리해 주세요.');
+    L.push('');
+    L.push('[상황]');
+    L.push('- 시점: ' + whenTxt);
+    L.push('- 메모 길이: ' + (state.memo || '').length + '자');
+    if (state.mask) L.push('- 개인정보: ' + (total ? total + '건을 [연락처]·[이메일]·[주소] 등으로 가려 둠' : '탐지된 개인정보 없음'));
+    else L.push('- 개인정보: 마스킹이 꺼져 있어 메모에 개인정보가 그대로 들어 있음');
+    L.push('');
+    L.push('[메모]');
+    L.push((memo || '').trim() || '(메모가 비어 있습니다. 어떤 일이 있었는지 한 줄 이상 적어 주세요.)');
+    L.push('');
+    L.push('[사용할 분석 틀]');
+    ids.forEach(function (id, i) {
+      var f = FW_MAP[id];
+      L.push((i + 1) + '. ' + f.name + ' (' + f.sub + '): ' + f.prompt);
+    });
+    L.push('');
+    L.push('[지켜야 할 원칙]');
+    L.push('- 개인 탓 금지: 누가 실수했는지가 아니라, 어떤 구조·프로세스·환경이 그 실수를 허용했는지 찾습니다.');
+    L.push('- 사실과 추측 구분: 메모에 있는 사실과 추론을 구분해 표시하고, 확인이 필요한 항목은 "[확인 필요]"로 적습니다.');
+    if (state.promptOpts.evidence) L.push('- 원인마다 확인 방법: 각 원인 후보에 무엇을 보면 확인되는지(기록·사진·측정값·문자 시각) 함께 적습니다.');
+    L.push('- FMEA 점수 재검토: 심각도(S)·발생도(O)·검출도(D) 점수는 초안이므로 근거와 함께 다시 검토할 것을 안내합니다.');
+    L.push('- 사전 부검 용도 구분: 사전 부검(Pre-mortem)은 실행 전 계획에만 씁니다. 이미 발생한 문제에는 사후 원인 분석 틀(5 Whys·8D·FTA·타임라인)을 씁니다.');
+    if (ids.indexOf('premortem') >= 0 && state.when === 'happened') L.push('- 주의: 지금 메모는 이미 발생한 문제입니다. 사전 부검을 그대로 적용하지 말고, 5 Whys·타임라인 역추적·FTA로 바꿔 분석할 것을 먼저 제안하세요.');
+    L.push('- 마무리: 대책은 실행 순서가 보이게 3개 이내로 좁히고, 각 대책에 담당과 기한을 적습니다.');
+    L.push('');
+    L.push('[출력 형식]');
+    L.push('1. 문제 한 줄 요약');
+    L.push('2. 선택한 틀의 형식에 맞춘 분석 (표·단계·나무 등)');
+    L.push('3. 근본 원인과 근거 (확인된 사실 / 추정 구분)');
+    L.push('4. 실행 순서가 보이는 대책 3개 이내 (담당·기한 포함)');
+    var n = 4;
+    if (state.promptOpts.checklist) { n++; L.push(n + '. 내일 바로 할 수 있는 확인 체크리스트 (체크박스 3~5개)'); }
+    if (state.promptOpts.questions) { n++; L.push(n + '. 더 정확히 판단하려면 추가로 물어야 할 질문 3개'); }
+    var text = L.join('\n');
+    var meta = ids.length + '개 틀 · ' + text.length.toLocaleString('ko-KR') + '자 · '
+      + (state.mask ? (total ? '개인정보 ' + total + '건 가림' : '가린 개인정보 없음') : '마스킹 꺼짐');
+    return { text: text, meta: meta };
+  }
+  function renderPrompt() {
+    var chips = $('promptChips');
+    if (!chips) return;
+    var list = promptFwList();
+    chips.innerHTML = FRAMEWORKS.map(function (f) {
+      var on = list.indexOf(f.id) >= 0;
+      return '<button type="button" class="pchip" data-pfw="' + f.id + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="pchip-num" aria-hidden="true">' + NUM_CIRCLED[f.num] + '</span>' + esc(f.name) + '</button>';
+    }).join('');
+    var res = maskText(state.memo);
+    var total = totalFindings(res);
+    var note = $('promptMaskNote');
+    if (state.mask) {
+      note.setAttribute('data-state', 'masked');
+      note.textContent = total ? '개인정보 ' + total + '건은 가려진 상태로 명령문에 들어갑니다.' : '메모에 탐지된 개인정보가 없습니다.';
+    } else {
+      note.setAttribute('data-state', 'off');
+      note.textContent = '마스킹이 꺼져 있어 메모의 개인정보 ' + total + '건이 그대로 명령문에 들어갑니다.';
+    }
+    var built = buildPrompt();
+    $('promptOut').textContent = built.text || '분석 틀을 하나 이상 골라 주세요.';
+    $('promptMeta').textContent = built.text ? built.meta : '선택한 틀이 없습니다.';
+    $('btnCopyPrompt').disabled = !built.text;
+    var opts = $('optEvidence'); if (opts) opts.checked = !!state.promptOpts.evidence;
+    opts = $('optChecklist'); if (opts) opts.checked = !!state.promptOpts.checklist;
+    opts = $('optQuestions'); if (opts) opts.checked = !!state.promptOpts.questions;
+  }
+  function copyPrompt() {
+    var btn = $('btnCopyPrompt');
+    if (btn.disabled) return;
+    var txt = $('promptOut').textContent;
+    function done(msg) { toast(msg); }
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        ta.remove();
+        if (ok) done('AI 명령문을 복사했어요. ChatGPT·Claude·Pickle에 그대로 붙여넣으세요.');
+        else done('복사하지 못했어요. 명령문 상자를 길게 눌러 직접 복사해 주세요.');
+      } catch (e) { done('복사하지 못했어요. 명령문 상자를 길게 눌러 직접 복사해 주세요.'); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () {
+        done('AI 명령문을 복사했어요. ChatGPT·Claude·Pickle에 그대로 붙여넣으세요.');
+      }, fallback);
+    } else fallback();
+  }
+
+  /* ── 틀 사전 ──────────────────────────── */
+  function renderGuide() {
+    var pick = $('pickList');
+    if (pick) {
+      pick.innerHTML = GUIDE_PICKS.map(function (p) {
+        return '<li class="pick-item"><span class="pick-what">' + esc(p.what) + '</span><span class="pick-arrow" aria-hidden="true">→</span><span class="pick-fws">'
+          + p.fws.map(function (id) { return '<button type="button" class="pick-btn" data-use-fw="' + id + '">' + esc(FW_MAP[id].name) + '</button>'; }).join('')
+          + '</span></li>';
+      }).join('');
+    }
+    var grid = $('guideGrid');
+    if (grid) {
+      grid.innerHTML = FRAMEWORKS.map(function (f) {
+        return '<article class="guide-card" data-guide="' + f.id + '">'
+          + '<div class="guide-head"><span class="guide-num" aria-hidden="true">' + NUM_CIRCLED[f.num] + '</span><div><h3>' + esc(f.name) + '</h3><p class="guide-sub">' + esc(f.sub) + '</p></div></div>'
+          + '<dl class="guide-dl">'
+          + '<div><dt>언제 쓰나</dt><dd>' + esc(f.when) + '</dd></div>'
+          + '<div><dt>강점</dt><dd>' + esc(f.strength) + '</dd></div>'
+          + '<div><dt>주의점</dt><dd>' + esc(f.caution) + '</dd></div>'
+          + '<div><dt>추천 상황</dt><dd>' + esc(f.fit) + '</dd></div>'
+          + '</dl>'
+          + '<button type="button" class="btn guide-use" data-use-fw="' + f.id + '">이 틀로 보고서 만들기</button>'
+          + '</article>';
+      }).join('');
+    }
+  }
+
+  /* ── 탭 ───────────────────────────────── */
+  function showTab(name) {
+    if (['start', 'builder', 'prompt', 'guide'].indexOf(name) < 0) name = 'start';
+    state.tab = name;
+    ['start', 'builder', 'prompt', 'guide'].forEach(function (t) {
+      var p = $('panel-' + t);
+      if (p) p.hidden = (t !== name);
+      Array.prototype.forEach.call(document.querySelectorAll('[role="tab"][data-tab="' + t + '"]'), function (b) {
+        b.setAttribute('aria-selected', t === name ? 'true' : 'false');
+        b.tabIndex = t === name ? 0 : -1;
+      });
+    });
+    if (name === 'builder') renderBuilder(false);
+    if (name === 'prompt') renderPrompt();
+    try {
+      var de = document.documentElement;
+      var prevSb = de.style.scrollBehavior;
+      de.style.scrollBehavior = 'auto';
+      window.scrollTo(0, 0);
+      de.style.scrollBehavior = prevSb;
+    } catch (e) { /* 스크롤 불가 환경 */ }
+    schedulePersist();
+  }
+  function bindTabs() {
+    Array.prototype.forEach.call(document.querySelectorAll('[role="tablist"]'), function (list) {
+      list.addEventListener('keydown', function (e) {
+        var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+        var idx = tabs.indexOf(document.activeElement);
+        if (idx < 0) return;
+        var next = -1;
+        if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        if (next < 0) return;
+        e.preventDefault();
+        tabs[next].focus();
+        tabs[next].click();
+      });
+    });
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('[role="tab"][data-tab]') : null;
+      if (t) showTab(t.getAttribute('data-tab'));
+    });
+  }
+
+  /* ── 이벤트 묶기 ──────────────────────── */
+  function bindEvents() {
+    bindTabs();
+    bindBuilderEvents();
+
+    $('memoInput').addEventListener('input', function (e) {
+      state.memo = e.target.value;
+      state.presetId = null;
+      Array.prototype.forEach.call(document.querySelectorAll('.preset'), function (b) { b.setAttribute('aria-pressed', 'false'); });
+      updateMemoUI();
+    });
+    $('maskToggle').addEventListener('change', function (e) {
+      state.mask = !!e.target.checked;
+      updateMemoUI();
+      toast(state.mask ? '개인정보 자동 마스킹을 켰어요.' : '개인정보 자동 마스킹을 껐어요. 메모의 개인정보가 그대로 보입니다.');
+    });
+
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest ? e.target.closest('[data-preset]') : null;
+      if (t) { applyPreset(t.getAttribute('data-preset')); return; }
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.seg-btn[data-when]'), function (b) {
+      b.addEventListener('click', function () { setWhen(b.getAttribute('data-when')); });
+    });
+    $('fwGrid').addEventListener('click', function (e) {
+      var c = e.target.closest ? e.target.closest('.fw-card') : null;
+      if (c) selectFramework(c.getAttribute('data-fw'));
+    });
+    $('btnGoBuilder').addEventListener('click', function () { showTab('builder'); });
+
+    document.addEventListener('click', function (e) {
+      var sw = e.target.closest ? e.target.closest('[data-switch-fw]') : null;
+      if (sw) {
+        selectFramework(sw.getAttribute('data-switch-fw'));
+        if (state.tab === 'builder') renderBuilder(true);
+        toast('틀을 ' + FW_MAP[sw.getAttribute('data-switch-fw')].name + '로 바꿨어요.');
+        return;
+      }
+      var use = e.target.closest ? e.target.closest('[data-use-fw]') : null;
+      if (use) {
+        selectFramework(use.getAttribute('data-use-fw'));
+        showTab('builder');
+        return;
+      }
+      var open = e.target.closest ? e.target.closest('[data-open]') : null;
+      if (open) { loadReport(open.getAttribute('data-open')); return; }
+      var del = e.target.closest ? e.target.closest('[data-del]') : null;
+      if (del) { deleteReport(del.getAttribute('data-del')); return; }
+    });
+
+    $('reportTitle').addEventListener('input', function (e) {
+      state.title = e.target.value;
+      schedulePersist();
+    });
+    $('btnSaveReport').addEventListener('click', saveReport);
+    $('btnPrint').addEventListener('click', openPrint);
+    $('btnExportJson').addEventListener('click', exportJson);
+    $('btnImportJson').addEventListener('click', function () { $('importFile').click(); });
+    $('importFile').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var reader = new FileReader();
+      reader.onload = function () { importJsonText(String(reader.result || '')); e.target.value = ''; };
+      reader.onerror = function () { showBuilderMsg('파일을 읽지 못했어요. 파일이 손상되지 않았는지 확인해 주세요.'); e.target.value = ''; };
+      reader.readAsText(f);
+    });
+
+    $('promptChips').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.pchip') : null;
+      if (!b) return;
+      var id = b.getAttribute('data-pfw');
+      var cur = promptFwList().slice();
+      var idx = cur.indexOf(id);
+      if (idx >= 0) cur.splice(idx, 1); else cur.push(id);
+      state.promptFws = FRAMEWORKS.map(function (f) { return f.id; }).filter(function (fid) { return cur.indexOf(fid) >= 0; });
+      renderPrompt();
+      schedulePersist();
+    });
+    ['optEvidence', 'optChecklist', 'optQuestions'].forEach(function (id) {
+      var el = $(id);
+      if (!el) return;
+      el.addEventListener('change', function () {
+        state.promptOpts.evidence = $('optEvidence').checked;
+        state.promptOpts.checklist = $('optChecklist').checked;
+        state.promptOpts.questions = $('optQuestions').checked;
+        renderPrompt();
+        schedulePersist();
+      });
+    });
+    $('btnCopyPrompt').addEventListener('click', copyPrompt);
+
+    window.addEventListener('pagehide', function () {
+      if (persistTimer) { clearTimeout(persistTimer); persistTimer = null; persistWork(); }
+    });
+
+    window.addEventListener('resize', function () {
+      if (state.tab === 'builder' && state.selected === 'pareto') {
+        if (window.__rc10ResizeT) clearTimeout(window.__rc10ResizeT);
+        window.__rc10ResizeT = setTimeout(drawPareto, 150);
+      }
+    });
+
+    bindInstall();
+  }
+
+  /* ── PWA 설치 ─────────────────────────── */
+  var deferredPrompt = null;
+  function bindInstall() {
+    var btn = $('btnInstall');
+    if (!btn) return;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+    btn.addEventListener('click', function () {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function (choice) {
+          if (choice && choice.outcome === 'accepted') {
+            btn.setAttribute('data-done', '1');
+            toast('홈 화면에 앱으로 설치했어요. 원인분석 10 아이콘으로 여세요.');
+          } else {
+            toast('설치를 취소했어요. 앱 설치 버튼으로 언제든 다시 설치할 수 있어요.');
+          }
+          deferredPrompt = null;
+        });
+      } else if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+        toast('이미 앱으로 설치되어 있어요. 홈 화면의 원인분석 10 아이콘으로 열 수 있어요.');
+      } else if (/iPhone|iPad|iPod/.test(navigator.userAgent)) {
+        toast("아이폰 사파리의 공유 버튼을 누르고 '홈 화면에 추가'를 고르면 설치돼요.");
+      } else {
+        toast("브라우저 메뉴에서 '앱 설치' 또는 '홈 화면에 추가'를 누르면 설치돼요.");
+      }
+    });
+    window.addEventListener('appinstalled', function () {
+      btn.setAttribute('data-done', '1');
+    });
+  }
+
+  function registerSW() {
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () { /* 오프라인 캐시는 없어도 앱은 동작 */ });
+      });
+    }
+  }
+
+  /* ── 시작 ─────────────────────────────── */
+  function init() {
+    FRAMEWORKS.forEach(function (f) { state.drafts[f.id] = DEFAULT_DRAFTS[f.id](); });
+    state.reports = loadReports();
+    var w = loadWork();
+    if (w) applyWork(w);
+    if (state.activeReportId && !state.reports.some(function (r) { return r.id === state.activeReportId; })) state.activeReportId = null;
+
+    $('memoInput').value = state.memo;
+    $('maskToggle').checked = state.mask;
+    $('reportTitle').value = state.title;
+    $('optEvidence').checked = !!state.promptOpts.evidence;
+    $('optChecklist').checked = !!state.promptOpts.checklist;
+    $('optQuestions').checked = !!state.promptOpts.questions;
+    if (state.presetId) {
+      Array.prototype.forEach.call(document.querySelectorAll('.preset'), function (b) {
+        b.setAttribute('aria-pressed', b.getAttribute('data-preset') === state.presetId ? 'true' : 'false');
+      });
+    }
+
+    renderGuide();
+    bindEvents();
+    showTab('start');
+    updateMemoUI();
+    updateWhenUI();
+    updatePickerUI();
+    renderBuilderMeta();
+    renderSavedList();
+    registerSW();
+    document.documentElement.setAttribute('data-ready', '1');
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+</body>
+</html>
