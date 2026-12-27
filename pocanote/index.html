@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>포카노트 · PocaNote — 포토카드 도감 &amp; 정품·시세 노트</title>
+<meta name="description" content="포토카드 정품 육안 점검, 간이 SSIM 픽셀 비교, 참고 시세·환율 계산, 보관 도감, 워터마크 생성. 서버 없이 내 기기에만 저장하는 오프라인 PWA.">
+<meta name="theme-color" content="#FAF8F5">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./" aria-label="PocaNote">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="34" height="34">
+            <defs>
+              <linearGradient id="lg-brand" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#6C5CE7"/><stop offset="1" stop-color="#A78BFA"/>
+              </linearGradient>
+              <linearGradient id="lg-holo" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#BFE9FF"/><stop offset=".5" stop-color="#FFD1F0"/><stop offset="1" stop-color="#FFE9A8"/>
+              </linearGradient>
+            </defs>
+            <rect x="1" y="1" width="38" height="38" rx="11" fill="url(#lg-brand)"/>
+            <rect x="8" y="12" width="16" height="22" rx="3" fill="#fff" opacity=".92" transform="rotate(-8 16 23)"/>
+            <rect x="15" y="8" width="16" height="22" rx="3" fill="url(#lg-holo)" transform="rotate(7 23 19)"/>
+            <path d="M23 12.5l1.3 3.4 3.4 1.1-3.4 1.1L23 21.5l-1.3-3.4-3.4-1.1 3.4-1.1z" fill="#6C5CE7" transform="rotate(7 23 19)"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>PocaNote</strong>
+          <span data-i18n="tagline">포토카드 도감</span>
+        </span>
+      </a>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="ko">KO</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main" id="main">
+
+    <!-- ================= BINDER ================= -->
+    <section class="view" id="view-binder" data-view="binder">
+      <div class="view-head"><h2 data-i18n="binderTitle">내 바인더</h2></div>
+
+      <div class="stats" id="stats">
+        <div class="stat"><div class="stat-num" id="statOwned">0</div><div class="stat-label" data-i18n="statOwned">보유</div></div>
+        <div class="stat"><div class="stat-num" id="statWish">0</div><div class="stat-label" data-i18n="statWish">위시</div></div>
+        <div class="stat"><div class="stat-num" id="statDup">0</div><div class="stat-label" data-i18n="statDup">중복·양도</div></div>
+        <div class="stat stat-value"><div class="stat-num" id="statValue">₩0</div><div class="stat-label" data-i18n="statValue">총 추정 가치</div></div>
+      </div>
+
+      <div class="toolbar">
+        <label class="search">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="searchInput" type="search" data-i18n-ph="searchPh" placeholder="그룹명·멤버 검색" autocomplete="off" aria-label="검색">
+        </label>
+      </div>
+
+      <div class="chips" id="filterChips" role="tablist" aria-label="Filter">
+        <button type="button" class="chip is-active" data-filter="all" role="tab" aria-selected="true"><span data-i18n="filterAll">전체</span><span class="chip-count">0</span></button>
+        <button type="button" class="chip" data-filter="owned" role="tab" aria-selected="false"><span data-i18n="filterOwned">보유</span><span class="chip-count">0</span></button>
+        <button type="button" class="chip" data-filter="wish" role="tab" aria-selected="false"><span data-i18n="filterWish">위시</span><span class="chip-count">0</span></button>
+        <button type="button" class="chip" data-filter="dup" role="tab" aria-selected="false"><span data-i18n="filterDup">중복(양도)</span><span class="chip-count">0</span></button>
+      </div>
+
+      <div class="sample-banner" id="sampleBanner" hidden>
+        <span data-i18n="sampleBanner">가상의 샘플 카드 4장이 들어 있어요</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="sampleClearBtn" data-i18n="sampleClear">샘플 지우기</button>
+      </div>
+
+      <div class="card-grid" id="cardGrid"></div>
+
+      <div class="empty" id="binderEmpty" hidden>
+        <div class="empty-icon" aria-hidden="true">🃏</div>
+        <strong id="emptyTitle"></strong>
+        <p id="emptyBody"></p>
+        <button type="button" class="btn btn-primary" id="emptyAddBtn" data-i18n="addCard">카드 추가</button>
+      </div>
+
+      <button type="button" class="fab" id="addCardBtn" data-i18n-aria="addCard" aria-label="카드 추가">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <span data-i18n="addCard">카드 추가</span>
+      </button>
+    </section>
+
+    <!-- ================= CHECK ================= -->
+    <section class="view" id="view-check" data-view="check" hidden>
+      <div class="view-head"><h2 data-i18n="checkTitle">정품 점검</h2></div>
+
+      <p class="notice-inline">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M12 8v4.5"/><path d="M12 16h.01"/></svg>
+        <span data-i18n="checkNotice">공식 감정이 아닌 육안 점검 가이드(참고용)입니다.</span>
+      </p>
+
+      <!-- 1. Photo comparison -->
+      <div class="panel" id="comparePanel">
+        <div class="panel-title"><span class="step">1</span><span data-i18n="cmpTitle">사진 비교기</span></div>
+
+        <div class="cmp-slots">
+          <div class="slot" id="slotMine">
+            <div class="slot-head">
+              <span data-i18n="cmpMine">내 카드</span>
+              <button type="button" class="link-btn" id="mineRemoveBtn" hidden data-i18n="cmpRemove">빼기</button>
+            </div>
+            <label class="slot-box" for="minePhotoInput" id="mineSlotBox">
+              <img id="minePreview" alt="" hidden>
+              <span class="slot-empty" id="mineSlotEmpty">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5M5 19h14"/></svg>
+                <span data-i18n="cmpUpload">사진 올리기</span>
+              </span>
+            </label>
+            <input type="file" id="minePhotoInput" accept="image/*" hidden>
+          </div>
+          <div class="slot" id="slotRef">
+            <div class="slot-head">
+              <span data-i18n="cmpRef">공식 참고 사진</span>
+              <button type="button" class="link-btn" id="refRemoveBtn" hidden data-i18n="cmpRemove">빼기</button>
+            </div>
+            <label class="slot-box" for="refPhotoInput" id="refSlotBox">
+              <img id="refPreview" alt="" hidden>
+              <span class="slot-empty" id="refSlotEmpty">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5M5 19h14"/></svg>
+                <span data-i18n="cmpUpload">사진 올리기</span>
+              </span>
+            </label>
+            <input type="file" id="refPhotoInput" accept="image/*" hidden>
+          </div>
+        </div>
+
+        <div class="seg" role="group">
+          <button type="button" class="seg-btn is-active" data-cmpmode="side" data-i18n="modeSide">나란히</button>
+          <button type="button" class="seg-btn" data-cmpmode="overlay" data-i18n="modeOverlay">겹쳐보기</button>
+        </div>
+
+        <div class="cmp-viewport" id="cmpViewport" data-mode="side">
+          <div class="cmp-pane cmp-mine" id="cmpPaneMine">
+            <img id="cmpImgMine" alt="" draggable="false">
+            <span class="cmp-ph" id="cmpPhMine" data-i18n="cmpMine">내 카드</span>
+          </div>
+          <div class="cmp-pane cmp-ref" id="cmpPaneRef">
+            <img id="cmpImgRef" alt="" draggable="false">
+            <span class="cmp-ph" id="cmpPhRef" data-i18n="cmpRef">공식 참고 사진</span>
+          </div>
+        </div>
+
+        <div class="slider-row">
+          <label for="zoomRange" data-i18n="zoomLabel">확대</label>
+          <input type="range" id="zoomRange" min="1" max="3" step="0.1" value="1">
+          <output id="zoomOut">1.0×</output>
+        </div>
+        <div class="slider-row" id="opacityRow" hidden>
+          <label for="opacityRange" data-i18n="opacityLabel">겹침 농도</label>
+          <input type="range" id="opacityRange" min="0" max="100" step="1" value="50">
+          <output id="opacityOut">50%</output>
+        </div>
+        <div class="cmp-foot">
+          <p class="hint" data-i18n="cmpHint">같은 위치를 확대해 모서리·재단선·뒷면 글자를 비교하세요.</p>
+          <button type="button" class="link-btn" id="cmpResetBtn" data-i18n="cmpReset">확대 초기화</button>
+        </div>
+        <button type="button" class="btn btn-soft btn-block" id="checkWmBtn" data-i18n="wmFromCheck">내 카드 사진에 워터마크 넣기</button>
+      </div>
+
+      <!-- 2. Auto pixel comparison -->
+      <div class="panel" id="analysisPanel">
+        <div class="panel-title"><span class="step">2</span><span data-i18n="anTitle">자동 픽셀 비교</span><span class="beta-chip" data-i18n="anBeta">간이 SSIM</span></div>
+        <p class="micro" data-i18n="anIntro">두 사진을 256×384로 정규화해 5가지 지표와 픽셀 차이 히트맵을 계산해요.</p>
+
+        <div class="an-empty" id="anEmpty">
+          <span data-i18n="anEmpty">내 카드와 참고 사진을 모두 올리면 자동으로 비교해 드려요.</span>
+        </div>
+
+        <div id="anBody" hidden>
+          <div class="an-verdict" id="anVerdictBox">
+            <span class="verdict-pill" id="anVerdict" data-verdict="none">—</span>
+            <div class="an-overall">
+              <span class="an-overall-label" data-i18n="anOverall">종합 유사도</span>
+              <strong id="anOverall">0</strong><span class="an-overall-max">/100</span>
+            </div>
+          </div>
+          <p class="an-verdict-text" id="anVerdictText"></p>
+
+          <div class="an-canvas-wrap">
+            <canvas id="ssimCanvas" width="256" height="384" aria-label="SSIM heatmap"></canvas>
+            <div class="an-legend">
+              <span data-i18n="anLegendLow">차이 큼</span>
+              <span class="an-legend-bar"></span>
+              <span data-i18n="anLegendHigh">일치</span>
+            </div>
+          </div>
+
+          <div class="seg an-mode-seg" role="group">
+            <button type="button" class="seg-btn is-active" data-anmode="heatmap" data-i18n="anModeHeat">차이 히트맵</button>
+            <button type="button" class="seg-btn" data-anmode="blend" data-i18n="anModeBlend">겹쳐보기</button>
+          </div>
+
+          <div class="metric-grid" id="metricGrid"></div>
+          <p class="micro" data-i18n="anDisclaimer">※ 간이 픽셀 비교는 공식 감정이 아닙니다.</p>
+        </div>
+      </div>
+
+      <!-- 3. Checklist -->
+      <div class="panel" id="checklistPanel">
+        <div class="panel-title"><span class="step">3</span><span data-i18n="checkListTitle">육안 체크리스트 (6항목)</span></div>
+        <label class="field">
+          <span data-i18n="targetLabel">점검 대상 카드 (선택)</span>
+          <select id="checkTarget"></select>
+        </label>
+        <div class="checklist" id="checklist"></div>
+
+        <div class="check-result" id="checkResult" data-verdict="pending">
+          <div class="result-top">
+            <span class="verdict-badge" id="resultBadge" data-verdict="pending">점검 전</span>
+            <div class="result-nums">
+              <span class="result-score" id="resultScore">– / 12</span>
+              <span class="result-answered" id="resultAnswered">확인 0/6</span>
+            </div>
+          </div>
+          <div class="result-bar"><div class="result-bar-fill" id="resultFill" data-verdict="pending"></div></div>
+          <p class="result-text" id="resultText"></p>
+          <button type="button" class="btn btn-primary btn-block" id="copySummaryBtn" data-i18n="copySummary">요약 복사</button>
+          <p class="micro" data-i18n="checkDisclaimerShort">※ 참고용 육안 가이드 · 공식 감정 아님</p>
+        </div>
+      </div>
+
+      <!-- 4. 3-shot guide -->
+      <div class="panel" id="shotPanel">
+        <div class="panel-title"><span class="step">4</span><span data-i18n="shotTitle">정면·기울임·뒷면 3장 가이드</span></div>
+        <p class="micro" data-i18n="shotIntro">판매자에게 실물 사진을 요청할 때 이 3장을 받아 두면 비교가 쉬워요.</p>
+
+        <div class="shot-grid">
+          <div class="shot-slot" data-shot="front">
+            <div class="shot-head">
+              <span class="shot-label" data-i18n="shotFront">정면</span>
+              <button type="button" class="link-btn shot-remove" data-shot-remove="front" data-i18n="cmpRemove" hidden>빼기</button>
+            </div>
+            <button type="button" class="shot-box" data-shot-pick="front" data-shot-box="front" aria-label="Front photo">
+              <img data-shot-img="front" alt="" hidden>
+              <span class="shot-plus" data-shot-plus="front">＋</span>
+            </button>
+            <span class="shot-hint" data-i18n="shotFrontHint">정면 전체, 그림자 없이</span>
+            <input type="file" class="shot-input" data-shot-input="front" accept="image/*" hidden>
+          </div>
+          <div class="shot-slot" data-shot="tilt">
+            <div class="shot-head">
+              <span class="shot-label" data-i18n="shotTilt">기울임</span>
+              <button type="button" class="link-btn shot-remove" data-shot-remove="tilt" data-i18n="cmpRemove" hidden>빼기</button>
+            </div>
+            <button type="button" class="shot-box" data-shot-pick="tilt" data-shot-box="tilt" aria-label="Tilt photo">
+              <img data-shot-img="tilt" alt="" hidden>
+              <span class="shot-plus" data-shot-plus="tilt">＋</span>
+            </button>
+            <span class="shot-hint" data-i18n="shotTiltHint">빛을 비스듬히 비춰 홀로그램·광택 확인</span>
+            <input type="file" class="shot-input" data-shot-input="tilt" accept="image/*" hidden>
+          </div>
+          <div class="shot-slot" data-shot="back">
+            <div class="shot-head">
+              <span class="shot-label" data-i18n="shotBack">뒷면</span>
+              <button type="button" class="link-btn shot-remove" data-shot-remove="back" data-i18n="cmpRemove" hidden>빼기</button>
+            </div>
+            <button type="button" class="shot-box" data-shot-pick="back" data-shot-box="back" aria-label="Back photo">
+              <img data-shot-img="back" alt="" hidden>
+              <span class="shot-plus" data-shot-plus="back">＋</span>
+            </button>
+            <span class="shot-hint" data-i18n="shotBackHint">뒷면 로고·인쇄 선명하게</span>
+            <input type="file" class="shot-input" data-shot-input="back" accept="image/*" hidden>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-soft btn-block" id="shotReqBtn" data-i18n="shotReqBtn">판매자 요청 문구 복사</button>
+      </div>
+
+      <!-- 5. Safety checklist & links -->
+      <div class="panel" id="safetyPanel">
+        <div class="panel-title"><span class="step">5</span><span data-i18n="safetyTitle">거래 안전 체크 · 공식 링크</span></div>
+        <div class="safety-list" id="safetyList"></div>
+        <div class="safety-links" id="safetyLinks"></div>
+        <p class="micro" data-i18n="safetyNote">링크는 공식 안내 페이지로 새 창에서 열려요. 앱은 외부로 어떤 정보도 보내지 않습니다.</p>
+      </div>
+    </section>
+
+    <!-- ================= PRICE ================= -->
+    <section class="view" id="view-price" data-view="price" hidden>
+      <div class="view-head"><h2 data-i18n="priceTitle">시세·환율</h2></div>
+
+      <div class="panel" id="dealPanel">
+        <div class="panel-title"><span class="step">1</span><span data-i18n="dealTitle">내 거래가 적정성</span></div>
+        <label class="field">
+          <span data-i18n="dealCardLabel">내 카드로 비교 (선택)</span>
+          <select id="dealCard"></select>
+        </label>
+        <div class="field-row">
+          <label class="field grow">
+            <span data-i18n="dealOfferLabel">내 거래가 (목표/판매가)</span>
+            <div class="input-group">
+              <input id="dealOffer" type="number" inputmode="decimal" min="0" placeholder="0">
+              <select id="dealOfferCur" class="cur-select" aria-label="Currency">
+                <option value="KRW">KRW</option><option value="USD">USD</option><option value="JPY">JPY</option><option value="EUR">EUR</option>
+              </select>
+            </div>
+          </label>
+          <label class="field grow">
+            <span data-i18n="dealRefLabel">참고 시세</span>
+            <div class="input-group">
+              <input id="dealRef" type="number" inputmode="decimal" min="0" placeholder="0">
+              <select id="dealRefCur" class="cur-select" aria-label="Currency">
+                <option value="KRW">KRW</option><option value="USD">USD</option><option value="JPY">JPY</option><option value="EUR">EUR</option>
+              </select>
+            </div>
+          </label>
+        </div>
+        <p class="micro" id="dealCardInfo" hidden></p>
+
+        <div class="gauge" id="dealGauge">
+          <div class="gauge-track">
+            <div class="gauge-zones">
+              <div class="gz gz-deal" style="width:35%"></div>
+              <div class="gz gz-fair" style="width:27%"></div>
+              <div class="gz gz-high" style="width:38%"></div>
+            </div>
+            <div class="gauge-marker" id="gaugeMarker" hidden></div>
+          </div>
+          <div class="gauge-labels"><span data-i18n="verdictDeal">꿀매</span><span data-i18n="verdictFair">적정</span><span data-i18n="verdictHigh">비쌈</span></div>
+        </div>
+
+        <div class="deal-verdict" id="dealVerdict" aria-live="polite"></div>
+        <p class="micro" data-i18n="dealHint">구매자 기준 판정이에요.</p>
+        <p class="micro" data-i18n="dealRefNote">참고 시세는 내장 데이터가 아닌 내가 입력·수정하는 값이에요.</p>
+      </div>
+
+      <div class="panel" id="convPanel">
+        <div class="panel-title"><span class="step">2</span><span data-i18n="convTitle">4통화 즉시 환산</span></div>
+        <label class="field">
+          <span data-i18n="convAmount">금액</span>
+          <div class="input-group">
+            <input id="convAmount" type="number" inputmode="decimal" min="0" value="10000">
+            <select id="convCur" class="cur-select" aria-label="Currency">
+              <option value="KRW">KRW</option><option value="USD">USD</option><option value="JPY">JPY</option><option value="EUR">EUR</option>
+            </select>
+          </div>
+        </label>
+        <div class="conv-grid" id="convGrid">
+          <div class="conv-tile" data-cur="KRW"><span class="conv-cur">KRW</span><strong id="convKRW">₩10,000</strong></div>
+          <div class="conv-tile" data-cur="USD"><span class="conv-cur">USD</span><strong id="convUSD">$7.25</strong></div>
+          <div class="conv-tile" data-cur="JPY"><span class="conv-cur">JPY</span><strong id="convJPY">¥1,087</strong></div>
+          <div class="conv-tile" data-cur="EUR"><span class="conv-cur">EUR</span><strong id="convEUR">€6.71</strong></div>
+        </div>
+
+        <details class="rates-details" id="ratesDetails">
+          <summary data-i18n="ratesSummary">기준 환율·기준일 수정</summary>
+          <div class="rates-body">
+            <div class="rate-row"><label for="rateUsd">1 USD</label><input id="rateUsd" type="number" step="0.01" min="0" inputmode="decimal"><span>KRW</span></div>
+            <div class="rate-row"><label for="rateJpy">100 JPY</label><input id="rateJpy" type="number" step="0.01" min="0" inputmode="decimal"><span>KRW</span></div>
+            <div class="rate-row"><label for="rateEur">1 EUR</label><input id="rateEur" type="number" step="0.01" min="0" inputmode="decimal"><span>KRW</span></div>
+            <div class="rate-row"><label for="rateDate" data-i18n="rateDateLabel">기준일</label><input id="rateDate" type="date"><span></span></div>
+            <button type="button" class="btn btn-ghost btn-sm" id="rateResetBtn" data-i18n="rateReset">기본값으로</button>
+            <p class="micro" data-i18n="rateNote">내장 참고 환율이라 실제 환율과 다를 수 있어요. 직접 수정할 수 있습니다.</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="panel" id="feePanel">
+        <div class="panel-title"><span class="step">3</span><span data-i18n="feeTitle">수수료·배송비 계산기</span></div>
+        <label class="field">
+          <span data-i18n="feeGoods">상품가</span>
+          <div class="input-group">
+            <input id="feeGoods" type="number" inputmode="decimal" min="0" placeholder="0">
+            <select id="feeCur" class="cur-select" aria-label="Currency">
+              <option value="KRW">KRW</option><option value="USD">USD</option><option value="JPY">JPY</option><option value="EUR">EUR</option>
+            </select>
+          </div>
+        </label>
+        <div class="preset-row">
+          <button type="button" class="chip chip-sm" data-fee-preset="0"><span data-i18n="feePresetDirect">직거래 0%</span></button>
+          <button type="button" class="chip chip-sm" data-fee-preset="3.5"><span data-i18n="feePresetPlatform">플랫폼 3.5%</span></button>
+          <button type="button" class="chip chip-sm" data-fee-preset="10"><span data-i18n="feePresetAgency">대행 10%</span></button>
+        </div>
+        <p class="micro" data-i18n="feePresetNote">예시 값이에요. 실제 수수료율은 직접 확인 후 입력하세요.</p>
+
+        <div class="field-row three" style="margin-top:10px">
+          <label class="field"><span data-i18n="feeRate">수수료율 (%)</span><input id="feeRate" type="number" step="0.1" min="0" inputmode="decimal" value="3.5"></label>
+          <label class="field"><span data-i18n="feeShip">배송비 (KRW)</span><input id="feeShip" type="number" min="0" inputmode="decimal" value="0"></label>
+          <label class="field"><span data-i18n="feeOther">기타 비용 (KRW)</span><input id="feeOther" type="number" min="0" inputmode="decimal" value="0"></label>
+        </div>
+
+        <div class="fee-total">
+          <div class="fee-total-row"><span data-i18n="feeTotal">총 체감 단가</span><strong id="feeTotal">₩0</strong></div>
+          <ul class="fee-lines" id="feeLines"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MORE ================= -->
+    <section class="view" id="view-more" data-view="more" hidden>
+      <div class="view-head"><h2 data-i18n="moreTitle">더보기</h2></div>
+
+      <div class="panel">
+        <div class="panel-title"><span class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.4"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg></span><span data-i18n="certTitle">바인더 인증 카드</span></div>
+        <p class="micro" data-i18n="certDesc">내 수집 현황을 1080×1350 이미지로 저장해 스레드·X·인스타에 공유하세요.</p>
+        <div class="cert-wrap"><canvas id="certCanvas" width="1080" height="1350" aria-label="Binder report card"></canvas></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary grow" id="certDownloadBtn" data-i18n="certDownload">PNG 다운로드</button>
+          <button type="button" class="btn btn-ghost" id="certShareBtn" hidden data-i18n="certShare">공유</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="12" r="3.2"/><path d="M8 7.5l1.5 1.5M16 7.5L14.5 9"/></svg></span><span data-i18n="wmTitle">사진 도용 방지 워터마크</span></div>
+        <p class="micro" data-i18n="wmDesc">거래·인증 사진을 올리기 전에 @핸들·날짜 워터마크를 넣어 도용을 막아 보세요.</p>
+        <button type="button" class="btn btn-primary btn-block" id="openWmBtn" data-i18n="wmOpen">워터마크 만들기</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="7" ry="3"/><path d="M5 5v7c0 1.7 3.1 3 7 3s7-1.3 7-3V5"/><path d="M5 12v7c0 1.7 3.1 3 7 3s7-1.3 7-3v-7"/></svg></span><span data-i18n="dataTitle">데이터 백업·복원</span></div>
+        <p class="micro" data-i18n="dataDesc">카드·사진·설정을 JSON 파일 하나로 내보내고 복원할 수 있어요.</p>
+        <div class="btn-row" style="margin-top:10px">
+          <button type="button" class="btn btn-primary grow" id="exportBtn" data-i18n="exportBtn">JSON 내보내기</button>
+          <button type="button" class="btn btn-ghost grow" id="importBtn" data-i18n="importBtn">JSON 불러오기</button>
+        </div>
+        <input type="file" id="importInput" accept="application/json,.json" hidden>
+        <button type="button" class="btn btn-danger-ghost btn-block" id="clearBtn" data-i18n="clearBtn">전체 초기화</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M11 18h2"/></svg></span><span data-i18n="pwaTitle">홈 화면에 설치</span></div>
+        <p class="micro" data-i18n="pwaDesc">앱처럼 전체 화면으로 열리고 오프라인에서도 쓸 수 있어요.</p>
+        <button type="button" class="btn btn-primary btn-block" id="installBtn" hidden data-i18n="pwaInstallBtn">지금 설치하기</button>
+        <div class="pwa-steps">
+          <div class="pwa-step"><span class="pwa-key">Android</span><span data-i18n="pwaStepAndroid">Android Chrome: 오른쪽 위 ⋮ → '홈 화면에 추가'</span></div>
+          <div class="pwa-step"><span class="pwa-key">iPhone</span><span data-i18n="pwaStepIos">iPhone Safari: 공유 버튼 → '홈 화면에 추가'</span></div>
+          <div class="pwa-step"><span class="pwa-key">PC</span><span data-i18n="pwaStepDesktop">PC Chrome/Edge: 주소창 오른쪽 설치 아이콘</span></div>
+        </div>
+        <p class="micro pwa-status" id="pwaStatus"></p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><span class="ico"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></span><span data-i18n="noticeTitle">참고 &amp; 안내</span></div>
+        <div class="notice-list">
+          <details>
+            <summary data-i18n="notice1Title">정품 점검은 참고용</summary>
+            <p data-i18n="notice1Body"></p>
+          </details>
+          <details>
+            <summary data-i18n="notice2Title">시세·환율은 참고용</summary>
+            <p data-i18n="notice2Body"></p>
+          </details>
+          <details>
+            <summary data-i18n="notice3Title">사진은 내 기기에만</summary>
+            <p data-i18n="notice3Body"></p>
+          </details>
+          <details>
+            <summary data-i18n="notice4Title">저작권·초상권 안전</summary>
+            <p data-i18n="notice4Body"></p>
+          </details>
+        </div>
+        <p class="micro center" data-i18n="appAbout"></p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" role="tablist" aria-label="Main">
+    <button type="button" class="tab is-active" data-tab="binder" role="tab" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
+      <span data-i18n="tabBind">바인더</span>
+    </button>
+    <button type="button" class="tab" data-tab="check" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      <span data-i18n="tabCheck">정품 점검</span>
+    </button>
+    <button type="button" class="tab" data-tab="price" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h15l-3.2-3.2"/><path d="M20 17H5l3.2 3.2"/><path d="M4 12h16"/></svg>
+      <span data-i18n="tabPrice">시세·환율</span>
+    </button>
+    <button type="button" class="tab" data-tab="more" role="tab" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>
+      <span data-i18n="tabMore">더보기</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ===== Card form sheet ===== -->
+<div class="overlay" id="cardModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">
+    <div class="sheet-head">
+      <h3 id="cardModalTitle">카드 추가</h3>
+      <button type="button" class="icon-btn" id="cardModalClose" aria-label="닫기" data-i18n-aria="btnClose">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <form id="cardForm" novalidate>
+      <div class="photo-field">
+        <div class="photo-preview" id="formPhotoPreview"></div>
+        <div class="photo-actions">
+          <button type="button" class="btn btn-ghost btn-sm" id="formPhotoPick" data-i18n="photoPick">사진 선택</button>
+          <button type="button" class="link-btn" id="formPhotoRemove" hidden data-i18n="photoRemove">사진 제거</button>
+          <input type="file" id="formPhotoInput" accept="image/*" hidden>
+          <p class="micro" data-i18n="photoHint">사진은 이 기기에만 저장돼요</p>
+        </div>
+      </div>
+
+      <label class="field">
+        <span><span data-i18n="fieldGroup">그룹명</span> <em class="req">*</em></span>
+        <input id="fGroup" type="text" maxlength="40" data-i18n-ph="phGroup" placeholder="예: NOVA" autocomplete="off" required>
+      </label>
+      <label class="field">
+        <span data-i18n="fieldMember">멤버명</span>
+        <input id="fMember" type="text" maxlength="40" data-i18n-ph="phMember" placeholder="예: Yuna" autocomplete="off">
+      </label>
+      <div class="field-row">
+        <label class="field grow"><span data-i18n="fieldType">종류</span><select id="fType"></select></label>
+        <label class="field grow"><span data-i18n="fieldStatus">상태</span><select id="fStatus"></select></label>
+      </div>
+      <div class="field-row">
+        <label class="field grow"><span data-i18n="fieldBuy">구매가</span>
+          <div class="input-group">
+            <input id="fBuy" type="number" min="0" inputmode="decimal" placeholder="0">
+            <select id="fBuyCur" class="cur-select" aria-label="Currency"><option value="KRW">KRW</option><option value="USD">USD</option></select>
+          </div>
+        </label>
+        <label class="field grow"><span data-i18n="fieldMarket">예상 시세</span>
+          <div class="input-group">
+            <input id="fMarket" type="number" min="0" inputmode="decimal" placeholder="0">
+            <select id="fMarketCur" class="cur-select" aria-label="Currency"><option value="KRW">KRW</option><option value="USD">USD</option></select>
+          </div>
+        </label>
+      </div>
+      <label class="field">
+        <span data-i18n="fieldMemo">메모</span>
+        <textarea id="fMemo" rows="2" maxlength="300" data-i18n-ph="phMemo" placeholder="특전·상태·거래처 메모"></textarea>
+      </label>
+      <p class="form-error" id="formError" hidden></p>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-danger-ghost" id="formDeleteBtn" hidden data-i18n="btnDelete">삭제</button>
+        <span class="grow"></span>
+        <button type="button" class="btn btn-ghost" id="formCancelBtn" data-i18n="btnCancel">취소</button>
+        <button type="submit" class="btn btn-primary" id="formSaveBtn" data-i18n="btnSave">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== Card detail sheet ===== -->
+<div class="overlay" id="detailModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="sheet-head">
+      <h3 id="detailTitle"></h3>
+      <button type="button" class="icon-btn" id="detailClose" aria-label="닫기" data-i18n-aria="btnClose">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="detailBody"></div>
+    <div class="detail-shortcuts">
+      <button type="button" class="btn btn-soft" id="detailCheckBtn" data-i18n="detailCheckBtn">정품 점검</button>
+      <button type="button" class="btn btn-soft" id="detailPriceBtn" data-i18n="detailPriceBtn">시세 보기</button>
+      <button type="button" class="btn btn-soft" id="detailWmBtn" data-i18n="detailWmBtn">워터마크</button>
+    </div>
+    <div class="sheet-actions">
+      <button type="button" class="btn btn-danger-ghost" id="detailDeleteBtn" data-i18n="btnDelete">삭제</button>
+      <span class="grow"></span>
+      <button type="button" class="btn btn-ghost" id="detailCloseBtn" data-i18n="btnClose">닫기</button>
+      <button type="button" class="btn btn-primary" id="detailEditBtn" data-i18n="btnEdit">수정</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Import choice sheet ===== -->
+<div class="overlay" id="importModal" hidden>
+  <div class="sheet sheet-sm" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+    <div class="sheet-head">
+      <h3 id="importTitle" data-i18n="importTitle">백업을 어떻게 복원할까요?</h3>
+      <button type="button" class="icon-btn" id="importCloseBtn" aria-label="닫기" data-i18n-aria="btnClose">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="import-info" id="importInfo"></div>
+    <button type="button" class="choice-btn" id="importMergeBtn">
+      <strong data-i18n="importMerge">병합</strong>
+      <span data-i18n="importMergeDesc">기존 카드에 백업 카드를 더해요</span>
+    </button>
+    <button type="button" class="choice-btn" id="importOverwriteBtn">
+      <strong data-i18n="importOverwrite">덮어쓰기</strong>
+      <span data-i18n="importOverwriteDesc">지금 데이터를 모두 지우고 백업으로 바꿔요</span>
+    </button>
+    <button type="button" class="btn btn-ghost btn-block" id="importCancelBtn" data-i18n="btnCancel">취소</button>
+  </div>
+</div>
+
+<!-- ===== Watermark sheet ===== -->
+<div class="overlay" id="wmModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="wmModalTitle">
+    <div class="sheet-head">
+      <h3 id="wmModalTitle" data-i18n="wmModalTitle">사진 워터마크</h3>
+      <button type="button" class="icon-btn" id="wmCloseBtn" aria-label="닫기" data-i18n-aria="btnClose">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="wm-preview-wrap" id="wmPreviewWrap">
+      <canvas id="wmCanvas" width="600" height="800" hidden></canvas>
+      <button type="button" class="wm-empty" id="wmEmptyBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M7 10l5-5 5 5M5 19h14"/></svg>
+        <span data-i18n="wmPick">사진 올리기</span>
+      </button>
+    </div>
+    <input type="file" id="wmPhotoInput" accept="image/*" hidden>
+    <div class="btn-row" style="margin-top:10px">
+      <button type="button" class="btn btn-ghost grow" id="wmChangeBtn" data-i18n="wmChange">사진 바꾸기</button>
+    </div>
+    <label class="field" style="margin-top:12px">
+      <span data-i18n="wmTextLabel">워터마크 문구</span>
+      <input id="wmText" type="text" maxlength="60" data-i18n-ph="wmTextPh" placeholder="@myhandle · 양도용 · 2026-12-27" autocomplete="off">
+    </label>
+    <div class="seg" role="group">
+      <button type="button" class="seg-btn is-active" data-wmlayout="diag" data-i18n="wmLayoutDiag">대각선 패턴</button>
+      <button type="button" class="seg-btn" data-wmlayout="bottom" data-i18n="wmLayoutBottom">하단 단일</button>
+    </div>
+    <div class="slider-row">
+      <label for="wmOpacity" data-i18n="wmOpacity">투명도</label>
+      <input type="range" id="wmOpacity" min="10" max="90" step="5" value="35">
+      <output id="wmOpacityOut">35%</output>
+    </div>
+    <button type="button" class="btn btn-primary btn-block" id="wmDownloadBtn" data-i18n="wmDownload">워터마크 PNG 다운로드</button>
+    <p class="micro" data-i18n="wmNote">워터마크는 내 기기에서만 입혀지며 사진은 어디에도 전송되지 않아요.</p>
+  </div>
+</div>
+
+<!-- ===== Confirm sheet ===== -->
+<div class="overlay" id="confirmModal" hidden>
+  <div class="sheet sheet-sm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h3 id="confirmTitle" class="confirm-title"></h3>
+    <p id="confirmBody" class="confirm-body"></p>
+    <div class="sheet-actions">
+      <span class="grow"></span>
+      <button type="button" class="btn btn-ghost" id="confirmCancelBtn" data-i18n="btnCancel">취소</button>
+      <button type="button" class="btn btn-danger" id="confirmOkBtn">확인</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="./app.js" defer></script>
+</body>
+</html>
