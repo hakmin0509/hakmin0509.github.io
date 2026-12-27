@@ -98,6 +98,7 @@ python3 build.py --deploy  # index.html·단독 HTML·배포 저장소 복사
 
 ## 5. 검수 기록 (2026-12-27, v1.3)
 - **로컬 Playwright(v1.3): 124/124 통과** — 모바일 390×844·데스크톱 1280×900에서 콘솔/JS 에러 0, 가로 넘침 0px, 프리셋 요소(`#preset-row`·`.preset-btn`) 0개, `내 위치 주변 실시간 검색` 버튼·아이콘·기본 목록 기준 줄 확인, KO/EN/JP/CN 전환 시 안내 문구·버튼·기준 줄 번역 및 프리셋 문구 잔존 0, 4개 국어 × 6개 폭(320~1440) 넘침 0·버튼 뷰포트 안쪽, Geolocation mock 성공(Overpass mock 3곳 → `기준 내 위치`, 상태 배너 ok, 다시 조회 버튼), Geolocation 성공+Overpass 실패(내장 정선 DB 폴백), Geolocation 거부(기본 목록 유지 + 오류 배너 + 단일 버튼), 정렬·필터·지도 핀·제보·가이드·큰 글씨·리뷰 저장/새로고침 유지, intro.html 390/1280 에러·넘침·프리셋 문구 0.
+- **라이브 Playwright(GitHub Pages): 31/31 통과** — `https://hakmin0509.github.io/clean-toilet-rank/` HTTP 200·v1.3 반영, 모바일 390·데스크톱 1280 콘솔/JS 에러 0·가로 넘침 0·프리셋 요소 0·`내 위치 주변 실시간 검색` 버튼·기본 목록 기준 줄, Geolocation mock 성공(2곳 실시간)·거부(기본 목록 유지+안내 배너), EN/JP/ZH 버튼 라벨·프리셋 문구 0, intro.html HTTP 200·이미지 정상·프리셋 문구 0.
 - **스크린샷**: `/workspace/cleanloo-screenshots/live-only-mobile.png`, `live-only-desktop.png`.
 - **소개 페이지 스크린샷 갱신**: `assets/intro/shot-hero-1440.png`, `shot-rank-1440.png`, `shot-guide-1440.png`, `shot-mobile-rank-390.png`, `shot-mobile-senior-390.png`.
 - **sw 캐시**: `clean-toilet-rank-v3`.
