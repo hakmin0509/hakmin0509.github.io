@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#F8FAFC">
 <meta name="color-scheme" content="light">
-<meta name="description" content="내 주변 공중화장실을 청결 별점·거리순으로 찾고, 비데·기저귀교환대·장애인칸·24시간 개방으로 걸러 보는 무료 웹앱. 서울 25개 자치구와 전국 181곳 정선 데이터, 1·2·5km 실시간 OSM 검색, Supabase 공유 DB, 카카오맵·네이버지도·구글맵 길찾기, 청결 리뷰·제보, 즐겨찾기, 지도 핀, 광고·수익 설정까지. 기본 상태에서는 입력값이 이 기기에만 저장됩니다.">
+<meta name="description" content="내 주변 공중화장실을 청결 별점·거리순으로 찾고, 비데·기저귀교환대·장애인칸·24시간 개방으로 걸러 보는 무료 웹앱. 서울 25개 자치구와 전국 181곳 정선 데이터, 1·2·5km 실시간 OSM 검색, Supabase 공유 DB, 카카오맵·네이버지도·구글맵 길찾기, 청결 리뷰·제보, 즐겨찾기, 지도 핀, 광고·수익 설정까지. 리뷰·제보는 공유 DB로 자동 공유되고 즐겨찾기·설정은 이 기기에 저장됩니다.">
 <meta name="app-version" content="v1.2">
 <title>깨끗한 화장실 랭킹 (CleanLoo) · 내 주변 공중화장실 청결 순위·지도</title>
 <link rel="manifest" href="./manifest.json">
@@ -804,7 +804,7 @@ body.senior .badges{ gap: 8px; }
   <section class="panel" id="panel-report" role="tabpanel" aria-labelledby="tabbtn-report" hidden>
     <div class="panel-head">
       <h2 class="panel-title" data-i18n="reportTitle">제보·즐겨찾기</h2>
-      <p class="panel-lead" data-i18n="reportLead">자주 가는 화장실을 저장해 두고, 새로 발견한 깨끗한 화장실은 시설·청결 체크리스트와 함께 제보하세요. 모든 내용은 이 기기에만 저장됩니다.</p>
+      <p class="panel-lead" data-i18n="reportLead">자주 가는 화장실을 저장해 두고, 새로 발견한 깨끗한 화장실은 시설·청결 체크리스트와 함께 제보하세요. 즐겨찾기는 이 기기에, 리뷰·제보는 실시간 공유 모드에서 모든 사용자와 공유됩니다.</p>
     </div>
 
     <div class="stack">
@@ -1087,12 +1087,12 @@ body.senior .badges{ gap: 8px; }
 
     <div class="guide-block" id="sb-settings">
       <h3 class="sub-title" data-i18n="sbTitle">Supabase 실시간 공유 DB 설정</h3>
-      <p class="small" data-i18n="sbDesc">Supabase 무료 프로젝트를 연결하면 내가 남긴 리뷰와 제보가 모든 사용자와 공유됩니다. 비워 두면 이 기기에만 저장하고 외부 요청은 보내지 않습니다.</p>
+      <p class="small" data-i18n="sbDesc">CleanLoo 공유 DB(Supabase)에 기본으로 자동 연결되어 내가 남긴 리뷰와 제보가 모든 사용자와 공유됩니다. 다른 프로젝트로 바꾸거나 연결을 해제(내 기기 저장 모드)할 수 있습니다.</p>
       <h4 class="sb-steps-title" data-i18n="sbStepsTitle">1분 설정 3단계</h4>
       <ol class="steps-list sb-steps">
         <li data-i18n="sbStep1">supabase.com에서 무료 프로젝트를 만들고 <strong>Project URL</strong>과 <strong>anon public key</strong>를 복사합니다.</li>
         <li data-i18n="sbStep2">아래 SQL을 <strong>[SQL 복사]</strong>로 복사해 Supabase <strong>SQL Editor</strong>에 붙여 넣고 실행합니다. (toilets·toilet_reviews 테이블 + 공개 RLS 정책)</li>
-        <li data-i18n="sbStep3">아래에 Project URL과 anon 키를 넣고 <strong>연결 테스트 및 저장</strong>을 누르면 <strong>실시간 공유 모드</strong>로 바뀝니다.</li>
+        <li data-i18n="sbStep3">기본 프로젝트가 이미 연결되어 있습니다. 다른 프로젝트를 쓸 때만 아래에 Project URL과 anon 키를 넣고 <strong>연결 테스트 및 저장</strong>을 누르세요.</li>
       </ol>
       <form class="ads-form sb-form" id="sb-form" novalidate>
         <div class="field">
@@ -1165,7 +1165,13 @@ create policy "toilets_public_update" on public.toilets for update using (true) 
 drop policy if exists "reviews_public_read" on public.toilet_reviews;
 create policy "reviews_public_read" on public.toilet_reviews for select using (true);
 drop policy if exists "reviews_public_insert" on public.toilet_reviews;
-create policy "reviews_public_insert" on public.toilet_reviews for insert with check (true);</code></pre></div>
+create policy "reviews_public_insert" on public.toilet_reviews for insert with check (true);
+
+-- anon 공개 역할 권한 (새 Supabase 프로젝트에서도 권한 오류가 나지 않게)
+grant usage on schema public to anon;
+grant select, insert, update on public.toilets to anon;
+grant select, insert on public.toilet_reviews to anon;
+grant usage, select on all sequences in schema public to anon;</code></pre></div>
       <p class="small" style="margin-top: 6px;" data-i18n-html="sbSqlNoteHtml">정책은 다시 실행해도 안전하도록 <code>drop policy if exists</code> 뒤에 다시 만듭니다. Supabase 무료 플랜으로 충분합니다.</p>
       <div class="ads-note" data-i18n-html="sbNoteHtml"><strong>안전 안내</strong> · anon public key는 공개용 키이며, RLS 정책이 켜진 테이블에만 공개 읽기·쓰기가 허용됩니다. <code>service_role</code> 키와 <code>sb_secret_…</code> 키는 절대 넣지 마세요. 입력 즉시 차단합니다. 설정과 대기열은 이 기기에만 저장됩니다.</div>
     </div>
@@ -1432,7 +1438,7 @@ window.CLEANLOO_I18N = {
   ko: {
     htmlLang: 'ko',
     docTitle: `깨끗한 화장실 랭킹 (CleanLoo) · 내 주변 공중화장실 청결 순위·지도`,
-    metaDesc: `내 주변 공중화장실을 청결 별점·거리순으로 찾고, 비데·기저귀교환대·장애인칸·24시간 개방으로 걸러 보는 무료 웹앱. 카카오맵·네이버지도 길찾기, 청결 리뷰·제보, 즐겨찾기, 지도 핀, 광고·수익 설정까지. 입력값은 이 기기에만 저장됩니다.`,
+    metaDesc: `내 주변 공중화장실을 청결 별점·거리순으로 찾고, 비데·기저귀교환대·장애인칸·24시간 개방으로 걸러 보는 무료 웹앱. 카카오맵·네이버지도 길찾기, 청결 리뷰·제보, 즐겨찾기, 지도 핀, 광고·수익 설정까지. 리뷰·제보는 공유 DB로 자동 공유되고 즐겨찾기·설정은 이 기기에 저장됩니다.`,
     guide: null,
     data: null,
     ui: {
@@ -1546,7 +1552,7 @@ window.CLEANLOO_I18N = {
       showInList: `목록에서 보기`,
 
       reportTitle: `제보·즐겨찾기`,
-      reportLead: `자주 가는 화장실을 저장해 두고, 새로 발견한 깨끗한 화장실은 시설·청결 체크리스트와 함께 제보하세요. 모든 내용은 이 기기에만 저장됩니다.`,
+      reportLead: `자주 가는 화장실을 저장해 두고, 새로 발견한 깨끗한 화장실은 시설·청결 체크리스트와 함께 제보하세요. 즐겨찾기는 이 기기에, 리뷰·제보는 실시간 공유 모드에서 모든 사용자와 공유됩니다.`,
       favBlockTitle: `즐겨찾기한 화장실`,
       countPlaces: `{n}곳`,
       favEmpty: `아직 즐겨찾기한 화장실이 없어요. 카드의 저장 버튼을 누르면 여기에 모입니다.`,
@@ -1683,11 +1689,11 @@ window.CLEANLOO_I18N = {
       rankMedalAria: `{n}위`,
       scoreBarAria: `청결도 {v}%`,
       sbTitle: `Supabase 실시간 공유 DB 설정`,
-      sbDesc: `Supabase 무료 프로젝트를 연결하면 내가 남긴 리뷰와 제보가 모든 사용자와 공유됩니다. 비워 두면 이 기기에만 저장하고 외부 요청은 보내지 않습니다.`,
+      sbDesc: `CleanLoo 공유 DB(Supabase)에 기본으로 자동 연결되어 내가 남긴 리뷰와 제보가 모든 사용자와 공유됩니다. 다른 프로젝트로 바꾸거나 연결을 해제(내 기기 저장 모드)할 수 있습니다.`,
       sbStepsTitle: `1분 설정 3단계`,
       sbStep1: `supabase.com에서 무료 프로젝트를 만들고 <strong>Project URL</strong>과 <strong>anon public key</strong>를 복사합니다.`,
       sbStep2: `아래 SQL을 <strong>[SQL 복사]</strong>로 복사해 Supabase <strong>SQL Editor</strong>에 붙여 넣고 실행합니다. (toilets·toilet_reviews 테이블 + 공개 RLS 정책)`,
-      sbStep3: `아래에 Project URL과 anon 키를 넣고 <strong>연결 테스트 및 저장</strong>을 누르면 <strong>실시간 공유 모드</strong>로 바뀝니다.`,
+      sbStep3: `기본 프로젝트가 이미 연결되어 있습니다. 다른 프로젝트를 쓸 때만 아래에 Project URL과 anon 키를 넣고 <strong>연결 테스트 및 저장</strong>을 누르세요.`,
       sbUrlLabel: `Project URL`,
       sbUrlHint: `Supabase 프로젝트 설정 → API에서 Project URL을 확인하세요.`,
       sbKeyLabel: `anon public key`,
@@ -1731,7 +1737,7 @@ window.CLEANLOO_I18N = {
   en: {
     htmlLang: 'en',
     docTitle: `CleanLoo · Clean public restroom rankings & map near you`,
-    metaDesc: `Find clean public restrooms near you, ranked by cleanliness rating and distance, and filter by bidet, changing table, accessible stall and open 24/7. Directions via Google Maps, Kakao Map and Naver Map, plus reviews, reports, favorites, map pins and ad settings. Inputs are stored only on this device.`,
+    metaDesc: `Find clean public restrooms near you, ranked by cleanliness rating and distance, and filter by bidet, changing table, accessible stall and open 24/7. Directions via Google Maps, Kakao Map and Naver Map, plus reviews, reports, favorites, map pins and ad settings. Reviews and reports are shared automatically via the shared DB; favorites and settings stay on this device.`,
     data: {
       regions: {
         'seoul-all': { name: `Seoul (all 25 districts)`, short: `All Seoul`, desc: `All 25 districts of Seoul · 103 curated restrooms` },
@@ -2182,7 +2188,7 @@ window.CLEANLOO_I18N = {
       showInList: `Show in list`,
 
       reportTitle: `Report & Favorites`,
-      reportLead: `Save restrooms you visit often, and report a newly found clean restroom with a facility and cleanliness checklist. Everything is stored only on this device.`,
+      reportLead: `Save restrooms you visit often, and report a newly found clean restroom with a facility and cleanliness checklist. Favorites stay on this device, and reviews and reports are shared with every user in Live shared mode.`,
       favBlockTitle: `Saved restrooms`,
       countPlaces: `{n} places`,
       favEmpty: `No favorite restrooms yet. Tap Save on a card and it will collect here.`,
@@ -2319,11 +2325,11 @@ window.CLEANLOO_I18N = {
       rankMedalAria: `Rank {n}`,
       scoreBarAria: `Cleanliness {v}%`,
       sbTitle: `Supabase live shared DB settings`,
-      sbDesc: `Connect a free Supabase project to share the reviews and reports you leave with every user. Leave it empty to store on this device only with no external requests.`,
+      sbDesc: `CleanLoo is connected to its shared Supabase DB by default, so the reviews and reports you leave are shared with every user. You can switch to another project or disconnect to store on this device only.`,
       sbStepsTitle: `3-step setup in one minute`,
       sbStep1: `Create a free project at supabase.com and copy its <strong>Project URL</strong> and <strong>anon public key</strong>.`,
       sbStep2: `Copy the SQL below with <strong>[Copy SQL]</strong>, paste it into the Supabase <strong>SQL Editor</strong> and run it. (toilets and toilet_reviews tables + public RLS policies)`,
-      sbStep3: `Enter the Project URL and anon key below and press <strong>Test connection & save</strong> to switch to <strong>Live shared mode</strong>.`,
+      sbStep3: `The default project is already connected. Only to use another project, enter its Project URL and anon key below and press <strong>Test connection & save</strong>.`,
       sbUrlLabel: `Project URL`,
       sbUrlHint: `Find it in Supabase project settings → API under Project URL.`,
       sbKeyLabel: `anon public key`,
@@ -2367,7 +2373,7 @@ window.CLEANLOO_I18N = {
   ja: {
     htmlLang: 'ja',
     docTitle: `CleanLoo · 近くの清潔な公衆トイレランキング・地図`,
-    metaDesc: `近くの公衆トイレを清潔度の星評価・距離順で探し、ウォシュレット・おむつ交換台・車いす対応・24時間開放で絞り込める無料ウェブアプリ。Googleマップ・Kakaoマップ・Naverマップのルート案内、口コミ・報告、お気に入り、地図ピン、広告・収益設定まで。入力内容はこの端末にのみ保存されます。`,
+    metaDesc: `近くの公衆トイレを清潔度の星評価・距離順で探し、ウォシュレット・おむつ交換台・車いす対応・24時間開放で絞り込める無料ウェブアプリ。Googleマップ・Kakaoマップ・Naverマップのルート案内、口コミ・報告、お気に入り、地図ピン、広告・収益設定まで。口コミ・報告は共有DBで自動共有され、お気に入り・設定はこの端末に保存されます。`,
     data: {
       regions: {
         'seoul-all': { name: `ソウル全体`, short: `ソウル全体`, desc: `ソウル25区すべて · 厳選トイレ103か所` },
@@ -2818,7 +2824,7 @@ window.CLEANLOO_I18N = {
       showInList: `リストで見る`,
 
       reportTitle: `報告・お気に入り`,
-      reportLead: `よく行くトイレを保存しておき、新しく見つけたきれいなトイレは設備・清潔チェックリストと一緒に報告しましょう。すべてこの端末にのみ保存されます。`,
+      reportLead: `よく行くトイレを保存しておき、新しく見つけたきれいなトイレは設備・清潔チェックリストと一緒に報告しましょう。お気に入りはこの端末に、口コミ・報告はリアルタイム共有モードですべてのユーザーと共有されます。`,
       favBlockTitle: `お気に入りのトイレ`,
       countPlaces: `{n}件`,
       favEmpty: `まだお気に入りのトイレがありません。カードの保存ボタンを押すとここに集まります。`,
@@ -2955,11 +2961,11 @@ window.CLEANLOO_I18N = {
       rankMedalAria: `第{n}位`,
       scoreBarAria: `清潔度 {v}%`,
       sbTitle: `Supabase リアルタイム共有DB設定`,
-      sbDesc: `無料の Supabase プロジェクトを接続すると、投稿した口コミや報告がすべてのユーザーと共有されます。空のままならこの端末だけに保存し、外部リクエストは送信しません。`,
+      sbDesc: `CleanLoo は共有 Supabase DB に最初から自動接続され、投稿した口コミや報告がすべてのユーザーと共有されます。別のプロジェクトに変更したり、接続を解除して端末だけに保存したりできます。`,
       sbStepsTitle: `1分セットアップ 3ステップ`,
       sbStep1: `supabase.com で無料プロジェクトを作り、<strong>Project URL</strong> と <strong>anon public key</strong> をコピーします。`,
       sbStep2: `下のSQLを <strong>[SQLをコピー]</strong> でコピーし、Supabase の <strong>SQL Editor</strong> に貼り付けて実行します。（toilets・toilet_reviews テーブル＋公開RLSポリシー）`,
-      sbStep3: `下に Project URL と anon キーを入れて <strong>接続テストと保存</strong> を押すと <strong>リアルタイム共有モード</strong> に切り替わります。`,
+      sbStep3: `既定のプロジェクトはすでに接続済みです。別のプロジェクトを使うときだけ、下に Project URL と anon キーを入れて <strong>接続テストと保存</strong> を押してください。`,
       sbUrlLabel: `Project URL`,
       sbUrlHint: `Supabase のプロジェクト設定 → API で Project URL を確認してください。`,
       sbKeyLabel: `anon public key`,
@@ -3003,7 +3009,7 @@ window.CLEANLOO_I18N = {
   zh: {
     htmlLang: 'zh-CN',
     docTitle: `CleanLoo · 身边干净公共厕所排行榜与地图`,
-    metaDesc: `按清洁评分和距离寻找身边干净的公共厕所，可用智能马桶盖、婴儿尿布台、无障碍厕位、24 小时开放等筛选。支持 Google 地图、Kakao 地图、Naver 地图导航，以及评价、上报、收藏、地图标记和广告设置。输入内容仅保存在本机。`,
+    metaDesc: `按清洁评分和距离寻找身边干净的公共厕所，可用智能马桶盖、婴儿尿布台、无障碍厕位、24 小时开放等筛选。支持 Google 地图、Kakao 地图、Naver 地图导航，以及评价、上报、收藏、地图标记和广告设置。评价和上报通过共享数据库自动共享，收藏和设置保存在本机。`,
     data: {
       regions: {
         'seoul-all': { name: `首尔全部`, short: `首尔全部`, desc: `首尔25个自治区 · 精选厕所103处` },
@@ -3454,7 +3460,7 @@ window.CLEANLOO_I18N = {
       showInList: `在列表中查看`,
 
       reportTitle: `上报与收藏`,
-      reportLead: `保存常去的厕所，新发现的干净厕所可连同设施和清洁检查清单一起上报。所有内容仅保存在本机。`,
+      reportLead: `保存常去的厕所，新发现的干净厕所可连同设施和清洁检查清单一起上报。收藏保存在本机，评价和上报在实时共享模式下与所有用户共享。`,
       favBlockTitle: `收藏的厕所`,
       countPlaces: `{n}处`,
       favEmpty: `还没有收藏的厕所。点击卡片上的收藏按钮就会汇集到这里。`,
@@ -3591,11 +3597,11 @@ window.CLEANLOO_I18N = {
       rankMedalAria: `第{n}名`,
       scoreBarAria: `清洁度 {v}%`,
       sbTitle: `Supabase 实时共享数据库设置`,
-      sbDesc: `连接免费的 Supabase 项目后，您留下的评价和上报会与所有用户共享。留空则只保存在本机，不发送任何外部请求。`,
+      sbDesc: `CleanLoo 默认自动连接共享 Supabase 数据库，您留下的评价和上报会与所有用户共享。也可以切换到其他项目，或断开连接仅保存在本机。`,
       sbStepsTitle: `1 分钟三步设置`,
       sbStep1: `在 supabase.com 创建免费项目，复制 <strong>Project URL</strong> 和 <strong>anon public key</strong>。`,
       sbStep2: `用 <strong>[复制 SQL]</strong> 复制下方 SQL，粘贴到 Supabase 的 <strong>SQL Editor</strong> 并运行。（toilets、toilet_reviews 数据表 + 公开 RLS 策略）`,
-      sbStep3: `在下方填入 Project URL 和 anon 密钥，点击 <strong>测试连接并保存</strong>，即可切换到 <strong>实时共享模式</strong>。`,
+      sbStep3: `默认项目已连接。仅在改用其他项目时，在下方填入 Project URL 和 anon 密钥并点击 <strong>测试连接并保存</strong>。`,
       sbUrlLabel: `Project URL`,
       sbUrlHint: `在 Supabase 项目设置 → API 中查看 Project URL。`,
       sbKeyLabel: `anon public key`,
@@ -3656,9 +3662,14 @@ window.CLEANLOO_I18N = {
     ads: 'cleanloo_ads_v1',
     lang: 'cleanloo_lang_v1',
     sb: 'cleanloo_supabase_v1',
+    sbDisc: 'cleanloo_supabase_disconnected_v1',
     queue: 'cleanloo_sync_queue_v1'
   };
   var SB_URL_RE = /^https:\/\/([a-z0-9-]+)\.supabase\.co$/i;
+  /* 사용자 Supabase 프로젝트(cleanloo-db) — 첫 진입 시 자동 연결되는 기본 공유 DB.
+     Publishable key는 브라우저 공개용 키(RLS 정책으로 읽기·쓰기 범위 제한). */
+  var DEFAULT_SB_URL = 'https://dikjsvdeogqmncjddljr.supabase.co';
+  var DEFAULT_SB_KEY = 'sb_publishable_2PmvPmGe0gekmf2JBnGlRg_Arho4veu';
   var OSM_RADII = [1000, 2000, 5000];
   var ADS_RE = /^ca-pub-\d{16}$/;
   var SLOT_RE = /^\d{6,12}$/;
@@ -3960,6 +3971,13 @@ window.CLEANLOO_I18N = {
         S.sb = { url: nu, key: sb.key.trim() };
         S.connected = true;
       }
+    }
+    var sbDisc = false;
+    try { sbDisc = localStorage.getItem(K.sbDisc) === '1'; } catch (e) { /* ignore */ }
+    if (!S.connected && !sbDisc) {
+      /* 사용자가 명시적으로 연결 해제한 적이 없고 저장된 설정이 없으면 기본 공유 DB로 자동 연결 */
+      S.sb = { url: DEFAULT_SB_URL, key: DEFAULT_SB_KEY };
+      S.connected = true;
     }
     var q = readJSON(K.queue, []);
     S.queue = Array.isArray(q) ? q.filter(function (it) { return it && it.qid && (it.type === 'review' || it.type === 'toilet') && it.row; }) : [];
@@ -4816,13 +4834,17 @@ window.CLEANLOO_I18N = {
     return null;
   }
   function resetAll() {
-    try { Object.keys(K).forEach(function (k) { if (k !== 'lang') localStorage.removeItem(K[k]); }); } catch (e) { /* ignore */ }
+    try { Object.keys(K).forEach(function (k) { if (k !== 'lang' && k !== 'sbDisc') localStorage.removeItem(K[k]); }); } catch (e) { /* ignore */ }
     S.favs = []; S.reviews = {}; S.userToilets = [];
     S.senior = false; applySenior(false);
     S.ads = { publisherId: '', slotId: '', affiliateUrl: '' };
     removeAdsenseScript();
     fillAdsForm();
-    S.sb = { url: '', key: '' }; S.connected = false; S.queue = []; S.sharedToilets = []; S.sharedReviews = {};
+    var sbDisc = false;
+    try { sbDisc = localStorage.getItem(K.sbDisc) === '1'; } catch (e) { /* ignore */ }
+    if (sbDisc) { S.sb = { url: '', key: '' }; S.connected = false; }
+    else { S.sb = { url: DEFAULT_SB_URL, key: DEFAULT_SB_KEY }; S.connected = true; }
+    S.queue = []; S.sharedToilets = []; S.sharedReviews = {};
     S.query = ''; S.osmRadius = 2000;
     fillSbForm(); setSbStatus('', false); updateRadiusButtons();
     var pSearch = $('#place-search'); if (pSearch) pSearch.value = '';
@@ -4998,7 +5020,10 @@ window.CLEANLOO_I18N = {
     opts = opts || {};
     var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
     var to = setTimeout(function () { if (ctrl) ctrl.abort(); }, opts.timeout || 9000);
-    var headers = { 'apikey': S.sb.key, 'Authorization': 'Bearer ' + S.sb.key, 'Accept': 'application/json' };
+    /* sb_publishable_ 키는 non-JWT라 Authorization: Bearer로 보내면 401이 될 수 있어 apikey 헤더만 보낸다.
+       레거시 eyJ… anon JWT 키일 때만 Authorization: Bearer를 함께 보낸다. */
+    var headers = { 'apikey': S.sb.key, 'Accept': 'application/json' };
+    if (S.sb.key.indexOf('eyJ') === 0) headers['Authorization'] = 'Bearer ' + S.sb.key;
     var conf = { method: opts.method || 'GET', headers: headers };
     if (opts.body) {
       headers['Content-Type'] = 'application/json';
@@ -5045,6 +5070,7 @@ window.CLEANLOO_I18N = {
     S.sb = { url: url, key: key };
     sbFetch('/rest/v1/toilets?select=id&limit=1', { timeout: 9000 }).then(function (res) {
       if (!res.ok) { var err = new Error('http'); err.res = res; throw err; }
+      try { localStorage.removeItem(K.sbDisc); } catch (e) { /* ignore */ }
       persistSb();
       S.connected = true;
       renderAll();
@@ -5153,7 +5179,10 @@ window.CLEANLOO_I18N = {
     if (!S.connected && !S.sb.url) { setSbStatus(T('sbDisconnectNothing'), false); return; }
     S.sb = { url: '', key: '' }; S.connected = false;
     S.sharedToilets = []; S.sharedReviews = {};
-    try { localStorage.removeItem(K.sb); } catch (e) { /* ignore */ }
+    try {
+      localStorage.setItem(K.sbDisc, '1');
+      localStorage.removeItem(K.sb);
+    } catch (e) { /* ignore */ }
     fillSbForm();
     if (S.regionId !== 'live') S.items = regionItems(S.regionId);
     setSbStatus(T('sbDisconnected'), false);
@@ -5408,6 +5437,11 @@ window.CLEANLOO_I18N = {
     bindEvents();
     renderAll();
     switchTab(hash);
+    if (S.connected) {
+      /* 기본 자동 연결(또는 저장된 연결): 공유 DB에서 리뷰·제보를 바로 불러온다 */
+      if (S.queue.length) flushQueue().then(function () { return pullShared(); });
+      else pullShared();
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

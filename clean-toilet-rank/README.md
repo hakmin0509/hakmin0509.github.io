@@ -20,17 +20,19 @@
 - **우측 청결도 미니 프로그레스 바**: 별점 옆에 `청결도 %` 바(`.score-bar`, 4.5+는 골드 톤, 미평가 카드는 없음), `role="img"` + `aria-label`.
 - **시설 태그·정보 위계**: 시설 배지(있음: 민트 틴트 + 보더 / 없음: 뉴트럴), 운영시간·도보·거리·요금·출처는 소프트 패널(`.t-meta`)로 묶고, 길찾기 첫 버튼은 딥 에메랄드 채움으로 가장 눈에 띄게, 리뷰·즐겨찾기는 차분한 외곽선으로 위계 정리. 터치 타깃 44px 유지, 라이트 고정(`color-scheme: light`, 다크 미디어쿼리 없음).
 
-### ① Supabase 실시간 공유 DB (선택 · 기본 외부 요청 0)
+### ① Supabase 실시간 공유 DB (기본 자동 연결 · 연결 해제 시 내 기기 모드)
 - 가이드·근거 탭 맨 아래 **`#sb-settings` — Supabase 실시간 공유 DB 설정**:
   - `Project URL`(`https://xxxx.supabase.co`만 허용) · `anon public key`(`eyJ…` JWT 또는 `sb_publishable_…`) 입력.
   - **`service_role`·`secret` 키 자동 차단**: 입력 즉시(문자열에 `service_role` 포함, `sb_secret_…`, JWT payload의 `role`이 `service_role`/`anon`이 아닌 경우 모두) 경고 표시 + `aria-invalid` + 저장·네트워크 요청 차단. anon 공개 키만 허용.
-  - **`연결 테스트 및 저장`**(`GET /rest/v1/toilets?select=id&limit=1` + `apikey`/`Authorization` 헤더) 성공 시에만 `localStorage.cleanloo_supabase_v1` 저장·**실시간 공유 모드** 전환. 401/403(키 거부), 404·PGRST205(테이블 없음 → SQL 먼저 실행 안내), 네트워크·타임아웃을 구분해 안내.
+  - **기본 자동 연결**: `DEFAULT_SB_URL = https://dikjsvdeogqmncjddljr.supabase.co`, `DEFAULT_SB_KEY = sb_publishable_2PmvPmGe0gekmf2JBnGlRg_Arho4veu`. 저장된 설정이 없고 `cleanloo_supabase_disconnected_v1` 플래그가 없으면 첫 진입부터 **실시간 공유 모드**로 동작하며 `toilets`·`toilet_reviews`를 바로 불러옵니다.
+  - **`sb_publishable_…` 키 헤더**: non-JWT 키는 `apikey` 헤더만 전송(레거시 `eyJ…` anon JWT일 때만 `Authorization: Bearer` 추가).
+  - **`연결 테스트 및 저장`**(`GET /rest/v1/toilets?select=id&limit=1`) 성공 시에만 `localStorage.cleanloo_supabase_v1` 저장·**실시간 공유 모드** 전환. 401/403(키 거부), 404·PGRST205(테이블 없음 → SQL 먼저 실행 안내), 네트워크·타임아웃을 구분해 안내.
   - **`대기열 동기화`**(`#sb-sync`): 대기열 일괄 전송 + 공유 DB의 화장실·리뷰 다시 읽어 반영. 연결 전에 필드가 채워져 있으면 연결 테스트부터 시작.
-  - **`연결 해제(내 기기 모드로)`**(`#sb-disconnect`): 설정 제거·공유 데이터 제거·로컬 모드 복귀.
+  - **`연결 해제(내 기기 모드로)`**(`#sb-disconnect`): 설정 제거·`cleanloo_supabase_disconnected_v1='1'` 저장·공유 데이터 제거·로컬 모드 복귀(새로고침 후에도 유지, 재연결 저장 시 플래그 삭제).
   - **실패 시 로컬 보관 대기열(Offline/Sync Queue)**: 공유 모드에서 리뷰(`toilet_reviews` POST)·제보(`toilets` POST, `resolution=merge-duplicates`) 전송이 실패·타임아웃하면 `localStorage.cleanloo_sync_queue_v1`에 안전 보관 → 배지 옆 `대기 N건` 칩 + 설정창 `로컬 대기열 N건` → 다음 연결/동기화 버튼에서 일괄 전송·반영. 로컬 저장은 그대로 유지되어 리뷰·제보를 잃지 않음.
-  - **SQL 스키마 + RLS 공개 정책**(`#sb-sql`, `[SQL 복사]`): `public.toilets`, `public.toilet_reviews` 생성 + `enable row level security` + `toilets_public_read/insert/update`, `reviews_public_read/insert` 정책(`drop policy if exists` 후 재생성이라 재실행 안전). 3단계 초간단 안내 + 안전 안내.
+  - **SQL 스키마 + RLS 공개 정책**(`#sb-sql`, `[SQL 복사]`): `public.toilets`, `public.toilet_reviews` 생성 + `enable row level security` + `toilets_public_read/insert/update`, `reviews_public_read/insert` 정책(`drop policy if exists` 후 재생성이라 재실행 안전) + `anon` grant 4줄(`grant usage on schema public`, `grant select, insert, update on public.toilets`, `grant select, insert on public.toilet_reviews`, `grant usage, select on all sequences in schema public`). 3단계 초간단 안내 + 안전 안내.
   - 연결 시 `toilets`·`toilet_reviews`를 읽어 다른 사용자의 제보·리뷰를 목록·평균 별점에 반영(내 리뷰는 `client_id`로 중복 제외).
-- **기본 상태(설정 없음)에서는 외부 요청 0** — 모드 배지 `내 기기 저장 모드`, 리뷰·제보는 기존처럼 이 기기에만 저장.
+- **기본 상태 = 실시간 공유 모드** — 첫 진입 시 기본 Supabase 프로젝트로 연결되어 배지 `실시간 공유 모드`, 리뷰·제보는 공유 DB에 저장·공유. 연결을 해제하면 배지 `내 기기 저장 모드`로 돌아가고 외부 Supabase 요청은 0.
 
 ### ② 데이터 대폭 확충 — 전국 181곳 · 12개 권역 · 서울 25개 자치구 전 지역
 - **서울 25개 자치구 103곳**: 중구(12)·종로(5)·용산(5)·강남(9)·서초(5)·송파(3)·강동(3)·마포(5)·서대문(4)·은평(4)·성동(3)·광진(3)·동대문(3)·중랑(3)·성북(3)·강북(3)·도봉(3)·노원(3)·영등포(6)·양천(3)·강서(3)·구로(3)·금천(3)·동작(3)·관악(3) — 백화점·쇼핑몰·호텔·구청·도서관·공원·주요 역사 화장실.
@@ -49,7 +51,7 @@
 
 ### ⑤ 제보·즐겨찾기 탭
 - 즐겨찾기 목록(스냅샷), 새 화장실 제보(이름·위치 힌트·별점·현장 체크리스트 8항목·한줄평), 내 제보 목록·삭제, JSON 백업·불러오기·전체 초기화(언어 유지, 공유 DB 설정·대기열·검색·반경도 초기화).
-- localStorage 키: `cleanloo_favs_v1`, `cleanloo_reviews_v1`, `cleanloo_user_toilets_v1`, `cleanloo_senior_v1`, `cleanloo_ads_v1`, `cleanloo_lang_v1`, `cleanloo_supabase_v1`, `cleanloo_sync_queue_v1`.
+- localStorage 키: `cleanloo_favs_v1`, `cleanloo_reviews_v1`, `cleanloo_user_toilets_v1`, `cleanloo_senior_v1`, `cleanloo_ads_v1`, `cleanloo_lang_v1`, `cleanloo_supabase_v1`, `cleanloo_supabase_disconnected_v1`, `cleanloo_sync_queue_v1`.
 
 ### ⑥ 가이드·근거 탭
 - AdSense 배너 슬롯 1곳(기본 데모, 외부 요청 0), 사용 방법 4단계, 데이터 출처(공공데이터포털 15012892 · **행정안전부 표준데이터 약 5.2만 곳/CSV 확장** · OpenStreetMap Overpass · 내장 정선 DB), 참고 오픈소스 5곳, 논문 4편, 해외 사업체 비교표, 무료 지도·광고·제휴 모델, **광고·수익 설정**(`#ads-settings`), **Supabase 실시간 공유 DB 설정**(`#sb-settings`).
@@ -93,8 +95,8 @@ python3 build.py --deploy   # index.html·단독 HTML·배포 저장소 복사
 - sw 캐시: `clean-toilet-rank-v3`
 
 ## 6. 알려진 한계
-- 청결 별점·평가 수는 공식 실측이 아닌 **초기 시드(예시)** 값이며 화면에 그렇게 표시합니다. 기본 상태에서는 사용자 리뷰·별점이 이 기기에만 저장됩니다(Supabase 공유 DB를 연결하면 선택적으로 공유).
+- 청결 별점·평가 수는 공식 실측이 아닌 **초기 시드(예시)** 값이며 화면에 그렇게 표시합니다. 사용자 리뷰·별점은 기본 실시간 공유 모드에서 공유 DB에 저장·공유되고, 연결을 해제하면 이 기기에만 저장됩니다.
 - 실시간 검색은 OpenStreetMap Overpass API 공개 서버를 쓰므로 일시적으로 느리거나 막힐 수 있고, 이때 내장 정선 DB로 자동 폴백합니다. 5km 검색은 결과가 많아 최대 300곳까지만 표시합니다.
-- Supabase 공유 DB는 사용자가 자기 무료 프로젝트를 연결했을 때만 동작하며, anon 키는 공개 키이므로 RLS 정책으로 읽기·쓰기 범위를 제한하는 구조입니다. 실제 운영에서는 스팸 방지(rate limit·captcha 등)를 별도로 두는 것이 좋습니다.
+- Supabase 공유 DB는 기본 제공 프로젝트로 자동 연결되고, 사용자가 다른 무료 프로젝트로 바꾸거나 연결을 해제할 수 있습니다. `sb_publishable_…` 키는 공개 키이므로 RLS 정책으로 읽기·쓰기 범위를 제한하는 구조입니다. 실제 운영에서는 스팸 방지(rate limit·captcha 등)를 별도로 두는 것이 좋습니다.
 - 외국어 모드에서도 카카오맵·네이버지도 링크는 한국어 지도 서비스라 검색어에 원래 한국어 이름을 씁니다.
 - AdSense는 게시자 ID와 슬롯 ID를 저장했을 때만 스크립트를 불러옵니다.
