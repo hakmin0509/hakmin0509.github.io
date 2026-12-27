@@ -1,11 +1,11 @@
-# 깨끗한 화장실 랭킹 (CleanLoo)
+# 클린루 (CleanLoo) · 깨끗한 화장실 지도
 
 내 주변 공중화장실을 **청결 별점(5.0 만점)·거리순**으로 비교하고, 비데·기저귀교환대·장애인칸·24시간 개방 등 6종 필터로 걸러 **Google Maps·카카오맵·네이버지도로 바로 길찾기**하는 무료 웹앱(PWA)입니다. v1.2는 **프리미엄 UI**, **서울 25개 자치구 전 지역 + 전국 181곳 정선 데이터**, **전국 공공데이터 23,895곳 실시간 연결(주변 5km·전국 검색)**, **구·동·역·장소명 실시간 검색**, **1·2·5km OSM 실시간 검색**, **Supabase 실시간 공유 DB(선택)**, **한국어(KO)·영어(EN)·일본어(JP)·중국어 간체(CN) 4개 국어**를 담았습니다.
 
 - **라이브 앱**: https://hakmin0509.github.io/clean-toilet-rank/
 - **소개 페이지**: https://hakmin0509.github.io/clean-toilet-rank/intro.html
 - **앱 허브**: https://hakmin0509.github.io/apps/ (유틸/게임 카테고리. 카드 설명 `v1.2 · 서울 25개 자치구·전국 181곳·4개 국어`)
-- **PC용 단독 HTML**: `/workspace/downloads/깨끗한_화장실_랭킹.html` (더블클릭해 `file://`로 열림, manifest·서비스워커 없음, 아이콘 인라인 data URI, 4개 국어·181곳 포함)
+- **PC용 단독 HTML**: `/workspace/downloads/클린루_깨끗한_화장실_지도.html` (더블클릭해 `file://`로 열림, manifest·서비스워커 없음, 아이콘 인라인 data URI, 4개 국어·181곳 포함)
 - **소스 폴더**: `/workspace/projects/clean-toilet-rank/` → 배포 저장소 `clean-toilet-rank/`
 - **피클 미니앱 등록 없음** (2026-12-26 이후 새 앱은 미니앱 제외)
 
