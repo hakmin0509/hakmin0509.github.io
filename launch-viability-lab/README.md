@@ -7,7 +7,7 @@
 - **앱 허브**: https://hakmin0509.github.io/apps/ (사업 카테고리. DOM 재집계 전체 57·사업 10)
 - **PC용 단독 HTML**: `/workspace/downloads/사업_냉정_검증_스튜디오.html` (더블클릭해 `file://`로 열림, manifest·서비스워커 없음, 아이콘 인라인 data URI)
 - **소스 폴더**: `/workspace/projects/launch-viability-lab/` → 배포 저장소 `launch-viability-lab/`
-- **커밋**: `980693a` (v1.1 AI 자동 채점·허브 카드 v1.1·검수 스크립트), `5227bb3`·`0eacf72` (v1.0 최초 배포)
+- **커밋**: `980693a` (v1.1 AI 자동 채점·허브 카드 v1.1·검수 스크립트), `fb2a95b` (README·소개/라이브 스크린샷·검수 로그), `5227bb3`·`0eacf72` (v1.0 최초 배포)
 
 ---
 
