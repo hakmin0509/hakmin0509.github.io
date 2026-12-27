@@ -1,102 +1,100 @@
 # 깨끗한 화장실 랭킹 (CleanLoo)
 
-내 주변 공중화장실을 **청결 별점(5.0 만점)·거리순**으로 비교하고, 비데·기저귀교환대·장애인칸·24시간 개방 등 6종 필터로 걸러 **Google Maps·카카오맵·네이버지도로 바로 길찾기**하는 무료 웹앱(PWA)입니다. v1.1은 **한국어(KO)·영어(EN)·일본어(JP)·중국어 간체(CN) 4개 국어**를 지원합니다 — 브라우저 언어를 자동 감지하고, 상단 언어 버튼(`KO · EN · JP · CN`)으로 언제든 바꿀 수 있습니다. v1.0의 오픈소스 5곳·해외 논문 4편·해외 사업체 비교 가이드, 비침습적 광고 슬롯 2곳(제휴 카드 1곳 + AdSense 배너 1곳)과 광고·수익 설정 패널은 그대로입니다.
+내 주변 공중화장실을 **청결 별점(5.0 만점)·거리순**으로 비교하고, 비데·기저귀교환대·장애인칸·24시간 개방 등 6종 필터로 걸러 **Google Maps·카카오맵·네이버지도로 바로 길찾기**하는 무료 웹앱(PWA)입니다. v1.2는 **프리미엄 UI**, **서울 25개 자치구 전 지역 + 전국 181곳 정선 데이터**, **구·동·역·장소명 실시간 검색**, **1·2·5km OSM 실시간 검색**, **Supabase 실시간 공유 DB(선택)**, **한국어(KO)·영어(EN)·일본어(JP)·중국어 간체(CN) 4개 국어**를 담았습니다.
 
 - **라이브 앱**: https://hakmin0509.github.io/clean-toilet-rank/
 - **소개 페이지**: https://hakmin0509.github.io/clean-toilet-rank/intro.html
-- **앱 허브**: https://hakmin0509.github.io/apps/ (유틸/게임 카테고리. 카드 설명 `v1.1 · 한·영·일·중 4개 국어 지원`)
-- **PC용 단독 HTML**: `/workspace/downloads/깨끗한_화장실_랭킹.html` (더블클릭해 `file://`로 열림, manifest·서비스워커 없음, 아이콘 인라인 data URI, 4개 국어 포함)
+- **앱 허브**: https://hakmin0509.github.io/apps/ (유틸/게임 카테고리. 카드 설명 `v1.2 · 서울 25개 자치구·전국 181곳·4개 국어`)
+- **PC용 단독 HTML**: `/workspace/downloads/깨끗한_화장실_랭킹.html` (더블클릭해 `file://`로 열림, manifest·서비스워커 없음, 아이콘 인라인 data URI, 4개 국어·181곳 포함)
 - **소스 폴더**: `/workspace/projects/clean-toilet-rank/` → 배포 저장소 `clean-toilet-rank/`
 - **피클 미니앱 등록 없음** (2026-12-26 이후 새 앱은 미니앱 제외)
 
 ---
 
-## 1. 핵심 기능
+## 1. v1.2 핵심 기능
 
-### ⓪ 4개 국어 (v1.1)
-- **브라우저 언어 자동 감지**: 처음 접속할 때 `navigator.language`가 `en*` → 영어, `ja*` → 일본어, `zh*`(간체·번체) → 중국어 간체, 그 외 → 한국어. 사용자가 상단 언어 토글을 누르면 `localStorage.cleanloo_lang_v1`에 저장되어 다음부터는 저장값이 우선합니다.
-- **상단 언어 전환 `KO · EN · JP · CN`**: 각 버튼 44px 이상 터치 타깃. 1024px+에서는 상단 탭 오른쪽 한 줄, 600px 미만(폰)에서는 헤더 두 번째 줄 전체 너비 4등분으로 놓여 가로 넘침이 없습니다.
-- **화면 전체 번역**: 상단·하단 탭 4개, 패널 제목·설명, 지역 프리셋 4곳(이름·짧은 이름·설명), 실시간 검색 버튼·상태 배너·폴백 문구, 정렬 2종·필터 6종, 화장실 카드(이름·위치·시설 배지 있음/없음·운영시간·도보 분·요금·출처·리뷰 폼·버튼·aria-label), 지도 탭(반경·범례·핀 라벨·요약 카드), 제보·즐겨찾기 탭(폼 라벨·플레이스홀더·체크리스트 8항목·내 제보·백업·초기화 확인), 가이드·근거 탭 6개 블록과 광고·수익 설정·AdSense 데모·제휴 카드, 토스트·폼 검증 오류·상태 메시지까지 모두 해당 언어로 바뀝니다.
-- **데이터 번역 사전** (`src/i18n.js`): 내장 화장실 44곳의 이름·위치·메모, 지역 4곳, 출처 표기, OSM 실시간 기본 문구(미평가·이름 미등록·24시간 개방·유료 등)를 영어·일본어·중국어로 제공합니다. 사용자가 직접 제보한 이름·한줄평은 입력한 그대로 보여 줍니다.
-- **길찾기 링크**: 한국어에서는 카카오맵 길찾기 + 네이버지도. 영어·일본어·중국어에서는 **Google Maps 길찾기**(`https://www.google.com/maps/dir/?api=1&destination=위도,경도`)를 첫 버튼으로 함께 제공하고, **Kakao Map·Naver Map** 버튼도 유지합니다(검색 주소에는 원래 한국어 이름을 사용해 길찾기가 깨지지 않음). 지도 탭의 `지도 앱에서 열기`도 외국어에서는 Google Maps로 연결됩니다.
-- `<html lang>`·문서 제목·meta description이 언어에 맞게 바뀝니다. `전체 초기화`는 즐겨찾기·리뷰·제보·설정만 지우고 선택한 언어는 유지합니다.
+### ⓪ 프리미엄 UI (라이트 고정)
+- **딥 미드나잇 틸/에메랄드 + 웜 스노우 오프화이트**(`#0A1F1C` 잉크, `#0C5C55` 프라이머리, `#F4F6F2` 배경), 미세한 1px 보더 + **2단 소프트 섀도**(`0 1px 2px` + `0 8~12px 20~26px -12~-14px`)로 카드 깊이감.
+- **상단 정리**: 반투명 블러 앱바, 딥 에메랄드 그라디언트 브랜드 타일, 캡슐형 상단 탭·언어 전환(`KO·EN·JP·CN`), 그 아래 얇은 **모드 스트립**(`내 기기 저장 모드` / `실시간 공유 모드` 배지 + 대기열 칩 + `공유 DB 설정` 링크).
+- **1·2·3위 카드**: 골드·실버·브론즈 **순위 메달 원형 뱃지** + 카드 테두리와 섀도 강조(`.is-top1/2/3`, `.t-rank.is-gold/is-silver/is-bronze`).
+- **우측 청결도 미니 프로그레스 바**: 별점 옆에 `청결도 %` 바(`.score-bar`, 4.5+는 골드 톤, 미평가 카드는 없음), `role="img"` + `aria-label`.
+- **시설 태그·정보 위계**: 시설 배지(있음: 민트 틴트 + 보더 / 없음: 뉴트럴), 운영시간·도보·거리·요금·출처는 소프트 패널(`.t-meta`)로 묶고, 길찾기 첫 버튼은 딥 에메랄드 채움으로 가장 눈에 띄게, 리뷰·즐겨찾기는 차분한 외곽선으로 위계 정리. 터치 타깃 44px 유지, 라이트 고정(`color-scheme: light`, 다크 미디어쿼리 없음).
 
-### ① 주변·랭킹 탭
-- **원클릭 지역 프리셋 4종**: 군포·산본역 / 서울 명동·을지로 / 서울 강남역·역삼 / 부산 해운대·서면 (내장 정선 DB: 각 지역 10~13곳, 합계 44곳)
-- **내 위치 주변 실시간 검색**: 브라우저 Geolocation → OpenStreetMap Overpass API(`amenity=toilets`, 반경 1.5km, 무료) 호출. 실패·차단·오프라인·위치 거부 시 **내장 정선 DB 폴백** + 상태 배너 안내, `실시간 다시 조회` 버튼.
-- **정렬 2종**: 청결도(별점)순 / 거리순 — 하버사인 거리(m)와 도보 시간(80m/분) 계산
-- **필터 칩 6종**: 전체 · 청결 4.5+ · 비데 · 기저귀교환대 · 장애인칸 · 24시간 개방 (아이콘은 인라인 SVG)
-- **시니어 큰 글씨 모드(`가+`/`A+`/`あ+`/`字+`)**: 상단 토글, `body.senior`로 글씨·버튼·칩 확대(localStorage 유지), 44px 이상 터치 타깃
-- **화장실 카드**: 순위 배지, 청결 별점(`4.7/5` + 별 5개 + 평가 수·초기 시드 표기, OSM 미평가는 `미평가`/`Unrated`/`未評価`/`未评分`), 시설 배지(비데·기저귀교환대·유모차·비상벨·장애인칸 + 있음/없음), 개방시간·24시간 배지, 도보 분·거리·요금·출처, **길찾기 버튼**(한국어: 카카오맵 길찾기·네이버지도 / 외국어: Google Maps 길찾기·Kakao Map·Naver Map), **리뷰·별점 남기기**(인라인 폼, 별점 라디오 1~5 + 한줄평), **즐겨찾기(저장)** 토글
-- **제휴·광고 카드 1곳**: 목록 세 번째 카드 뒤에 삽입. `제휴·광고` 라벨, 위생용품(휴대용 비데·물티슈·손소독제) 슬롯. 제휴 URL이 저장돼 있으면 `rel="sponsored"` 링크, 없으면 설정 패널로 안내(외부 요청 0).
+### ① Supabase 실시간 공유 DB (선택 · 기본 외부 요청 0)
+- 가이드·근거 탭 맨 아래 **`#sb-settings` — Supabase 실시간 공유 DB 설정**:
+  - `Project URL`(`https://xxxx.supabase.co`만 허용) · `anon public key`(`eyJ…` JWT 또는 `sb_publishable_…`) 입력.
+  - **`service_role`·`secret` 키 자동 차단**: 입력 즉시(문자열에 `service_role` 포함, `sb_secret_…`, JWT payload의 `role`이 `service_role`/`anon`이 아닌 경우 모두) 경고 표시 + `aria-invalid` + 저장·네트워크 요청 차단. anon 공개 키만 허용.
+  - **`연결 테스트 및 저장`**(`GET /rest/v1/toilets?select=id&limit=1` + `apikey`/`Authorization` 헤더) 성공 시에만 `localStorage.cleanloo_supabase_v1` 저장·**실시간 공유 모드** 전환. 401/403(키 거부), 404·PGRST205(테이블 없음 → SQL 먼저 실행 안내), 네트워크·타임아웃을 구분해 안내.
+  - **`대기열 동기화`**(`#sb-sync`): 대기열 일괄 전송 + 공유 DB의 화장실·리뷰 다시 읽어 반영. 연결 전에 필드가 채워져 있으면 연결 테스트부터 시작.
+  - **`연결 해제(내 기기 모드로)`**(`#sb-disconnect`): 설정 제거·공유 데이터 제거·로컬 모드 복귀.
+  - **실패 시 로컬 보관 대기열(Offline/Sync Queue)**: 공유 모드에서 리뷰(`toilet_reviews` POST)·제보(`toilets` POST, `resolution=merge-duplicates`) 전송이 실패·타임아웃하면 `localStorage.cleanloo_sync_queue_v1`에 안전 보관 → 배지 옆 `대기 N건` 칩 + 설정창 `로컬 대기열 N건` → 다음 연결/동기화 버튼에서 일괄 전송·반영. 로컬 저장은 그대로 유지되어 리뷰·제보를 잃지 않음.
+  - **SQL 스키마 + RLS 공개 정책**(`#sb-sql`, `[SQL 복사]`): `public.toilets`, `public.toilet_reviews` 생성 + `enable row level security` + `toilets_public_read/insert/update`, `reviews_public_read/insert` 정책(`drop policy if exists` 후 재생성이라 재실행 안전). 3단계 초간단 안내 + 안전 안내.
+  - 연결 시 `toilets`·`toilet_reviews`를 읽어 다른 사용자의 제보·리뷰를 목록·평균 별점에 반영(내 리뷰는 `client_id`로 중복 제외).
+- **기본 상태(설정 없음)에서는 외부 요청 0** — 모드 배지 `내 기기 저장 모드`, 리뷰·제보는 기존처럼 이 기기에만 저장.
 
-### ② 지도 뷰 탭
-- 외부 지도 SDK·CDN 없이 **자체 SVG 거리 원(동심원 3개 + 십자선) + HTML 좌표 핀**으로 그리는 인터랙티브 지도. 좌표를 화면 픽셀로 정확히 투영, 가까운 핀은 원형으로 자동 비켜 배치.
-- 반경 4단계(500m / 1km / 2km / 5km), 목록 정렬·필터 그대로 반영, 핀 탭 시 하단 요약 카드(별점·배지·도보 거리·길찾기·목록에서 보기·즐겨찾기), `지도 앱에서 열기`(한국어: 카카오맵 / 외국어: Google Maps), 범례, 빈 반경 안내.
+### ② 데이터 대폭 확충 — 전국 181곳 · 12개 권역 · 서울 25개 자치구 전 지역
+- **서울 25개 자치구 103곳**: 중구(12)·종로(5)·용산(5)·강남(9)·서초(5)·송파(3)·강동(3)·마포(5)·서대문(4)·은평(4)·성동(3)·광진(3)·동대문(3)·중랑(3)·성북(3)·강북(3)·도봉(3)·노원(3)·영등포(6)·양천(3)·강서(3)·구로(3)·금천(3)·동작(3)·관악(3) — 백화점·쇼핑몰·호텔·구청·도서관·공원·주요 역사 화장실.
+- **비서울 78곳**: 군포·산본 13, 부산 해운대·서면 13, 판교·분당 13, 수원·광교 13, 인천·송도 13, 제주 13.
+- **권역 프리셋 12곳**: `서울 전체`, `도심 중구·종로·용산`, `강남·서초·송파·강동`, `마포·서대문·은평`, `성동·광진·동대문·노원`, `영등포·강서·구로·관악`, `군포·산본역`, `해운대·서면`, `판교·분당`, `수원·광교`, `인천·송도`, `제주`.
+- **실시간 텍스트 검색**(`#place-search`): 구·동·역·장소명으로 입력 즉시 필터(한글·영어·일본어·중국어 표기 모두 매칭, 공백으로 여러 단어 AND 검색). 현재 프리셋 밖 권역까지 전체 DB에서 찾고 `‘송파’ 검색 결과 3곳 · 전체 권역에서 찾음` 안내 + 지우기 버튼. 프리셋을 누르면 검색이 초기화됩니다.
+- **공공데이터 안내**: 가이드 데이터 출처에 **행정안전부 전국 공중화장실 표준데이터(약 5.2만 곳, 공공데이터포털 15012892)** 항목 추가 — 같은 항목 구조의 CSV를 `data.js` 형식으로 바꿔 전국 확장하는 구조 설명.
+- **4개 국어 데이터 번역**: 181곳의 이름·위치·메모, 12개 권역 이름·짧은 이름·설명, 출처 표기를 KO·EN·JP·CN으로 빠짐없이 제공(외국어 모드에서 한글 잔존 0).
 
-### ③ 제보·즐겨찾기 탭
-- **즐겨찾기 목록**: 저장 시점 스냅샷(localStorage `cleanloo_favs_v1`), 현재 기준 위치에서 거리 재계산, 길찾기·빼기. 언어를 바꾸면 내장 화장실 이름·위치가 해당 언어로 보입니다.
-- **새 깨끗한 화장실 제보**: 이름(필수)·위치 힌트·청결 별점(1~5)·**현장 체크리스트**(변기·세면대 청결, 잠금장치·조명 정상, 손씻기 용품, 비데, 기저귀교환대, 장애인칸, 24시간 개방, 비상벨 — Swayne et al. 2023·Kuhlmann et al. 2025 항목 적용)·한줄평 → 현재 지역 중심 좌표에 저장, 목록에 `내 제보` 배지로 표시. 내가 제보한 화장실 목록·삭제.
-- **백업**: JSON 내보내기(`cleanloo-backup-YYYYMMDD.json`) / 불러오기(형식 검증·오류 안내) / 전체 초기화(2단계 확인).
-- localStorage 키: `cleanloo_favs_v1`, `cleanloo_reviews_v1`, `cleanloo_user_toilets_v1`, `cleanloo_senior_v1`, `cleanloo_ads_v1`, `cleanloo_lang_v1`.
+### ③ 주변·랭킹 탭
+- **1·2·5km OSM 실시간 검색**: 반경 선택 버튼(`data-osm-radius`, 기본 2km) → Overpass API `around:1000/2000/5000`. 실시간 데이터가 있을 때 반경을 바꾸면 바로 다시 조회. 조회 실패·위치 거부 시 내장 정선 DB 폴백 + 상태 배너 안내(반경 표시 포함), 최대 300곳 표시.
+- 정렬 2종(청결도순·거리순), 필터 6종(전체·청결 4.5+·비데·기저귀교환대·장애인칸·24시간 개방), 시니어 큰 글씨 모드(가+/A+/あ+/字+), 화장실 카드(순위 메달·별점·프로그레스 바·시설 배지·도보 분·요금·출처·길찾기·리뷰 폼·즐겨찾기), 제휴·광고 카드 1곳(세 번째 카드 뒤).
 
-### ④ 가이드·근거 탭
-- **AdSense 배너 슬롯 1곳**(탭 상단): 기본은 깔끔한 안내 데모 배너, 외부 스크립트 로드 0.
-- 사용 방법 4단계, 데이터 출처(공공데이터포털 **15012892** 전국공중화장실표준데이터, OpenStreetMap Overpass API `amenity=toilets`, 내장 정선 DB와 초기 시드 별점 고지) — 4개 국어 번역.
-- **참고 오픈소스 5곳**(링크·역할·태그): `yuneunmi814-cmyk/oh-my-toilet`, `mineco-de/Loocator`, `public-convenience-ltd/toiletmap`, `woheller69/lavatories`, `Gantal01/Toilet-finder`
-- **논문 4편**(링크·적용 내용): Swayne et al. (2023) `PMC10343041`, Kuhlmann et al. (2025) `10.1016/j.healthplace.2025.103584`, Bichard & Ramster (2012) `10.1680/muen.12.00017`, Bihade et al. (2025) `10.55041/ijsrem53603`
-- **해외 사업체 비교 표**: Flush / Good2Go / Looques / CleanLoo(한국형)
-- 무료 지도·광고·제휴 수익 모델·신뢰 원칙
+### ④ 지도 뷰 탭
+- 외부 지도 SDK 없이 자체 SVG 거리 원 + HTML 좌표 핀. 반경 500m/1km/2km/5km, 목록 정렬·필터·검색 반영, 핀 탭 요약 카드, `지도 앱에서 열기`(한국어 카카오맵 / 외국어 Google Maps).
 
-### ⑤ 📢 광고·수익 설정 (가이드 탭 하단, `#ads-settings`)
-- 입력: **AdSense 게시자 ID**(`ca-pub-` + 숫자 16자리 검증), **광고 슬롯 ID**(숫자 6~12자리), **제휴 링크 URL**(http/https 검증). `설정 저장` / `광고 설정 초기화`.
-- 저장 규칙: `localStorage.cleanloo_ads_v1`. 형식이 틀리면 문제와 고칠 방법을 `#ads-status`에 표시하고 저장하지 않음.
-- 활성화: **유효한 게시자 ID+슬롯 ID가 저장됐을 때만** `#adsense-slot`이 `<ins class="adsbygoogle" data-ad-client data-ad-slot>`로 바뀌고 AdSense 스크립트를 그때 불러옵니다. 기본·초기화 상태에서는 외부 광고 요청이 전혀 없습니다.
-- 제휴 URL 저장 시 목록의 `제휴·광고` 카드 CTA가 그 링크(`target="_blank" rel="noopener sponsored"`)로 바뀝니다.
+### ⑤ 제보·즐겨찾기 탭
+- 즐겨찾기 목록(스냅샷), 새 화장실 제보(이름·위치 힌트·별점·현장 체크리스트 8항목·한줄평), 내 제보 목록·삭제, JSON 백업·불러오기·전체 초기화(언어 유지, 공유 DB 설정·대기열·검색·반경도 초기화).
+- localStorage 키: `cleanloo_favs_v1`, `cleanloo_reviews_v1`, `cleanloo_user_toilets_v1`, `cleanloo_senior_v1`, `cleanloo_ads_v1`, `cleanloo_lang_v1`, `cleanloo_supabase_v1`, `cleanloo_sync_queue_v1`.
+
+### ⑥ 가이드·근거 탭
+- AdSense 배너 슬롯 1곳(기본 데모, 외부 요청 0), 사용 방법 4단계, 데이터 출처(공공데이터포털 15012892 · **행정안전부 표준데이터 약 5.2만 곳/CSV 확장** · OpenStreetMap Overpass · 내장 정선 DB), 참고 오픈소스 5곳, 논문 4편, 해외 사업체 비교표, 무료 지도·광고·제휴 모델, **광고·수익 설정**(`#ads-settings`), **Supabase 실시간 공유 DB 설정**(`#sb-settings`).
+
+### ⑦ 4개 국어
+- 브라우저 언어 자동 감지(en/ja/zh/그 외 ko) + 상단 `KO·EN·JP·CN` 전환(`localStorage.cleanloo_lang_v1` 우선). 모드 배지·검색창·반경 버튼·Supabase 설정·SQL 안내 문구·오류 메시지·토스트까지 전부 번역. 외국어에서는 Google Maps 길찾기를 첫 버튼으로 제공하고 Kakao·Naver도 유지.
 
 ---
 
 ## 2. 디자인·품질
-- `work/design-skills/DESIGN_GUIDE.md` 준수: 클린 블루/민트(`#0284C7` / `#0D9488` / `#F8FAFC`), **라이트 모드 고정**(`color-scheme: light`, 다크 미디어쿼리 없음), 터치 타깃 44px 이상(언어 버튼 포함), 가로 넘침 0(320~1440 × 4개 국어 × 4탭), `prefers-reduced-motion` 대체, 포커스 링, 랜드마크·`aria-*`·탭 키보드 이동(←/→/Home/End).
-- 모바일 390px: 1열 카드 + **하단 고정 탭 바**(58px + safe-area), 헤더는 2행(브랜드·큰 글씨 / 언어 전환 4등분). 1024px+: **상단 탭** + 최대 **2열** 그리드, 1200px+: 브랜드 부제·소개 링크 표시.
-- 외국어는 `word-break: normal`로 두어 긴 일본어·중국어 문장과 320px에서도 버튼·칩·안내문이 줄바꿈으로 맞춰집니다. 지역 프리셋 라벨은 줄바꿈 허용.
-- 폰트: 시스템 한글 폰트 스택(Pretendard → Apple SD Gothic Neo → Noto Sans KR → Malgun Gothic), 일본어·중국어는 시스템 폰트로 자연스럽게 폴백.
-- `impeccable detect --json`: `index.html` **0건**, `intro.html` **0건**, 프로젝트 폴더 **0건** (`assets/test/detect-*.json`).
+- `work/design-skills/DESIGN_GUIDE.md` 준수: 라이트 모드 고정, 터치 타깃 44px 이상(언어·탭·칩·프리셋·반경·검색 지우기·모드 링크·Supabase 버튼 포함), 가로 넘침 0(320~1440 × 4개 국어 × 4탭), `prefers-reduced-motion` 대체, 포커스 링, 랜드마크·`aria-*`·탭 키보드 이동(←/→/Home/End).
+- 모바일 390px: 1열 카드 + 하단 고정 탭 바, 헤더 2행(브랜드·큰 글씨 / 언어 전환 4등분) + 모드 스트립. 프리셋은 2열(폰) → 3열(768+) → 4열(1024+). 1024px+: 상단 탭 + 최대 2열 카드 그리드.
+- `impeccable detect --json`: 로컬 `index.html`(1440·390) **0건**, `intro.html` **0건** (`assets/test/detect-*.json`).
 
 ## 3. 파일 구조
 ```
 projects/clean-toilet-rank/
-  src/head.html      # <head> + 전체 CSS (라이트 고정, 반응형, 언어 전환, 시니어 모드)
-  src/body.html      # 4개 탭 패널 + 상·하단 탭 바 + 언어 토글 + 광고·수익 설정 폼 + 가이드 정적 콘텐츠(data-i18n)
-  src/data.js        # 내장 정선 DB (지역 4곳·화장실 44곳, 한국어 원본)
-  src/i18n.js        # 4개 국어 사전(ko·en·ja·zh) — UI 문구·가이드 6블록 HTML·지역/화장실 44곳/출처 번역
-  src/app.js         # 상태·localStorage·언어 감지/전환·필터/정렬·리뷰·제보·지도 SVG·Overpass·광고 설정
+  src/head.html      # <head> + 전체 CSS (프리미엄 팔레트·2단 섀도·반응형·시니어)
+  src/body.html      # 헤더 모드 스트립 + 4개 탭 패널 + 검색·반경 + 광고·Supabase 설정 + 가이드 정적 콘텐츠
+  src/data.js        # 내장 정선 DB (권역 12곳·화장실 181곳, 한국어 원본 + district)
+  src/i18n.js        # 4개 국어 사전(ko·en·ja·zh) — UI·가이드 HTML·권역 12곳·화장실 181곳 번역
+  src/app.js         # 상태·localStorage·4개 국어·검색·필터/정렬·리뷰·제보·지도 SVG·Overpass(1/2/5km)·광고 설정·Supabase 공유 DB/대기열
   build.py           # index.html + PC 단독 HTML + --deploy
-  make-icons.py      # PWA 아이콘 생성 (192/512/maskable)
+  make-icons.py      # PWA 아이콘 생성
   manifest.json  sw.js  icons/  intro.html  README.md
-  assets/intro/      # 소개 페이지용 앱 화면 10장
-  assets/live/       # 라이브 검수 스크린샷 (live-desktop-1440, live-mobile-390, live-intro-1440 + 4개 국어 모바일·EN 데스크톱 등)
-  assets/test/       # impeccable detect 결과
+  assets/intro/  assets/live/  assets/test/
 ```
 
 ## 4. 빌드·배포
 ```bash
 cd /workspace/projects/clean-toilet-rank
-python3 make-icons.py      # 아이콘 재생성(필요 시)
-python3 build.py --deploy  # index.html·단독 HTML·배포 저장소 복사
+python3 build.py --deploy   # index.html·단독 HTML·배포 저장소 복사
 ```
 
-## 5. 검수 기록 (2026-12-27, v1.1)
-- **로컬 Playwright: 325/325 통과** — v1.0 회귀(프리셋 4·카드·스폰서 3번째 카드 뒤·필터 6·정렬 2·리뷰 저장/평가 갱신·즐겨찾기·제보 추가/삭제·지도 핀·가이드 링크·광고 검증·시니어) + v1.1(4개 국어 전환 시 탭·제목·프리셋·필터·카드 이름·배지·도보·길찾기·지도·제보 폼·가이드 블록·광고 설정·토스트·aria-label 번역, 외국어 카드 한글 잔존 0, Google Maps 길찾기 URL 좌표 확인, `localStorage` 저장·새로고침 유지, 저장 언어가 브라우저 언어보다 우선, fav/review 언어 전환에도 유지, 리셋 시 언어 유지) + 자동 감지(en-US·en-GB→en, ja-JP→ja, zh-CN·zh-TW→zh, fr-FR·de-DE→ko) + EN/JA 실시간 검색 메시지·빈 상태·폴백·위치 거부 폴백 + EN 광고 활성/언어 전환 + 4개 국어 × 5개 해상도(1440·1024·768·390·320) × 4탭 넘침 0 + 언어·탭·칩·프리셋 터치 타깃 44px.
-- **PC 단독 HTML(`file://`): 65/65 통과** — manifest·SW 없음, 아이콘 data URI, 4개 국어 포함·전환·자동 감지(en/ja), Google Maps 링크, 리뷰·즐겨찾기·제보·내보내기·지도·가이드·광고 검증, 4개 국어 × 5개 해상도 넘침 0, 외부 요청 0, 콘솔 에러 0.
-- **라이브 Playwright(GitHub Pages): 103/103 통과** — v1.1 배포 로드, SW 캐시 `clean-toilet-rank-v2`, KO/EN/JA/ZH 전환(카드·지도·가이드·제보·즐겨찾기 번역, EN Google Maps 링크), 모바일 390 4개 국어 × 4탭 넘침 0·터치 타깃 44px, 실제 Geolocation(서울 명동)+Overpass API 실시간 **53곳** 조회 성공, 자동 감지(en-US/ja-JP/zh-CN), 리뷰·즐겨찾기·제보 새로고침 유지, 소개 페이지(이미지 10장·링크·CTA), 허브 카드 v1.1 설명, 콘솔 에러 0·4xx/5xx 0·기본 외부 요청 0.
-- **`impeccable detect` 0건** — `index.html`, `intro.html`, 프로젝트 폴더 (`assets/test/detect-*.json`).
-- 스크린샷: `assets/live/live-desktop-1440.png`, `assets/live/live-mobile-390.png`, `assets/live/live-intro-1440.png` 갱신 (+ `live-desktop-1440-en`, `live-mobile-390-en/ja/zh`, `live-map-1440`, `live-guide-1440`, `live-mobile-map-390`, `live-mobile-report-390`, `live-mobile-guide-390`, `live-mobile-geo-390`, `live-hub-card-1440`)
-- sw 캐시: `clean-toilet-rank-v2`
-- 커밋: `e80020c` (v1.1 4개 국어 지원: i18n 사전·언어 토글·Google Maps 길찾기·sw v2·허브 카드), 라이브 스크린샷·README 갱신 커밋은 `git log` 참고
+## 5. 검수 기록 (2026-12-28, v1.2)
+- **로컬 Playwright: 379/379 통과** — v1.1 회귀(4개 국어 전환·자동 감지, 프리셋 전환, 정렬·필터, 리뷰 저장/평가 갱신(4.6·평가 53), 즐겨찾기, 제보 추가/삭제, 지도 핀(1km 9곳·5km 13곳), 가이드 링크·논문, 광고 검증, 시니어, 탭 키보드, 넘침 0·터치 44px) + 프리미엄 UI(배경 `rgb(244,246,242)`, 골드/실버/브론즈 메달+`is-top1/2/3`, 프로그레스 바 94%·is-high·aria, EN aria 일치) + 데이터(181곳·권역 12·서울 25개 자치구 각 3곳 이상·서울 전체 103·권역별 13~24) + 검색(송파 3·홍대입구 1·성수역·강남구·빈 결과·지우기·프리셋 초기화·전체 권역 검색) + OSM 반경(기본 2km `around:2000`, 5km 12곳·1km 2곳, 상태 문구 `5 km`) + Supabase(설정 위치·SQL 내용·클립보드 복사·빈 값/URL/키 형식 오류·`service_role` JWT·문자열·`sb_secret_`·role=authenticated 즉시 차단·테이블 없음 404·네트워크 실패·연결 성공·리뷰 POST 본문·제보 POST 본문·실패 대기열 2건·동기화 일괄 전송·연결 해제·해제 후 요청 0·재연결 시 대기열 자동 전송·새로고침 유지·전체 초기화·기본 상태 외부 요청 0) + `impeccable detect` 0건.
+- **PC 단독 HTML(`file://`): 133/133 통과** — manifest·SW 없음, 181곳·12권역, 서울 전체 103·검색 3, 프리미엄 메달/바, Supabase SQL·`service_role` 차단·SQL 복사·`file://`에서도 연결 테스트 성공(모의 fetch)·해제, 4개 국어·자동 감지, 4개 국어 × 5해상도 × 4탭 넘침 0, 외부 요청 0(모의 연결 제외), 콘솔 에러 0.
+- **라이브 Playwright(GitHub Pages)**: 아래 `assets/live` 스크린샷·README 검수 결과 참고.
+- **`impeccable detect` 0건** — index(1440·390), intro(1440).
+- 스크린샷: `assets/live/live-desktop-1440.png`, `assets/live/live-mobile-390.png`, `assets/live/live-guide-1440.png` 등.
+- sw 캐시: `clean-toilet-rank-v3`
 
 ## 6. 알려진 한계
-- 청결 별점·평가 수는 공식 실측이 아닌 **초기 시드(예시)** 값이며 화면에 그렇게 표시합니다. 사용자 리뷰·별점은 이 기기에만 저장됩니다(서버 없음).
-- 실시간 검색은 OpenStreetMap Overpass API 공개 서버를 쓰므로 일시적으로 느리거나 막힐 수 있고, 이때 내장 정선 DB로 자동 폴백합니다. OSM에 등록된 화장실 이름은 OSM에 적힌 언어 그대로 표시됩니다.
-- 외국어 모드에서도 카카오맵·네이버지도 링크는 한국어 지도 서비스라 검색어에 원래 한국어 이름을 씁니다. 외국어에서는 Google Maps 길찾기를 첫 버튼으로 제공합니다.
-- AdSense는 게시자 ID를 저장했을 때만 스크립트를 불러오며, 실제 광고 게재·수익 지급은 Google AdSense 계정 승인 뒤에 시작됩니다.
+- 청결 별점·평가 수는 공식 실측이 아닌 **초기 시드(예시)** 값이며 화면에 그렇게 표시합니다. 기본 상태에서는 사용자 리뷰·별점이 이 기기에만 저장됩니다(Supabase 공유 DB를 연결하면 선택적으로 공유).
+- 실시간 검색은 OpenStreetMap Overpass API 공개 서버를 쓰므로 일시적으로 느리거나 막힐 수 있고, 이때 내장 정선 DB로 자동 폴백합니다. 5km 검색은 결과가 많아 최대 300곳까지만 표시합니다.
+- Supabase 공유 DB는 사용자가 자기 무료 프로젝트를 연결했을 때만 동작하며, anon 키는 공개 키이므로 RLS 정책으로 읽기·쓰기 범위를 제한하는 구조입니다. 실제 운영에서는 스팸 방지(rate limit·captcha 등)를 별도로 두는 것이 좋습니다.
+- 외국어 모드에서도 카카오맵·네이버지도 링크는 한국어 지도 서비스라 검색어에 원래 한국어 이름을 씁니다.
+- AdSense는 게시자 ID와 슬롯 ID를 저장했을 때만 스크립트를 불러옵니다.
