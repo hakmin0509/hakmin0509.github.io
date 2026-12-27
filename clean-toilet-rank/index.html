@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#F8FAFC">
 <meta name="color-scheme" content="light">
-<meta name="description" content="내 주변 공중화장실을 청결 별점·거리순으로 찾고, 비데·기저귀교환대·장애인칸·24시간 개방으로 걸러 보는 무료 웹앱. 서울 25개 자치구와 전국 181곳 정선 데이터, 1·2·5km 실시간 OSM 검색, Supabase 공유 DB, 카카오맵·네이버지도·구글맵 길찾기, 청결 리뷰·제보, 즐겨찾기, 지도 핀, 광고·수익 설정까지. 리뷰·제보는 공유 DB로 자동 공유되고 즐겨찾기·설정은 이 기기에 저장됩니다.">
-<meta name="app-version" content="v1.2">
+<meta name="description" content="내 주변 공중화장실을 청결 별점·거리순으로 찾고, 지금 열림·비데·기저귀교환대·장애인칸·24시간 개방으로 걸러 보는 무료 웹앱. 첫 화면에서 내 위치 주변 바로 찾기와 가장 가까운 열린 곳 바로 길찾기, 원터치 상태 제보(문 닫힘·휴지 없음·비번 필요), 외국인용 한국어 보여주기(Ask Local), 서울 25개 자치구와 전국 181곳 정선 데이터, 1·2·5km 실시간 OSM 검색, Supabase 공유 DB, 카카오맵·네이버지도·구글맵 길찾기, 8개 국어, 청결 리뷰·제보, 즐겨찾기, 지도 핀, 광고·수익 설정까지.">
+<meta name="app-version" content="v2.0">
 <title>클린루 (CleanLoo) · 깨끗한 화장실 지도 · 내 주변 공중화장실 청결 순위·지도</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
@@ -434,7 +434,7 @@ input::placeholder, textarea::placeholder{ color: #5D6B7C; opacity: 1; }
 .tag-blue{ background: var(--blue-tint); color: var(--blue-deep); }
 .tag-mint{ background: var(--mint-tint); color: var(--mint-deep); }
 .steps-list{ counter-reset: step; display: flex; flex-direction: column; gap: 10px; }
-.steps-list li{ position: relative; padding-left: 34px; font-size: 15px; color: var(--ink-2); line-height: 1.6; }
+.steps-list li{ position: relative; padding-left: 34px; font-size: 15px; color: var(--ink-2); line-height: 1.6;  text-wrap: pretty; }
 .steps-list li::before{
   counter-increment: step; content: counter(step); position: absolute; left: 0; top: 1px;
   width: 24px; height: 24px; border-radius: 50%; background: var(--blue-tint); color: var(--blue-deep);
@@ -677,6 +677,169 @@ body.senior .badges{ gap: 8px; }
   .btn:active, .icon-btn:active, .preset-btn:active, .fav-btn:active, .map-pin:active, .lang-btn:active, .lang-toggle:active{ transform: none; }
   .map-pin:active{ transform: translate(-50%, -50%); }
 }
+
+/* ── v2.0 첫 화면 1초 컷 · 지금 열림 · 상태 제보 · Ask Local ── */
+.ask-btn{ background: var(--amber-tint); border-color: #DDBB63; color: var(--amber-deep); gap: 4px; }
+.ask-btn:hover{ background: #F7E7BC; }
+.ask-btn .ask-emoji{ font-size: 17px; line-height: 1; }
+
+.quick-row{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+.quick-btn{
+  min-height: 46px; padding: 5px 6px; font-size: 13px; line-height: 1.22; white-space: normal;
+  border-radius: 14px; gap: 5px; word-break: inherit;
+}
+.quick-btn svg{ width: 17px; height: 17px; flex-shrink: 0; }
+#near-open-btn{
+  background: linear-gradient(180deg, #FFF8E6 0%, #F7E7BC 100%); color: #6E4B0E; border: 1px solid #DDBB63;
+  box-shadow: 0 1px 1px rgba(10, 31, 28, .06), 0 6px 14px -8px rgba(169, 118, 31, .4);
+}
+#near-open-btn:hover{ background: #F7E7BC; }
+
+.region-block{ margin-top: 8px; }
+.search-row{ display: flex; align-items: center; gap: 6px; }
+.search-row .search-box{ flex: 1 1 auto; min-width: 0; margin-top: 0; }
+.search-row .radius-row{ margin-top: 0; flex: 0 0 auto; background: transparent; border: 0; padding: 0; gap: 2px; }
+.search-row .radius-btn{ border: 1px solid transparent; border-radius: 10px; }
+.search-row .radius-btn[aria-pressed="false"]{ border-color: var(--line); background: var(--surface); }
+.search-row .radius-btn[aria-pressed="true"]{ background: linear-gradient(180deg, #0E7A5F 0%, #0A5243 100%); color: #fff; box-shadow: var(--shadow-sm); }
+.search-row .search-box input[type="search"]{ padding-left: 38px; padding-right: 40px; }
+.search-row .search-ico{ left: 11px; width: 18px; height: 18px; }
+.search-row .radius-label{ padding: 0 2px; font-size: 11px; }
+.search-row .radius-btn{ min-width: 44px; padding: 0 8px; font-size: 13px; }
+
+.region-row{
+  display: flex; flex-wrap: nowrap; gap: 6px; overflow-x: auto; overflow-y: hidden; white-space: nowrap;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  margin: 8px -12px 0; padding: 2px 12px; scroll-padding: 12px;
+}
+.region-row::-webkit-scrollbar{ display: none; }
+.preset-btn{
+  flex: 0 0 auto; width: auto; min-height: 44px; padding: 0 12px; border-radius: 999px;
+  white-space: nowrap; font-size: 13.5px; text-align: center; overflow-wrap: normal;
+}
+.preset-btn svg{ width: 15px; height: 15px; }
+.region-current{ margin: 4px 2px 0; font-size: 12.5px; line-height: 1.4; }
+.region-current .rc-sub{ display: none; }
+#live-retry-btn{ margin-top: 8px; }
+
+.toolbar{ display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; margin: 8px 0 0; min-width: 0; }
+.toolbar .sort-group{ flex: 0 0 auto; }
+.toolbar .sort-btn{ padding: 0 11px; font-size: 14px; min-height: 44px; }
+.toolbar .chips{
+  flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; white-space: nowrap;
+  margin-top: 0; gap: 6px; padding: 2px 0; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.toolbar .chips::-webkit-scrollbar{ display: none; }
+.toolbar .chip{ flex: 0 0 auto; min-height: 44px; padding: 0 12px; font-size: 13.5px; gap: 5px; }
+.list-head{ margin: 6px 2px 4px; align-items: center; }
+.list-head h3{ font-size: 15px; }
+.list-head .result-line{ font-size: 12.5px; }
+.brand-title{ font-size: 18px; }
+
+.status-reports{ display: flex; flex-wrap: wrap; gap: 5px; }
+.rep-btn{
+  flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 44px; padding: 0 5px; border-radius: 12px; border: 1px solid var(--line-strong);
+  background: var(--surface); color: var(--ink-2); font-size: 12.5px; font-weight: 700; line-height: 1.15; white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.rep-btn svg{ width: 14px; height: 14px; flex-shrink: 0; }
+.rep-btn:active{ transform: scale(.97); }
+.rep-btn[data-status="closed"]{ color: var(--red-deep); border-color: #E7B8B0; }
+.rep-btn[data-status="closed"]:hover{ background: var(--red-tint); }
+.rep-btn[data-status="nopaper"]{ color: var(--amber-deep); border-color: #E2C375; }
+.rep-btn[data-status="nopaper"]:hover{ background: var(--amber-tint); }
+.rep-btn[data-status="code"]{ color: var(--blue-deep); border-color: var(--blue-tint-2); }
+.rep-btn[data-status="code"]:hover{ background: var(--blue-tint); }
+
+.badge-opennow{ background: var(--mint-tint); color: var(--mint-deep); border-color: rgba(18, 135, 111, .3); }
+.badge-closed{ background: var(--red-tint); color: var(--red-deep); border-color: rgba(180, 35, 24, .22); }
+.badge-report{ background: var(--red-tint); color: var(--red-deep); border-color: rgba(180, 35, 24, .25); font-weight: 800; }
+.badge-report.nopaper{ background: var(--amber-tint); color: var(--amber-deep); border-color: rgba(169, 118, 31, .3); }
+.badge-report.code{ background: var(--blue-tint); color: var(--blue-deep); border-color: rgba(15, 118, 110, .22); }
+.badge-unisex{ background: var(--surface-3); color: var(--blue-deep); border-color: var(--line-strong); }
+
+.guide-mode-strip{
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 8px 12px; margin-bottom: 14px;
+  box-shadow: 0 1px 2px rgba(10, 31, 28, .04);
+}
+.guide-mode-strip .mode-link{ margin-left: auto; }
+
+.ask-modal{ position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.ask-backdrop{ position: absolute; inset: 0; background: rgba(10, 31, 28, .62); }
+.ask-sheet{
+  position: relative; z-index: 1; width: min(620px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto;
+  background: var(--surface); border-radius: 28px; padding: 30px 22px 22px; text-align: center;
+  box-shadow: 0 24px 60px -20px rgba(10, 31, 28, .5);
+}
+.ask-close{
+  position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-size: 22px; font-weight: 800; line-height: 1;
+  display: grid; place-items: center;
+}
+.ask-kicker{
+  display: inline-block; font-size: 13px; font-weight: 800; color: var(--blue-deep);
+  background: var(--blue-tint); border-radius: 999px; padding: 4px 12px;
+}
+.ask-ko{
+  margin: 18px 0 0; font-family: var(--sans); font-size: clamp(28px, 7.4vw, 42px); font-weight: 900;
+  line-height: 1.38; letter-spacing: -0.03em; color: var(--ink); word-break: keep-all;
+}
+.ask-explain{ margin-top: 16px; font-size: 16px; line-height: 1.6; color: var(--ink-2); }
+.ask-done{ margin-top: 20px; }
+body.modal-open{ overflow: hidden; }
+
+body.senior .rep-btn{ font-size: 15px; }
+body.senior .ask-ko{ font-size: clamp(32px, 8.4vw, 48px); }
+
+@media (min-width: 600px){
+  .quick-row{ grid-template-columns: auto auto; justify-content: start; gap: 8px; }
+  .quick-btn{ font-size: 15px; padding: 0 18px; min-height: 48px; }
+  .region-block{ margin-top: 12px; }
+  .search-row{ gap: 8px; }
+  .search-row .search-box input[type="search"]{ padding-left: 42px; padding-right: 48px; }
+  .search-row .search-ico{ left: 13px; width: 19px; height: 19px; }
+  .search-row .radius-label{ padding: 0 8px 0 9px; font-size: 12px; }
+  .search-row .radius-btn{ min-width: 52px; padding: 0 12px; font-size: 14px; }
+  .region-row{ margin: 12px 0 0; padding: 2px 0; scroll-padding: 0; }
+  .preset-btn{ font-size: 14px; padding: 0 14px; }
+  .region-current{ margin-top: 10px; font-size: 13.5px; }
+  .region-current .rc-sub{ display: block; }
+  .toolbar{ gap: 8px; margin-top: 14px; }
+  .toolbar .sort-btn{ padding: 0 14px; font-size: 15px; }
+  .toolbar .chip{ padding: 0 14px; font-size: 15px; }
+  .list-head{ margin: 14px 2px 8px; }
+  .list-head h3{ font-size: 17px; }
+  .list-head .result-line{ font-size: 14px; }
+  .rep-btn{ font-size: 13.5px; padding: 0 8px; }
+}
+@media (max-width: 599px){
+  main{ padding: 8px 12px calc(92px + env(safe-area-inset-bottom)); }
+  .appbar-in{ padding: calc(6px + env(safe-area-inset-top)) 12px 6px; }
+  .brand-title{ font-size: 17px; }
+  .brand-mark{ width: 32px; height: 32px; border-radius: 10px; }
+  .icon-btn{ padding: 0 10px; }
+  .lang-toggle{ padding: 0 9px; }
+  .region-block{ background: transparent; border: 0; box-shadow: none; padding: 0; border-radius: 0; }
+  .t-card{ gap: 6px; padding: 12px 12px 10px; border-radius: 18px; }
+  .t-top{ gap: 8px; }
+  .t-name{ font-size: 17px; }
+  .t-area{ font-size: 13px; margin-top: 2px; }
+  .t-score{ min-width: 72px; }
+  .t-score-num{ font-size: 22px; }
+  .t-score .stars svg{ width: 12px; height: 12px; }
+  .votes{ font-size: 12px; }
+  .badge{ min-height: 24px; padding: 2px 6px; font-size: 11.5px; border-radius: 8px; gap: 3px; }
+  .badge svg{ width: 12px; height: 12px; }
+  .badges{ gap: 4px; }
+  .t-meta{ padding: 5px 8px; border-radius: 10px; font-size: 12.5px; gap: 2px 7px; }
+  .t-actions{ gap: 5px; }
+  .t-actions .btn-sm{ flex: 0 1 auto; }
+  .t-actions .btn-sm, .t-actions .fav-btn{ min-height: 44px; font-size: 12px; padding: 0 7px; border-radius: 11px; gap: 4px; }
+  .t-actions .btn-sm svg{ width: 15px; height: 15px; }
+  .list-grid{ gap: 8px; }
+}
 </style>
 </head>
 <body>
@@ -726,6 +889,10 @@ body.senior .badges{ gap: 8px; }
       </div>
     </div>
     <div class="appbar-tools">
+      <button type="button" class="icon-btn ask-btn" id="ask-local-btn" aria-haspopup="dialog" aria-controls="ask-modal" aria-label="한국어로 화장실 위치 묻기 화면 열기" data-i18n-aria="askLocalAria">
+        <span class="ask-emoji" aria-hidden="true">🙋</span>
+        <span class="btn-word" data-i18n="askLocalBtn">화장실 묻기</span>
+      </button>
       <button type="button" class="icon-btn" id="senior-toggle" aria-pressed="false" aria-label="시니어 큰 글씨 모드 켜기">
         <span class="ga-mark" aria-hidden="true" data-i18n="seniorMark">가+</span>
         <span class="btn-word" data-i18n="seniorWord">큰 글씨</span>
@@ -733,47 +900,47 @@ body.senior .badges{ gap: 8px; }
       <a class="intro-link" href="./intro.html" data-i18n="introLink">소개</a>
     </div>
   </div>
-  <div class="mode-strip">
-    <div class="mode-strip-in">
-      <div class="mode-badge" id="mode-badge" role="status" aria-live="polite" data-mode="local"></div>
-      <span class="queue-chip" id="queue-chip" hidden></span>
-      <button type="button" class="mode-link" id="mode-set-btn" data-i18n="modeSetBtn">공유 DB 설정</button>
-    </div>
-  </div>
 </header>
 
 <main id="main">
   <!-- ══ 1. 주변·랭킹 ═══════════════════════════ -->
   <section class="panel" id="panel-around" role="tabpanel" aria-labelledby="tabbtn-around">
-    <div class="panel-head">
+    <div class="panel-head sr-only">
       <h2 class="panel-title" data-i18n="aroundTitle">내 주변, 가장 깨끗한 화장실</h2>
       <p class="panel-lead" data-i18n="aroundLead">지역을 고르거나 내 위치로 찾아 청결 별점과 거리순으로 비교하세요. 카카오맵·네이버지도 길찾기, 시설 필터, 리뷰·즐겨찾기까지 한 화면에 있습니다.</p>
     </div>
 
+    <div class="quick-row">
+      <button type="button" class="btn btn-primary quick-btn" id="geo-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>
+        <span data-i18n="geoBtn">내 위치 주변 바로 찾기</span>
+      </button>
+      <button type="button" class="btn quick-btn" id="near-open-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 22 2l-9 19-2-8-8-2Z"/></svg>
+        <span data-i18n="nearOpenBtn">가장 가까운 열린 곳 바로 길찾기</span>
+      </button>
+    </div>
+    <div class="status-banner" id="search-status" hidden role="status"></div>
+
     <div class="region-block">
-      <div class="region-row" id="preset-row" role="group" aria-label="지역 프리셋" data-i18n-aria="presetGroupAria"></div>
-      <div class="region-current" id="region-current" aria-live="polite"></div>
-      <div class="search-box">
-        <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
-        <label class="sr-only" for="place-search" data-i18n="searchLabel">장소·구·동·역 검색</label>
-        <input type="search" id="place-search" maxlength="40" autocomplete="off" enterkeyhint="search" placeholder="구·동·역·장소명 검색 (예: 성수, 송파구, 홍대입구역)" aria-label="구·동·역·장소명으로 화장실 검색" data-i18n-placeholder="searchPh" data-i18n-aria="searchAria">
-        <button type="button" class="search-clear" id="search-clear" hidden aria-label="검색 지우기" data-i18n-aria="searchClear">×</button>
+      <div class="search-row">
+        <div class="search-box">
+          <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+          <label class="sr-only" for="place-search" data-i18n="searchLabel">장소·구·동·역 검색</label>
+          <input type="search" id="place-search" maxlength="40" autocomplete="off" enterkeyhint="search" placeholder="구·동·역·장소명 검색 (예: 성수, 송파구, 홍대입구역)" aria-label="구·동·역·장소명으로 화장실 검색" data-i18n-placeholder="searchPh" data-i18n-aria="searchAria">
+          <button type="button" class="search-clear" id="search-clear" hidden aria-label="검색 지우기" data-i18n-aria="searchClear">×</button>
+        </div>
+        <div class="radius-row" id="osm-radius-row" role="group" aria-label="실시간 검색 반경" data-i18n-aria="radiusAria">
+          <span class="radius-label" aria-hidden="true">OSM</span>
+          <button type="button" class="radius-btn" data-osm-radius="1000" aria-pressed="false">1km</button>
+          <button type="button" class="radius-btn" data-osm-radius="2000" aria-pressed="true">2km</button>
+          <button type="button" class="radius-btn" data-osm-radius="5000" aria-pressed="false">5km</button>
+        </div>
       </div>
       <div class="search-info" id="search-info" hidden role="status" aria-live="polite"></div>
-      <div class="radius-row" id="osm-radius-row" role="group" aria-label="실시간 검색 반경" data-i18n-aria="radiusAria">
-        <span class="radius-label" aria-hidden="true">OSM</span>
-        <button type="button" class="radius-btn" data-osm-radius="1000" aria-pressed="false">1km</button>
-        <button type="button" class="radius-btn" data-osm-radius="2000" aria-pressed="true">2km</button>
-        <button type="button" class="radius-btn" data-osm-radius="5000" aria-pressed="false">5km</button>
-      </div>
-      <div class="loc-row">
-        <button type="button" class="btn btn-primary" id="geo-btn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>
-          <span data-i18n="geoBtn">내 위치 주변 실시간 검색</span>
-        </button>
-        <button type="button" class="btn btn-quiet" id="live-retry-btn" hidden data-i18n="retryBtn">실시간 다시 조회</button>
-      </div>
-      <div class="status-banner" id="search-status" hidden role="status"></div>
+      <div class="region-row" id="preset-row" role="group" aria-label="지역 프리셋" data-i18n-aria="presetGroupAria"></div>
+      <div class="region-current" id="region-current" aria-live="polite"></div>
+      <button type="button" class="btn btn-quiet btn-sm" id="live-retry-btn" hidden data-i18n="retryBtn">실시간 다시 조회</button>
     </div>
 
     <div class="toolbar">
@@ -781,13 +948,12 @@ body.senior .badges{ gap: 8px; }
         <button type="button" class="sort-btn" data-sort="rating" aria-pressed="true" data-i18n="sortRating">청결도순</button>
         <button type="button" class="sort-btn" data-sort="distance" aria-pressed="false" data-i18n="sortDistance">거리순</button>
       </div>
-      <span class="result-line" id="result-line"></span>
+      <div class="chips" id="filter-chips" role="group" aria-label="시설 필터" data-i18n-aria="filterGroupAria"></div>
     </div>
-    <div class="chips" id="filter-chips" role="group" aria-label="시설 필터" data-i18n-aria="filterGroupAria"></div>
 
     <div class="list-head">
       <h3 id="list-title">청결 랭킹</h3>
-      <span class="small" id="list-note" data-i18n="listNote">초기 시드 별점 · 리뷰 반영</span>
+      <span class="result-line" id="result-line"></span>
     </div>
     <div class="list-grid" id="rank-list"></div>
     <div class="empty-box" id="rank-empty" hidden>
@@ -924,6 +1090,12 @@ body.senior .badges{ gap: 8px; }
     <div class="panel-head">
       <h2 class="panel-title" data-i18n="guideTitle">가이드·근거</h2>
       <p class="panel-lead" data-i18n="guideLead">클린루가 쓰는 데이터, 평가 기준, 참고한 오픈소스·논문·해외 사례와 광고·수익 구조를 정리했습니다.</p>
+    </div>
+
+    <div class="guide-mode-strip">
+      <div class="mode-badge" id="mode-badge" role="status" aria-live="polite" data-mode="local"></div>
+      <span class="queue-chip" id="queue-chip" hidden></span>
+      <button type="button" class="mode-link" id="mode-set-btn" data-i18n="modeSetBtn">공유 DB 설정</button>
     </div>
 
     <section class="ad-slot" id="adsense-section" aria-labelledby="adsense-title">
@@ -1210,7 +1382,7 @@ grant usage, select on all sequences in schema public to anon;</code></pre></div
   </section>
 
   <footer class="site-foot">
-    <span>CleanLoo v1.2 · 2026-12-28</span>
+    <span>CleanLoo v2.0 · 2026-12-28</span>
     <a href="./intro.html" data-i18n="footerIntro">앱 소개 보기</a>
     <a href="https://hakmin0509.github.io/apps/" data-i18n="footerApps">다른 앱 모음</a>
   </footer>
@@ -1234,6 +1406,17 @@ grant usage, select on all sequences in schema public to anon;</code></pre></div
     <span data-i18n="tabGuide">가이드·근거</span>
   </button>
 </nav>
+
+<div class="ask-modal" id="ask-modal" role="dialog" aria-modal="true" aria-labelledby="ask-ko-title" hidden>
+  <div class="ask-backdrop" data-act="ask-close"></div>
+  <div class="ask-sheet" role="document">
+    <button type="button" class="ask-close" id="ask-close" aria-label="화장실 묻기 화면 닫기" data-i18n-aria="askCloseAria">×</button>
+    <p class="ask-kicker" data-i18n="askKicker">한국어로 보여 주기</p>
+    <p class="ask-ko" id="ask-ko-title" lang="ko">죄송하지만, 가장 가까운 화장실이 어디에 있나요?</p>
+    <p class="ask-explain" data-i18n="askExplain">이 화면을 가까운 사람에게 보여 주세요. 화면 속 한국어는 “실례지만, 가장 가까운 화장실이 어디에 있나요?”라는 뜻이에요.</p>
+    <button type="button" class="btn btn-primary btn-block ask-done" id="ask-done" data-i18n="askDone">알겠어요</button>
+  </div>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1468,7 +1651,7 @@ window.CLEANLOO_I18N = {
   ko: {
     htmlLang: 'ko',
     docTitle: `클린루 (CleanLoo) · 깨끗한 화장실 지도 · 내 주변 공중화장실 청결 순위·지도`,
-    metaDesc: `내 주변 공중화장실을 청결 별점·거리순으로 찾고, 비데·기저귀교환대·장애인칸·24시간 개방으로 걸러 보는 무료 웹앱. 카카오맵·네이버지도 길찾기, 청결 리뷰·제보, 즐겨찾기, 지도 핀, 광고·수익 설정까지. 리뷰·제보는 공유 DB로 자동 공유되고 즐겨찾기·설정은 이 기기에 저장됩니다.`,
+    metaDesc: `내 주변 공중화장실을 청결 별점·거리순으로 찾고, 지금 열림·비데·기저귀교환대·장애인칸·24시간 개방으로 걸러 보는 무료 웹앱. 첫 화면에서 내 위치 주변 바로 찾기와 가장 가까운 열린 곳 바로 길찾기, 원터치 상태 제보, 외국인용 한국어 보여주기(Ask Local), 카카오맵·네이버지도 길찾기, 청결 리뷰·제보, 8개 국어, 즐겨찾기, 지도 핀, 광고·수익 설정까지. 리뷰·제보는 공유 DB로 자동 공유되고 즐겨찾기·설정은 이 기기에 저장됩니다.`,
     guide: null,
     data: null,
     ui: {
@@ -1495,7 +1678,7 @@ window.CLEANLOO_I18N = {
       aroundLead: `지역을 고르거나 내 위치로 찾아 청결 별점과 거리순으로 비교하세요. 카카오맵·네이버지도 길찾기, 시설 필터, 리뷰·즐겨찾기까지 한 화면에 있습니다.`,
       presetGroupAria: `지역 프리셋`,
       presetAria: `{name} 지역 프리셋`,
-      geoBtn: `내 위치 주변 실시간 검색`,
+      geoBtn: `내 위치 주변 바로 찾기`,
       retryBtn: `실시간 다시 조회`,
       sortGroupAria: `정렬 기준`,
       sortRating: `청결도순`,
@@ -1764,7 +1947,33 @@ window.CLEANLOO_I18N = {
       toastSqlCopied: `SQL을 복사했어요`,
       toastSqlCopyFail: `복사에 실패했어요. SQL 상자를 길게 눌러 직접 복사해 주세요.`,
       toastFlushed: `대기열을 공유 DB에 전송했어요`,
-      osmUnnamed: `공중화장실 (이름 미등록)`
+      osmUnnamed: `공중화장실 (이름 미등록)`,
+      nearOpenBtn: `가장 가까운 열린 곳 바로 길찾기`,
+      toastNearOpen: `가장 가까운 열린 곳: {name} · {dist}`,
+      toastNearOpenNone: `지금 열린 화장실을 찾지 못했어요. 목록에서 가까운 곳을 확인해 주세요.`,
+      askLocalBtn: `화장실 묻기`,
+      askLocalAria: `한국어로 화장실 위치 묻기 화면 열기`,
+      askKicker: `한국어로 보여 주기`,
+      askExplain: `이 화면을 가까운 사람에게 보여 주세요. 화면 속 한국어는 “실례지만, 가장 가까운 화장실이 어디에 있나요?”라는 뜻이에요.`,
+      askDone: `알겠어요`,
+      askCloseAria: `화장실 묻기 화면 닫기`,
+      filterOpenNow: `지금 열림`,
+      badgeClosedNow: `지금 닫힘`,
+      badgeHoursCheck: `운영시간 확인`,
+      badge24h: `24시간`,
+      badgeUnisex: `남녀공용`,
+      badgeSeparate: `남녀분리`,
+      statusReportLabel: `상태 제보`,
+      statusReportAria: `{name} 상태 제보`,
+      repClosed: `문 닫힘`,
+      repNoPaper: `휴지 없음`,
+      repCode: `비번 필요`,
+      repBadgeFmt: `{label} 제보 · {ago}`,
+      agoNow: `방금`,
+      agoMin: `{n}분 전`,
+      agoHour: `{n}시간 전`,
+      toastStatusReported: `{label} 제보 고마워요!`,
+      toastStatusDuplicate: `방금 같은 제보를 남겼어요`
     }
   },
 
@@ -2136,7 +2345,7 @@ window.CLEANLOO_I18N = {
       aroundLead: `Pick a region or search around you, then compare restrooms by cleanliness rating and distance. Directions, facility filters, reviews and favorites are all on one screen.`,
       presetGroupAria: `Region presets`,
       presetAria: `{name} region preset`,
-      geoBtn: `Search live around me`,
+      geoBtn: `Find toilets near me now`,
       retryBtn: `Search live again`,
       sortGroupAria: `Sort by`,
       sortRating: `Cleanliness`,
@@ -2405,7 +2614,33 @@ window.CLEANLOO_I18N = {
       toastSqlCopied: `SQL copied`,
       toastSqlCopyFail: `Copy failed. Long-press the SQL box to select and copy it.`,
       toastFlushed: `Queue sent to the shared DB`,
-      osmUnnamed: `Public restroom (unnamed)`
+      osmUnnamed: `Public restroom (unnamed)`,
+      nearOpenBtn: `Directions to nearest open toilet`,
+      toastNearOpen: `Nearest open: {name} · {dist}`,
+      toastNearOpenNone: `No open restroom found right now. Check the closest one in the list.`,
+      askLocalBtn: `Ask local`,
+      askLocalAria: `Open a Korean screen to ask where the nearest restroom is`,
+      askKicker: `Show this to a local`,
+      askExplain: `Show this screen to someone nearby. The Korean sentence means “Excuse me, where is the nearest restroom?”`,
+      askDone: `Got it`,
+      askCloseAria: `Close the ask-local screen`,
+      filterOpenNow: `Open now`,
+      badgeClosedNow: `Closed now`,
+      badgeHoursCheck: `Check hours`,
+      badge24h: `24 hours`,
+      badgeUnisex: `Unisex`,
+      badgeSeparate: `Separate`,
+      statusReportLabel: `Report status`,
+      statusReportAria: `Report the status of {name}`,
+      repClosed: `Door closed`,
+      repNoPaper: `No paper`,
+      repCode: `Door code`,
+      repBadgeFmt: `{label} reported · {ago}`,
+      agoNow: `just now`,
+      agoMin: `{n} min ago`,
+      agoHour: `{n} h ago`,
+      toastStatusReported: `Thanks — reported: {label}`,
+      toastStatusDuplicate: `You already reported this just now`
     }
   },
 
@@ -2777,7 +3012,7 @@ window.CLEANLOO_I18N = {
       aroundLead: `地域を選ぶか現在地から探して、清潔度の星評価と距離で比べましょう。ルート案内、設備フィルター、口コミ・お気に入りまで1画面で。`,
       presetGroupAria: `地域プリセット`,
       presetAria: `{name}の地域プリセット`,
-      geoBtn: `現在地周辺をリアルタイム検索`,
+      geoBtn: `現在地周辺をすぐ探す`,
       retryBtn: `再検索する`,
       sortGroupAria: `並び替え`,
       sortRating: `清潔度順`,
@@ -3046,7 +3281,33 @@ window.CLEANLOO_I18N = {
       toastSqlCopied: `SQLをコピーしました`,
       toastSqlCopyFail: `コピーに失敗しました。SQLボックスを長押しして選択してください。`,
       toastFlushed: `キューを共有DBに送信しました`,
-      osmUnnamed: `公衆トイレ（名称未登録）`
+      osmUnnamed: `公衆トイレ（名称未登録）`,
+      nearOpenBtn: `一番近い営業中のトイレへすぐ行く`,
+      toastNearOpen: `一番近い営業中：{name}・{dist}`,
+      toastNearOpenNone: `今開いているトイレが見つかりません。リストで一番近い場所を確認してください。`,
+      askLocalBtn: `道を尋ねる`,
+      askLocalAria: `トイレの場所を韓国語で尋ねる画面を開く`,
+      askKicker: `韓国語で見せる`,
+      askExplain: `近くの人にこの画面を見せてください。韓国語は「すみません、一番近いトイレはどこですか？」という意味です。`,
+      askDone: `わかりました`,
+      askCloseAria: `案内画面を閉じる`,
+      filterOpenNow: `営業中`,
+      badgeClosedNow: `現在閉館`,
+      badgeHoursCheck: `営業時間を確認`,
+      badge24h: `24時間`,
+      badgeUnisex: `男女共用`,
+      badgeSeparate: `男女別`,
+      statusReportLabel: `状態を報告`,
+      statusReportAria: `{name}の状態を報告`,
+      repClosed: `ドア閉鎖`,
+      repNoPaper: `紙切れ`,
+      repCode: `暗証番号が必要`,
+      repBadgeFmt: `{label}の報告 · {ago}`,
+      agoNow: `たった今`,
+      agoMin: `{n}分前`,
+      agoHour: `{n}時間前`,
+      toastStatusReported: `「{label}」の報告ありがとうございます`,
+      toastStatusDuplicate: `たった今同じ報告をしました`
     }
   },
 
@@ -3418,7 +3679,7 @@ window.CLEANLOO_I18N = {
       aroundLead: `选择地区或用当前位置搜索，按清洁评分和距离比较厕所。路线导航、设施筛选、评价与收藏都在同一屏。`,
       presetGroupAria: `地区预设`,
       presetAria: `{name} 地区预设`,
-      geoBtn: `实时搜索我附近`,
+      geoBtn: `立即查找我附近的厕所`,
       retryBtn: `重新实时查询`,
       sortGroupAria: `排序方式`,
       sortRating: `按清洁度`,
@@ -3687,7 +3948,33 @@ window.CLEANLOO_I18N = {
       toastSqlCopied: `已复制 SQL`,
       toastSqlCopyFail: `复制失败。请长按 SQL 框手动选择并复制。`,
       toastFlushed: `队列已发送到共享数据库`,
-      osmUnnamed: `公共厕所（未登记名称）`
+      osmUnnamed: `公共厕所（未登记名称）`,
+      nearOpenBtn: `立即导航到最近的开放厕所`,
+      toastNearOpen: `最近的开放厕所：{name} · {dist}`,
+      toastNearOpenNone: `暂时没找到开放的厕所，请查看列表中最接近的一处。`,
+      askLocalBtn: `向路人询问`,
+      askLocalAria: `打开用韩语询问厕所位置的画面`,
+      askKicker: `给当地人看`,
+      askExplain: `请把屏幕给附近的人看。韩语的意思是“不好意思，最近的厕所在哪里？”`,
+      askDone: `知道了`,
+      askCloseAria: `关闭询问画面`,
+      filterOpenNow: `现在开放`,
+      badgeClosedNow: `现在关闭`,
+      badgeHoursCheck: `请确认开放时间`,
+      badge24h: `24小时`,
+      badgeUnisex: `男女共用`,
+      badgeSeparate: `男女分开`,
+      statusReportLabel: `状态上报`,
+      statusReportAria: `上报{name}的状态`,
+      repClosed: `门关着`,
+      repNoPaper: `没纸`,
+      repCode: `需要密码`,
+      repBadgeFmt: `{label}上报 · {ago}`,
+      agoNow: `刚刚`,
+      agoMin: `{n}分钟前`,
+      agoHour: `{n}小时前`,
+      toastStatusReported: `感谢上报：{label}`,
+      toastStatusDuplicate: `刚刚已经上报过同样的内容`
     }
   },
 
@@ -4064,7 +4351,7 @@ window.CLEANLOO_I18N = {
       aroundLead: `選擇地區或以目前位置搜尋，依清潔評分與距離比較。導航、設施篩選、評論與收藏都在同一畫面。`,
       presetGroupAria: `地區預設`,
       presetAria: `{name} 地區預設`,
-      geoBtn: `即時搜尋目前位置周邊`,
+      geoBtn: `立即尋找目前位置周邊`,
       retryBtn: `重新即時查詢`,
       sortGroupAria: `排序方式`,
       sortRating: `清潔度`,
@@ -4329,7 +4616,33 @@ window.CLEANLOO_I18N = {
       toastSqlCopied: `已複製 SQL`,
       toastSqlCopyFail: `複製失敗。請長按 SQL 框手動複製。`,
       toastFlushed: `已將佇列傳送到共享 DB`,
-      osmUnnamed: `公廁（未登記名稱）`
+      osmUnnamed: `公廁（未登記名稱）`,
+      nearOpenBtn: `立即導航到最近的開放廁所`,
+      toastNearOpen: `最近的開放廁所：{name} · {dist}`,
+      toastNearOpenNone: `目前沒找到開放的廁所，請查看列表中最接近的一處。`,
+      askLocalBtn: `向路人詢問`,
+      askLocalAria: `開啟用韓語詢問廁所位置的畫面`,
+      askKicker: `給當地人看`,
+      askExplain: `請把畫面給附近的人看。韓語的意思是「不好意思，最近的廁所在哪裡？」`,
+      askDone: `知道了`,
+      askCloseAria: `關閉詢問畫面`,
+      filterOpenNow: `現在開放`,
+      badgeClosedNow: `現在關閉`,
+      badgeHoursCheck: `請確認開放時間`,
+      badge24h: `24 小時`,
+      badgeUnisex: `男女共用`,
+      badgeSeparate: `男女分開`,
+      statusReportLabel: `狀態回報`,
+      statusReportAria: `回報{name}的狀態`,
+      repClosed: `門關著`,
+      repNoPaper: `沒紙`,
+      repCode: `需要密碼`,
+      repBadgeFmt: `{label}回報 · {ago}`,
+      agoNow: `剛剛`,
+      agoMin: `{n} 分鐘前`,
+      agoHour: `{n} 小時前`,
+      toastStatusReported: `感謝回報：{label}`,
+      toastStatusDuplicate: `剛剛已經回報過相同內容`
     }
   },
 
@@ -4706,7 +5019,7 @@ window.CLEANLOO_I18N = {
       aroundLead: `Chọn vùng hoặc tìm quanh vị trí của bạn để so sánh theo điểm sạch sẽ và khoảng cách. Chỉ đường, bộ lọc tiện ích, đánh giá và yêu thích đều ở cùng một màn hình.`,
       presetGroupAria: `Vùng mẫu`,
       presetAria: `Vùng mẫu {name}`,
-      geoBtn: `Tìm trực tiếp quanh vị trí của tôi`,
+      geoBtn: `Tìm ngay nhà vệ sinh quanh tôi`,
       retryBtn: `Tải lại trực tiếp`,
       sortGroupAria: `Tiêu chí sắp xếp`,
       sortRating: `Độ sạch`,
@@ -4971,7 +5284,33 @@ window.CLEANLOO_I18N = {
       toastSqlCopied: `Đã sao chép SQL`,
       toastSqlCopyFail: `Sao chép thất bại. Hãy nhấn giữ ô SQL để tự sao chép.`,
       toastFlushed: `Đã gửi hàng chờ lên DB chia sẻ`,
-      osmUnnamed: `Nhà vệ sinh công cộng (chưa có tên)`
+      osmUnnamed: `Nhà vệ sinh công cộng (chưa có tên)`,
+      nearOpenBtn: `Chỉ đường ngay tới nhà vệ sinh đang mở gần nhất`,
+      toastNearOpen: `Đang mở gần nhất: {name} · {dist}`,
+      toastNearOpenNone: `Không tìm thấy nhà vệ sinh đang mở lúc này. Hãy xem nơi gần nhất trong danh sách.`,
+      askLocalBtn: `Hỏi người bản địa`,
+      askLocalAria: `Mở màn hình tiếng Hàn để hỏi nhà vệ sinh gần nhất ở đâu`,
+      askKicker: `Đưa cho người bản địa xem`,
+      askExplain: `Hãy đưa màn hình này cho người gần đó xem. Câu tiếng Hàn nghĩa là “Xin lỗi, nhà vệ sinh gần nhất ở đâu ạ?”`,
+      askDone: `Đã hiểu`,
+      askCloseAria: `Đóng màn hình hỏi đường`,
+      filterOpenNow: `Đang mở`,
+      badgeClosedNow: `Đang đóng`,
+      badgeHoursCheck: `Kiểm tra giờ mở`,
+      badge24h: `24 giờ`,
+      badgeUnisex: `Dùng chung`,
+      badgeSeparate: `Tách nam nữ`,
+      statusReportLabel: `Báo trạng thái`,
+      statusReportAria: `Báo trạng thái của {name}`,
+      repClosed: `Cửa đóng`,
+      repNoPaper: `Hết giấy`,
+      repCode: `Cần mã cửa`,
+      repBadgeFmt: `Báo {label} · {ago}`,
+      agoNow: `vừa xong`,
+      agoMin: `{n} phút trước`,
+      agoHour: `{n} giờ trước`,
+      toastStatusReported: `Cảm ơn đã báo: {label}`,
+      toastStatusDuplicate: `Bạn vừa báo nội dung này rồi`
     }
   },
 
@@ -5348,7 +5687,7 @@ window.CLEANLOO_I18N = {
       aroundLead: `เลือกพื้นที่หรือค้นหารอบตำแหน่งของฉัน แล้วเปรียบเทียบตามคะแนนความสะอาดและระยะทาง นำทาง ตัวกรองสิ่งอำนวยความสะดวก รีวิว และรายการโปรดอยู่ในหน้าเดียว`,
       presetGroupAria: `พื้นที่แนะนำ`,
       presetAria: `พื้นที่แนะนำ {name}`,
-      geoBtn: `ค้นหาเรียลไทม์รอบตำแหน่งของฉัน`,
+      geoBtn: `ค้นหาห้องน้ำใกล้ฉันทันที`,
       retryBtn: `เรียกข้อมูลเรียลไทม์อีกครั้ง`,
       sortGroupAria: `เกณฑ์การเรียง`,
       sortRating: `ความสะอาด`,
@@ -5613,7 +5952,33 @@ window.CLEANLOO_I18N = {
       toastSqlCopied: `คัดลอก SQL แล้ว`,
       toastSqlCopyFail: `คัดลอกไม่สำเร็จ กดค้างที่กล่อง SQL เพื่อคัดลอกเอง`,
       toastFlushed: `ส่งคิวไปยังฐานข้อมูลแชร์แล้ว`,
-      osmUnnamed: `ห้องน้ำสาธารณะ (ไม่ลงทะเบียนชื่อ)`
+      osmUnnamed: `ห้องน้ำสาธารณะ (ไม่ลงทะเบียนชื่อ)`,
+      nearOpenBtn: `นำทางไปห้องน้ำที่เปิดอยู่ใกล้ที่สุดทันที`,
+      toastNearOpen: `ที่เปิดอยู่ใกล้ที่สุด: {name} · {dist}`,
+      toastNearOpenNone: `ไม่พบห้องน้ำที่เปิดอยู่ตอนนี้ โปรดดูที่ใกล้ที่สุดในรายการ`,
+      askLocalBtn: `ถามคนท้องถิ่น`,
+      askLocalAria: `เปิดหน้าจอภาษาเกาหลีสำหรับถามที่ตั้งห้องน้ำที่ใกล้ที่สุด`,
+      askKicker: `แสดงให้คนท้องถิ่นดู`,
+      askExplain: `แสดงหน้าจอนี้ให้คนใกล้ตัวดู ข้อความภาษาเกาหลีแปลว่า “ขอโทษนะคะ/ครับ ห้องน้ำที่ใกล้ที่สุดอยู่ที่ไหนคะ/ครับ”`,
+      askDone: `เข้าใจแล้ว`,
+      askCloseAria: `ปิดหน้าจอสอบถาม`,
+      filterOpenNow: `เปิดอยู่ตอนนี้`,
+      badgeClosedNow: `ปิดอยู่ตอนนี้`,
+      badgeHoursCheck: `ตรวจสอบเวลาเปิด`,
+      badge24h: `24 ชั่วโมง`,
+      badgeUnisex: `ใช้ร่วมกัน`,
+      badgeSeparate: `แยกชายหญิง`,
+      statusReportLabel: `รายงานสถานะ`,
+      statusReportAria: `รายงานสถานะของ {name}`,
+      repClosed: `ประตูปิด`,
+      repNoPaper: `กระดาษหมด`,
+      repCode: `ต้องใช้รหัส`,
+      repBadgeFmt: `มีรายงาน{label} · {ago}`,
+      agoNow: `เมื่อสักครู่`,
+      agoMin: `{n} นาทีที่แล้ว`,
+      agoHour: `{n} ชั่วโมงที่แล้ว`,
+      toastStatusReported: `ขอบคุณที่รายงาน: {label}`,
+      toastStatusDuplicate: `คุณเพิ่งรายงานสิ่งนี้ไปแล้ว`
     }
   },
 
@@ -5990,7 +6355,7 @@ window.CLEANLOO_I18N = {
       aroundLead: `Pilih wilayah atau cari di sekitar lokasimu, lalu bandingkan berdasarkan rating kebersihan dan jarak. Petunjuk arah, filter fasilitas, ulasan, dan favorit ada di satu layar.`,
       presetGroupAria: `Wilayah pilihan`,
       presetAria: `Wilayah pilihan {name}`,
-      geoBtn: `Cari real-time di sekitar saya`,
+      geoBtn: `Cari toilet di sekitarku sekarang`,
       retryBtn: `Muat ulang real-time`,
       sortGroupAria: `Urutkan`,
       sortRating: `Kebersihan`,
@@ -6033,9 +6398,9 @@ window.CLEANLOO_I18N = {
       sourceCurated: `DB kurasi`,
       feeFree: `Gratis`,
       feePaid: `Berbayar`,
-      btnKakao: `Petunjuk arah Kakao Map`,
+      btnKakao: `Rute Kakao Map`,
       btnNaver: `Naver Map`,
-      btnGoogle: `Petunjuk arah Google Maps`,
+      btnGoogle: `Rute Google Maps`,
       ariaKakaoDir: `Petunjuk arah Kakao Map: {name}`,
       ariaNaverView: `Lihat di Naver Map: {name}`,
       ariaGoogleDir: `Petunjuk arah Google Maps: {name}`,
@@ -6255,7 +6620,33 @@ window.CLEANLOO_I18N = {
       toastSqlCopied: `SQL disalin`,
       toastSqlCopyFail: `Gagal menyalin. Tekan lama kotak SQL untuk menyalin sendiri.`,
       toastFlushed: `Antrean terkirim ke DB bersama`,
-      osmUnnamed: `Toilet umum (tanpa nama terdaftar)`
+      osmUnnamed: `Toilet umum (tanpa nama terdaftar)`,
+      nearOpenBtn: `Langsung navigasi ke toilet terbuka terdekat`,
+      toastNearOpen: `Terbuka terdekat: {name} · {dist}`,
+      toastNearOpenNone: `Tidak ada toilet yang buka saat ini. Lihat yang terdekat di daftar.`,
+      askLocalBtn: `Tanya warga lokal`,
+      askLocalAria: `Buka layar bahasa Korea untuk menanyakan toilet terdekat`,
+      askKicker: `Tunjukkan ke warga lokal`,
+      askExplain: `Tunjukkan layar ini kepada orang di sekitar. Kalimat bahasa Korea artinya “Permisi, di mana toilet terdekat?”`,
+      askDone: `Mengerti`,
+      askCloseAria: `Tutup layar tanya lokal`,
+      filterOpenNow: `Buka sekarang`,
+      badgeClosedNow: `Tutup sekarang`,
+      badgeHoursCheck: `Cek jam buka`,
+      badge24h: `24 jam`,
+      badgeUnisex: `Unisex`,
+      badgeSeparate: `Terpisah`,
+      statusReportLabel: `Laporkan status`,
+      statusReportAria: `Laporkan status {name}`,
+      repClosed: `Pintu tertutup`,
+      repNoPaper: `Tisu habis`,
+      repCode: `Perlu kode`,
+      repBadgeFmt: `Laporan {label} · {ago}`,
+      agoNow: `baru saja`,
+      agoMin: `{n} menit lalu`,
+      agoHour: `{n} jam lalu`,
+      toastStatusReported: `Terima kasih, laporan: {label}`,
+      toastStatusDuplicate: `Anda baru saja melaporkan hal yang sama`
     }
   }
 };
@@ -6263,7 +6654,9 @@ window.CLEANLOO_I18N = {
 </script>
 <script>
 /* 클린루 (CleanLoo) · 깨끗한 화장실 지도 — 앱 로직 (바닐라 JS, 외부 라이브러리 0)
-   v1.2: 프리미엄 UI · Supabase 실시간 공유 DB(anon 키 전용·service_role 차단·로컬 대기열) · OSM 1/2/5km ·
+   v2.0: 첫 화면 1초 컷 리뉴얼 · 지금 열림(서울 시각 기준) 필터·배지 · 원터치 상태 제보(문 닫힘·휴지 없음·비번 필요) ·
+   한국어 보여주기(Ask Local) · 가장 가까운 열린 곳 바로 길찾기 · 남녀공용/분리 배지 ·
+   프리미엄 UI · Supabase 실시간 공유 DB(anon 키 전용·service_role 차단·로컬 대기열) · OSM 1/2/5km ·
    서울 25개 자치구 + 전국 181곳 · 장소·구·동·역 검색 · 8개 국어(ko·en·ja·zh·zh-TW·vi·th·id) · ?lang= 쿼리 */
 (function () {
   'use strict';
@@ -6281,7 +6674,8 @@ window.CLEANLOO_I18N = {
     lang: 'cleanloo_lang_v1',
     sb: 'cleanloo_supabase_v1',
     sbDisc: 'cleanloo_supabase_disconnected_v1',
-    queue: 'cleanloo_sync_queue_v1'
+    queue: 'cleanloo_sync_queue_v1',
+    status: 'cleanloo_status_v1'
   };
   var SB_URL_RE = /^https:\/\/([a-z0-9-]+)\.supabase\.co$/i;
   /* 사용자 Supabase 프로젝트(cleanloo-db) — 첫 진입 시 자동 연결되는 기본 공유 DB.
@@ -6337,7 +6731,9 @@ window.CLEANLOO_I18N = {
     publicSeq: 0,
     publicNearSeq: 0,
     mapFocus: null,
-    searchTimer: null
+    searchTimer: null,
+    statusReports: {},
+    sharedStatus: {}
   };
 
   /* ── 유틸 ─────────────────────────────── */
@@ -6628,6 +7024,13 @@ window.CLEANLOO_I18N = {
     gps: function () { return svg('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M2 12h2"/><path d="M20 12h2"/>'); },
     filter: function () { return svg('<path d="M3 5h18l-7 8v6l-4-2v-4Z"/>'); },
     check: function () { return svg('<path d="m5 12 5 5 9-10"/>'); },
+    status: function (k) {
+      if (k === 'closed') return svg('<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>', 16);
+      if (k === 'nopaper') return svg('<path d="M6 3h12v18l-2.5-1.8L13 21l-2.5-1.8L8 21l-2-1.5Z"/><path d="M9 8h6M9 12h6"/>', 16);
+      return svg('<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8"/><path d="m16 7 2 2"/><path d="m14 9 1.6 1.6"/>', 16);
+    },
+    unisex: function () { return svg('<circle cx="12" cy="7" r="2.2"/><path d="M12 9.5v6"/><path d="M12 15.5 8.5 20M12 15.5 15.5 20"/>'); },
+    separate: function () { return svg('<circle cx="8" cy="7" r="2"/><circle cx="16" cy="7" r="2"/><path d="M8 9.5v5M16 9.5v5M6 20h4M14 20h4"/>'); },
     star: function () { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 2.6 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9Z"/></svg>'; },
     starOutline: function () { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="m12 2.6 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9Z"/></svg>'; }
   };
@@ -6645,6 +7048,16 @@ window.CLEANLOO_I18N = {
     S.favs = Array.isArray(favs) ? favs.filter(function (f) { return f && f.id && f.name; }) : [];
     var rv = readJSON(K.rv, {});
     S.reviews = (rv && typeof rv === 'object' && !Array.isArray(rv)) ? rv : {};
+    var sr = readJSON(K.status, {});
+    S.statusReports = {};
+    if (sr && typeof sr === 'object' && !Array.isArray(sr)) {
+      Object.keys(sr).forEach(function (id) {
+        if (Array.isArray(sr[id])) {
+          var arr = sr[id].filter(function (r) { return r && STATUS_KEYS[r.status] && typeof r.at === 'number'; }).slice(0, 20);
+          if (arr.length) S.statusReports[id] = arr;
+        }
+      });
+    }
     var ut = readJSON(K.ut, []);
     S.userToilets = Array.isArray(ut) ? ut.filter(function (t) { return t && t.id && t.name; }) : [];
     S.senior = localStorage.getItem(K.senior) === '1';
@@ -6680,6 +7093,197 @@ window.CLEANLOO_I18N = {
   function persistAds() { writeJSON(K.ads, S.ads); }
   function persistSb() { writeJSON(K.sb, S.sb); }
   function persistQueue() { writeJSON(K.queue, S.queue); }
+  function persistStatus() { writeJSON(K.status, S.statusReports); }
+
+  /* ── 서울 시각 기준 운영 여부 (지금 열림) ── */
+  var _seoulFmt = null;
+  function seoulNow() {
+    try {
+      if (!_seoulFmt) _seoulFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+      var parts = _seoulFmt.formatToParts(new Date()), o = {};
+      parts.forEach(function (p) { o[p.type] = p.value; });
+      var wd = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+      var h = Number(o.hour); if (h === 24) h = 0;
+      var m = Number(o.minute) || 0;
+      return { mins: h * 60 + m, day: wd[o.weekday] != null ? wd[o.weekday] : new Date().getDay() };
+    } catch (e) {
+      var d = new Date();
+      return { mins: d.getHours() * 60 + d.getMinutes(), day: d.getDay() };
+    }
+  }
+  function normHoursText(raw) {
+    var s = String(raw || '');
+    s = s.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+    s = s.replace(/：/g, ':').replace(/[–—−〜～]/g, '~');
+    s = s.replace(/(\d{1,2})\s*시(?!간)\s*(\d{1,2})?\s*분?/g, function (m0, h, mm) {
+      return String(h).padStart(2, '0') + ':' + String(mm || 0).padStart(2, '0');
+    });
+    return s;
+  }
+  /* 운영시간 문자열 → { code: '24h' | 'open' | 'closed' | 'unknown' } (서울 시각 기준 · 보수적 해석) */
+  function analyzeHours(t) {
+    if (!t) return { code: 'unknown' };
+    if (t.open24) return { code: '24h' };
+    var raw = String(t.hours || '').trim();
+    if (!raw || raw === '운영시간 정보 없음' || raw === '정보 없음') return { code: 'unknown' };
+    var compact = raw.replace(/\s+/g, '');
+    if (/^(24|24시간|24시간개방|24H|상시|상시개방|종일|00:00~24:00|00:00~00:00|00:00~23:5\d)$/i.test(compact)) return { code: '24h' };
+    if (/^\d{1,2}$/.test(compact)) return { code: 'unknown' };
+    var s = normHoursText(raw);
+    if (/^00:00\s*~\s*(24:00|00:00|23:5\d)/.test(s)) return { code: '24h' };
+    var now = seoulNow();
+    var closedDay = -1;
+    if (/월요일\s*휴관/.test(s)) closedDay = 1;
+    else if (/일요일\s*휴관/.test(s)) closedDay = 0;
+    else if (/토요일\s*휴관/.test(s)) closedDay = 6;
+    if (closedDay === now.day) return { code: 'closed' };
+    var re = /(\d{1,2})(?::(\d{1,2}))?\s*~\s*(\d{1,2})(?::(\d{1,2}))?/g;
+    var rawRanges = [], m;
+    while ((m = re.exec(s))) {
+      var h1 = Number(m[1]), m1 = Number(m[2] || 0), h2 = Number(m[3]), m2 = Number(m[4] || 0);
+      var st = h1 * 60 + m1, en = h2 * 60 + m2;
+      if (h2 === 0 && m2 === 0 && h1 >= 1) en = 24 * 60;
+      if (en <= st && h2 !== 0) en += 24 * 60;
+      rawRanges.push({ st: st, en: en, start: m.index, end: re.lastIndex });
+    }
+    if (!rawRanges.length) return { code: 'unknown' };
+    var ranges = rawRanges.map(function (r, i) {
+      var prevEnd = i > 0 ? rawRanges[i - 1].end : 0;
+      var prefix = s.slice(prevEnd, r.start);
+      if (i > 0 && s.charAt(prevEnd) === '(') prefix = '';
+      var nextStart = i < rawRanges.length - 1 ? rawRanges[i + 1].start : Math.min(s.length, r.end + 16);
+      var suffix = s.slice(r.end, nextStart);
+      if (i < rawRanges.length - 1 && s.charAt(r.end) !== '(') suffix = '';
+      var tag = prefix + ' ' + suffix;
+      var days = null;
+      if (/평일만|평일|월~금|월-금/.test(tag)) days = [1, 2, 3, 4, 5];
+      if (/주말/.test(tag)) days = [0, 6];
+      if (/토요일|토\s*$/.test(tag)) days = [6];
+      if (/일요일|일\s*$/.test(tag)) days = [0];
+      return { st: r.st, en: r.en, days: days };
+    });
+    var today = ranges.filter(function (r) { return !r.days || r.days.indexOf(now.day) >= 0; });
+    if (!today.length) return { code: 'closed' };
+    var open = today.some(function (r) {
+      if (now.mins >= r.st && now.mins < r.en) return true;
+      if (r.en > 1440 && now.mins < (r.en - 1440)) return true;
+      return false;
+    });
+    return { code: open ? 'open' : 'closed' };
+  }
+  function isOpenNow(t) { var c = analyzeHours(t).code; return c === '24h' || c === 'open'; }
+  function statusBadgeHTML(t) {
+    var c = analyzeHours(t).code;
+    if (c === '24h') return '<span class="badge badge-open24">' + IC.moon() + esc(T('badge24h')) + '</span>';
+    if (c === 'open') return '<span class="badge badge-opennow">' + IC.clock() + esc(T('filterOpenNow')) + '</span><span class="badge badge-time">' + esc(hoursText(t)) + '</span>';
+    if (c === 'closed') return '<span class="badge badge-closed">' + IC.clock() + esc(T('badgeClosedNow')) + '</span><span class="badge badge-time">' + esc(hoursText(t)) + '</span>';
+    return '<span class="badge badge-time" title="' + escAttr(t.hours || '') + '">' + IC.clock() + esc(T('badgeHoursCheck')) + '</span>';
+  }
+
+  /* ── 원터치 상태 제보 (문 닫힘 · 휴지 없음 · 비번 필요) ── */
+  var STATUS_KEYS = { closed: 'repClosed', nopaper: 'repNoPaper', code: 'repCode' };
+  var REPORT_FRESH_MS = 3 * 60 * 60 * 1000;
+  function statusLabel(st) { return T(STATUS_KEYS[st] || 'statusReportLabel'); }
+  function allStatusReports(id) {
+    var out = [], seen = {};
+    (S.statusReports[id] || []).forEach(function (r) { if (r && r.cid && !seen[r.cid]) { seen[r.cid] = 1; out.push(r); } });
+    (S.sharedStatus[id] || []).forEach(function (r) { if (r && r.cid && !seen[r.cid]) { seen[r.cid] = 1; out.push(r); } });
+    out.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+    return out;
+  }
+  function freshReports(id) {
+    var now = Date.now(), latest = {};
+    allStatusReports(id).forEach(function (r) {
+      if (!STATUS_KEYS[r.status]) return;
+      var at = r.at || 0;
+      if (now - at > REPORT_FRESH_MS || at > now + 300000) return;
+      if (!latest[r.status]) latest[r.status] = r;
+    });
+    return Object.keys(latest).map(function (k) { return latest[k]; }).sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+  }
+  function freshClosedReport(id) {
+    var fr = freshReports(id);
+    for (var i = 0; i < fr.length; i++) if (fr[i].status === 'closed') return true;
+    return false;
+  }
+  function agoText(ts) {
+    var diff = Math.max(0, Date.now() - (ts || 0));
+    if (diff < 60000) return T('agoNow');
+    var m = Math.floor(diff / 60000);
+    if (m < 60) return T('agoMin', { n: m });
+    return T('agoHour', { n: Math.floor(m / 60) });
+  }
+  function reportBadgesHTML(t) {
+    return freshReports(t.id).map(function (r) {
+      return '<span class="badge badge-report ' + r.status + '">' + esc(T('repBadgeFmt', { label: statusLabel(r.status), ago: agoText(r.at) })) + '</span>';
+    }).join('');
+  }
+  function reportRowHTML(t) {
+    var btn = function (st) {
+      return '<button type="button" class="rep-btn" data-act="report-status" data-status="' + st + '" data-id="' + escAttr(t.id) + '">' + IC.status(st) + '<span>' + esc(statusLabel(st)) + '</span></button>';
+    };
+    return '<div class="status-reports" role="group" aria-label="' + escAttr(T('statusReportAria', { name: tName(t) })) + '">' +
+      btn('closed') + btn('nopaper') + btn('code') + '</div>';
+  }
+  function parseStatusTag(text) {
+    var m = /^\[\[status:(closed|nopaper|code)\]\]$/.exec(String(text || '').trim());
+    return m ? m[1] : null;
+  }
+  function reportStatus(id, status) {
+    if (!STATUS_KEYS[status]) return;
+    var t = findToilet(id);
+    if (!t) return;
+    var prev = (S.statusReports[id] || []).filter(function (r) { return r && r.status === status && (Date.now() - r.at) < 60000; });
+    if (prev.length) { toast(T('toastStatusDuplicate')); return; }
+    var rec = { status: status, at: Date.now(), cid: 's-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), mine: true };
+    S.statusReports[id] = [rec].concat(S.statusReports[id] || []).slice(0, 20);
+    persistStatus();
+    toast(T('toastStatusReported', { label: statusLabel(status) }));
+    renderList();
+    if (S.tab === 'map') renderMap(); else renderMapCardOnly();
+    shareStatus(id, rec);
+  }
+  function shareStatus(toiletId, rec) {
+    if (!S.connected) return;
+    /* 전용 태그([[status:…]])를 붙여 toilet_reviews에 저장한다. 별점 평균에는 넣지 않고, 실패하면 이 기기 저장만 유지한다. */
+    var row = { toilet_id: toiletId, rating: 3, text: '[[status:' + rec.status + ']]', reviewed_on: today(), lang: S.lang, client_id: rec.cid };
+    sbFetch('/rest/v1/toilet_reviews', { method: 'POST', body: row, prefer: 'return=minimal', timeout: 9000 }).then(function (res) {
+      if (!res.ok) throw res;
+      return pullShared();
+    }).catch(function () {
+      rec.pending = true; persistStatus();
+    });
+  }
+  function nearOpenGo() {
+    var list = filteredSorted();
+    var cand = list.filter(function (t) { return isOpenNow(t) && !freshClosedReport(t.id); });
+    if (!cand.length) cand = list.filter(function (t) { return isOpenNow(t); });
+    if (!cand.length) { toast(T('toastNearOpenNone')); return; }
+    cand.sort(function (a, b) { return distTo(a) - distTo(b); });
+    var t = cand[0];
+    var url = S.lang === 'ko' ? kakaoUrl(t) : googleUrl(t);
+    window.open(url, '_blank', 'noopener');
+    toast(T('toastNearOpen', { name: tName(t), dist: fmtDist(distTo(t)) }));
+  }
+  var _askReturnFocus = null;
+  function askModalOpen() { var m = $('#ask-modal'); return !!(m && !m.hidden); }
+  function openAskModal() {
+    var m = $('#ask-modal');
+    if (!m) return;
+    _askReturnFocus = document.activeElement;
+    m.hidden = false;
+    document.body.classList.add('modal-open');
+    var btn = $('#ask-done') || $('#ask-close');
+    if (btn) btn.focus({ preventScroll: true });
+  }
+  function closeAskModal() {
+    var m = $('#ask-modal');
+    if (!m || m.hidden) return;
+    m.hidden = true;
+    document.body.classList.remove('modal-open');
+    if (_askReturnFocus && _askReturnFocus.focus) _askReturnFocus.focus({ preventScroll: true });
+    else { var ab = $('#ask-local-btn'); if (ab) ab.focus({ preventScroll: true }); }
+  }
 
   /* ── 공통 UI ──────────────────────────── */
   var toastTimer = null;
@@ -6714,6 +7318,7 @@ window.CLEANLOO_I18N = {
     window.scrollTo(0, 0);
     if (tab === 'map') renderMap();
     if (tab === 'report') { renderFavBlock(); renderMyReports(); }
+    if (tab === 'around') setTimeout(scrollPresetActive, 0);
     try { history.replaceState(null, '', '#' + tab); } catch (e) { /* file:// 등 제한 환경 무시 */ }
   }
 
@@ -6847,6 +7452,17 @@ window.CLEANLOO_I18N = {
       return '<button type="button" class="preset-btn" data-region="' + escAttr(r.id) + '" aria-pressed="' + (S.regionId === r.id ? 'true' : 'false') + '" aria-label="' + escAttr(T('presetAria', { name: nm })) + '" title="' + escAttr(regionDesc(r)) + '">' +
         IC.pin() + '<span>' + esc(regionShort(r)) + '</span></button>';
     }).join('');
+    scrollPresetActive();
+  }
+  function scrollPresetActive() {
+    var row = $('#preset-row');
+    if (!row) return;
+    var act = row.querySelector('[aria-pressed="true"]');
+    if (!act) return;
+    var rr = row.getBoundingClientRect();
+    if (!rr.width) return;
+    var off = act.getBoundingClientRect().left - rr.left + row.scrollLeft;
+    row.scrollLeft = Math.max(0, off - 12);
   }
   function renderRegionCurrent() {
     var el = $('#region-current');
@@ -6911,6 +7527,7 @@ window.CLEANLOO_I18N = {
 
   var FILTERS = [
     { id: 'all', key: 'filterAll', icon: function () { return IC.filter(); } },
+    { id: 'openNow', key: 'filterOpenNow', icon: function () { return IC.clock(); } },
     { id: 'clean45', key: 'filterClean45', icon: function () { return IC.starOutline(); } },
     { id: 'bidet', key: 'filterBidet', icon: function () { return IC.bidet(); } },
     { id: 'diaper', key: 'filterDiaper', icon: function () { return IC.diaper(); } },
@@ -6923,6 +7540,7 @@ window.CLEANLOO_I18N = {
   }
   function passesFilter(t, f) {
     if (f === 'all') return true;
+    if (f === 'openNow') return isOpenNow(t) && !freshClosedReport(t.id);
     if (f === 'clean45') { var r = ratingOf(t); return r.avg != null && r.avg >= 4.5; }
     if (f === 'bidet') return !!t.bidet;
     if (f === 'diaper') return !!t.diaper;
@@ -7004,7 +7622,8 @@ window.CLEANLOO_I18N = {
     return {
       id: t.id, name: t.name, lat: t.lat, lng: t.lng, area: t.area || '', rating: t.rating, votes: t.votes || 0,
       bidet: !!t.bidet, diaper: !!t.diaper, stroller: !!t.stroller, bell: !!t.bell, accessible: !!t.accessible,
-      open24: !!t.open24, hours: t.hours || '', fee: t.fee || '무료', source: t.source || '', regionId: t.regionId || t.region || ''
+      open24: !!t.open24, hours: t.hours || '', fee: t.fee || '무료', source: t.source || '', regionId: t.regionId || t.region || '',
+      unisex: (t.unisex === true || t.unisex === false) ? t.unisex : null
     };
   }
   function badgesHTML(t) {
@@ -7019,8 +7638,10 @@ window.CLEANLOO_I18N = {
       if (!on && S.lang === 'en' && label) label = label.charAt(0).toLowerCase() + label.slice(1);
       out += '<span class="badge ' + (on ? 'badge-on' : 'badge-off') + '">' + it[2] + esc(on ? it[1] : T('badgeOff', { label: label })) + '</span>';
     });
-    if (t.open24) out += '<span class="badge badge-open24">' + IC.moon() + esc(T('badgeOpen24')) + '</span>';
-    else out += '<span class="badge badge-time">' + IC.clock() + esc(hoursText(t)) + '</span>';
+    if (t.unisex === true) out += '<span class="badge badge-unisex">' + IC.unisex() + esc(T('badgeUnisex')) + '</span>';
+    else if (t.unisex === false) out += '<span class="badge badge-unisex">' + IC.separate() + esc(T('badgeSeparate')) + '</span>';
+    out += statusBadgeHTML(t);
+    out += reportBadgesHTML(t);
     return out + '</div>';
   }
   function scoreHTML(t) {
@@ -7074,6 +7695,7 @@ window.CLEANLOO_I18N = {
       '</div>' +
       badgesHTML(t) +
       '<div class="t-meta">' + (d < 20000 ? '<span>' + T('walkMeta', { n: walkMin(d) }) + '</span><span aria-hidden="true">·</span>' : '') + '<span>' + fmtDist(d) + '</span><span aria-hidden="true">·</span><span>' + esc(feeText(t)) + '</span><span aria-hidden="true">·</span><span>' + esc(sourceText(t)) + '</span></div>' +
+      reportRowHTML(t) +
       '<div class="t-actions">' +
         dirLinksHTML(t) +
         '<button type="button" class="btn btn-quiet btn-sm" data-act="review" data-id="' + escAttr(t.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="rv-' + escAttr(t.id) + '">' + esc(open ? T('reviewClose') : T('reviewOpen')) + '</button>' +
@@ -7289,6 +7911,7 @@ window.CLEANLOO_I18N = {
     card.innerHTML = '<div class="t-top"><div class="t-title-wrap"><h3 class="t-name">' + esc(nm) + pubBadgeHTML(sel) + '</h3><p class="t-area">' + esc(tArea(sel)) + '</p></div>' + scoreHTML(sel) + '</div>' +
       badgesHTML(sel) +
       '<div class="t-meta">' + (d < 20000 ? '<span>' + T('walkMeta', { n: walkMin(d) }) + '</span><span aria-hidden="true">·</span>' : '') + '<span>' + fmtDist(d) + '</span><span aria-hidden="true">·</span><span>' + esc(feeText(sel)) + '</span></div>' +
+      reportRowHTML(sel) +
       '<div class="t-actions">' +
         dirLinksHTML(sel) +
         '<button type="button" class="btn btn-quiet btn-sm" data-act="show-in-list" data-id="' + escAttr(sel.id) + '">' + esc(T('showInList')) + '</button>' +
@@ -7384,7 +8007,12 @@ window.CLEANLOO_I18N = {
       open24: open24,
       hours: open24 ? '24시간 개방' : (hours || '운영시간 정보 없음'),
       fee: tags.fee === 'yes' ? '유료' : '무료',
-      source: 'OSM 실시간', regionId: 'live'
+      source: 'OSM 실시간', regionId: 'live',
+      unisex: (function () {
+        if (tags.unisex === 'yes') return true;
+        if ((tags.unisex === 'no' && (tags.male === 'yes' || tags.female === 'yes')) || (tags.male === 'yes' && tags.female === 'yes')) return false;
+        return null;
+      })()
     };
   }
   function overpassQuery(lat, lng, radiusM) {
@@ -7602,8 +8230,8 @@ window.CLEANLOO_I18N = {
   }
   function exportJSON() {
     var payload = {
-      app: 'CleanLoo', version: 1, exportedAt: new Date().toISOString(),
-      favorites: S.favs, reviews: S.reviews, userToilets: S.userToilets,
+      app: 'CleanLoo', version: 2, exportedAt: new Date().toISOString(),
+      favorites: S.favs, reviews: S.reviews, userToilets: S.userToilets, statusReports: S.statusReports,
       senior: S.senior, ads: S.ads
     };
     try {
@@ -7642,6 +8270,16 @@ window.CLEANLOO_I18N = {
         }
       });
     }
+    if (obj.statusReports && typeof obj.statusReports === 'object' && !Array.isArray(obj.statusReports)) {
+      S.statusReports = {};
+      Object.keys(obj.statusReports).forEach(function (id) {
+        if (Array.isArray(obj.statusReports[id])) {
+          var arr = obj.statusReports[id].filter(function (r) { return r && STATUS_KEYS[r.status] && typeof r.at === 'number'; }).slice(0, 20);
+          if (arr.length) S.statusReports[id] = arr;
+        }
+      });
+      persistStatus();
+    }
     if (typeof obj.senior === 'boolean') { S.senior = obj.senior; applySenior(false); localStorage.setItem(K.senior, S.senior ? '1' : '0'); }
     if (obj.ads && typeof obj.ads === 'object') {
       S.ads = {
@@ -7660,7 +8298,7 @@ window.CLEANLOO_I18N = {
   }
   function resetAll() {
     try { Object.keys(K).forEach(function (k) { if (k !== 'lang' && k !== 'sbDisc') localStorage.removeItem(K[k]); }); } catch (e) { /* ignore */ }
-    S.favs = []; S.reviews = {}; S.userToilets = [];
+    S.favs = []; S.reviews = {}; S.userToilets = []; S.statusReports = {}; S.sharedStatus = {};
     S.senior = false; applySenior(false);
     S.ads = { publisherId: '', slotId: '', affiliateUrl: '' };
     removeAdsenseScript();
@@ -7946,7 +8584,7 @@ window.CLEANLOO_I18N = {
   function pullShared() {
     if (!S.connected) return Promise.resolve();
     var p1 = sbFetch('/rest/v1/toilets?select=id,name,area,district,region_id,lat,lng,rating,votes,bidet,diaper,stroller,bell,accessible,open24,hours,fee,source,note&region_id=neq.' + PUBLIC_REGION + '&limit=500', { timeout: 9000 }).catch(function () { return null; });
-    var p2 = sbFetch('/rest/v1/toilet_reviews?select=toilet_id,rating,text,reviewed_on,client_id&order=created_at.desc&limit=1000', { timeout: 9000 }).catch(function () { return null; });
+    var p2 = sbFetch('/rest/v1/toilet_reviews?select=toilet_id,rating,text,reviewed_on,client_id,created_at&order=created_at.desc&limit=1000', { timeout: 9000 }).catch(function () { return null; });
     return Promise.all([p1, p2]).then(function (arr) {
       var tRes = arr[0], rRes = arr[1];
       if (tRes && tRes.ok && Array.isArray(tRes.json)) {
@@ -7969,15 +8607,27 @@ window.CLEANLOO_I18N = {
         Object.keys(S.reviews).forEach(function (tid) {
           (S.reviews[tid] || []).forEach(function (rv) { if (rv && rv.cid) mine[rv.cid] = 1; });
         });
-        var map = {};
+        Object.keys(S.statusReports).forEach(function (tid) {
+          (S.statusReports[tid] || []).forEach(function (rv) { if (rv && rv.cid) mine[rv.cid] = 1; });
+        });
+        var map = {}, smap = {};
         rRes.json.forEach(function (row) {
           if (!row || !row.toilet_id) return;
+          var tag = parseStatusTag(row.text);
+          if (tag) {
+            if (row.client_id && mine[row.client_id]) return;
+            var at = row.created_at ? Date.parse(row.created_at) : 0;
+            if (!isFinite(at)) at = 0;
+            (smap[row.toilet_id] = smap[row.toilet_id] || []).push({ status: tag, at: at, cid: String(row.client_id || ('srv-' + at + '-' + tag)) });
+            return;
+          }
           if (row.client_id && mine[row.client_id]) return;
           var v = Number(row.rating);
           if (!(v >= 1 && v <= 5)) return;
           (map[row.toilet_id] = map[row.toilet_id] || []).push({ rating: v, text: String(row.text || ''), date: String(row.reviewed_on || '') });
         });
         S.sharedReviews = map;
+        S.sharedStatus = smap;
       }
       if (S.regionId !== 'live') { S.baseItems = regionItems(S.regionId); }
       rebuildItems();
@@ -8070,7 +8720,7 @@ window.CLEANLOO_I18N = {
   function disconnectSb() {
     if (!S.connected && !S.sb.url) { setSbStatus(T('sbDisconnectNothing'), false); return; }
     S.sb = { url: '', key: '' }; S.connected = false;
-    S.sharedToilets = []; S.sharedReviews = {};
+    S.sharedToilets = []; S.sharedReviews = {}; S.sharedStatus = {};
     /* 연결 해제(내 기기 모드)에서는 공공데이터도 더 이상 조회·표시하지 않는다 */
     S.publicNearby = []; S.publicSearch = []; S.publicSearchQ = ''; S.mapFocus = null;
     S.publicSeq += 1; S.publicNearSeq += 1;
@@ -8157,9 +8807,12 @@ window.CLEANLOO_I18N = {
     document.addEventListener('click', function (e) {
       var inPicker = e.target && e.target.closest ? e.target.closest('.lang-picker') : null;
       if (!inPicker) setLangMenu(false);
-      var el = e.target.closest ? e.target.closest('[data-lang],[data-tab],[data-region],[data-filter],[data-sort],[data-range],[data-osm-radius],[data-act],[data-goto-ads],#lang-toggle,#geo-btn,#live-retry-btn,#reset-filter-btn,#export-btn,#import-btn,#reset-btn,#reset-yes,#reset-no,#ads-reset,#mode-set-btn,#search-clear,#sb-sync,#sb-disconnect,#sb-copy-sql') : null;
+      var el = e.target.closest ? e.target.closest('[data-lang],[data-tab],[data-region],[data-filter],[data-sort],[data-range],[data-osm-radius],[data-act],[data-goto-ads],#lang-toggle,#geo-btn,#near-open-btn,#ask-local-btn,#ask-close,#ask-done,#live-retry-btn,#reset-filter-btn,#export-btn,#import-btn,#reset-btn,#reset-yes,#reset-no,#ads-reset,#mode-set-btn,#search-clear,#sb-sync,#sb-disconnect,#sb-copy-sql') : null;
       if (!el) return;
       if (el.id === 'lang-toggle') { var lm = $('#lang-menu'); setLangMenu(lm ? lm.hidden : false); return; }
+      if (el.id === 'near-open-btn') { nearOpenGo(); return; }
+      if (el.id === 'ask-local-btn') { openAskModal(); return; }
+      if (el.id === 'ask-close' || el.id === 'ask-done') { closeAskModal(); return; }
       if (el.matches('[data-lang]')) { applyLanguage(el.getAttribute('data-lang')); setLangMenu(false); return; }
       if (el.matches('[data-tab]')) { switchTab(el.getAttribute('data-tab')); return; }
       if (el.matches('[data-region]')) { setRegion(el.getAttribute('data-region')); return; }
@@ -8190,6 +8843,8 @@ window.CLEANLOO_I18N = {
       if (el.id === 'ads-reset') { resetAds(); return; }
       if (el.matches('[data-act]')) {
         var act = el.getAttribute('data-act'), id = el.getAttribute('data-id');
+        if (act === 'ask-close') { closeAskModal(); return; }
+        if (act === 'report-status') { reportStatus(id, el.getAttribute('data-status')); return; }
         if (act === 'fav') { toggleFav(id); return; }
         if (act === 'fav-remove') { toggleFav(id); return; }
         if (act === 'review') { toggleReview(id); return; }
@@ -8279,6 +8934,17 @@ window.CLEANLOO_I18N = {
     });
 
     document.addEventListener('keydown', function (e) {
+      if (askModalOpen()) {
+        if (e.key === 'Escape') { e.preventDefault(); closeAskModal(); return; }
+        if (e.key === 'Tab') {
+          var f = $all('#ask-modal button, #ask-modal a[href]').filter(function (x) { return !x.disabled && x.offsetParent !== null; });
+          if (f.length) {
+            var i = f.indexOf(document.activeElement);
+            if (e.shiftKey && (i <= 0)) { e.preventDefault(); f[f.length - 1].focus(); return; }
+            if (!e.shiftKey && (i === -1 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); return; }
+          }
+        }
+      }
       if (e.key !== 'Escape') return;
       var lm = $('#lang-menu');
       if (lm && !lm.hidden) { setLangMenu(false); var lt = $('#lang-toggle'); if (lt) lt.focus(); }
