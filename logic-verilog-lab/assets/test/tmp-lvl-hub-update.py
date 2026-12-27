@@ -78,9 +78,13 @@ s = sub_required(r'직접 만든 앱 \d+개를', '직접 만든 앱 %d개를' % 
 # meta description 앱 이름 목록 끝에 추가
 m = re.search(r'(<meta name="description" content=")([^"]*)(">)', s)
 assert m, 'meta description not found'
-if NAME not in m.group(2):
+NAME_HTML = NAME.replace('&', '&amp;')
+if NAME_HTML not in m.group(2):
     desc = m.group(2).rstrip()
-    desc = desc + (', ' + NAME if not desc.endswith(',') else ' ' + NAME)
+    if NAME in desc:
+        desc = desc.replace(NAME, NAME_HTML)
+    else:
+        desc = desc + (', ' + NAME_HTML if not desc.endswith(',') else ' ' + NAME_HTML)
     s = s[:m.start()] + m.group(1) + desc + m.group(3) + s[m.end():]
 
 HUB.write_text(s, encoding='utf-8')

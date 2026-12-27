@@ -4,8 +4,8 @@ AND·OR·NOT부터 D 플립플롭·SR 래치·2:1 MUX·7세그먼트까지 17종
 
 - 라이브: https://hakmin0509.github.io/logic-verilog-lab/ · 소개: https://hakmin0509.github.io/logic-verilog-lab/intro.html
 - PC 단독 파일: `downloads/반도체_논리회로_시뮬레이터.html` (`file://` 동작, manifest 링크 제거·SW 등록 제거·apple-touch-icon data URI 인라인·소개 링크는 라이브 URL로 치환)
-- 허브: `/apps/` **학습/코칭** 카테고리 (커밋 시점 DOM 재집계 전체 __TOTAL__ · 건강/운동 __HEALTH__ · 학습/코칭 __LEARN__ · 유틸/게임 __UTIL__ · 사업 __BIZ__)
-- 커밋: `__COMMIT__` (hakmin0509.github.io-repo main, 앱·허브·sitemap) + README·라이브 검수 커밋
+- 허브: `/apps/` **학습/코칭** 카테고리 (커밋 시점 DOM 재집계 전체 56 · 건강/운동 11 · 학습/코칭 8 · 유틸/게임 28 · 사업 9)
+- 커밋: `5b431c9` (hakmin0509.github.io-repo main, 앱·허브·sitemap) + README·라이브 검수 커밋
 - 피클 미니앱은 만들지 않음(웹앱·PWA만). 외부 라이브러리 0개.
 
 ## 파일
@@ -53,9 +53,9 @@ AND·OR·NOT부터 D 플립플롭·SR 래치·2:1 MUX·7세그먼트까지 17종
 - 로컬 Playwright(`assets/test/tmp-lvl-local-test.py`): **172/172** — 로드·구조(탭 4·팔레트 17·프리셋 6), 프리셋 6종 출력 전수(반가산기 4조합·전가산기 8조합·D-FF 에지·SR 래치 유지/금지 상태·MUX 8조합·4비트 카운터 16스텝 순환), 신호 1 전선 `on`+`wireFlow` 애니메이션, 팔레트 추가·핀 탭/드래그 배선·입력 핀 교체·드래그 이동·선택 삭제·전선 삭제·Delete 키·실행취소, 진리표 4/8행·행 클릭 적용·하이라이트·CSV 복사·불 대수 간략식, 파형 표본(t0…t2 CLK, D-FF Q, 카운터 버스 0,1,1,2,2,3,3)·스위치 토글 +1·파형 지우기·1Hz 자동, Verilog 생성(반가산기·D-FF `always @(posedge clk)`·카운터 파생 클럭 `clk_w_1`·SR 래치·MUX)·복사·.v 다운로드, 미션 5종 스타터 FAIL → 모범 PASS + 벡터 행 수 + 제약 검사 + 금지 부품 위반 FAIL, 저장·자동 저장·새로고침 유지·JSON 내보내기/복원·오류 4종(문법·형식·부품 종류·전선 방향)·저장 목록 불러오기/삭제, 1440/1024/768/390/320 넘침 0·1열/2열·탭 바 전환·맞춤/확대, 44px 터치 타깃(4탭), 콘솔·페이지 에러 0·외부 요청 0
 - 소개 페이지(`assets/test/tmp-lvl-intro-test.py`): **30/30** (이미지 11장 로드·alt·width/height 일치, h1 2줄, 섹션 10개, 앵커 6개, 1440/1024/820/768/390/320 넘침 0, 터치 타깃, 콘솔 에러 0)
 - PC 단독 파일(`assets/test/tmp-lvl-standalone-test.py`, file://): **33/33** (manifest·SW·상대 아이콘 없음·인라인 아이콘·소개 링크 라이브 URL, 반가산기·D-FF·진리표·파형·Verilog·미션 PASS/FAIL, localStorage 저장·새로고침 유지·저장 목록, JSON 내보내기, .v 다운로드, 5개 폭 넘침 0, 콘솔 0)
-- 허브 로컬(`assets/test/tmp-lvl-hub-test.py`): **__HUB__** (전체 __TOTAL__ = __HEALTH__+__LEARN__+__UTIL__+__BIZ__, 칩·lead·og 문구 일치, 내 카드 학습/코칭·링크·아이콘 로드, 학습/코칭 필터)
-- 라이브(`assets/test/tmp-lvl-live-test.py`): **__LIVECOUNT__**
+- 허브 로컬(`assets/test/tmp-lvl-hub-test.py`): **26/26** (전체 56 = 11+8+28+9, 칩·lead·og 문구 일치, 내 카드 학습/코칭·링크·아이콘 로드, 학습/코칭 필터)
+- 라이브(`assets/test/tmp-lvl-live-test.py`): **46/46**
 
 ## 라이브 검수 (2026-12-27)
-- __LIVENOTES__
+- `https://hakmin0509.github.io/logic-verilog-lab/` HTTP 200, `intro.html` 200, `manifest.json`·`sw.js`·아이콘 4종 200, 소개 이미지 10장 200, 허브·sitemap 200 · SW active·scope `/logic-verilog-lab/`·페이지 제어(controller), manifest(standalone·아이콘 4종·maskable·svg·theme #0284C7) · 라이브 반가산기 A 토글 → S=1·wire-flow on, 전가산기 10/12·A=1·Cin=1 → S=0·Cout=1, D-FF 클럭 스텝 → Q=1, 진리표 4행·불 대수 식·CSV 복사·파형 3표본, Verilog module·`assign xor_1 = A ^ B;`, 미션 m2 모범 PASS(4/4)·m4 스타터 FAIL, 저장·새로고침 유지, 콘솔 에러 0·외부 요청 0 · 모바일 390: 하단 탭·4탭 넘침 0·A 토글 → S=1·콘솔 0 · 소개 1440/390: 이미지 11장 로드·넘침 0·콘솔 0 · 허브: DOM 56 = 건강/운동 11 · 학습/코칭 8 · 유틸/게임 28 · 사업 9, 칩·문구 일치, 내 카드(학습/코칭)·아이콘 로드·학습/코칭 필터 8
 - 필수 스크린샷 3장: `assets/live/live-desktop-1440.png`, `assets/live/live-mobile-390.png`, `assets/live/live-intro-1440.png`
