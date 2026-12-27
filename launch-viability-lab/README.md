@@ -7,7 +7,7 @@
 - **앱 허브**: https://hakmin0509.github.io/apps/ (사업 카테고리. 내 추가 시점 DOM 재집계 전체 57·사업 10)
 - **PC용 단독 HTML**: `/workspace/downloads/사업_냉정_검증_스튜디오.html` (더블클릭해 `file://`로 열림, manifest·서비스워커 없음, 아이콘 인라인 data URI)
 - **소스 폴더**: `/workspace/projects/launch-viability-lab/` → 배포 저장소 `launch-viability-lab/`
-- **커밋**: `__COMMIT_APP__` (앱·허브·sitemap), `__COMMIT_DOC__` (README·라이브 스크린샷·검수 로그)
+- **커밋**: `5227bb3` (앱·허브·sitemap), `__COMMIT_DOC__` (README·라이브 스크린샷·검수 로그)
 
 ---
 
@@ -82,7 +82,7 @@
 ```
 projects/launch-viability-lab/
   index.html            # 앱 본체 (조립된 단일 HTML)
-  intro.html            # 소개 페이지 (실제 앱 스크린샷 15장)
+  intro.html            # 소개 페이지 (실제 앱 스크린샷 14장)
   manifest.json · sw.js
   icons/                # icon.svg, icon-maskable.svg, icon-192.png, icon-512.png, icon-maskable-512.png
   src/                  # head.html(CSS), body.html, data.js(프리셋), app.js(로직)
@@ -100,15 +100,15 @@ projects/launch-viability-lab/
 | 검수 | 결과 | 비고 |
 |---|---|---|
 | 로컬 전수 테스트 (`tmp-lvl-local-test.py`) | **204/204 PASS** | 5종 프리셋 전환·기본 판정·값 검증, 6차원 슬라이더(총점·판정·레이더·패널 자동 갱신), 레드플래그 강제 하향(GO→CONDITIONAL GO, CONDITIONAL→NO-GO 보류, 해제 시 복원), 고객 패널(자동 계산·비율 직접 수정·드라이버 수정·거절 사유 수정·자동 되돌리기), 손익분기/BEP/회수/LTV:CAC·LTV:CAC ∞·1:1 미만 경고·적자 경고·3시나리오·막대 차트 갱신, 린 캔버스·실험 5단계 진행·체크리스트 10개·리포트 복사(클립보드), 저장·랭킹 정렬·비교·불러오기·새로고침 유지·삭제(확인/취소)·새 아이디어·이름 빈 저장 에러, JSON 내보내기·전체 초기화·복원·깨진 JSON·모양 다른 JSON 에러, 1440/1024/768/390/320 전 탭 넘침 0, 터치 타깃 44px, 다크 설정에서 라이트 고정, PWA(SW active·캐시·manifest·아이콘 4종 200)·설치 다이얼로그, 콘솔 에러 0·외부 요청 0 |
-| 소개 페이지 (`tmp-lvl-intro-test.py`) | **56/56 PASS** | h1 1개·섹션 9개·이미지 15장 로드·alt·앵커 6개·CTA→앱 이동·1440/1024/768/390/320 넘침 0·터치 44px·라이트 고정·콘솔 0·외부 요청 0 |
+| 소개 페이지 (`tmp-lvl-intro-test.py`) | **56/56 PASS** | h1 1개·섹션 9개·이미지 14장 로드·alt·앵커 6개·CTA→앱 이동·1440/1024/768/390/320 넘침 0·터치 44px·라이트 고정·콘솔 0·외부 요청 0 |
 | PC 단독 HTML `file://` (`tmp-lvl-standalone-test.py`) | **52/52 PASS** | manifest·SW 없음, standalone 메타, apple-touch-icon data URI, 외부 icons 참조 0, `file://`에서 프리셋·슬라이더·레드플래그·재무·캔버스·체크리스트·리포트·localStorage 저장/새로고침 유지·탭·320~1440 넘침 0·콘솔 0·네트워크 요청 0 |
 | 앱 허브 (`tmp-lvl-hub-test.py`) | **29/29 PASS** | DOM 재집계로 칩 숫자(전체 57·건강/운동 11·학습/코칭 8·유틸/게임 28·사업 10)=DOM, 안내 문구·og:description·meta description 일치, 카드·아이콘 200·링크·aria-label·사업 필터 표시·sitemap 2건 추가·XML 유효·중복 0·콘솔 0·4xx 0·넘침 0 |
-| 라이브 검증 (`tmp-lvl-live-test.py`) | **__LIVE_RESULT__** | HTTP 200, SW active·제어·캐시 `launch-viability-lab-v1`, 라이브 프리셋·슬라이더·레드플래그·패널·재무·캔버스·저장/삭제, 콘솔/페이지 에러 0, 4xx/5xx 0, 외부 도메인 요청 0, 모바일 390 넘침 0, 소개 페이지 이미지 로드, 허브 라이브 카드·카운트 일치 |
+| 라이브 검증 (`tmp-lvl-live-test.py`) | **54/54 PASS** | HTTP 200(앱·소개·manifest·sw·아이콘 4종), SW active·제어·캐시 `launch-viability-lab-v1`, 라이브 프리셋(순공코치 6.0/10·25% Close, 몇도냥 레드플래그 NO-GO 보류)·슬라이더·패널 직접 수정/자동 되돌리기·재무·캔버스/실험·저장/새로고침 유지/삭제·소개 이미지 14장 로드·허브 라이브 카드·DOM 일치(전 57·사업 10), 콘솔/페이지 에러 0, 4xx/5xx 0, 외부 도메인 요청 0, 모바일 390 전 탭 넘침 0·터치 44px |
 | `impeccable detect` | **0건 / 0건 / 0건** | `index.html` 0건, `intro.html` 0건, 프로젝트 폴더 0건 (`assets/test/detect-index.json`, `detect-intro.json`, `detect-folder.json`) |
 
 - 테스트 스크립트: `/workspace/tmp-lvl-local-test.py`, `tmp-lvl-intro-test.py`, `tmp-lvl-standalone-test.py`, `tmp-lvl-hub-test.py`, `tmp-lvl-live-test.py`, `tmp-lvl-shots.py`, `tmp-lvl-hub-update.py` (사본은 `assets/test/`)
 - 빌드: `python3 /workspace/projects/launch-viability-lab/build.py` → `index.html` + `/workspace/downloads/사업_냉정_검증_스튜디오.html` · `--deploy`로 배포 저장소 복사
-- **필수 라이브 스크린샷 3장**: `assets/live/live-desktop-1440.png`, `assets/live/live-mobile-390.png`, `assets/live/live-intro-1440.png`
+- **필수 라이브 스크린샷 3장**: `assets/live/live-desktop-1440.png`, `assets/live/live-mobile-390.png`, `assets/live/live-intro-1440.png` (+ `live-study-1440.png`, `live-flag-1440.png`, `live-finance-1440.png`, `live-canvas-1440.png`, `live-hub-card-1440.png`, `live-mobile-score-390.png`, `live-verdict-card-1440.png`)
 
 ---
 
