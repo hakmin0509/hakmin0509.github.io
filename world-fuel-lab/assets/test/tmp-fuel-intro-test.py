@@ -39,13 +39,14 @@ try:
         check('I5 스크린샷 10장 이상', len(imgs) >= 10, len(imgs))
         check('I6 alt 전부 있음(장식 아이콘 제외)', all((len(i['alt']) > 5) or i['src'].endswith('icon.svg') for i in imgs), [i['src'] for i in imgs if len(i['alt']) <= 5 and not i['src'].endswith('icon.svg')])
         txt = pg.locator('body').inner_text()
-        for needle in ['111개국', '$4.43', '$0.023', '193배', '1,680~1,750', '90,200' if False else '88,200', '310,240', '70,700', '43,330', '1,610',
+        for needle in ['한국 최저가 주유소', '세계 111개국', '국내 정선 DB 56곳', 'OpenStreetMap', 'Overpass API', '광고·수익 설정', '제휴·광고',
+                       '111개국', '$4.43', '$0.023', '193배', '1,680~1,750', '88,200', '310,240', '70,700', '43,330', '1,610',
                        '45~48%', '50~56%', '14~19%', '오피넷', 'GlobalPetrolPrices.com', '외부성을 고려한 합리적 유류세 도출',
                        '주요국 수송용 석유제품가격 및 관련제도 비교 연구', '수송용 유류세 현황 및 주요 이슈', 'The Taxation of Motor Fuel']:
             check(f'I7 문구: {needle}', needle in txt)
         check('I8 CTA 앱 열기 링크', pg.locator('a.btn[href="./"]').count() >= 3)
         check('I9 앱 소개→앱 이동', pg.evaluate("() => { const a = document.querySelector('a.btn-primary[href=\"./\"]'); return !!a; }"))
-        for anchor in ['#rank', '#calc', '#log', '#why', '#mobile', '#sources']:
+        for anchor in ['#nearby', '#rank', '#calc', '#log', '#why', '#mobile', '#sources']:
             check(f'I10 앵커 {anchor}', pg.locator(f'{anchor}').count() == 1)
         ext = pg.eval_on_selector_all('a[target="_blank"]', "els => els.map(e => e.rel)")
         check('I11 외부 링크 noopener', len(ext) >= 2 and all('noopener' in r for r in ext), len(ext))

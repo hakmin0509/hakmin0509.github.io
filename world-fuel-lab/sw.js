@@ -1,8 +1,8 @@
-/* 세계 주유소 기름값 랩 PWA 서비스워커 — world-fuel-lab-v1
+/* 세계 주유소 기름값 랩 PWA 서비스워커 — world-fuel-lab-v2
    같은 출처(이 사이트)의 GET 요청을 네트워크 우선으로 처리하고, 성공한 응답을 캐시에 저장해
    오프라인에서도 앱 껍데기(HTML·매니페스트·아이콘)가 열리게 합니다.
    다른 출처 요청은 가로채지 않고 그대로 네트워크로 보냅니다. */
-const CACHE_NAME = "world-fuel-lab-v1";
+const CACHE_NAME = "world-fuel-lab-v2";
 const CACHE_PREFIX = "world-fuel-lab-";
 const PRECACHE = [
   "./",
