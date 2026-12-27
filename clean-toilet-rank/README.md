@@ -87,13 +87,15 @@ python3 build.py --deploy  # index.html·단독 HTML·배포 저장소 복사
 ```
 
 ## 5. 검수 기록 (2026-12-27)
-- 로컬 Playwright: (아래 표는 검수 후 갱신)
-- 소개 페이지 Playwright: —
-- PC 단독 HTML(`file://`): —
-- 앱 허브 DOM 재집계·sitemap: —
-- 라이브 Playwright(GitHub Pages): —
-- 스크린샷: `assets/live/live-desktop-1440.png`, `assets/live/live-mobile-390.png`, `assets/live/live-intro-1440.png` 외
+- **로컬 Playwright: 210/210 통과** — 기본(프리셋 4·카드 10·스폰서 3번째 카드 뒤·필터 6·정렬 2), 리뷰 저장/새로고침 유지, 즐겨찾기, 제보 추가/삭제, JSON 내보내기/불러오기/오류 처리/초기화, 지도 핀·반경·요약 카드, 가이드 링크(오픈소스 5·논문 4), 광고 설정(검증 오류·저장·AdSense `ins`/스크립트 활성화·제휴 `rel=sponsored`·초기화·기본 외부 요청 0), 시니어 모드, 5개 해상도×4탭 넘침 0, 터치 타깃 44px, Geolocation+Overpass 성공(mock)·실패 DB 폴백·위치 거부 폴백, 키보드 탭 이동.
+- **소개 페이지 Playwright: 74/74 통과** — h1 1개·1440/390 모두 2줄, 섹션 8개 이상, 이미지 10장 로드·alt, 오픈소스 5·논문 4 외부 링크, 앵커, CTA→앱 이동, FAQ, 6개 해상도 넘침 0·터치 타깃, 콘솔 에러 0, 404 0, 외부 요청 0.
+- **PC 단독 HTML(`file://`): 37/37 통과** — manifest·SW 없음, 아이콘 data URI, 카드·필터·리뷰·즐겨찾기·제보·내보내기·지도·가이드·광고 검증·시니어, 외부 요청 0.
+- **앱 허브: 32/32 통과** — 카드·아이콘 200, DOM 재집계 전체 58·유틸/게임 29와 칩·lead·og 일치, 유틸 필터 29개, 1440/390/320 넘침 0, sitemap 95개 URL·중복 0.
+- **라이브 Playwright(GitHub Pages): 50/50 통과** — 앱(로드·탭·필터·리뷰/즐겨찾기/제보·새로고침 유지·지도·가이드·광고 검증·기본 외부 요청 0), 실제 Geolocation(서울 명동)+Overpass API 실시간 **53곳** 조회 성공, 모바일 390 4탭, 소개 페이지 이미지·링크·CTA, 허브 카드.
+- **`impeccable detect` 0건** — `index.html`, `intro.html`, 프로젝트 폴더 (`assets/test/detect-*.json`).
+- 스크린샷: `assets/live/live-desktop-1440.png`, `assets/live/live-mobile-390.png`, `assets/live/live-intro-1440.png` (+ `live-map-1440`, `live-guide-1440`, `live-mobile-map-390`, `live-mobile-report-390`, `live-mobile-guide-390`, `live-mobile-geo-390`, `live-hub-card-1440`), 소개용 `assets/intro/shot-*.png` 10장
 - sw 캐시: `clean-toilet-rank-v1`
+- 커밋: `006b461` (v1.0 최초 배포: 앱·소개·허브 카드·sitemap·검수 로그), 이후 소개 h1 2줄 조정·README·라이브 스크린샷 커밋
 
 ## 6. 알려진 한계
 - 청결 별점·평가 수는 공식 실측이 아닌 **초기 시드(예시)** 값이며 화면에 그렇게 표시합니다. 사용자 리뷰·별점은 이 기기에만 저장됩니다(서버 없음).
