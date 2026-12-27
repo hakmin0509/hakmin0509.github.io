@@ -1,13 +1,13 @@
 # 집안 정리·수납 체크 스튜디오 (Tidy Home Studio) v1.0
 
-> GitHub Pages 배포: (배포 커밋 해시는 최종 갱신) · 검수 로컬 136/136 · 소개 21/21 · 단독 HTML 24/24 · 허브 (측정값) · 라이브 (측정값) · impeccable 0건
+> GitHub Pages 배포: `c347241` → (최종 갱신 커밋) · 검수 로컬 136/136 · 소개 21/21 · 단독 HTML 24/24 · 허브 14/14 · 라이브 50/50 · impeccable 0건
 
 집안 6개 공간의 정리·청소 주기를 체크하고, 15분 퀵 정리 타이머와 '버릴까 말까' 3초 판정기, 한 글자로 찾는 수납 위치 장부를 한곳에 담은 **「집안 정리·수납 체크 스튜디오 (Tidy Home Studio)」** — 외부 라이브러리 0의 단일 `index.html` + PWA. **피클 미니앱에는 등록하지 않음.**
 
 - 앱: https://hakmin0509.github.io/tidy-home-studio/
 - 소개: https://hakmin0509.github.io/tidy-home-studio/intro.html (실제 앱 스크린샷 8장)
 - PC용 단독 HTML: `/workspace/downloads/집안_정리_수납_체크_스튜디오.html` (`file://`에서 열림 · manifest 링크·canonical 제거 · 서비스워커 등록 블록 제거 · apple-touch-icon 192px data URI 인라인 · `standalone-file` 메타 · `./`·`./intro.html` 링크는 라이브 주소로 치환)
-- 앱 모음 허브: https://hakmin0509.github.io/apps/ — **유틸/게임** 카테고리에 카드 추가(`data-tidy-home-studio="1"`, 아이콘 `apps/icons/tidy-home-studio.png`) · 커밋 직전 DOM 재집계: 전체 (측정값) · 건강/운동 (측정값) · 학습/코칭 (측정값) · 유틸/게임 (측정값) · 사업 (측정값) · `sitemap.xml`에 앱·소개 URL 등록
+- 앱 모음 허브: https://hakmin0509.github.io/apps/ — **유틸/게임** 카테고리에 카드 추가(`data-tidy-home-studio="1"`, 아이콘 `apps/icons/tidy-home-studio.png`) · 커밋 직전 DOM 재집계: **전체 51 · 건강/운동 11 · 학습/코칭 6 · 유틸/게임 28 · 사업 6** · `sitemap.xml`에 앱·소개 URL 등록
 - 프로젝트 작업 폴더: `/workspace/projects/tidy-home-studio/` · 배포 저장소 폴더: `/workspace/hakmin0509.github.io-repo/tidy-home-studio/`
 
 ## 디자인
@@ -82,8 +82,8 @@ downloads/집안_정리_수납_체크_스튜디오.html   PC용 단독 HTML (fil
 | 로컬 기능·반응형·접근성 (Playwright) | **136 / 136 PASS** | `assets/test/tmp-tidy-local-test.py` · `local-test.log` |
 | 소개 페이지 (Playwright) | **21 / 21 PASS** | `assets/test/tmp-tidy-intro-test.py` · `intro-test.log` |
 | PC 단독 HTML `file://` (Playwright) | **24 / 24 PASS** | `assets/test/tmp-tidy-standalone-test.py` · `standalone-test.log` |
-| 앱 모음 허브 (Playwright, 로컬) | (측정값) | `assets/test/tmp-tidy-hub-test.py` · `hub-test.log` |
-| GitHub Pages 라이브 (HTTP·SW·Playwright) | (측정값) | `assets/test/tmp-tidy-live-test.py` · `assets/live/live-test.log` |
+| 앱 모음 허브 (Playwright, 로컬) | **14 / 14 PASS** (허브 전체 51 · 유틸/게임 28) | `assets/test/tmp-tidy-hub-test.py` · `hub-test.log` |
+| GitHub Pages 라이브 (HTTP·SW·Playwright) | **50 / 50 PASS** | `assets/test/tmp-tidy-live-test.py` · `assets/live/live-test.log` |
 | `impeccable detect --json` | **0건** (index · intro · 단독 HTML · 허브) | `assets/test/detect-*.json` |
 
 - 로컬 테스트가 확인한 것: 구역 6종·기본 36항목, 필터 4종(전체·오늘·밀린 일·완료됨)·공간 필터 조합, 체크/해제 시 `last`·완료율(17%)·게이지 막대 갱신, 새로고침 유지, 항목 추가·중복 거부·수정·삭제·기본 복구, 밀린 일(3일 밀림) 계산·정렬·체크 해제 복원, 5·10·15분 타이머 시작/일시정지/이어서/완료/초기화·미션 12종·미션 바꾸기, 판정 4결과 5조합·재판정 날짜(+14일)·카운터·기록 삭제·새로고침 유지, 수납 위치 추가·수정·삭제·한 글자/두 단어 검색·하이라이트·새로고침 유지, JSON 내보내기·복원·깨진 JSON/다른 앱 JSON 오류 처리, 대비 WCAG AA·12px 미만 0, 1440/1024/768/390/320 넘침 0, 터치 타깃 44px, 다크 설정에서도 라이트, 탭 방향키·Esc, 콘솔 에러 0.
