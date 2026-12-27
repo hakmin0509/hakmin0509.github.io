@@ -1,11 +1,11 @@
 # 클린루 (CleanLoo) · 깨끗한 화장실 지도
 
-내 주변 공중화장실을 **청결 별점(5.0 만점)·거리순**으로 비교하고, 비데·기저귀교환대·장애인칸·24시간 개방 등 6종 필터로 걸러 **Google Maps·카카오맵·네이버지도로 바로 길찾기**하는 무료 웹앱(PWA)입니다. v1.2는 **프리미엄 UI**, **서울 25개 자치구 전 지역 + 전국 181곳 정선 데이터**, **전국 공공데이터 23,895곳 실시간 연결(주변 5km·전국 검색)**, **구·동·역·장소명 실시간 검색**, **1·2·5km OSM 실시간 검색**, **Supabase 실시간 공유 DB(선택)**, **한국어(KO)·영어(EN)·일본어(JP)·중국어 간체(CN) 4개 국어**를 담았습니다.
+내 주변 공중화장실을 **청결 별점(5.0 만점)·거리순**으로 비교하고, 비데·기저귀교환대·장애인칸·24시간 개방 등 6종 필터로 걸러 **Google Maps·카카오맵·네이버지도로 바로 길찾기**하는 무료 웹앱(PWA)입니다. v1.2는 **프리미엄 UI**, **서울 25개 자치구 전 지역 + 전국 181곳 정선 데이터**, **전국 공공데이터 23,895곳 실시간 연결(주변 5km·전국 검색)**, **구·동·역·장소명 실시간 검색**, **1·2·5km OSM 실시간 검색**, **Supabase 실시간 공유 DB(선택)**, **한국어(KO)·영어(EN)·일본어(JP)·중국어 간체(CN)·중국어 번체(TW)·베트남어(VI)·태국어(TH)·인도네시아어(ID) 8개 국어**를 담았습니다. URL 쿼리 `?lang=zh-TW`처럼 언어를 지정해 바로 열 수도 있습니다.
 
 - **라이브 앱**: https://hakmin0509.github.io/clean-toilet-rank/
 - **소개 페이지**: https://hakmin0509.github.io/clean-toilet-rank/intro.html
-- **앱 허브**: https://hakmin0509.github.io/apps/ (유틸/게임 카테고리. 카드 설명 `v1.2 · 서울 25개 자치구·전국 181곳·4개 국어`)
-- **PC용 단독 HTML**: `/workspace/downloads/클린루_깨끗한_화장실_지도.html` (더블클릭해 `file://`로 열림, manifest·서비스워커 없음, 아이콘 인라인 data URI, 4개 국어·181곳 포함)
+- **앱 허브**: https://hakmin0509.github.io/apps/ (유틸/게임 카테고리. 카드 설명 `v1.2 · 서울 25개 자치구·전국 181곳·8개 국어`)
+- **PC용 단독 HTML**: `/workspace/downloads/클린루_깨끗한_화장실_지도.html` (더블클릭해 `file://`로 열림, manifest·서비스워커 없음, 아이콘 인라인 data URI, 8개 국어·181곳 포함, `?lang=` 지원)
 - **소스 폴더**: `/workspace/projects/clean-toilet-rank/` → 배포 저장소 `clean-toilet-rank/`
 - **피클 미니앱 등록 없음** (2026-12-26 이후 새 앱은 미니앱 제외)
 
@@ -15,7 +15,7 @@
 
 ### ⓪ 프리미엄 UI (라이트 고정)
 - **딥 미드나잇 틸/에메랄드 + 웜 스노우 오프화이트**(`#0A1F1C` 잉크, `#0C5C55` 프라이머리, `#F4F6F2` 배경), 미세한 1px 보더 + **2단 소프트 섀도**(`0 1px 2px` + `0 8~12px 20~26px -12~-14px`)로 카드 깊이감.
-- **상단 정리**: 반투명 블러 앱바, 딥 에메랄드 그라디언트 브랜드 타일, 캡슐형 상단 탭·언어 전환(`KO·EN·JP·CN`), 그 아래 얇은 **모드 스트립**(`내 기기 저장 모드` / `실시간 공유 모드` 배지 + 대기열 칩 + `공유 DB 설정` 링크).
+- **상단 정리**: 반투명 블러 앱바, 딥 에메랄드 그라디언트 브랜드 타일, 캡슐형 상단 탭·언어 선택기 드롭다운(`🌐 KO ▾`, 8개 언어), 그 아래 얇은 **모드 스트립**(`내 기기 저장 모드` / `실시간 공유 모드` 배지 + 대기열 칩 + `공유 DB 설정` 링크).
 - **1·2·3위 카드**: 골드·실버·브론즈 **순위 메달 원형 뱃지** + 카드 테두리와 섀도 강조(`.is-top1/2/3`, `.t-rank.is-gold/is-silver/is-bronze`).
 - **우측 청결도 미니 프로그레스 바**: 별점 옆에 `청결도 %` 바(`.score-bar`, 4.5+는 골드 톤, 미평가 카드는 없음), `role="img"` + `aria-label`.
 - **시설 태그·정보 위계**: 시설 배지(있음: 민트 틴트 + 보더 / 없음: 뉴트럴), 운영시간·도보·거리·요금·출처는 소프트 패널(`.t-meta`)로 묶고, 길찾기 첫 버튼은 딥 에메랄드 채움으로 가장 눈에 띄게, 리뷰·즐겨찾기는 차분한 외곽선으로 위계 정리. 터치 타깃 44px 유지, 라이트 고정(`color-scheme: light`, 다크 미디어쿼리 없음).
@@ -40,14 +40,14 @@
 - **권역 프리셋 12곳**: `서울 전체`, `도심 중구·종로·용산`, `강남·서초·송파·강동`, `마포·서대문·은평`, `성동·광진·동대문·노원`, `영등포·강서·구로·관악`, `군포·산본역`, `해운대·서면`, `판교·분당`, `수원·광교`, `인천·송도`, `제주`.
 - **실시간 텍스트 검색**(`#place-search`): 구·동·역·장소명으로 입력 즉시 필터(한글·영어·일본어·중국어 표기 모두 매칭, 공백으로 여러 단어 AND 검색). 현재 프리셋 밖 권역까지 전체 DB에서 찾고 `‘송파’ 검색 결과 3곳 · 전체 권역에서 찾음` 안내 + 지우기 버튼. 프리셋을 누르면 검색이 초기화됩니다.
 - **공공데이터 안내**: 가이드 데이터 출처에 **행정안전부 전국 공중화장실 표준데이터(약 5.2만 곳, 공공데이터포털 15012892)** 항목 추가 — 같은 항목 구조의 CSV를 `data.js` 형식으로 바꿔 전국 확장하는 구조 설명.
-- **4개 국어 데이터 번역**: 181곳의 이름·위치·메모, 12개 권역 이름·짧은 이름·설명, 출처 표기를 KO·EN·JP·CN으로 빠짐없이 제공(외국어 모드에서 한글 잔존 0).
+- **8개 국어 데이터 번역**: 181곳의 이름·위치·메모, 12개 권역 이름·짧은 이름·설명, 출처 표기를 KO·EN·JP·CN·TW·VI·TH·ID로 빠짐없이 제공(외국어 모드에서 한글 잔존 0).
 
 ### ②-b 전국 공공데이터 23,895곳 연결 (Supabase `toilets` · `region_id = 'kr-public'`)
 - **주변 5km 합쳐 표시(`pullPublicNearby`)**: 권역 프리셋을 고르거나 `내 위치 주변 실시간 검색`을 누르면 현재 중심 좌표 박스(위도 ±0.045 · 경도 ±0.055 ≈ 5km)를 `lat=gte…&lat=lte…&lng=gte…&lng=lte…&limit=300`으로 조회해 목록·지도에 합칩니다. `inRegion()`은 `kr-public` 행을 프리셋 일치 대신 기준 좌표 거리(내 위치 1/2km 선택 반영·그 외 5km) 또는 검색어 매칭으로 통과시킵니다.
 - **중복 제거·배지**: 정선 181곳 시드·내 제보를 우선하고 60m 이내 같은 이름(공백·`화장실` 제거 후 포함 관계)은 공공데이터 행을 건너뜁니다. `rating === null`인 행은 제목 옆 `공공데이터` 배지 + 점수 `미평가`로 표시하고, 리뷰를 쓰면 바로 실시간 별점(5.0 등)으로 반영됩니다.
 - **전국 실시간 검색(`pullPublicSearch`)**: 검색창(`#place-search`)에 2글자 이상 입력하면 300ms 디바운스 후 `or=(name.ilike.*q*,area.ilike.*q*,district.ilike.*q*,note.ilike.*q*)&limit=150`을 Supabase에 보내 전국 어디든(대전·수원·군포 등) 한 번에 찾습니다. 결과가 모두 현재 기준에서 5km 밖이면 그 검색 결과의 중앙값 좌표를 지도·거리 기준으로 잡아(`S.mapFocus`) 지도 반경 5km·거리순이 그 지역 기준으로 동작합니다.
 - **회귀 0**: `pullShared()`는 `region_id=neq.kr-public`으로 사용자 제보만 읽어(500건 한도에 공공데이터가 섞이지 않게) 기존 리뷰·제보 공유를 유지하고, `sb_publishable_` 키는 `apikey` 헤더만 전송합니다. `연결 해제(내 기기 모드로)` 시 공공데이터 레이어를 비우고 외부 요청 0.
-- **4개 국어**: `pubBadge`("공공데이터"/"Public data"/"公共データ"/"公共数据"), `searchMapFocus`, `searchFocusSub`, 출처 `행안부 공공데이터`(MOIS public data 등), 범례 `미평가` 문구 번역 추가. 배지 스타일 `.badge-public`, SW 캐시 `clean-toilet-rank-v4`.
+- **8개 국어**: `pubBadge`("공공데이터"/"Public data"/"公共データ"/"公共数据"/"公開資料"/"Dữ liệu công cộng"/"ข้อมูลสาธารณะ"/"Data publik"), `searchMapFocus`, `searchFocusSub`, 출처 `행안부 공공데이터`(MOIS public data 등), 범례 `미평가` 문구 번역 추가. 배지 스타일 `.badge-public`, SW 캐시 `clean-toilet-rank-v4`.
 
 ### ③ 주변·랭킹 탭
 - **1·2·5km OSM 실시간 검색**: 반경 선택 버튼(`data-osm-radius`, 기본 2km) → Overpass API `around:1000/2000/5000`. 실시간 데이터가 있을 때 반경을 바꾸면 바로 다시 조회. 조회 실패·위치 거부 시 내장 정선 DB 폴백 + 상태 배너 안내(반경 표시 포함), 최대 300곳 표시.
@@ -63,8 +63,10 @@
 ### ⑥ 가이드·근거 탭
 - AdSense 배너 슬롯 1곳(기본 데모, 외부 요청 0), 사용 방법 4단계, 데이터 출처(공공데이터포털 15012892 · **행정안전부 표준데이터 약 5.2만 곳 · 23,895곳 연결** · OpenStreetMap Overpass · 내장 정선 DB), 참고 오픈소스 5곳, 논문 4편, 해외 사업체 비교표, 무료 지도·광고·제휴 모델, **광고·수익 설정**(`#ads-settings`), **Supabase 실시간 공유 DB 설정**(`#sb-settings`).
 
-### ⑦ 4개 국어
-- 브라우저 언어 자동 감지(en/ja/zh/그 외 ko) + 상단 `KO·EN·JP·CN` 전환(`localStorage.cleanloo_lang_v1` 우선). 모드 배지·검색창·반경 버튼·Supabase 설정·SQL 안내 문구·오류 메시지·토스트까지 전부 번역. 외국어에서는 Google Maps 길찾기를 첫 버튼으로 제공하고 Kakao·Naver도 유지.
+### ⑦ 8개 국어
+- 브라우저 언어 자동 감지(en/ja/zh/zh-TW/vi/th/id/그 외 ko) + 상단 **`🌐 KO ▾` 언어 선택기 드롭다운**(8개 언어, `localStorage.cleanloo_lang_v1` 우선) + URL 쿼리 `?lang=ko|en|ja|zh|zh-TW|vi|th|id`.
+- `navigator.language` 매핑: `zh-TW`·`zh-HK`·`zh-MO`·`zh-Hant*` → 번체(`zh-TW`), 그 외 `zh*` → 간체(`zh`), `vi*`·`th*`·`id*`/`in*`(구형 인도네시아 코드) → 각 언어.
+- 모드 배지·검색창·반경 버튼·Supabase 설정·SQL 안내 문구·오류 메시지·토스트까지 전부 번역(288개 UI 키 × 8개 언어). 외국어에서는 Google Maps 길찾기를 첫 버튼으로 제공하고 Kakao·Naver도 유지.
 
 ---
 
@@ -79,8 +81,8 @@ projects/clean-toilet-rank/
   src/head.html      # <head> + 전체 CSS (프리미엄 팔레트·2단 섀도·반응형·시니어)
   src/body.html      # 헤더 모드 스트립 + 4개 탭 패널 + 검색·반경 + 광고·Supabase 설정 + 가이드 정적 콘텐츠
   src/data.js        # 내장 정선 DB (권역 12곳·화장실 181곳, 한국어 원본 + district)
-  src/i18n.js        # 4개 국어 사전(ko·en·ja·zh) — UI·가이드 HTML·권역 12곳·화장실 181곳 번역
-  src/app.js         # 상태·localStorage·4개 국어·검색·필터/정렬·리뷰·제보·지도 SVG·Overpass(1/2/5km)·광고 설정·Supabase 공유 DB/대기열
+  src/i18n.js        # 8개 국어 사전(ko·en·ja·zh·zh-TW·vi·th·id) — UI·가이드 HTML·권역 12곳·화장실 181곳 번역
+  src/app.js         # 상태·localStorage·8개 국어·?lang=·검색·필터/정렬·리뷰·제보·지도 SVG·Overpass(1/2/5km)·광고 설정·Supabase 공유 DB/대기열
   build.py           # index.html + PC 단독 HTML + --deploy
   make-icons.py      # PWA 아이콘 생성
   manifest.json  sw.js  icons/  intro.html  README.md
@@ -126,6 +128,23 @@ python3 build.py --deploy   # index.html·단독 HTML·배포 저장소 복사
 - 라이브 스크린샷 갱신: `assets/live/live-desktop-1440.png`, `assets/live/live-mobile-390.png`, `live-search-1440.png`, `live-map-1440.png`, `live-mobile-search-390.png`, `live-mobile-map-390.png`.
 - 로컬 검수 스크린샷: `assets/test/rename-local-1440.png`, `rename-local-mobile-390.png`, `rename-local-intro-1440.png`.
 - sw 캐시: `clean-toilet-rank-v5`
+
+### 2026-12-28 패치 — 8개 국어(중국어 번체·베트남어·태국어·인도네시아어) 확장·`?lang=`·언어 선택기 드롭다운
+- **언어 확장**: `ko`(클린루) · `en` · `ja` · `zh`(간체) · **`zh-TW`(繁體中文)** · **`vi`(Tiếng Việt)** · **`th`(ภาษาไทย)** · **`id`(Bahasa Indonesia)** — 288개 UI 키(헤더·탭·필터·검색·배지·정렬·리뷰·제보·Supabase 설정·가이드·토스트·오류 문구 전부), 가이드 HTML 6개 블록(howto·data·oss·papers·compare·model), 권역 12곳, 출처 10개, 화장실 181곳(이름·위치·메모)을 4개 신규 언어로 빠짐없이 번역. 브랜드는 `CleanLoo` + 자국어 부제(`乾淨廁所地圖` / `Nhà vệ sinh sạch` / `แผนที่ห้องน้ำสะอาด` / `Toilet Bersih`).
+- **언어 선택기 UI**: 상단 `KO·EN·JP·CN` 4분할 캡슐 → **`🌐 KO ▾` 드롭다운**(`.lang-picker` / `#lang-toggle` / `#lang-menu`, 2열 8개 버튼, 현재 언어 약어 `KO·EN·JP·CN·TW·VI·TH·ID`). 바깥 클릭·선택·`Esc`로 닫힘, `aria-expanded`·`aria-pressed`·`aria-haspopup`·`aria-controls`. 1440/1200/1024/390px에서 헤더 겹침 0·가로 넘침 0(메뉴는 뷰포트 안, 모바일은 우측 정렬 320px).
+- **자동 감지**: `zh-TW`·`zh-HK`·`zh-MO`·`zh-Hant*` → `zh-TW`, 그 외 `zh*` → `zh`, `vi*` → `vi`, `th*` → `th`, `id*`·`in*` → `id`, `en*`→`en`, `ja*`→`ja`, 그 외 `ko`.
+- **URL 쿼리 `?lang=`**: `https://hakmin0509.github.io/clean-toilet-rank/?lang=zh-TW`처럼 열면 저장된 언어·브라우저 언어와 무관하게 즉시 해당 언어로 열림(대소문자·`zh_tw`·`zh-CN`·`in` 등 정규화, 8개 언어 전부, 선택은 `localStorage`에 저장). PC 단독 HTML(`file://`)에서도 `?lang=vi` 동작.
+- **외국어 잔존 한글 0**: Supabase SQL 안내문의 한국어 주석 1줄을 영문 주석으로 바꿔 `#sb-settings`까지 외국어 모드 한글 0 확인(공공데이터 원본 화장실 이름·주소는 데이터 자체로 제외).
+- **캐시·배포**: `sw.js` 캐시 `clean-toilet-rank-v6`, `manifest.json`·`intro.html`·허브 카드 `apps/index.html` 설명 `8개 국어`(한국어·영어·일본어·중국어 간체·번체·베트남어·태국어·인도네시아어), PC 단독 HTML `/workspace/downloads/클린루_깨끗한_화장실_지도.html` 갱신(824,135 bytes).
+- **검수 (2026-12-28)**:
+  - 자동 감지·`?lang=` **29/29**: locale 15종(`zh-TW`·`zh-HK`·`zh-Hant`·`zh-CN`·`vi-VN`·`th-TH`·`id-ID`·`in-ID` 등) 매핑, `?lang=` 12종 정규화, 저장 언어 덮어쓰기·유지.
+  - 레이아웃 **228/228**: 1440·1200·1024·390px × 8개 언어 × 헤더 겹침 0·메뉴 뷰포트 내·4탭 가로 넘침 0, 콘솔 오류 0.
+  - 외국어 한글 잔존 **29/29**(7개 외국어 × 정적 UI·정선 카드·지도·지역 프리셋·가이드).
+  - 기능 **84/84**(로컬): 8개 언어 로드(각 288 UI 키·181곳), 8개 언어 전환·문서 제목·필터·배지·길찾기 첫 버튼(ko 카카오 / 그 외 Google), Supabase `kr-public` 주변 조회 `limit=300`, 군포 291곳(정선 13+공공 278), 검색 `대전` 150곳·지도 핀, 리뷰·즐겨찾기, `?lang=zh-TW`, PC 단독 HTML(`file://`, 8개 언어·`?lang=vi`).
+  - 라이브 Playwright **108/108**: `?lang=` 8개 언어 × 1440·390 전환·제목·라벨·넘침 0·카드 291곳, 검색 `대전` 150곳·지도 핀, 드롭다운·`Esc`, SW 캐시 v6, 콘솔·4xx/5xx 0.
+  - 검수 시점 Supabase `kr-public` `count=exact` **68,792행**(직전 기록 23,895곳 이후 표준데이터가 추가 적재된 상태 — 앱은 반경 5km 300건·검색 150건 한도로 동일 동작).
+  - 라이브 스크린샷 갱신: `assets/live/live-desktop-1440.png`, `live-mobile-390.png`, `live-menu-1440.png`, `live-menu-390.png`, `live-desktop-1440-{en,zh-TW,vi,th,id}.png`, `live-mobile-390-{en,ja,zh,zh-TW,vi,th,id}.png`, `live-mobile-search-zh-TW-390.png`, `live-mobile-map-zh-TW-390.png`, `live-search-1440.png`, `live-map-1440.png`.
+  - sw 캐시: `clean-toilet-rank-v6`
 
 ## 6. 알려진 한계
 - 청결 별점·평가 수는 공식 실측이 아닌 **초기 시드(예시)** 값이며 화면에 그렇게 표시합니다. 사용자 리뷰·별점은 기본 실시간 공유 모드에서 공유 DB에 저장·공유되고, 연결을 해제하면 이 기기에만 저장됩니다.
