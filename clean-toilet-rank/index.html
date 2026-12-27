@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#F8FAFC">
 <meta name="color-scheme" content="light">
 <meta name="description" content="내 주변 공중화장실을 청결 별점·거리순으로 찾고, 비데·기저귀교환대·장애인칸·24시간 개방으로 걸러 보는 무료 웹앱. 카카오맵·네이버지도 길찾기, 청결 리뷰·제보, 즐겨찾기, 지도 핀, 광고·수익 설정까지. 입력값은 이 기기에만 저장됩니다.">
-<meta name="app-version" content="v1.0">
+<meta name="app-version" content="v1.1">
 <title>깨끗한 화장실 랭킹 (CleanLoo) · 내 주변 공중화장실 청결 순위·지도</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
@@ -73,6 +73,7 @@ body{
   -webkit-font-smoothing: antialiased;
   overscroll-behavior-y: none;
 }
+html[lang="en"] body, html[lang="ja"] body, html[lang="zh-CN"] body{ word-break: normal; }
 h1, h2, h3, h4, p, ul, ol, dl, dd, dt, figure{ margin: 0; }
 ul, ol{ padding: 0; list-style: none; }
 fieldset{ border: 0; margin: 0; padding: 0; min-width: 0; }
@@ -103,7 +104,7 @@ p{ text-wrap: pretty; }
 .appbar-in{
   max-width: 1200px; margin: 0 auto;
   padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
-  display: flex; align-items: center; gap: 8px;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; row-gap: 8px;
 }
 .brand{ display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; text-decoration: none; color: var(--ink); }
 .brand-mark{ display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; color: var(--blue-strong); }
@@ -119,7 +120,18 @@ p{ text-wrap: pretty; }
 .topnav .tab-btn[aria-selected="true"]{ background: var(--blue-strong); color: #fff; }
 .topnav .tab-btn svg{ width: 18px; height: 18px; flex-shrink: 0; }
 .appbar-tools{ display: flex; align-items: center; gap: 6px; margin-left: auto; }
-.topnav + .appbar-tools{ margin-left: 8px; }
+.lang-switch{
+  order: 5; flex: 1 1 100%; display: flex; gap: 2px;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; padding: 2px;
+}
+.lang-btn{
+  flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; min-height: 44px; padding: 0 6px; border: 0; border-radius: 9px;
+  background: transparent; color: var(--ink-2); font-size: 14px; font-weight: 800; line-height: 1; letter-spacing: .01em;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.lang-btn:active{ transform: scale(.97); }
+.lang-btn[aria-pressed="true"]{ background: var(--blue-strong); color: #fff; }
 .icon-btn{
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-width: 44px; min-height: 44px; padding: 0 12px; white-space: nowrap;
@@ -182,7 +194,7 @@ main{ max-width: 1200px; margin: 0 auto; padding: 16px 16px calc(92px + env(safe
 .preset-btn{
   flex: 1 1 44%; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
   min-height: 48px; padding: 6px 8px; border-radius: 12px; border: 1px solid var(--line-strong);
-  background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 700; line-height: 1.25; white-space: nowrap;
+  background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 700; line-height: 1.25; white-space: normal; text-align: center;
   transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 140ms var(--ease-out);
 }
 .preset-btn:active{ transform: scale(.98); }
@@ -475,7 +487,10 @@ body.senior .badges{ gap: 8px; }
 
 /* ── 반응형 ─────────────────────────────── */
 @media (min-width: 600px){
-  .brand-title small{ display: inline; }
+  .appbar-in{ flex-wrap: nowrap; row-gap: 0; }
+  .lang-switch{ order: 0; flex: 0 0 auto; display: inline-flex; margin-left: auto; }
+  .lang-btn{ flex: 0 0 auto; }
+  .appbar-tools{ margin-left: 8px; }
   .form-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .check-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ads-form{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -492,9 +507,10 @@ body.senior .badges{ gap: 8px; }
 }
 @media (min-width: 1024px){
   .topnav{ display: flex; }
+  .topnav .tab-btn{ padding: 0 14px; }
   .tabbar{ display: none; }
-  .appbar-tools{ margin-left: 0; }
-  .intro-link{ display: inline-flex; }
+  .lang-switch{ margin-left: 8px; }
+  .appbar-tools{ margin-left: 8px; }
   main{ padding: 24px 24px 40px; }
   .list-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .panel-title{ font-size: 28px; }
@@ -502,49 +518,59 @@ body.senior .badges{ gap: 8px; }
   .toast{ bottom: 32px; }
   .guide-layout{ display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 16px; align-items: start; }
 }
+@media (min-width: 1200px){
+  .brand-title small{ display: inline; }
+  .intro-link{ display: inline-flex; }
+}
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{ scroll-behavior: auto !important; }
   .toast{ transition: opacity 120ms linear; transform: translate(-50%, 0); }
-  .btn:active, .icon-btn:active, .preset-btn:active, .fav-btn:active, .map-pin:active{ transform: none; }
+  .btn:active, .icon-btn:active, .preset-btn:active, .fav-btn:active, .map-pin:active, .lang-btn:active{ transform: none; }
   .map-pin:active{ transform: translate(-50%, -50%); }
 }
 </style>
 </head>
 <body>
-<a class="skip" href="#main">본문으로 건너뛰기</a>
+<a class="skip" href="#main" data-i18n="skip">본문으로 건너뛰기</a>
 
 <header class="appbar">
   <div class="appbar-in">
-    <a class="brand" href="#around" id="brand-home" aria-label="CleanLoo 깨끗한 화장실 랭킹 홈">
+    <a class="brand" href="#around" id="brand-home" aria-label="CleanLoo 깨끗한 화장실 랭킹 홈" data-i18n-aria="brandAria">
       <span class="brand-mark" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14"/><path d="M6 3v7a4 4 0 0 0 4 4h4a4 4 0 0 0 4-4V3"/><path d="M9 21h6"/><path d="M12 14v7"/><path d="M9 7h.01"/><path d="M15 7h.01"/></svg>
       </span>
-      <h1 class="brand-title">CleanLoo <small>깨끗한 화장실 랭킹</small></h1>
+      <h1 class="brand-title">CleanLoo <small data-i18n="brandSmall">깨끗한 화장실 랭킹</small></h1>
     </a>
-    <nav class="topnav" role="tablist" aria-label="앱 탭">
+    <nav class="topnav" role="tablist" aria-label="앱 탭" data-i18n-aria="topnavAria">
       <button type="button" class="tab-btn" role="tab" id="tabbtn-around" data-tab="around" aria-selected="true" aria-controls="panel-around">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
-        주변·랭킹
+        <span data-i18n="tabAround">주변·랭킹</span>
       </button>
       <button type="button" class="tab-btn" role="tab" id="tabbtn-map" data-tab="map" aria-selected="false" aria-controls="panel-map" tabindex="-1">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-        지도
+        <span data-i18n="tabMap">지도</span>
       </button>
       <button type="button" class="tab-btn" role="tab" id="tabbtn-report" data-tab="report" aria-selected="false" aria-controls="panel-report" tabindex="-1">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-        제보·즐겨찾기
+        <span data-i18n="tabReport">제보·즐겨찾기</span>
       </button>
       <button type="button" class="tab-btn" role="tab" id="tabbtn-guide" data-tab="guide" aria-selected="false" aria-controls="panel-guide" tabindex="-1">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-        가이드·근거
+        <span data-i18n="tabGuide">가이드·근거</span>
       </button>
     </nav>
+    <div class="lang-switch" role="group" aria-label="언어" data-i18n-aria="langGroupAria">
+      <button type="button" class="lang-btn" data-lang="ko" aria-pressed="true" lang="ko">KO</button>
+      <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" lang="en">EN</button>
+      <button type="button" class="lang-btn" data-lang="ja" aria-pressed="false" lang="ja">JP</button>
+      <button type="button" class="lang-btn" data-lang="zh" aria-pressed="false" lang="zh-CN">CN</button>
+    </div>
     <div class="appbar-tools">
       <button type="button" class="icon-btn" id="senior-toggle" aria-pressed="false" aria-label="시니어 큰 글씨 모드 켜기">
-        <span class="ga-mark" aria-hidden="true">가+</span>
-        <span class="btn-word">큰 글씨</span>
+        <span class="ga-mark" aria-hidden="true" data-i18n="seniorMark">가+</span>
+        <span class="btn-word" data-i18n="seniorWord">큰 글씨</span>
       </button>
-      <a class="intro-link" href="./intro.html">소개</a>
+      <a class="intro-link" href="./intro.html" data-i18n="introLink">소개</a>
     </div>
   </div>
 </header>
@@ -553,52 +579,52 @@ body.senior .badges{ gap: 8px; }
   <!-- ══ 1. 주변·랭킹 ═══════════════════════════ -->
   <section class="panel" id="panel-around" role="tabpanel" aria-labelledby="tabbtn-around">
     <div class="panel-head">
-      <h2 class="panel-title">내 주변, 가장 깨끗한 화장실</h2>
-      <p class="panel-lead">지역을 고르거나 내 위치로 찾아 청결 별점과 거리순으로 비교하세요. 카카오맵·네이버지도 길찾기, 시설 필터, 리뷰·즐겨찾기까지 한 화면에 있습니다.</p>
+      <h2 class="panel-title" data-i18n="aroundTitle">내 주변, 가장 깨끗한 화장실</h2>
+      <p class="panel-lead" data-i18n="aroundLead">지역을 고르거나 내 위치로 찾아 청결 별점과 거리순으로 비교하세요. 카카오맵·네이버지도 길찾기, 시설 필터, 리뷰·즐겨찾기까지 한 화면에 있습니다.</p>
     </div>
 
     <div class="region-block">
-      <div class="region-row" id="preset-row" role="group" aria-label="지역 프리셋"></div>
+      <div class="region-row" id="preset-row" role="group" aria-label="지역 프리셋" data-i18n-aria="presetGroupAria"></div>
       <div class="region-current" id="region-current" aria-live="polite"></div>
       <div class="loc-row">
         <button type="button" class="btn btn-primary" id="geo-btn">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>
-          내 위치 주변 실시간 검색
+          <span data-i18n="geoBtn">내 위치 주변 실시간 검색</span>
         </button>
-        <button type="button" class="btn btn-quiet" id="live-retry-btn" hidden>실시간 다시 조회</button>
+        <button type="button" class="btn btn-quiet" id="live-retry-btn" hidden data-i18n="retryBtn">실시간 다시 조회</button>
       </div>
       <div class="status-banner" id="search-status" hidden role="status"></div>
     </div>
 
     <div class="toolbar">
-      <div class="sort-group" role="group" aria-label="정렬 기준">
-        <button type="button" class="sort-btn" data-sort="rating" aria-pressed="true">청결도순</button>
-        <button type="button" class="sort-btn" data-sort="distance" aria-pressed="false">거리순</button>
+      <div class="sort-group" role="group" aria-label="정렬 기준" data-i18n-aria="sortGroupAria">
+        <button type="button" class="sort-btn" data-sort="rating" aria-pressed="true" data-i18n="sortRating">청결도순</button>
+        <button type="button" class="sort-btn" data-sort="distance" aria-pressed="false" data-i18n="sortDistance">거리순</button>
       </div>
       <span class="result-line" id="result-line"></span>
     </div>
-    <div class="chips" id="filter-chips" role="group" aria-label="시설 필터"></div>
+    <div class="chips" id="filter-chips" role="group" aria-label="시설 필터" data-i18n-aria="filterGroupAria"></div>
 
     <div class="list-head">
       <h3 id="list-title">청결 랭킹</h3>
-      <span class="small" id="list-note">초기 시드 별점 · 리뷰 반영</span>
+      <span class="small" id="list-note" data-i18n="listNote">초기 시드 별점 · 리뷰 반영</span>
     </div>
     <div class="list-grid" id="rank-list"></div>
     <div class="empty-box" id="rank-empty" hidden>
-      <p id="rank-empty-text">조건에 맞는 화장실이 없어요.</p>
-      <button type="button" class="btn btn-quiet btn-sm" id="reset-filter-btn">필터 모두 보기</button>
+      <p id="rank-empty-text" data-i18n="emptyRankText">조건에 맞는 화장실이 없어요.</p>
+      <button type="button" class="btn btn-quiet btn-sm" id="reset-filter-btn" data-i18n="resetFilterBtn">필터 모두 보기</button>
     </div>
-    <p class="small" style="margin-top: 12px;">청결 별점은 내장 초기 시드(예시) 값이며 방문자가 남긴 리뷰·별점이 더해져 평균이 갱신됩니다. 시설 정보는 OpenStreetMap과 공공데이터포털 공개 항목을 참고했습니다.</p>
+    <p class="small" style="margin-top: 12px;" data-i18n="aroundFootnote">청결 별점은 내장 초기 시드(예시) 값이며 방문자가 남긴 리뷰·별점이 더해져 평균이 갱신됩니다. 시설 정보는 OpenStreetMap과 공공데이터포털 공개 항목을 참고했습니다.</p>
   </section>
 
   <!-- ══ 2. 지도 ═══════════════════════════════ -->
   <section class="panel" id="panel-map" role="tabpanel" aria-labelledby="tabbtn-map" hidden>
     <div class="panel-head">
-      <h2 class="panel-title">지도에서 한눈에</h2>
-      <p class="panel-lead">현재 목록과 필터를 그대로 지도에 배치했습니다. 거리 원 안의 핀을 누르면 아래 카드에서 별점·시설·길찾기를 확인할 수 있어요.</p>
+      <h2 class="panel-title" data-i18n="mapTitle">지도에서 한눈에</h2>
+      <p class="panel-lead" data-i18n="mapLead">현재 목록과 필터를 그대로 지도에 배치했습니다. 거리 원 안의 핀을 누르면 아래 카드에서 별점·시설·길찾기를 확인할 수 있어요.</p>
     </div>
     <div class="map-tools">
-      <div class="map-range" role="group" aria-label="지도 표시 반경">
+      <div class="map-range" role="group" aria-label="지도 표시 반경" data-i18n-aria="mapRangeAria">
         <button type="button" class="sort-btn" data-range="0.5" aria-pressed="false">500m</button>
         <button type="button" class="sort-btn" data-range="1" aria-pressed="true">1km</button>
         <button type="button" class="sort-btn" data-range="2" aria-pressed="false">2km</button>
@@ -607,19 +633,19 @@ body.senior .badges{ gap: 8px; }
       <span class="small" id="map-region-label" style="flex: 1 1 160px;"></span>
       <a class="btn btn-quiet btn-sm" id="map-open-kakao" href="https://map.kakao.com/" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg>
-        지도 앱에서 열기
+        <span data-i18n="mapOpenApp">지도 앱에서 열기</span>
       </a>
     </div>
     <div class="map-stage" id="map-stage">
       <svg class="map-svg" id="map-svg" aria-hidden="true"></svg>
-      <div class="map-center" aria-hidden="true"><span class="map-center-dot"></span><span class="map-center-label">기준</span></div>
+      <div class="map-center" aria-hidden="true"><span class="map-center-dot"></span><span class="map-center-label" data-i18n="mapCenterLabel">기준</span></div>
       <div id="map-pins"></div>
-      <span class="small" id="map-empty-note" style="position:absolute; left:50%; top:12px; transform:translateX(-50%); background:rgba(255,255,255,.9); padding:4px 10px; border-radius:8px; white-space:nowrap;" hidden>이 반경에는 화장실이 없어요. 반경을 넓혀 보세요.</span>
+      <span class="small" id="map-empty-note" style="position:absolute; left:50%; top:12px; transform:translateX(-50%); background:rgba(255,255,255,.9); padding:4px 10px; border-radius:8px; white-space:nowrap;" hidden data-i18n="mapEmptyNote">이 반경에는 화장실이 없어요. 반경을 넓혀 보세요.</span>
     </div>
     <div class="map-legend">
-      <span><i class="legend-dot" aria-hidden="true"></i>별점 있음(청결 순위)</span>
-      <span><i class="legend-dot mint" aria-hidden="true"></i>미평가(OSM 실시간)</span>
-      <span>숫자는 목록 순위</span>
+      <span><i class="legend-dot" aria-hidden="true"></i><span data-i18n="legendRated">별점 있음(청결 순위)</span></span>
+      <span><i class="legend-dot mint" aria-hidden="true"></i><span data-i18n="legendUnrated">미평가(OSM 실시간)</span></span>
+      <span data-i18n="legendNumber">숫자는 목록 순위</span>
     </div>
     <div class="map-card" id="map-card" aria-live="polite"></div>
   </section>
@@ -627,14 +653,14 @@ body.senior .badges{ gap: 8px; }
   <!-- ══ 3. 제보·즐겨찾기 ═══════════════════════ -->
   <section class="panel" id="panel-report" role="tabpanel" aria-labelledby="tabbtn-report" hidden>
     <div class="panel-head">
-      <h2 class="panel-title">제보·즐겨찾기</h2>
-      <p class="panel-lead">자주 가는 화장실을 저장해 두고, 새로 발견한 깨끗한 화장실은 시설·청결 체크리스트와 함께 제보하세요. 모든 내용은 이 기기에만 저장됩니다.</p>
+      <h2 class="panel-title" data-i18n="reportTitle">제보·즐겨찾기</h2>
+      <p class="panel-lead" data-i18n="reportLead">자주 가는 화장실을 저장해 두고, 새로 발견한 깨끗한 화장실은 시설·청결 체크리스트와 함께 제보하세요. 모든 내용은 이 기기에만 저장됩니다.</p>
     </div>
 
     <div class="stack">
       <div class="block" id="fav-block">
         <div class="block-head">
-          <h3>즐겨찾기한 화장실</h3>
+          <h3 data-i18n="favBlockTitle">즐겨찾기한 화장실</h3>
           <span class="count-note" id="fav-count">0곳</span>
         </div>
         <div id="fav-list"></div>
@@ -642,47 +668,47 @@ body.senior .badges{ gap: 8px; }
 
       <div class="block" id="add-block">
         <div class="block-head">
-          <h3>새 깨끗한 화장실 제보</h3>
-          <span class="count-note">이 기기에 저장</span>
+          <h3 data-i18n="addBlockTitle">새 깨끗한 화장실 제보</h3>
+          <span class="count-note" data-i18n="savedOnDevice">이 기기에 저장</span>
         </div>
         <form id="add-form" novalidate>
           <div class="form-grid">
             <div class="field">
-              <label class="field-label" for="add-name">화장실 이름 <span class="req" aria-hidden="true">*</span></label>
-              <input type="text" id="add-name" name="name" maxlength="40" placeholder="예: 산본중앙공원 남쪽 화장실" autocomplete="off" required aria-describedby="add-msg">
+              <label class="field-label" for="add-name"><span data-i18n="addNameLabel">화장실 이름</span> <span class="req" aria-hidden="true">*</span></label>
+              <input type="text" id="add-name" name="name" maxlength="40" placeholder="예: 산본중앙공원 남쪽 화장실" autocomplete="off" required aria-describedby="add-msg" data-i18n-placeholder="addNamePh">
             </div>
             <div class="field">
-              <label class="field-label" for="add-area">위치 힌트</label>
-              <input type="text" id="add-area" name="area" maxlength="60" placeholder="예: 산본동, 공원 주차장 옆" autocomplete="off">
+              <label class="field-label" for="add-area" data-i18n="addAreaLabel">위치 힌트</label>
+              <input type="text" id="add-area" name="area" maxlength="60" placeholder="예: 산본동, 공원 주차장 옆" autocomplete="off" data-i18n-placeholder="addAreaPh">
             </div>
           </div>
           <div class="field" style="margin-top: 14px;">
-            <span class="field-label" id="add-stars-label">청결 별점 <span class="req" aria-hidden="true">*</span></span>
+            <span class="field-label" id="add-stars-label"><span data-i18n="addStarsLabel">청결 별점</span> <span class="req" aria-hidden="true">*</span></span>
             <div class="star-pick" id="add-stars" role="radiogroup" aria-labelledby="add-stars-label"></div>
           </div>
           <div class="field" style="margin-top: 14px;">
-            <span class="field-label" id="add-check-label">현장 체크리스트 <span class="field-hint">(논문 Swayne et al. 2023 · Kuhlmann et al. 2025 항목 적용)</span></span>
+            <span class="field-label" id="add-check-label"><span data-i18n="addCheckLabel">현장 체크리스트</span> <span class="field-hint" data-i18n="addCheckHint">(논문 Swayne et al. 2023 · Kuhlmann et al. 2025 항목 적용)</span></span>
             <div class="check-grid" role="group" aria-labelledby="add-check-label">
-              <label class="check"><input type="checkbox" id="chk-clean" name="chkClean"> 변기·세면대가 깨끗해요</label>
-              <label class="check"><input type="checkbox" id="chk-lock" name="chkLock"> 잠금장치·조명이 정상이에요</label>
-              <label class="check"><input type="checkbox" id="chk-supply" name="chkSupply"> 손씻기 용품(비누·휴지)이 있어요</label>
-              <label class="check"><input type="checkbox" id="chk-bidet" name="bidet"> 비데가 있어요</label>
-              <label class="check"><input type="checkbox" id="chk-diaper" name="diaper"> 기저귀교환대가 있어요</label>
-              <label class="check"><input type="checkbox" id="chk-accessible" name="accessible"> 장애인칸이 있어요</label>
-              <label class="check"><input type="checkbox" id="chk-open24" name="open24"> 24시간 개방이에요</label>
-              <label class="check"><input type="checkbox" id="chk-bell" name="bell"> 비상벨이 있어요</label>
+              <label class="check"><input type="checkbox" id="chk-clean" name="chkClean"><span data-i18n="chkClean">변기·세면대가 깨끗해요</span></label>
+              <label class="check"><input type="checkbox" id="chk-lock" name="chkLock"><span data-i18n="chkLock">잠금장치·조명이 정상이에요</span></label>
+              <label class="check"><input type="checkbox" id="chk-supply" name="chkSupply"><span data-i18n="chkSupply">손씻기 용품(비누·휴지)이 있어요</span></label>
+              <label class="check"><input type="checkbox" id="chk-bidet" name="bidet"><span data-i18n="chkBidet">비데가 있어요</span></label>
+              <label class="check"><input type="checkbox" id="chk-diaper" name="diaper"><span data-i18n="chkDiaper">기저귀교환대가 있어요</span></label>
+              <label class="check"><input type="checkbox" id="chk-accessible" name="accessible"><span data-i18n="chkAccessible">장애인칸이 있어요</span></label>
+              <label class="check"><input type="checkbox" id="chk-open24" name="open24"><span data-i18n="chkOpen24">24시간 개방이에요</span></label>
+              <label class="check"><input type="checkbox" id="chk-bell" name="bell"><span data-i18n="chkBell">비상벨이 있어요</span></label>
             </div>
           </div>
           <div class="field" style="margin-top: 14px;">
-            <label class="field-label" for="add-review">한줄평</label>
-            <textarea id="add-review" name="review" maxlength="140" placeholder="예: 오전에는 늘 깨끗하고 냄새가 없어요. 휴지도 넉넉해요."></textarea>
+            <label class="field-label" for="add-review" data-i18n="addReviewLabel">한줄평</label>
+            <textarea id="add-review" name="review" maxlength="140" placeholder="예: 오전에는 늘 깨끗하고 냄새가 없어요. 휴지도 넉넉해요." data-i18n-placeholder="addReviewPh"></textarea>
           </div>
           <div class="form-msg" id="add-msg" role="status" aria-live="polite"></div>
-          <button type="submit" class="btn btn-primary btn-block" id="add-submit">제보 저장하기</button>
+          <button type="submit" class="btn btn-primary btn-block" id="add-submit" data-i18n="addSubmit">제보 저장하기</button>
         </form>
         <div style="margin-top: 18px;">
           <div class="block-head">
-            <h3 style="font-size: 17px;">내가 제보한 화장실</h3>
+            <h3 style="font-size: 17px;" data-i18n="myReportsTitle">내가 제보한 화장실</h3>
             <span class="count-note" id="my-report-count">0곳</span>
           </div>
           <div id="my-report-list"></div>
@@ -691,21 +717,21 @@ body.senior .badges{ gap: 8px; }
 
       <div class="block" id="data-block">
         <div class="block-head">
-          <h3>내 데이터 백업·정리</h3>
-          <span class="count-note">JSON · 이 기기 저장</span>
+          <h3 data-i18n="dataBlockTitle">내 데이터 백업·정리</h3>
+          <span class="count-note" data-i18n="dataBlockNote">JSON · 이 기기 저장</span>
         </div>
-        <p class="small" style="margin-bottom: 10px;">즐겨찾기·리뷰·제보·큰 글씨 설정·광고 설정을 JSON 파일로 내보내거나 다시 불러올 수 있어요.</p>
+        <p class="small" style="margin-bottom: 10px;" data-i18n="dataBlockDesc">즐겨찾기·리뷰·제보·큰 글씨 설정·광고 설정을 JSON 파일로 내보내거나 다시 불러올 수 있어요.</p>
         <div class="data-actions">
-          <button type="button" class="btn btn-quiet btn-sm" id="export-btn">JSON 내보내기</button>
-          <button type="button" class="btn btn-quiet btn-sm" id="import-btn">JSON 불러오기</button>
-          <input type="file" id="import-file" accept="application/json,.json" hidden aria-label="백업 JSON 파일 고르기">
-          <button type="button" class="btn btn-danger btn-sm" id="reset-btn">전체 초기화</button>
+          <button type="button" class="btn btn-quiet btn-sm" id="export-btn" data-i18n="exportBtn">JSON 내보내기</button>
+          <button type="button" class="btn btn-quiet btn-sm" id="import-btn" data-i18n="importBtn">JSON 불러오기</button>
+          <input type="file" id="import-file" accept="application/json,.json" hidden aria-label="백업 JSON 파일 고르기" data-i18n-aria="importFileAria">
+          <button type="button" class="btn btn-danger btn-sm" id="reset-btn" data-i18n="resetBtn">전체 초기화</button>
         </div>
         <div class="confirm-box" id="reset-confirm" hidden style="margin-top: 10px;">
-          <span>이 기기에 저장한 즐겨찾기·리뷰·제보·광고 설정을 모두 지울까요? 되돌릴 수 없어요.</span>
+          <span data-i18n="resetConfirmText">이 기기에 저장한 즐겨찾기·리뷰·제보·광고 설정을 모두 지울까요? 되돌릴 수 없어요.</span>
           <div class="confirm-row">
-            <button type="button" class="btn btn-danger btn-sm" id="reset-yes">초기화하기</button>
-            <button type="button" class="btn btn-quiet btn-sm" id="reset-no">취소</button>
+            <button type="button" class="btn btn-danger btn-sm" id="reset-yes" data-i18n="resetYes">초기화하기</button>
+            <button type="button" class="btn btn-quiet btn-sm" id="reset-no" data-i18n="resetNo">취소</button>
           </div>
         </div>
         <div class="form-msg" id="data-msg" role="status" aria-live="polite" style="margin-top: 8px;"></div>
@@ -716,19 +742,19 @@ body.senior .badges{ gap: 8px; }
   <!-- ══ 4. 가이드·근거 ═════════════════════════ -->
   <section class="panel" id="panel-guide" role="tabpanel" aria-labelledby="tabbtn-guide" hidden>
     <div class="panel-head">
-      <h2 class="panel-title">가이드·근거</h2>
-      <p class="panel-lead">CleanLoo가 쓰는 데이터, 평가 기준, 참고한 오픈소스·논문·해외 사례와 광고·수익 구조를 정리했습니다.</p>
+      <h2 class="panel-title" data-i18n="guideTitle">가이드·근거</h2>
+      <p class="panel-lead" data-i18n="guideLead">CleanLoo가 쓰는 데이터, 평가 기준, 참고한 오픈소스·논문·해외 사례와 광고·수익 구조를 정리했습니다.</p>
     </div>
 
     <section class="ad-slot" id="adsense-section" aria-labelledby="adsense-title">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
-        <span class="ad-label" id="adsense-title">광고</span>
+        <span class="ad-label" id="adsense-title" data-i18n="adLabelAds">광고</span>
         <span class="small" id="adsense-state">기본 데모 배너 · 외부 요청 없음</span>
       </div>
       <div class="ad-slot-inner" id="adsense-slot"></div>
     </section>
 
-    <div class="guide-block">
+    <div class="guide-block" id="guide-howto" data-guide="howto">
       <h3 class="sub-title">이렇게 씁니다</h3>
       <ol class="steps-list">
         <li><strong>지역 프리셋 4곳</strong> 중 하나를 고르거나 <strong>내 위치 주변 실시간 검색</strong>을 누르세요. 내 위치 검색은 브라우저 Geolocation과 OpenStreetMap Overpass API를 씁니다.</li>
@@ -738,7 +764,7 @@ body.senior .badges{ gap: 8px; }
       </ol>
     </div>
 
-    <div class="guide-block">
+    <div class="guide-block" id="guide-data" data-guide="data">
       <h3 class="sub-title">데이터 출처</h3>
       <div class="guide-list">
         <div class="guide-item">
@@ -757,7 +783,7 @@ body.senior .badges{ gap: 8px; }
       </div>
     </div>
 
-    <div class="guide-block">
+    <div class="guide-block" id="guide-oss" data-guide="oss">
       <h3 class="sub-title">참고 오픈소스 5곳</h3>
       <div class="guide-list">
         <div class="guide-item">
@@ -788,7 +814,7 @@ body.senior .badges{ gap: 8px; }
       </div>
     </div>
 
-    <div class="guide-block">
+    <div class="guide-block" id="guide-papers" data-guide="papers">
       <h3 class="sub-title">청결·접근성 평가의 논문 근거</h3>
       <div class="guide-list">
         <div class="guide-item">
@@ -810,7 +836,7 @@ body.senior .badges{ gap: 8px; }
       </div>
     </div>
 
-    <div class="guide-block">
+    <div class="guide-block" id="guide-compare" data-guide="compare">
       <h3 class="sub-title">해외 사업체와 비교</h3>
       <p class="body-copy">유료 화장실 중개 모델은 미국·영국에서 먼저 시도됐습니다. CleanLoo는 한국의 무료 개방 화장실이 많은 현실에 맞춰 무료 랭킹 + 광고·제휴 모델을 택했습니다.</p>
       <div class="compare-table-wrap">
@@ -852,7 +878,7 @@ body.senior .badges{ gap: 8px; }
       </div>
     </div>
 
-    <div class="guide-block">
+    <div class="guide-block" id="guide-model" data-guide="model">
       <h3 class="sub-title">무료 지도와 광고·제휴 수익 모델</h3>
       <div class="guide-list">
         <div class="guide-item">
@@ -875,61 +901,61 @@ body.senior .badges{ gap: 8px; }
     </div>
 
     <div class="guide-block" id="ads-settings">
-      <h3 class="sub-title">광고·수익 설정</h3>
-      <p class="small">Google AdSense 게시자 ID와 슬롯 ID, 쿠팡 파트너스·제휴 링크를 이 기기에 저장합니다. 비워 두면 기본 데모 배너만 보이고 외부 요청은 없습니다.</p>
+      <h3 class="sub-title" data-i18n="adsSettingsTitle">광고·수익 설정</h3>
+      <p class="small" data-i18n="adsSettingsDesc">Google AdSense 게시자 ID와 슬롯 ID, 쿠팡 파트너스·제휴 링크를 이 기기에 저장합니다. 비워 두면 기본 데모 배너만 보이고 외부 요청은 없습니다.</p>
       <form class="ads-form" id="ads-form" novalidate>
         <div class="field">
-          <label class="field-label" for="ads-pub">AdSense 게시자 ID</label>
+          <label class="field-label" for="ads-pub" data-i18n="adsPubLabel">AdSense 게시자 ID</label>
           <input type="text" id="ads-pub" name="publisherId" maxlength="40" placeholder="ca-pub-1234567890123456" autocomplete="off" spellcheck="false" aria-describedby="ads-status">
-          <span class="field-hint">형식: ca-pub- + 숫자 16자리</span>
+          <span class="field-hint" data-i18n="adsPubHint">형식: ca-pub- + 숫자 16자리</span>
         </div>
         <div class="field">
-          <label class="field-label" for="ads-slot">AdSense 광고 슬롯 ID</label>
-          <input type="text" id="ads-slot" name="slotId" maxlength="20" inputmode="numeric" placeholder="예: 1234567890" autocomplete="off" aria-describedby="ads-status">
-          <span class="field-hint">형식: 숫자 6~12자리</span>
+          <label class="field-label" for="ads-slot" data-i18n="adsSlotLabel">AdSense 광고 슬롯 ID</label>
+          <input type="text" id="ads-slot" name="slotId" maxlength="20" inputmode="numeric" placeholder="예: 1234567890" autocomplete="off" aria-describedby="ads-status" data-i18n-placeholder="adsSlotPh">
+          <span class="field-hint" data-i18n="adsSlotHint">형식: 숫자 6~12자리</span>
         </div>
         <div class="field field-full">
-          <label class="field-label" for="ads-aff">제휴 링크 URL (쿠팡 파트너스 등)</label>
+          <label class="field-label" for="ads-aff" data-i18n="adsAffLabel">제휴 링크 URL (쿠팡 파트너스 등)</label>
           <input type="url" id="ads-aff" name="affiliateUrl" maxlength="500" placeholder="https://link.coupang.com/a/..." autocomplete="off" spellcheck="false" aria-describedby="ads-status">
-          <span class="field-hint">목록의 '제휴·광고' 카드 버튼이 이 주소로 연결됩니다.</span>
+          <span class="field-hint" data-i18n="adsAffHint">목록의 '제휴·광고' 카드 버튼이 이 주소로 연결됩니다.</span>
         </div>
         <div class="field-full" style="display:flex; flex-wrap:wrap; gap:8px;">
-          <button type="submit" class="btn btn-primary btn-sm" id="ads-save">설정 저장</button>
-          <button type="button" class="btn btn-quiet btn-sm" id="ads-reset">광고 설정 초기화</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="ads-save" data-i18n="adsSave">설정 저장</button>
+          <button type="button" class="btn btn-quiet btn-sm" id="ads-reset" data-i18n="adsReset">광고 설정 초기화</button>
         </div>
       </form>
       <div class="ads-status" id="ads-status" role="status" aria-live="polite" style="margin-top: 8px;"></div>
-      <div class="ads-note">
+      <div class="ads-note" data-i18n-html="adsNoteHtml">
         <strong>운영 안내</strong> · 게시자 ID를 저장하면 이 가이드 탭의 배너 자리(<code>#adsense-slot</code>)가 AdSense 광고 단위로 바뀌고 AdSense 스크립트를 그때 불러옵니다. 실제 광고 게재·수익 지급은 Google AdSense 계정 심사·승인 뒤에 시작되며, 승인 전에는 광고가 비어 보일 수 있습니다. 광고 설정은 백업 JSON에도 포함됩니다.
       </div>
     </div>
 
-    <p class="small" style="margin-top: 16px;">CleanLoo는 학민님이 직접 만든 무료 웹앱입니다. 시설 정보는 바뀔 수 있으니 방문 전 지도 앱에서 최신 운영 여부를 확인하세요. 시설 정보 오류는 '제보·즐겨찾기' 탭에서 알려 주세요.</p>
+    <p class="small" style="margin-top: 16px;" data-i18n-html="guideFootHtml">CleanLoo는 학민님이 직접 만든 무료 웹앱입니다. 시설 정보는 바뀔 수 있으니 방문 전 지도 앱에서 최신 운영 여부를 확인하세요. 시설 정보 오류는 '제보·즐겨찾기' 탭에서 알려 주세요.</p>
   </section>
 
   <footer class="site-foot">
-    <span>CleanLoo v1.0 · 2026-12-27</span>
-    <a href="./intro.html">앱 소개 보기</a>
-    <a href="https://hakmin0509.github.io/apps/">다른 앱 모음</a>
+    <span>CleanLoo v1.1 · 2026-12-27</span>
+    <a href="./intro.html" data-i18n="footerIntro">앱 소개 보기</a>
+    <a href="https://hakmin0509.github.io/apps/" data-i18n="footerApps">다른 앱 모음</a>
   </footer>
 </main>
 
-<nav class="tabbar" role="tablist" aria-label="앱 탭 (하단)">
+<nav class="tabbar" role="tablist" aria-label="앱 탭 (하단)" data-i18n-aria="tabbarAria">
   <button type="button" class="tab-btn" role="tab" data-tab="around" aria-selected="true" aria-controls="panel-around">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
-    <span>주변·랭킹</span>
+    <span data-i18n="tabAround">주변·랭킹</span>
   </button>
   <button type="button" class="tab-btn" role="tab" data-tab="map" aria-selected="false" aria-controls="panel-map" tabindex="-1">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-    <span>지도</span>
+    <span data-i18n="tabMap">지도</span>
   </button>
   <button type="button" class="tab-btn" role="tab" data-tab="report" aria-selected="false" aria-controls="panel-report" tabindex="-1">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-    <span>제보·즐겨찾기</span>
+    <span data-i18n="tabReport">제보·즐겨찾기</span>
   </button>
   <button type="button" class="tab-btn" role="tab" data-tab="guide" aria-selected="false" aria-controls="panel-guide" tabindex="-1">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
-    <span>가이드·근거</span>
+    <span data-i18n="tabGuide">가이드·근거</span>
   </button>
 </nav>
 
@@ -1007,23 +1033,1573 @@ window.CLEANLOO_DATA = {
 
 </script>
 <script>
-/* CleanLoo — 깨끗한 화장실 랭킹 · 앱 로직 (바닐라 JS, 외부 라이브러리 0) */
+/* CleanLoo i18n 사전 — 한국어(ko) · 영어(en) · 일본어(ja) · 중국어 간체(zh)
+   · ui: 화면 문구(동적·정적 공통)
+   · guide: 가이드·근거 탭 정적 HTML 블록(ko는 원본 HTML 사용)
+   · data: 지역 프리셋 4곳·화장실 44곳 번역(ko는 원본 data.js 사용)
+   모든 값은 백틱 문자열이라 따옴표·HTML을 그대로 담습니다. */
+window.CLEANLOO_I18N = {
+  ko: {
+    htmlLang: 'ko',
+    docTitle: `깨끗한 화장실 랭킹 (CleanLoo) · 내 주변 공중화장실 청결 순위·지도`,
+    metaDesc: `내 주변 공중화장실을 청결 별점·거리순으로 찾고, 비데·기저귀교환대·장애인칸·24시간 개방으로 걸러 보는 무료 웹앱. 카카오맵·네이버지도 길찾기, 청결 리뷰·제보, 즐겨찾기, 지도 핀, 광고·수익 설정까지. 입력값은 이 기기에만 저장됩니다.`,
+    guide: null,
+    data: null,
+    ui: {
+      skip: `본문으로 건너뛰기`,
+      brandAria: `CleanLoo 깨끗한 화장실 랭킹 홈`,
+      brandSmall: `깨끗한 화장실 랭킹`,
+      topnavAria: `앱 탭`,
+      tabAround: `주변·랭킹`,
+      tabMap: `지도`,
+      tabReport: `제보·즐겨찾기`,
+      tabGuide: `가이드·근거`,
+      tabbarAria: `앱 탭 (하단)`,
+      seniorWord: `큰 글씨`,
+      seniorMark: `가+`,
+      seniorAriaOff: `시니어 큰 글씨 모드 켜기`,
+      seniorAriaOn: `시니어 큰 글씨 모드 끄기`,
+      introLink: `소개`,
+      langGroupAria: `언어`,
+      footerIntro: `앱 소개 보기`,
+      footerApps: `다른 앱 모음`,
+
+      aroundTitle: `내 주변, 가장 깨끗한 화장실`,
+      aroundLead: `지역을 고르거나 내 위치로 찾아 청결 별점과 거리순으로 비교하세요. 카카오맵·네이버지도 길찾기, 시설 필터, 리뷰·즐겨찾기까지 한 화면에 있습니다.`,
+      presetGroupAria: `지역 프리셋`,
+      presetAria: `{name} 지역 프리셋`,
+      geoBtn: `내 위치 주변 실시간 검색`,
+      retryBtn: `실시간 다시 조회`,
+      sortGroupAria: `정렬 기준`,
+      sortRating: `청결도순`,
+      sortDistance: `거리순`,
+      listNote: `초기 시드 별점 · 리뷰 반영`,
+      listTitleClean: `청결 랭킹`,
+      emptyRankText: `조건에 맞는 화장실이 없어요.`,
+      resetFilterBtn: `필터 모두 보기`,
+      aroundFootnote: `청결 별점은 내장 초기 시드(예시) 값이며 방문자가 남긴 리뷰·별점이 더해져 평균이 갱신됩니다. 시설 정보는 OpenStreetMap과 공공데이터포털 공개 항목을 참고했습니다.`,
+      centerKicker: `기준`,
+      countRestrooms: `화장실 <strong>{n}곳</strong>`,
+      liveSourceLive: `OpenStreetMap 실시간 조회 · `,
+      liveSourceFallback: `내장 정선 DB 폴백 · `,
+      aroundSuffix: `주변`,
+      centerLabelMine: `내 위치`,
+      filterGroupAria: `시설 필터`,
+      filterAll: `전체`,
+      filterClean45: `청결 4.5+`,
+      filterBidet: `비데`,
+      filterDiaper: `기저귀교환대`,
+      filterAccessible: `장애인칸`,
+      filterOpen24: `24시간 개방`,
+      listTitleFiltered: `{label} 화장실`,
+      resultLine: `화장실 {n}곳 · {sort}`,
+      nameNone: `위치 힌트 없음`,
+      badgeBidet: `비데`,
+      badgeDiaper: `기저귀교환대`,
+      badgeStroller: `유모차`,
+      badgeBell: `비상벨`,
+      badgeAccessible: `장애인칸`,
+      badgeOff: `{label} 없음`,
+      badgeOpen24: `24시간 개방`,
+      hoursNone: `운영시간 정보 없음`,
+      scoreUnrated: `미평가`,
+      scoreUnratedHint: `리뷰를 남겨 주세요`,
+      scoreAria: `청결 별점 {v}점, 5점 만점`,
+      votesCount: `평가 {n}`,
+      votesSeed: ` · 초기 시드`,
+      walkMeta: `도보 <strong>{n}분</strong>`,
+      sourceCurated: `정선 DB`,
+      feeFree: `무료`,
+      feePaid: `유료`,
+      btnKakao: `카카오맵 길찾기`,
+      btnNaver: `네이버지도`,
+      btnGoogle: `Google Maps`,
+      ariaKakaoDir: `카카오맵 길찾기: {name}`,
+      ariaNaverView: `네이버지도에서 보기: {name}`,
+      ariaGoogleDir: `Google Maps 길찾기: {name}`,
+      reviewOpen: `리뷰·별점 남기기`,
+      reviewClose: `리뷰 닫기`,
+      favSave: `저장`,
+      favSaved: `저장됨`,
+      favAriaSave: `즐겨찾기 저장: {name}`,
+      favAriaRemove: `즐겨찾기 해제: {name}`,
+      mineBadge: `내 제보`,
+      rvScoreLabel: `내 청결 별점`,
+      rvScoreAria: `청결 별점 1점에서 5점`,
+      rvStarAria: `{n}점`,
+      rvTextLabel: `한줄평`,
+      rvPlaceholder: `예: 바닥이 마르고 냄새가 없어요`,
+      rvSave: `리뷰 저장`,
+      rvNoText: `한줄평 없음`,
+      rvEmpty: `아직 남긴 리뷰가 없어요. 첫 별점을 남겨 주세요.`,
+      sponsorTitle: `외출 필수 위생템 · 휴대용 비데·물티슈·손소독제`,
+      sponsorDesc: `공중화장실이 걱정될 때 챙기는 휴대용 비데와 물티슈, 손소독제를 한곳에서 볼 수 있어요.`,
+      sponsorCtaBuy: `제휴 상품 보기`,
+      sponsorCtaSet: `광고·수익 설정`,
+      sponsorCtaLink: `제휴 링크 연결하기`,
+      sponsorNote: `광고입니다. 구매 시 일부 수수료가 발생할 수 있으며, 청결 순위와 별점에는 영향을 주지 않습니다.`,
+      adLabelPartner: `제휴·광고`,
+      sponsorSrc: `CleanLoo 파트너`,
+
+      mapTitle: `지도에서 한눈에`,
+      mapLead: `현재 목록과 필터를 그대로 지도에 배치했습니다. 거리 원 안의 핀을 누르면 아래 카드에서 별점·시설·길찾기를 확인할 수 있어요.`,
+      mapRangeAria: `지도 표시 반경`,
+      mapOpenApp: `지도 앱에서 열기`,
+      mapCenterLabel: `기준`,
+      mapEmptyNote: `이 반경에는 화장실이 없어요. 반경을 넓혀 보세요.`,
+      legendRated: `별점 있음(청결 순위)`,
+      legendUnrated: `미평가(OSM 실시간)`,
+      legendNumber: `숫자는 목록 순위`,
+      mapRegionLabel: `기준 <strong>{name}</strong> · 반경 {r} 안 <strong>{n}곳</strong>`,
+      mapPinAria: `지도 핀 {n}번 {name}`,
+      mapCardEmpty: `이 조건에 맞는 화장실이 없어요. 필터를 바꾸거나 반경을 넓혀 보세요.`,
+      showInList: `목록에서 보기`,
+
+      reportTitle: `제보·즐겨찾기`,
+      reportLead: `자주 가는 화장실을 저장해 두고, 새로 발견한 깨끗한 화장실은 시설·청결 체크리스트와 함께 제보하세요. 모든 내용은 이 기기에만 저장됩니다.`,
+      favBlockTitle: `즐겨찾기한 화장실`,
+      countPlaces: `{n}곳`,
+      favEmpty: `아직 즐겨찾기한 화장실이 없어요. 카드의 저장 버튼을 누르면 여기에 모입니다.`,
+      favEmptyBtn: `주변 화장실 보기`,
+      scoreShort: `청결 {v}`,
+      dirShort: `길찾기`,
+      removeShort: `빼기`,
+      favRemoveAria: `즐겨찾기 빼기: {name}`,
+      addBlockTitle: `새 깨끗한 화장실 제보`,
+      savedOnDevice: `이 기기에 저장`,
+      addNameLabel: `화장실 이름`,
+      addNamePh: `예: 산본중앙공원 남쪽 화장실`,
+      addAreaLabel: `위치 힌트`,
+      addAreaPh: `예: 산본동, 공원 주차장 옆`,
+      addStarsLabel: `청결 별점`,
+      addStarsAria: `청결 별점 {n}점`,
+      addCheckLabel: `현장 체크리스트`,
+      addCheckHint: `(논문 Swayne et al. 2023 · Kuhlmann et al. 2025 항목 적용)`,
+      chkClean: `변기·세면대가 깨끗해요`,
+      chkLock: `잠금장치·조명이 정상이에요`,
+      chkSupply: `손씻기 용품(비누·휴지)이 있어요`,
+      chkBidet: `비데가 있어요`,
+      chkDiaper: `기저귀교환대가 있어요`,
+      chkAccessible: `장애인칸이 있어요`,
+      chkOpen24: `24시간 개방이에요`,
+      chkBell: `비상벨이 있어요`,
+      addReviewLabel: `한줄평`,
+      addReviewPh: `예: 오전에는 늘 깨끗하고 냄새가 없어요. 휴지도 넉넉해요.`,
+      addSubmit: `제보 저장하기`,
+      myReportsTitle: `내가 제보한 화장실`,
+      myReportsEmpty: `아직 직접 제보한 화장실이 없어요. 위에서 첫 곳을 등록해 보세요.`,
+      delReportAria: `제보 삭제: {name}`,
+      deleteShort: `삭제`,
+      reportTagClean: `변기·세면대 청결`,
+      reportTagLock: `잠금·조명 정상`,
+      reportTagSupply: `손씻기 용품 있음`,
+      reportTag24: `24시간`,
+      reportAreaSuffix: `내 제보`,
+      dataBlockTitle: `내 데이터 백업·정리`,
+      dataBlockNote: `JSON · 이 기기 저장`,
+      dataBlockDesc: `즐겨찾기·리뷰·제보·큰 글씨 설정·광고 설정을 JSON 파일로 내보내거나 다시 불러올 수 있어요.`,
+      exportBtn: `JSON 내보내기`,
+      importBtn: `JSON 불러오기`,
+      resetBtn: `전체 초기화`,
+      importFileAria: `백업 JSON 파일 고르기`,
+      resetConfirmText: `이 기기에 저장한 즐겨찾기·리뷰·제보·광고 설정을 모두 지울까요? 되돌릴 수 없어요.`,
+      resetYes: `초기화하기`,
+      resetNo: `취소`,
+
+      guideTitle: `가이드·근거`,
+      guideLead: `CleanLoo가 쓰는 데이터, 평가 기준, 참고한 오픈소스·논문·해외 사례와 광고·수익 구조를 정리했습니다.`,
+      adLabelAds: `광고`,
+      adsenseStateDefault: `기본 데모 배너 · 외부 요청 없음`,
+      adsenseStateInvalid: `ID 형식 확인 필요 · 기본 데모 배너`,
+      adsenseStateActive: `AdSense 활성 · {pub}`,
+      adActiveNote: `게시자 ID가 저장되어 이 자리에 AdSense 배너가 표시됩니다. 광고가 비어 보이면 계정 심사·승인 상태와 슬롯 ID를 확인하세요.`,
+      adDemoTitle: `Google AdSense 배너 자리`,
+      adDemoDesc: `광고·수익 설정에서 내 게시자 ID(ca-pub-…)와 슬롯 ID를 저장하면 이 자리에 배너가 표시됩니다. 기본 상태에서는 외부 광고 요청을 보내지 않습니다.`,
+      adDemoLink: `광고·수익 설정으로 이동`,
+      adsSettingsTitle: `광고·수익 설정`,
+      adsSettingsDesc: `Google AdSense 게시자 ID와 슬롯 ID, 쿠팡 파트너스·제휴 링크를 이 기기에 저장합니다. 비워 두면 기본 데모 배너만 보이고 외부 요청은 없습니다.`,
+      adsPubLabel: `AdSense 게시자 ID`,
+      adsPubHint: `형식: ca-pub- + 숫자 16자리`,
+      adsSlotLabel: `AdSense 광고 슬롯 ID`,
+      adsSlotHint: `형식: 숫자 6~12자리`,
+      adsSlotPh: `예: 1234567890`,
+      adsAffLabel: `제휴 링크 URL (쿠팡 파트너스 등)`,
+      adsAffHint: `목록의 '제휴·광고' 카드 버튼이 이 주소로 연결됩니다.`,
+      adsSave: `설정 저장`,
+      adsReset: `광고 설정 초기화`,
+      adsNoteHtml: `<strong>운영 안내</strong> · 게시자 ID를 저장하면 이 가이드 탭의 배너 자리(<code>#adsense-slot</code>)가 AdSense 광고 단위로 바뀌고 AdSense 스크립트를 그때 불러옵니다. 실제 광고 게재·수익 지급은 Google AdSense 계정 심사·승인 뒤에 시작되며, 승인 전에는 광고가 비어 보일 수 있습니다. 광고 설정은 백업 JSON에도 포함됩니다.`,
+      guideFootHtml: `CleanLoo는 학민님이 직접 만든 무료 웹앱입니다. 시설 정보는 바뀔 수 있으니 방문 전 지도 앱에서 최신 운영 여부를 확인하세요. 시설 정보 오류는 '제보·즐겨찾기' 탭에서 알려 주세요.`,
+
+      toastFavRemoved: `즐겨찾기에서 뺐어요`,
+      toastFavSaved: `즐겨찾기에 저장했어요`,
+      toastPickStar: `별점을 먼저 골라 주세요`,
+      toastReviewSaved: `리뷰와 별점을 저장했어요`,
+      toastReportSaved: `새 화장실을 제보했어요`,
+      toastReportDeleted: `제보를 삭제했어요`,
+      exportOkMsg: `백업 JSON 파일을 내보냈어요.`,
+      toastBackupExported: `백업 파일을 내보냈어요`,
+      exportFailMsg: `내보내기에 실패했어요. 브라우저 다운로드 권한을 확인해 주세요.`,
+      importErrObj: `백업 파일이 JSON 객체가 아니에요.`,
+      importErrFormat: `CleanLoo 백업에서 내보낸 JSON 형식이 아니에요. 파일을 다시 골라 주세요.`,
+      importErrFav: `favorites 항목이 배열이 아니에요.`,
+      importErrUt: `userToilets 항목이 배열이 아니에요.`,
+      importErrRv: `reviews 항목이 객체가 아니에요.`,
+      importOkMsg: `백업을 불러왔어요. 즐겨찾기 {f}곳 · 제보 {u}곳 · 리뷰 {r}개 화장실.`,
+      importJsonErr: `JSON을 읽지 못했어요. CleanLoo에서 내보낸 백업 파일인지 확인해 주세요.`,
+      toastImportFail: `불러오지 못했어요`,
+      toastImportOk: `백업을 불러왔어요`,
+      importFileErr: `파일을 읽지 못했어요. 다시 골라 주세요.`,
+      resetDoneMsg: `기기에 저장한 즐겨찾기·리뷰·제보·광고 설정을 모두 지웠어요.`,
+      toastReset: `저장한 내용을 모두 지웠어요`,
+      adsResetStatus0: `광고 설정을 지웠어요. 기본 데모 배너만 보입니다.`,
+      toastAdsReset: `광고 설정을 지웠어요`,
+      adsErrPub: `게시자 ID 형식이 맞지 않아요. ca-pub- 뒤에 숫자 16자리를 넣어 주세요. 예: ca-pub-1234567890123456`,
+      adsErrSlot: `슬롯 ID는 숫자 6~12자리로 넣어 주세요. AdSense 광고 단위를 만들면 확인할 수 있어요.`,
+      adsErrAff: `제휴 링크는 http:// 또는 https://로 시작하는 주소를 넣어 주세요.`,
+      toastAdsSaved: `광고 설정을 저장했어요`,
+      adsSavedActive: `저장했어요. AdSense 배너가 활성화되고, 목록의 제휴 카드가 연결됩니다. 이 기기에만 저장됩니다.`,
+      adsSavedAff: `저장했어요. 목록의 제휴·광고 카드가 저장한 링크로 연결됩니다. AdSense는 게시자 ID·슬롯 ID를 넣으면 켜집니다.`,
+      adsSavedPlain: `저장했어요. 이 기기에만 저장되고 새로고침해도 유지됩니다.`,
+      adsResetDone: `광고 설정을 지웠어요. 기본 데모 배너만 보이고 외부 요청은 없습니다.`,
+      seniorOnToast: `큰 글씨 모드를 켰어요`,
+      seniorOffToast: `큰 글씨 모드를 껐어요`,
+      statusSearching: `내 위치 주변 공중화장실을 OpenStreetMap에서 찾는 중…`,
+      statusLocating: `내 위치를 확인하는 중… 브라우저가 위치 권한을 물으면 허용을 눌러 주세요.`,
+      statusLiveOk: `내 위치 반경 1.5km에서 OpenStreetMap 공중화장실 <strong>{n}곳</strong>을 실시간으로 불러왔어요. OSM에 이름·시설이 없는 곳은 미평가로 표시합니다.`,
+      statusLiveNone: `주변 1.5km에서 OSM에 등록된 화장실을 찾지 못했어요. 내장 정선 DB로 대신 보여드립니다.`,
+      statusLiveFail: `실시간 조회(Overpass API)에 연결하지 못해 내장 정선 DB로 대신 보여드립니다.`,
+      statusNoNearbyRegion: ` 가장 가까운 지역 프리셋 {name} 화장실 {n}곳을 보여드려요.`,
+      statusNoNearbyDb: ` 내장 정선 DB {n}곳을 보여드려요.`,
+      statusUnsupported: `이 브라우저에서는 위치 기능을 쓸 수 없어요.`,
+      statusTimeout: `위치 확인이 오래 걸렸어요.`,
+      statusDenied: `위치 권한이 꺼져 있어요. 브라우저 주소창 옆 자물쇠에서 위치를 허용하면 내 주변을 찾을 수 있어요.`,
+      statusPosFail: `위치를 확인할 수 없어요.`,
+      statusStartFail: `위치 기능을 시작하지 못했어요.`,
+      fallbackInstead: ` 대신 내장 정선 DB로 보여드립니다.`,
+      addNameRequired: `화장실 이름을 입력해 주세요. 예: 산본중앙공원 남쪽 화장실`,
+      reportSavedMsg: `제보를 저장했어요. 목록에 내 제보로 표시됩니다.`,
+      osmAreaDefault: `OpenStreetMap 등록 화장실`,
+      osmUnnamed: `공중화장실 (이름 미등록)`
+    }
+  },
+
+  en: {
+    htmlLang: 'en',
+    docTitle: `CleanLoo · Clean public restroom rankings & map near you`,
+    metaDesc: `Find clean public restrooms near you, ranked by cleanliness rating and distance, and filter by bidet, changing table, accessible stall and open 24/7. Directions via Google Maps, Kakao Map and Naver Map, plus reviews, reports, favorites, map pins and ad settings. Inputs are stored only on this device.`,
+    data: {
+      regions: {
+        gunpo: { name: `Gunpo · Sanbon Station`, short: `Gunpo · Sanbon`, desc: `Around Sanbon Station, Central Park and Gunpo City Hall` },
+        myeongdong: { name: `Seoul Myeongdong · Euljiro`, short: `Myeongdong · Euljiro`, desc: `Around Myeongdong Station, Euljiro 1-ga and Sungnyemun Gate` },
+        gangnam: { name: `Seoul Gangnam · Yeoksam`, short: `Gangnam · Yeoksam`, desc: `Around Gangnam Station, Yeoksam Station and Teheran-ro` },
+        busan: { name: `Busan Haeundae · Seomyeon`, short: `Haeundae · Seomyeon`, desc: `Around Haeundae Beach and Seomyeon Station` }
+      },
+      sources: {
+        'OSM 실측': `OSM survey`, 'OSM·역사 안내': `OSM · station info`, 'OSM·공원 안내': `OSM · park info`,
+        'OSM·시청 안내': `OSM · city hall info`, '공공데이터 참고 정선': `Public data (curated)`,
+        'OSM 실시간': `OSM live`, '내 제보': `My report`, '정선 DB': `Curated DB`
+      },
+      toilets: {
+        'gp-sanbon-station': { name: `Sanbon Station Concourse Restroom`, area: `Sanbon-dong · Sanbon Station concourse`, note: `Inside the subway concourse; stroller and changing table available` },
+        'gp-jungang-park': { name: `Sanbon Central Park Restroom`, area: `Sanbon-dong · Sanbon Central Park`, note: `Midway along the park trail; separate nursing and changing room` },
+        'gp-cityhall': { name: `Gunpo City Hall Civil Service Restroom`, area: `Bugok-dong · Gunpo City Hall main building`, note: `Next to the 1st-floor civil service office; bidet and changing table` },
+        'gp-library': { name: `Sanbon Library Restroom`, area: `Sanbon-dong · Sanbon Library`, note: `One on each reading-room floor; usually quiet` },
+        'gp-rodeo': { name: `Sanbon Rodeo Street Public Restroom`, area: `Sanbon-dong · Rodeo Street entrance`, note: `Busy shopping street; expect a wait in the evening` },
+        'gp-munhwa-park': { name: `Sanbon Park Outdoor Restroom`, area: `Sanbon-dong · Sanbon Park`, note: `Next to the exercise area; lit at night` },
+        'gp-neungnae': { name: `Neungnae Park Public Restroom`, area: `Sanbon-dong · Neungnae Park`, note: `Next to the parking lot at the park entrance` },
+        'gp-suri-station': { name: `Surisan Station Restroom`, area: `Sanbon-dong · Surisan Station`, note: `Concourse above the platform; accessible stall available` },
+        'gp-geumjeong': { name: `Geumjeong Station Transfer Corridor Restroom`, area: `Bugok-dong · Geumjeong Station`, note: `Inside the transfer corridor; crowded at rush hour` },
+        'gp-dangjeong': { name: `Sanbon 1-dong Community Center Restroom`, area: `Sanbon-dong · Sanbon 1-dong Community Center`, note: `Right side of the 1st-floor lobby; open weekday daytime only` },
+        'md-sungnyemun': { name: `Sungnyemun Square Restroom`, area: `Jung-gu · Sungnyemun Square`, note: `Underground on one side of the square; waits at midday with tourists` },
+        'md-lotte': { name: `Lotte Department Store Main Branch Restroom`, area: `Jung-gu · Lotte Department Store main branch`, note: `On each floor of the main building; nursing room and stroller rental nearby` },
+        'md-citizen-hall': { name: `Seoul City Hall Citizen's Hall Restroom`, area: `Jung-gu · Seoul City Hall Citizen's Hall`, note: `Next to the underground Citizen's Hall information desk` },
+        'md-noon': { name: `Myeongdong Noon Square Restroom`, area: `Jung-gu · Myeongdong Noon Square`, note: `On each floor of the mall; bidet available` },
+        'md-cathedral': { name: `Myeongdong Cathedral Restroom`, area: `Jung-gu · Myeongdong Cathedral`, note: `Annex inside the cathedral courtyard` },
+        'md-station': { name: `Myeongdong Station Concourse Restroom`, area: `Jung-gu · Myeongdong Station Line 4`, note: `Inside the concourse; changing table available` },
+        'md-eulji1': { name: `Euljiro 1-ga Station Restroom`, area: `Jung-gu · Euljiro 1-ga Station Line 2`, note: `Underground concourse; crowded at rush hour` },
+        'md-cheonggye': { name: `Cheonggyecheon Gwangtonggyo Restroom`, area: `Jongno-gu · Cheonggyecheon Gwangtonggyo`, note: `Beside the Cheonggyecheon stream trail` },
+        'md-hanok': { name: `Namsangol Hanok Village Restroom`, area: `Jung-gu · Namsangol Hanok Village`, note: `Next to the information office at the village entrance` },
+        'md-seokhojeong': { name: `Namsan Park Seokhojeong Restroom`, area: `Jung-gu · Namsan Park`, note: `Midway along the walking trail; a few steps` },
+        'md-ddp': { name: `Dongdaemun History & Culture Park Restroom`, area: `Jung-gu · Dongdaemun History & Culture Park`, note: `Two locations: underground and outdoors in the park` },
+        'md-eulji3': { name: `Euljiro 3-ga Station Concourse Restroom`, area: `Jung-gu · Euljiro 3-ga Station`, note: `Line 2–3 transfer corridor; crowded after work` },
+        'md-museum': { name: `Seoul Museum of Art Restroom`, area: `Jung-gu · Seoul Museum of Art`, note: `Main building 1st floor; closed Mondays` },
+        'gn-underground': { name: `Gangnam Station Underground Shopping Center Restroom`, area: `Seocho-gu · Gangnam Station underground mall`, note: `Next to the central info desk in the underground mall` },
+        'gn-station': { name: `Gangnam Station Line 2 Concourse Restroom`, area: `Gangnam-gu · Gangnam Station Line 2`, note: `Transfer corridor; queues tend to be long` },
+        'gn-yeoksam-park': { name: `Yeoksam Cultural Park Restroom`, area: `Gangnam-gu · Yeoksam Cultural Park`, note: `Standalone building in the park; spacious accessible stall` },
+        'gn-gs-tower': { name: `GS Tower Restroom`, area: `Gangnam-gu · GS Tower, Yeoksam Station`, note: `Lobby-floor restroom; bidet and changing table` },
+        'gn-gukgiwon': { name: `Kukkiwon Public Restroom`, area: `Gangnam-gu · Next to Kukkiwon`, note: `In the roadside park; fairly clean` },
+        'gn-yeoksam-center': { name: `Yeoksam 1 Cultural Center Restroom`, area: `Gangnam-gu · Yeoksam 1 Cultural Center`, note: `Mainly used by gym and library visitors` },
+        'gn-seolleung-park': { name: `Seolleung Park Public Restroom`, area: `Gangnam-gu · Seolleung Park`, note: `Beside the trail on the park's north side` },
+        'gn-yeoksam-station': { name: `Yeoksam Station Concourse Restroom`, area: `Gangnam-gu · Yeoksam Station Line 2`, note: `Inside the underground concourse` },
+        'gn-gaenari': { name: `Yeoksam Gaenari Park Restroom`, area: `Gangnam-gu · Gaenari Park`, note: `Residential park; usable in the evening too` },
+        'gn-nonhyeon': { name: `Nonhyeon Station Concourse Restroom`, area: `Gangnam-gu · Nonhyeon Station Line 7`, note: `Inside the concourse; changing table available` },
+        'hd-beach-center': { name: `Haeundae Beach Central Restroom`, area: `Haeundae-gu · Central beach area`, note: `Right behind the sand; shared with the shower rooms` },
+        'hd-beach-east': { name: `Haeundae Beach East Restroom`, area: `Haeundae-gu · Mipo end`, note: `Near the Mipo rail trail entrance` },
+        'hd-beach-west': { name: `Haeundae Beach West Restroom`, area: `Haeundae-gu · Dalmaji end`, note: `Expect waits in peak summer season` },
+        'hd-market': { name: `Haeundae Market Public Restroom`, area: `Haeundae-gu · Haeundae Market`, note: `In an alley inside the market; easy to find on map apps` },
+        'hd-station': { name: `Haeundae Station Restroom`, area: `Haeundae-gu · Haeundae Station`, note: `Donghae Line concourse; comfortable inside the station` },
+        'hd-mipo': { name: `Mipo Rail Trail Public Restroom`, area: `Haeundae-gu · Mipo rail trail`, note: `At the trail entrance; a scenic photo spot` },
+        'hd-dalmaji': { name: `Dalmaji-gil Entrance Park Restroom`, area: `Haeundae-gu · Dalmaji-gil entrance`, note: `Next to the park parking lot` },
+        'hd-district': { name: `Haeundae District Office Civil Service Restroom`, area: `Haeundae-gu · Haeundae District Office`, note: `Next to the 1st-floor civil service office in the main building` },
+        'hd-culture': { name: `Restroom near Haeundae Cultural Center`, area: `Haeundae-gu · Haeundae Cultural Center`, note: `Crowded on performance days` },
+        'bs-seomyeon-station': { name: `Seomyeon Station Concourse Restroom`, area: `Busanjin-gu · Seomyeon Station Lines 1–2`, note: `Inside the transfer concourse; busy` },
+        'bs-citizen-park': { name: `Busan Citizens Park Restroom`, area: `Busanjin-gu · Busan Citizens Park`, note: `Near the park's east gate; easy with a stroller` }
+      }
+    },
+    guide: {
+      howto: `<h3 class="sub-title">How to use</h3>
+      <ol class="steps-list">
+        <li><strong>Pick one of the 4 region presets</strong> or tap <strong>Search live around me</strong>. Live search uses the browser's Geolocation and the OpenStreetMap Overpass API.</li>
+        <li>Sort by <strong>Cleanliness or Distance</strong> and narrow the list with 6 filters such as bidet, changing table, accessible stall and open 24/7.</li>
+        <li>Get directions straight from each card with <strong>Google Maps · Kakao Map · Naver Map</strong>, then leave a <strong>rating and a one-line review</strong> after your visit.</li>
+        <li>Save places you use often to <strong>Favorites</strong>, and add a newly found restroom with the checklist on the <strong>Reports</strong> tab.</li>
+      </ol>`,
+      data: `<h3 class="sub-title">Data sources</h3>
+      <div class="guide-list">
+        <div class="guide-item">
+          <h4>Korea Public Data Portal — National Public Restroom Standard Data (dataset 15012892)</h4>
+          <p>We referenced public fields such as opening hours, accessible restrooms, changing tables and paid/free status for restrooms managed by local governments across Korea. <a href="https://www.data.go.kr/data/15012892/standard.do" target="_blank" rel="noopener">View on data.go.kr</a></p>
+          <div class="tag-row"><span class="tag tag-blue">Opening hours</span><span class="tag tag-blue">Accessible stall</span><span class="tag tag-blue">Changing table</span><span class="tag tag-blue">Paid or free</span></div>
+        </div>
+        <div class="guide-item">
+          <h4>OpenStreetMap Overpass API (amenity=toilets)</h4>
+          <p>Free open map data used to load restrooms around you in real time. Toilets without OSM ratings appear as 'Unrated', and if the live query fails we show the built-in curated DB instead. <a href="https://overpass-api.de/" target="_blank" rel="noopener">overpass-api.de</a></p>
+        </div>
+        <div class="guide-item">
+          <h4>About the built-in curated DB and cleanliness ratings</h4>
+          <p>Coordinates and facility details in the region presets were curated from surveyed OpenStreetMap points and public data. Cleanliness ratings are not official measurements yet; they are <strong>built-in starting example values</strong>, and ratings and reviews left on this device are added to the average. In a live service, scores update as user reports accumulate.</p>
+        </div>
+      </div>`,
+      oss: `<h3 class="sub-title">5 open-source references</h3>
+      <div class="guide-list">
+        <div class="guide-item">
+          <h4><a href="https://github.com/yuneunmi814-cmyk/oh-my-toilet" target="_blank" rel="noopener">yuneunmi814-cmyk/oh-my-toilet</a></h4>
+          <p>A public restroom map merging Korea's National Public Restroom Standard Data with OSM. We referenced its large-text senior mode, Kakao Map links and cleanliness report flow.</p>
+          <div class="tag-row"><span class="tag">National data + OSM</span><span class="tag">Large text</span><span class="tag">Kakao Map</span></div>
+        </div>
+        <div class="guide-item">
+          <h4><a href="https://github.com/mineco-de/Loocator" target="_blank" rel="noopener">mineco-de/Loocator</a></h4>
+          <p>MIT-licensed PWA. Features wheelchair and changing-table filters, community cleanliness voting and a karma point system. Reflected in the facility filter chips and review/rating flow.</p>
+          <div class="tag-row"><span class="tag">MIT</span><span class="tag">PWA</span><span class="tag">Cleanliness votes</span><span class="tag">Karma</span></div>
+        </div>
+        <div class="guide-item">
+          <h4><a href="https://github.com/public-convenience-ltd/toiletmap" target="_blank" rel="noopener">public-convenience-ltd/toiletmap</a></h4>
+          <p>MIT-licensed UK public toilet map. Covers over 14,000 public open-data points and designed a sponsor-supported model alongside it. Used as the basis for the free ranking and partner/sponsor slot structure.</p>
+          <div class="tag-row"><span class="tag">MIT</span><span class="tag">UK 14,000+</span><span class="tag">Sponsor model</span></div>
+        </div>
+        <div class="guide-item">
+          <h4><a href="https://github.com/woheller69/lavatories" target="_blank" rel="noopener">woheller69/lavatories</a></h4>
+          <p>GPLv3 Android app. Its Overpass API approach for loading restrooms around the current location informed the 'Search live around me' feature and fallback logic.</p>
+          <div class="tag-row"><span class="tag">GPLv3</span><span class="tag">Overpass API</span><span class="tag">Current location</span></div>
+        </div>
+        <div class="guide-item">
+          <h4><a href="https://github.com/Gantal01/Toilet-finder" target="_blank" rel="noopener">Gantal01/Toilet-finder</a></h4>
+          <p>We referenced its free restroom and wheelchair-access filters, plus user reviews and correction suggestions.</p>
+          <div class="tag-row"><span class="tag">Free · wheelchair filters</span><span class="tag">Reviews &amp; suggestions</span></div>
+        </div>
+      </div>`,
+      papers: `<h3 class="sub-title">Research behind the cleanliness &amp; accessibility scoring</h3>
+      <div class="guide-list">
+        <div class="guide-item">
+          <h4>Swayne et al. (2023), Developing evidence for building sanitation justice</h4>
+          <p>Proposes a model that triangulates a spatial database, on-site assessment (opening hours, ADA accessibility, changing tables, supplies, handwashing, locks) and user experience. Directly reflected in CleanLoo's report checklist (clean toilet and sink, locks and lights, soap and paper, bidet, changing table, accessible stall, open 24/7) and facility badges.<br><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10343041/" target="_blank" rel="noopener">View PMC10343041</a></p>
+        </div>
+        <div class="guide-item">
+          <h4>Kuhlmann et al. (2025), Availability, accessibility, and functionality of public restrooms</h4>
+          <p>Presents an evaluation framework for tiered cleanliness based on UNICEF criteria and functionality (flushing, locks, handles, lighting). Reflected in the 5-point cleanliness rating and the 'locks and lights work' checklist item.<br><a href="https://doi.org/10.1016/j.healthplace.2025.103584" target="_blank" rel="noopener">doi.org/10.1016/j.healthplace.2025.103584</a></p>
+        </div>
+        <div class="guide-item">
+          <h4>Bichard &amp; Ramster (2012), Improving public services through open data: public toilets</h4>
+          <p>Analyzes how an open-data public toilet map can improve outdoor accessibility for seniors and people with medical needs. Reflected in the design that puts large-text mode, opening hours and accessible stalls first.<br><a href="https://doi.org/10.1680/muen.12.00017" target="_blank" rel="noopener">doi.org/10.1680/muen.12.00017</a></p>
+        </div>
+        <div class="guide-item">
+          <h4>Bihade et al. (2025), Where is My Loo? - Location-Based Sanitation Assistance Application</h4>
+          <p>Presents an app structure that evaluates and guides nearby restrooms' cleanliness and accessibility by location. Referenced for the nearby search, ranking and review flow.<br><a href="https://doi.org/10.55041/ijsrem53603" target="_blank" rel="noopener">doi.org/10.55041/ijsrem53603</a></p>
+        </div>
+      </div>`,
+      compare: `<h3 class="sub-title">How it compares with overseas services</h3>
+      <p class="body-copy">Paid-restroom brokerage models were tried first in the US and UK. CleanLoo chose a free ranking + ads/partner model to fit Korea, where many public restrooms are free.</p>
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr><th scope="col">Service</th><th scope="col">Region</th><th scope="col">Model</th><th scope="col">Revenue</th><th scope="col">Takeaway</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Flush</strong></td>
+              <td>US</td>
+              <td>Brokering paid restrooms at cafés and restaurants (up to $10)</td>
+              <td>Paid entry brokerage</td>
+              <td>Also runs a rating system to prevent abuse</td>
+            </tr>
+            <tr>
+              <td><strong>Good2Go</strong></td>
+              <td>US</td>
+              <td>Touchless, QR paid restrooms; raised $7M</td>
+              <td>Paid operation</td>
+              <td>Pivoted to door-lock technology due to unit economics</td>
+            </tr>
+            <tr>
+              <td><strong>Looques</strong></td>
+              <td>UK</td>
+              <td>£1–£3 prepaid, 15-minute QR entry</td>
+              <td>Hosts get 80%, platform takes 20% fee</td>
+              <td>Venues rated under 3 are re-inspected</td>
+            </tr>
+            <tr class="row-us">
+              <td><strong>CleanLoo (Korea edition)</strong></td>
+              <td>Korea</td>
+              <td>Free public restroom cleanliness ranking + map &amp; directions + user reports</td>
+              <td>1 AdSense banner + 1 partner/hygiene-product slot</td>
+              <td>Free to use widely, monetized with few ad touchpoints</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>`,
+      model: `<h3 class="sub-title">Free maps and the ad &amp; partner revenue model</h3>
+      <div class="guide-list">
+        <div class="guide-item">
+          <h4>Keeping map costs at zero</h4>
+          <p>Nearby search uses the free OpenStreetMap Overpass API, and directions hand off to Google Maps, Kakao Map and Naver Map links. Our own map is drawn with a lightweight SVG distance ring and coordinate pins, with no external map SDK calls.</p>
+        </div>
+        <div class="guide-item">
+          <h4>Only two ad touchpoints</h4>
+          <p>1) <strong>One native partner card</strong>: a hygiene-product slot (portable bidet, wet wipes, hand sanitizer) or a nearby café partner, labeled 'Partner · Ad', after the third card in the list. 2) <strong>One Google AdSense banner</strong>: at the top of this Guide tab. By default no external ad script is loaded; AdSense turns on only when a valid <code>ca-pub-</code> publisher ID and slot ID are saved in Ad &amp; revenue settings.</p>
+        </div>
+        <div class="guide-item">
+          <h4>Affiliate links</h4>
+          <p>Save an affiliate URL such as Coupang Partners and the Partner · Ad card button in the list opens that link with <code>rel="sponsored"</code>. When empty, it stays on site and points to the settings panel.</p>
+        </div>
+        <div class="guide-item">
+          <h4>Trust principles for monetization</h4>
+          <p>Ads never cover rankings or reviews and never affect ratings or order. Every ad carries an 'Ad' or 'Partner · Ad' label.</p>
+        </div>
+      </div>`
+    },
+    ui: {
+      skip: `Skip to main content`,
+      brandAria: `CleanLoo clean restroom ranking home`,
+      brandSmall: `Clean Restroom Ranking`,
+      topnavAria: `App tabs`,
+      tabAround: `Nearby`,
+      tabMap: `Map`,
+      tabReport: `Reports`,
+      tabGuide: `Guide`,
+      tabbarAria: `App tabs (bottom)`,
+      seniorWord: `Large text`,
+      seniorMark: `A+`,
+      seniorAriaOff: `Turn on large text mode`,
+      seniorAriaOn: `Turn off large text mode`,
+      introLink: `About`,
+      langGroupAria: `Language`,
+      footerIntro: `About the app`,
+      footerApps: `More apps`,
+
+      aroundTitle: `Cleanest restrooms near you`,
+      aroundLead: `Pick a region or search around you, then compare restrooms by cleanliness rating and distance. Directions, facility filters, reviews and favorites are all on one screen.`,
+      presetGroupAria: `Region presets`,
+      presetAria: `{name} region preset`,
+      geoBtn: `Search live around me`,
+      retryBtn: `Search live again`,
+      sortGroupAria: `Sort by`,
+      sortRating: `Cleanliness`,
+      sortDistance: `Distance`,
+      listNote: `Starting ratings · reviews included`,
+      listTitleClean: `Cleanliness ranking`,
+      emptyRankText: `No restrooms match these filters.`,
+      resetFilterBtn: `Show all filters`,
+      aroundFootnote: `Cleanliness ratings start from built-in example values and update as visitors add reviews and stars. Facility details are based on OpenStreetMap and public data portal listings.`,
+      centerKicker: `Base`,
+      countRestrooms: `<strong>{n}</strong> restrooms`,
+      liveSourceLive: `OpenStreetMap live · `,
+      liveSourceFallback: `Built-in curated DB fallback · `,
+      aroundSuffix: `area`,
+      centerLabelMine: `My location`,
+      filterGroupAria: `Facility filters`,
+      filterAll: `All`,
+      filterClean45: `Clean 4.5+`,
+      filterBidet: `Bidet`,
+      filterDiaper: `Changing table`,
+      filterAccessible: `Accessible stall`,
+      filterOpen24: `Open 24/7`,
+      listTitleFiltered: `{label} restrooms`,
+      resultLine: `{n} restrooms · {sort}`,
+      nameNone: `No location hint`,
+      badgeBidet: `Bidet`,
+      badgeDiaper: `Changing table`,
+      badgeStroller: `Stroller`,
+      badgeBell: `Emergency bell`,
+      badgeAccessible: `Accessible stall`,
+      badgeOff: `No {label}`,
+      badgeOpen24: `Open 24/7`,
+      hoursNone: `Hours not listed`,
+      scoreUnrated: `Unrated`,
+      scoreUnratedHint: `Leave a review`,
+      scoreAria: `Cleanliness rating {v} out of 5`,
+      votesCount: `Ratings {n}`,
+      votesSeed: ` · starting score`,
+      walkMeta: `Walk <strong>{n} min</strong>`,
+      sourceCurated: `Curated DB`,
+      feeFree: `Free`,
+      feePaid: `Paid`,
+      btnKakao: `Kakao Map`,
+      btnNaver: `Naver Map`,
+      btnGoogle: `Google Maps directions`,
+      ariaKakaoDir: `Kakao Map directions: {name}`,
+      ariaNaverView: `View on Naver Map: {name}`,
+      ariaGoogleDir: `Google Maps directions: {name}`,
+      reviewOpen: `Rate & review`,
+      reviewClose: `Close review`,
+      favSave: `Save`,
+      favSaved: `Saved`,
+      favAriaSave: `Save to favorites: {name}`,
+      favAriaRemove: `Remove from favorites: {name}`,
+      mineBadge: `My report`,
+      rvScoreLabel: `My cleanliness rating`,
+      rvScoreAria: `Cleanliness rating from 1 to 5`,
+      rvStarAria: `{n} points`,
+      rvTextLabel: `One-line review`,
+      rvPlaceholder: `e.g., Floor is dry and there's no smell`,
+      rvSave: `Save review`,
+      rvNoText: `No comment`,
+      rvEmpty: `No reviews yet. Leave the first rating.`,
+      sponsorTitle: `Hygiene essentials for going out · portable bidet, wet wipes, hand sanitizer`,
+      sponsorDesc: `Portable bidets, wet wipes and hand sanitizer to carry when public restrooms worry you, all in one place.`,
+      sponsorCtaBuy: `View partner products`,
+      sponsorCtaSet: `Ad & revenue settings`,
+      sponsorCtaLink: `Connect affiliate link`,
+      sponsorNote: `This is an ad. We may earn a small commission on purchases; it never affects cleanliness rankings or ratings.`,
+      adLabelPartner: `Partner · Ad`,
+      sponsorSrc: `CleanLoo partner`,
+
+      mapTitle: `See it all on the map`,
+      mapLead: `The current list and filters are placed on the map as they are. Tap a pin inside the distance rings to see rating, facilities and directions in the card below.`,
+      mapRangeAria: `Map radius`,
+      mapOpenApp: `Open in Google Maps`,
+      mapCenterLabel: `Base`,
+      mapEmptyNote: `No restrooms within this radius. Try a wider one.`,
+      legendRated: `Rated (cleanliness rank)`,
+      legendUnrated: `Unrated (OSM live)`,
+      legendNumber: `Numbers are list ranks`,
+      mapRegionLabel: `Base <strong>{name}</strong> · within {r} · <strong>{n}</strong> restrooms`,
+      mapPinAria: `Map pin {n}: {name}`,
+      mapCardEmpty: `No restrooms match these conditions. Change the filter or widen the radius.`,
+      showInList: `Show in list`,
+
+      reportTitle: `Report & Favorites`,
+      reportLead: `Save restrooms you visit often, and report a newly found clean restroom with a facility and cleanliness checklist. Everything is stored only on this device.`,
+      favBlockTitle: `Saved restrooms`,
+      countPlaces: `{n} places`,
+      favEmpty: `No favorite restrooms yet. Tap Save on a card and it will collect here.`,
+      favEmptyBtn: `Browse nearby restrooms`,
+      scoreShort: `Clean {v}`,
+      dirShort: `Directions`,
+      removeShort: `Remove`,
+      favRemoveAria: `Remove from favorites: {name}`,
+      addBlockTitle: `Report a clean restroom`,
+      savedOnDevice: `Saved on this device`,
+      addNameLabel: `Restroom name`,
+      addNamePh: `e.g., Sanbon Central Park south restroom`,
+      addAreaLabel: `Location hint`,
+      addAreaPh: `e.g., Sanbon-dong, next to the park parking lot`,
+      addStarsLabel: `Cleanliness rating`,
+      addStarsAria: `Cleanliness rating {n}`,
+      addCheckLabel: `On-site checklist`,
+      addCheckHint: `(Based on Swayne et al. 2023 · Kuhlmann et al. 2025)`,
+      chkClean: `Toilet and sink are clean`,
+      chkLock: `Locks and lights work`,
+      chkSupply: `Soap and toilet paper available`,
+      chkBidet: `Has a bidet`,
+      chkDiaper: `Has a changing table`,
+      chkAccessible: `Has an accessible stall`,
+      chkOpen24: `Open 24/7`,
+      chkBell: `Has an emergency bell`,
+      addReviewLabel: `One-line review`,
+      addReviewPh: `e.g., Always clean in the morning with no smell. Plenty of toilet paper.`,
+      addSubmit: `Save report`,
+      myReportsTitle: `My reported restrooms`,
+      myReportsEmpty: `No reported restrooms yet. Add your first one above.`,
+      delReportAria: `Delete report: {name}`,
+      deleteShort: `Delete`,
+      reportTagClean: `Clean toilet & sink`,
+      reportTagLock: `Lock & light OK`,
+      reportTagSupply: `Soap & paper available`,
+      reportTag24: `24/7`,
+      reportAreaSuffix: `My report`,
+      dataBlockTitle: `Back up & clear my data`,
+      dataBlockNote: `JSON · saved on this device`,
+      dataBlockDesc: `Export favorites, reviews, reports, large-text and ad settings as a JSON file, or load them again.`,
+      exportBtn: `Export JSON`,
+      importBtn: `Import JSON`,
+      resetBtn: `Reset everything`,
+      importFileAria: `Choose backup JSON file`,
+      resetConfirmText: `Delete all favorites, reviews, reports and ad settings stored on this device? This cannot be undone.`,
+      resetYes: `Reset`,
+      resetNo: `Cancel`,
+
+      guideTitle: `Guide & sources`,
+      guideLead: `The data CleanLoo uses, how it scores, the open-source projects, papers and overseas services it references, and its ad and revenue structure.`,
+      adLabelAds: `Ad`,
+      adsenseStateDefault: `Default demo banner · no external requests`,
+      adsenseStateInvalid: `Check ID format · default demo banner`,
+      adsenseStateActive: `AdSense active · {pub}`,
+      adActiveNote: `The publisher ID is saved, so an AdSense banner appears here. If the ad looks empty, check your account review status and the slot ID.`,
+      adDemoTitle: `Google AdSense banner slot`,
+      adDemoDesc: `Save your publisher ID (ca-pub-…) and slot ID in Ad & revenue settings to show a banner here. In the default state no external ad requests are sent.`,
+      adDemoLink: `Go to ad & revenue settings`,
+      adsSettingsTitle: `Ad & revenue settings`,
+      adsSettingsDesc: `Save your Google AdSense publisher ID and slot ID, and a Coupang Partners or other affiliate link on this device. Leave them empty to see only the default demo banner with no external requests.`,
+      adsPubLabel: `AdSense publisher ID`,
+      adsPubHint: `Format: ca-pub- + 16 digits`,
+      adsSlotLabel: `AdSense ad slot ID`,
+      adsSlotHint: `Format: 6–12 digits`,
+      adsSlotPh: `e.g., 1234567890`,
+      adsAffLabel: `Affiliate link URL (Coupang Partners, etc.)`,
+      adsAffHint: `The 'Partner · Ad' card button in the list will open this URL.`,
+      adsSave: `Save settings`,
+      adsReset: `Reset ad settings`,
+      adsNoteHtml: `<strong>How it works</strong> · Saving a publisher ID turns the banner slot on this Guide tab (<code>#adsense-slot</code>) into an AdSense ad unit and loads the AdSense script at that moment. Ads and payouts begin after Google AdSense account review and approval; the ad may look empty before approval. Ad settings are included in the backup JSON.`,
+      guideFootHtml: `CleanLoo is a free web app made by its author. Facility details can change, so check the latest opening status in a map app before you visit. If something is wrong, report it on the 'Reports' tab.`,
+
+      toastFavRemoved: `Removed from favorites`,
+      toastFavSaved: `Saved to favorites`,
+      toastPickStar: `Pick a rating first`,
+      toastReviewSaved: `Review and rating saved`,
+      toastReportSaved: `Reported a new restroom`,
+      toastReportDeleted: `Report deleted`,
+      exportOkMsg: `Exported the backup JSON file.`,
+      toastBackupExported: `Backup file exported`,
+      exportFailMsg: `Export failed. Check your browser's download permission.`,
+      importErrObj: `The backup file is not a JSON object.`,
+      importErrFormat: `This is not a JSON file exported from CleanLoo. Please choose the file again.`,
+      importErrFav: `The favorites field is not an array.`,
+      importErrUt: `The userToilets field is not an array.`,
+      importErrRv: `The reviews field is not an object.`,
+      importOkMsg: `Backup loaded. Favorites {f} · reports {u} · reviews for {r} restrooms.`,
+      importJsonErr: `Couldn't read the JSON. Check that it's a backup exported from CleanLoo.`,
+      toastImportFail: `Couldn't load the backup`,
+      toastImportOk: `Backup loaded`,
+      importFileErr: `Couldn't read the file. Please choose it again.`,
+      resetDoneMsg: `Cleared all favorites, reviews, reports and ad settings stored on this device.`,
+      toastReset: `All saved data cleared`,
+      adsResetStatus0: `Ad settings cleared. Only the default demo banner is shown.`,
+      toastAdsReset: `Ad settings cleared`,
+      adsErrPub: `Publisher ID format is wrong. Put 16 digits after ca-pub-. e.g., ca-pub-1234567890123456`,
+      adsErrSlot: `Slot ID must be 6–12 digits. You can find it after creating an AdSense ad unit.`,
+      adsErrAff: `Enter an affiliate URL that starts with http:// or https://.`,
+      toastAdsSaved: `Ad settings saved`,
+      adsSavedActive: `Saved. The AdSense banner is active and the partner card in the list is linked. Stored only on this device.`,
+      adsSavedAff: `Saved. The Partner · Ad card in the list now opens your link. AdSense turns on once you add the publisher ID and slot ID.`,
+      adsSavedPlain: `Saved. Stored only on this device and kept after reload.`,
+      adsResetDone: `Ad settings cleared. Only the default demo banner is shown and no external requests are made.`,
+      seniorOnToast: `Large text mode on`,
+      seniorOffToast: `Large text mode off`,
+      statusSearching: `Searching OpenStreetMap for public restrooms around you…`,
+      statusLocating: `Checking your location… If the browser asks for location permission, tap Allow.`,
+      statusLiveOk: `Loaded <strong>{n} public restrooms</strong> from OpenStreetMap within 1.5 km of you in real time. Places without a name or facilities in OSM are marked Unrated.`,
+      statusLiveNone: `No restrooms registered in OSM were found within 1.5 km. Showing the built-in curated DB instead.`,
+      statusLiveFail: `Couldn't reach the live Overpass API, so we're showing the built-in curated DB instead.`,
+      statusNoNearbyRegion: ` Showing {n} restrooms from the nearest region preset, {name}.`,
+      statusNoNearbyDb: ` Showing {n} restrooms from the built-in curated DB.`,
+      statusUnsupported: `This browser can't use location.`,
+      statusTimeout: `Location check took too long.`,
+      statusDenied: `Location permission is off. Allow location from the lock icon next to the address bar to search around you.`,
+      statusPosFail: `Couldn't determine your location.`,
+      statusStartFail: `Couldn't start location services.`,
+      fallbackInstead: ` Showing the built-in curated DB instead.`,
+      addNameRequired: `Please enter a restroom name. e.g., Sanbon Central Park south restroom`,
+      reportSavedMsg: `Report saved. It appears in the list with a My report badge.`,
+      osmAreaDefault: `Restroom listed on OpenStreetMap`,
+      osmUnnamed: `Public restroom (unnamed)`
+    }
+  },
+
+  ja: {
+    htmlLang: 'ja',
+    docTitle: `CleanLoo · 近くの清潔な公衆トイレランキング・地図`,
+    metaDesc: `近くの公衆トイレを清潔度の星評価・距離順で探し、ウォシュレット・おむつ交換台・車いす対応・24時間開放で絞り込める無料ウェブアプリ。Googleマップ・Kakaoマップ・Naverマップのルート案内、口コミ・報告、お気に入り、地図ピン、広告・収益設定まで。入力内容はこの端末にのみ保存されます。`,
+    data: {
+      regions: {
+        gunpo: { name: `軍浦・サンボン駅`, short: `軍浦・サンボン`, desc: `サンボン駅・中央公園・軍浦市庁周辺` },
+        myeongdong: { name: `ソウル・明洞・乙支路`, short: `明洞・乙支路`, desc: `明洞駅・乙支路入口・崇礼門周辺` },
+        gangnam: { name: `ソウル・江南駅・駅三`, short: `江南・駅三`, desc: `江南駅・駅三駅・テヘラン路周辺` },
+        busan: { name: `釜山・海雲台・西面`, short: `海雲台・西面`, desc: `海雲台海水浴場・西面駅周辺` }
+      },
+      sources: {
+        'OSM 실측': `OSM 実測`, 'OSM·역사 안내': `OSM・駅案内`, 'OSM·공원 안내': `OSM・公園案内`,
+        'OSM·시청 안내': `OSM・市庁案内`, '공공데이터 참고 정선': `公共データ参照`, 
+        'OSM 실시간': `OSM リアルタイム`, '내 제보': `自分の報告`, '정선 DB': `精選データ`
+      },
+      toilets: {
+        'gp-sanbon-station': { name: `サンボン駅 コンコースのトイレ`, area: `サンボン洞 · サンボン駅コンコース`, note: `地下鉄駅コンコース内、ベビーカー・おむつ交換台あり` },
+        'gp-jungang-park': { name: `サンボン中央公園のトイレ`, area: `サンボン洞 · サンボン中央公園`, note: `公園の散歩道の途中、授乳・おむつ交換室あり` },
+        'gp-cityhall': { name: `軍浦市庁 民願室のトイレ`, area: `プゴク洞 · 軍浦市庁本館`, note: `1階の民願室横、ウォシュレット・おむつ交換台完備` },
+        'gp-library': { name: `サンボン図書館のトイレ`, area: `サンボン洞 · サンボン図書館`, note: `資料室の各階に1か所、比較的空いている` },
+        'gp-rodeo': { name: `サンボン・ロデオ通りの公衆トイレ`, area: `サンボン洞 · ロデオ通り入口`, note: `人通りの多い商店街、夜は待つことがある` },
+        'gp-munhwa-park': { name: `サンボン公園 屋外トイレ`, area: `サンボン洞 · サンボン公園`, note: `運動施設の横、夜間も照明あり` },
+        'gp-neungnae': { name: `ヌンネ公園の公衆トイレ`, area: `サンボン洞 · ヌンネ公園`, note: `公園入口の駐車場横` },
+        'gp-suri-station': { name: `スリサン駅のトイレ`, area: `サンボン洞 · スリサン駅`, note: `ホーム上階のコンコース、車いす対応あり` },
+        'gp-geumjeong': { name: `クムジョン駅 乗換通路のトイレ`, area: `プゴク洞 · クムジョン駅`, note: `乗換通路の奥、通勤時間帯は混雑` },
+        'gp-dangjeong': { name: `サンボン1洞 住民センターのトイレ`, area: `サンボン洞 · サンボン1洞住民センター`, note: `1階ロビー右側、平日昼のみ利用可` },
+        'md-sungnyemun': { name: `崇礼門広場のトイレ`, area: `中区 · 崇礼門広場`, note: `広場の一角の地下、観光客が多く昼は待つ` },
+        'md-lotte': { name: `ロッテ百貨店 本店のトイレ`, area: `中区 · ロッテ百貨店本店`, note: `本館の各階、授乳室・ベビーカー貸出あり` },
+        'md-citizen-hall': { name: `ソウル市庁 シミンチョンのトイレ`, area: `中区 · ソウル市庁シミンチョン`, note: `地下の案内カウンター横` },
+        'md-noon': { name: `明洞 ヌーンズスクエアのトイレ`, area: `中区 · 明洞ヌーンズスクエア`, note: `ショッピングモール各階、ウォシュレットあり` },
+        'md-cathedral': { name: `明洞聖堂のトイレ`, area: `中区 · 明洞聖堂`, note: `聖堂の中庭奥の別館` },
+        'md-station': { name: `明洞駅 コンコースのトイレ`, area: `中区 · 明洞駅4号線`, note: `コンコース内、おむつ交換台あり` },
+        'md-eulji1': { name: `乙支路入口駅のトイレ`, area: `中区 · 乙支路入口駅2号線`, note: `地下コンコース、通勤時間帯は混雑` },
+        'md-cheonggye': { name: `清渓川 広通橋のトイレ`, area: `鍾路区 · 清渓川広通橋`, note: `清渓川の遊歩道脇` },
+        'md-hanok': { name: `南山谷ハノクマウルのトイレ`, area: `中区 · 南山谷ハノクマウル`, note: `ハノクマウル入口の案内所横` },
+        'md-seokhojeong': { name: `南山公園 石虎亭のトイレ`, area: `中区 · 南山公園`, note: `散歩道の途中、少し階段あり` },
+        'md-ddp': { name: `東大門歴史文化公園のトイレ`, area: `中区 · 東大門歴史文化公園`, note: `公園の地下と屋外の2か所` },
+        'md-eulji3': { name: `乙支路3街駅 コンコースのトイレ`, area: `中区 · 乙支路3街駅`, note: `2・3号線乗換通路、退勤時間帯は混雑` },
+        'md-museum': { name: `ソウル市立美術館のトイレ`, area: `中区 · ソウル市立美術館`, note: `本館1階、月曜休館` },
+        'gn-underground': { name: `江南駅 地下ショッピングセンターのトイレ`, area: `瑞草区 · 江南駅地下街`, note: `地下街中央の案内所横` },
+        'gn-station': { name: `江南駅 2号線コンコースのトイレ`, area: `江南区 · 江南駅2号線`, note: `乗換通路、待ち行列が長め` },
+        'gn-yeoksam-park': { name: `駅三文化公園のトイレ`, area: `江南区 · 駅三文化公園`, note: `公園内の独立した建物、車いす対応が広い` },
+        'gn-gs-tower': { name: `GSタワーのトイレ`, area: `江南区 · 駅三駅 GSタワー`, note: `ロビー階のトイレ、ウォシュレット・おむつ交換台あり` },
+        'gn-gukgiwon': { name: `国技院の公衆トイレ`, area: `江南区 · 国技院横`, note: `大通り沿いの公園内、比較的きれい` },
+        'gn-yeoksam-center': { name: `駅三1文化センターのトイレ`, area: `江南区 · 駅三1文化センター`, note: `体育館・図書館の利用者が主に使う` },
+        'gn-seolleung-park': { name: `宣陵公園の公衆トイレ`, area: `江南区 · 宣陵公園`, note: `公園北側の散歩道脇` },
+        'gn-yeoksam-station': { name: `駅三駅 コンコースのトイレ`, area: `江南区 · 駅三駅2号線`, note: `地下コンコースの奥` },
+        'gn-gaenari': { name: `駅三ケナリ公園のトイレ`, area: `江南区 · ケナリ公園`, note: `住宅街の公園、夜間も利用可` },
+        'gn-nonhyeon': { name: `論峴駅 コンコースのトイレ`, area: `江南区 · 論峴駅7号線`, note: `コンコース内、おむつ交換台あり` },
+        'hd-beach-center': { name: `海雲台海水浴場 中央トイレ`, area: `海雲台区 · 海水浴場中央`, note: `砂浜のすぐ裏、シャワー室併設` },
+        'hd-beach-east': { name: `海雲台海水浴場 東側トイレ`, area: `海雲台区 · ミポ側の端`, note: `ミポ海岸列車の入口付近` },
+        'hd-beach-west': { name: `海雲台海水浴場 西側トイレ`, area: `海雲台区 · タルマジ側の端`, note: `夏のピーク時は待つことがある` },
+        'hd-market': { name: `海雲台市場の公衆トイレ`, area: `海雲台区 · 海雲台市場`, note: `市場内の路地、地図アプリで検索しやすい` },
+        'hd-station': { name: `海雲台駅のトイレ`, area: `海雲台区 · 海雲台駅`, note: `東海線コンコース、駅構内で快適` },
+        'hd-mipo': { name: `ミポ鉄道の公衆トイレ`, area: `海雲台区 · ミポ海岸列車`, note: `線路沿い散歩道の入口、写真映えする道` },
+        'hd-dalmaji': { name: `タルマジ道入口 公園のトイレ`, area: `海雲台区 · タルマジ道入口`, note: `公園の駐車場横` },
+        'hd-district': { name: `海雲台区庁 民願室のトイレ`, area: `海雲台区 · 海雲台区庁`, note: `本館1階の民願室横` },
+        'hd-culture': { name: `海雲台文化会館 近くのトイレ`, area: `海雲台区 · 海雲台文化会館`, note: `公演のある日は混み合う` },
+        'bs-seomyeon-station': { name: `西面駅 コンコースのトイレ`, area: `釜山鎮区 · 西面駅1・2号線`, note: `乗換コンコース内、人が多い` },
+        'bs-citizen-park': { name: `釜山市民公園のトイレ`, area: `釜山鎮区 · 釜山市民公園`, note: `公園の東門側、ベビーカーで移動しやすい` }
+      }
+    },
+    guide: {
+      howto: `<h3 class="sub-title">使い方</h3>
+      <ol class="steps-list">
+        <li><strong>地域プリセット4か所</strong>から選ぶか、<strong>現在地周辺をリアルタイム検索</strong>を押します。現在地検索にはブラウザの Geolocation と OpenStreetMap Overpass API を使います。</li>
+        <li><strong>清潔度順・距離順</strong>で並び替え、ウォシュレット・おむつ交換台・車いす対応・24時間開放など6種類のフィルターで絞り込めます。</li>
+        <li>カードの<strong>Googleマップ・Kakaoマップ・Naverマップ</strong>ボタンでそのままルート案内。利用後は<strong>評価とひとこと感想</strong>を残しましょう。</li>
+        <li>よく行く場所は<strong>お気に入り</strong>に保存し、新しく見つけたトイレは<strong>報告</strong>タブでチェックリストと一緒に登録します。</li>
+      </ol>`,
+      data: `<h3 class="sub-title">データの出典</h3>
+      <div class="guide-list">
+        <div class="guide-item">
+          <h4>公共データポータル 全国公衆トイレ標準データ（データセット 15012892）</h4>
+          <p>全国の自治体が管理する公衆トイレの開放時間、車いす対応トイレ・おむつ交換台の有無、有料かどうかなどの公開項目を参考にしました。<a href="https://www.data.go.kr/data/15012892/standard.do" target="_blank" rel="noopener">data.go.krで見る</a></p>
+          <div class="tag-row"><span class="tag tag-blue">開放時間</span><span class="tag tag-blue">車いす対応</span><span class="tag tag-blue">おむつ交換台</span><span class="tag tag-blue">有料区分</span></div>
+        </div>
+        <div class="guide-item">
+          <h4>OpenStreetMap Overpass API（amenity=toilets）</h4>
+          <p>現在地周辺のトイレをリアルタイムで読み込むときに使う無料のオープンマップデータです。OSMで確認できない項目は「未評価」と表示し、取得できないときは内蔵の精選データを代わりに表示します。<a href="https://overpass-api.de/" target="_blank" rel="noopener">overpass-api.de</a></p>
+        </div>
+        <div class="guide-item">
+          <h4>内蔵の精選データと清潔度の評価について</h4>
+          <p>地域プリセットの座標・設備情報は、OSMの実測ポイントと公開データを参考に精選したものです。清潔度の評価はまだ公式の実測統計ではなく<strong>内蔵の初期スコア（例）</strong>で、この端末で残した評価・口コミが平均に加算されます。実際のサービスではユーザーの報告が集まるにつれて点数が更新される仕組みです。</p>
+        </div>
+      </div>`,
+      oss: `<h3 class="sub-title">参考にしたオープンソース5件</h3>
+      <div class="guide-list">
+        <div class="guide-item">
+          <h4><a href="https://github.com/yuneunmi814-cmyk/oh-my-toilet" target="_blank" rel="noopener">yuneunmi814-cmyk/oh-my-toilet</a></h4>
+          <p>韓国の全国公衆トイレ標準データとOSMを統合した公衆トイレ地図。大きな文字モード、Kakaoマップ連携、清潔度報告の仕組みを参考にしました。</p>
+          <div class="tag-row"><span class="tag">全国標準データ+OSM</span><span class="tag">大きな文字</span><span class="tag">Kakaoマップ</span></div>
+        </div>
+        <div class="guide-item">
+          <h4><a href="https://github.com/mineco-de/Loocator" target="_blank" rel="noopener">mineco-de/Loocator</a></h4>
+          <p>MITライセンスのPWA。車いす・おむつ交換台フィルター、コミュニティの清潔度投票、カルマポイント制度が特徴です。設備フィルターチップと口コミ・評価の仕組みに反映しました。</p>
+          <div class="tag-row"><span class="tag">MIT</span><span class="tag">PWA</span><span class="tag">清潔度投票</span><span class="tag">カルマ</span></div>
+        </div>
+        <div class="guide-item">
+          <h4><a href="https://github.com/public-convenience-ltd/toiletmap" target="_blank" rel="noopener">public-convenience-ltd/toiletmap</a></h4>
+          <p>MITライセンスのイギリスの公衆トイレ地図。14,000か所以上の公共オープンデータを扱い、スポンサー支援モデルも設計しています。無料ランキングと提携・スポンサーフレームの根拠として参考にしました。</p>
+          <div class="tag-row"><span class="tag">MIT</span><span class="tag">イギリス 14,000+</span><span class="tag">スポンサーモデル</span></div>
+        </div>
+        <div class="guide-item">
+          <h4><a href="https://github.com/woheller69/lavatories" target="_blank" rel="noopener">woheller69/lavatories</a></h4>
+          <p>GPLv3のAndroidアプリ。Overpass APIで現在地周辺のトイレを読み込む方式を参考に、「現在地周辺をリアルタイム検索」とフォールバック処理を作りました。</p>
+          <div class="tag-row"><span class="tag">GPLv3</span><span class="tag">Overpass API</span><span class="tag">現在地</span></div>
+        </div>
+        <div class="guide-item">
+          <h4><a href="https://github.com/Gantal01/Toilet-finder" target="_blank" rel="noopener">Gantal01/Toilet-finder</a></h4>
+          <p>無料トイレと車いすアクセスフィルター、ユーザーによる口コミ・修正提案の機能を参考にしました。</p>
+          <div class="tag-row"><span class="tag">無料・車いすフィルター</span><span class="tag">口コミ・修正提案</span></div>
+        </div>
+      </div>`,
+      papers: `<h3 class="sub-title">清潔・アクセス性評価の論文根拠</h3>
+      <div class="guide-list">
+        <div class="guide-item">
+          <h4>Swayne et al. (2023), Developing evidence for building sanitation justice</h4>
+          <p>空間データベース、現地評価（開放時間、ADAアクセシビリティ、おむつ交換台、衛生用品、手洗い、鍵）、ユーザー体験を三角検証するモデルを提示しています。CleanLooの報告チェックリスト（便器・洗面台の清潔、鍵・照明、石けん・紙、ウォシュレット、おむつ交換台、車いす対応、24時間開放）と設備バッジに直接反映しました。<br><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10343041/" target="_blank" rel="noopener">PMC10343041 を見る</a></p>
+        </div>
+        <div class="guide-item">
+          <h4>Kuhlmann et al. (2025), Availability, accessibility, and functionality of public restrooms</h4>
+          <p>UNICEF基準の段階別清潔度と機能性（水を流す、鍵、取っ手、照明）の評価枠組みを提示しています。5点満点の清潔度評価と「鍵・照明が正常」のチェック項目に反映しました。<br><a href="https://doi.org/10.1016/j.healthplace.2025.103584" target="_blank" rel="noopener">doi.org/10.1016/j.healthplace.2025.103584</a></p>
+        </div>
+        <div class="guide-item">
+          <h4>Bichard &amp; Ramster (2012), Improving public services through open data: public toilets</h4>
+          <p>オープンデータによる公衆トイレ地図が、高齢者や医療的ニーズのある人の外出アクセシビリティをどう改善するかを分析しています。大きな文字モードと開放時間・車いす対応情報を前面に出した設計に反映しました。<br><a href="https://doi.org/10.1680/muen.12.00017" target="_blank" rel="noopener">doi.org/10.1680/muen.12.00017</a></p>
+        </div>
+        <div class="guide-item">
+          <h4>Bihade et al. (2025), Where is My Loo? - Location-Based Sanitation Assistance Application</h4>
+          <p>位置情報をもとに周辺トイレの清潔度・アクセシビリティを評価して案内するアプリ構造を提示しています。周辺検索・ランキング・口コミの流れに参考にしました。<br><a href="https://doi.org/10.55041/ijsrem53603" target="_blank" rel="noopener">doi.org/10.55041/ijsrem53603</a></p>
+        </div>
+      </div>`,
+      compare: `<h3 class="sub-title">海外サービスとの比較</h3>
+      <p class="body-copy">有料トイレ仲介モデルはアメリカ・イギリスで先に試されました。CleanLooは無料開放のトイレが多い韓国の現実に合わせ、無料ランキング＋広告・提携モデルを選びました。</p>
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr><th scope="col">サービス</th><th scope="col">地域</th><th scope="col">モデル</th><th scope="col">収益構造</th><th scope="col">示唆</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Flush</strong></td>
+              <td>アメリカ</td>
+              <td>カフェ・飲食店の有料トイレを仲介（最大 $10）</td>
+              <td>有料入場の仲介</td>
+              <td>不正防止のための評価制度も運営</td>
+            </tr>
+            <tr>
+              <td><strong>Good2Go</strong></td>
+              <td>アメリカ</td>
+              <td>タッチレス・QR有料トイレ、$7M調達</td>
+              <td>有料運営</td>
+              <td>採算性の限界からドアロック技術へピボット</td>
+            </tr>
+            <tr>
+              <td><strong>Looques</strong></td>
+              <td>イギリス</td>
+              <td>£1〜£3を前払いし15分QR入場</td>
+              <td>ホスト80%分配・プラットフォーム20%手数料</td>
+              <td>3点未満の店舗は再審査</td>
+            </tr>
+            <tr class="row-us">
+              <td><strong>CleanLoo（韓国版）</strong></td>
+              <td>韓国</td>
+              <td>無料の公衆トイレ清潔ランキング＋地図・ルート＋ユーザー報告</td>
+              <td>AdSenseバナー1か所＋周辺提携・衛生用品パートナースロット1か所</td>
+              <td>無料で広く使われ、少ない広告接点で収益化</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>`,
+      model: `<h3 class="sub-title">無料の地図と広告・提携の収益モデル</h3>
+      <div class="guide-list">
+        <div class="guide-item">
+          <h4>地図コストを0円に保つ</h4>
+          <p>周辺検索は無料の OpenStreetMap Overpass API、ルート案内は Googleマップ・Kakaoマップ・Naverマップのリンクに渡します。自前の地図は軽量な SVG の距離円＋座標ピンで描き、外部地図SDKの呼び出しはありません。</p>
+        </div>
+        <div class="guide-item">
+          <h4>広告接点は2か所だけ</h4>
+          <p>1) <strong>ネイティブ提携カード1か所</strong>：リストの3枚目のカードの後に「提携・広告」ラベルを付けた衛生用品（携帯ウォシュレット・ウェットティッシュ・手指消毒剤）または周辺カフェのパートナースロット。2) <strong>Google AdSenseバナー1か所</strong>：このガイドタブの上部。既定では外部広告スクリプトを読み込まず、広告・収益設定に有効な <code>ca-pub-</code> パブリッシャーIDとスロットIDを保存したときだけ AdSense を有効にします。</p>
+        </div>
+        <div class="guide-item">
+          <h4>提携リンク</h4>
+          <p>Coupang Partners などの提携URLを保存すると、リストの提携カードボタンがそのリンクに繋がり <code>rel="sponsored"</code> を付けます。設定が空のときは外部に出ず、設定パネルへ案内します。</p>
+        </div>
+        <div class="guide-item">
+          <h4>収益化の信頼原則</h4>
+          <p>広告はランキング・口コミを覆い隠さず、評価や順位に影響しません。すべての広告に「広告」または「提携・広告」ラベルを表示します。</p>
+        </div>
+      </div>`
+    },
+    ui: {
+      skip: `本文へスキップ`,
+      brandAria: `CleanLoo 清潔トイレランキング ホーム`,
+      brandSmall: `清潔トイレランキング`,
+      topnavAria: `アプリのタブ`,
+      tabAround: `周辺`,
+      tabMap: `地図`,
+      tabReport: `報告`,
+      tabGuide: `ガイド`,
+      tabbarAria: `アプリのタブ（下部）`,
+      seniorWord: `大きな文字`,
+      seniorMark: `あ+`,
+      seniorAriaOff: `大きな文字モードをオン`,
+      seniorAriaOn: `大きな文字モードをオフ`,
+      introLink: `紹介`,
+      langGroupAria: `言語`,
+      footerIntro: `アプリ紹介を見る`,
+      footerApps: `他のアプリ`,
+
+      aroundTitle: `近くでいちばん清潔なトイレ`,
+      aroundLead: `地域を選ぶか現在地から探して、清潔度の星評価と距離で比べましょう。ルート案内、設備フィルター、口コミ・お気に入りまで1画面で。`,
+      presetGroupAria: `地域プリセット`,
+      presetAria: `{name}の地域プリセット`,
+      geoBtn: `現在地周辺をリアルタイム検索`,
+      retryBtn: `再検索する`,
+      sortGroupAria: `並び替え`,
+      sortRating: `清潔度順`,
+      sortDistance: `距離順`,
+      listNote: `初期スコア・口コミ反映`,
+      listTitleClean: `清潔ランキング`,
+      emptyRankText: `条件に合うトイレがありません。`,
+      resetFilterBtn: `フィルターを解除`,
+      aroundFootnote: `清潔度の評価は内蔵の初期スコア（例）で、訪問者が残した口コミ・評価が加算されて平均が更新されます。設備情報は OpenStreetMap と公共データポータルの公開項目を参考にしました。`,
+      centerKicker: `基準`,
+      countRestrooms: `トイレ <strong>{n}件</strong>`,
+      liveSourceLive: `OpenStreetMap リアルタイム · `,
+      liveSourceFallback: `内蔵データにフォールバック · `,
+      aroundSuffix: `周辺`,
+      centerLabelMine: `現在地`,
+      filterGroupAria: `設備フィルター`,
+      filterAll: `すべて`,
+      filterClean45: `清潔 4.5+`,
+      filterBidet: `温水洗浄便座`,
+      filterDiaper: `おむつ交換台`,
+      filterAccessible: `車いす対応`,
+      filterOpen24: `24時間開放`,
+      listTitleFiltered: `{label}のトイレ`,
+      resultLine: `トイレ {n}件 · {sort}`,
+      nameNone: `場所のヒントなし`,
+      badgeBidet: `温水洗浄便座`,
+      badgeDiaper: `おむつ交換台`,
+      badgeStroller: `ベビーカー`,
+      badgeBell: `非常ボタン`,
+      badgeAccessible: `車いす対応`,
+      badgeOff: `{label}なし`,
+      badgeOpen24: `24時間開放`,
+      hoursNone: `営業時間の情報なし`,
+      scoreUnrated: `未評価`,
+      scoreUnratedHint: `口コミを書いてください`,
+      scoreAria: `清潔度の評価 {v}／5点`,
+      votesCount: `評価 {n}件`,
+      votesSeed: ` · 初期スコア`,
+      walkMeta: `徒歩 <strong>{n}分</strong>`,
+      sourceCurated: `精選データ`,
+      feeFree: `無料`,
+      feePaid: `有料`,
+      btnKakao: `Kakaoマップ`,
+      btnNaver: `Naverマップ`,
+      btnGoogle: `Googleマップでルート`,
+      ariaKakaoDir: `Kakaoマップのルート: {name}`,
+      ariaNaverView: `Naverマップで見る: {name}`,
+      ariaGoogleDir: `Googleマップのルート: {name}`,
+      reviewOpen: `口コミ・評価を書く`,
+      reviewClose: `口コミを閉じる`,
+      favSave: `保存`,
+      favSaved: `保存済み`,
+      favAriaSave: `お気に入りに保存: {name}`,
+      favAriaRemove: `お気に入りから削除: {name}`,
+      mineBadge: `自分の報告`,
+      rvScoreLabel: `清潔度の評価`,
+      rvScoreAria: `清潔度の評価 1〜5点`,
+      rvStarAria: `{n}点`,
+      rvTextLabel: `ひとこと感想`,
+      rvPlaceholder: `例：床が乾いていてにおいがない`,
+      rvSave: `口コミを保存`,
+      rvNoText: `コメントなし`,
+      rvEmpty: `まだ口コミがありません。最初の評価を書きましょう。`,
+      sponsorTitle: `外出の衛生グッズ · 携帯ウォシュレット・ウェットティッシュ・手指消毒剤`,
+      sponsorDesc: `公衆トイレが心配なときに持っておきたい携帯ウォシュレット、ウェットティッシュ、手指消毒剤を1か所で見られます。`,
+      sponsorCtaBuy: `提携商品を見る`,
+      sponsorCtaSet: `広告・収益設定`,
+      sponsorCtaLink: `提携リンクを設定`,
+      sponsorNote: `広告です。購入時に一部手数料が発生する場合がありますが、清潔ランキングや評価には影響しません。`,
+      adLabelPartner: `提携・広告`,
+      sponsorSrc: `CleanLoo パートナー`,
+
+      mapTitle: `地図でひと目で`,
+      mapLead: `現在のリストとフィルターをそのまま地図に配置しました。距離円の中のピンを押すと、下のカードで評価・設備・ルート案内を確認できます。`,
+      mapRangeAria: `地図の表示半径`,
+      mapOpenApp: `Googleマップで開く`,
+      mapCenterLabel: `基準`,
+      mapEmptyNote: `この半径にはトイレがありません。半径を広げてみてください。`,
+      legendRated: `評価あり（清潔ランキング）`,
+      legendUnrated: `未評価（OSM リアルタイム）`,
+      legendNumber: `数字はリストの順位`,
+      mapRegionLabel: `基準 <strong>{name}</strong> · 半径 {r} 内 <strong>{n}件</strong>`,
+      mapPinAria: `地図ピン {n}番 {name}`,
+      mapCardEmpty: `この条件に合うトイレがありません。フィルターを変えるか半径を広げてください。`,
+      showInList: `リストで見る`,
+
+      reportTitle: `報告・お気に入り`,
+      reportLead: `よく行くトイレを保存しておき、新しく見つけたきれいなトイレは設備・清潔チェックリストと一緒に報告しましょう。すべてこの端末にのみ保存されます。`,
+      favBlockTitle: `お気に入りのトイレ`,
+      countPlaces: `{n}件`,
+      favEmpty: `まだお気に入りのトイレがありません。カードの保存ボタンを押すとここに集まります。`,
+      favEmptyBtn: `周辺のトイレを見る`,
+      scoreShort: `清潔 {v}`,
+      dirShort: `ルート`,
+      removeShort: `削除`,
+      favRemoveAria: `お気に入りから削除: {name}`,
+      addBlockTitle: `きれいなトイレを報告`,
+      savedOnDevice: `この端末に保存`,
+      addNameLabel: `トイレの名前`,
+      addNamePh: `例：サンボン中央公園 南側トイレ`,
+      addAreaLabel: `場所のヒント`,
+      addAreaPh: `例：サンボン洞、公園駐車場の横`,
+      addStarsLabel: `清潔度の評価`,
+      addStarsAria: `清潔度の評価 {n}点`,
+      addCheckLabel: `現地チェックリスト`,
+      addCheckHint: `（Swayne et al. 2023・Kuhlmann et al. 2025 の項目を適用）`,
+      chkClean: `便器・洗面台がきれい`,
+      chkLock: `鍵・照明が正常`,
+      chkSupply: `手洗い用品（石けん・紙）がある`,
+      chkBidet: `温水洗浄便座がある`,
+      chkDiaper: `おむつ交換台がある`,
+      chkAccessible: `車いす対応トイレがある`,
+      chkOpen24: `24時間開放`,
+      chkBell: `非常ボタンがある`,
+      addReviewLabel: `ひとこと感想`,
+      addReviewPh: `例：午前はいつもきれいでにおいがない。紙もたっぷりある。`,
+      addSubmit: `報告を保存`,
+      myReportsTitle: `自分が報告したトイレ`,
+      myReportsEmpty: `まだ自分で報告したトイレがありません。上から1件目を登録してみましょう。`,
+      delReportAria: `報告を削除: {name}`,
+      deleteShort: `削除`,
+      reportTagClean: `便器・洗面台きれい`,
+      reportTagLock: `鍵・照明正常`,
+      reportTagSupply: `手洗い用品あり`,
+      reportTag24: `24時間`,
+      reportAreaSuffix: `自分の報告`,
+      dataBlockTitle: `データのバックアップと整理`,
+      dataBlockNote: `JSON・この端末に保存`,
+      dataBlockDesc: `お気に入り・口コミ・報告・大きな文字設定・広告設定を JSON ファイルに書き出したり、読み込んだりできます。`,
+      exportBtn: `JSONを書き出す`,
+      importBtn: `JSONを読み込む`,
+      resetBtn: `すべて初期化`,
+      importFileAria: `バックアップ JSON ファイルを選ぶ`,
+      resetConfirmText: `この端末に保存したお気に入り・口コミ・報告・広告設定をすべて消去しますか？元に戻せません。`,
+      resetYes: `初期化する`,
+      resetNo: `キャンセル`,
+
+      guideTitle: `ガイドと根拠`,
+      guideLead: `CleanLooが使うデータ、評価基準、参考にしたオープンソース・論文・海外事例、広告・収益の仕組みを整理しました。`,
+      adLabelAds: `広告`,
+      adsenseStateDefault: `既定のデモバナー・外部リクエストなし`,
+      adsenseStateInvalid: `ID形式を確認 · 既定のデモバナー`,
+      adsenseStateActive: `AdSense 有効 · {pub}`,
+      adActiveNote: `パブリッシャーIDが保存されているため、ここに AdSense バナーが表示されます。広告が空に見える場合は、アカウントの審査・承認状況とスロットIDを確認してください。`,
+      adDemoTitle: `Google AdSense バナーの枠`,
+      adDemoDesc: `広告・収益設定で自分のパブリッシャーID（ca-pub-…）とスロットIDを保存すると、ここにバナーが表示されます。既定の状態では外部広告リクエストを送信しません。`,
+      adDemoLink: `広告・収益設定へ移動`,
+      adsSettingsTitle: `広告・収益設定`,
+      adsSettingsDesc: `Google AdSense のパブリッシャーIDとスロットID、Coupang Partners などの提携リンクをこの端末に保存します。空にすると既定のデモバナーだけが表示され、外部リクエストはありません。`,
+      adsPubLabel: `AdSense パブリッシャー ID`,
+      adsPubHint: `形式: ca-pub- + 数字16桁`,
+      adsSlotLabel: `AdSense 広告スロット ID`,
+      adsSlotHint: `形式: 数字6〜12桁`,
+      adsSlotPh: `例: 1234567890`,
+      adsAffLabel: `提携リンク URL（Coupang Partners など）`,
+      adsAffHint: `リストの「提携・広告」カードボタンがこのアドレスに繋がります。`,
+      adsSave: `設定を保存`,
+      adsReset: `広告設定を初期化`,
+      adsNoteHtml: `<strong>運営メモ</strong> · パブリッシャーIDを保存すると、このガイドタブのバナー枠（<code>#adsense-slot</code>）が AdSense 広告ユニットに変わり、そのとき AdSense スクリプトを読み込みます。実際の広告配信・収益の支払いは Google AdSense アカウントの審査・承認後に始まり、承認前は広告が空に見えることがあります。広告設定はバックアップJSONにも含まれます。`,
+      guideFootHtml: `CleanLoo は制作者が自ら作った無料のウェブアプリです。設備情報は変わる場合があるので、訪問前に地図アプリで最新の開館状況を確認してください。設備情報の誤りは「報告」タブからお知らせください。`,
+
+      toastFavRemoved: `お気に入りから削除しました`,
+      toastFavSaved: `お気に入りに保存しました`,
+      toastPickStar: `先に評価を選んでください`,
+      toastReviewSaved: `口コミと評価を保存しました`,
+      toastReportSaved: `新しいトイレを報告しました`,
+      toastReportDeleted: `報告を削除しました`,
+      exportOkMsg: `バックアップ JSON ファイルを書き出しました。`,
+      toastBackupExported: `バックアップファイルを書き出しました`,
+      exportFailMsg: `書き出しに失敗しました。ブラウザのダウンロード権限を確認してください。`,
+      importErrObj: `バックアップファイルが JSON オブジェクトではありません。`,
+      importErrFormat: `CleanLoo のバックアップとして書き出された JSON 形式ではありません。ファイルをもう一度選んでください。`,
+      importErrFav: `favorites 項目が配列ではありません。`,
+      importErrUt: `userToilets 項目が配列ではありません。`,
+      importErrRv: `reviews 項目がオブジェクトではありません。`,
+      importOkMsg: `バックアップを読み込みました。お気に入り {f}件 · 報告 {u}件 · 口コミ {r}件のトイレ。`,
+      importJsonErr: `JSONを読み込めませんでした。CleanLoo から書き出したバックアップか確認してください。`,
+      toastImportFail: `読み込めませんでした`,
+      toastImportOk: `バックアップを読み込みました`,
+      importFileErr: `ファイルを読み込めませんでした。もう一度選んでください。`,
+      resetDoneMsg: `端末に保存したお気に入り・口コミ・報告・広告設定をすべて消去しました。`,
+      toastReset: `保存した内容をすべて消去しました`,
+      adsResetStatus0: `広告設定を消去しました。既定のデモバナーのみ表示されます。`,
+      toastAdsReset: `広告設定を消去しました`,
+      adsErrPub: `パブリッシャーIDの形式が正しくありません。ca-pub- の後に数字16桁を入れてください。例: ca-pub-1234567890123456`,
+      adsErrSlot: `スロットIDは数字6〜12桁で入れてください。AdSense 広告ユニットを作ると確認できます。`,
+      adsErrAff: `提携リンクは http:// または https:// で始まるアドレスを入れてください。`,
+      toastAdsSaved: `広告設定を保存しました`,
+      adsSavedActive: `保存しました。AdSense バナーが有効になり、リストの提携カードが繋がります。この端末にのみ保存されます。`,
+      adsSavedAff: `保存しました。リストの提携・広告カードが保存したリンクに繋がります。AdSense はパブリッシャーID・スロットIDを入れると有効になります。`,
+      adsSavedPlain: `保存しました。この端末にのみ保存され、再読み込み後も保持されます。`,
+      adsResetDone: `広告設定を消去しました。既定のデモバナーのみ表示され、外部リクエストはありません。`,
+      seniorOnToast: `大きな文字モードをオンにしました`,
+      seniorOffToast: `大きな文字モードをオフにしました`,
+      statusSearching: `現在地周辺の公衆トイレを OpenStreetMap で検索中…`,
+      statusLocating: `現在地を確認中… ブラウザが位置情報の許可を求めたら「許可」を押してください。`,
+      statusLiveOk: `現在地から半径1.5kmの OpenStreetMap 公衆トイレ<strong>{n}件</strong>をリアルタイムで読み込みました。OSMに名前・設備がない場所は未評価と表示します。`,
+      statusLiveNone: `周辺1.5kmでOSMに登録されたトイレが見つかりませんでした。代わりに内蔵の精選データを表示します。`,
+      statusLiveFail: `リアルタイム検索（Overpass API）に接続できなかったため、代わりに内蔵の精選データを表示します。`,
+      statusNoNearbyRegion: ` 最も近い地域プリセット「{name}」のトイレ{n}件を表示します。`,
+      statusNoNearbyDb: ` 内蔵の精選データ{n}件を表示します。`,
+      statusUnsupported: `このブラウザでは位置情報機能を使えません。`,
+      statusTimeout: `位置情報の確認に時間がかかりました。`,
+      statusDenied: `位置情報の権限がオフです。ブラウザのアドレスバー横の鍵アイコンから位置情報を許可すると、周辺を検索できます。`,
+      statusPosFail: `位置を確認できませんでした。`,
+      statusStartFail: `位置情報機能を開始できませんでした。`,
+      fallbackInstead: ` 代わりに内蔵の精選データを表示します。`,
+      addNameRequired: `トイレの名前を入力してください。例：サンボン中央公園 南側トイレ`,
+      reportSavedMsg: `報告を保存しました。リストに「自分の報告」と表示されます。`,
+      osmAreaDefault: `OpenStreetMap登録のトイレ`,
+      osmUnnamed: `公衆トイレ（名称未登録）`
+    }
+  },
+
+  zh: {
+    htmlLang: 'zh-CN',
+    docTitle: `CleanLoo · 身边干净公共厕所排行榜与地图`,
+    metaDesc: `按清洁评分和距离寻找身边干净的公共厕所，可用智能马桶盖、婴儿尿布台、无障碍厕位、24 小时开放等筛选。支持 Google 地图、Kakao 地图、Naver 地图导航，以及评价、上报、收藏、地图标记和广告设置。输入内容仅保存在本机。`,
+    data: {
+      regions: {
+        gunpo: { name: `军浦·山本站`, short: `军浦·山本`, desc: `山本站、中央公园、军浦市政厅周边` },
+        myeongdong: { name: `首尔 明洞·乙支路`, short: `明洞·乙支路`, desc: `明洞站、乙支路入口、崇礼门周边` },
+        gangnam: { name: `首尔 江南站·驿三`, short: `江南·驿三`, desc: `江南站、驿三站、德黑兰路周边` },
+        busan: { name: `釜山 海云台·西面`, short: `海云台·西面`, desc: `海云台海水浴场、西面站周边` }
+      },
+      sources: {
+        'OSM 실측': `OSM 实测`, 'OSM·역사 안내': `OSM · 车站指引`, 'OSM·공원 안내': `OSM · 公园指引`,
+        'OSM·시청 안내': `OSM · 市政厅指引`, '공공데이터 참고 정선': `公共数据参考精选`,
+        'OSM 실시간': `OSM 实时`, '내 제보': `我的上报`, '정선 DB': `精选数据库`
+      },
+      toilets: {
+        'gp-sanbon-station': { name: `山本站大厅厕所`, area: `山本洞 · 山本站大厅`, note: `地铁站大厅内，有婴儿车、婴儿尿布台` },
+        'gp-jungang-park': { name: `山本中央公园厕所`, area: `山本洞 · 山本中央公园`, note: `公园步道中段，另有哺乳和换尿布室` },
+        'gp-cityhall': { name: `军浦市政厅民愿室厕所`, area: `富谷洞 · 军浦市政厅主楼`, note: `1楼民愿室旁，配备智能马桶盖和婴儿尿布台` },
+        'gp-library': { name: `山本图书馆厕所`, area: `山本洞 · 山本图书馆`, note: `每层阅览室一处，比较清静` },
+        'gp-rodeo': { name: `山本罗德奥街公共厕所`, area: `山本洞 · 罗德奥街入口`, note: `人流密集的商业街，晚上需要排队` },
+        'gp-munhwa-park': { name: `山本公园室外厕所`, area: `山本洞 · 山本公园`, note: `运动设施旁，夜间有照明` },
+        'gp-neungnae': { name: `陵内公园公共厕所`, area: `山本洞 · 陵内公园`, note: `公园入口停车场旁` },
+        'gp-suri-station': { name: `修理山站厕所`, area: `山本洞 · 修理山站`, note: `站台上方大厅，有无障碍厕位` },
+        'gp-geumjeong': { name: `衿井站换乘通道厕所`, area: `富谷洞 · 衿井站`, note: `换乘通道内，早高峰拥挤` },
+        'gp-dangjeong': { name: `山本1洞居民中心厕所`, area: `山本洞 · 山本1洞居民中心`, note: `1楼大厅右侧，仅工作日白天开放` },
+        'md-sungnyemun': { name: `崇礼门广场厕所`, area: `中区 · 崇礼门广场`, note: `广场一侧地下，游客多，白天要排队` },
+        'md-lotte': { name: `乐天百货本店厕所`, area: `中区 · 乐天百货本店`, note: `主楼各层，有哺乳室和婴儿车租借` },
+        'md-citizen-hall': { name: `首尔市政厅市民听厕所`, area: `中区 · 首尔市政厅市民听`, note: `地下市民听服务台旁` },
+        'md-noon': { name: `明洞 Noon Square 厕所`, area: `中区 · 明洞 Noon Square`, note: `商场各层，有智能马桶盖` },
+        'md-cathedral': { name: `明洞圣堂厕所`, area: `中区 · 明洞圣堂`, note: `圣堂院内深处的附楼` },
+        'md-station': { name: `明洞站大厅厕所`, area: `中区 · 明洞站4号线`, note: `大厅内，有婴儿尿布台` },
+        'md-eulji1': { name: `乙支路入口站厕所`, area: `中区 · 乙支路入口站2号线`, note: `地下大厅，早晚高峰拥挤` },
+        'md-cheonggye': { name: `清溪川广通桥厕所`, area: `钟路区 · 清溪川广通桥`, note: `清溪川步道旁` },
+        'md-hanok': { name: `南山谷韩屋村厕所`, area: `中区 · 南山谷韩屋村`, note: `韩屋村入口咨询处旁` },
+        'md-seokhojeong': { name: `南山公园石虎亭厕所`, area: `中区 · 南山公园`, note: `步道中段，有少量台阶` },
+        'md-ddp': { name: `东大门历史文化公园厕所`, area: `中区 · 东大门历史文化公园`, note: `公园地下和室外两处` },
+        'md-eulji3': { name: `乙支路3街站大厅厕所`, area: `中区 · 乙支路3街站`, note: `2、3号线换乘通道，下班时间拥挤` },
+        'md-museum': { name: `首尔市立美术馆厕所`, area: `中区 · 首尔市立美术馆`, note: `主楼1层，周一闭馆` },
+        'gn-underground': { name: `江南站地下购物中心厕所`, area: `瑞草区 · 江南站地下商街`, note: `地下商街中央服务台旁` },
+        'gn-station': { name: `江南站2号线大厅厕所`, area: `江南区 · 江南站2号线`, note: `换乘通道，排队较长` },
+        'gn-yeoksam-park': { name: `驿三文化公园厕所`, area: `江南区 · 驿三文化公园`, note: `公园内独立建筑，无障碍厕位宽敞` },
+        'gn-gs-tower': { name: `GS大厦厕所`, area: `江南区 · 驿三站 GS大厦`, note: `大厅层厕所，有智能马桶盖和婴儿尿布台` },
+        'gn-gukgiwon': { name: `国技院公共厕所`, area: `江南区 · 国技院旁`, note: `大路旁公园内，比较干净` },
+        'gn-yeoksam-center': { name: `驿三1文化中心厕所`, area: `江南区 · 驿三1文化中心`, note: `主要为体育馆和图书馆使用者` },
+        'gn-seolleung-park': { name: `宣陵公园公共厕所`, area: `江南区 · 宣陵公园`, note: `公园北侧步道旁` },
+        'gn-yeoksam-station': { name: `驿三站大厅厕所`, area: `江南区 · 驿三站2号线`, note: `地下大厅内` },
+        'gn-gaenari': { name: `驿三连翘公园厕所`, area: `江南区 · 连翘公园`, note: `住宅区公园，晚上也可使用` },
+        'gn-nonhyeon': { name: `论岘站大厅厕所`, area: `江南区 · 论岘站7号线`, note: `大厅内，有婴儿尿布台` },
+        'hd-beach-center': { name: `海云台海水浴场中央厕所`, area: `海云台区 · 海水浴场中央`, note: `沙滩正后方，与淋浴间相邻` },
+        'hd-beach-east': { name: `海云台海水浴场东侧厕所`, area: `海云台区 · 尾浦方向尽头`, note: `尾浦铁道入口附近` },
+        'hd-beach-west': { name: `海云台海水浴场西侧厕所`, area: `海云台区 · 迎月路方向尽头`, note: `夏季旺季需要排队` },
+        'hd-market': { name: `海云台市场公共厕所`, area: `海云台区 · 海云台市场`, note: `市场内小巷，地图应用可搜到` },
+        'hd-station': { name: `海云台站厕所`, area: `海云台区 · 海云台站`, note: `东海线大厅，站内环境舒适` },
+        'hd-mipo': { name: `尾浦铁道公共厕所`, area: `海云台区 · 尾浦铁道`, note: `铁道步道入口，适合拍照` },
+        'hd-dalmaji': { name: `迎月路入口公园厕所`, area: `海云台区 · 迎月路入口`, note: `公园停车场旁` },
+        'hd-district': { name: `海云台区厅民愿室厕所`, area: `海云台区 · 海云台区厅`, note: `主楼1楼民愿室旁` },
+        'hd-culture': { name: `海云台文化会馆附近厕所`, area: `海云台区 · 海云台文化会馆`, note: `有演出的日子较拥挤` },
+        'bs-seomyeon-station': { name: `西面站大厅厕所`, area: `釜山镇区 · 西面站1、2号线`, note: `换乘大厅内，人流较多` },
+        'bs-citizen-park': { name: `釜山市民公园厕所`, area: `釜山镇区 · 釜山市民公园`, note: `公园东门附近，推婴儿车方便` }
+      }
+    },
+    guide: {
+      howto: `<h3 class="sub-title">使用方法</h3>
+      <ol class="steps-list">
+        <li>选择<strong>4 个地区预设</strong>之一，或点击<strong>实时搜索我附近</strong>。当前位置搜索使用浏览器的 Geolocation 和 OpenStreetMap Overpass API。</li>
+        <li>可按<strong>清洁度、距离</strong>排序，并用智能马桶盖、婴儿尿布台、无障碍厕位、24 小时开放等 6 种筛选缩小范围。</li>
+        <li>直接点击卡片上的<strong>Google 地图、Kakao 地图、Naver 地图</strong>按钮导航，去过后再留下<strong>评分和一句话评价</strong>。</li>
+        <li>常去的地方放进<strong>收藏</strong>，新发现的干净厕所可在<strong>上报</strong>标签页按检查清单登记。</li>
+      </ol>`,
+      data: `<h3 class="sub-title">数据来源</h3>
+      <div class="guide-list">
+        <div class="guide-item">
+          <h4>公共数据门户 全国公共厕所标准数据（数据集 15012892）</h4>
+          <p>参考了韩国各地政府管理的公共厕所的开放时间、无障碍厕所与婴儿尿布台有无、是否收费等公开字段。<a href="https://www.data.go.kr/data/15012892/standard.do" target="_blank" rel="noopener">在 data.go.kr 查看</a></p>
+          <div class="tag-row"><span class="tag tag-blue">开放时间</span><span class="tag tag-blue">无障碍厕位</span><span class="tag tag-blue">婴儿尿布台</span><span class="tag tag-blue">收费情况</span></div>
+        </div>
+        <div class="guide-item">
+          <h4>OpenStreetMap Overpass API（amenity=toilets）</h4>
+          <p>用于实时加载当前位置附近厕所的免费开放地图数据。OSM 未确认的项目显示为“未评分”，查询失败时改为显示内置精选数据库。<a href="https://overpass-api.de/" target="_blank" rel="noopener">overpass-api.de</a></p>
+        </div>
+        <div class="guide-item">
+          <h4>关于内置精选数据库与清洁评分</h4>
+          <p>地区预设的坐标和设施信息参考 OSM 实测点位与公开数据精选而成。清洁评分目前不是官方实测统计，而是<strong>内置的初始示例值</strong>，在本机留下的评分和评价会加入平均值。正式运营时，分数会随着用户上报累积而更新。</p>
+        </div>
+      </div>`,
+      oss: `<h3 class="sub-title">参考的 5 个开源项目</h3>
+      <div class="guide-list">
+        <div class="guide-item">
+          <h4><a href="https://github.com/yuneunmi814-cmyk/oh-my-toilet" target="_blank" rel="noopener">yuneunmi814-cmyk/oh-my-toilet</a></h4>
+          <p>合并韩国全国公共厕所标准数据与 OSM 的公共厕所地图。参考了其大字体模式、Kakao 地图联动和清洁度上报流程。</p>
+          <div class="tag-row"><span class="tag">全国标准数据+OSM</span><span class="tag">大字体</span><span class="tag">Kakao 地图</span></div>
+        </div>
+        <div class="guide-item">
+          <h4><a href="https://github.com/mineco-de/Loocator" target="_blank" rel="noopener">mineco-de/Loocator</a></h4>
+          <p>MIT 许可的 PWA。具有轮椅、婴儿尿布台筛选，社区清洁度投票和积分（karma）系统。已体现在设施筛选标签和评价评分流程中。</p>
+          <div class="tag-row"><span class="tag">MIT</span><span class="tag">PWA</span><span class="tag">清洁度投票</span><span class="tag">积分</span></div>
+        </div>
+        <div class="guide-item">
+          <h4><a href="https://github.com/public-convenience-ltd/toiletmap" target="_blank" rel="noopener">public-convenience-ltd/toiletmap</a></h4>
+          <p>MIT 许可的英国公共厕所地图。覆盖 14,000 多个公共开放数据点，并设计了赞助商支持模式。作为免费排行榜和合作赞助位的依据。</p>
+          <div class="tag-row"><span class="tag">MIT</span><span class="tag">英国 14,000+</span><span class="tag">赞助模式</span></div>
+        </div>
+        <div class="guide-item">
+          <h4><a href="https://github.com/woheller69/lavatories" target="_blank" rel="noopener">woheller69/lavatories</a></h4>
+          <p>GPLv3 Android 应用。参考其用 Overpass API 加载当前位置附近厕所的方式，实现了“实时搜索我附近”和回退逻辑。</p>
+          <div class="tag-row"><span class="tag">GPLv3</span><span class="tag">Overpass API</span><span class="tag">当前位置</span></div>
+        </div>
+        <div class="guide-item">
+          <h4><a href="https://github.com/Gantal01/Toilet-finder" target="_blank" rel="noopener">Gantal01/Toilet-finder</a></h4>
+          <p>参考了其免费厕所、轮椅通行筛选，以及用户评价和修改建议功能。</p>
+          <div class="tag-row"><span class="tag">免费·轮椅筛选</span><span class="tag">评价与修改建议</span></div>
+        </div>
+      </div>`,
+      papers: `<h3 class="sub-title">清洁与可达性评估的论文依据</h3>
+      <div class="guide-list">
+        <div class="guide-item">
+          <h4>Swayne et al. (2023), Developing evidence for building sanitation justice</h4>
+          <p>提出将空间数据库、现场评估（开放时间、ADA 无障碍、婴儿尿布台、卫生用品、洗手、门锁）与用户体验三角验证的模型。已直接体现在 CleanLoo 的上报检查清单（马桶洗手台清洁、门锁照明、肥皂卫生纸、智能马桶盖、婴儿尿布台、无障碍厕位、24 小时开放）和设施标签中。<br><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10343041/" target="_blank" rel="noopener">查看 PMC10343041</a></p>
+        </div>
+        <div class="guide-item">
+          <h4>Kuhlmann et al. (2025), Availability, accessibility, and functionality of public restrooms</h4>
+          <p>提出基于 UNICEF 标准的分级清洁度与功能性（冲水、门锁、把手、照明）评估框架。已体现在 5 分制清洁评分和“门锁和照明正常”检查项中。<br><a href="https://doi.org/10.1016/j.healthplace.2025.103584" target="_blank" rel="noopener">doi.org/10.1016/j.healthplace.2025.103584</a></p>
+        </div>
+        <div class="guide-item">
+          <h4>Bichard &amp; Ramster (2012), Improving public services through open data: public toilets</h4>
+          <p>分析基于开放数据的公共厕所地图如何改善老年人和有医疗需求人群的外出可达性。已体现在突出大字体模式、开放时间和无障碍厕位的设计中。<br><a href="https://doi.org/10.1680/muen.12.00017" target="_blank" rel="noopener">doi.org/10.1680/muen.12.00017</a></p>
+        </div>
+        <div class="guide-item">
+          <h4>Bihade et al. (2025), Where is My Loo? - Location-Based Sanitation Assistance Application</h4>
+          <p>提出基于位置评估周边厕所清洁度与可达性并加以引导的应用结构。参考用于附近搜索、排行榜和评价流程。<br><a href="https://doi.org/10.55041/ijsrem53603" target="_blank" rel="noopener">doi.org/10.55041/ijsrem53603</a></p>
+        </div>
+      </div>`,
+      compare: `<h3 class="sub-title">与海外服务的比较</h3>
+      <p class="body-copy">付费厕所中介模式在美国和英国率先尝试。CleanLoo 针对韩国免费开放厕所较多的现实，选择了免费排行榜 + 广告与合作的模式。</p>
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr><th scope="col">服务</th><th scope="col">地区</th><th scope="col">模式</th><th scope="col">收益结构</th><th scope="col">启示</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Flush</strong></td>
+              <td>美国</td>
+              <td>中介咖啡馆、餐厅的付费厕所（最高 $10）</td>
+              <td>付费入场中介</td>
+              <td>同时运营防止滥用的评分制度</td>
+            </tr>
+            <tr>
+              <td><strong>Good2Go</strong></td>
+              <td>美国</td>
+              <td>无接触·二维码付费厕所，融资 $7M</td>
+              <td>付费运营</td>
+              <td>因经济性受限转向门锁技术</td>
+            </tr>
+            <tr>
+              <td><strong>Looques</strong></td>
+              <td>英国</td>
+              <td>预付 £1–£3 后凭二维码入场 15 分钟</td>
+              <td>商家结算 80%、平台收取 20% 手续费</td>
+              <td>评分低于 3 分的场所重新审核</td>
+            </tr>
+            <tr class="row-us">
+              <td><strong>CleanLoo（韩国版）</strong></td>
+              <td>韩国</td>
+              <td>免费公共厕所清洁排行榜 + 地图导航 + 用户上报</td>
+              <td>AdSense 横幅 1 处 + 周边合作·卫生用品合作位 1 处</td>
+              <td>免费广泛使用，以少量广告触点变现</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>`,
+      model: `<h3 class="sub-title">免费地图与广告·合作的收益模式</h3>
+      <div class="guide-list">
+        <div class="guide-item">
+          <h4>地图成本保持为零</h4>
+          <p>附近查询使用免费的 OpenStreetMap Overpass API，导航交给 Google 地图、Kakao 地图和 Naver 地图链接。自带地图用轻量 SVG 距离圆环加坐标标记绘制，不调用外部地图 SDK。</p>
+        </div>
+        <div class="guide-item">
+          <h4>只保留两处广告触点</h4>
+          <p>1) <strong>原生合作卡片 1 处</strong>：在列表第三张卡片后放置标有“合作 · 广告”的卫生用品（便携冲洗器、湿巾、免洗洗手液）或附近咖啡馆合作位。2) <strong>Google AdSense 横幅 1 处</strong>：本指南标签页顶部。默认不加载外部广告脚本，只有在广告与收益设置中保存了有效的 <code>ca-pub-</code> 发布商 ID 和广告单元 ID 后才启用 AdSense。</p>
+        </div>
+        <div class="guide-item">
+          <h4>推广链接</h4>
+          <p>保存 Coupang Partners 等推广 URL 后，列表中的合作卡片按钮会打开该链接并加上 <code>rel="sponsored"</code>。设置为空时不会跳转站外，而是引导到设置面板。</p>
+        </div>
+        <div class="guide-item">
+          <h4>变现信任原则</h4>
+          <p>广告不遮挡排行榜和评价内容，也不影响评分或排名。所有广告都标明“广告”或“合作 · 广告”。</p>
+        </div>
+      </div>`
+    },
+    ui: {
+      skip: `跳到主要内容`,
+      brandAria: `CleanLoo 洁净厕所排行榜首页`,
+      brandSmall: `洁净厕所排行榜`,
+      topnavAria: `应用标签页`,
+      tabAround: `附近`,
+      tabMap: `地图`,
+      tabReport: `上报`,
+      tabGuide: `指南`,
+      tabbarAria: `应用标签页（底部）`,
+      seniorWord: `大字体`,
+      seniorMark: `字+`,
+      seniorAriaOff: `开启大字体模式`,
+      seniorAriaOn: `关闭大字体模式`,
+      introLink: `介绍`,
+      langGroupAria: `语言`,
+      footerIntro: `查看应用介绍`,
+      footerApps: `更多应用`,
+
+      aroundTitle: `身边最干净的厕所`,
+      aroundLead: `选择地区或用当前位置搜索，按清洁评分和距离比较厕所。路线导航、设施筛选、评价与收藏都在同一屏。`,
+      presetGroupAria: `地区预设`,
+      presetAria: `{name} 地区预设`,
+      geoBtn: `实时搜索我附近`,
+      retryBtn: `重新实时查询`,
+      sortGroupAria: `排序方式`,
+      sortRating: `按清洁度`,
+      sortDistance: `按距离`,
+      listNote: `初始评分 · 含评价`,
+      listTitleClean: `清洁排行榜`,
+      emptyRankText: `没有符合条件的厕所。`,
+      resetFilterBtn: `查看全部`,
+      aroundFootnote: `清洁评分是内置的初始示例值，会加上访客留下的评价和评分来更新平均值。设施信息参考了 OpenStreetMap 和公共数据门户的公开字段。`,
+      centerKicker: `基准`,
+      countRestrooms: `厕所 <strong>{n}处</strong>`,
+      liveSourceLive: `OpenStreetMap 实时 · `,
+      liveSourceFallback: `内置精选数据库回退 · `,
+      aroundSuffix: `周边`,
+      centerLabelMine: `我的位置`,
+      filterGroupAria: `设施筛选`,
+      filterAll: `全部`,
+      filterClean45: `清洁 4.5+`,
+      filterBidet: `智能马桶盖`,
+      filterDiaper: `婴儿尿布台`,
+      filterAccessible: `无障碍厕位`,
+      filterOpen24: `24小时开放`,
+      listTitleFiltered: `{label}厕所`,
+      resultLine: `厕所 {n}处 · {sort}`,
+      nameNone: `无位置提示`,
+      badgeBidet: `智能马桶盖`,
+      badgeDiaper: `婴儿尿布台`,
+      badgeStroller: `婴儿车`,
+      badgeBell: `紧急呼叫铃`,
+      badgeAccessible: `无障碍厕位`,
+      badgeOff: `无{label}`,
+      badgeOpen24: `24小时开放`,
+      hoursNone: `未提供开放时间`,
+      scoreUnrated: `未评分`,
+      scoreUnratedHint: `欢迎留下评价`,
+      scoreAria: `清洁评分 {v}，满分 5 分`,
+      votesCount: `{n} 条评分`,
+      votesSeed: ` · 初始评分`,
+      walkMeta: `步行 <strong>{n}分钟</strong>`,
+      sourceCurated: `精选数据库`,
+      feeFree: `免费`,
+      feePaid: `收费`,
+      btnKakao: `Kakao地图`,
+      btnNaver: `Naver地图`,
+      btnGoogle: `Google地图导航`,
+      ariaKakaoDir: `Kakao地图导航：{name}`,
+      ariaNaverView: `在 Naver 地图查看：{name}`,
+      ariaGoogleDir: `Google地图导航：{name}`,
+      reviewOpen: `写评价与评分`,
+      reviewClose: `关闭评价`,
+      favSave: `收藏`,
+      favSaved: `已收藏`,
+      favAriaSave: `收藏：{name}`,
+      favAriaRemove: `取消收藏：{name}`,
+      mineBadge: `我的上报`,
+      rvScoreLabel: `我的清洁评分`,
+      rvScoreAria: `清洁评分 1 至 5 分`,
+      rvStarAria: `{n} 分`,
+      rvTextLabel: `一句话评价`,
+      rvPlaceholder: `例：地面干爽，没有异味`,
+      rvSave: `保存评价`,
+      rvNoText: `无文字评价`,
+      rvEmpty: `还没有评价，来写第一条吧。`,
+      sponsorTitle: `外出必备卫生用品 · 便携冲洗器、湿巾、免洗洗手液`,
+      sponsorDesc: `担心公共厕所时随身携带的便携冲洗器、湿巾和免洗洗手液，一站式查看。`,
+      sponsorCtaBuy: `查看合作商品`,
+      sponsorCtaSet: `广告与收益设置`,
+      sponsorCtaLink: `设置推广链接`,
+      sponsorNote: `这是广告。购买时可能产生少量佣金，不影响清洁排名和评分。`,
+      adLabelPartner: `合作 · 广告`,
+      sponsorSrc: `CleanLoo 合作伙伴`,
+
+      mapTitle: `地图一目了然`,
+      mapLead: `当前列表和筛选已原样放到地图上。点击距离圆环内的标记，可在下方卡片查看评分、设施和路线导航。`,
+      mapRangeAria: `地图显示半径`,
+      mapOpenApp: `在 Google 地图中打开`,
+      mapCenterLabel: `基准`,
+      mapEmptyNote: `该范围内没有厕所，请扩大范围。`,
+      legendRated: `已评分（清洁排名）`,
+      legendUnrated: `未评分（OSM 实时）`,
+      legendNumber: `数字为列表排名`,
+      mapRegionLabel: `基准 <strong>{name}</strong> · {r} 内 <strong>{n}处</strong>`,
+      mapPinAria: `地图标记 {n}：{name}`,
+      mapCardEmpty: `没有符合条件的厕所。请更改筛选或扩大半径。`,
+      showInList: `在列表中查看`,
+
+      reportTitle: `上报与收藏`,
+      reportLead: `保存常去的厕所，新发现的干净厕所可连同设施和清洁检查清单一起上报。所有内容仅保存在本机。`,
+      favBlockTitle: `收藏的厕所`,
+      countPlaces: `{n}处`,
+      favEmpty: `还没有收藏的厕所。点击卡片上的收藏按钮就会汇集到这里。`,
+      favEmptyBtn: `查看附近厕所`,
+      scoreShort: `清洁 {v}`,
+      dirShort: `导航`,
+      removeShort: `移除`,
+      favRemoveAria: `取消收藏：{name}`,
+      addBlockTitle: `上报干净的厕所`,
+      savedOnDevice: `保存在本机`,
+      addNameLabel: `厕所名称`,
+      addNamePh: `例：山本中央公园南侧厕所`,
+      addAreaLabel: `位置提示`,
+      addAreaPh: `例：山本洞，公园停车场旁`,
+      addStarsLabel: `清洁评分`,
+      addStarsAria: `清洁评分 {n} 分`,
+      addCheckLabel: `现场检查清单`,
+      addCheckHint: `（采用 Swayne et al. 2023 · Kuhlmann et al. 2025 条目）`,
+      chkClean: `马桶和洗手台干净`,
+      chkLock: `门锁和照明正常`,
+      chkSupply: `有洗手用品（肥皂、卫生纸）`,
+      chkBidet: `有智能马桶盖`,
+      chkDiaper: `有婴儿尿布台`,
+      chkAccessible: `有无障碍厕位`,
+      chkOpen24: `24小时开放`,
+      chkBell: `有紧急呼叫铃`,
+      addReviewLabel: `一句话评价`,
+      addReviewPh: `例：上午总是很干净，没有异味，卫生纸也充足。`,
+      addSubmit: `保存上报`,
+      myReportsTitle: `我上报的厕所`,
+      myReportsEmpty: `还没有上报过厕所。请在上方登记第一处。`,
+      delReportAria: `删除上报：{name}`,
+      deleteShort: `删除`,
+      reportTagClean: `马桶洗手台干净`,
+      reportTagLock: `门锁照明正常`,
+      reportTagSupply: `有洗手用品`,
+      reportTag24: `24小时`,
+      reportAreaSuffix: `我的上报`,
+      dataBlockTitle: `备份与整理我的数据`,
+      dataBlockNote: `JSON · 保存在本机`,
+      dataBlockDesc: `可将收藏、评价、上报、大字体设置和广告设置导出为 JSON 文件，或重新导入。`,
+      exportBtn: `导出 JSON`,
+      importBtn: `导入 JSON`,
+      resetBtn: `全部重置`,
+      importFileAria: `选择备份 JSON 文件`,
+      resetConfirmText: `要删除本机保存的收藏、评价、上报和广告设置吗？无法恢复。`,
+      resetYes: `确认重置`,
+      resetNo: `取消`,
+
+      guideTitle: `指南与依据`,
+      guideLead: `整理了 CleanLoo 使用的数据、评分标准、参考的开源项目、论文、海外案例，以及广告与收益结构。`,
+      adLabelAds: `广告`,
+      adsenseStateDefault: `默认演示横幅 · 无外部请求`,
+      adsenseStateInvalid: `请检查 ID 格式 · 默认演示横幅`,
+      adsenseStateActive: `AdSense 已启用 · {pub}`,
+      adActiveNote: `已保存发布商 ID，此处会显示 AdSense 横幅。若广告显示为空，请检查账户审核状态和广告单元 ID。`,
+      adDemoTitle: `Google AdSense 横幅位置`,
+      adDemoDesc: `在广告与收益设置中保存你的发布商 ID（ca-pub-…）和广告单元 ID 后，此处会显示横幅。默认状态下不会发送外部广告请求。`,
+      adDemoLink: `前往广告与收益设置`,
+      adsSettingsTitle: `广告与收益设置`,
+      adsSettingsDesc: `将 Google AdSense 发布商 ID、广告单元 ID 以及 Coupang Partners 等推广链接保存在本机。留空时只显示默认演示横幅，不发送外部请求。`,
+      adsPubLabel: `AdSense 发布商 ID`,
+      adsPubHint: `格式：ca-pub- 加 16 位数字`,
+      adsSlotLabel: `AdSense 广告单元 ID`,
+      adsSlotHint: `格式：6 至 12 位数字`,
+      adsSlotPh: `例：1234567890`,
+      adsAffLabel: `推广链接 URL（Coupang Partners 等）`,
+      adsAffHint: `列表中的“合作 · 广告”卡片按钮会打开该地址。`,
+      adsSave: `保存设置`,
+      adsReset: `重置广告设置`,
+      adsNoteHtml: `<strong>运营说明</strong> · 保存发布商 ID 后，本指南标签页的横幅位置（<code>#adsense-slot</code>）会变为 AdSense 广告单元，并加载 AdSense 脚本。实际广告展示与收益发放需在 Google AdSense 账户审核通过后开始，审核前广告可能显示为空。广告设置也会包含在备份 JSON 中。`,
+      guideFootHtml: `CleanLoo 是由作者亲自制作的免费网页应用。设施信息可能变化，请在前往前在地图应用中确认最新开放情况。设施信息有误时，请通过“上报”标签页告知我们。`,
+
+      toastFavRemoved: `已取消收藏`,
+      toastFavSaved: `已收藏`,
+      toastPickStar: `请先选择评分`,
+      toastReviewSaved: `已保存评价和评分`,
+      toastReportSaved: `已上报新厕所`,
+      toastReportDeleted: `已删除上报`,
+      exportOkMsg: `已导出备份 JSON 文件。`,
+      toastBackupExported: `已导出备份文件`,
+      exportFailMsg: `导出失败。请检查浏览器的下载权限。`,
+      importErrObj: `备份文件不是 JSON 对象。`,
+      importErrFormat: `这不是从 CleanLoo 导出的 JSON 格式。请重新选择文件。`,
+      importErrFav: `favorites 字段不是数组。`,
+      importErrUt: `userToilets 字段不是数组。`,
+      importErrRv: `reviews 字段不是对象。`,
+      importOkMsg: `已导入备份。收藏 {f} 处 · 上报 {u} 处 · {r} 处厕所的评价。`,
+      importJsonErr: `无法读取 JSON。请确认是从 CleanLoo 导出的备份文件。`,
+      toastImportFail: `导入失败`,
+      toastImportOk: `已导入备份`,
+      importFileErr: `无法读取文件。请重新选择。`,
+      resetDoneMsg: `已清除本机保存的收藏、评价、上报和广告设置。`,
+      toastReset: `已清除所有保存内容`,
+      adsResetStatus0: `已清除广告设置。仅显示默认演示横幅。`,
+      toastAdsReset: `已清除广告设置`,
+      adsErrPub: `发布商 ID 格式不正确。请在 ca-pub- 后填写 16 位数字。例：ca-pub-1234567890123456`,
+      adsErrSlot: `广告单元 ID 请填写 6 至 12 位数字。创建 AdSense 广告单元后可确认。`,
+      adsErrAff: `推广链接请填写以 http:// 或 https:// 开头的地址。`,
+      toastAdsSaved: `已保存广告设置`,
+      adsSavedActive: `已保存。AdSense 横幅已启用，列表中的合作卡片已链接。仅保存在本机。`,
+      adsSavedAff: `已保存。列表中的合作·广告卡片会打开保存的链接。填入发布商 ID 和广告单元 ID 后会启用 AdSense。`,
+      adsSavedPlain: `已保存。仅保存在本机，刷新后仍保留。`,
+      adsResetDone: `已清除广告设置。仅显示默认演示横幅，不发送外部请求。`,
+      seniorOnToast: `已开启大字体模式`,
+      seniorOffToast: `已关闭大字体模式`,
+      statusSearching: `正在 OpenStreetMap 上查找你附近的公共厕所…`,
+      statusLocating: `正在确认你的位置… 浏览器询问位置权限时请点击“允许”。`,
+      statusLiveOk: `已实时加载当前位置 1.5 公里内 OpenStreetMap 公共厕所 <strong>{n} 处</strong>。OSM 中没有名称和设施信息的场所显示为未评分。`,
+      statusLiveNone: `周边 1.5 公里内未找到 OSM 登记的厕所，改为显示内置精选数据库。`,
+      statusLiveFail: `无法连接实时查询（Overpass API），改为显示内置精选数据库。`,
+      statusNoNearbyRegion: ` 显示最近地区预设“{name}”的 {n} 处厕所。`,
+      statusNoNearbyDb: ` 显示内置精选数据库中的 {n} 处厕所。`,
+      statusUnsupported: `此浏览器无法使用位置功能。`,
+      statusTimeout: `位置确认耗时过长。`,
+      statusDenied: `位置权限已关闭。在浏览器地址栏旁点击锁图标允许位置后即可搜索附近。`,
+      statusPosFail: `无法确认位置。`,
+      statusStartFail: `无法启动位置功能。`,
+      fallbackInstead: ` 改为显示内置精选数据库。`,
+      addNameRequired: `请输入厕所名称。例：山本中央公园南侧厕所`,
+      reportSavedMsg: `已保存上报，列表中会显示“我的上报”标记。`,
+      osmAreaDefault: `OpenStreetMap 登记的厕所`,
+      osmUnnamed: `公共厕所（未登记名称）`
+    }
+  }
+};
+
+</script>
+<script>
+/* CleanLoo — 깨끗한 화장실 랭킹 · 앱 로직 (바닐라 JS, 외부 라이브러리 0)
+   v1.1: 한국어·영어·일본어·중국어 간체 4개 국어(브라우저 언어 자동 감지 + 상단 전환) */
 (function () {
   'use strict';
 
   var DB = window.CLEANLOO_DATA || { regions: [], toilets: [] };
+  var I18N = window.CLEANLOO_I18N || {};
+  var LANG_ORDER = ['ko', 'en', 'ja', 'zh'];
   var K = {
     fav: 'cleanloo_favs_v1',
     rv: 'cleanloo_reviews_v1',
     ut: 'cleanloo_user_toilets_v1',
     senior: 'cleanloo_senior_v1',
-    ads: 'cleanloo_ads_v1'
+    ads: 'cleanloo_ads_v1',
+    lang: 'cleanloo_lang_v1'
   };
   var ADS_RE = /^ca-pub-\d{16}$/;
   var SLOT_RE = /^\d{6,12}$/;
-  var PAGE_SIZE_DEFAULT = '청결 랭킹';
 
   var S = {
+    lang: 'ko',
     tab: 'around',
     regionId: 'gunpo',
     center: { lat: 37.3583, lng: 126.9333 },
@@ -1083,6 +2659,177 @@ window.CLEANLOO_DATA = {
     return (m / 1000).toFixed(1) + 'km';
   }
   function walkMin(m) { return Math.max(1, Math.round(m / 80)); }
+
+  /* ── i18n ─────────────────────────────── */
+  var ORIG = { text: {}, html: {}, aria: {}, ph: {}, title: {}, guide: {} };
+
+  function T(key, vars) {
+    var dict = (I18N[S.lang] && I18N[S.lang].ui) || {};
+    var val = dict[key];
+    if (val == null && I18N.ko && I18N.ko.ui) val = I18N.ko.ui[key];
+    if (val == null) val = '';
+    if (vars) {
+      Object.keys(vars).forEach(function (k) {
+        val = val.split('{' + k + '}').join(String(vars[k]));
+      });
+    }
+    return val;
+  }
+  function langData() { return (I18N[S.lang] && I18N[S.lang].data) || null; }
+  function regionName(r) {
+    var d = langData(); var tr = d && d.regions && d.regions[r.id];
+    return (tr && tr.name) || r.name;
+  }
+  function regionShort(r) {
+    var d = langData(); var tr = d && d.regions && d.regions[r.id];
+    return (tr && tr.short) || (tr && tr.name) || r.short || r.name;
+  }
+  function regionDesc(r) {
+    var d = langData(); var tr = d && d.regions && d.regions[r.id];
+    return (tr && tr.desc) || r.desc || '';
+  }
+  function toiletT(id, field) {
+    var d = langData(); var tr = d && d.toilets && d.toilets[id];
+    return (tr && tr[field] != null) ? tr[field] : null;
+  }
+  function tName(t) {
+    if (!t) return '';
+    var tr = toiletT(t.id, 'name');
+    if (tr) return tr;
+    if (!t.name || t.name === '공중화장실 (이름 미등록)') return T('osmUnnamed');
+    return t.name;
+  }
+  function tArea(t) {
+    if (!t) return '';
+    var tr = toiletT(t.id, 'area');
+    if (tr) return tr;
+    if (!t.area) return T('nameNone');
+    if (t.area === 'OpenStreetMap 등록 화장실') return T('osmAreaDefault');
+    return t.area;
+  }
+  function tNote(t) {
+    if (!t) return '';
+    var tr = toiletT(t.id, 'note');
+    return tr || t.note || '';
+  }
+  function hoursText(t) {
+    if (!t) return T('hoursNone');
+    if (t.open24) return T('badgeOpen24');
+    var h = t.hours || '';
+    if (!h) return T('hoursNone');
+    if (h === '24시간 개방') return T('badgeOpen24');
+    if (h === '운영시간 정보 없음' || h === '정보 없음') return T('hoursNone');
+    return h;
+  }
+  function feeText(t) {
+    var f = t && t.fee;
+    if (!f || f === '무료') return T('feeFree');
+    if (f === '유료') return T('feePaid');
+    return f;
+  }
+  function sourceText(t) {
+    var s = t && t.source;
+    if (!s) return T('sourceCurated');
+    var d = langData(); var m = d && d.sources && d.sources[s];
+    return m || s;
+  }
+
+  function captureOriginals() {
+    $all('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      if (ORIG.text[k] == null) ORIG.text[k] = el.innerHTML;
+    });
+    $all('[data-i18n-html]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n-html');
+      if (ORIG.html[k] == null) ORIG.html[k] = el.innerHTML;
+    });
+    $all('[data-i18n-aria]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n-aria');
+      if (ORIG.aria[k] == null) ORIG.aria[k] = el.getAttribute('aria-label') || '';
+    });
+    $all('[data-i18n-placeholder]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n-placeholder');
+      if (ORIG.ph[k] == null) ORIG.ph[k] = el.getAttribute('placeholder') || '';
+    });
+    $all('[data-i18n-title]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n-title');
+      if (ORIG.title[k] == null) ORIG.title[k] = el.getAttribute('title') || '';
+    });
+    $all('[data-guide]').forEach(function (el) {
+      var k = el.getAttribute('data-guide');
+      ORIG.guide[k] = el.innerHTML;
+    });
+  }
+  function applyStatic() {
+    var dict = (I18N[S.lang] && I18N[S.lang].ui) || {};
+    $all('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      el.innerHTML = (dict[k] != null) ? dict[k] : (ORIG.text[k] != null ? ORIG.text[k] : el.innerHTML);
+    });
+    $all('[data-i18n-html]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n-html');
+      el.innerHTML = (dict[k] != null) ? dict[k] : (ORIG.html[k] != null ? ORIG.html[k] : el.innerHTML);
+    });
+    $all('[data-i18n-aria]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n-aria');
+      el.setAttribute('aria-label', dict[k] != null ? dict[k] : (ORIG.aria[k] || ''));
+    });
+    $all('[data-i18n-placeholder]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n-placeholder');
+      el.setAttribute('placeholder', dict[k] != null ? dict[k] : (ORIG.ph[k] || ''));
+    });
+    $all('[data-i18n-title]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n-title');
+      el.setAttribute('title', dict[k] != null ? dict[k] : (ORIG.title[k] || ''));
+    });
+  }
+  function applyGuideBlocks() {
+    var g = (I18N[S.lang] && I18N[S.lang].guide) || null;
+    $all('[data-guide]').forEach(function (el) {
+      var k = el.getAttribute('data-guide');
+      if (g && g[k]) el.innerHTML = g[k];
+      else if (ORIG.guide[k] != null) el.innerHTML = ORIG.guide[k];
+    });
+  }
+  function applyDocMeta() {
+    var L = I18N[S.lang] || {};
+    if (L.docTitle) document.title = L.docTitle;
+    var m = document.querySelector('meta[name="description"]');
+    if (m && L.metaDesc) m.setAttribute('content', L.metaDesc);
+  }
+  function updateLangButtons() {
+    $all('.lang-btn').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-lang') === S.lang ? 'true' : 'false');
+    });
+  }
+  function detectLang() {
+    var saved = null;
+    try { saved = localStorage.getItem(K.lang); } catch (e) { /* ignore */ }
+    if (saved && LANG_ORDER.indexOf(saved) >= 0) return saved;
+    var nav = 'ko';
+    try { nav = navigator.language || (navigator.languages && navigator.languages[0]) || 'ko'; } catch (e) { nav = 'ko'; }
+    nav = String(nav).toLowerCase();
+    if (nav.indexOf('en') === 0) return 'en';
+    if (nav.indexOf('ja') === 0) return 'ja';
+    if (nav.indexOf('zh') === 0) return 'zh';
+    return 'ko';
+  }
+  function applyLanguage(lang) {
+    if (LANG_ORDER.indexOf(lang) === -1) lang = 'ko';
+    S.lang = lang;
+    try { localStorage.setItem(K.lang, lang); } catch (e) { /* ignore */ }
+    var L = I18N[lang] || {};
+    document.documentElement.lang = L.htmlLang || lang;
+    applyStatic();
+    applyGuideBlocks();
+    applyDocMeta();
+    updateLangButtons();
+    applySenior(false);
+    renderAddStars();
+    setAdsStatus('', false);
+    renderAll();
+    if (S.tab === 'map') renderMap();
+  }
 
   /* ── 아이콘(인라인 SVG, 선 굵기 통일) ───── */
   function svg(paths, size) {
@@ -1192,12 +2939,17 @@ window.CLEANLOO_DATA = {
     var mine = S.userToilets.filter(function (u) { return u.regionId === regionId; }).map(function (u) { return Object.assign({}, u); });
     return mine.concat(dbItems);
   }
+  function centerLabelText() {
+    if (S.centerLabel === '내 위치' || S.regionId === 'live') return T('centerLabelMine');
+    return regionName(regionById(S.regionId));
+  }
   function renderPresets() {
     var row = $('#preset-row');
     if (!row) return;
     row.innerHTML = DB.regions.map(function (r) {
-      return '<button type="button" class="preset-btn" data-region="' + escAttr(r.id) + '" aria-pressed="' + (S.regionId === r.id ? 'true' : 'false') + '" aria-label="' + escAttr(r.name) + ' 지역 프리셋" title="' + escAttr(r.desc) + '">' +
-        IC.pin() + '<span>' + esc(r.short || r.name) + '</span></button>';
+      var nm = regionName(r);
+      return '<button type="button" class="preset-btn" data-region="' + escAttr(r.id) + '" aria-pressed="' + (S.regionId === r.id ? 'true' : 'false') + '" aria-label="' + escAttr(T('presetAria', { name: nm })) + '" title="' + escAttr(regionDesc(r)) + '">' +
+        IC.pin() + '<span>' + esc(regionShort(r)) + '</span></button>';
     }).join('');
   }
   function renderRegionCurrent() {
@@ -1205,13 +2957,13 @@ window.CLEANLOO_DATA = {
     if (!el) return;
     var sub = '', count = S.items.length;
     if (S.regionId === 'live') {
-      sub = (S.source === 'live-osm' ? 'OpenStreetMap 실시간 조회 · ' : '내장 정선 DB 폴백 · ') + '<span style="font-variant-numeric: tabular-nums;">' +
-        S.center.lat.toFixed(4) + ', ' + S.center.lng.toFixed(4) + '</span> 주변';
+      sub = (S.source === 'live-osm' ? T('liveSourceLive') : T('liveSourceFallback')) + '<span style="font-variant-numeric: tabular-nums;">' +
+        S.center.lat.toFixed(4) + ', ' + S.center.lng.toFixed(4) + '</span> ' + esc(T('aroundSuffix'));
     } else {
       var r = regionById(S.regionId);
-      sub = esc(r.desc || '');
+      sub = esc(regionDesc(r));
     }
-    el.innerHTML = '<div class="rc-main"><span class="rc-kicker">기준</span> <strong>' + esc(S.centerLabel) + '</strong> <span aria-hidden="true">·</span> <span>화장실 <strong>' + count + '곳</strong></span></div>' +
+    el.innerHTML = '<div class="rc-main"><span class="rc-kicker">' + esc(T('centerKicker')) + '</span> <strong>' + esc(centerLabelText()) + '</strong> <span aria-hidden="true">·</span> <span>' + T('countRestrooms', { n: count }) + '</span></div>' +
       '<p class="rc-sub">' + sub + '</p>';
   }
 
@@ -1246,13 +2998,17 @@ window.CLEANLOO_DATA = {
   }
 
   var FILTERS = [
-    { id: 'all', label: '전체', icon: function () { return IC.filter(); } },
-    { id: 'clean45', label: '청결 4.5+', icon: function () { return IC.starOutline(); } },
-    { id: 'bidet', label: '비데', icon: function () { return IC.bidet(); } },
-    { id: 'diaper', label: '기저귀교환대', icon: function () { return IC.diaper(); } },
-    { id: 'accessible', label: '장애인칸', icon: function () { return IC.accessible(); } },
-    { id: 'open24', label: '24시간 개방', icon: function () { return IC.moon(); } }
+    { id: 'all', key: 'filterAll', icon: function () { return IC.filter(); } },
+    { id: 'clean45', key: 'filterClean45', icon: function () { return IC.starOutline(); } },
+    { id: 'bidet', key: 'filterBidet', icon: function () { return IC.bidet(); } },
+    { id: 'diaper', key: 'filterDiaper', icon: function () { return IC.diaper(); } },
+    { id: 'accessible', key: 'filterAccessible', icon: function () { return IC.accessible(); } },
+    { id: 'open24', key: 'filterOpen24', icon: function () { return IC.moon(); } }
   ];
+  function filterLabel(id) {
+    for (var i = 0; i < FILTERS.length; i++) if (FILTERS[i].id === id) return T(FILTERS[i].key);
+    return T('filterAll');
+  }
   function passesFilter(t, f) {
     if (f === 'all') return true;
     if (f === 'clean45') { var r = ratingOf(t); return r.avg != null && r.avg >= 4.5; }
@@ -1277,7 +3033,7 @@ window.CLEANLOO_DATA = {
     var wrap = $('#filter-chips');
     if (!wrap) return;
     wrap.innerHTML = FILTERS.map(function (f) {
-      return '<button type="button" class="chip" data-filter="' + f.id + '" aria-pressed="' + (S.filter === f.id ? 'true' : 'false') + '">' + f.icon() + '<span>' + esc(f.label) + '</span></button>';
+      return '<button type="button" class="chip" data-filter="' + f.id + '" aria-pressed="' + (S.filter === f.id ? 'true' : 'false') + '">' + f.icon() + '<span>' + esc(T(f.key)) + '</span></button>';
     }).join('');
   }
   function renderSortButtons() {
@@ -1287,6 +3043,24 @@ window.CLEANLOO_DATA = {
   /* ── 토일릿 카드 ──────────────────────── */
   function kakaoUrl(t) { return 'https://map.kakao.com/link/to/' + encodeURIComponent(t.name) + ',' + t.lat + ',' + t.lng; }
   function naverUrl(t) { return 'https://map.naver.com/p/search/' + encodeURIComponent(t.name); }
+  function googleUrl(t) { return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(t.lat + ',' + t.lng); }
+  function dirLinksHTML(t) {
+    var nm = tName(t);
+    if (S.lang === 'ko') {
+      return '<a class="btn btn-tint btn-sm" href="' + escAttr(kakaoUrl(t)) + '" target="_blank" rel="noopener" aria-label="' + escAttr(T('ariaKakaoDir', { name: nm })) + '">' + IC.route() + T('btnKakao') + '</a>' +
+        '<a class="btn btn-quiet btn-sm" href="' + escAttr(naverUrl(t)) + '" target="_blank" rel="noopener" aria-label="' + escAttr(T('ariaNaverView', { name: nm })) + '">' + T('btnNaver') + '</a>';
+    }
+    return '<a class="btn btn-tint btn-sm" href="' + escAttr(googleUrl(t)) + '" target="_blank" rel="noopener" aria-label="' + escAttr(T('ariaGoogleDir', { name: nm })) + '">' + IC.route() + T('btnGoogle') + '</a>' +
+      '<a class="btn btn-quiet btn-sm" href="' + escAttr(kakaoUrl(t)) + '" target="_blank" rel="noopener" aria-label="' + escAttr(T('ariaKakaoDir', { name: nm })) + '">' + T('btnKakao') + '</a>' +
+      '<a class="btn btn-quiet btn-sm" href="' + escAttr(naverUrl(t)) + '" target="_blank" rel="noopener" aria-label="' + escAttr(T('ariaNaverView', { name: nm })) + '">' + T('btnNaver') + '</a>';
+  }
+  function dirSingleHTML(t) {
+    var nm = tName(t);
+    if (S.lang === 'ko') {
+      return '<a class="btn btn-tint btn-sm" href="' + escAttr(kakaoUrl(t)) + '" target="_blank" rel="noopener" aria-label="' + escAttr(T('ariaKakaoDir', { name: nm })) + '">' + T('dirShort') + '</a>';
+    }
+    return '<a class="btn btn-tint btn-sm" href="' + escAttr(googleUrl(t)) + '" target="_blank" rel="noopener" aria-label="' + escAttr(T('ariaGoogleDir', { name: nm })) + '">' + T('dirShort') + '</a>';
+  }
   function isFav(id) { return S.favs.some(function (f) { return f.id === id; }); }
   function snapshot(t) {
     return {
@@ -1298,41 +3072,44 @@ window.CLEANLOO_DATA = {
   function badgesHTML(t) {
     var out = '<div class="badges">';
     var items = [
-      ['bidet', '비데', IC.bidet()], ['diaper', '기저귀교환대', IC.diaper()], ['stroller', '유모차', IC.stroller()],
-      ['bell', '비상벨', IC.bell()], ['accessible', '장애인칸', IC.accessible()]
+      ['bidet', T('badgeBidet'), IC.bidet()], ['diaper', T('badgeDiaper'), IC.diaper()], ['stroller', T('badgeStroller'), IC.stroller()],
+      ['bell', T('badgeBell'), IC.bell()], ['accessible', T('badgeAccessible'), IC.accessible()]
     ];
     items.forEach(function (it) {
-      out += '<span class="badge ' + (t[it[0]] ? 'badge-on' : 'badge-off') + '">' + it[2] + esc(it[1]) + (t[it[0]] ? '' : ' 없음') + '</span>';
+      var on = !!t[it[0]];
+      var label = it[1];
+      if (!on && S.lang === 'en' && label) label = label.charAt(0).toLowerCase() + label.slice(1);
+      out += '<span class="badge ' + (on ? 'badge-on' : 'badge-off') + '">' + it[2] + esc(on ? it[1] : T('badgeOff', { label: label })) + '</span>';
     });
-    if (t.open24) out += '<span class="badge badge-open24">' + IC.moon() + '24시간 개방</span>';
-    else out += '<span class="badge badge-time">' + IC.clock() + esc(t.hours || '운영시간 정보 없음') + '</span>';
+    if (t.open24) out += '<span class="badge badge-open24">' + IC.moon() + esc(T('badgeOpen24')) + '</span>';
+    else out += '<span class="badge badge-time">' + IC.clock() + esc(hoursText(t)) + '</span>';
     return out + '</div>';
   }
   function scoreHTML(t) {
     var r = ratingOf(t);
     if (r.avg == null) {
-      return '<div class="t-score"><span class="t-score-num is-none">미평가</span><span class="votes">리뷰를 남겨 주세요</span></div>';
+      return '<div class="t-score"><span class="t-score-num is-none">' + esc(T('scoreUnrated')) + '</span><span class="votes">' + esc(T('scoreUnratedHint')) + '</span></div>';
     }
-    return '<div class="t-score" aria-label="청결 별점 ' + r.avg.toFixed(1) + '점, 5점 만점">' +
+    return '<div class="t-score" aria-label="' + escAttr(T('scoreAria', { v: r.avg.toFixed(1) })) + '">' +
       '<span class="t-score-num">' + r.avg.toFixed(1) + '<small>/5</small></span>' +
       starsHTML(r.avg) +
-      '<span class="votes">평가 ' + r.count + (r.seed ? ' · 초기 시드' : '') + '</span></div>';
+      '<span class="votes">' + esc(T('votesCount', { n: r.count })) + (r.seed ? esc(T('votesSeed')) : '') + '</span></div>';
   }
   function reviewFormHTML(t) {
     var rv = Array.isArray(S.reviews[t.id]) ? S.reviews[t.id] : [];
     var picks = '';
     for (var i = 1; i <= 5; i++) {
-      picks += '<label class="' + (i <= 5 ? 'is-on' : '') + '"><input type="radio" name="rv-' + escAttr(t.id) + '" value="' + i + '"' + (i === 5 ? ' checked' : '') + ' aria-label="' + i + '점">' + IC.star() + '</label>';
+      picks += '<label class="' + (i <= 5 ? 'is-on' : '') + '"><input type="radio" name="rv-' + escAttr(t.id) + '" value="' + i + '"' + (i === 5 ? ' checked' : '') + ' aria-label="' + escAttr(T('rvStarAria', { n: i })) + '">' + IC.star() + '</label>';
     }
     var list = rv.length ? '<div class="review-list">' + rv.map(function (r) {
-      return '<p class="review-item"><strong>★ ' + Number(r.rating).toFixed(1) + '</strong> · ' + esc(r.text || '한줄평 없음') + ' <span class="small">(' + esc(r.date || '') + ')</span></p>';
-    }).join('') + '</div>' : '<p class="review-empty">아직 남긴 리뷰가 없어요. 첫 별점을 남겨 주세요.</p>';
+      return '<p class="review-item"><strong>★ ' + Number(r.rating).toFixed(1) + '</strong> · ' + esc(r.text || T('rvNoText')) + ' <span class="small">(' + esc(r.date || '') + ')</span></p>';
+    }).join('') + '</div>' : '<p class="review-empty">' + esc(T('rvEmpty')) + '</p>';
     return '<form class="review-form" data-review-form="' + escAttr(t.id) + '" novalidate>' +
-      '<span class="field-label">내 청결 별점</span>' +
-      '<div class="star-pick" role="radiogroup" aria-label="청결 별점 1점에서 5점">' + picks + '</div>' +
-      '<label class="field-label" for="rvt-' + escAttr(t.id) + '">한줄평</label>' +
-      '<textarea id="rvt-' + escAttr(t.id) + '" maxlength="120" placeholder="예: 바닥이 마르고 냄새가 없어요"></textarea>' +
-      '<div><button type="submit" class="btn btn-primary btn-sm">리뷰 저장</button></div>' +
+      '<span class="field-label">' + esc(T('rvScoreLabel')) + '</span>' +
+      '<div class="star-pick" role="radiogroup" aria-label="' + escAttr(T('rvScoreAria')) + '">' + picks + '</div>' +
+      '<label class="field-label" for="rvt-' + escAttr(t.id) + '">' + esc(T('rvTextLabel')) + '</label>' +
+      '<textarea id="rvt-' + escAttr(t.id) + '" maxlength="120" placeholder="' + escAttr(T('rvPlaceholder')) + '"></textarea>' +
+      '<div><button type="submit" class="btn btn-primary btn-sm">' + esc(T('rvSave')) + '</button></div>' +
       list +
       '</form>';
   }
@@ -1341,21 +3118,21 @@ window.CLEANLOO_DATA = {
     var fav = isFav(t.id);
     var open = S.openReviewId === t.id;
     var mine = t.source === '내 제보';
+    var nm = tName(t);
     return '<article class="t-card" data-id="' + escAttr(t.id) + '" data-card-id="' + escAttr(t.id) + '">' +
       '<div class="t-top">' +
         '<div class="t-title-wrap">' +
-          '<h3 class="t-name"><span class="t-rank">' + (idx + 1) + '</span>' + esc(t.name) + (mine ? ' <span class="badge badge-open24" style="vertical-align:3px;">내 제보</span>' : '') + '</h3>' +
-          '<p class="t-area">' + esc(t.area || '위치 힌트 없음') + '</p>' +
+          '<h3 class="t-name"><span class="t-rank">' + (idx + 1) + '</span>' + esc(nm) + (mine ? ' <span class="badge badge-open24" style="vertical-align:3px;">' + esc(T('mineBadge')) + '</span>' : '') + '</h3>' +
+          '<p class="t-area">' + esc(tArea(t)) + '</p>' +
         '</div>' +
         scoreHTML(t) +
       '</div>' +
       badgesHTML(t) +
-      '<div class="t-meta"><span>도보 <strong>' + walkMin(d) + '분</strong></span><span aria-hidden="true">·</span><span>' + fmtDist(d) + '</span><span aria-hidden="true">·</span><span>' + esc(t.fee || '무료') + '</span><span aria-hidden="true">·</span><span>' + esc(t.source || '정선 DB') + '</span></div>' +
+      '<div class="t-meta"><span>' + T('walkMeta', { n: walkMin(d) }) + '</span><span aria-hidden="true">·</span><span>' + fmtDist(d) + '</span><span aria-hidden="true">·</span><span>' + esc(feeText(t)) + '</span><span aria-hidden="true">·</span><span>' + esc(sourceText(t)) + '</span></div>' +
       '<div class="t-actions">' +
-        '<a class="btn btn-tint btn-sm" href="' + escAttr(kakaoUrl(t)) + '" target="_blank" rel="noopener" aria-label="카카오맵 길찾기: ' + escAttr(t.name) + '">' + IC.route() + '카카오맵 길찾기</a>' +
-        '<a class="btn btn-quiet btn-sm" href="' + escAttr(naverUrl(t)) + '" target="_blank" rel="noopener" aria-label="네이버지도에서 보기: ' + escAttr(t.name) + '">네이버지도</a>' +
-        '<button type="button" class="btn btn-quiet btn-sm" data-act="review" data-id="' + escAttr(t.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="rv-' + escAttr(t.id) + '">' + (open ? '리뷰 닫기' : '리뷰·별점 남기기') + '</button>' +
-        '<button type="button" class="fav-btn" data-act="fav" data-id="' + escAttr(t.id) + '" aria-pressed="' + (fav ? 'true' : 'false') + '" aria-label="' + (fav ? '즐겨찾기 해제' : '즐겨찾기 저장') + ': ' + escAttr(t.name) + '">' + IC.heart() + '<span>' + (fav ? '저장됨' : '저장') + '</span></button>' +
+        dirLinksHTML(t) +
+        '<button type="button" class="btn btn-quiet btn-sm" data-act="review" data-id="' + escAttr(t.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="rv-' + escAttr(t.id) + '">' + esc(open ? T('reviewClose') : T('reviewOpen')) + '</button>' +
+        '<button type="button" class="fav-btn" data-act="fav" data-id="' + escAttr(t.id) + '" aria-pressed="' + (fav ? 'true' : 'false') + '" aria-label="' + escAttr(T(fav ? 'favAriaRemove' : 'favAriaSave', { name: nm })) + '">' + IC.heart() + '<span>' + esc(fav ? T('favSaved') : T('favSave')) + '</span></button>' +
       '</div>' +
       '<div class="review-panel" id="rv-' + escAttr(t.id) + '"' + (open ? '' : ' hidden') + '>' +
         (open ? reviewFormHTML(t) : '') +
@@ -1366,14 +3143,14 @@ window.CLEANLOO_DATA = {
     var aff = (S.ads.affiliateUrl || '').trim();
     var safe = /^https?:\/\/[^\s]+$/i.test(aff);
     var cta = safe
-      ? '<a class="btn btn-quiet btn-sm" href="' + escAttr(aff) + '" target="_blank" rel="noopener sponsored">제휴 상품 보기</a><button type="button" class="btn btn-ghost btn-sm" data-goto-ads>광고·수익 설정</button>'
-      : '<button type="button" class="btn btn-quiet btn-sm" data-goto-ads>제휴 링크 연결하기</button>';
-    return '<aside class="sponsor-card" data-sponsor="1" aria-label="제휴·광고">' +
-      '<div class="sponsor-head"><span class="ad-label">제휴·광고</span><span class="sponsor-src">CleanLoo 파트너</span></div>' +
-      '<h3 class="sponsor-title">외출 필수 위생템 · 휴대용 비데·물티슈·손소독제</h3>' +
-      '<p class="sponsor-desc">공중화장실이 걱정될 때 챙기는 휴대용 비데와 물티슈, 손소독제를 한곳에서 볼 수 있어요.</p>' +
+      ? '<a class="btn btn-quiet btn-sm" href="' + escAttr(aff) + '" target="_blank" rel="noopener sponsored">' + esc(T('sponsorCtaBuy')) + '</a><button type="button" class="btn btn-ghost btn-sm" data-goto-ads>' + esc(T('sponsorCtaSet')) + '</button>'
+      : '<button type="button" class="btn btn-quiet btn-sm" data-goto-ads>' + esc(T('sponsorCtaLink')) + '</button>';
+    return '<aside class="sponsor-card" data-sponsor="1" aria-label="' + escAttr(T('adLabelPartner')) + '">' +
+      '<div class="sponsor-head"><span class="ad-label">' + esc(T('adLabelPartner')) + '</span><span class="sponsor-src">' + esc(T('sponsorSrc')) + '</span></div>' +
+      '<h3 class="sponsor-title">' + esc(T('sponsorTitle')) + '</h3>' +
+      '<p class="sponsor-desc">' + esc(T('sponsorDesc')) + '</p>' +
       '<div class="sponsor-actions">' + cta + '</div>' +
-      '<p class="small">광고입니다. 구매 시 일부 수수료가 발생할 수 있으며, 청결 순위와 별점에는 영향을 주지 않습니다.</p>' +
+      '<p class="small">' + esc(T('sponsorNote')) + '</p>' +
       '</aside>';
   }
 
@@ -1391,9 +3168,9 @@ window.CLEANLOO_DATA = {
     else if (list.length <= 2) html += '\n' + sponsorHTML();
     wrap.innerHTML = html;
     if (empty) empty.hidden = list.length > 0;
-    $('#result-line').textContent = '화장실 ' + list.length + '곳 · ' + (S.sort === 'rating' ? '청결도순' : '거리순');
+    $('#result-line').textContent = T('resultLine', { n: list.length, sort: S.sort === 'rating' ? T('sortRating') : T('sortDistance') });
     var title = $('#list-title');
-    if (title) title.textContent = S.filter === 'all' ? PAGE_SIZE_DEFAULT : FILTERS.filter(function (f) { return f.id === S.filter; })[0].label + ' 화장실';
+    if (title) title.textContent = S.filter === 'all' ? T('listTitleClean') : T('listTitleFiltered', { label: filterLabel(S.filter) });
   }
 
   function renderAll() {
@@ -1422,10 +3199,10 @@ window.CLEANLOO_DATA = {
     var idx = S.favs.findIndex(function (f) { return f.id === id; });
     if (idx >= 0) {
       S.favs.splice(idx, 1);
-      toast('즐겨찾기에서 뺐어요');
+      toast(T('toastFavRemoved'));
     } else {
       S.favs.unshift(snapshot(t));
-      toast('즐겨찾기에 저장했어요');
+      toast(T('toastFavSaved'));
     }
     persistFavs();
     renderList();
@@ -1459,24 +3236,24 @@ window.CLEANLOO_DATA = {
     var wrap = $('#fav-list');
     if (!wrap) return;
     var count = $('#fav-count');
-    if (count) count.textContent = S.favs.length + '곳';
+    if (count) count.textContent = T('countPlaces', { n: S.favs.length });
     if (!S.favs.length) {
-      wrap.innerHTML = '<div class="empty-box"><span>아직 즐겨찾기한 화장실이 없어요. 카드의 저장 버튼을 누르면 여기에 모입니다.</span>' +
-        '<button type="button" class="btn btn-quiet btn-sm" data-tab="around">주변 화장실 보기</button></div>';
+      wrap.innerHTML = '<div class="empty-box"><span>' + esc(T('favEmpty')) + '</span>' +
+        '<button type="button" class="btn btn-quiet btn-sm" data-tab="around">' + esc(T('favEmptyBtn')) + '</button></div>';
       return;
     }
     wrap.innerHTML = S.favs.map(function (t) {
       var r = ratingOf(t);
       var d = haversine(S.center.lat, S.center.lng, t.lat, t.lng);
-      var scoreTxt = r.avg == null ? '미평가' : '청결 ' + r.avg.toFixed(1);
+      var scoreTxt = r.avg == null ? T('scoreUnrated') : T('scoreShort', { v: r.avg.toFixed(1) });
       return '<div class="fav-item" data-fav-id="' + escAttr(t.id) + '">' +
         '<div class="fav-main">' +
-          '<p class="fav-name">' + esc(t.name) + '</p>' +
-          '<p class="fav-meta">' + esc(t.area || '위치 힌트 없음') + ' · ' + scoreTxt + ' · ' + fmtDist(d) + '</p>' +
+          '<p class="fav-name">' + esc(tName(t)) + '</p>' +
+          '<p class="fav-meta">' + esc(tArea(t)) + ' · ' + esc(scoreTxt) + ' · ' + fmtDist(d) + '</p>' +
         '</div>' +
         '<div class="fav-actions">' +
-          '<a class="btn btn-tint btn-sm" href="' + escAttr(kakaoUrl(t)) + '" target="_blank" rel="noopener" aria-label="카카오맵 길찾기: ' + escAttr(t.name) + '">길찾기</a>' +
-          '<button type="button" class="btn btn-quiet btn-sm" data-act="fav-remove" data-id="' + escAttr(t.id) + '" aria-label="즐겨찾기 빼기: ' + escAttr(t.name) + '">빼기</button>' +
+          dirSingleHTML(t) +
+          '<button type="button" class="btn btn-quiet btn-sm" data-act="fav-remove" data-id="' + escAttr(t.id) + '" aria-label="' + escAttr(T('favRemoveAria', { name: tName(t) })) + '">' + esc(T('removeShort')) + '</button>' +
         '</div>' +
       '</div>';
     }).join('');
@@ -1487,28 +3264,28 @@ window.CLEANLOO_DATA = {
     var wrap = $('#my-report-list');
     if (!wrap) return;
     var count = $('#my-report-count');
-    if (count) count.textContent = S.userToilets.length + '곳';
+    if (count) count.textContent = T('countPlaces', { n: S.userToilets.length });
     if (!S.userToilets.length) {
-      wrap.innerHTML = '<p class="review-empty">아직 직접 제보한 화장실이 없어요. 위에서 첫 곳을 등록해 보세요.</p>';
+      wrap.innerHTML = '<p class="review-empty">' + esc(T('myReportsEmpty')) + '</p>';
       return;
     }
     wrap.innerHTML = S.userToilets.map(function (u) {
       var chk = u.checklist || {};
       var tags = [];
-      if (chk.clean) tags.push('변기·세면대 청결');
-      if (chk.lock) tags.push('잠금·조명 정상');
-      if (chk.supply) tags.push('손씻기 용품 있음');
-      if (u.bidet) tags.push('비데');
-      if (u.diaper) tags.push('기저귀교환대');
-      if (u.accessible) tags.push('장애인칸');
-      if (u.open24) tags.push('24시간');
+      if (chk.clean) tags.push(T('reportTagClean'));
+      if (chk.lock) tags.push(T('reportTagLock'));
+      if (chk.supply) tags.push(T('reportTagSupply'));
+      if (u.bidet) tags.push(T('badgeBidet'));
+      if (u.diaper) tags.push(T('badgeDiaper'));
+      if (u.accessible) tags.push(T('badgeAccessible'));
+      if (u.open24) tags.push(T('reportTag24'));
       return '<div class="report-item" data-report-id="' + escAttr(u.id) + '">' +
         '<div class="fav-main">' +
           '<p class="fav-name">' + esc(u.name) + '</p>' +
-          '<p class="fav-meta">' + esc(u.area || '위치 힌트 없음') + ' · 청결 ' + Number(u.rating).toFixed(1) + (tags.length ? ' · ' + esc(tags.join(', ')) : '') + (u.note ? ' · ' + esc(u.note) : '') + '</p>' +
+          '<p class="fav-meta">' + esc(tArea(u)) + ' · ' + esc(T('scoreShort', { v: Number(u.rating).toFixed(1) })) + (tags.length ? ' · ' + esc(tags.join(', ')) : '') + (u.note ? ' · ' + esc(u.note) : '') + '</p>' +
         '</div>' +
         '<div class="fav-actions">' +
-          '<button type="button" class="btn btn-quiet btn-sm" data-act="del-report" data-id="' + escAttr(u.id) + '" aria-label="제보 삭제: ' + escAttr(u.name) + '">삭제</button>' +
+          '<button type="button" class="btn btn-quiet btn-sm" data-act="del-report" data-id="' + escAttr(u.id) + '" aria-label="' + escAttr(T('delReportAria', { name: u.name })) + '">' + esc(T('deleteShort')) + '</button>' +
         '</div>' +
       '</div>';
     }).join('');
@@ -1521,19 +3298,19 @@ window.CLEANLOO_DATA = {
     var list = filteredSorted();
     var sel = list.filter(function (t) { return t.id === S.mapSelectedId; })[0] || list[0];
     if (!sel) {
-      card.innerHTML = '<p class="map-card-empty">이 조건에 맞는 화장실이 없어요. 필터를 바꾸거나 반경을 넓혀 보세요.</p>';
+      card.innerHTML = '<p class="map-card-empty">' + esc(T('mapCardEmpty')) + '</p>';
       return;
     }
     var d = distTo(sel);
     var fav = isFav(sel.id);
-    card.innerHTML = '<div class="t-top"><div class="t-title-wrap"><h3 class="t-name">' + esc(sel.name) + '</h3><p class="t-area">' + esc(sel.area || '위치 힌트 없음') + '</p></div>' + scoreHTML(sel) + '</div>' +
+    var nm = tName(sel);
+    card.innerHTML = '<div class="t-top"><div class="t-title-wrap"><h3 class="t-name">' + esc(nm) + '</h3><p class="t-area">' + esc(tArea(sel)) + '</p></div>' + scoreHTML(sel) + '</div>' +
       badgesHTML(sel) +
-      '<div class="t-meta"><span>도보 <strong>' + walkMin(d) + '분</strong></span><span aria-hidden="true">·</span><span>' + fmtDist(d) + '</span><span aria-hidden="true">·</span><span>' + esc(sel.fee || '무료') + '</span></div>' +
+      '<div class="t-meta"><span>' + T('walkMeta', { n: walkMin(d) }) + '</span><span aria-hidden="true">·</span><span>' + fmtDist(d) + '</span><span aria-hidden="true">·</span><span>' + esc(feeText(sel)) + '</span></div>' +
       '<div class="t-actions">' +
-        '<a class="btn btn-tint btn-sm" href="' + escAttr(kakaoUrl(sel)) + '" target="_blank" rel="noopener">' + IC.route() + '카카오맵 길찾기</a>' +
-        '<a class="btn btn-quiet btn-sm" href="' + escAttr(naverUrl(sel)) + '" target="_blank" rel="noopener">네이버지도</a>' +
-        '<button type="button" class="btn btn-quiet btn-sm" data-act="show-in-list" data-id="' + escAttr(sel.id) + '">목록에서 보기</button>' +
-        '<button type="button" class="fav-btn" data-act="fav" data-id="' + escAttr(sel.id) + '" aria-pressed="' + (fav ? 'true' : 'false') + '" aria-label="' + (fav ? '즐겨찾기 해제' : '즐겨찾기 저장') + ': ' + escAttr(sel.name) + '">' + IC.heart() + '<span>' + (fav ? '저장됨' : '저장') + '</span></button>' +
+        dirLinksHTML(sel) +
+        '<button type="button" class="btn btn-quiet btn-sm" data-act="show-in-list" data-id="' + escAttr(sel.id) + '">' + esc(T('showInList')) + '</button>' +
+        '<button type="button" class="fav-btn" data-act="fav" data-id="' + escAttr(sel.id) + '" aria-pressed="' + (fav ? 'true' : 'false') + '" aria-label="' + escAttr(T(fav ? 'favAriaRemove' : 'favAriaSave', { name: nm })) + '">' + IC.heart() + '<span>' + esc(fav ? T('favSaved') : T('favSave')) + '</span></button>' +
       '</div>';
   }
   function renderMap() {
@@ -1581,12 +3358,17 @@ window.CLEANLOO_DATA = {
       placed.push({ x: x, y: y });
       var r = ratingOf(o.t);
       var sel = S.mapSelectedId === o.t.id;
-      return '<button type="button" class="map-pin' + (r.avg == null ? ' is-unrated' : '') + '" data-act="map-pin" data-id="' + escAttr(o.t.id) + '" style="left:' + x.toFixed(1) + 'px; top:' + y.toFixed(1) + 'px;" aria-pressed="' + (sel ? 'true' : 'false') + '" aria-label="지도 핀 ' + (o.idx + 1) + '번 ' + escAttr(o.t.name) + '">' +
+      return '<button type="button" class="map-pin' + (r.avg == null ? ' is-unrated' : '') + '" data-act="map-pin" data-id="' + escAttr(o.t.id) + '" style="left:' + x.toFixed(1) + 'px; top:' + y.toFixed(1) + 'px;" aria-pressed="' + (sel ? 'true' : 'false') + '" aria-label="' + escAttr(T('mapPinAria', { n: o.idx + 1, name: tName(o.t) })) + '">' +
         '<span class="pin-dot">' + (o.idx + 1) + '</span></button>';
     }).join('');
-    $('#map-region-label').innerHTML = '기준 <strong>' + esc(S.centerLabel) + '</strong> · 반경 ' + (rangeM >= 1000 ? (rangeM / 1000) + 'km' : rangeM + 'm') + ' 안 <strong>' + within.length + '곳</strong>';
+    var rangeStr = rangeM >= 1000 ? (rangeM / 1000) + 'km' : rangeM + 'm';
+    $('#map-region-label').innerHTML = T('mapRegionLabel', { name: esc(centerLabelText()), r: rangeStr, n: within.length });
     var kLink = $('#map-open-kakao');
-    if (kLink) kLink.href = 'https://map.kakao.com/link/map/' + encodeURIComponent(S.centerLabel) + ',' + S.center.lat + ',' + S.center.lng;
+    if (kLink) {
+      kLink.href = (S.lang === 'ko')
+        ? ('https://map.kakao.com/link/map/' + encodeURIComponent(S.centerLabel) + ',' + S.center.lat + ',' + S.center.lng)
+        : ('https://www.google.com/maps/search/?api=1&query=' + S.center.lat + ',' + S.center.lng);
+    }
     renderMapCardOnly();
   }
 
@@ -1601,8 +3383,8 @@ window.CLEANLOO_DATA = {
     if (tags['addr:district']) areaBits.push(tags['addr:district']);
     if (tags['addr:subdistrict']) areaBits.push(tags['addr:subdistrict']);
     if (tags['addr:street']) areaBits.push(tags['addr:street']);
-    var area = areaBits.length ? areaBits.join(' · ') : (tags.location || 'OpenStreetMap 등록 화장실');
-    if (!name) name = '공중화장실 (' + (tags['addr:subdistrict'] || tags['addr:district'] || '이름 미등록') + ')';
+    var area = areaBits.length ? areaBits.join(' · ') : 'OpenStreetMap 등록 화장실';
+    if (!name) name = '공중화장실 (이름 미등록)';
     var hours = tags.opening_hours || '';
     var open24 = hours === '24/7';
     var chg = tags.changing_table === 'yes' || tags['toilets:changing_table'] === 'yes' || tags.baby_room === 'yes';
@@ -1631,11 +3413,9 @@ window.CLEANLOO_DATA = {
     btn.disabled = busy;
     btn.setAttribute('aria-busy', busy ? 'true' : 'false');
     btn.style.opacity = busy ? '.7' : '';
-    var label = btn.querySelector('span') || btn;
-    if (busy) btn.dataset.label = btn.textContent.trim();
   }
   function liveSearch(lat, lng) {
-    setStatus('내 위치 주변 공중화장실을 OpenStreetMap에서 찾는 중…', 'info', true);
+    setStatus(T('statusSearching'), 'info', true);
     var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
     var to = setTimeout(function () { if (ctrl) ctrl.abort(); }, 9000);
     var body = 'data=' + encodeURIComponent(overpassQuery(lat, lng));
@@ -1659,7 +3439,7 @@ window.CLEANLOO_DATA = {
         items.push(t);
       });
       if (!items.length) {
-        dbFallback(lat, lng, '주변 1.5km에서 OSM에 등록된 화장실을 찾지 못했어요. 내장 정선 DB로 대신 보여드립니다.');
+        dbFallback(lat, lng, T('statusLiveNone'));
         return;
       }
       S.items = items;
@@ -1670,11 +3450,11 @@ window.CLEANLOO_DATA = {
       S.centerLabel = '내 위치';
       S.mapSelectedId = null;
       var retry = $('#live-retry-btn'); if (retry) retry.hidden = false;
-      setStatus('내 위치 반경 1.5km에서 OpenStreetMap 공중화장실 <strong>' + items.length + '곳</strong>을 실시간으로 불러왔어요. OSM에 이름·시설이 없는 곳은 미평가로 표시합니다.', 'ok', true);
+      setStatus(T('statusLiveOk', { n: items.length }), 'ok', true);
       renderAll();
     }).catch(function () {
       clearTimeout(to);
-      dbFallback(lat, lng, '실시간 조회(Overpass API)에 연결하지 못해 내장 정선 DB로 대신 보여드립니다.');
+      dbFallback(lat, lng, T('statusLiveFail'));
     });
   }
   function dbFallback(lat, lng, msg) {
@@ -1685,13 +3465,13 @@ window.CLEANLOO_DATA = {
       S.center = { lat: reg.center.lat, lng: reg.center.lng };
       S.centerLabel = reg.name;
       S.items = regionItems(reg.id);
-      msg += ' 가장 가까운 지역 프리셋 ' + reg.name + ' 화장실 ' + S.items.length + '곳을 보여드려요.';
+      msg += T('statusNoNearbyRegion', { name: regionName(reg), n: S.items.length });
     } else {
       S.regionId = 'live';
       S.center = { lat: lat, lng: lng };
       S.centerLabel = '내 위치';
       S.items = near;
-      msg += ' 내장 정선 DB ' + near.length + '곳을 보여드려요.';
+      msg += T('statusNoNearbyDb', { n: near.length });
     }
     S.source = 'fallback';
     S.liveCenter = { lat: lat, lng: lng };
@@ -1704,16 +3484,16 @@ window.CLEANLOO_DATA = {
   function locateAndSearch() {
     if (S.geoBusy) return;
     if (!navigator.geolocation) {
-      dbFallback(S.center.lat, S.center.lng, '이 브라우저에서는 위치 기능을 쓸 수 없어요. 내장 정선 DB로 보여드립니다.');
+      dbFallback(S.center.lat, S.center.lng, T('statusUnsupported') + T('fallbackInstead'));
       return;
     }
     setGeoBusy(true);
-    setStatus('내 위치를 확인하는 중… 브라우저가 위치 권한을 물으면 허용을 눌러 주세요.', 'info', true);
+    setStatus(T('statusLocating'), 'info', true);
     var done = false;
     var guard = setTimeout(function () {
       if (done) return;
       done = true;
-      dbFallback(S.center.lat, S.center.lng, '위치 확인이 오래 걸려 내장 정선 DB로 보여드립니다.');
+      dbFallback(S.center.lat, S.center.lng, T('statusTimeout') + T('fallbackInstead'));
     }, 12000);
     try {
       navigator.geolocation.getCurrentPosition(function (pos) {
@@ -1729,11 +3509,11 @@ window.CLEANLOO_DATA = {
         if (done) return;
         done = true;
         clearTimeout(guard);
-        var why = (err && err.code === 1) ? '위치 권한이 꺼져 있어요. 브라우저 주소창 옆 자물쇠에서 위치를 허용하면 내 주변을 찾을 수 있어요.' : '위치를 확인할 수 없어요.';
-        dbFallback(S.center.lat, S.center.lng, why + ' 대신 내장 정선 DB로 보여드립니다.');
+        var why = (err && err.code === 1) ? T('statusDenied') : T('statusPosFail');
+        dbFallback(S.center.lat, S.center.lng, why + T('fallbackInstead'));
       }, { enableHighAccuracy: false, timeout: 9000, maximumAge: 60000 });
     } catch (e) {
-      if (!done) { done = true; clearTimeout(guard); dbFallback(S.center.lat, S.center.lng, '위치 기능을 시작하지 못해 내장 정선 DB로 보여드려요.'); }
+      if (!done) { done = true; clearTimeout(guard); dbFallback(S.center.lat, S.center.lng, T('statusStartFail') + T('fallbackInstead')); }
     }
   }
 
@@ -1741,9 +3521,11 @@ window.CLEANLOO_DATA = {
   function renderAddStars() {
     var wrap = $('#add-stars');
     if (!wrap) return;
+    var prev = wrap.querySelector('input[type="radio"]:checked');
+    var val = prev ? Number(prev.value) : 4;
     var html = '';
     for (var i = 1; i <= 5; i++) {
-      html += '<label class="' + (i <= 4 ? 'is-on' : '') + '"><input type="radio" name="add-rating" value="' + i + '"' + (i === 4 ? ' checked' : '') + ' aria-label="청결 별점 ' + i + '점">' + IC.star() + '</label>';
+      html += '<label class="' + (i <= val ? 'is-on' : '') + '"><input type="radio" name="add-rating" value="' + i + '"' + (i === val ? ' checked' : '') + ' aria-label="' + escAttr(T('addStarsAria', { n: i })) + '">' + IC.star() + '</label>';
     }
     wrap.innerHTML = html;
   }
@@ -1757,7 +3539,7 @@ window.CLEANLOO_DATA = {
     e.preventDefault();
     var nameEl = $('#add-name'), areaEl = $('#add-area'), rvEl = $('#add-review');
     var name = (nameEl.value || '').trim();
-    if (!name) { setFormMsg('#add-msg', '화장실 이름을 입력해 주세요. 예: 산본중앙공원 남쪽 화장실', false); nameEl.focus(); return; }
+    if (!name) { setFormMsg('#add-msg', T('addNameRequired'), false); nameEl.focus(); return; }
     if (name.length > 40) name = name.slice(0, 40);
     var checked = $('#add-stars input[type="radio"]:checked');
     var rating = checked ? Number(checked.value) : 4;
@@ -1769,7 +3551,7 @@ window.CLEANLOO_DATA = {
       regionId: S.regionId,
       lat: Number((S.center.lat + jitter()).toFixed(6)),
       lng: Number((S.center.lng + jitter()).toFixed(6)),
-      area: (areaEl.value || '').trim().slice(0, 60) || (S.centerLabel + ' · 내 제보'),
+      area: (areaEl.value || '').trim().slice(0, 60) || (centerLabelText() + ' · ' + T('reportAreaSuffix')),
       rating: rating, votes: 1,
       bidet: $('#chk-bidet').checked,
       diaper: $('#chk-diaper').checked,
@@ -1790,8 +3572,8 @@ window.CLEANLOO_DATA = {
     else S.items = regionItems(S.regionId);
     e.target.reset();
     renderAddStars();
-    setFormMsg('#add-msg', '제보를 저장했어요. 목록에 내 제보로 표시됩니다.', true);
-    toast('새 화장실을 제보했어요');
+    setFormMsg('#add-msg', T('reportSavedMsg'), true);
+    toast(T('toastReportSaved'));
     S.openReviewId = null;
     renderAll();
   }
@@ -1802,7 +3584,7 @@ window.CLEANLOO_DATA = {
     else S.items = regionItems(S.regionId);
     if (S.reviews[id]) { delete S.reviews[id]; persistReviews(); }
     if (S.openReviewId === id) S.openReviewId = null;
-    toast('제보를 삭제했어요');
+    toast(T('toastReportDeleted'));
     renderAll();
   }
 
@@ -1824,19 +3606,19 @@ window.CLEANLOO_DATA = {
       a.href = url; a.download = 'cleanloo-backup-' + stamp() + '.json';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
-      setFormMsg('#data-msg', '백업 JSON 파일을 내보냈어요.', true);
-      toast('백업 파일을 내보냈어요');
+      setFormMsg('#data-msg', T('exportOkMsg'), true);
+      toast(T('toastBackupExported'));
     } catch (e) {
-      setFormMsg('#data-msg', '내보내기에 실패했어요. 브라우저 다운로드 권한을 확인해 주세요.', false);
+      setFormMsg('#data-msg', T('exportFailMsg'), false);
     }
   }
   function applyImport(obj) {
-    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return '백업 파일이 JSON 객체가 아니에요.';
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return T('importErrObj');
     var hasAny = Array.isArray(obj.favorites) || Array.isArray(obj.userToilets) || (obj.reviews && typeof obj.reviews === 'object' && !Array.isArray(obj.reviews));
-    if (!hasAny) return 'CleanLoo 백업에서 내보낸 JSON 형식이 아니에요. 파일을 다시 골라 주세요.';
-    if (obj.favorites != null && !Array.isArray(obj.favorites)) return 'favorites 항목이 배열이 아니에요.';
-    if (obj.userToilets != null && !Array.isArray(obj.userToilets)) return 'userToilets 항목이 배열이 아니에요.';
-    if (obj.reviews != null && (typeof obj.reviews !== 'object' || Array.isArray(obj.reviews))) return 'reviews 항목이 객체가 아니에요.';
+    if (!hasAny) return T('importErrFormat');
+    if (obj.favorites != null && !Array.isArray(obj.favorites)) return T('importErrFav');
+    if (obj.userToilets != null && !Array.isArray(obj.userToilets)) return T('importErrUt');
+    if (obj.reviews != null && (typeof obj.reviews !== 'object' || Array.isArray(obj.reviews))) return T('importErrRv');
     S.favs = (obj.favorites || []).filter(function (f) { return f && f.id && f.name && typeof f.lat === 'number' && typeof f.lng === 'number'; }).map(function (f) {
       return { id: String(f.id), name: String(f.name), lat: f.lat, lng: f.lng, area: String(f.area || ''), rating: typeof f.rating === 'number' ? f.rating : null, votes: Number(f.votes) || 0, bidet: !!f.bidet, diaper: !!f.diaper, stroller: !!f.stroller, bell: !!f.bell, accessible: !!f.accessible, open24: !!f.open24, hours: String(f.hours || ''), fee: String(f.fee || '무료'), source: String(f.source || '') };
     });
@@ -1869,7 +3651,7 @@ window.CLEANLOO_DATA = {
     return null;
   }
   function resetAll() {
-    try { Object.keys(K).forEach(function (k) { localStorage.removeItem(K[k]); }); } catch (e) { /* ignore */ }
+    try { Object.keys(K).forEach(function (k) { if (k !== 'lang') localStorage.removeItem(K[k]); }); } catch (e) { /* ignore */ }
     S.favs = []; S.reviews = {}; S.userToilets = [];
     S.senior = false; applySenior(false);
     S.ads = { publisherId: '', slotId: '', affiliateUrl: '' };
@@ -1878,9 +3660,9 @@ window.CLEANLOO_DATA = {
     S.openReviewId = null; S.mapSelectedId = null;
     if (S.regionId !== 'live') S.items = regionItems(S.regionId);
     var c = $('#reset-confirm'); if (c) c.hidden = true;
-    setFormMsg('#data-msg', '기기에 저장한 즐겨찾기·리뷰·제보·광고 설정을 모두 지웠어요.', true);
-    setAdsStatus('광고 설정을 지웠어요. 기본 데모 배너만 보입니다.', false);
-    toast('저장한 내용을 모두 지웠어요');
+    setFormMsg('#data-msg', T('resetDoneMsg'), true);
+    setAdsStatus(T('adsResetStatus0'), false);
+    toast(T('toastReset'));
     renderAll();
   }
 
@@ -1907,20 +3689,20 @@ window.CLEANLOO_DATA = {
     if (!slot) return;
     var pub = S.ads.publisherId, slotId = S.ads.slotId;
     if (adsValid()) {
-      if (state) state.textContent = 'AdSense 활성 · ' + pub;
+      if (state) state.textContent = T('adsenseStateActive', { pub: pub });
       if (!$('ins.adsbygoogle', slot)) {
         slot.innerHTML = '<ins class="adsbygoogle" style="display:block" data-ad-client="' + escAttr(pub) + '" data-ad-slot="' + escAttr(slotId) + '" data-ad-format="auto" data-full-width-responsive="true"></ins>' +
-          '<p class="ad-active-note">게시자 ID가 저장되어 이 자리에 AdSense 배너가 표시됩니다. 광고가 비어 보이면 계정 심사·승인 상태와 슬롯 ID를 확인하세요.</p>';
+          '<p class="ad-active-note">' + esc(T('adActiveNote')) + '</p>';
       }
       loadAdsenseScript(pub);
       try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { /* 광고 차단 환경 무시 */ }
       return;
     }
-    if (state) state.textContent = (pub || slotId) ? 'ID 형식 확인 필요 · 기본 데모 배너' : '기본 데모 배너 · 외부 요청 없음';
+    if (state) state.textContent = (pub || slotId) ? T('adsenseStateInvalid') : T('adsenseStateDefault');
     slot.innerHTML = '<div class="ad-demo">' +
-      '<p class="ad-demo-title">Google AdSense 배너 자리</p>' +
-      '<p class="ad-demo-desc">광고·수익 설정에서 내 게시자 ID(ca-pub-…)와 슬롯 ID를 저장하면 이 자리에 배너가 표시됩니다. 기본 상태에서는 외부 광고 요청을 보내지 않습니다.</p>' +
-      '<button type="button" class="btn-link" data-goto-ads>광고·수익 설정으로 이동</button>' +
+      '<p class="ad-demo-title">' + esc(T('adDemoTitle')) + '</p>' +
+      '<p class="ad-demo-desc">' + esc(T('adDemoDesc')) + '</p>' +
+      '<button type="button" class="btn-link" data-goto-ads>' + esc(T('adDemoLink')) + '</button>' +
       '</div>';
   }
   function fillAdsForm() {
@@ -1942,16 +3724,16 @@ window.CLEANLOO_DATA = {
     var aff = ($('#ads-aff').value || '').trim();
     if (pub || slotId) {
       if (!ADS_RE.test(pub)) {
-        setAdsStatus('게시자 ID 형식이 맞지 않아요. ca-pub- 뒤에 숫자 16자리를 넣어 주세요. 예: ca-pub-1234567890123456', true);
+        setAdsStatus(T('adsErrPub'), true);
         $('#ads-pub').focus(); return;
       }
       if (!SLOT_RE.test(slotId)) {
-        setAdsStatus('슬롯 ID는 숫자 6~12자리로 넣어 주세요. AdSense 광고 단위를 만들면 확인할 수 있어요.', true);
+        setAdsStatus(T('adsErrSlot'), true);
         $('#ads-slot').focus(); return;
       }
     }
     if (aff && !/^https?:\/\/[^\s]+$/i.test(aff)) {
-      setAdsStatus('제휴 링크는 http:// 또는 https://로 시작하는 주소를 넣어 주세요.', true);
+      setAdsStatus(T('adsErrAff'), true);
       $('#ads-aff').focus(); return;
     }
     S.ads = { publisherId: pub, slotId: slotId, affiliateUrl: aff };
@@ -1960,9 +3742,9 @@ window.CLEANLOO_DATA = {
     renderAdSlot();
     renderList();
     setAdsStatus(adsValid()
-      ? '저장했어요. AdSense 배너가 활성화되고, 목록의 제휴 카드가 연결됩니다. 이 기기에만 저장됩니다.'
-      : (aff ? '저장했어요. 목록의 제휴·광고 카드가 저장한 링크로 연결됩니다. AdSense는 게시자 ID·슬롯 ID를 넣으면 켜집니다.' : '저장했어요. 이 기기에만 저장되고 새로고침해도 유지됩니다.'), false);
-    toast('광고 설정을 저장했어요');
+      ? T('adsSavedActive')
+      : (aff ? T('adsSavedAff') : T('adsSavedPlain')), false);
+    toast(T('toastAdsSaved'));
   }
   function resetAds() {
     S.ads = { publisherId: '', slotId: '', affiliateUrl: '' };
@@ -1971,8 +3753,8 @@ window.CLEANLOO_DATA = {
     fillAdsForm();
     renderAdSlot();
     renderList();
-    setAdsStatus('광고 설정을 지웠어요. 기본 데모 배너만 보이고 외부 요청은 없습니다.', false);
-    toast('광고 설정을 지웠어요');
+    setAdsStatus(T('adsResetDone'), false);
+    toast(T('toastAdsReset'));
   }
   function gotoAds() {
     switchTab('guide');
@@ -1989,7 +3771,7 @@ window.CLEANLOO_DATA = {
     var btn = $('#senior-toggle');
     if (btn) {
       btn.setAttribute('aria-pressed', S.senior ? 'true' : 'false');
-      btn.setAttribute('aria-label', S.senior ? '시니어 큰 글씨 모드 끄기' : '시니어 큰 글씨 모드 켜기');
+      btn.setAttribute('aria-label', T(S.senior ? 'seniorAriaOn' : 'seniorAriaOff'));
     }
     if (save !== false) localStorage.setItem(K.senior, S.senior ? '1' : '0');
   }
@@ -1997,8 +3779,9 @@ window.CLEANLOO_DATA = {
   /* ── 이벤트 ──────────────────────────── */
   function bindEvents() {
     document.addEventListener('click', function (e) {
-      var el = e.target.closest ? e.target.closest('[data-tab],[data-region],[data-filter],[data-sort],[data-range],[data-act],[data-goto-ads],#geo-btn,#live-retry-btn,#reset-filter-btn,#export-btn,#import-btn,#reset-btn,#reset-yes,#reset-no,#ads-reset') : null;
+      var el = e.target.closest ? e.target.closest('[data-lang],[data-tab],[data-region],[data-filter],[data-sort],[data-range],[data-act],[data-goto-ads],#geo-btn,#live-retry-btn,#reset-filter-btn,#export-btn,#import-btn,#reset-btn,#reset-yes,#reset-no,#ads-reset') : null;
       if (!el) return;
+      if (el.matches('[data-lang]')) { applyLanguage(el.getAttribute('data-lang')); return; }
       if (el.matches('[data-tab]')) { switchTab(el.getAttribute('data-tab')); return; }
       if (el.matches('[data-region]')) { setRegion(el.getAttribute('data-region')); return; }
       if (el.matches('[data-filter]')) { S.filter = el.getAttribute('data-filter'); renderChips(); renderList(); if (S.tab === 'map') renderMap(); else renderMapCardOnly(); return; }
@@ -2039,14 +3822,14 @@ window.CLEANLOO_DATA = {
         e.preventDefault();
         var form = e.target, id = form.getAttribute('data-review-form');
         var checked = form.querySelector('input[type="radio"]:checked');
-        if (!checked) { toast('별점을 먼저 골라 주세요'); return; }
+        if (!checked) { toast(T('toastPickStar')); return; }
         var rating = Number(checked.value);
         var ta = form.querySelector('textarea');
         var text = ta ? ta.value.trim().slice(0, 120) : '';
         if (!Array.isArray(S.reviews[id])) S.reviews[id] = [];
         S.reviews[id].push({ rating: rating, text: text, date: today() });
         persistReviews();
-        toast('리뷰와 별점을 저장했어요');
+        toast(T('toastReviewSaved'));
         renderList();
         renderFavBlock();
         if (S.tab === 'map') renderMap(); else renderMapCardOnly();
@@ -2065,13 +3848,13 @@ window.CLEANLOO_DATA = {
         reader.onload = function () {
           var obj;
           try { obj = JSON.parse(String(reader.result || '')); }
-          catch (err) { setFormMsg('#data-msg', 'JSON을 읽지 못했어요. CleanLoo에서 내보낸 백업 파일인지 확인해 주세요.', false); toast('불러오지 못했어요'); return; }
+          catch (err) { setFormMsg('#data-msg', T('importJsonErr'), false); toast(T('toastImportFail')); return; }
           var problem = applyImport(obj);
-          if (problem) { setFormMsg('#data-msg', problem, false); toast('불러오지 못했어요'); return; }
-          setFormMsg('#data-msg', '백업을 불러왔어요. 즐겨찾기 ' + S.favs.length + '곳 · 제보 ' + S.userToilets.length + '곳 · 리뷰 ' + Object.keys(S.reviews).length + '개 화장실.', true);
-          toast('백업을 불러왔어요');
+          if (problem) { setFormMsg('#data-msg', problem, false); toast(T('toastImportFail')); return; }
+          setFormMsg('#data-msg', T('importOkMsg', { f: S.favs.length, u: S.userToilets.length, r: Object.keys(S.reviews).length }), true);
+          toast(T('toastImportOk'));
         };
-        reader.onerror = function () { setFormMsg('#data-msg', '파일을 읽지 못했어요. 다시 골라 주세요.', false); };
+        reader.onerror = function () { setFormMsg('#data-msg', T('importFileErr'), false); };
         reader.readAsText(file);
       }
     });
@@ -2080,7 +3863,7 @@ window.CLEANLOO_DATA = {
     if (senior) senior.addEventListener('click', function () {
       S.senior = !S.senior;
       applySenior(true);
-      toast(S.senior ? '큰 글씨 모드를 켰어요' : '큰 글씨 모드를 껐어요');
+      toast(T(S.senior ? 'seniorOnToast' : 'seniorOffToast'));
     });
 
     // 탭 키보드 이동
@@ -2113,6 +3896,13 @@ window.CLEANLOO_DATA = {
   /* ── 시작 ────────────────────────────── */
   function init() {
     loadState();
+    captureOriginals();
+    S.lang = detectLang();
+    document.documentElement.lang = (I18N[S.lang] && I18N[S.lang].htmlLang) || 'ko';
+    applyStatic();
+    applyGuideBlocks();
+    applyDocMeta();
+    updateLangButtons();
     applySenior(false);
     renderAddStars();
     fillAdsForm();
