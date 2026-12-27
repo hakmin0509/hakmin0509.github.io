@@ -63,6 +63,11 @@ LD_LIBRARY_PATH=/workspace/tmp-libs/root/usr/lib/x86_64-linux-gnu:/workspace/tmp
 
 - 로컬 전수 테스트: **291/291 통과** (`assets/test/local-test.log`)
   - 프리셋 4종, 틀 10종 전환·입력 유지, 파레토·RPN 계산, Canvas 렌더, 사전 부검 안내 배지, 개인정보 가림, AI 질문 복사, 기록 저장/새로고침 유지/불러오기/삭제, JSON 백업·복원·오류 처리, A4 PDF 1페이지, SW active·오프라인, 1440/1024/768/390/320 넘침 0·터치 44px, 소개 페이지, PC 단독 HTML
-- `impeccable detect`: index 0 · intro 0 · standalone 0
-- 허브 테스트: **30/30 통과** (`assets/test/hub-test.log`) — 커밋 직전 DOM 재집계
-- 라이브 검증·스크린샷: 배포 후 아래에 갱신
+- `impeccable detect`: index 0 · intro 0 · standalone 0 (`assets/test/detect-*.json`)
+- 허브 테스트: **30/30 통과** (`assets/test/hub-test.log`) — DOM article.app 재집계와 칩·리드·og·sitemap 일치
+- 라이브 검증: **59/59 통과** (`assets/test/live-test.log`)
+  - `https://hakmin0509.github.io/study-root-10/`·`intro.html`·manifest·sw·아이콘 HTTP 200
+  - 라이브 앱: 프리셋·10개 틀·파레토 Canvas·RPN 280/560·개인정보 가림·AI 질문 복사·기록 저장/새로고침/불러오기/삭제·SW active·콘솔 에러 0
+  - 라이브 허브: 칩=DOM 재집계(당시 전체 53·학습/코칭 7), Study Root 카드 노출·아이콘 로드
+- 라이브 스크린샷 (`assets/live/`): `live-desktop-1440.png`, `live-mobile-390.png`, `live-intro-1440.png` + `live-report-1440.png`, `live-hub-card-1440.png`, `live-intro-390.png`
+- 배포 커밋: 앱·소개 `af7efee`, 허브·sitemap `31ebfcc`
