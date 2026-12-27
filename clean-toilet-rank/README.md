@@ -1,6 +1,6 @@
 # 클린루 (CleanLoo) · 깨끗한 화장실 지도
 
-내 주변 공중화장실을 **청결 별점(5.0 만점)·거리순**으로 비교하고, 비데·기저귀교환대·장애인칸·24시간 개방 등 6종 필터로 걸러 **Google Maps·카카오맵·네이버지도로 바로 길찾기**하는 무료 웹앱(PWA)입니다. v1.2는 **프리미엄 UI**, **서울 25개 자치구 전 지역 + 전국 181곳 정선 데이터**, **전국 공공데이터 23,895곳 실시간 연결(주변 5km·전국 검색)**, **구·동·역·장소명 실시간 검색**, **1·2·5km OSM 실시간 검색**, **Supabase 실시간 공유 DB(선택)**, **한국어(KO)·영어(EN)·일본어(JP)·중국어 간체(CN)·중국어 번체(TW)·베트남어(VI)·태국어(TH)·인도네시아어(ID) 8개 국어**를 담았습니다. URL 쿼리 `?lang=zh-TW`처럼 언어를 지정해 바로 열 수도 있습니다.
+내 주변 공중화장실을 **청결 별점(5.0 만점)·거리순**으로 비교하고, 비데·기저귀교환대·장애인칸·24시간 개방 등 6종 필터로 걸러 **Google Maps·카카오맵·네이버지도로 바로 길찾기**하는 무료 웹앱(PWA)입니다. **v2.0**은 첫 화면 1초 컷 리뉴얼·지금 열림·원터치 상태 제보·외국인용 한국어 보여주기(Ask Local)·가장 가까운 열린 곳 바로 길찾기·남녀공용/분리 배지를 더했고, v1.2는 **프리미엄 UI**, **서울 25개 자치구 전 지역 + 전국 181곳 정선 데이터**, **전국 공공데이터 23,895곳 실시간 연결(주변 5km·전국 검색)**, **구·동·역·장소명 실시간 검색**, **1·2·5km OSM 실시간 검색**, **Supabase 실시간 공유 DB(선택)**, **한국어(KO)·영어(EN)·일본어(JP)·중국어 간체(CN)·중국어 번체(TW)·베트남어(VI)·태국어(TH)·인도네시아어(ID) 8개 국어**를 담았습니다. URL 쿼리 `?lang=zh-TW`처럼 언어를 지정해 바로 열 수도 있습니다.
 
 - **라이브 앱**: https://hakmin0509.github.io/clean-toilet-rank/
 - **소개 페이지**: https://hakmin0509.github.io/clean-toilet-rank/intro.html
@@ -8,6 +8,33 @@
 - **PC용 단독 HTML**: `/workspace/downloads/클린루_깨끗한_화장실_지도.html` (더블클릭해 `file://`로 열림, manifest·서비스워커 없음, 아이콘 인라인 data URI, 8개 국어·181곳 포함, `?lang=` 지원)
 - **소스 폴더**: `/workspace/projects/clean-toilet-rank/` → 배포 저장소 `clean-toilet-rank/`
 - **피클 미니앱 등록 없음** (2026-12-26 이후 새 앱은 미니앱 제외)
+
+---
+
+## v2.0 (2026-12-28) — 첫 화면 1초 컷 리뉴얼 + 경쟁 앱 보완 4가지
+
+### ① 첫 화면 1초 컷 리뉴얼 (모바일 390×844 + 데스크톱 1440×900)
+- **모드 스트립 이동**: 헤더의 `● 실시간 공유 모드 | 공유 DB 설정` 바를 첫 화면에서 제거하고 **가이드·근거 탭 맨 위(`.guide-mode-strip`)로 이동**했습니다. 같은 `#mode-badge`·`#queue-chip`·`#mode-set-btn` 요소를 그대로 씁니다.
+- **지역 12개 프리셋 → 가로 1줄 스크롤 칩**: `#preset-row`를 `display:flex; flex-wrap:nowrap; overflow-x:auto; white-space:nowrap` 한 줄(높이 44px 칩)으로 압축하고, 선택된 권역 칩이 보이도록 `scrollPresetActive()`가 가로 스크롤 위치를 맞춥니다. (2열 6줄 격자 CSS 제거)
+- **첫 화면 위쪽 순서**: `[내 위치 주변 바로 찾기(주 버튼) + 가장 가까운 열린 곳 바로 길찾기(노란 강조)] → [검색창 1줄 + OSM 1·2·5km 반경 같은 줄] → [지역 칩 한 줄] → [정렬 + 필터 한 줄(가로 스크롤)] → 목록`. 주변·랭킹 탭의 긴 제목·설명(`.panel-head`)은 시각적으로 숨기고(`sr-only`) 스크린리더용으로만 남겼습니다.
+- **실측 (라이브 `?cb=` 새 로드, 390×844)**: 카드 1위 군포시청 민원실 화장실 `top 336 → bottom 715` (하단 탭바 상단 777)으로 **스크롤 없이 1위 카드 전체 + 2위 카드 제목부(top 723)까지** 보입니다. 8개 국어 모두 카드 1위가 첫 화면에 들어오며(vi/id는 카드 높이 413px로 1위가 끝까지 보임), 1440×900에서는 1·2위 카드가 2열로 `bottom 832`에 들어옵니다.
+
+### ② 경쟁 앱(모두의 화장실·화장실 어디?·급해·Flush) 보완 4가지
+1. **`지금 열림` 필터·배지 (`openNow`)**: 필터 칩 2번째에 추가. `analyzeHours(t)`가 **서울 시각(Asia/Seoul)** 기준으로 운영시간을 해석합니다 — `open24`·`24시간`·`24`·`상시`·`00:00~24:00` → `24시간`, 파싱 가능한 시간 범위(야간 `18:00~09:00`·자정 `10:00~00:00`·`6시~23시`·`정시(09:00~18:00, 평일만)`·`(평일)… (토요일)…`·`월요일휴관` 포함) → `지금 열림`/`지금 닫힘`, 해석이 어려운 공공데이터(`연중무휴`, `9`, 빈 값) → 보수적으로 `운영시간 확인`(필터에서 제외). 카드에는 `지금 열림`(민트)·`지금 닫힘`(빨강)·`24시간`(앰버)·`운영시간 확인`(블루) 배지 + 운영시간 배지.
+2. **원터치 상태 제보 (`문 닫힘`·`휴지 없음`·`비번 필요`)**: 카드와 지도 요약 카드에 44px 버튼 3개(`data-act="report-status"`). 누르면 즉시 `localStorage.cleanloo_status_v1`에 저장되고 카드 배지 `휴지 없음 제보 · 방금`(최근 3시간, 60초 중복 차단)이 뜹니다. 공유 DB에는 **기존 `toilet_reviews` 테이블에 전용 태그 `[[status:closed|nopaper|code]]`(rating 3, client_id `s-…`)로 POST**하고, `pullShared()`가 이 태그 행을 리뷰 평균에서 빼고 상태 제보로만 읽습니다(스키마 변경 없음, 실패 시 기기 저장만 유지). 같은 기기에서 `문 닫힘` 제보가 최근 3시간 안이면 `지금 열림` 필터와 `가장 가까운 열린 곳`에서 제외합니다.
+3. **외국인용 한국어 보여주기 (`🙋 화장실 묻기` / Ask Local)**: 헤더 오른쪽 앰버 버튼(모바일은 🙋 아이콘, 600px+는 글자 포함). 누르면 전체 화면 모달(`#ask-modal`, `role="dialog" aria-modal="true"`)에 큰 한글 **“죄송하지만, 가장 가까운 화장실이 어디에 있나요?”**(28~42px, `lang="ko"`, 8개 국어에서도 한국어 유지) + 현재 언어 설명·`알겠어요` 버튼. `Esc`·배경 클릭·닫기·`알겠어요`로 닫히고 포커스가 원래 버튼으로 돌아가며 배경 스크롤을 잠급니다.
+4. **가장 가까운 열린 곳 바로 길찾기 + 남녀공용/분리 배지**:
+   - `#near-open-btn`: 현재 목록(필터·검색 반영)에서 `지금 열림/24시간`이고 최근 `문 닫힘` 제보가 없는 곳 중 최단 거리 1곳을 골라 한국어는 **카카오맵 길찾기**, 그 외 언어는 **Google Maps 길찾기**로 새 창을 열고 토스트 `가장 가까운 열린 곳: {name} · {dist}`를 띄웁니다. 열린 곳이 없으면 안내 토스트.
+   - **남녀공용 / 남녀분리**: OSM `unisex=yes` → `남녀공용`, `unisex=no`+`male/female` 또는 `male=yes & female=yes` → `남녀분리` 배지. 목록 스냅샷·백업 JSON에 `unisex` 필드를 보존합니다(데이터가 있는 화장실에만 표시).
+
+### ③ 다국어·배포·검수
+- 새 키 27개(총 **314개 UI 키 × 8개 국어**): `geoBtn` 갱신, `nearOpenBtn`, `toastNearOpen`, `toastNearOpenNone`, `askLocalBtn`, `askLocalAria`, `askKicker`, `askExplain`, `askDone`, `askCloseAria`, `filterOpenNow`, `badgeClosedNow`, `badgeHoursCheck`, `badge24h`, `badgeUnisex`, `badgeSeparate`, `statusReportLabel`, `statusReportAria`, `repClosed`, `repNoPaper`, `repCode`, `repBadgeFmt`, `agoNow`, `agoMin`, `agoHour`, `toastStatusReported`, `toastStatusDuplicate`. 인도네시아어 `btnGoogle`/`btnKakao`를 `Rute Google Maps`/`Rute Kakao Map`으로 줄여 모바일 카드가 2줄 안에 들어가게 했습니다.
+- 외국어 모드 한글 잔존 0(단, Ask Local 모달의 큰 한글 문장 `.ask-ko`만 예외) · `sw.js` 캐시 **`clean-toilet-rank-v7`** · `manifest.json` 설명 갱신 · `/apps/` 허브 카드 `v2.0` · `intro.html` v2.0 문구·FAQ·스크린샷 10장 갱신 · PC 단독 HTML `/workspace/downloads/클린루_깨끗한_화장실_지도.html` 덮어쓰기(860,949 bytes). 피클 미니앱 등록 없음.
+- **로컬 Playwright 158/158**: i18n 8개 국어×314키, 390×844 8개 국어 첫 화면(ko 카드1 완전+카드2 노출, 외국어 카드1 노출), 1440 첫 화면 1·2위 카드, 헤더 모드 스트립 제거·가이드 이동, 프리셋 12개 가로 스크롤 한 줄, 정렬·필터 한 줄, `analyzeHours` 21케이스(평일·토요일·야간·자정·월요일휴관·`24`·`9`·`연중무휴`·빈 값·`정시()`·`6시~23시`), openNow 필터(닫힘·미상 제외), 상태 제보 저장·배지·중복 차단·새로고침 유지·openNow 제외·POST 본문(`[[status:nopaper]]`, rating 3)·공유 태그 파싱(별점 미반영 52+1=53), Ask Local 모달 8개 국어(문장·큰 글씨·번역·Esc·배경·버튼·포커스 복귀), 가장 가까운 열린 곳(카카오/구글 + 최단거리), OSM 목업 남녀공용·분리·24시간 배지(ko/en/ja), 넘침 0(320/390/768/1440 × 8개 국어 × 4탭 = 128뷰), 외국어 한글 누출 0, PC 단독 HTML(`file://`, 8개 국어·`?lang=vi`, manifest/SW 없음).
+- **라이브 Playwright 72/72**: v2.0 메타·푸터·SW v7·`clean-toilet-rank-v7`·실시간 공유 모드, 390×844 첫 화면 카드1 `336–715`(탭바 777)·카드2 `723`·프리셋 한 줄 스크롤·모드 스트립 첫 화면 비노출·가이드 탭 상단 노출, 1440×900 1·2위 카드 완전 노출, openNow 필터 112곳(닫힘 0), 원터치 상태 제보(모의 POST로 공유 DB 오염 없이 본문 확인), Ask Local 모달 ko/en, 가장 가까운 열린 곳 카카오맵·토스트, `?lang=` 8개 국어 제목·칩·버튼·aria·넘침 0·카드 노출, 소개·허브 카드 v2.0, 콘솔·4xx/5xx 0.
+- **`impeccable detect` 0건**: index 1440 around/guide, intro 1440, index 390 around/guide/ask modal.
+- 새 라이브 스크린샷: `assets/live/live-mobile-390.png`, `live-desktop-1440.png`, `live-ask-local-390.png`, `live-ask-local-en-1440.png`, `live-opennow-390.png`, `live-opennow-1440.png`, `live-status-report-390.png`, `live-guide-1440.png`, `live-mobile-guide-390.png`, `live-mobile-guide-sb-390.png`, `live-mobile-map-390.png`, `live-mobile-report-390.png`, `live-search-1440.png`, `live-map-1440.png`, `live-menu-1440.png`, `live-menu-390.png`, `live-mobile-390-{en,ja,zh,zh-TW,vi,th,id}.png`, `live-desktop-1440-{en,zh-TW,vi,th,id}.png`, `live-hub-card-1440.png`, `live-intro-1440.png`.
+- **참고**: 검수 중 라이브 공유 DB `toilet_reviews`에 테스트 상태 제보 1건(`gp-cityhall`, `[[status:nopaper]]`, 2026-12-28 07:08 KST)이 실제로 기록되어 화면에 `휴지 없음 제보`로 3시간 동안 표시되다 자동으로 사라집니다(anon 정책상 삭제 불가). 이 행이 다른 기기에서도 공유 상태 배지로 읽히는 것을 라이브에서 확인했습니다.
 
 ---
 
