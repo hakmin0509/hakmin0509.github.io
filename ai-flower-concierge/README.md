@@ -4,7 +4,8 @@
 
 - 라이브: https://hakmin0509.github.io/ai-flower-concierge/ · 소개: https://hakmin0509.github.io/ai-flower-concierge/intro.html
 - PC 단독 파일: `downloads/글로벌_AI_꽃배달_컨시어지.html` (`file://` 동작, manifest 링크 제거·SW 등록 제거·apple-touch-icon data URI 인라인·`standalone-file` 메타)
-- 허브: `/apps/` **사업** 카테고리 (커밋 시점 DOM 재집계 전체 55 · 건강/운동 11 · 학습/코칭 7 · 유틸/게임 28 · 사업 9)
+- 허브: `/apps/` **사업** 카테고리 (추가 커밋 `97cc79f` 시점 DOM 재집계 전체 55 · 사업 9, 동시 작업인 logic-verilog-lab·launch-viability-lab 카드가 이어 붙어 라이브 검수 시점 전체 57 · 건강/운동 11 · 학습/코칭 8 · 유틸/게임 28 · 사업 10)
+- 커밋: `97cc79f`(앱·허브·sitemap·README) → `7de10a5`(스와치 2열 고정·소개 스크린샷 갱신·라이브 스크린샷) → 이 README 커밋
 - 피클 미니앱은 만들지 않음(웹앱·PWA만). 외부 라이브러리 0개.
 
 ## 파일
@@ -55,4 +56,5 @@
 - `impeccable detect` 소스: `src/` `[]`, `index.html` `[]`, `intro.html` `[]`, 단독 HTML `[]`, 허브 `apps/index.html` `[]`
 - `impeccable detect` 렌더(CDP): 390×844 앱(4탭 순회)·소개·허브 `0`, 1440×900 앱·소개 `0`
 - 로컬 Playwright(`tmp-flower-local-test.py`): **199/199** — 라이트 고정·프리셋 4종·취향/색감/향기/목적/국가 전환 시 추천 꽃·스와치 HEX·Canvas 갱신·금기 제외(북미 흰 꽃·유럽 노란 꽃·한국 흰 꽃·위로·부고), 고정 시계로 시차·당일 마감 컷오프(LA 13:00·도쿄 15:00)·다음 배송일·휴무일·지난 날짜·도착일 마감 환산, 스펙 시트 3개 언어·실사 사진 요청 문구·복사, 카드 2개국어 템플릿 매칭·영어/일본어 대상·복사 3종, 수수료·환율 계산(USD/JPY/KRW), 장부 저장·상태 변경·새로고침 유지·불러오기 수정·삭제·JSON 백업/복원/오류·초기화, 파일럿 체크리스트 저장, 설치 다이얼로그, SW active, 1440/1024/768/390/320 넘침 0, 44px, 콘솔 에러 0, 소개 페이지(이미지 8장·h1 2줄·넘침 0), PC 단독 HTML(`file://`)
-- 라이브 검증: `tmp-flower-live-test.py` 결과는 아래 「라이브 검수」 참고
+- 라이브 Playwright(`tmp-flower-live-test.py`): **56/56** — HTTP 200(앱·소개·manifest·sw.js·아이콘 4종·소개 스크린샷·허브), sitemap 2개 URL, 프리셋·국가·주문서·계산·장부 저장·상태 변경·새로고침 유지·복사·스펙 시트 3개 언어, SW active·scope·제어, manifest, 모바일 390 4탭 넘침 0, 소개 이미지 8장·넘침 0(1440/390), 허브 카운트 칩 == DOM(56→57) · 내 카드(사업)·링크·아이콘 200·사업 필터, 콘솔 에러 0. 필수 스크린샷 `assets/live/live-desktop-1440.png`·`live-mobile-390.png`·`live-intro-1440.png`(+ `live-1440-country/order/guide.png`, `live-hub-1440.png`, `live-intro-1440-full.png`, `live-intro-390.png`, `live-mobile-390-country.png`) 촬영·육안 확인
+- 과거 라이브 기록: 허브 `M apps/index.html`·`sitemap.xml` 수정은 동시 작업 카드가 이어 붙인 상태라 내 커밋에 포함하지 않음(hub-update 스크립트 `tmp-flower-hub-update.py`는 DOM 재집계·idempotent라 재실행해도 안전)
