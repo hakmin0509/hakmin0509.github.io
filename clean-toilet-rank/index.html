@@ -1,0 +1,2148 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#F8FAFC">
+<meta name="color-scheme" content="light">
+<meta name="description" content="내 주변 공중화장실을 청결 별점·거리순으로 찾고, 비데·기저귀교환대·장애인칸·24시간 개방으로 걸러 보는 무료 웹앱. 카카오맵·네이버지도 길찾기, 청결 리뷰·제보, 즐겨찾기, 지도 핀, 광고·수익 설정까지. 입력값은 이 기기에만 저장됩니다.">
+<meta name="app-version" content="v1.0">
+<title>깨끗한 화장실 랭킹 (CleanLoo) · 내 주변 공중화장실 청결 순위·지도</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="CleanLoo">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<style>
+:root{
+  color-scheme: light;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface-2: #EFF6FA;
+  --surface-3: #E0F2FE;
+  --ink: #0F172A;
+  --ink-2: #475569;
+  --ink-3: #566476;
+  --line: #DFE7EE;
+  --line-strong: #C3D0DC;
+  --line-input: #7B8A9B;
+  --blue: #0284C7;
+  --blue-strong: #0369A1;
+  --blue-deep: #075985;
+  --blue-tint: #E0F2FE;
+  --blue-tint-2: #BAE6FD;
+  --mint: #0D9488;
+  --mint-strong: #0F766E;
+  --mint-deep: #115E59;
+  --mint-tint: #CCFBF1;
+  --amber: #B45309;
+  --amber-deep: #92400E;
+  --amber-tint: #FEF3C7;
+  --red: #B91C1C;
+  --red-deep: #991B1B;
+  --red-tint: #FEE2E2;
+  --focus: #0369A1;
+  --overlay: rgba(15, 23, 42, .5);
+  --shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 12px 32px rgba(15, 23, 42, .12);
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --sans: "Pretendard", "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+*, *::before, *::after{ box-sizing: border-box; }
+html{
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: auto;
+}
+html, body{ margin: 0; }
+body{
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.55;
+  min-height: 100dvh;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+h1, h2, h3, h4, p, ul, ol, dl, dd, dt, figure{ margin: 0; }
+ul, ol{ padding: 0; list-style: none; }
+fieldset{ border: 0; margin: 0; padding: 0; min-width: 0; }
+legend{ padding: 0; }
+button, input, select, textarea{ font: inherit; }
+button{ cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+label{ -webkit-user-select: none; user-select: none; }
+a{ color: inherit; }
+:focus-visible{ outline: 3px solid var(--focus); outline-offset: 2px; }
+::selection{ background: var(--blue-tint-2); color: var(--ink); }
+[hidden]{ display: none !important; }
+.sr-only{
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip{
+  position: absolute; left: 16px; top: -72px; z-index: 90;
+  padding: 12px 16px; border-radius: 12px; background: var(--ink); color: #fff;
+  font-size: 15px; font-weight: 700; text-decoration: none;
+  transition: top 160ms var(--ease-out);
+}
+.skip:focus{ top: 12px; }
+h1, h2, h3{ text-wrap: balance; letter-spacing: -0.02em; }
+p{ text-wrap: pretty; }
+
+/* ── 상단 바 ─────────────────────────────── */
+.appbar{ position: sticky; top: 0; z-index: 40; background: rgba(248, 250, 252, .96); border-bottom: 1px solid var(--line); }
+.appbar-in{
+  max-width: 1200px; margin: 0 auto;
+  padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
+  display: flex; align-items: center; gap: 8px;
+}
+.brand{ display: inline-flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; text-decoration: none; color: var(--ink); }
+.brand-mark{ display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; color: var(--blue-strong); }
+.brand-title{ font-size: 17px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+.brand-title small{ display: none; font-size: 13px; font-weight: 700; color: var(--blue-deep); margin-left: 6px; }
+.topnav{ display: none; margin-left: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 2px; }
+.topnav .tab-btn{
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px;
+  border: 0; border-radius: 999px; background: transparent; color: var(--ink-2);
+  font-size: 15px; font-weight: 700; white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+.topnav .tab-btn[aria-selected="true"]{ background: var(--blue-strong); color: #fff; }
+.topnav .tab-btn svg{ width: 18px; height: 18px; flex-shrink: 0; }
+.appbar-tools{ display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.topnav + .appbar-tools{ margin-left: 8px; }
+.icon-btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: 44px; min-height: 44px; padding: 0 12px; white-space: nowrap;
+  border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); color: var(--ink);
+  font-size: 15px; font-weight: 800; line-height: 1;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.icon-btn .ga-mark{ font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+.icon-btn .btn-word{ white-space: nowrap; }
+.icon-btn:active{ transform: scale(.97); }
+.icon-btn[aria-pressed="true"]{ background: var(--blue-strong); border-color: var(--blue-strong); color: #fff; }
+.icon-btn .btn-word{ display: none; }
+.intro-link{ display: none; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: 12px; color: var(--blue-deep); font-size: 15px; font-weight: 800; text-decoration: none; }
+.intro-link:hover{ background: var(--blue-tint); }
+
+/* ── 본문 공통 ───────────────────────────── */
+main{ max-width: 1200px; margin: 0 auto; padding: 16px 16px calc(92px + env(safe-area-inset-bottom)); }
+.panel{ display: block; }
+.panel + .panel{ margin-top: 8px; }
+.panel-head{ margin: 4px 0 14px; }
+.panel-title{ font-size: 24px; font-weight: 800; line-height: 1.25; }
+.panel-lead{ margin-top: 6px; font-size: 15px; color: var(--ink-2); max-width: 66ch; }
+.sec-title{ font-size: 21px; font-weight: 800; line-height: 1.3; margin: 32px 0 12px; }
+.sec-title:first-child{ margin-top: 0; }
+.sub-title{ font-size: 18px; font-weight: 800; line-height: 1.35; margin: 22px 0 8px; }
+.body-copy{ font-size: 16px; color: var(--ink-2); max-width: 68ch; }
+.small{ font-size: 13px; color: var(--ink-3); line-height: 1.5; }
+.divider{ border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+
+/* ── 버튼 ───────────────────────────────── */
+.btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 20px; border-radius: 14px; border: 1px solid transparent;
+  font-size: 16px; font-weight: 800; line-height: 1.2; text-align: center; text-decoration: none;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.btn:active{ transform: scale(.97); }
+.btn svg{ width: 18px; height: 18px; flex-shrink: 0; }
+.btn-primary{ background: var(--blue-strong); color: #fff; }
+.btn-primary:hover{ background: var(--blue-deep); }
+.btn-quiet{ background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
+.btn-quiet:hover{ background: var(--surface-2); }
+.btn-ghost{ background: transparent; color: var(--blue-deep); min-height: 44px; padding: 0 12px; }
+.btn-ghost:hover{ background: var(--blue-tint); }
+.btn-tint{ background: var(--blue-tint); color: var(--blue-deep); border-color: var(--blue-tint-2); }
+.btn-tint:hover{ background: var(--blue-tint-2); }
+.btn-danger{ background: var(--surface); border-color: var(--line-strong); color: var(--red); }
+.btn-danger:hover{ background: var(--red-tint); }
+.btn-sm{ min-height: 44px; padding: 0 14px; font-size: 15px; border-radius: 12px; }
+.btn-block{ display: flex; width: 100%; }
+@media (hover: hover) and (pointer: fine){ }
+.btn-link{
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 2px; border: 0; background: transparent;
+  color: var(--blue-deep); font-size: 15px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px;
+}
+
+/* ── 주변·랭킹 탭 ────────────────────────── */
+.region-block{ background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px; }
+.region-row{ display: flex; flex-wrap: wrap; gap: 8px; }
+.preset-btn{
+  flex: 1 1 44%; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 48px; padding: 6px 8px; border-radius: 12px; border: 1px solid var(--line-strong);
+  background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 700; line-height: 1.25; white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.preset-btn:active{ transform: scale(.98); }
+.preset-btn[aria-pressed="true"]{ background: var(--blue-tint); border-color: var(--blue); color: var(--blue-deep); }
+.preset-btn svg{ width: 17px; height: 17px; flex-shrink: 0; }
+.region-current{ margin: 12px 2px 0; font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+.region-current strong{ color: var(--ink); font-weight: 800; }
+.rc-main{ display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+.rc-kicker{ color: var(--ink-3); font-weight: 600; }
+.rc-sub{ margin-top: 2px; font-size: 13px; color: var(--ink-3); overflow-wrap: anywhere; }
+.loc-row{ margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+.loc-row .btn{ flex: 1 1 200px; }
+.status-banner{
+  display: flex; gap: 8px; align-items: flex-start;
+  margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--blue-tint); color: var(--blue-deep);
+  font-size: 14px; font-weight: 600; line-height: 1.5;
+}
+.status-banner.is-error{ background: var(--amber-tint); color: var(--amber-deep); }
+.status-banner.is-ok{ background: var(--mint-tint); color: var(--mint-deep); }
+.status-banner svg{ width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; }
+
+.toolbar{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 0; }
+.sort-group{ display: inline-flex; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; padding: 3px; gap: 2px; }
+.sort-btn{
+  min-height: 44px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent;
+  color: var(--ink-2); font-size: 15px; font-weight: 700; white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+.sort-btn[aria-pressed="true"]{ background: var(--blue-strong); color: #fff; }
+.sort-btn svg{ width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
+.result-line{ margin-left: auto; font-size: 14px; color: var(--ink-2); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chips{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.chip{
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px;
+  border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface);
+  color: var(--ink-2); font-size: 15px; font-weight: 700; white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+.chip svg{ width: 16px; height: 16px; flex-shrink: 0; }
+.chip[aria-pressed="true"]{ background: var(--blue-tint); border-color: var(--blue); color: var(--blue-deep); }
+
+.list-head{ display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 20px 2px 10px; }
+.list-head h3{ font-size: 17px; font-weight: 800; }
+.list-grid{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+
+.t-card{
+  display: flex; flex-direction: column; gap: 10px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px;
+  min-width: 0;
+}
+.t-card:focus-within{ border-color: var(--line-strong); }
+.t-top{ display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.t-title-wrap{ min-width: 0; }
+.t-rank{ display: inline-block; font-size: 13px; font-weight: 800; color: var(--blue-deep); background: var(--blue-tint); border-radius: 6px; padding: 2px 7px; margin-right: 6px; vertical-align: 2px; font-variant-numeric: tabular-nums; }
+.t-name{ display: inline; font-size: 19px; font-weight: 800; line-height: 1.35; }
+.t-area{ margin-top: 4px; font-size: 14px; color: var(--ink-2); overflow-wrap: anywhere; }
+.t-score{ flex-shrink: 0; text-align: right; min-width: 76px; }
+.t-score-num{ display: block; font-size: 24px; font-weight: 800; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.t-score-num small{ font-size: 13px; font-weight: 700; color: var(--ink-3); }
+.t-score .stars{ margin-top: 2px; justify-content: flex-end; }
+.t-score-num.is-none{ font-size: 15px; font-weight: 700; color: var(--ink-2); padding-top: 6px; }
+.stars{ display: inline-flex; gap: 1px; align-items: center; }
+.stars svg{ width: 13px; height: 13px; }
+.stars .on{ color: var(--amber); }
+.stars .off{ color: var(--line-strong); }
+.votes{ display: block; font-size: 13px; color: var(--ink-3); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.badges{ display: flex; flex-wrap: wrap; gap: 6px; }
+.badge{
+  display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 2px 8px;
+  border-radius: 8px; background: var(--surface-2); color: var(--ink-2); font-size: 13px; font-weight: 600; line-height: 1.3;
+}
+.badge svg{ width: 14px; height: 14px; flex-shrink: 0; }
+.badge-on{ background: var(--mint-tint); color: var(--mint-deep); }
+.badge-off{ background: var(--surface-2); color: var(--ink-3); text-decoration: line-through; }
+.badge-time{ background: var(--blue-tint); color: var(--blue-deep); }
+.badge-open24{ background: var(--amber-tint); color: var(--amber-deep); }
+.t-meta{ display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.t-meta strong{ color: var(--ink); font-weight: 800; }
+.t-actions{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+.t-actions .btn-sm{ flex: 1 1 auto; }
+.t-actions .fav-btn{ flex: 0 0 auto; min-width: 44px; }
+.fav-btn{ display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-2); font-size: 14px; font-weight: 700; transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 140ms var(--ease-out); }
+.fav-btn:active{ transform: scale(.97); }
+.fav-btn svg{ width: 18px; height: 18px; }
+.fav-btn[aria-pressed="true"]{ background: var(--amber-tint); border-color: var(--amber); color: var(--amber-deep); }
+.fav-btn[aria-pressed="true"] svg{ fill: currentColor; }
+.review-panel{ background: var(--surface-2); border-radius: var(--r-md); padding: 12px; }
+.review-form{ display: flex; flex-direction: column; gap: 8px; }
+.review-form .field-label{ font-size: 14px; font-weight: 700; color: var(--ink); }
+.star-pick{ display: inline-flex; gap: 4px; }
+.star-pick label{
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--surface);
+  color: var(--ink-3); cursor: pointer;
+}
+.star-pick input{ position: absolute; opacity: 0; width: 1px; height: 1px; }
+.star-pick label svg{ width: 22px; height: 22px; }
+.star-pick label.is-on{ color: var(--amber); border-color: var(--amber); background: var(--amber-tint); }
+.star-pick label:focus-within{ outline: 3px solid var(--focus); outline-offset: 2px; }
+textarea, input[type="text"], input[type="url"], input[type="search"]{
+  width: 100%; min-height: 46px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line-input);
+  background: var(--surface); color: var(--ink); font-size: 16px; line-height: 1.5;
+}
+textarea{ min-height: 84px; resize: vertical; }
+input::placeholder, textarea::placeholder{ color: #5D6B7C; opacity: 1; }
+.review-list{ display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.review-item{ font-size: 14px; color: var(--ink-2); line-height: 1.5; overflow-wrap: anywhere; }
+.review-item strong{ color: var(--ink); }
+.review-empty{ font-size: 14px; color: var(--ink-3); }
+
+/* 스폰서·광고 */
+.ad-label{
+  display: inline-flex; align-items: center; min-height: 22px; padding: 1px 7px; border-radius: 6px;
+  background: var(--surface-3); color: var(--blue-deep); font-size: 12px; font-weight: 800; letter-spacing: 0;
+}
+.sponsor-card{
+  display: flex; flex-direction: column; gap: 8px;
+  background: var(--surface); border: 1px dashed var(--line-strong); border-radius: var(--r-lg); padding: 16px; min-width: 0;
+}
+.sponsor-head{ display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sponsor-src{ font-size: 13px; color: var(--ink-3); font-weight: 600; }
+.sponsor-title{ font-size: 17px; font-weight: 800; line-height: 1.4; }
+.sponsor-desc{ font-size: 15px; color: var(--ink-2); line-height: 1.55; }
+.sponsor-actions{ display: flex; flex-wrap: wrap; gap: 8px; }
+.ad-slot{
+  background: var(--surface); border: 1px dashed var(--line-strong); border-radius: var(--r-lg); padding: 16px; margin-bottom: 16px;
+}
+.ad-slot-inner{ display: flex; flex-direction: column; gap: 6px; margin-top: 8px; min-height: 72px; justify-content: center; }
+.ad-demo-title{ font-size: 16px; font-weight: 800; }
+.ad-demo-desc{ font-size: 14px; color: var(--ink-2); line-height: 1.55; }
+.ad-slot .adsbygoogle{ display: block; min-height: 90px; }
+.ad-active-note{ font-size: 13px; color: var(--mint-deep); font-weight: 600; }
+
+/* ── 지도 탭 ─────────────────────────────── */
+.map-tools{ display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.map-range{ display: inline-flex; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; padding: 3px; gap: 2px; }
+.map-stage{
+  position: relative; width: 100%; height: 360px; overflow: hidden;
+  background: #E8F4FB; border: 1px solid var(--line); border-radius: var(--r-lg);
+}
+.map-svg{ position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.map-pin{
+  position: absolute; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; background: transparent;
+  transform: translate(-50%, -50%); display: grid; place-items: center; z-index: 2;
+  transition: transform 140ms var(--ease-out);
+}
+.map-pin:active{ transform: translate(-50%, -50%) scale(.92); }
+.pin-dot{
+  display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 30px; padding: 0 6px;
+  border-radius: 999px; background: var(--surface); border: 2px solid var(--blue-strong); color: var(--blue-deep);
+  font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1;
+}
+.map-pin[aria-pressed="true"]{ z-index: 3; }
+.map-pin[aria-pressed="true"] .pin-dot{ background: var(--blue-strong); border-color: #fff; color: #fff; }
+.map-pin.is-unrated .pin-dot{ border-color: var(--mint); color: var(--mint-deep); }
+.map-pin.is-unrated[aria-pressed="true"] .pin-dot{ background: var(--mint-strong); color: #fff; }
+.map-center{ position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1; pointer-events: none; text-align: center; }
+.map-center-dot{ display: block; width: 12px; height: 12px; margin: 0 auto; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px rgba(15, 23, 42, .12); }
+.map-center-label{ display: inline-block; margin-top: 3px; padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, .85); font-size: 12px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.map-legend{ display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; font-size: 13px; color: var(--ink-2); }
+.map-legend span{ display: inline-flex; align-items: center; gap: 5px; }
+.legend-dot{ display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--blue-strong); background: #fff; }
+.legend-dot.mint{ border-color: var(--mint); }
+.map-card{
+  margin-top: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.map-card-empty{ font-size: 15px; color: var(--ink-2); }
+
+/* ── 제보·즐겨찾기 탭 ───────────────────── */
+.stack{ display: flex; flex-direction: column; gap: 14px; }
+.block{ background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px; min-width: 0; }
+.block-head{ display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.block-head h3{ font-size: 19px; font-weight: 800; }
+.count-note{ font-size: 13px; color: var(--ink-3); font-weight: 600; font-variant-numeric: tabular-nums; }
+.fav-item, .report-item{
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line);
+}
+.fav-item:first-child, .report-item:first-child{ border-top: 0; padding-top: 0; }
+.fav-main{ min-width: 0; }
+.fav-name{ font-size: 16px; font-weight: 800; }
+.fav-meta{ font-size: 13px; color: var(--ink-2); margin-top: 2px; overflow-wrap: anywhere; }
+.fav-actions{ display: flex; gap: 6px; flex-shrink: 0; }
+.empty-box{ display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding: 12px; border-radius: var(--r-md); background: var(--surface-2); font-size: 15px; color: var(--ink-2); }
+.form-grid{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.field{ display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field-label{ font-size: 14px; font-weight: 700; color: var(--ink); }
+.field-hint{ font-size: 13px; color: var(--ink-3); }
+.req{ color: var(--red); font-weight: 800; }
+.check-grid{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.check{
+  display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 12px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--surface-2); font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.check input{ width: 22px; height: 22px; margin: 0; flex-shrink: 0; accent-color: var(--blue-strong); }
+.check:has(input:checked){ border-color: var(--blue); background: var(--blue-tint); color: var(--blue-deep); }
+.form-msg{ font-size: 14px; font-weight: 600; color: var(--red-deep); min-height: 20px; }
+.form-msg.is-ok{ color: var(--mint-deep); }
+.data-actions{ display: flex; flex-wrap: wrap; gap: 8px; }
+.confirm-box{ display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: var(--r-md); background: var(--red-tint); color: var(--red-deep); font-size: 15px; font-weight: 600; }
+.confirm-row{ display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ── 가이드·근거 탭 ─────────────────────── */
+.guide-block{ background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px; }
+.guide-block + .guide-block{ margin-top: 14px; }
+.guide-block .sub-title:first-child{ margin-top: 0; }
+.guide-list{ display: flex; flex-direction: column; gap: 10px; }
+.guide-item{ padding-top: 10px; border-top: 1px solid var(--line); }
+.guide-item:first-child{ border-top: 0; padding-top: 0; }
+.guide-item h4{ font-size: 16px; font-weight: 800; line-height: 1.4; }
+.guide-item p{ margin-top: 4px; font-size: 15px; color: var(--ink-2); line-height: 1.6; max-width: 72ch; }
+.guide-item a{ color: var(--blue-deep); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.tag-row{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tag{ display: inline-flex; align-items: center; min-height: 26px; padding: 2px 8px; border-radius: 8px; background: var(--surface-2); color: var(--ink-2); font-size: 13px; font-weight: 700; }
+.tag-blue{ background: var(--blue-tint); color: var(--blue-deep); }
+.tag-mint{ background: var(--mint-tint); color: var(--mint-deep); }
+.steps-list{ counter-reset: step; display: flex; flex-direction: column; gap: 10px; }
+.steps-list li{ position: relative; padding-left: 34px; font-size: 15px; color: var(--ink-2); line-height: 1.6; }
+.steps-list li::before{
+  counter-increment: step; content: counter(step); position: absolute; left: 0; top: 1px;
+  width: 24px; height: 24px; border-radius: 50%; background: var(--blue-tint); color: var(--blue-deep);
+  display: grid; place-items: center; font-size: 13px; font-weight: 800;
+}
+.steps-list li strong{ color: var(--ink); font-weight: 800; }
+.compare-table-wrap{ overflow-x: auto; margin-top: 8px; }
+.compare-table{ width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px; }
+.compare-table th, .compare-table td{ text-align: left; vertical-align: top; padding: 10px 10px; border-bottom: 1px solid var(--line); line-height: 1.5; }
+.compare-table th{ font-weight: 800; color: var(--ink); background: var(--surface-2); white-space: nowrap; }
+.compare-table td{ color: var(--ink-2); }
+.compare-table td strong{ color: var(--ink); }
+.compare-table .row-us td{ background: var(--blue-tint); color: var(--blue-deep); }
+.compare-table .row-us td strong{ color: var(--blue-deep); }
+.checklist-note{ display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.checklist-note li{ position: relative; padding-left: 20px; font-size: 15px; color: var(--ink-2); line-height: 1.6; }
+.checklist-note li::before{ content: ""; position: absolute; left: 2px; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+.ads-form{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 10px; }
+.ads-note{ margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); font-size: 14px; color: var(--ink-2); line-height: 1.55; }
+.ads-note strong{ color: var(--ink); }
+.ads-status{ font-size: 14px; font-weight: 600; color: var(--mint-deep); min-height: 20px; }
+.ads-status.is-error{ color: var(--red-deep); }
+
+/* ── 푸터 ───────────────────────────────── */
+.site-foot{ margin-top: 28px; padding: 16px 2px 4px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 13px; color: var(--ink-3); }
+.site-foot a{ color: var(--blue-deep); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; }
+
+/* ── 하단 탭 바(모바일) ─────────────────── */
+.tabbar{
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--surface); border-top: 1px solid var(--line);
+  padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+}
+.tabbar .tab-btn{
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 58px; padding: 4px 2px; border: 0; border-radius: 12px; background: transparent; color: var(--ink-3);
+  font-size: 12px; font-weight: 700; line-height: 1.2; white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+.tabbar .tab-btn svg{ width: 22px; height: 22px; flex-shrink: 0; }
+.tabbar .tab-btn[aria-selected="true"]{ color: var(--blue-deep); background: var(--blue-tint); }
+.tabbar .tab-btn .tab-count{ display: inline-block; min-width: 18px; padding: 0 4px; border-radius: 999px; background: var(--blue-strong); color: #fff; font-size: 11px; line-height: 18px; margin-left: 2px; vertical-align: 1px; }
+
+/* ── 토스트 ─────────────────────────────── */
+.toast{
+  position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translate(-50%, 12px);
+  z-index: 70; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 999px;
+  background: var(--ink); color: #fff; font-size: 15px; font-weight: 700; line-height: 1.4;
+  box-shadow: var(--shadow); opacity: 0; pointer-events: none;
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+.toast.is-show{ opacity: 1; transform: translate(-50%, 0); }
+
+/* ── 시니어 큰 글씨 모드 ─────────────────── */
+body.senior{ font-size: 18px; }
+body.senior .panel-title{ font-size: 28px; }
+body.senior .sec-title{ font-size: 24px; }
+body.senior .t-name{ font-size: 23px; }
+body.senior .t-area{ font-size: 17px; }
+body.senior .t-score-num{ font-size: 30px; }
+body.senior .t-score-num small{ font-size: 15px; }
+body.senior .badge{ font-size: 15px; min-height: 32px; }
+body.senior .t-meta{ font-size: 16px; }
+body.senior .votes, body.senior .small, body.senior .field-hint, body.senior .fav-meta, body.senior .count-note{ font-size: 15px; }
+body.senior .chip, body.senior .preset-btn, body.senior .sort-btn{ font-size: 17px; min-height: 50px; }
+body.senior .btn, body.senior .btn-sm, body.senior .fav-btn{ font-size: 17px; min-height: 50px; }
+body.senior .panel-lead, body.senior .body-copy, body.senior .guide-item p, body.senior .sponsor-desc{ font-size: 17px; }
+body.senior .tabbar .tab-btn{ font-size: 14px; }
+body.senior .tabbar .tab-btn svg{ width: 24px; height: 24px; }
+body.senior .badges{ gap: 8px; }
+
+/* ── 반응형 ─────────────────────────────── */
+@media (min-width: 600px){
+  .brand-title small{ display: inline; }
+  .form-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .check-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ads-form{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ads-form .field-full{ grid-column: 1 / -1; }
+  .map-stage{ height: 440px; }
+  main{ padding-left: 24px; padding-right: 24px; }
+  .appbar-in{ padding-left: 24px; padding-right: 24px; }
+  .icon-btn .btn-word{ display: inline; }
+}
+@media (min-width: 768px){
+  .map-stage{ height: 500px; }
+  .preset-btn{ flex: 1 1 0; }
+  .t-actions .btn-sm{ flex: 0 1 auto; }
+}
+@media (min-width: 1024px){
+  .topnav{ display: flex; }
+  .tabbar{ display: none; }
+  .appbar-tools{ margin-left: 0; }
+  .intro-link{ display: inline-flex; }
+  main{ padding: 24px 24px 40px; }
+  .list-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .panel-title{ font-size: 28px; }
+  .map-stage{ height: 480px; }
+  .toast{ bottom: 32px; }
+  .guide-layout{ display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 16px; align-items: start; }
+}
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{ scroll-behavior: auto !important; }
+  .toast{ transition: opacity 120ms linear; transform: translate(-50%, 0); }
+  .btn:active, .icon-btn:active, .preset-btn:active, .fav-btn:active, .map-pin:active{ transform: none; }
+  .map-pin:active{ transform: translate(-50%, -50%); }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="appbar">
+  <div class="appbar-in">
+    <a class="brand" href="#around" id="brand-home" aria-label="CleanLoo 깨끗한 화장실 랭킹 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14"/><path d="M6 3v7a4 4 0 0 0 4 4h4a4 4 0 0 0 4-4V3"/><path d="M9 21h6"/><path d="M12 14v7"/><path d="M9 7h.01"/><path d="M15 7h.01"/></svg>
+      </span>
+      <h1 class="brand-title">CleanLoo <small>깨끗한 화장실 랭킹</small></h1>
+    </a>
+    <nav class="topnav" role="tablist" aria-label="앱 탭">
+      <button type="button" class="tab-btn" role="tab" id="tabbtn-around" data-tab="around" aria-selected="true" aria-controls="panel-around">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+        주변·랭킹
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tabbtn-map" data-tab="map" aria-selected="false" aria-controls="panel-map" tabindex="-1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+        지도
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tabbtn-report" data-tab="report" aria-selected="false" aria-controls="panel-report" tabindex="-1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        제보·즐겨찾기
+      </button>
+      <button type="button" class="tab-btn" role="tab" id="tabbtn-guide" data-tab="guide" aria-selected="false" aria-controls="panel-guide" tabindex="-1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        가이드·근거
+      </button>
+    </nav>
+    <div class="appbar-tools">
+      <button type="button" class="icon-btn" id="senior-toggle" aria-pressed="false" aria-label="시니어 큰 글씨 모드 켜기">
+        <span class="ga-mark" aria-hidden="true">가+</span>
+        <span class="btn-word">큰 글씨</span>
+      </button>
+      <a class="intro-link" href="./intro.html">소개</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ══ 1. 주변·랭킹 ═══════════════════════════ -->
+  <section class="panel" id="panel-around" role="tabpanel" aria-labelledby="tabbtn-around">
+    <div class="panel-head">
+      <h2 class="panel-title">내 주변, 가장 깨끗한 화장실</h2>
+      <p class="panel-lead">지역을 고르거나 내 위치로 찾아 청결 별점과 거리순으로 비교하세요. 카카오맵·네이버지도 길찾기, 시설 필터, 리뷰·즐겨찾기까지 한 화면에 있습니다.</p>
+    </div>
+
+    <div class="region-block">
+      <div class="region-row" id="preset-row" role="group" aria-label="지역 프리셋"></div>
+      <div class="region-current" id="region-current" aria-live="polite"></div>
+      <div class="loc-row">
+        <button type="button" class="btn btn-primary" id="geo-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>
+          내 위치 주변 실시간 검색
+        </button>
+        <button type="button" class="btn btn-quiet" id="live-retry-btn" hidden>실시간 다시 조회</button>
+      </div>
+      <div class="status-banner" id="search-status" hidden role="status"></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="sort-group" role="group" aria-label="정렬 기준">
+        <button type="button" class="sort-btn" data-sort="rating" aria-pressed="true">청결도순</button>
+        <button type="button" class="sort-btn" data-sort="distance" aria-pressed="false">거리순</button>
+      </div>
+      <span class="result-line" id="result-line"></span>
+    </div>
+    <div class="chips" id="filter-chips" role="group" aria-label="시설 필터"></div>
+
+    <div class="list-head">
+      <h3 id="list-title">청결 랭킹</h3>
+      <span class="small" id="list-note">초기 시드 별점 · 리뷰 반영</span>
+    </div>
+    <div class="list-grid" id="rank-list"></div>
+    <div class="empty-box" id="rank-empty" hidden>
+      <p id="rank-empty-text">조건에 맞는 화장실이 없어요.</p>
+      <button type="button" class="btn btn-quiet btn-sm" id="reset-filter-btn">필터 모두 보기</button>
+    </div>
+    <p class="small" style="margin-top: 12px;">청결 별점은 내장 초기 시드(예시) 값이며 방문자가 남긴 리뷰·별점이 더해져 평균이 갱신됩니다. 시설 정보는 OpenStreetMap과 공공데이터포털 공개 항목을 참고했습니다.</p>
+  </section>
+
+  <!-- ══ 2. 지도 ═══════════════════════════════ -->
+  <section class="panel" id="panel-map" role="tabpanel" aria-labelledby="tabbtn-map" hidden>
+    <div class="panel-head">
+      <h2 class="panel-title">지도에서 한눈에</h2>
+      <p class="panel-lead">현재 목록과 필터를 그대로 지도에 배치했습니다. 거리 원 안의 핀을 누르면 아래 카드에서 별점·시설·길찾기를 확인할 수 있어요.</p>
+    </div>
+    <div class="map-tools">
+      <div class="map-range" role="group" aria-label="지도 표시 반경">
+        <button type="button" class="sort-btn" data-range="0.5" aria-pressed="false">500m</button>
+        <button type="button" class="sort-btn" data-range="1" aria-pressed="true">1km</button>
+        <button type="button" class="sort-btn" data-range="2" aria-pressed="false">2km</button>
+        <button type="button" class="sort-btn" data-range="5" aria-pressed="false">5km</button>
+      </div>
+      <span class="small" id="map-region-label" style="flex: 1 1 160px;"></span>
+      <a class="btn btn-quiet btn-sm" id="map-open-kakao" href="https://map.kakao.com/" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14 21 3"/></svg>
+        지도 앱에서 열기
+      </a>
+    </div>
+    <div class="map-stage" id="map-stage">
+      <svg class="map-svg" id="map-svg" aria-hidden="true"></svg>
+      <div class="map-center" aria-hidden="true"><span class="map-center-dot"></span><span class="map-center-label">기준</span></div>
+      <div id="map-pins"></div>
+      <span class="small" id="map-empty-note" style="position:absolute; left:50%; top:12px; transform:translateX(-50%); background:rgba(255,255,255,.9); padding:4px 10px; border-radius:8px; white-space:nowrap;" hidden>이 반경에는 화장실이 없어요. 반경을 넓혀 보세요.</span>
+    </div>
+    <div class="map-legend">
+      <span><i class="legend-dot" aria-hidden="true"></i>별점 있음(청결 순위)</span>
+      <span><i class="legend-dot mint" aria-hidden="true"></i>미평가(OSM 실시간)</span>
+      <span>숫자는 목록 순위</span>
+    </div>
+    <div class="map-card" id="map-card" aria-live="polite"></div>
+  </section>
+
+  <!-- ══ 3. 제보·즐겨찾기 ═══════════════════════ -->
+  <section class="panel" id="panel-report" role="tabpanel" aria-labelledby="tabbtn-report" hidden>
+    <div class="panel-head">
+      <h2 class="panel-title">제보·즐겨찾기</h2>
+      <p class="panel-lead">자주 가는 화장실을 저장해 두고, 새로 발견한 깨끗한 화장실은 시설·청결 체크리스트와 함께 제보하세요. 모든 내용은 이 기기에만 저장됩니다.</p>
+    </div>
+
+    <div class="stack">
+      <div class="block" id="fav-block">
+        <div class="block-head">
+          <h3>즐겨찾기한 화장실</h3>
+          <span class="count-note" id="fav-count">0곳</span>
+        </div>
+        <div id="fav-list"></div>
+      </div>
+
+      <div class="block" id="add-block">
+        <div class="block-head">
+          <h3>새 깨끗한 화장실 제보</h3>
+          <span class="count-note">이 기기에 저장</span>
+        </div>
+        <form id="add-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label class="field-label" for="add-name">화장실 이름 <span class="req" aria-hidden="true">*</span></label>
+              <input type="text" id="add-name" name="name" maxlength="40" placeholder="예: 산본중앙공원 남쪽 화장실" autocomplete="off" required aria-describedby="add-msg">
+            </div>
+            <div class="field">
+              <label class="field-label" for="add-area">위치 힌트</label>
+              <input type="text" id="add-area" name="area" maxlength="60" placeholder="예: 산본동, 공원 주차장 옆" autocomplete="off">
+            </div>
+          </div>
+          <div class="field" style="margin-top: 14px;">
+            <span class="field-label" id="add-stars-label">청결 별점 <span class="req" aria-hidden="true">*</span></span>
+            <div class="star-pick" id="add-stars" role="radiogroup" aria-labelledby="add-stars-label"></div>
+          </div>
+          <div class="field" style="margin-top: 14px;">
+            <span class="field-label" id="add-check-label">현장 체크리스트 <span class="field-hint">(논문 Swayne et al. 2023 · Kuhlmann et al. 2025 항목 적용)</span></span>
+            <div class="check-grid" role="group" aria-labelledby="add-check-label">
+              <label class="check"><input type="checkbox" id="chk-clean" name="chkClean"> 변기·세면대가 깨끗해요</label>
+              <label class="check"><input type="checkbox" id="chk-lock" name="chkLock"> 잠금장치·조명이 정상이에요</label>
+              <label class="check"><input type="checkbox" id="chk-supply" name="chkSupply"> 손씻기 용품(비누·휴지)이 있어요</label>
+              <label class="check"><input type="checkbox" id="chk-bidet" name="bidet"> 비데가 있어요</label>
+              <label class="check"><input type="checkbox" id="chk-diaper" name="diaper"> 기저귀교환대가 있어요</label>
+              <label class="check"><input type="checkbox" id="chk-accessible" name="accessible"> 장애인칸이 있어요</label>
+              <label class="check"><input type="checkbox" id="chk-open24" name="open24"> 24시간 개방이에요</label>
+              <label class="check"><input type="checkbox" id="chk-bell" name="bell"> 비상벨이 있어요</label>
+            </div>
+          </div>
+          <div class="field" style="margin-top: 14px;">
+            <label class="field-label" for="add-review">한줄평</label>
+            <textarea id="add-review" name="review" maxlength="140" placeholder="예: 오전에는 늘 깨끗하고 냄새가 없어요. 휴지도 넉넉해요."></textarea>
+          </div>
+          <div class="form-msg" id="add-msg" role="status" aria-live="polite"></div>
+          <button type="submit" class="btn btn-primary btn-block" id="add-submit">제보 저장하기</button>
+        </form>
+        <div style="margin-top: 18px;">
+          <div class="block-head">
+            <h3 style="font-size: 17px;">내가 제보한 화장실</h3>
+            <span class="count-note" id="my-report-count">0곳</span>
+          </div>
+          <div id="my-report-list"></div>
+        </div>
+      </div>
+
+      <div class="block" id="data-block">
+        <div class="block-head">
+          <h3>내 데이터 백업·정리</h3>
+          <span class="count-note">JSON · 이 기기 저장</span>
+        </div>
+        <p class="small" style="margin-bottom: 10px;">즐겨찾기·리뷰·제보·큰 글씨 설정·광고 설정을 JSON 파일로 내보내거나 다시 불러올 수 있어요.</p>
+        <div class="data-actions">
+          <button type="button" class="btn btn-quiet btn-sm" id="export-btn">JSON 내보내기</button>
+          <button type="button" class="btn btn-quiet btn-sm" id="import-btn">JSON 불러오기</button>
+          <input type="file" id="import-file" accept="application/json,.json" hidden aria-label="백업 JSON 파일 고르기">
+          <button type="button" class="btn btn-danger btn-sm" id="reset-btn">전체 초기화</button>
+        </div>
+        <div class="confirm-box" id="reset-confirm" hidden style="margin-top: 10px;">
+          <span>이 기기에 저장한 즐겨찾기·리뷰·제보·광고 설정을 모두 지울까요? 되돌릴 수 없어요.</span>
+          <div class="confirm-row">
+            <button type="button" class="btn btn-danger btn-sm" id="reset-yes">초기화하기</button>
+            <button type="button" class="btn btn-quiet btn-sm" id="reset-no">취소</button>
+          </div>
+        </div>
+        <div class="form-msg" id="data-msg" role="status" aria-live="polite" style="margin-top: 8px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 4. 가이드·근거 ═════════════════════════ -->
+  <section class="panel" id="panel-guide" role="tabpanel" aria-labelledby="tabbtn-guide" hidden>
+    <div class="panel-head">
+      <h2 class="panel-title">가이드·근거</h2>
+      <p class="panel-lead">CleanLoo가 쓰는 데이터, 평가 기준, 참고한 오픈소스·논문·해외 사례와 광고·수익 구조를 정리했습니다.</p>
+    </div>
+
+    <section class="ad-slot" id="adsense-section" aria-labelledby="adsense-title">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <span class="ad-label" id="adsense-title">광고</span>
+        <span class="small" id="adsense-state">기본 데모 배너 · 외부 요청 없음</span>
+      </div>
+      <div class="ad-slot-inner" id="adsense-slot"></div>
+    </section>
+
+    <div class="guide-block">
+      <h3 class="sub-title">이렇게 씁니다</h3>
+      <ol class="steps-list">
+        <li><strong>지역 프리셋 4곳</strong> 중 하나를 고르거나 <strong>내 위치 주변 실시간 검색</strong>을 누르세요. 내 위치 검색은 브라우저 Geolocation과 OpenStreetMap Overpass API를 씁니다.</li>
+        <li><strong>청결도순·거리순</strong>으로 정렬하고, 비데·기저귀교환대·장애인칸·24시간 개방 등 6가지 필터로 좁혀 보세요.</li>
+        <li>카드의 <strong>카카오맵·네이버지도</strong> 버튼으로 바로 길찾기하고, 다녀온 뒤에는 <strong>별점과 한줄평</strong>을 남깁니다.</li>
+        <li>자주 가는 곳은 <strong>즐겨찾기</strong>에 담고, 새로 발견한 화장실은 <strong>제보·즐겨찾기</strong> 탭에서 체크리스트와 함께 등록하세요.</li>
+      </ol>
+    </div>
+
+    <div class="guide-block">
+      <h3 class="sub-title">데이터 출처</h3>
+      <div class="guide-list">
+        <div class="guide-item">
+          <h4>공공데이터포털 전국공중화장실표준데이터 (데이터셋 15012892)</h4>
+          <p>전국 지자체가 관리하는 공중화장실의 개방시간, 장애인용 화장실·기저귀교환대 유무, 유료 여부 등 공개 항목을 참고했습니다. <a href="https://www.data.go.kr/data/15012892/standard.do" target="_blank" rel="noopener">data.go.kr에서 보기</a></p>
+          <div class="tag-row"><span class="tag tag-blue">개방시간</span><span class="tag tag-blue">장애인칸</span><span class="tag tag-blue">기저귀교환대</span><span class="tag tag-blue">유료 여부</span></div>
+        </div>
+        <div class="guide-item">
+          <h4>OpenStreetMap Overpass API (amenity=toilets)</h4>
+          <p>내 위치 반경 화장실을 실시간으로 불러올 때 쓰는 무료 개방 지도 데이터입니다. OSM에서 확인되지 않은 칸은 '미평가'로 표시하고, 조회가 안 되면 내장 정선 DB로 대신 보여 드립니다. <a href="https://overpass-api.de/" target="_blank" rel="noopener">overpass-api.de</a></p>
+        </div>
+        <div class="guide-item">
+          <h4>내장 정선 DB와 청결 별점에 대해</h4>
+          <p>지역 프리셋의 좌표·시설 정보는 OSM 실측 포인트와 공개 데이터를 참고해 정선한 것입니다. 청결 별점은 아직 공식 실측 통계가 아니라 <strong>내장 초기 시드(예시) 값</strong>이며, 이 기기에서 남긴 별점·리뷰가 평균에 더해집니다. 실제 서비스로 키울 때는 사용자 제보가 쌓이는 순서로 점수를 갱신하는 구조입니다.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-block">
+      <h3 class="sub-title">참고 오픈소스 5곳</h3>
+      <div class="guide-list">
+        <div class="guide-item">
+          <h4><a href="https://github.com/yuneunmi814-cmyk/oh-my-toilet" target="_blank" rel="noopener">yuneunmi814-cmyk/oh-my-toilet</a></h4>
+          <p>한국 전국공중화장실표준데이터와 OSM을 병합한 공중화장실 지도. 시니어 큰 글씨 모드와 카카오맵 연동, 청결 제보 구조를 참고했습니다.</p>
+          <div class="tag-row"><span class="tag">전국 표준데이터+OSM</span><span class="tag">시니어 큰 글씨</span><span class="tag">카카오맵</span></div>
+        </div>
+        <div class="guide-item">
+          <h4><a href="https://github.com/mineco-de/Loocator" target="_blank" rel="noopener">mineco-de/Loocator</a></h4>
+          <p>MIT 라이선스 PWA. 휠체어·기저귀교환대 필터와 커뮤니티 청결 투표, 카르마 포인트 시스템이 특징입니다. 시설 필터 칩과 리뷰·별점 구조에 반영했습니다.</p>
+          <div class="tag-row"><span class="tag">MIT</span><span class="tag">PWA</span><span class="tag">청결 투표</span><span class="tag">카르마</span></div>
+        </div>
+        <div class="guide-item">
+          <h4><a href="https://github.com/public-convenience-ltd/toiletmap" target="_blank" rel="noopener">public-convenience-ltd/toiletmap</a></h4>
+          <p>MIT 라이선스 영국 공중화장실 지도. 14,000곳 이상의 공공 오픈데이터를 다루고 스폰서 지원 모델을 함께 설계했습니다. 무료 랭킹과 제휴·스폰서 슬롯 구조의 근거로 참고했습니다.</p>
+          <div class="tag-row"><span class="tag">MIT</span><span class="tag">영국 14,000+</span><span class="tag">스폰서 모델</span></div>
+        </div>
+        <div class="guide-item">
+          <h4><a href="https://github.com/woheller69/lavatories" target="_blank" rel="noopener">woheller69/lavatories</a></h4>
+          <p>GPLv3 안드로이드 앱. Overpass API로 현재 위치 주변 화장실을 불러오는 방식을 참고해 '내 위치 주변 실시간 검색'과 폴백 로직을 만들었습니다.</p>
+          <div class="tag-row"><span class="tag">GPLv3</span><span class="tag">Overpass API</span><span class="tag">현재 위치</span></div>
+        </div>
+        <div class="guide-item">
+          <h4><a href="https://github.com/Gantal01/Toilet-finder" target="_blank" rel="noopener">Gantal01/Toilet-finder</a></h4>
+          <p>무료 화장실과 휠체어 접근 필터, 사용자 리뷰·수정 제안 기능을 참고했습니다.</p>
+          <div class="tag-row"><span class="tag">무료·휠체어 필터</span><span class="tag">리뷰·수정 제안</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-block">
+      <h3 class="sub-title">청결·접근성 평가의 논문 근거</h3>
+      <div class="guide-list">
+        <div class="guide-item">
+          <h4>Swayne et al. (2023), Developing evidence for building sanitation justice</h4>
+          <p>공간 데이터베이스, 현장 평가(운영시간, ADA 장애인 접근성, 기저귀교환대, 위생용품, 손씻기, 잠금장치), 사용자 경험을 삼각검증하는 모델을 제시했습니다. CleanLoo의 제보 체크리스트(변기·세면대 청결, 잠금장치·조명, 비누·휴지, 비데, 기저귀교환대, 장애인칸, 24시간 개방)와 시설 배지에 직접 반영했습니다.<br><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10343041/" target="_blank" rel="noopener">PMC10343041 보기</a></p>
+        </div>
+        <div class="guide-item">
+          <h4>Kuhlmann et al. (2025), Availability, accessibility, and functionality of public restrooms</h4>
+          <p>UNICEF 기준의 단계별 청결도와 기능성(물내림, 잠금, 손잡이, 조명) 평가 틀을 제시했습니다. 청결 별점(5점 만점)과 현장 체크리스트의 '잠금장치·조명 정상' 항목에 반영했습니다.<br><a href="https://doi.org/10.1016/j.healthplace.2025.103584" target="_blank" rel="noopener">doi.org/10.1016/j.healthplace.2025.103584</a></p>
+        </div>
+        <div class="guide-item">
+          <h4>Bichard &amp; Ramster (2012), Improving public services through open data: public toilets</h4>
+          <p>공공 오픈데이터 기반 화장실 지도가 시니어와 의료적 니즈가 있는 사람의 외출 접근성을 어떻게 개선하는지 분석했습니다. 시니어 큰 글씨 모드와 개방시간·장애인칸 정보를 앞세운 설계에 반영했습니다.<br><a href="https://doi.org/10.1680/muen.12.00017" target="_blank" rel="noopener">doi.org/10.1680/muen.12.00017</a></p>
+        </div>
+        <div class="guide-item">
+          <h4>Bihade et al. (2025), Where is My Loo? - Location-Based Sanitation Assistance Application</h4>
+          <p>위치 기반으로 주변 화장실의 청결도·접근성을 평가해 안내하는 앱 구조를 제시했습니다. 주변 검색·랭킹·리뷰 흐름에 참고했습니다.<br><a href="https://doi.org/10.55041/ijsrem53603" target="_blank" rel="noopener">doi.org/10.55041/ijsrem53603</a></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-block">
+      <h3 class="sub-title">해외 사업체와 비교</h3>
+      <p class="body-copy">유료 화장실 중개 모델은 미국·영국에서 먼저 시도됐습니다. CleanLoo는 한국의 무료 개방 화장실이 많은 현실에 맞춰 무료 랭킹 + 광고·제휴 모델을 택했습니다.</p>
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead>
+            <tr><th scope="col">서비스</th><th scope="col">지역</th><th scope="col">모델</th><th scope="col">수익 구조</th><th scope="col">시사점</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Flush</strong></td>
+              <td>미국</td>
+              <td>카페·식당의 유료 화장실 중개 (최대 $10)</td>
+              <td>유료 입장 중개</td>
+              <td>피해 방지를 위한 평점제를 함께 운영</td>
+            </tr>
+            <tr>
+              <td><strong>Good2Go</strong></td>
+              <td>미국</td>
+              <td>터치리스·QR 유료 화장실, $7M 투자 유치</td>
+              <td>유료 운영</td>
+              <td>경제성 한계로 도어락 기술 쪽으로 피벗</td>
+            </tr>
+            <tr>
+              <td><strong>Looques</strong></td>
+              <td>영국</td>
+              <td>£1~£3 선결제 후 15분 QR 입장</td>
+              <td>호스트 80% 정산 · 플랫폼 20% 수수료</td>
+              <td>3점 미만 업소는 재검수</td>
+            </tr>
+            <tr class="row-us">
+              <td><strong>CleanLoo (한국형)</strong></td>
+              <td>한국</td>
+              <td>무료 공중화장실 청결 랭킹 + 지도·길찾기 + 사용자 제보</td>
+              <td>애드센스 배너 1곳 + 주변 제휴·위생용품 파트너스 슬롯 1곳</td>
+              <td>무료로 넓게 쓰고, 적은 광고 접점으로 수익화</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="guide-block">
+      <h3 class="sub-title">무료 지도와 광고·제휴 수익 모델</h3>
+      <div class="guide-list">
+        <div class="guide-item">
+          <h4>지도 비용 0원 유지</h4>
+          <p>주변 조회는 OpenStreetMap Overpass API(무료), 길찾기는 카카오맵·네이버지도 링크로 넘깁니다. 자체 지도는 Canvas/SVG 없이 가벼운 SVG 거리 원 + 좌표 핀으로 그려 외부 지도 SDK 호출이 없습니다.</p>
+        </div>
+        <div class="guide-item">
+          <h4>광고 접점 2곳만 두기</h4>
+          <p>1) <strong>네이티브 제휴 카드 1곳</strong>: 목록 세 번째 카드 뒤에 '제휴·광고' 라벨을 붙인 위생용품(휴대용 비데·물티슈·손소독제) 또는 주변 카페 파트너 슬롯. 2) <strong>Google AdSense 배너 1곳</strong>: 이 가이드 탭 상단. 기본 상태에서는 외부 광고 스크립트를 불러오지 않고, 광고·수익 설정에 유효한 <code>ca-pub-</code> 게시자 ID와 슬롯 ID를 저장했을 때만 AdSense를 활성화합니다.</p>
+        </div>
+        <div class="guide-item">
+          <h4>제휴 링크</h4>
+          <p>쿠팡 파트너스 등 제휴 URL을 저장하면 목록의 제휴 카드 버튼이 그 링크로 연결되고 <code>rel="sponsored"</code>를 붙입니다. 설정이 비어 있으면 외부로 나가지 않고 설정 패널로 안내합니다.</p>
+        </div>
+        <div class="guide-item">
+          <h4>수익화 신뢰 원칙</h4>
+          <p>광고는 콘텐츠(랭킹·리뷰)를 가리지 않고, 별점이나 순위에 영향을 주지 않습니다. 모든 광고에는 '광고' 또는 '제휴·광고' 라벨을 표시합니다.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-block" id="ads-settings">
+      <h3 class="sub-title">광고·수익 설정</h3>
+      <p class="small">Google AdSense 게시자 ID와 슬롯 ID, 쿠팡 파트너스·제휴 링크를 이 기기에 저장합니다. 비워 두면 기본 데모 배너만 보이고 외부 요청은 없습니다.</p>
+      <form class="ads-form" id="ads-form" novalidate>
+        <div class="field">
+          <label class="field-label" for="ads-pub">AdSense 게시자 ID</label>
+          <input type="text" id="ads-pub" name="publisherId" maxlength="40" placeholder="ca-pub-1234567890123456" autocomplete="off" spellcheck="false" aria-describedby="ads-status">
+          <span class="field-hint">형식: ca-pub- + 숫자 16자리</span>
+        </div>
+        <div class="field">
+          <label class="field-label" for="ads-slot">AdSense 광고 슬롯 ID</label>
+          <input type="text" id="ads-slot" name="slotId" maxlength="20" inputmode="numeric" placeholder="예: 1234567890" autocomplete="off" aria-describedby="ads-status">
+          <span class="field-hint">형식: 숫자 6~12자리</span>
+        </div>
+        <div class="field field-full">
+          <label class="field-label" for="ads-aff">제휴 링크 URL (쿠팡 파트너스 등)</label>
+          <input type="url" id="ads-aff" name="affiliateUrl" maxlength="500" placeholder="https://link.coupang.com/a/..." autocomplete="off" spellcheck="false" aria-describedby="ads-status">
+          <span class="field-hint">목록의 '제휴·광고' 카드 버튼이 이 주소로 연결됩니다.</span>
+        </div>
+        <div class="field-full" style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="submit" class="btn btn-primary btn-sm" id="ads-save">설정 저장</button>
+          <button type="button" class="btn btn-quiet btn-sm" id="ads-reset">광고 설정 초기화</button>
+        </div>
+      </form>
+      <div class="ads-status" id="ads-status" role="status" aria-live="polite" style="margin-top: 8px;"></div>
+      <div class="ads-note">
+        <strong>운영 안내</strong> · 게시자 ID를 저장하면 이 가이드 탭의 배너 자리(<code>#adsense-slot</code>)가 AdSense 광고 단위로 바뀌고 AdSense 스크립트를 그때 불러옵니다. 실제 광고 게재·수익 지급은 Google AdSense 계정 심사·승인 뒤에 시작되며, 승인 전에는 광고가 비어 보일 수 있습니다. 광고 설정은 백업 JSON에도 포함됩니다.
+      </div>
+    </div>
+
+    <p class="small" style="margin-top: 16px;">CleanLoo는 학민님이 직접 만든 무료 웹앱입니다. 시설 정보는 바뀔 수 있으니 방문 전 지도 앱에서 최신 운영 여부를 확인하세요. 시설 정보 오류는 '제보·즐겨찾기' 탭에서 알려 주세요.</p>
+  </section>
+
+  <footer class="site-foot">
+    <span>CleanLoo v1.0 · 2026-12-27</span>
+    <a href="./intro.html">앱 소개 보기</a>
+    <a href="https://hakmin0509.github.io/apps/">다른 앱 모음</a>
+  </footer>
+</main>
+
+<nav class="tabbar" role="tablist" aria-label="앱 탭 (하단)">
+  <button type="button" class="tab-btn" role="tab" data-tab="around" aria-selected="true" aria-controls="panel-around">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/></svg>
+    <span>주변·랭킹</span>
+  </button>
+  <button type="button" class="tab-btn" role="tab" data-tab="map" aria-selected="false" aria-controls="panel-map" tabindex="-1">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+    <span>지도</span>
+  </button>
+  <button type="button" class="tab-btn" role="tab" data-tab="report" aria-selected="false" aria-controls="panel-report" tabindex="-1">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    <span>제보·즐겨찾기</span>
+  </button>
+  <button type="button" class="tab-btn" role="tab" data-tab="guide" aria-selected="false" aria-controls="panel-guide" tabindex="-1">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+    <span>가이드·근거</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* CleanLoo 내장 정선 데이터 — 2026-12-27
+   · 좌표·시설 태그: OpenStreetMap(amenity=toilets) 실측 포인트 + 공공데이터포털 제15012892호
+     「전국공중화장실표준데이터」의 공개 항목(개방시간·장애인칸·기저귀교환대 등)을 참고해 정선했습니다.
+   · 청결 별점(rating)과 투표 수(votes)는 아직 공식 실측 통계가 아니므로, 앱 화면에서
+     "초기 시드 점수(예시)"로 표시하며 사용자 리뷰·별점이 쌓이면 함께 평균에 반영됩니다.
+   · 실시간 조회(OpenStreetMap Overpass API)가 되지 않을 때 이 목록이 폴백으로 쓰입니다. */
+window.CLEANLOO_DATA = {
+  updated: "2026-12-27",
+  regions: [
+    { id: "gunpo", name: "군포·산본역", short: "군포·산본역", desc: "산본역·중앙공원·군포시청 주변", center: { lat: 37.3583, lng: 126.9333 }, zoomKm: 1.3 },
+    { id: "myeongdong", name: "서울 명동·을지로", short: "명동·을지로", desc: "명동역·을지로입구·숭례문 주변", center: { lat: 37.5636, lng: 126.9830 }, zoomKm: 1.3 },
+    { id: "gangnam", name: "서울 강남역·역삼", short: "강남역·역삼", desc: "강남역·역삼역·테헤란로 주변", center: { lat: 37.4979, lng: 127.0276 }, zoomKm: 1.3 },
+    { id: "busan", name: "부산 해운대·서면", short: "해운대·서면", desc: "해운대해수욕장·서면역 주변", center: { lat: 35.1587, lng: 129.1604 }, zoomKm: 1.4 }
+  ],
+  toilets: [
+    /* ── 군포·산본역 ─────────────────────────── */
+    { id: "gp-sanbon-station", name: "산본역 대합실 화장실", region: "gunpo", lat: 37.35847, lng: 126.93546, area: "산본동 · 산본역 대합실", rating: 4.3, votes: 86, bidet: true, diaper: true, stroller: true, bell: true, accessible: true, open24: false, hours: "05:30–24:00", fee: "무료", source: "OSM·역사 안내", note: "전철역 대합실 안, 유모차·기저귀교환대 있음" },
+    { id: "gp-jungang-park", name: "산본중앙공원 화장실", region: "gunpo", lat: 37.36285, lng: 126.93072, area: "산본동 · 산본중앙공원", rating: 4.6, votes: 64, bidet: false, diaper: true, stroller: true, bell: true, accessible: true, open24: false, hours: "05:00–23:00", fee: "무료", source: "OSM·공원 안내", note: "공원 산책로 가운데, 수유·기저귀교환실 별도" },
+    { id: "gp-cityhall", name: "군포시청 민원실 화장실", region: "gunpo", lat: 37.36134, lng: 126.92882, area: "부곡동 · 군포시청 본관", rating: 4.7, votes: 52, bidet: true, diaper: true, stroller: true, bell: true, accessible: true, open24: false, hours: "09:00–18:00", fee: "무료", source: "OSM·시청 안내", note: "1층 민원실 옆, 비데·기저귀교환대 완비" },
+    { id: "gp-library", name: "산본도서관 화장실", region: "gunpo", lat: 37.3582, lng: 126.9310, area: "산본동 · 산본도서관", rating: 4.5, votes: 38, bidet: true, diaper: true, stroller: true, bell: false, accessible: true, open24: false, hours: "09:00–22:00", fee: "무료", source: "공공데이터 참고 정선", note: "자료실 층마다 1곳, 비교적 한산함" },
+    { id: "gp-rodeo", name: "산본로데오거리 공중화장실", region: "gunpo", lat: 37.3603, lng: 126.9357, area: "산본동 · 로데오거리 입구", rating: 3.8, votes: 97, bidet: false, diaper: false, stroller: false, bell: true, accessible: true, open24: false, hours: "07:00–22:00", fee: "무료", source: "공공데이터 참고 정선", note: "유동 인구 많은 상권, 저녁에는 대기 있음" },
+    { id: "gp-munhwa-park", name: "산본공원 야외 화장실", region: "gunpo", lat: 37.36492, lng: 126.93446, area: "산본동 · 산본공원", rating: 4.0, votes: 41, bidet: false, diaper: false, stroller: false, bell: true, accessible: true, open24: true, hours: "24시간 개방", fee: "무료", source: "OSM·공원 안내", note: "운동시설 옆, 밤에도 조명이 켜져 있음" },
+    { id: "gp-neungnae", name: "능내공원 공중화장실", region: "gunpo", lat: 37.36944, lng: 126.94817, area: "산본동 · 능내공원", rating: 3.9, votes: 23, bidet: false, diaper: false, stroller: false, bell: false, accessible: true, open24: true, hours: "24시간 개방", fee: "무료", source: "OSM·공원 안내", note: "공원 입구 주차장 옆" },
+    { id: "gp-suri-station", name: "수리산역 화장실", region: "gunpo", lat: 37.35116, lng: 126.91971, area: "산본동 · 수리산역", rating: 3.5, votes: 19, bidet: false, diaper: false, stroller: false, bell: true, accessible: true, open24: false, hours: "05:30–24:00", fee: "무료", source: "OSM·역사 안내", note: "승강장 위 대합실, 장애인칸 있음" },
+    { id: "gp-geumjeong", name: "금정역 환승 통로 화장실", region: "gunpo", lat: 37.3720, lng: 126.9438, area: "부곡동 · 금정역", rating: 3.6, votes: 73, bidet: false, diaper: true, stroller: false, bell: true, accessible: true, open24: false, hours: "05:00–24:00", fee: "무료", source: "공공데이터 참고 정선", note: "환승 통로 안쪽, 출근 시간대 혼잡" },
+    { id: "gp-dangjeong", name: "산본1동 주민센터 화장실", region: "gunpo", lat: 37.3572, lng: 126.9382, area: "산본동 · 산본1동 주민센터", rating: 4.2, votes: 16, bidet: false, diaper: true, stroller: true, bell: true, accessible: true, open24: false, hours: "09:00–18:00", fee: "무료", source: "공공데이터 참고 정선", note: "1층 로비 오른쪽, 평일 낮에만 개방" },
+
+    /* ── 서울 명동·을지로 ─────────────────────── */
+    { id: "md-sungnyemun", name: "숭례문광장 화장실", region: "myeongdong", lat: 37.55931, lng: 126.97501, area: "중구 · 숭례문광장", rating: 4.4, votes: 142, bidet: false, diaper: false, stroller: false, bell: true, accessible: true, open24: true, hours: "24시간 개방", fee: "무료", source: "OSM 실측", note: "광장 한쪽 지하, 관광객 많아 낮에는 대기" },
+    { id: "md-lotte", name: "롯데백화점 본점 화장실", region: "myeongdong", lat: 37.5650, lng: 126.9820, area: "중구 · 롯데백화점 본점", rating: 4.8, votes: 201, bidet: true, diaper: true, stroller: true, bell: false, accessible: true, open24: false, hours: "10:30–20:00", fee: "무료", source: "공공데이터 참고 정선", note: "본관 층별 화장실, 수유실·유모차 대여 동반" },
+    { id: "md-citizen-hall", name: "서울시청 시민청 화장실", region: "myeongdong", lat: 37.5658, lng: 126.9775, area: "중구 · 서울시청 시민청", rating: 4.6, votes: 88, bidet: true, diaper: true, stroller: true, bell: true, accessible: true, open24: false, hours: "09:00–21:00", fee: "무료", source: "공공데이터 참고 정선", note: "지하 시민청 안내데스크 옆" },
+    { id: "md-noon", name: "명동 눈스퀘어 화장실", region: "myeongdong", lat: 37.56333, lng: 126.98306, area: "중구 · 명동 눈스퀘어", rating: 4.5, votes: 57, bidet: true, diaper: true, stroller: true, bell: false, accessible: true, open24: false, hours: "10:00–22:00", fee: "무료", source: "OSM 실측", note: "쇼핑몰 층별 화장실, 비데 있음" },
+    { id: "md-cathedral", name: "명동성당 화장실", region: "myeongdong", lat: 37.5635, lng: 126.9875, area: "중구 · 명동성당", rating: 4.0, votes: 61, bidet: false, diaper: true, stroller: false, bell: false, accessible: true, open24: false, hours: "08:00–21:00", fee: "무료", source: "공공데이터 참고 정선", note: "성당 마당 안쪽 별관" },
+    { id: "md-station", name: "명동역 대합실 화장실", region: "myeongdong", lat: 37.5606, lng: 126.9862, area: "중구 · 명동역 4호선", rating: 3.7, votes: 94, bidet: false, diaper: true, stroller: false, bell: true, accessible: true, open24: false, hours: "05:30–24:00", fee: "무료", source: "공공데이터 참고 정선", note: "대합실 안, 기저귀교환대 있음" },
+    { id: "md-eulji1", name: "을지로입구역 화장실", region: "myeongdong", lat: 37.5660, lng: 126.9827, area: "중구 · 을지로입구역 2호선", rating: 3.6, votes: 112, bidet: false, diaper: false, stroller: false, bell: true, accessible: true, open24: false, hours: "05:30–24:00", fee: "무료", source: "OSM 실측", note: "지하 대합실, 출퇴근 시간 혼잡" },
+    { id: "md-cheonggye", name: "청계천 광통교 화장실", region: "myeongdong", lat: 37.5695, lng: 126.9824, area: "종로구 · 청계천 광통교", rating: 3.9, votes: 48, bidet: false, diaper: false, stroller: false, bell: true, accessible: true, open24: true, hours: "24시간 개방", fee: "무료", source: "공공데이터 참고 정선", note: "청계천 산책로 옆" },
+    { id: "md-hanok", name: "남산골한옥마을 화장실", region: "myeongdong", lat: 37.55891, lng: 126.99430, area: "중구 · 남산골한옥마을", rating: 4.1, votes: 44, bidet: false, diaper: true, stroller: true, bell: true, accessible: true, open24: false, hours: "09:00–21:00", fee: "무료", source: "OSM 실측", note: "한옥마을 입구 안내소 옆" },
+    { id: "md-seokhojeong", name: "남산공원 석호정 화장실", region: "myeongdong", lat: 37.55461, lng: 126.99988, area: "중구 · 남산공원", rating: 4.2, votes: 27, bidet: false, diaper: false, stroller: false, bell: true, accessible: false, open24: true, hours: "24시간 개방", fee: "무료", source: "OSM 실측", note: "산책로 중간, 계단 조금 있음" },
+    { id: "md-ddp", name: "동대문역사문화공원 화장실", region: "myeongdong", lat: 37.5652, lng: 127.0078, area: "중구 · 동대문역사문화공원", rating: 4.3, votes: 79, bidet: false, diaper: true, stroller: true, bell: true, accessible: true, open24: false, hours: "06:00–23:00", fee: "무료", source: "공공데이터 참고 정선", note: "공원 지하·야외 두 곳" },
+    { id: "md-eulji3", name: "을지로3가역 대합실 화장실", region: "myeongdong", lat: 37.5663, lng: 126.9910, area: "중구 · 을지로3가역", rating: 3.5, votes: 67, bidet: false, diaper: false, stroller: false, bell: true, accessible: true, open24: false, hours: "05:30–24:00", fee: "무료", source: "공공데이터 참고 정선", note: "2·3호선 환승 통로, 퇴근 시간 혼잡" },
+    { id: "md-museum", name: "서울시립미술관 화장실", region: "myeongdong", lat: 37.5647, lng: 126.9740, area: "중구 · 서울시립미술관", rating: 4.4, votes: 35, bidet: true, diaper: true, stroller: true, bell: false, accessible: true, open24: false, hours: "10:00–20:00", fee: "무료", source: "공공데이터 참고 정선", note: "본관 1층, 월요일 휴관" },
+
+    /* ── 서울 강남역·역삼 ─────────────────────── */
+    { id: "gn-underground", name: "강남역 지하쇼핑센터 화장실", region: "gangnam", lat: 37.49860, lng: 127.02719, area: "서초구 · 강남역 지하상가", rating: 4.2, votes: 118, bidet: false, diaper: true, stroller: true, bell: true, accessible: true, open24: false, hours: "10:00–22:00", fee: "무료", source: "OSM 실측", note: "지하상가 중앙 안내소 옆" },
+    { id: "gn-station", name: "강남역 2호선 대합실 화장실", region: "gangnam", lat: 37.49767, lng: 127.02810, area: "강남구 · 강남역 2호선", rating: 3.5, votes: 156, bidet: false, diaper: false, stroller: false, bell: true, accessible: true, open24: false, hours: "05:30–24:00", fee: "무료", source: "OSM 실측", note: "환승 통로, 대기 줄이 긴 편" },
+    { id: "gn-yeoksam-park", name: "역삼문화공원화장실", region: "gangnam", lat: 37.50250, lng: 127.03041, area: "강남구 · 역삼문화공원", rating: 4.4, votes: 63, bidet: false, diaper: true, stroller: true, bell: true, accessible: true, open24: true, hours: "24시간 개방", fee: "무료", source: "OSM 실측", note: "공원 안 단독 건물, 장애인칸 넓음" },
+    { id: "gn-gs-tower", name: "GS타워 화장실", region: "gangnam", lat: 37.5002, lng: 127.0361, area: "강남구 · 역삼역 GS타워", rating: 4.7, votes: 71, bidet: true, diaper: true, stroller: true, bell: false, accessible: true, open24: false, hours: "08:00–22:00", fee: "무료", source: "공공데이터 참고 정선", note: "로비 층 화장실, 비데·기저귀교환대 있음" },
+    { id: "gn-gukgiwon", name: "국기원 공중화장실", region: "gangnam", lat: 37.4997, lng: 127.0350, area: "강남구 · 국기원 옆", rating: 4.0, votes: 33, bidet: false, diaper: true, stroller: false, bell: true, accessible: true, open24: false, hours: "06:00–23:00", fee: "무료", source: "공공데이터 참고 정선", note: "대로변 공원 안, 깔끔한 편" },
+    { id: "gn-yeoksam-center", name: "역삼1문화센터 화장실", region: "gangnam", lat: 37.5009, lng: 127.0322, area: "강남구 · 역삼1문화센터", rating: 4.3, votes: 28, bidet: true, diaper: true, stroller: true, bell: false, accessible: true, open24: false, hours: "09:00–22:00", fee: "무료", source: "공공데이터 참고 정선", note: "체육관·도서관 이용객이 주로 씀" },
+    { id: "gn-seolleung-park", name: "선릉공원 공중화장실", region: "gangnam", lat: 37.5045, lng: 127.0490, area: "강남구 · 선릉공원", rating: 4.1, votes: 39, bidet: false, diaper: false, stroller: false, bell: true, accessible: true, open24: true, hours: "24시간 개방", fee: "무료", source: "공공데이터 참고 정선", note: "공원 북쪽 산책로 옆" },
+    { id: "gn-yeoksam-station", name: "역삼역 대합실 화장실", region: "gangnam", lat: 37.5007, lng: 127.0364, area: "강남구 · 역삼역 2호선", rating: 3.6, votes: 84, bidet: false, diaper: false, stroller: false, bell: true, accessible: true, open24: false, hours: "05:30–24:00", fee: "무료", source: "공공데이터 참고 정선", note: "지하 대합실 안쪽" },
+    { id: "gn-gaenari", name: "역삼개나리공원 화장실", region: "gangnam", lat: 37.4990, lng: 127.0405, area: "강남구 · 개나리공원", rating: 3.9, votes: 22, bidet: false, diaper: false, stroller: false, bell: false, accessible: true, open24: true, hours: "24시간 개방", fee: "무료", source: "공공데이터 참고 정선", note: "주택가 공원, 저녁에도 이용 가능" },
+    { id: "gn-nonhyeon", name: "논현역 대합실 화장실", region: "gangnam", lat: 37.5110, lng: 127.0213, area: "강남구 · 논현역 7호선", rating: 3.8, votes: 45, bidet: false, diaper: true, stroller: false, bell: true, accessible: true, open24: false, hours: "05:30–24:00", fee: "무료", source: "공공데이터 참고 정선", note: "대합실 안, 기저귀교환대 있음" },
+
+    /* ── 부산 해운대·서면 ─────────────────────── */
+    { id: "hd-beach-center", name: "해운대해수욕장 중앙 화장실", region: "busan", lat: 35.15893, lng: 129.15979, area: "해운대구 · 해수욕장 중앙", rating: 4.0, votes: 133, bidet: false, diaper: true, stroller: true, bell: true, accessible: true, open24: true, hours: "24시간 개방", fee: "무료", source: "OSM 실측", note: "백사장 바로 뒤, 샤워장과 함께 있음" },
+    { id: "hd-beach-east", name: "해운대해수욕장 동쪽 화장실", region: "busan", lat: 35.15821, lng: 129.17281, area: "해운대구 · 미포 쪽 끝", rating: 3.8, votes: 66, bidet: false, diaper: false, stroller: false, bell: true, accessible: true, open24: true, hours: "24시간 개방", fee: "무료", source: "OSM 실측", note: "미포철길 쪽 출입구 근처" },
+    { id: "hd-beach-west", name: "해운대해수욕장 서쪽 화장실", region: "busan", lat: 35.15424, lng: 129.15218, area: "해운대구 · 달맞이 쪽 끝", rating: 3.7, votes: 54, bidet: false, diaper: false, stroller: false, bell: true, accessible: true, open24: false, hours: "06:00–23:00", fee: "무료", source: "OSM 실측", note: "여름 성수기에는 대기 있음" },
+    { id: "hd-market", name: "해운대시장 공중화장실", region: "busan", lat: 35.16037, lng: 129.16886, area: "해운대구 · 해운대시장", rating: 3.6, votes: 77, bidet: false, diaper: false, stroller: false, bell: true, accessible: true, open24: false, hours: "07:00–22:00", fee: "무료", source: "OSM 실측", note: "시장 안 골목, 지도앱 검색 추천" },
+    { id: "hd-station", name: "해운대역 화장실", region: "busan", lat: 35.1635, lng: 129.1590, area: "해운대구 · 해운대역", rating: 4.1, votes: 49, bidet: false, diaper: true, stroller: false, bell: true, accessible: true, open24: false, hours: "05:30–24:00", fee: "무료", source: "공공데이터 참고 정선", note: "동해선 대합실, 역사 안이라 쾌적" },
+    { id: "hd-mipo", name: "미포철길 공중화장실", region: "busan", lat: 35.15960, lng: 129.16954, area: "해운대구 · 미포철길", rating: 4.2, votes: 38, bidet: false, diaper: false, stroller: true, bell: false, accessible: true, open24: true, hours: "24시간 개방", fee: "무료", source: "OSM 실측", note: "철길 산책로 입구, 사진 찍기 좋은 길" },
+    { id: "hd-dalmaji", name: "달맞이길 입구 공원 화장실", region: "busan", lat: 35.1594, lng: 129.1660, area: "해운대구 · 달맞이길 입구", rating: 4.0, votes: 25, bidet: false, diaper: false, stroller: false, bell: true, accessible: true, open24: false, hours: "06:00–22:00", fee: "무료", source: "공공데이터 참고 정선", note: "공원 주차장 옆" },
+    { id: "hd-district", name: "해운대구청 민원실 화장실", region: "busan", lat: 35.1631, lng: 129.1650, area: "해운대구 · 해운대구청", rating: 4.5, votes: 31, bidet: true, diaper: true, stroller: true, bell: true, accessible: true, open24: false, hours: "09:00–18:00", fee: "무료", source: "공공데이터 참고 정선", note: "본관 1층 민원실 옆" },
+    { id: "hd-culture", name: "해운대문화회관 인근 화장실", region: "busan", lat: 35.16829, lng: 129.16739, area: "해운대구 · 해운대문화회관", rating: 3.9, votes: 18, bidet: false, diaper: false, stroller: false, bell: false, accessible: false, open24: false, hours: "09:00–21:00", fee: "무료", source: "OSM 실측", note: "공연 있는 날에는 붐빔" },
+    { id: "bs-seomyeon-station", name: "서면역 대합실 화장실", region: "busan", lat: 35.1579, lng: 129.0594, area: "부산진구 · 서면역 1·2호선", rating: 3.7, votes: 124, bidet: false, diaper: true, stroller: false, bell: true, accessible: true, open24: false, hours: "05:30–24:00", fee: "무료", source: "공공데이터 참고 정선", note: "환승 대합실 안, 사람이 많음" },
+    { id: "bs-citizen-park", name: "부산시민공원 화장실", region: "busan", lat: 35.1620, lng: 129.0620, area: "부산진구 · 부산시민공원", rating: 4.6, votes: 57, bidet: false, diaper: true, stroller: true, bell: true, accessible: true, open24: true, hours: "24시간 개방", fee: "무료", source: "공공데이터 참고 정선", note: "공원 동문 쪽, 유모차 이동 편함" }
+  ]
+};
+
+</script>
+<script>
+/* CleanLoo — 깨끗한 화장실 랭킹 · 앱 로직 (바닐라 JS, 외부 라이브러리 0) */
+(function () {
+  'use strict';
+
+  var DB = window.CLEANLOO_DATA || { regions: [], toilets: [] };
+  var K = {
+    fav: 'cleanloo_favs_v1',
+    rv: 'cleanloo_reviews_v1',
+    ut: 'cleanloo_user_toilets_v1',
+    senior: 'cleanloo_senior_v1',
+    ads: 'cleanloo_ads_v1'
+  };
+  var ADS_RE = /^ca-pub-\d{16}$/;
+  var SLOT_RE = /^\d{6,12}$/;
+  var PAGE_SIZE_DEFAULT = '청결 랭킹';
+
+  var S = {
+    tab: 'around',
+    regionId: 'gunpo',
+    center: { lat: 37.3583, lng: 126.9333 },
+    centerLabel: '군포·산본역',
+    items: [],
+    source: 'preset',
+    liveCenter: null,
+    sort: 'rating',
+    filter: 'all',
+    favs: [],
+    reviews: {},
+    userToilets: [],
+    senior: false,
+    ads: { publisherId: '', slotId: '', affiliateUrl: '' },
+    openReviewId: null,
+    mapRangeM: 1000,
+    mapSelectedId: null,
+    geoBusy: false
+  };
+
+  /* ── 유틸 ─────────────────────────────── */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function escAttr(s) { return esc(s).replace(/\n/g, ' '); }
+  function readJSON(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      var v = JSON.parse(raw);
+      return v == null ? fallback : v;
+    } catch (e) { return fallback; }
+  }
+  function writeJSON(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* 저장소를 못 쓰면 이번 세션만 유지 */ }
+  }
+  function today() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+  function haversine(lat1, lng1, lat2, lng2) {
+    var R = 6371000, toRad = Math.PI / 180;
+    var dLat = (lat2 - lat1) * toRad, dLng = (lng2 - lng1) * toRad;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+  function distTo(t) { return haversine(S.center.lat, S.center.lng, t.lat, t.lng); }
+  function fmtDist(m) {
+    if (m < 1000) return Math.max(10, Math.round(m / 10) * 10) + 'm';
+    return (m / 1000).toFixed(1) + 'km';
+  }
+  function walkMin(m) { return Math.max(1, Math.round(m / 80)); }
+
+  /* ── 아이콘(인라인 SVG, 선 굵기 통일) ───── */
+  function svg(paths, size) {
+    return '<svg viewBox="0 0 24 24" width="' + (size || 18) + '" height="' + (size || 18) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+  }
+  var IC = {
+    pin: function () { return svg('<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>'); },
+    bidet: function () { return svg('<path d="M12 3s5 5.5 5 9a5 5 0 0 1-10 0c0-3.5 5-9 5-9Z"/><path d="M9.5 13.5c.6.9 1.4 1.3 2.5 1.3"/>'); },
+    diaper: function () { return svg('<circle cx="12" cy="6" r="2.4"/><path d="M7 21v-5a5 5 0 0 1 10 0v5"/><path d="M9.5 13.5h5"/>'); },
+    stroller: function () { return svg('<path d="M3 6h2l2 9h10l2-7H7"/><circle cx="9" cy="19" r="1.6"/><circle cx="17" cy="19" r="1.6"/>'); },
+    bell: function () { return svg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 7 3 9H3c0-2 3-2 3-9Z"/><path d="M10 21h4"/>'); },
+    accessible: function () { return svg('<circle cx="12" cy="4.5" r="1.9"/><path d="M10.5 8.5v4.5h5l1.8 5"/><circle cx="11.5" cy="16.5" r="4"/><path d="M11.5 12.5v4"/>'); },
+    clock: function () { return svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'); },
+    moon: function () { return svg('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>'); },
+    heart: function () { return svg('<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/>'); },
+    route: function () { return svg('<path d="M3 11 22 2l-9 19-2-8-8-2Z"/>'); },
+    info: function () { return svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>'); },
+    refresh: function () { return svg('<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/>'); },
+    gps: function () { return svg('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M2 12h2"/><path d="M20 12h2"/>'); },
+    filter: function () { return svg('<path d="M3 5h18l-7 8v6l-4-2v-4Z"/>'); },
+    check: function () { return svg('<path d="m5 12 5 5 9-10"/>'); },
+    star: function () { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 2.6 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9Z"/></svg>'; },
+    starOutline: function () { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="m12 2.6 2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.6l1.2-6.5L2.5 9.5l6.6-.9Z"/></svg>'; }
+  };
+
+  function starsHTML(avg) {
+    var n = Math.round(avg);
+    var out = '<span class="stars" aria-hidden="true">';
+    for (var i = 1; i <= 5; i++) out += '<span class="' + (i <= n ? 'on' : 'off') + '">' + IC.star() + '</span>';
+    return out + '</span>';
+  }
+
+  /* ── 상태 불러오기 ─────────────────────── */
+  function loadState() {
+    var favs = readJSON(K.fav, []);
+    S.favs = Array.isArray(favs) ? favs.filter(function (f) { return f && f.id && f.name; }) : [];
+    var rv = readJSON(K.rv, {});
+    S.reviews = (rv && typeof rv === 'object' && !Array.isArray(rv)) ? rv : {};
+    var ut = readJSON(K.ut, []);
+    S.userToilets = Array.isArray(ut) ? ut.filter(function (t) { return t && t.id && t.name; }) : [];
+    S.senior = localStorage.getItem(K.senior) === '1';
+    var ads = readJSON(K.ads, null);
+    if (ads && typeof ads === 'object') {
+      S.ads = {
+        publisherId: typeof ads.publisherId === 'string' ? ads.publisherId.slice(0, 40) : '',
+        slotId: typeof ads.slotId === 'string' ? ads.slotId.slice(0, 20) : '',
+        affiliateUrl: typeof ads.affiliateUrl === 'string' ? ads.affiliateUrl.slice(0, 500) : ''
+      };
+    }
+  }
+  function persistFavs() { writeJSON(K.fav, S.favs); }
+  function persistReviews() { writeJSON(K.rv, S.reviews); }
+  function persistUserToilets() { writeJSON(K.ut, S.userToilets); }
+  function persistAds() { writeJSON(K.ads, S.ads); }
+
+  /* ── 공통 UI ──────────────────────────── */
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('#toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('is-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('is-show'); }, 2400);
+  }
+  function setStatus(msg, type, show) {
+    var el = $('#search-status');
+    if (!el) return;
+    if (!show) { el.hidden = true; el.innerHTML = ''; return; }
+    el.hidden = false;
+    el.className = 'status-banner' + (type === 'error' ? ' is-error' : type === 'ok' ? ' is-ok' : '');
+    el.innerHTML = IC.info() + '<span>' + msg + '</span>';
+  }
+
+  /* ── 탭 ──────────────────────────────── */
+  var TAB_ORDER = ['around', 'map', 'report', 'guide'];
+  function switchTab(tab) {
+    if (TAB_ORDER.indexOf(tab) === -1) tab = 'around';
+    S.tab = tab;
+    $all('[data-tab]').forEach(function (btn) {
+      var on = btn.getAttribute('data-tab') === tab;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      if (btn.getAttribute('role') === 'tab') btn.tabIndex = on ? 0 : -1;
+    });
+    $all('.panel').forEach(function (p) { p.hidden = p.id !== 'panel-' + tab; });
+    window.scrollTo(0, 0);
+    if (tab === 'map') renderMap();
+    if (tab === 'report') { renderFavBlock(); renderMyReports(); }
+    try { history.replaceState(null, '', '#' + tab); } catch (e) { /* file:// 등 제한 환경 무시 */ }
+  }
+
+  /* ── 지역 프리셋 ──────────────────────── */
+  function regionById(id) {
+    for (var i = 0; i < DB.regions.length; i++) if (DB.regions[i].id === id) return DB.regions[i];
+    return DB.regions[0];
+  }
+  function nearestRegion(lat, lng) {
+    var best = DB.regions[0], bestD = Infinity;
+    DB.regions.forEach(function (r) {
+      var d = haversine(lat, lng, r.center.lat, r.center.lng);
+      if (d < bestD) { bestD = d; best = r; }
+    });
+    return best;
+  }
+  function regionItems(regionId) {
+    var dbItems = DB.toilets.filter(function (t) { return t.region === regionId; }).map(function (t) { return Object.assign({}, t); });
+    var mine = S.userToilets.filter(function (u) { return u.regionId === regionId; }).map(function (u) { return Object.assign({}, u); });
+    return mine.concat(dbItems);
+  }
+  function renderPresets() {
+    var row = $('#preset-row');
+    if (!row) return;
+    row.innerHTML = DB.regions.map(function (r) {
+      return '<button type="button" class="preset-btn" data-region="' + escAttr(r.id) + '" aria-pressed="' + (S.regionId === r.id ? 'true' : 'false') + '" aria-label="' + escAttr(r.name) + ' 지역 프리셋" title="' + escAttr(r.desc) + '">' +
+        IC.pin() + '<span>' + esc(r.short || r.name) + '</span></button>';
+    }).join('');
+  }
+  function renderRegionCurrent() {
+    var el = $('#region-current');
+    if (!el) return;
+    var sub = '', count = S.items.length;
+    if (S.regionId === 'live') {
+      sub = (S.source === 'live-osm' ? 'OpenStreetMap 실시간 조회 · ' : '내장 정선 DB 폴백 · ') + '<span style="font-variant-numeric: tabular-nums;">' +
+        S.center.lat.toFixed(4) + ', ' + S.center.lng.toFixed(4) + '</span> 주변';
+    } else {
+      var r = regionById(S.regionId);
+      sub = esc(r.desc || '');
+    }
+    el.innerHTML = '<div class="rc-main"><span class="rc-kicker">기준</span> <strong>' + esc(S.centerLabel) + '</strong> <span aria-hidden="true">·</span> <span>화장실 <strong>' + count + '곳</strong></span></div>' +
+      '<p class="rc-sub">' + sub + '</p>';
+  }
+
+  function setRegion(id, opts) {
+    opts = opts || {};
+    var r = regionById(id);
+    S.regionId = r.id;
+    S.center = { lat: r.center.lat, lng: r.center.lng };
+    S.centerLabel = r.name;
+    S.items = regionItems(r.id);
+    S.source = 'preset';
+    S.liveCenter = null;
+    S.mapSelectedId = null;
+    if (!opts.keepStatus) {
+      setStatus('', 'info', false);
+      var retry = $('#live-retry-btn'); if (retry) retry.hidden = true;
+    }
+    if (!opts.silent) renderAll();
+  }
+
+  /* ── 평점·필터·정렬 ───────────────────── */
+  function ratingOf(t) {
+    var rv = Array.isArray(S.reviews[t.id]) ? S.reviews[t.id] : [];
+    var sum = 0, n = 0, hasSeed = false;
+    if (t.rating != null && t.votes > 0) { sum += Number(t.rating) * Number(t.votes); n += Number(t.votes); hasSeed = true; }
+    rv.forEach(function (r) {
+      var v = Number(r && r.rating);
+      if (v >= 1 && v <= 5) { sum += v; n += 1; }
+    });
+    if (n === 0) return { avg: null, count: 0, seed: false };
+    return { avg: Math.round((sum / n) * 10) / 10, count: n, seed: hasSeed };
+  }
+
+  var FILTERS = [
+    { id: 'all', label: '전체', icon: function () { return IC.filter(); } },
+    { id: 'clean45', label: '청결 4.5+', icon: function () { return IC.starOutline(); } },
+    { id: 'bidet', label: '비데', icon: function () { return IC.bidet(); } },
+    { id: 'diaper', label: '기저귀교환대', icon: function () { return IC.diaper(); } },
+    { id: 'accessible', label: '장애인칸', icon: function () { return IC.accessible(); } },
+    { id: 'open24', label: '24시간 개방', icon: function () { return IC.moon(); } }
+  ];
+  function passesFilter(t, f) {
+    if (f === 'all') return true;
+    if (f === 'clean45') { var r = ratingOf(t); return r.avg != null && r.avg >= 4.5; }
+    if (f === 'bidet') return !!t.bidet;
+    if (f === 'diaper') return !!t.diaper;
+    if (f === 'accessible') return !!t.accessible;
+    if (f === 'open24') return !!t.open24;
+    return true;
+  }
+  function filteredSorted() {
+    var list = S.items.filter(function (t) { return passesFilter(t, S.filter); });
+    list.sort(function (a, b) {
+      if (S.sort === 'distance') return distTo(a) - distTo(b);
+      var ra = ratingOf(a).avg, rb = ratingOf(b).avg;
+      var va = ra == null ? -1 : ra, vb = rb == null ? -1 : rb;
+      if (vb !== va) return vb - va;
+      return distTo(a) - distTo(b);
+    });
+    return list;
+  }
+  function renderChips() {
+    var wrap = $('#filter-chips');
+    if (!wrap) return;
+    wrap.innerHTML = FILTERS.map(function (f) {
+      return '<button type="button" class="chip" data-filter="' + f.id + '" aria-pressed="' + (S.filter === f.id ? 'true' : 'false') + '">' + f.icon() + '<span>' + esc(f.label) + '</span></button>';
+    }).join('');
+  }
+  function renderSortButtons() {
+    $all('[data-sort]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-sort') === S.sort ? 'true' : 'false'); });
+  }
+
+  /* ── 토일릿 카드 ──────────────────────── */
+  function kakaoUrl(t) { return 'https://map.kakao.com/link/to/' + encodeURIComponent(t.name) + ',' + t.lat + ',' + t.lng; }
+  function naverUrl(t) { return 'https://map.naver.com/p/search/' + encodeURIComponent(t.name); }
+  function isFav(id) { return S.favs.some(function (f) { return f.id === id; }); }
+  function snapshot(t) {
+    return {
+      id: t.id, name: t.name, lat: t.lat, lng: t.lng, area: t.area || '', rating: t.rating, votes: t.votes || 0,
+      bidet: !!t.bidet, diaper: !!t.diaper, stroller: !!t.stroller, bell: !!t.bell, accessible: !!t.accessible,
+      open24: !!t.open24, hours: t.hours || '', fee: t.fee || '무료', source: t.source || '', regionId: t.regionId || t.region || ''
+    };
+  }
+  function badgesHTML(t) {
+    var out = '<div class="badges">';
+    var items = [
+      ['bidet', '비데', IC.bidet()], ['diaper', '기저귀교환대', IC.diaper()], ['stroller', '유모차', IC.stroller()],
+      ['bell', '비상벨', IC.bell()], ['accessible', '장애인칸', IC.accessible()]
+    ];
+    items.forEach(function (it) {
+      out += '<span class="badge ' + (t[it[0]] ? 'badge-on' : 'badge-off') + '">' + it[2] + esc(it[1]) + (t[it[0]] ? '' : ' 없음') + '</span>';
+    });
+    if (t.open24) out += '<span class="badge badge-open24">' + IC.moon() + '24시간 개방</span>';
+    else out += '<span class="badge badge-time">' + IC.clock() + esc(t.hours || '운영시간 정보 없음') + '</span>';
+    return out + '</div>';
+  }
+  function scoreHTML(t) {
+    var r = ratingOf(t);
+    if (r.avg == null) {
+      return '<div class="t-score"><span class="t-score-num is-none">미평가</span><span class="votes">리뷰를 남겨 주세요</span></div>';
+    }
+    return '<div class="t-score" aria-label="청결 별점 ' + r.avg.toFixed(1) + '점, 5점 만점">' +
+      '<span class="t-score-num">' + r.avg.toFixed(1) + '<small>/5</small></span>' +
+      starsHTML(r.avg) +
+      '<span class="votes">평가 ' + r.count + (r.seed ? ' · 초기 시드' : '') + '</span></div>';
+  }
+  function reviewFormHTML(t) {
+    var rv = Array.isArray(S.reviews[t.id]) ? S.reviews[t.id] : [];
+    var picks = '';
+    for (var i = 1; i <= 5; i++) {
+      picks += '<label class="' + (i <= 5 ? 'is-on' : '') + '"><input type="radio" name="rv-' + escAttr(t.id) + '" value="' + i + '"' + (i === 5 ? ' checked' : '') + ' aria-label="' + i + '점">' + IC.star() + '</label>';
+    }
+    var list = rv.length ? '<div class="review-list">' + rv.map(function (r) {
+      return '<p class="review-item"><strong>★ ' + Number(r.rating).toFixed(1) + '</strong> · ' + esc(r.text || '한줄평 없음') + ' <span class="small">(' + esc(r.date || '') + ')</span></p>';
+    }).join('') + '</div>' : '<p class="review-empty">아직 남긴 리뷰가 없어요. 첫 별점을 남겨 주세요.</p>';
+    return '<form class="review-form" data-review-form="' + escAttr(t.id) + '" novalidate>' +
+      '<span class="field-label">내 청결 별점</span>' +
+      '<div class="star-pick" role="radiogroup" aria-label="청결 별점 1점에서 5점">' + picks + '</div>' +
+      '<label class="field-label" for="rvt-' + escAttr(t.id) + '">한줄평</label>' +
+      '<textarea id="rvt-' + escAttr(t.id) + '" maxlength="120" placeholder="예: 바닥이 마르고 냄새가 없어요"></textarea>' +
+      '<div><button type="submit" class="btn btn-primary btn-sm">리뷰 저장</button></div>' +
+      list +
+      '</form>';
+  }
+  function cardHTML(t, idx) {
+    var d = distTo(t);
+    var fav = isFav(t.id);
+    var open = S.openReviewId === t.id;
+    var mine = t.source === '내 제보';
+    return '<article class="t-card" data-id="' + escAttr(t.id) + '" data-card-id="' + escAttr(t.id) + '">' +
+      '<div class="t-top">' +
+        '<div class="t-title-wrap">' +
+          '<h3 class="t-name"><span class="t-rank">' + (idx + 1) + '</span>' + esc(t.name) + (mine ? ' <span class="badge badge-open24" style="vertical-align:3px;">내 제보</span>' : '') + '</h3>' +
+          '<p class="t-area">' + esc(t.area || '위치 힌트 없음') + '</p>' +
+        '</div>' +
+        scoreHTML(t) +
+      '</div>' +
+      badgesHTML(t) +
+      '<div class="t-meta"><span>도보 <strong>' + walkMin(d) + '분</strong></span><span aria-hidden="true">·</span><span>' + fmtDist(d) + '</span><span aria-hidden="true">·</span><span>' + esc(t.fee || '무료') + '</span><span aria-hidden="true">·</span><span>' + esc(t.source || '정선 DB') + '</span></div>' +
+      '<div class="t-actions">' +
+        '<a class="btn btn-tint btn-sm" href="' + escAttr(kakaoUrl(t)) + '" target="_blank" rel="noopener" aria-label="카카오맵 길찾기: ' + escAttr(t.name) + '">' + IC.route() + '카카오맵 길찾기</a>' +
+        '<a class="btn btn-quiet btn-sm" href="' + escAttr(naverUrl(t)) + '" target="_blank" rel="noopener" aria-label="네이버지도에서 보기: ' + escAttr(t.name) + '">네이버지도</a>' +
+        '<button type="button" class="btn btn-quiet btn-sm" data-act="review" data-id="' + escAttr(t.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="rv-' + escAttr(t.id) + '">' + (open ? '리뷰 닫기' : '리뷰·별점 남기기') + '</button>' +
+        '<button type="button" class="fav-btn" data-act="fav" data-id="' + escAttr(t.id) + '" aria-pressed="' + (fav ? 'true' : 'false') + '" aria-label="' + (fav ? '즐겨찾기 해제' : '즐겨찾기 저장') + ': ' + escAttr(t.name) + '">' + IC.heart() + '<span>' + (fav ? '저장됨' : '저장') + '</span></button>' +
+      '</div>' +
+      '<div class="review-panel" id="rv-' + escAttr(t.id) + '"' + (open ? '' : ' hidden') + '>' +
+        (open ? reviewFormHTML(t) : '') +
+      '</div>' +
+    '</article>';
+  }
+  function sponsorHTML() {
+    var aff = (S.ads.affiliateUrl || '').trim();
+    var safe = /^https?:\/\/[^\s]+$/i.test(aff);
+    var cta = safe
+      ? '<a class="btn btn-quiet btn-sm" href="' + escAttr(aff) + '" target="_blank" rel="noopener sponsored">제휴 상품 보기</a><button type="button" class="btn btn-ghost btn-sm" data-goto-ads>광고·수익 설정</button>'
+      : '<button type="button" class="btn btn-quiet btn-sm" data-goto-ads>제휴 링크 연결하기</button>';
+    return '<aside class="sponsor-card" data-sponsor="1" aria-label="제휴·광고">' +
+      '<div class="sponsor-head"><span class="ad-label">제휴·광고</span><span class="sponsor-src">CleanLoo 파트너</span></div>' +
+      '<h3 class="sponsor-title">외출 필수 위생템 · 휴대용 비데·물티슈·손소독제</h3>' +
+      '<p class="sponsor-desc">공중화장실이 걱정될 때 챙기는 휴대용 비데와 물티슈, 손소독제를 한곳에서 볼 수 있어요.</p>' +
+      '<div class="sponsor-actions">' + cta + '</div>' +
+      '<p class="small">광고입니다. 구매 시 일부 수수료가 발생할 수 있으며, 청결 순위와 별점에는 영향을 주지 않습니다.</p>' +
+      '</aside>';
+  }
+
+  function renderList() {
+    var list = filteredSorted();
+    var wrap = $('#rank-list');
+    var empty = $('#rank-empty');
+    if (!wrap) return;
+    var html = list.map(function (t, i) {
+      var card = cardHTML(t, i);
+      if (i === 2) return card + '\n' + sponsorHTML();
+      return card;
+    }).join('\n');
+    if (list.length === 0) html = '';
+    else if (list.length <= 2) html += '\n' + sponsorHTML();
+    wrap.innerHTML = html;
+    if (empty) empty.hidden = list.length > 0;
+    $('#result-line').textContent = '화장실 ' + list.length + '곳 · ' + (S.sort === 'rating' ? '청결도순' : '거리순');
+    var title = $('#list-title');
+    if (title) title.textContent = S.filter === 'all' ? PAGE_SIZE_DEFAULT : FILTERS.filter(function (f) { return f.id === S.filter; })[0].label + ' 화장실';
+  }
+
+  function renderAll() {
+    renderPresets();
+    renderRegionCurrent();
+    renderSortButtons();
+    renderChips();
+    renderList();
+    renderFavBlock();
+    renderMyReports();
+    renderAdSlot();
+    if (S.tab === 'map') renderMap(); else renderMapCardOnly();
+  }
+
+  /* ── 즐겨찾기·리뷰 동작 ───────────────── */
+  function findToilet(id) {
+    var pools = [S.items, S.favs, S.userToilets, DB.toilets];
+    for (var p = 0; p < pools.length; p++) {
+      for (var i = 0; i < pools[p].length; i++) if (pools[p][i].id === id) return pools[p][i];
+    }
+    return null;
+  }
+  function toggleFav(id, btn) {
+    var t = findToilet(id);
+    if (!t) return;
+    var idx = S.favs.findIndex(function (f) { return f.id === id; });
+    if (idx >= 0) {
+      S.favs.splice(idx, 1);
+      toast('즐겨찾기에서 뺐어요');
+    } else {
+      S.favs.unshift(snapshot(t));
+      toast('즐겨찾기에 저장했어요');
+    }
+    persistFavs();
+    renderList();
+    renderFavBlock();
+    renderMapCardOnly();
+    if (S.tab === 'map') renderMapCardOnly();
+    if (btn) { /* renderList가 다시 그렸으니 포커스는 남기지 않음 */ }
+  }
+  function toggleReview(id) {
+    S.openReviewId = (S.openReviewId === id) ? null : id;
+    renderList();
+    if (S.openReviewId) {
+      var panel = document.getElementById('rv-' + S.openReviewId);
+      if (panel) {
+        var firstStar = panel.querySelector('input[type="radio"]:checked');
+        if (firstStar) firstStar.focus({ preventScroll: true });
+      }
+    }
+  }
+  function syncStarPick(wrap) {
+    if (!wrap) return;
+    var checked = wrap.querySelector('input[type="radio"]:checked');
+    var v = checked ? Number(checked.value) : 0;
+    $all('label', wrap).forEach(function (lab, i) {
+      lab.classList.toggle('is-on', (i + 1) <= v);
+    });
+  }
+
+  /* ── 즐겨찾기 탭 렌더 ─────────────────── */
+  function renderFavBlock() {
+    var wrap = $('#fav-list');
+    if (!wrap) return;
+    var count = $('#fav-count');
+    if (count) count.textContent = S.favs.length + '곳';
+    if (!S.favs.length) {
+      wrap.innerHTML = '<div class="empty-box"><span>아직 즐겨찾기한 화장실이 없어요. 카드의 저장 버튼을 누르면 여기에 모입니다.</span>' +
+        '<button type="button" class="btn btn-quiet btn-sm" data-tab="around">주변 화장실 보기</button></div>';
+      return;
+    }
+    wrap.innerHTML = S.favs.map(function (t) {
+      var r = ratingOf(t);
+      var d = haversine(S.center.lat, S.center.lng, t.lat, t.lng);
+      var scoreTxt = r.avg == null ? '미평가' : '청결 ' + r.avg.toFixed(1);
+      return '<div class="fav-item" data-fav-id="' + escAttr(t.id) + '">' +
+        '<div class="fav-main">' +
+          '<p class="fav-name">' + esc(t.name) + '</p>' +
+          '<p class="fav-meta">' + esc(t.area || '위치 힌트 없음') + ' · ' + scoreTxt + ' · ' + fmtDist(d) + '</p>' +
+        '</div>' +
+        '<div class="fav-actions">' +
+          '<a class="btn btn-tint btn-sm" href="' + escAttr(kakaoUrl(t)) + '" target="_blank" rel="noopener" aria-label="카카오맵 길찾기: ' + escAttr(t.name) + '">길찾기</a>' +
+          '<button type="button" class="btn btn-quiet btn-sm" data-act="fav-remove" data-id="' + escAttr(t.id) + '" aria-label="즐겨찾기 빼기: ' + escAttr(t.name) + '">빼기</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  /* ── 내 제보 렌더 ─────────────────────── */
+  function renderMyReports() {
+    var wrap = $('#my-report-list');
+    if (!wrap) return;
+    var count = $('#my-report-count');
+    if (count) count.textContent = S.userToilets.length + '곳';
+    if (!S.userToilets.length) {
+      wrap.innerHTML = '<p class="review-empty">아직 직접 제보한 화장실이 없어요. 위에서 첫 곳을 등록해 보세요.</p>';
+      return;
+    }
+    wrap.innerHTML = S.userToilets.map(function (u) {
+      var chk = u.checklist || {};
+      var tags = [];
+      if (chk.clean) tags.push('변기·세면대 청결');
+      if (chk.lock) tags.push('잠금·조명 정상');
+      if (chk.supply) tags.push('손씻기 용품 있음');
+      if (u.bidet) tags.push('비데');
+      if (u.diaper) tags.push('기저귀교환대');
+      if (u.accessible) tags.push('장애인칸');
+      if (u.open24) tags.push('24시간');
+      return '<div class="report-item" data-report-id="' + escAttr(u.id) + '">' +
+        '<div class="fav-main">' +
+          '<p class="fav-name">' + esc(u.name) + '</p>' +
+          '<p class="fav-meta">' + esc(u.area || '위치 힌트 없음') + ' · 청결 ' + Number(u.rating).toFixed(1) + (tags.length ? ' · ' + esc(tags.join(', ')) : '') + (u.note ? ' · ' + esc(u.note) : '') + '</p>' +
+        '</div>' +
+        '<div class="fav-actions">' +
+          '<button type="button" class="btn btn-quiet btn-sm" data-act="del-report" data-id="' + escAttr(u.id) + '" aria-label="제보 삭제: ' + escAttr(u.name) + '">삭제</button>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  /* ── 지도 ─────────────────────────────── */
+  function renderMapCardOnly() {
+    var card = $('#map-card');
+    if (!card) return;
+    var list = filteredSorted();
+    var sel = list.filter(function (t) { return t.id === S.mapSelectedId; })[0] || list[0];
+    if (!sel) {
+      card.innerHTML = '<p class="map-card-empty">이 조건에 맞는 화장실이 없어요. 필터를 바꾸거나 반경을 넓혀 보세요.</p>';
+      return;
+    }
+    var d = distTo(sel);
+    var fav = isFav(sel.id);
+    card.innerHTML = '<div class="t-top"><div class="t-title-wrap"><h3 class="t-name">' + esc(sel.name) + '</h3><p class="t-area">' + esc(sel.area || '위치 힌트 없음') + '</p></div>' + scoreHTML(sel) + '</div>' +
+      badgesHTML(sel) +
+      '<div class="t-meta"><span>도보 <strong>' + walkMin(d) + '분</strong></span><span aria-hidden="true">·</span><span>' + fmtDist(d) + '</span><span aria-hidden="true">·</span><span>' + esc(sel.fee || '무료') + '</span></div>' +
+      '<div class="t-actions">' +
+        '<a class="btn btn-tint btn-sm" href="' + escAttr(kakaoUrl(sel)) + '" target="_blank" rel="noopener">' + IC.route() + '카카오맵 길찾기</a>' +
+        '<a class="btn btn-quiet btn-sm" href="' + escAttr(naverUrl(sel)) + '" target="_blank" rel="noopener">네이버지도</a>' +
+        '<button type="button" class="btn btn-quiet btn-sm" data-act="show-in-list" data-id="' + escAttr(sel.id) + '">목록에서 보기</button>' +
+        '<button type="button" class="fav-btn" data-act="fav" data-id="' + escAttr(sel.id) + '" aria-pressed="' + (fav ? 'true' : 'false') + '" aria-label="' + (fav ? '즐겨찾기 해제' : '즐겨찾기 저장') + ': ' + escAttr(sel.name) + '">' + IC.heart() + '<span>' + (fav ? '저장됨' : '저장') + '</span></button>' +
+      '</div>';
+  }
+  function renderMap() {
+    var stage = $('#map-stage');
+    if (!stage) return;
+    var W = stage.clientWidth || 640, H = stage.clientHeight || 360;
+    var svgEl = $('#map-svg'), pinsEl = $('#map-pins'), noteEl = $('#map-empty-note');
+    var list = filteredSorted();
+    var rangeM = S.mapRangeM;
+    var cx = W / 2, cy = H / 2;
+    var scale = (Math.min(W, H) * 0.45) / rangeM;
+    var cosLat = Math.cos(S.center.lat * Math.PI / 180);
+    svgEl.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    svgEl.setAttribute('preserveAspectRatio', 'none');
+
+    var within = list.map(function (t, i) { return { t: t, idx: i, d: distTo(t) }; }).filter(function (o) { return o.d <= rangeM; });
+    var placed = [];
+    var rings = [1, 0.66, 0.33].map(function (f) {
+      var r = rangeM * scale * f;
+      var label = f === 1 ? (rangeM >= 1000 ? (rangeM / 1000) + 'km' : rangeM + 'm') : '';
+      return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r.toFixed(1) + '" fill="none" stroke="#9CCBE6" stroke-width="1.2" stroke-dasharray="' + (f === 1 ? '0' : '4 5') + '"/>' +
+        (label ? '<text x="' + cx + '" y="' + Math.max(14, cy - r + 16) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#075985">' + label + '</text>' : '');
+    }).join('');
+    var cross = '<line x1="' + cx + '" y1="16" x2="' + cx + '" y2="' + (H - 16) + '" stroke="#B7D8EC" stroke-width="1"/>' +
+      '<line x1="16" y1="' + cy + '" x2="' + (W - 16) + '" y2="' + cy + '" stroke="#B7D8EC" stroke-width="1"/>';
+    svgEl.innerHTML = rings + cross;
+
+    if (noteEl) noteEl.hidden = within.length > 0;
+    if (within.length && !within.some(function (o) { return o.t.id === S.mapSelectedId; })) {
+      S.mapSelectedId = within[0].t.id;
+    }
+    pinsEl.innerHTML = within.map(function (o) {
+      var dx = (o.t.lng - S.center.lng) * 111320 * cosLat;
+      var dy = (o.t.lat - S.center.lat) * 110540;
+      var x = Math.max(24, Math.min(W - 24, cx + dx * scale));
+      var y = Math.max(24, Math.min(H - 24, cy - dy * scale));
+      // 가까운 핀끼리 겹치면 원형으로 살짝 비켜 놓는다
+      for (var tries = 0; tries < 24; tries++) {
+        var clash = placed.some(function (p) { return Math.abs(p.x - x) < 22 && Math.abs(p.y - y) < 26; });
+        if (!clash) break;
+        var ang = tries * 2.4, rad = 26 * (1 + Math.floor(tries / 6));
+        x = Math.max(24, Math.min(W - 24, cx + dx * scale + Math.cos(ang) * rad));
+        y = Math.max(24, Math.min(H - 24, cy - dy * scale + Math.sin(ang) * rad));
+      }
+      placed.push({ x: x, y: y });
+      var r = ratingOf(o.t);
+      var sel = S.mapSelectedId === o.t.id;
+      return '<button type="button" class="map-pin' + (r.avg == null ? ' is-unrated' : '') + '" data-act="map-pin" data-id="' + escAttr(o.t.id) + '" style="left:' + x.toFixed(1) + 'px; top:' + y.toFixed(1) + 'px;" aria-pressed="' + (sel ? 'true' : 'false') + '" aria-label="지도 핀 ' + (o.idx + 1) + '번 ' + escAttr(o.t.name) + '">' +
+        '<span class="pin-dot">' + (o.idx + 1) + '</span></button>';
+    }).join('');
+    $('#map-region-label').innerHTML = '기준 <strong>' + esc(S.centerLabel) + '</strong> · 반경 ' + (rangeM >= 1000 ? (rangeM / 1000) + 'km' : rangeM + 'm') + ' 안 <strong>' + within.length + '곳</strong>';
+    var kLink = $('#map-open-kakao');
+    if (kLink) kLink.href = 'https://map.kakao.com/link/map/' + encodeURIComponent(S.centerLabel) + ',' + S.center.lat + ',' + S.center.lng;
+    renderMapCardOnly();
+  }
+
+  /* ── 내 위치 + Overpass 실시간 ─────────── */
+  function osmToToilet(el) {
+    var tags = el.tags || {};
+    var lat = el.lat != null ? el.lat : (el.center && el.center.lat);
+    var lng = el.lon != null ? el.lon : (el.center && el.center.lon);
+    if (lat == null || lng == null) return null;
+    var name = tags.name || tags['name:ko'] || '';
+    var areaBits = [];
+    if (tags['addr:district']) areaBits.push(tags['addr:district']);
+    if (tags['addr:subdistrict']) areaBits.push(tags['addr:subdistrict']);
+    if (tags['addr:street']) areaBits.push(tags['addr:street']);
+    var area = areaBits.length ? areaBits.join(' · ') : (tags.location || 'OpenStreetMap 등록 화장실');
+    if (!name) name = '공중화장실 (' + (tags['addr:subdistrict'] || tags['addr:district'] || '이름 미등록') + ')';
+    var hours = tags.opening_hours || '';
+    var open24 = hours === '24/7';
+    var chg = tags.changing_table === 'yes' || tags['toilets:changing_table'] === 'yes' || tags.baby_room === 'yes';
+    return {
+      id: 'osm-' + el.type + '-' + el.id, name: name, lat: lat, lng: lng, area: area,
+      rating: null, votes: 0,
+      bidet: tags.bidet === 'yes' || tags['toilets:bidet'] === 'yes',
+      diaper: chg, stroller: chg, bell: false,
+      accessible: tags.wheelchair === 'yes',
+      open24: open24,
+      hours: open24 ? '24시간 개방' : (hours || '운영시간 정보 없음'),
+      fee: tags.fee === 'yes' ? '유료' : '무료',
+      source: 'OSM 실시간', regionId: 'live'
+    };
+  }
+  function overpassQuery(lat, lng) {
+    return '[out:json][timeout:20];(' +
+      'node["amenity"="toilets"](around:1500,' + lat + ',' + lng + ');' +
+      'way["amenity"="toilets"](around:1500,' + lat + ',' + lng + ');' +
+      ');out center tags;';
+  }
+  function setGeoBusy(busy) {
+    S.geoBusy = busy;
+    var btn = $('#geo-btn');
+    if (!btn) return;
+    btn.disabled = busy;
+    btn.setAttribute('aria-busy', busy ? 'true' : 'false');
+    btn.style.opacity = busy ? '.7' : '';
+    var label = btn.querySelector('span') || btn;
+    if (busy) btn.dataset.label = btn.textContent.trim();
+  }
+  function liveSearch(lat, lng) {
+    setStatus('내 위치 주변 공중화장실을 OpenStreetMap에서 찾는 중…', 'info', true);
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var to = setTimeout(function () { if (ctrl) ctrl.abort(); }, 9000);
+    var body = 'data=' + encodeURIComponent(overpassQuery(lat, lng));
+    return fetch('https://overpass-api.de/api/interpreter', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: body,
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      clearTimeout(to);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (j) {
+      var seen = {}, items = [];
+      ((j && j.elements) || []).forEach(function (el) {
+        var t = osmToToilet(el);
+        if (!t) return;
+        var key = t.lat.toFixed(4) + ',' + t.lng.toFixed(4);
+        if (seen[key]) return;
+        seen[key] = true;
+        items.push(t);
+      });
+      if (!items.length) {
+        dbFallback(lat, lng, '주변 1.5km에서 OSM에 등록된 화장실을 찾지 못했어요. 내장 정선 DB로 대신 보여드립니다.');
+        return;
+      }
+      S.items = items;
+      S.source = 'live-osm';
+      S.liveCenter = { lat: lat, lng: lng };
+      S.regionId = 'live';
+      S.center = { lat: lat, lng: lng };
+      S.centerLabel = '내 위치';
+      S.mapSelectedId = null;
+      var retry = $('#live-retry-btn'); if (retry) retry.hidden = false;
+      setStatus('내 위치 반경 1.5km에서 OpenStreetMap 공중화장실 <strong>' + items.length + '곳</strong>을 실시간으로 불러왔어요. OSM에 이름·시설이 없는 곳은 미평가로 표시합니다.', 'ok', true);
+      renderAll();
+    }).catch(function () {
+      clearTimeout(to);
+      dbFallback(lat, lng, '실시간 조회(Overpass API)에 연결하지 못해 내장 정선 DB로 대신 보여드립니다.');
+    });
+  }
+  function dbFallback(lat, lng, msg) {
+    var near = DB.toilets.filter(function (t) { return haversine(lat, lng, t.lat, t.lng) <= 20000; }).map(function (t) { return Object.assign({}, t); });
+    if (near.length === 0) {
+      var reg = nearestRegion(lat, lng);
+      S.regionId = reg.id;
+      S.center = { lat: reg.center.lat, lng: reg.center.lng };
+      S.centerLabel = reg.name;
+      S.items = regionItems(reg.id);
+      msg += ' 가장 가까운 지역 프리셋 ' + reg.name + ' 화장실 ' + S.items.length + '곳을 보여드려요.';
+    } else {
+      S.regionId = 'live';
+      S.center = { lat: lat, lng: lng };
+      S.centerLabel = '내 위치';
+      S.items = near;
+      msg += ' 내장 정선 DB ' + near.length + '곳을 보여드려요.';
+    }
+    S.source = 'fallback';
+    S.liveCenter = { lat: lat, lng: lng };
+    S.mapSelectedId = null;
+    var retry = $('#live-retry-btn'); if (retry) retry.hidden = false;
+    setStatus(msg, 'error', true);
+    setGeoBusy(false);
+    renderAll();
+  }
+  function locateAndSearch() {
+    if (S.geoBusy) return;
+    if (!navigator.geolocation) {
+      dbFallback(S.center.lat, S.center.lng, '이 브라우저에서는 위치 기능을 쓸 수 없어요. 내장 정선 DB로 보여드립니다.');
+      return;
+    }
+    setGeoBusy(true);
+    setStatus('내 위치를 확인하는 중… 브라우저가 위치 권한을 물으면 허용을 눌러 주세요.', 'info', true);
+    var done = false;
+    var guard = setTimeout(function () {
+      if (done) return;
+      done = true;
+      dbFallback(S.center.lat, S.center.lng, '위치 확인이 오래 걸려 내장 정선 DB로 보여드립니다.');
+    }, 12000);
+    try {
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        if (done) return;
+        done = true;
+        clearTimeout(guard);
+        var lat = pos.coords.latitude, lng = pos.coords.longitude;
+        S.center = { lat: lat, lng: lng };
+        S.centerLabel = '내 위치';
+        renderRegionCurrent();
+        liveSearch(lat, lng).then(function () { setGeoBusy(false); });
+      }, function (err) {
+        if (done) return;
+        done = true;
+        clearTimeout(guard);
+        var why = (err && err.code === 1) ? '위치 권한이 꺼져 있어요. 브라우저 주소창 옆 자물쇠에서 위치를 허용하면 내 주변을 찾을 수 있어요.' : '위치를 확인할 수 없어요.';
+        dbFallback(S.center.lat, S.center.lng, why + ' 대신 내장 정선 DB로 보여드립니다.');
+      }, { enableHighAccuracy: false, timeout: 9000, maximumAge: 60000 });
+    } catch (e) {
+      if (!done) { done = true; clearTimeout(guard); dbFallback(S.center.lat, S.center.lng, '위치 기능을 시작하지 못해 내장 정선 DB로 보여드려요.'); }
+    }
+  }
+
+  /* ── 제보 폼 ──────────────────────────── */
+  function renderAddStars() {
+    var wrap = $('#add-stars');
+    if (!wrap) return;
+    var html = '';
+    for (var i = 1; i <= 5; i++) {
+      html += '<label class="' + (i <= 4 ? 'is-on' : '') + '"><input type="radio" name="add-rating" value="' + i + '"' + (i === 4 ? ' checked' : '') + ' aria-label="청결 별점 ' + i + '점">' + IC.star() + '</label>';
+    }
+    wrap.innerHTML = html;
+  }
+  function setFormMsg(id, text, ok) {
+    var el = $(id);
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.toggle('is-ok', !!ok);
+  }
+  function submitAdd(e) {
+    e.preventDefault();
+    var nameEl = $('#add-name'), areaEl = $('#add-area'), rvEl = $('#add-review');
+    var name = (nameEl.value || '').trim();
+    if (!name) { setFormMsg('#add-msg', '화장실 이름을 입력해 주세요. 예: 산본중앙공원 남쪽 화장실', false); nameEl.focus(); return; }
+    if (name.length > 40) name = name.slice(0, 40);
+    var checked = $('#add-stars input[type="radio"]:checked');
+    var rating = checked ? Number(checked.value) : 4;
+    var jitter = function () { return (Math.random() - 0.5) * 0.0024; };
+    var open24 = $('#chk-open24').checked;
+    var u = {
+      id: 'user-' + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36),
+      name: name,
+      regionId: S.regionId,
+      lat: Number((S.center.lat + jitter()).toFixed(6)),
+      lng: Number((S.center.lng + jitter()).toFixed(6)),
+      area: (areaEl.value || '').trim().slice(0, 60) || (S.centerLabel + ' · 내 제보'),
+      rating: rating, votes: 1,
+      bidet: $('#chk-bidet').checked,
+      diaper: $('#chk-diaper').checked,
+      stroller: false,
+      bell: $('#chk-bell').checked,
+      accessible: $('#chk-accessible').checked,
+      open24: open24,
+      hours: open24 ? '24시간 개방' : '정보 없음',
+      fee: '무료',
+      source: '내 제보',
+      note: (rvEl.value || '').trim().slice(0, 140),
+      checklist: { clean: $('#chk-clean').checked, lock: $('#chk-lock').checked, supply: $('#chk-supply').checked },
+      createdAt: today()
+    };
+    S.userToilets.unshift(u);
+    persistUserToilets();
+    if (S.regionId === 'live') S.items.unshift(Object.assign({}, u));
+    else S.items = regionItems(S.regionId);
+    e.target.reset();
+    renderAddStars();
+    setFormMsg('#add-msg', '제보를 저장했어요. 목록에 내 제보로 표시됩니다.', true);
+    toast('새 화장실을 제보했어요');
+    S.openReviewId = null;
+    renderAll();
+  }
+  function deleteReport(id) {
+    S.userToilets = S.userToilets.filter(function (u) { return u.id !== id; });
+    persistUserToilets();
+    if (S.regionId === 'live') S.items = S.items.filter(function (t) { return t.id !== id; });
+    else S.items = regionItems(S.regionId);
+    if (S.reviews[id]) { delete S.reviews[id]; persistReviews(); }
+    if (S.openReviewId === id) S.openReviewId = null;
+    toast('제보를 삭제했어요');
+    renderAll();
+  }
+
+  /* ── 백업·초기화 ──────────────────────── */
+  function stamp() {
+    var d = new Date();
+    return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  }
+  function exportJSON() {
+    var payload = {
+      app: 'CleanLoo', version: 1, exportedAt: new Date().toISOString(),
+      favorites: S.favs, reviews: S.reviews, userToilets: S.userToilets,
+      senior: S.senior, ads: S.ads
+    };
+    try {
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = 'cleanloo-backup-' + stamp() + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      setFormMsg('#data-msg', '백업 JSON 파일을 내보냈어요.', true);
+      toast('백업 파일을 내보냈어요');
+    } catch (e) {
+      setFormMsg('#data-msg', '내보내기에 실패했어요. 브라우저 다운로드 권한을 확인해 주세요.', false);
+    }
+  }
+  function applyImport(obj) {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return '백업 파일이 JSON 객체가 아니에요.';
+    var hasAny = Array.isArray(obj.favorites) || Array.isArray(obj.userToilets) || (obj.reviews && typeof obj.reviews === 'object' && !Array.isArray(obj.reviews));
+    if (!hasAny) return 'CleanLoo 백업에서 내보낸 JSON 형식이 아니에요. 파일을 다시 골라 주세요.';
+    if (obj.favorites != null && !Array.isArray(obj.favorites)) return 'favorites 항목이 배열이 아니에요.';
+    if (obj.userToilets != null && !Array.isArray(obj.userToilets)) return 'userToilets 항목이 배열이 아니에요.';
+    if (obj.reviews != null && (typeof obj.reviews !== 'object' || Array.isArray(obj.reviews))) return 'reviews 항목이 객체가 아니에요.';
+    S.favs = (obj.favorites || []).filter(function (f) { return f && f.id && f.name && typeof f.lat === 'number' && typeof f.lng === 'number'; }).map(function (f) {
+      return { id: String(f.id), name: String(f.name), lat: f.lat, lng: f.lng, area: String(f.area || ''), rating: typeof f.rating === 'number' ? f.rating : null, votes: Number(f.votes) || 0, bidet: !!f.bidet, diaper: !!f.diaper, stroller: !!f.stroller, bell: !!f.bell, accessible: !!f.accessible, open24: !!f.open24, hours: String(f.hours || ''), fee: String(f.fee || '무료'), source: String(f.source || '') };
+    });
+    S.userToilets = (obj.userToilets || []).filter(function (u) { return u && u.id && u.name && typeof u.lat === 'number' && typeof u.lng === 'number'; }).map(function (u) {
+      return Object.assign({ regionId: u.regionId || 'gunpo', rating: Number(u.rating) || 3, votes: 1, source: '내 제보', hours: u.open24 ? '24시간 개방' : '정보 없음', fee: '무료', area: String(u.area || '') }, u);
+    });
+    S.reviews = {};
+    if (obj.reviews) {
+      Object.keys(obj.reviews).forEach(function (id) {
+        if (Array.isArray(obj.reviews[id])) {
+          S.reviews[id] = obj.reviews[id].filter(function (r) { return r && Number(r.rating) >= 1 && Number(r.rating) <= 5; }).map(function (r) {
+            return { rating: Number(r.rating), text: String(r.text || '').slice(0, 120), date: String(r.date || '') };
+          });
+        }
+      });
+    }
+    if (typeof obj.senior === 'boolean') { S.senior = obj.senior; applySenior(false); localStorage.setItem(K.senior, S.senior ? '1' : '0'); }
+    if (obj.ads && typeof obj.ads === 'object') {
+      S.ads = {
+        publisherId: typeof obj.ads.publisherId === 'string' ? obj.ads.publisherId.slice(0, 40) : '',
+        slotId: typeof obj.ads.slotId === 'string' ? obj.ads.slotId.slice(0, 20) : '',
+        affiliateUrl: typeof obj.ads.affiliateUrl === 'string' ? obj.ads.affiliateUrl.slice(0, 500) : ''
+      };
+      persistAds();
+      fillAdsForm();
+    }
+    persistFavs(); persistReviews(); persistUserToilets();
+    if (S.regionId !== 'live') S.items = regionItems(S.regionId);
+    renderAll();
+    return null;
+  }
+  function resetAll() {
+    try { Object.keys(K).forEach(function (k) { localStorage.removeItem(K[k]); }); } catch (e) { /* ignore */ }
+    S.favs = []; S.reviews = {}; S.userToilets = [];
+    S.senior = false; applySenior(false);
+    S.ads = { publisherId: '', slotId: '', affiliateUrl: '' };
+    removeAdsenseScript();
+    fillAdsForm();
+    S.openReviewId = null; S.mapSelectedId = null;
+    if (S.regionId !== 'live') S.items = regionItems(S.regionId);
+    var c = $('#reset-confirm'); if (c) c.hidden = true;
+    setFormMsg('#data-msg', '기기에 저장한 즐겨찾기·리뷰·제보·광고 설정을 모두 지웠어요.', true);
+    setAdsStatus('광고 설정을 지웠어요. 기본 데모 배너만 보입니다.', false);
+    toast('저장한 내용을 모두 지웠어요');
+    renderAll();
+  }
+
+  /* ── 광고·수익 설정 ───────────────────── */
+  function removeAdsenseScript() {
+    var s = document.getElementById('adsbygoogle-script');
+    if (s) s.remove();
+    var slot = $('#adsense-slot');
+    if (slot) $all('ins.adsbygoogle', slot).forEach(function (el) { el.remove(); });
+  }
+  function adsValid() { return ADS_RE.test(S.ads.publisherId) && SLOT_RE.test(S.ads.slotId); }
+  function loadAdsenseScript(pub) {
+    if (document.getElementById('adsbygoogle-script')) return;
+    var sc = document.createElement('script');
+    sc.id = 'adsbygoogle-script';
+    sc.async = true;
+    sc.crossOrigin = 'anonymous';
+    sc.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(pub);
+    document.head.appendChild(sc);
+  }
+  function renderAdSlot() {
+    var slot = $('#adsense-slot');
+    var state = $('#adsense-state');
+    if (!slot) return;
+    var pub = S.ads.publisherId, slotId = S.ads.slotId;
+    if (adsValid()) {
+      if (state) state.textContent = 'AdSense 활성 · ' + pub;
+      if (!$('ins.adsbygoogle', slot)) {
+        slot.innerHTML = '<ins class="adsbygoogle" style="display:block" data-ad-client="' + escAttr(pub) + '" data-ad-slot="' + escAttr(slotId) + '" data-ad-format="auto" data-full-width-responsive="true"></ins>' +
+          '<p class="ad-active-note">게시자 ID가 저장되어 이 자리에 AdSense 배너가 표시됩니다. 광고가 비어 보이면 계정 심사·승인 상태와 슬롯 ID를 확인하세요.</p>';
+      }
+      loadAdsenseScript(pub);
+      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) { /* 광고 차단 환경 무시 */ }
+      return;
+    }
+    if (state) state.textContent = (pub || slotId) ? 'ID 형식 확인 필요 · 기본 데모 배너' : '기본 데모 배너 · 외부 요청 없음';
+    slot.innerHTML = '<div class="ad-demo">' +
+      '<p class="ad-demo-title">Google AdSense 배너 자리</p>' +
+      '<p class="ad-demo-desc">광고·수익 설정에서 내 게시자 ID(ca-pub-…)와 슬롯 ID를 저장하면 이 자리에 배너가 표시됩니다. 기본 상태에서는 외부 광고 요청을 보내지 않습니다.</p>' +
+      '<button type="button" class="btn-link" data-goto-ads>광고·수익 설정으로 이동</button>' +
+      '</div>';
+  }
+  function fillAdsForm() {
+    var p = $('#ads-pub'), s = $('#ads-slot'), a = $('#ads-aff');
+    if (p) p.value = S.ads.publisherId || '';
+    if (s) s.value = S.ads.slotId || '';
+    if (a) a.value = S.ads.affiliateUrl || '';
+  }
+  function setAdsStatus(text, isError) {
+    var el = $('#ads-status');
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.toggle('is-error', !!isError);
+  }
+  function submitAds(e) {
+    e.preventDefault();
+    var pub = ($('#ads-pub').value || '').trim();
+    var slotId = ($('#ads-slot').value || '').trim();
+    var aff = ($('#ads-aff').value || '').trim();
+    if (pub || slotId) {
+      if (!ADS_RE.test(pub)) {
+        setAdsStatus('게시자 ID 형식이 맞지 않아요. ca-pub- 뒤에 숫자 16자리를 넣어 주세요. 예: ca-pub-1234567890123456', true);
+        $('#ads-pub').focus(); return;
+      }
+      if (!SLOT_RE.test(slotId)) {
+        setAdsStatus('슬롯 ID는 숫자 6~12자리로 넣어 주세요. AdSense 광고 단위를 만들면 확인할 수 있어요.', true);
+        $('#ads-slot').focus(); return;
+      }
+    }
+    if (aff && !/^https?:\/\/[^\s]+$/i.test(aff)) {
+      setAdsStatus('제휴 링크는 http:// 또는 https://로 시작하는 주소를 넣어 주세요.', true);
+      $('#ads-aff').focus(); return;
+    }
+    S.ads = { publisherId: pub, slotId: slotId, affiliateUrl: aff };
+    persistAds();
+    if (!adsValid()) removeAdsenseScript();
+    renderAdSlot();
+    renderList();
+    setAdsStatus(adsValid()
+      ? '저장했어요. AdSense 배너가 활성화되고, 목록의 제휴 카드가 연결됩니다. 이 기기에만 저장됩니다.'
+      : (aff ? '저장했어요. 목록의 제휴·광고 카드가 저장한 링크로 연결됩니다. AdSense는 게시자 ID·슬롯 ID를 넣으면 켜집니다.' : '저장했어요. 이 기기에만 저장되고 새로고침해도 유지됩니다.'), false);
+    toast('광고 설정을 저장했어요');
+  }
+  function resetAds() {
+    S.ads = { publisherId: '', slotId: '', affiliateUrl: '' };
+    try { localStorage.removeItem(K.ads); } catch (e) { /* ignore */ }
+    removeAdsenseScript();
+    fillAdsForm();
+    renderAdSlot();
+    renderList();
+    setAdsStatus('광고 설정을 지웠어요. 기본 데모 배너만 보이고 외부 요청은 없습니다.', false);
+    toast('광고 설정을 지웠어요');
+  }
+  function gotoAds() {
+    switchTab('guide');
+    setTimeout(function () {
+      var box = $('#ads-settings');
+      if (box && box.scrollIntoView) box.scrollIntoView({ block: 'start', behavior: 'auto' });
+      var p = $('#ads-pub'); if (p) p.focus({ preventScroll: true });
+    }, 30);
+  }
+
+  /* ── 시니어 큰 글씨 모드 ───────────────── */
+  function applySenior(save) {
+    document.body.classList.toggle('senior', !!S.senior);
+    var btn = $('#senior-toggle');
+    if (btn) {
+      btn.setAttribute('aria-pressed', S.senior ? 'true' : 'false');
+      btn.setAttribute('aria-label', S.senior ? '시니어 큰 글씨 모드 끄기' : '시니어 큰 글씨 모드 켜기');
+    }
+    if (save !== false) localStorage.setItem(K.senior, S.senior ? '1' : '0');
+  }
+
+  /* ── 이벤트 ──────────────────────────── */
+  function bindEvents() {
+    document.addEventListener('click', function (e) {
+      var el = e.target.closest ? e.target.closest('[data-tab],[data-region],[data-filter],[data-sort],[data-range],[data-act],[data-goto-ads],#geo-btn,#live-retry-btn,#reset-filter-btn,#export-btn,#import-btn,#reset-btn,#reset-yes,#reset-no,#ads-reset') : null;
+      if (!el) return;
+      if (el.matches('[data-tab]')) { switchTab(el.getAttribute('data-tab')); return; }
+      if (el.matches('[data-region]')) { setRegion(el.getAttribute('data-region')); return; }
+      if (el.matches('[data-filter]')) { S.filter = el.getAttribute('data-filter'); renderChips(); renderList(); if (S.tab === 'map') renderMap(); else renderMapCardOnly(); return; }
+      if (el.matches('[data-sort]')) { S.sort = el.getAttribute('data-sort'); renderSortButtons(); renderList(); if (S.tab === 'map') renderMap(); else renderMapCardOnly(); return; }
+      if (el.matches('[data-range]')) { S.mapRangeM = Math.round(Number(el.getAttribute('data-range')) * 1000); $all('[data-range]').forEach(function (b) { b.setAttribute('aria-pressed', b === el ? 'true' : 'false'); }); renderMap(); return; }
+      if (el.matches('[data-goto-ads]')) { gotoAds(); return; }
+      if (el.id === 'geo-btn') { locateAndSearch(); return; }
+      if (el.id === 'live-retry-btn') { if (S.liveCenter) liveSearch(S.liveCenter.lat, S.liveCenter.lng).then(function () { setGeoBusy(false); }); else locateAndSearch(); return; }
+      if (el.id === 'reset-filter-btn') { S.filter = 'all'; renderChips(); renderList(); if (S.tab === 'map') renderMap(); else renderMapCardOnly(); return; }
+      if (el.id === 'export-btn') { exportJSON(); return; }
+      if (el.id === 'import-btn') { var fi = $('#import-file'); if (fi) { fi.value = ''; fi.click(); } return; }
+      if (el.id === 'reset-btn') { var c = $('#reset-confirm'); if (c) c.hidden = false; return; }
+      if (el.id === 'reset-yes') { resetAll(); return; }
+      if (el.id === 'reset-no') { var c2 = $('#reset-confirm'); if (c2) c2.hidden = true; return; }
+      if (el.id === 'ads-reset') { resetAds(); return; }
+      if (el.matches('[data-act]')) {
+        var act = el.getAttribute('data-act'), id = el.getAttribute('data-id');
+        if (act === 'fav') { toggleFav(id); return; }
+        if (act === 'fav-remove') { toggleFav(id); return; }
+        if (act === 'review') { toggleReview(id); return; }
+        if (act === 'del-report') { deleteReport(id); return; }
+        if (act === 'map-pin') { S.mapSelectedId = id; renderMap(); return; }
+        if (act === 'show-in-list') {
+          switchTab('around');
+          setTimeout(function () {
+            var card = document.querySelector('[data-card-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+            if (card && card.scrollIntoView) card.scrollIntoView({ block: 'center', behavior: 'auto' });
+          }, 40);
+          return;
+        }
+      }
+    });
+
+    document.addEventListener('submit', function (e) {
+      if (e.target.id === 'add-form') { submitAdd(e); return; }
+      if (e.target.id === 'ads-form') { submitAds(e); return; }
+      if (e.target.matches && e.target.matches('[data-review-form]')) {
+        e.preventDefault();
+        var form = e.target, id = form.getAttribute('data-review-form');
+        var checked = form.querySelector('input[type="radio"]:checked');
+        if (!checked) { toast('별점을 먼저 골라 주세요'); return; }
+        var rating = Number(checked.value);
+        var ta = form.querySelector('textarea');
+        var text = ta ? ta.value.trim().slice(0, 120) : '';
+        if (!Array.isArray(S.reviews[id])) S.reviews[id] = [];
+        S.reviews[id].push({ rating: rating, text: text, date: today() });
+        persistReviews();
+        toast('리뷰와 별점을 저장했어요');
+        renderList();
+        renderFavBlock();
+        if (S.tab === 'map') renderMap(); else renderMapCardOnly();
+      }
+    });
+
+    document.addEventListener('change', function (e) {
+      var t = e.target;
+      if (t.matches && t.matches('.star-pick input[type="radio"]')) {
+        syncStarPick(t.closest('.star-pick'));
+      }
+      if (t.id === 'import-file') {
+        var file = t.files && t.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var obj;
+          try { obj = JSON.parse(String(reader.result || '')); }
+          catch (err) { setFormMsg('#data-msg', 'JSON을 읽지 못했어요. CleanLoo에서 내보낸 백업 파일인지 확인해 주세요.', false); toast('불러오지 못했어요'); return; }
+          var problem = applyImport(obj);
+          if (problem) { setFormMsg('#data-msg', problem, false); toast('불러오지 못했어요'); return; }
+          setFormMsg('#data-msg', '백업을 불러왔어요. 즐겨찾기 ' + S.favs.length + '곳 · 제보 ' + S.userToilets.length + '곳 · 리뷰 ' + Object.keys(S.reviews).length + '개 화장실.', true);
+          toast('백업을 불러왔어요');
+        };
+        reader.onerror = function () { setFormMsg('#data-msg', '파일을 읽지 못했어요. 다시 골라 주세요.', false); };
+        reader.readAsText(file);
+      }
+    });
+
+    var senior = $('#senior-toggle');
+    if (senior) senior.addEventListener('click', function () {
+      S.senior = !S.senior;
+      applySenior(true);
+      toast(S.senior ? '큰 글씨 모드를 켰어요' : '큰 글씨 모드를 껐어요');
+    });
+
+    // 탭 키보드 이동
+    $all('.topnav, .tabbar').forEach(function (nav) {
+      nav.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+        var tabs = $all('[role="tab"]', nav);
+        var cur = tabs.indexOf(document.activeElement);
+        if (cur === -1) return;
+        e.preventDefault();
+        var next = cur;
+        if (e.key === 'ArrowRight') next = (cur + 1) % tabs.length;
+        if (e.key === 'ArrowLeft') next = (cur - 1 + tabs.length) % tabs.length;
+        if (e.key === 'Home') next = 0;
+        if (e.key === 'End') next = tabs.length - 1;
+        tabs[next].focus();
+        switchTab(tabs[next].getAttribute('data-tab'));
+      });
+    });
+
+    $('#brand-home').addEventListener('click', function (e) { e.preventDefault(); switchTab('around'); });
+
+    var resizeTo = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTo);
+      resizeTo = setTimeout(function () { if (S.tab === 'map') renderMap(); }, 120);
+    });
+  }
+
+  /* ── 시작 ────────────────────────────── */
+  function init() {
+    loadState();
+    applySenior(false);
+    renderAddStars();
+    fillAdsForm();
+    var hash = (location.hash || '').replace('#', '');
+    if (TAB_ORDER.indexOf(hash) === -1) hash = 'around';
+    S.regionId = 'gunpo';
+    var reg = regionById('gunpo');
+    S.center = { lat: reg.center.lat, lng: reg.center.lng };
+    S.centerLabel = reg.name;
+    S.items = regionItems('gunpo');
+    bindEvents();
+    renderAll();
+    switchTab(hash);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+/* SW-REG-START */
+function registerSW() {
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () { /* 등록 실패해도 앱은 그대로 동작 */ });
+    });
+  }
+}
+registerSW();
+/* SW-REG-END */
+
+</script>
+</body>
+</html>
