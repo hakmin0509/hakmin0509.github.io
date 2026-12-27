@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>채광·단열·환기 현장 진단 스튜디오 — 일조권·결로·환기 판정 | 무료 웹앱</title>
+<meta name="description" content="창 방향과 앞동 가림으로 동지 일조권(연속 2시간·1.8H)을 계산하고, 실내외 온습도로 절대습도·이슬점·온도계수 fRsi·결로와 곰팡이의 주원인을 판정하는 현장 진단 웹앱. 체크리스트, A~D 등급, 고객용 요약 리포트, 현장 기록 저장까지.">
+<meta name="theme-color" content="#F7F8FA">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="채광·단열·환기 현장 진단 스튜디오 — 일조권·결로·환기 판정">
+<meta property="og:description" content="현장에서 방위·앞동 가림·실내외 온습도·체크리스트를 한 화면에서 계산해 일조권과 결로·곰팡이 원인을 판정하고, 고객용 요약 리포트를 만듭니다.">
+<meta property="og:url" content="https://hakmin0509.github.io/sun-air-check/intro.html">
+<meta property="og:locale" content="ko_KR">
+<link rel="canonical" href="https://hakmin0509.github.io/sun-air-check/intro.html">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230F766E'/%3E%3Ccircle cx='22' cy='10' r='4.4' fill='%23FBBF24'/%3E%3Cpath d='M6 18l10-8 10 8' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M8.5 18v7.5h15V18z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme: light;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --bg: #F7F8FA;
+  --surface: #FFFFFF;
+  --surface-2: #EEF1F5;
+  --surface-3: #E3E8EE;
+  --ink: #1A1816;
+  --ink-2: #4A525C;
+  --ink-3: #5A6470;
+  --line: #E4E8EC;
+  --teal: #0F766E;
+  --teal-strong: #115E59;
+  --teal-deep: #134E4A;
+  --teal-tint: #CCFBF1;
+  --teal-tint-2: #99F6E4;
+  --sun: #D97706;
+  --sun-strong: #B45309;
+  --sun-deep: #7C2D12;
+  --sun-tint: #FEF3C7;
+  --shadow: 0 1px 2px rgba(26, 24, 22, .04), 0 10px 28px rgba(26, 24, 22, .06);
+  --shadow-shot: 0 2px 4px rgba(26, 24, 22, .06), 0 26px 60px rgba(26, 24, 22, .14);
+  --sans: "Pretendard", "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+}
+*, *::before, *::after{ box-sizing: border-box; }
+html{ -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+html, body{ margin: 0; }
+body{
+  font-family: var(--sans); background: var(--bg); color: var(--ink);
+  font-size: 16px; line-height: 1.6; word-break: keep-all; overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, p, ul, ol, figure, dl, dd, dt{ margin: 0; }
+ul, ol{ padding: 0; list-style: none; }
+img{ display: block; max-width: 100%; height: auto; }
+a{ color: inherit; }
+button{ font: inherit; }
+:focus-visible{ outline: 3px solid var(--teal); outline-offset: 2px; }
+::selection{ background: var(--teal-tint-2); color: var(--ink); }
+.container{ max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+.sr-only{ position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip{ position: absolute; left: 16px; top: -72px; z-index: 90; padding: 12px 16px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 15px; font-weight: 700; text-decoration: none; transition: top 160ms var(--ease-out); }
+.skip:focus{ top: 12px; }
+
+/* ── 헤더 ── */
+.site-head{ position: sticky; top: 0; z-index: 50; background: var(--bg); }
+.site-head-in{ max-width: 1160px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 16px; }
+.brand{ display: inline-flex; align-items: center; gap: 10px; min-width: 0; min-height: 44px; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; text-decoration: none; color: var(--ink); }
+.brand-mark{ display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: var(--teal); color: #fff; flex-shrink: 0; }
+.brand-name{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.head-nav{ display: none; margin-left: auto; gap: 2px; }
+.head-nav a{ display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--ink-2); text-decoration: none; transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out); }
+.head-nav a:hover{ background: var(--surface-2); color: var(--ink); }
+.btn{ display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 22px; border: 0; border-radius: 14px; font-size: 16px; font-weight: 800; line-height: 1.2; text-align: center; text-decoration: none; white-space: nowrap; transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms var(--ease-out); }
+.btn:active{ transform: scale(.97); }
+.btn-primary{ background: var(--teal); color: #fff; }
+.btn-quiet{ background: var(--surface-2); color: var(--ink); }
+.btn-head{ margin-left: auto; min-height: 44px; padding: 0 16px; font-size: 14px; }
+@media (min-width: 960px){
+  .head-nav{ display: flex; }
+  .btn-head{ margin-left: 0; }
+}
+
+/* ── 히어로 ── */
+.hero{ padding: clamp(28px, 4.5vw, 64px) 0 clamp(48px, 6vw, 88px); }
+.hero-grid{ display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); align-items: center; }
+.hero-title{ font-size: clamp(30px, 4.4vw, 54px); font-weight: 800; line-height: 1.16; letter-spacing: -0.025em; text-wrap: balance; }
+.hero-lead{ margin-top: 18px; max-width: 46ch; font-size: 17px; line-height: 1.65; color: var(--ink-2); text-wrap: pretty; }
+.hero-cta{ display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.hero-terms{ margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.hero-shot{ margin: 0; }
+.browser{ background: var(--surface); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-shot); }
+.browser-bar{ display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; background: #EDF0F4; }
+.browser-bar span{ width: 9px; height: 9px; border-radius: 50%; background: #C6CED8; }
+.browser-bar .addr{ margin-left: 8px; flex: 1; height: 16px; border-radius: 8px; background: #E0E5EB; }
+.browser img{ width: 100%; }
+.hero-shot figcaption{ margin-top: 10px; font-size: 13px; color: var(--ink-3); text-align: center; }
+@media (min-width: 960px){
+  .hero-grid{ grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); }
+  .hero-lead{ font-size: 18px; }
+}
+
+/* ── 섹션 공통 ── */
+.section{ padding: clamp(52px, 6.5vw, 96px) 0; }
+.band-white{ background: var(--surface); }
+.band-tint{ background: var(--surface-2); }
+.band-teal{ background: var(--teal-tint); }
+.sec-head{ max-width: 760px; }
+.sec-title{ font-size: clamp(27px, 3.4vw, 42px); font-weight: 800; line-height: 1.24; letter-spacing: -0.025em; text-wrap: balance; }
+.sec-lead{ margin-top: 14px; font-size: 16.5px; line-height: 1.68; color: var(--ink-2); text-wrap: pretty; }
+.fine{ margin-top: 14px; font-size: 13.5px; line-height: 1.65; color: var(--ink-3); text-wrap: pretty; }
+a.inline-link{ font-weight: 700; color: var(--teal-strong); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ── 세 가지 질문 ── */
+.q-list{ margin-top: clamp(24px, 3vw, 44px); max-width: 1000px; }
+.q-row{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 24px 0; border-top: 1px solid var(--line); }
+.q-row:last-child{ border-bottom: 1px solid var(--line); }
+.q-q{ font-size: clamp(19px, 2.1vw, 25px); font-weight: 800; line-height: 1.35; letter-spacing: -0.02em; text-wrap: balance; }
+.q-a{ font-size: 16px; line-height: 1.7; color: var(--ink-2); text-wrap: pretty; }
+@media (min-width: 800px){
+  .q-row{ grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr); gap: 36px; padding: 28px 0; align-items: start; }
+}
+
+/* ── 기능 1: 큰 스크린샷 ── */
+.feature-shot{ margin: clamp(24px, 3vw, 40px) auto 0; max-width: 940px; }
+.shot-frame{ border-radius: 18px; overflow: hidden; box-shadow: var(--shadow-shot); background: var(--surface); }
+.shot-frame img{ width: 100%; }
+.fact-grid{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 24px; margin-top: clamp(24px, 3vw, 40px); }
+.fact{ border-top: 1px solid var(--line); padding-top: 14px; }
+.fact h3{ font-size: 17px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.4; }
+.fact p{ margin-top: 6px; font-size: 14.5px; line-height: 1.65; color: var(--ink-2); text-wrap: pretty; }
+@media (min-width: 620px){ .fact-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 960px){ .fact-grid{ grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ── 기능 2: 좌우 분할 ── */
+.split{ display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 3.5vw, 52px); align-items: center; }
+.split-media{ margin: 0; }
+.split-body .sec-title{ font-size: clamp(26px, 3.1vw, 38px); }
+.bullets{ margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
+.bullets li{ position: relative; padding-left: 30px; font-size: 15.5px; line-height: 1.65; color: var(--ink-2); text-wrap: pretty; }
+.bullets li svg{ position: absolute; left: 0; top: 3px; color: var(--teal); }
+.bullets b{ color: var(--ink); font-weight: 800; }
+@media (min-width: 900px){
+  .split{ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+/* ── 기능 3 ── */
+.point-grid{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px 24px; margin-top: clamp(22px, 3vw, 36px); }
+.point{ border-top: 1px solid var(--line); padding-top: 14px; }
+.point h3{ font-size: 17px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.4; }
+.point p{ margin-top: 6px; font-size: 14.5px; line-height: 1.65; color: var(--ink-2); text-wrap: pretty; }
+@media (min-width: 780px){ .point-grid{ grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.sample-wrap{ margin-top: clamp(26px, 3vw, 40px); }
+.sample-title{ font-size: 17px; font-weight: 800; }
+.sample{ margin: 10px 0 0; padding: 20px 22px; border-radius: 16px; background: var(--bg); box-shadow: var(--shadow); font-family: var(--sans); font-size: 14px; line-height: 1.7; color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* ── 근거 ── */
+.evi-grid{ display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 4vw, 56px); margin-top: clamp(24px, 3vw, 40px); }
+.evi-col h3{ font-size: 21px; font-weight: 800; letter-spacing: -0.015em; }
+.evi-list{ margin-top: 10px; }
+.evi-item{ padding: 14px 0; border-top: 1px solid var(--line); }
+.evi-item:first-child{ border-top: 0; padding-top: 4px; }
+.evi-item b{ display: block; font-size: 15.5px; font-weight: 800; line-height: 1.45; text-wrap: balance; }
+.evi-item .meta{ display: block; margin-top: 3px; font-size: 13px; line-height: 1.5; color: var(--ink-3); }
+.evi-item p{ margin-top: 5px; font-size: 14px; line-height: 1.65; color: var(--ink-2); text-wrap: pretty; }
+.evi-item a{ font-weight: 700; color: var(--teal-strong); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.evi-item b a{ font-weight: inherit; color: var(--teal-deep); text-decoration-color: rgba(17, 94, 89, .4); }
+@media (min-width: 900px){ .evi-grid{ grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); } }
+
+/* ── 사용 순서 ── */
+.steps-list{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: clamp(22px, 3vw, 36px); counter-reset: step; }
+.steps-list li{ border-top: 1px solid var(--line); padding-top: 16px; }
+.step-n{ display: inline-grid; place-items: center; width: 30px; height: 30px; margin-bottom: 10px; border-radius: 9px; background: var(--teal-tint); color: var(--teal-deep); font-size: 14px; font-weight: 800; }
+.steps-list h3{ font-size: 17px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.4; }
+.steps-list p{ margin-top: 6px; font-size: 14.5px; line-height: 1.65; color: var(--ink-2); text-wrap: pretty; }
+@media (min-width: 620px){ .steps-list{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } }
+@media (min-width: 980px){ .steps-list{ grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ── 설치 벤토 ── */
+.bento{ display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: clamp(22px, 3vw, 36px); }
+.bento-cell{ background: var(--surface); border-radius: 20px; padding: 22px 20px; box-shadow: var(--shadow); min-width: 0; }
+.bento-cell h3{ font-size: 18px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.35; }
+.bento-cell p{ margin-top: 8px; font-size: 14.5px; line-height: 1.65; color: var(--ink-2); text-wrap: pretty; }
+.bento-cell.is-lead{ background: var(--teal-deep); color: #fff; }
+.bento-cell.is-lead h3{ font-size: 22px; }
+.bento-cell.is-lead p{ color: #D5F5F0; font-size: 15.5px; }
+.bento-cell.is-lead b{ color: #fff; font-weight: 800; }
+@media (min-width: 640px){ .bento{ grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 980px){
+  .bento{ grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .bento-cell.is-lead{ grid-column: span 2; grid-row: span 2; padding: 30px 28px; }
+}
+
+/* ── 폰 화면 ── */
+.phones{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: clamp(22px, 3vw, 36px); align-items: start; }
+.phones figure{ margin: 0; }
+.phone{ background: #1A1816; border-radius: 26px; padding: 6px; box-shadow: var(--shadow-shot); }
+.phone img{ border-radius: 21px; width: 100%; }
+.phones figcaption{ margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--ink-3); text-align: center; }
+.phones .phone-mid{ display: none; }
+@media (min-width: 760px){
+  .phones{ grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; max-width: 880px; }
+  .phones .phone-mid{ display: block; }
+}
+
+/* ── FAQ ── */
+.faq{ max-width: 840px; margin-top: clamp(20px, 3vw, 32px); }
+.faq details{ border-top: 1px solid var(--line); }
+.faq details:last-child{ border-bottom: 1px solid var(--line); }
+.faq summary{ display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 62px; padding: 12px 0; font-size: 17px; font-weight: 800; line-height: 1.45; cursor: pointer; list-style: none; text-wrap: pretty; }
+.faq summary::-webkit-details-marker{ display: none; }
+.faq summary::after{ content: "+"; flex-shrink: 0; font-size: 22px; font-weight: 700; line-height: 1; color: var(--teal-strong); }
+.faq details[open] summary::after{ content: "−"; }
+.faq p{ padding: 0 0 18px; font-size: 15.5px; line-height: 1.7; color: var(--ink-2); text-wrap: pretty; }
+
+/* ── 마무리 CTA ── */
+.cta-in{ text-align: center; padding-top: clamp(12px, 2vw, 24px); padding-bottom: clamp(12px, 2vw, 24px); }
+.cta-in .sec-title{ margin: 0 auto; }
+.cta-in .sec-lead{ margin-left: auto; margin-right: auto; max-width: 56ch; color: var(--teal-deep); }
+.cta-actions{ display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
+.cta-terms{ margin-top: 12px; font-size: 13.5px; font-weight: 600; color: var(--teal-deep); }
+.cta-ghost{ color: var(--teal-deep); background: transparent; box-shadow: inset 0 0 0 1.5px rgba(19, 78, 74, .35); }
+
+/* ── 푸터 ── */
+.site-foot{ padding: 30px 0 44px; }
+.foot-in{ display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px 28px; }
+.foot-brand{ display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+.foot-brand .brand-mark{ width: 30px; height: 30px; border-radius: 9px; }
+.foot-links{ display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; font-weight: 700; }
+.foot-links a{ display: inline-flex; align-items: center; min-height: 44px; color: var(--teal-strong); text-decoration: underline; text-underline-offset: 3px; }
+.foot-note{ margin-top: 10px; flex-basis: 100%; font-size: 13px; line-height: 1.65; color: var(--ink-3); text-wrap: pretty; }
+
+@media (min-width: 720px){
+  .container{ padding: 0 32px; }
+  .site-head-in{ padding-left: 32px; padding-right: 32px; }
+  .hero-lead{ font-size: 18px; }
+}
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior: auto; }
+  .btn, .head-nav a, .skip{ transition-property: background-color, color, top; }
+  .btn:active{ transform: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="site-head">
+  <div class="site-head-in">
+    <a class="brand" href="./" aria-label="채광·단열·환기 현장 진단 스튜디오 앱 열기">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="17" cy="7" r="3.4" fill="#FBBF24"/>
+          <path d="M3.5 12.5L12 5.8l8.5 6.7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M6 12.5V19h12v-6.5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="brand-name">채광·단열·환기 현장 진단 스튜디오</span>
+    </a>
+    <nav class="head-nav" aria-label="페이지 안내">
+      <a href="#questions">세 가지 질문</a>
+      <a href="#sun">일조·향</a>
+      <a href="#air">온도·환기</a>
+      <a href="#site">현장 진단</a>
+      <a href="#evidence">근거</a>
+      <a href="#how">사용법</a>
+    </nav>
+    <a class="btn btn-primary btn-head" href="./">앱 열기</a>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- 히어로 -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-grid">
+      <div>
+        <h1 class="hero-title" id="hero-title">현장에서 바로<br>햇빛·결로·환기 판정</h1>
+        <p class="hero-lead">창이 향한 방향과 앞동 가림으로 동지 일조권을 계산하고, 실내외 온습도로 환기 방향과 결로·곰팡이의 주원인을 가립니다. 현장 체크리스트와 A~D 등급, 고객용 요약 리포트까지 한 화면에서 정리합니다.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="./">앱 열기</a>
+          <a class="btn btn-quiet" href="#how">사용법 보기</a>
+        </div>
+        <p class="hero-terms">무료 · 로그인 없음 · 입력값은 기기에만 저장</p>
+      </div>
+      <figure class="hero-shot">
+        <div class="browser">
+          <div class="browser-bar" aria-hidden="true"><span></span><span></span><span></span><span class="addr"></span></div>
+          <img src="assets/intro/shot-hero-1440.png" width="1440" height="900" alt="채광·단열·환기 현장 진단 스튜디오 첫 화면. 방위와 남향권 나침반, 태양 위치 궤적, 앞동 가림 일조권 시뮬레이터가 2열로 보인다." fetchpriority="high">
+        </div>
+        <figcaption>실제 앱 첫 화면 (1440px)</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 세 가지 질문 -->
+  <section class="section band-white" id="questions" aria-labelledby="q-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 class="sec-title" id="q-title">현장에서 받는 세 가지 질문</h2>
+        <p class="sec-lead">임장이나 상담 자리에서 자주 나오는 질문을, 기기 안에서 바로 계산해 숫자와 문장으로 답합니다.</p>
+      </div>
+      <div class="q-list">
+        <div class="q-row">
+          <h3 class="q-q">지금 창문을 열면 건조해지나요, 습해지나요?</h3>
+          <p class="q-a">상대습도(%)는 온도에 따라 다르게 보입니다. 절대습도(g/m³)로 실내외를 비교해 열기·닫기·변화 없음으로 판정하고, 맞통풍과 한쪽 창 기준 추천 환기 시간을 알려 줍니다.</p>
+        </div>
+        <div class="q-row">
+          <h3 class="q-q">동지 햇빛은 몇 층까지 드나요?</h3>
+          <p class="q-a">NOAA 태양 위치식으로 동지 한낮 고도와 그늘 높이를 계산합니다. 앞동 층수(또는 높이)와 동간 거리, 내 층수를 넣으면 연속 2시간 일조와 1.8H 인동거리 충족 여부를 단면도와 함께 보여 줍니다.</p>
+        </div>
+        <div class="q-row">
+          <h3 class="q-q">이 결로는 단열 문제인가요, 환기 문제인가요?</h3>
+          <p class="q-a">온도계수 fRsi와 표면 상대습도, 실내외 수증기압 차를 0~6점으로 비교해 단열·열교 / 난방·실내 습기 / 환기 부족 중 주원인을 가려 냅니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 기능 1: 일조·향 -->
+  <section class="section" id="sun" aria-labelledby="sun-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 class="sec-title" id="sun-title">동지 햇빛이 몇 층까지 드는지, 단면도로 판정</h2>
+        <p class="sec-lead">창이 향한 방향을 슬라이더나 폰 나침반으로 맞추고 위치와 날짜를 고르면, 태양 고도·방위·일출·일몰과 앞동 그림자가 바로 바뀝니다.</p>
+      </div>
+      <figure class="feature-shot">
+        <div class="shot-frame">
+          <img src="assets/intro/shot-sun-1440.png" width="1152" height="1949" alt="일조·향 탭 전체 화면. 방위각 180도 남향권 나침반, 동지 태양 궤적 그래프와 시각별 표, 동간 거리 80미터에서 6시간 1분 일조와 1.8H 충족을 보여 주는 앞동 가림 단면도.">
+        </div>
+      </figure>
+      <div class="fact-grid">
+        <div class="fact">
+          <h3>남향권 판정</h3>
+          <p>동남 35°에서 서남 30°(방위 145°~210°)를 정남과 같은 일조 조건으로 봅니다(허윤경·이성호 2001).</p>
+        </div>
+        <div class="fact">
+          <h3>태양 궤적</h3>
+          <p>동지·춘분·하지·추분의 시간별 고도와 방위, 일출·일몰, 남중 고도를 하늘 돔 위에 그립니다.</p>
+        </div>
+        <div class="fact">
+          <h3>앞동 가림</h3>
+          <p>층고·내 층수·앞동 높이·동간 거리를 넣으면 그림자 각도와 햇빛 드는 층이 단면도에 그려집니다.</p>
+        </div>
+        <div class="fact">
+          <h3>일조권 기준</h3>
+          <p>동지 09:00~15:00 연속 2시간과 1.8H 인동거리를 즉시 충족·미달로 판정합니다.</p>
+        </div>
+      </div>
+      <p class="fine">태양 위치는 NOAA 근사식, 일조권 기준은 건축법 시행령 제86조와 김호정·김진수(2018)를 따릅니다. 앞동을 평행 건물로 가정한 개략 계산입니다.</p>
+    </div>
+  </section>
+
+  <!-- 기능 2: 온도·환기 -->
+  <section class="section band-tint" id="air" aria-labelledby="air-title">
+    <div class="container split">
+      <figure class="split-media">
+        <div class="shot-frame">
+          <img src="assets/intro/shot-air-1440.png" width="1152" height="1793" alt="온도·환기 탭 화면. 실내외 온습도 입력, 지금 창문을 열면 건조해져요 판정과 추천 환기 14분·28분, 이슬점과 온도계수 0.70, 주원인 환기 부족을 보여 준다.">
+        </div>
+      </figure>
+      <div class="split-body">
+        <h2 class="sec-title" id="air-title">창문을 열까? 결로의 주원인은 무엇일까?</h2>
+        <p class="sec-lead">실내외 온·습도와 가장 차가운 표면 온도를 넣으면 절대습도, 이슬점, 온도계수 fRsi, 표면 상대습도, 원인 분리까지 한 번에 계산합니다.</p>
+        <ul class="bullets">
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>환기 방향:</b> 절대습도 차이가 +0.5 g/m³ 이상이면 열 때 건조, −0.5 이하면 닫기, 그 사이는 변화가 거의 없습니다.</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>추천 환기 시간:</b> 습도 차이를 절반으로 줄이는 시간을 맞통풍 3회/시간, 한쪽 창 1.5회/시간 가정으로 계산합니다.</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>표면 결로:</b> 실내 이슬점과 표면 온도를 비교하고, 온도계수 fRsi 0.70 기준으로 양호·취약을 가릅니다.</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>곰팡이 위험:</b> 표면 상대습도가 80% 이상이면 곰팡이 위험으로 표시합니다(ISO 13788).</li>
+          <li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>원인 분리:</b> 단열·열교 / 난방·실내 습기 / 환기 부족을 0~6점으로 비교해 주원인과 조치를 제시합니다(López-Arce 2020).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 기능 3: 현장 진단 -->
+  <section class="section band-white" id="site" aria-labelledby="site-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 class="sec-title" id="site-title">현장 체크리스트에서 고객용 리포트까지</h2>
+        <p class="sec-lead">맞통풍·개구부, 세대 위치, 주변 지형, 결로·곰팡이 흔적 17개 항목을 체크하면 앞 탭의 일조·환기 진단과 합쳐 A~D 등급을 매깁니다.</p>
+      </div>
+      <figure class="feature-shot">
+        <div class="shot-frame">
+          <img src="assets/intro/shot-site-1440.png" width="1152" height="2287" alt="현장 진단 탭 화면. 17개 체크리스트, B 주의 82점 종합 등급, 저장된 현장 기록 카드, 현장명과 메모를 넣는 저장 영역, 하우스온 상담 안내가 보인다.">
+        </div>
+      </figure>
+      <div class="point-grid">
+        <div class="point">
+          <h3>17개 체크 항목</h3>
+          <p>맞통풍·개구부(최재솔 외 2021), 세대 위치(황하진 외 2011), 주변 지형, 결로·곰팡이 흔적을 위험 가중치와 함께 체크합니다.</p>
+        </div>
+        <div class="point">
+          <h3>현장 기록 저장</h3>
+          <p>현장명·방문일·메모와 함께 저장되고 새로고침해도 남습니다. JSON으로 내보내고 다시 불러올 수 있습니다.</p>
+        </div>
+        <div class="point">
+          <h3>고객용 요약 리포트</h3>
+          <p>방위·일조·온습도·fRsi·주원인·조치를 한 통의 글로 복사해 카톡이나 문자로 보냅니다. 하우스온 상담(010-3001-4507) 안내도 붙습니다.</p>
+        </div>
+      </div>
+      <div class="sample-wrap">
+        <h3 class="sample-title">앱이 만든 요약 리포트 예시</h3>
+        <pre class="sample">[채광·단열·환기 현장 진단 요약]
+현장: 산본 ○○아파트 105동 502호 · 방문일 2026-12-27
+종합 등급: B (주의) · 82점 / 100
+
+■ 채광·일조
+- 방위: 남향 (방위각 180°, 남향권)
+- 한낮 태양 고도 29.2° · 동지 연속 2시간 일조 6시간 1분 (충족)
+- 인동거리 80m / 1.8H 기준 75.6m (1.90H, 충족)
+
+■ 온도·환기
+- 환기 판정: 지금 창문을 열면 건조해져요
+- 실내 이슬점 8.5°C · 표면 14.5°C → 결로 없음 · fRsi 0.70
+- 주원인: 환기 부족
+  · 맞통풍으로 하루 2~3회, 한 번에 10~15분 환기하세요.</pre>
+        <p class="fine">위 값은 예시 입력값으로 실제 앱이 만든 결과의 일부입니다. 계산은 참고용 개략 추정입니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 근거 -->
+  <section class="section band-tint" id="evidence" aria-labelledby="evi-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 class="sec-title" id="evi-title">숫자의 근거</h2>
+        <p class="sec-lead">계산에 쓴 공식은 논문 6편과 국제표준(ISO 13788)에서, 화면 구성은 오픈소스 7곳의 아이디어에서 참고했습니다. 외부 라이브러리 없이 브라우저 안에서만 계산합니다.</p>
+      </div>
+      <div class="evi-grid">
+        <div class="evi-col">
+          <h3>논문 6편</h3>
+          <div class="evi-list">
+            <div class="evi-item">
+              <b><a href="https://doi.org/10.3390/su10093154" target="_blank" rel="noopener">Design Methodology for Street-Oriented Block Housing Considering Daylight and Natural Ventilation</a></b>
+              <span class="meta">김호정, 김진수 · Sustainability 10(9), 3154 · 2018</span>
+              <p>동지 09:00~15:00 연속 2시간 일조 기준과 정남 배치 남북 인동거리 1.8H를 제시했습니다.</p>
+            </div>
+            <div class="evi-item">
+              <b>공동주택의 일조환경 개선을 위한 이격거리 기준에 관한 연구</b>
+              <span class="meta">허윤경, 이성호 · 국토계획 36(5), 139~147 · 2001</span>
+              <p>동남 35°에서 서남 30°까지는 정남과 같은 일조 조건이며 평행 배치에 1.8D/H가 필요하다고 봤습니다.</p>
+            </div>
+            <div class="evi-item">
+              <b>풍향과 동 배치에 따른 아파트 단지의 풍압계수 및 자연환기성능 비교 연구</b>
+              <span class="meta">최재솔, 김의종, 윤성훈 · 한국태양에너지학회 논문집 41(2), 39~49 · 2021</span>
+              <p>CFD 비교에서 2열 배치가 4열 배치보다 자연환기 성능이 좋다는 점을 맞통풍 체크 항목에 반영했습니다.</p>
+            </div>
+            <div class="evi-item">
+              <b><a href="https://doi.org/10.5804/lhij.2011.2.3.269" target="_blank" rel="noopener">공동주택 세대내 결로방지 설계를 위한 실내외 온습도 기준 수립 연구</a></b>
+              <span class="meta">황하진, 김종엽, 이종성 · LHI Journal 2(3), 269~276 · 2011</span>
+              <p>전국 189세대 실측으로 측세대가 중간세대보다 약 1°C 낮고 외기온이 낮을수록 표면결로 가능성이 커진다고 보고했습니다.</p>
+            </div>
+            <div class="evi-item">
+              <b>사무소 건물 커튼월 시스템의 표면결로 방지 설계기준</b>
+              <span class="meta">송승영 외 5인 · 대한건축학회논문집 계획계 28(11), 383~392 · 2012 · ISO 13788:2012</span>
+              <p>표준조건(실내 22°C·50%, 외기 −15°C)에서 최소 온도계수 fRsi 0.7을 설계기준으로 제안했습니다.</p>
+            </div>
+            <div class="evi-item">
+              <b><a href="https://doi.org/10.1007/s12273-020-0680-8" target="_blank" rel="noopener">Building moisture diagnosis: Processing, assessing and representation of environmental data for root cause analysis of mould growth</a></b>
+              <span class="meta">López-Arce et al. · Building Simulation 13, 999~1008 · 2020</span>
+              <p>곰팡이 원인을 외피·열교(BMI-E), 난방·실내 습기(BMI-H), 환기(BMI-V)로 나눠 0~6점으로 비교하는 지표를 만들었습니다.</p>
+            </div>
+          </div>
+        </div>
+        <div class="evi-col">
+          <h3>오픈소스 7곳</h3>
+          <div class="evi-list">
+            <div class="evi-item">
+              <b><a href="https://github.com/Siddhesh3586/sunpath-solar" target="_blank" rel="noopener">SunPath (sunpath-solar)</a></b>
+              <p>NOAA 근사식으로 태양 고도·방위와 그림자 길이를 계산하고 위치를 서버로 보내지 않는 구조.</p>
+            </div>
+            <div class="evi-item">
+              <b><a href="https://github.com/mc96107/sunNshadow" target="_blank" rel="noopener">sunNshadow</a></b>
+              <p>장애물 거리·높이로 그림자가 닿는지 판정하고 폰 heading을 방향으로 쓰는 방식.</p>
+            </div>
+            <div class="evi-item">
+              <b><a href="https://github.com/matijarma/suncalc.app" target="_blank" rel="noopener">SunCalc.app</a></b>
+              <p>지도 위 핀으로 태양 방위·일출·일몰·계절 경로·평지 그림자 길이를 보여 주는 MIT 라이선스 PWA.</p>
+            </div>
+            <div class="evi-item">
+              <b><a href="https://github.com/ctcpip/should-i-open-the-windows" target="_blank" rel="noopener">should-i-open-the-windows</a></b>
+              <p>실내외 온습도로 온도·습도·결로·날씨를 점수화해 "열기"부터 "열지 마세요"까지 판정.</p>
+            </div>
+            <div class="evi-item">
+              <b><a href="https://github.com/viberfasend/kann-ich-lueften" target="_blank" rel="noopener">kann-ich-lueften</a></b>
+              <p>절대습도(g/m³)로 실내외를 비교하고 표면 결로 위험과 환기 시간을 계산. Magnus 공식.</p>
+            </div>
+            <div class="evi-item">
+              <b><a href="https://github.com/mtedaldi/dewpoint-lab" target="_blank" rel="noopener">DewPoint Lab</a></b>
+              <p>온도·상대습도·이슬점·수증기압·절대습도를 서로 바꾸는 단일 HTML 도구(MIT).</p>
+            </div>
+            <div class="evi-item">
+              <b><a href="https://github.com/michalcichon/humidity-app" target="_blank" rel="noopener">humidity-app</a></b>
+              <p>Magnus 공식으로 실내외 절대습도를 계산해 창문을 열면 습해지는지 건조해지는지 막대로 보여 줌(MIT).</p>
+            </div>
+          </div>
+          <p class="fine">코드는 가져오지 않았고 구조와 아이디어만 참고했습니다. 자세한 공식은 앱의 <a class="inline-link" href="./#guide">근거·가이드 탭</a>에 있습니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 사용 순서 -->
+  <section class="section" id="how" aria-labelledby="how-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 class="sec-title" id="how-title">현장에서 이렇게 씁니다</h2>
+        <p class="sec-lead">방위와 위치만 넣어도 첫 판정이 나옵니다. 온습도와 체크리스트를 더하면 등급과 리포트까지 완성됩니다.</p>
+      </div>
+      <ol class="steps-list">
+        <li>
+          <span class="step-n" aria-hidden="true">1</span>
+          <h3>방향 재기</h3>
+          <p>창이 향한 쪽을 폰 나침반으로 재거나 배치도로 확인해 방위각 슬라이더에 넣습니다. 145°~210°면 남향권입니다.</p>
+        </li>
+        <li>
+          <span class="step-n" aria-hidden="true">2</span>
+          <h3>위치·날짜·앞동</h3>
+          <p>가까운 도시를 고르고 동지를 선택한 뒤 앞동 층수(또는 높이), 동간 거리, 내 층수를 넣습니다.</p>
+        </li>
+        <li>
+          <span class="step-n" aria-hidden="true">3</span>
+          <h3>온습도 재기</h3>
+          <p>실내외 온·습도와 표면 온도를 넣고 환기 판정, fRsi, 결로·곰팡이 주원인을 확인합니다.</p>
+        </li>
+        <li>
+          <span class="step-n" aria-hidden="true">4</span>
+          <h3>체크·저장</h3>
+          <p>해당 항목을 체크하고 현장명을 넣어 저장한 뒤, 요약 리포트를 복사해 고객에게 보냅니다.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 설치 -->
+  <section class="section band-white" id="install" aria-labelledby="install-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 class="sec-title" id="install-title">설치 없이 바로, 현장에서는 앱처럼</h2>
+        <p class="sec-lead">브라우저에서 열면 끝. 홈 화면에 설치하면 인터넷이 없는 현장에서도 계산과 저장이 동작합니다.</p>
+      </div>
+      <div class="bento">
+        <div class="bento-cell is-lead">
+          <h3>📲 앱 설치</h3>
+          <p>안드로이드 크롬은 오른쪽 위 ⋮ 메뉴나 주소창의 <b>앱 설치</b>, 아이폰 사파리는 공유 버튼의 <b>홈 화면에 추가</b>, PC 크롬·엣지는 주소창 오른쪽 설치 아이콘을 누르면 됩니다.</p>
+          <p>앱 화면 위쪽의 <b>📲 앱 설치</b> 버튼을 눌러도 설치 안내가 열립니다. 한 번 설치하면 오프라인에서도 앱 껍데기와 계산 기능이 열립니다.</p>
+        </div>
+        <div class="bento-cell">
+          <h3>입력값은 기기에만</h3>
+          <p>서버 전송과 로그인이 없습니다. 입력값과 현장 기록은 이 브라우저의 localStorage에 저장되고, JSON으로 백업할 수 있습니다.</p>
+        </div>
+        <div class="bento-cell">
+          <h3>PC에서는 2열로</h3>
+          <p>같은 주소를 PC 브라우저에서 열면 상단 탭과 2열 화면으로 넓게 씁니다. 폰에서는 1열과 하단 탭으로 바뀝니다.</p>
+        </div>
+        <div class="bento-cell">
+          <h3>외부 라이브러리 0개</h3>
+          <p>태양 궤적, 단면도, 눈금 막대는 모두 브라우저 안 Canvas와 CSS로 직접 그립니다. 광고와 추적 스크립트도 없습니다.</p>
+        </div>
+        <div class="bento-cell">
+          <h3>다크 모드 고정 없음</h3>
+          <p>현장의 밝은 빛에서도 읽히도록 라이트 모드로 고정했습니다. 본문 16px, 버튼은 손가락으로 누르기 좋게 44px 이상입니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 폰 화면 -->
+  <section class="section band-tint" id="mobile" aria-labelledby="mobile-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 class="sec-title" id="mobile-title">폰 화면은 1열, 손가락으로 바로</h2>
+        <p class="sec-lead">현장에서는 폰으로. 하단 탭 4개(일조·향 / 온도·환기 / 현장 진단 / 근거·가이드)로 오가며, 320px 폭에서도 가로 넘침 없이 동작합니다.</p>
+      </div>
+      <div class="phones">
+        <figure>
+          <div class="phone"><img src="assets/intro/shot-mobile-sun-390.png" width="780" height="1688" alt="폰 화면 일조·향 탭. 상단 바와 앱 설치 버튼, 방향과 남향권 나침반 카드가 보인다."></div>
+          <figcaption>일조·향: 방위와 나침반</figcaption>
+        </figure>
+        <figure class="phone-mid">
+          <div class="phone"><img src="assets/intro/shot-mobile-air-390.png" width="780" height="1688" alt="폰 화면 온도·환기 탭. 실외·실내 온습도 입력 칸과 지금 창문을 열면 건조해져요 판정이 보인다."></div>
+          <figcaption>온도·환기: 환기 판정</figcaption>
+        </figure>
+        <figure>
+          <div class="phone"><img src="assets/intro/shot-mobile-site-390.png" width="780" height="1688" alt="폰 화면 현장 진단 탭. 지금 진단 요약 칩과 체크리스트가 보인다."></div>
+          <figcaption>현장 진단: 체크·등급·기록</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section band-white" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 class="sec-title" id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>폰 나침반이 안 움직여요</summary>
+          <p>브라우저가 센서 권한을 막았거나 기기에 자력계가 없는 경우입니다. 크롬·사파리 최신 버전에서 다시 시도하거나 슬라이더로 직접 맞춰 주세요. 철골·자석 케이스 근처에서는 나침반이 흔들릴 수 있습니다.</p>
+        </details>
+        <details>
+          <summary>일조권 계산이 법적 판정과 같나요?</summary>
+          <p>아닙니다. 앞동을 폭이 무한한 평행 건물로 가정한 개략식입니다. 실제 일조는 앞동 폭·동 배치·발코니·측창·지형에 따라 달라지므로, 분쟁이나 계약 판단에는 전문가의 일영 시뮬레이션이 필요합니다.</p>
+        </details>
+        <details>
+          <summary>표면 온도를 잴 도구가 없어요</summary>
+          <p>단열 수준 프리셋(fRsi 0.40~0.85)으로 대신 계산할 수 있습니다. 적외선 온도계가 있으면 창틀·벽 모서리의 가장 차가운 곳을 재는 것이 가장 정확합니다.</p>
+        </details>
+        <details>
+          <summary>데이터가 서버로 가나요?</summary>
+          <p>아니요. 모든 계산은 브라우저 안에서 하고 입력값·현장 기록은 이 기기의 localStorage에만 저장됩니다. 현재 위치 버튼은 눌렀을 때만 브라우저가 좌표를 건네주고, 그 값은 이 브라우저에만 저장되며 외부로 보내지 않습니다.</p>
+        </details>
+        <details>
+          <summary>PC에서도 쓸 수 있나요?</summary>
+          <p>같은 주소를 PC 브라우저에서 열면 상단 탭과 2열 화면으로 동작합니다. 브라우저 메뉴의 앱 설치를 누르면 별도 창처럼 띄워 둘 수도 있습니다.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 마무리 CTA -->
+  <section class="section band-teal" id="start" aria-labelledby="cta-title">
+    <div class="container cta-in">
+      <h2 class="sec-title" id="cta-title">다음 현장에서 바로 판정해 보세요</h2>
+      <p class="sec-lead">첫 화면에서 방위와 위치만 넣어도 동지 일조권이 나옵니다. 온습도와 체크리스트를 더하면 등급과 고객용 리포트까지 완성됩니다.</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="./">앱 열기</a>
+        <a class="btn cta-ghost" href="https://hakmin0509.github.io/apps/">앱 모음 허브 보기</a>
+      </div>
+      <p class="cta-terms">무료 · 설치 없이 브라우저에서 · 입력값은 기기에만</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="container foot-in">
+    <div class="foot-brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="17" cy="7" r="3.4" fill="#FBBF24"/>
+          <path d="M3.5 12.5L12 5.8l8.5 6.7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M6 12.5V19h12v-6.5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      채광·단열·환기 현장 진단 스튜디오 · 하우스온 현장 도구
+    </div>
+    <div class="foot-links">
+      <a href="./">앱 열기</a>
+      <a href="https://hakmin0509.github.io/houseon/" target="_blank" rel="noopener">하우스온</a>
+      <a href="https://hakmin0509.github.io/veranda-mold-guide/" target="_blank" rel="noopener">베란다 곰팡이 판정</a>
+      <a href="https://hakmin0509.github.io/apps/">앱 모음</a>
+    </div>
+    <p class="foot-note">이 앱의 계산은 참고용 개략 추정이며 공인 일조·결로 진단이 아닙니다. 분쟁·계약 판단에는 전문가의 확인이 필요합니다. © 2026 김학민</p>
+  </div>
+</footer>
+</body>
+</html>
