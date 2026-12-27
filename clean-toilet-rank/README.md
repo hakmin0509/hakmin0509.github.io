@@ -1,6 +1,6 @@
 # 깨끗한 화장실 랭킹 (CleanLoo)
 
-내 주변 공중화장실을 **청결 별점(5.0 만점)·거리순**으로 비교하고, 비데·기저귀교환대·장애인칸·24시간 개방 등 6종 필터로 걸러 **Google Maps·카카오맵·네이버지도로 바로 길찾기**하는 무료 웹앱(PWA)입니다. v1.2는 **프리미엄 UI**, **서울 25개 자치구 전 지역 + 전국 181곳 정선 데이터**, **구·동·역·장소명 실시간 검색**, **1·2·5km OSM 실시간 검색**, **Supabase 실시간 공유 DB(선택)**, **한국어(KO)·영어(EN)·일본어(JP)·중국어 간체(CN) 4개 국어**를 담았습니다.
+내 주변 공중화장실을 **청결 별점(5.0 만점)·거리순**으로 비교하고, 비데·기저귀교환대·장애인칸·24시간 개방 등 6종 필터로 걸러 **Google Maps·카카오맵·네이버지도로 바로 길찾기**하는 무료 웹앱(PWA)입니다. v1.2는 **프리미엄 UI**, **서울 25개 자치구 전 지역 + 전국 181곳 정선 데이터**, **전국 공공데이터 23,895곳 실시간 연결(주변 5km·전국 검색)**, **구·동·역·장소명 실시간 검색**, **1·2·5km OSM 실시간 검색**, **Supabase 실시간 공유 DB(선택)**, **한국어(KO)·영어(EN)·일본어(JP)·중국어 간체(CN) 4개 국어**를 담았습니다.
 
 - **라이브 앱**: https://hakmin0509.github.io/clean-toilet-rank/
 - **소개 페이지**: https://hakmin0509.github.io/clean-toilet-rank/intro.html
@@ -42,6 +42,13 @@
 - **공공데이터 안내**: 가이드 데이터 출처에 **행정안전부 전국 공중화장실 표준데이터(약 5.2만 곳, 공공데이터포털 15012892)** 항목 추가 — 같은 항목 구조의 CSV를 `data.js` 형식으로 바꿔 전국 확장하는 구조 설명.
 - **4개 국어 데이터 번역**: 181곳의 이름·위치·메모, 12개 권역 이름·짧은 이름·설명, 출처 표기를 KO·EN·JP·CN으로 빠짐없이 제공(외국어 모드에서 한글 잔존 0).
 
+### ②-b 전국 공공데이터 23,895곳 연결 (Supabase `toilets` · `region_id = 'kr-public'`)
+- **주변 5km 합쳐 표시(`pullPublicNearby`)**: 권역 프리셋을 고르거나 `내 위치 주변 실시간 검색`을 누르면 현재 중심 좌표 박스(위도 ±0.045 · 경도 ±0.055 ≈ 5km)를 `lat=gte…&lat=lte…&lng=gte…&lng=lte…&limit=300`으로 조회해 목록·지도에 합칩니다. `inRegion()`은 `kr-public` 행을 프리셋 일치 대신 기준 좌표 거리(내 위치 1/2km 선택 반영·그 외 5km) 또는 검색어 매칭으로 통과시킵니다.
+- **중복 제거·배지**: 정선 181곳 시드·내 제보를 우선하고 60m 이내 같은 이름(공백·`화장실` 제거 후 포함 관계)은 공공데이터 행을 건너뜁니다. `rating === null`인 행은 제목 옆 `공공데이터` 배지 + 점수 `미평가`로 표시하고, 리뷰를 쓰면 바로 실시간 별점(5.0 등)으로 반영됩니다.
+- **전국 실시간 검색(`pullPublicSearch`)**: 검색창(`#place-search`)에 2글자 이상 입력하면 300ms 디바운스 후 `or=(name.ilike.*q*,area.ilike.*q*,district.ilike.*q*,note.ilike.*q*)&limit=150`을 Supabase에 보내 전국 어디든(대전·수원·군포 등) 한 번에 찾습니다. 결과가 모두 현재 기준에서 5km 밖이면 그 검색 결과의 중앙값 좌표를 지도·거리 기준으로 잡아(`S.mapFocus`) 지도 반경 5km·거리순이 그 지역 기준으로 동작합니다.
+- **회귀 0**: `pullShared()`는 `region_id=neq.kr-public`으로 사용자 제보만 읽어(500건 한도에 공공데이터가 섞이지 않게) 기존 리뷰·제보 공유를 유지하고, `sb_publishable_` 키는 `apikey` 헤더만 전송합니다. `연결 해제(내 기기 모드로)` 시 공공데이터 레이어를 비우고 외부 요청 0.
+- **4개 국어**: `pubBadge`("공공데이터"/"Public data"/"公共データ"/"公共数据"), `searchMapFocus`, `searchFocusSub`, 출처 `행안부 공공데이터`(MOIS public data 등), 범례 `미평가` 문구 번역 추가. 배지 스타일 `.badge-public`, SW 캐시 `clean-toilet-rank-v4`.
+
 ### ③ 주변·랭킹 탭
 - **1·2·5km OSM 실시간 검색**: 반경 선택 버튼(`data-osm-radius`, 기본 2km) → Overpass API `around:1000/2000/5000`. 실시간 데이터가 있을 때 반경을 바꾸면 바로 다시 조회. 조회 실패·위치 거부 시 내장 정선 DB 폴백 + 상태 배너 안내(반경 표시 포함), 최대 300곳 표시.
 - 정렬 2종(청결도순·거리순), 필터 6종(전체·청결 4.5+·비데·기저귀교환대·장애인칸·24시간 개방), 시니어 큰 글씨 모드(가+/A+/あ+/字+), 화장실 카드(순위 메달·별점·프로그레스 바·시설 배지·도보 분·요금·출처·길찾기·리뷰 폼·즐겨찾기), 제휴·광고 카드 1곳(세 번째 카드 뒤).
@@ -54,7 +61,7 @@
 - localStorage 키: `cleanloo_favs_v1`, `cleanloo_reviews_v1`, `cleanloo_user_toilets_v1`, `cleanloo_senior_v1`, `cleanloo_ads_v1`, `cleanloo_lang_v1`, `cleanloo_supabase_v1`, `cleanloo_supabase_disconnected_v1`, `cleanloo_sync_queue_v1`.
 
 ### ⑥ 가이드·근거 탭
-- AdSense 배너 슬롯 1곳(기본 데모, 외부 요청 0), 사용 방법 4단계, 데이터 출처(공공데이터포털 15012892 · **행정안전부 표준데이터 약 5.2만 곳/CSV 확장** · OpenStreetMap Overpass · 내장 정선 DB), 참고 오픈소스 5곳, 논문 4편, 해외 사업체 비교표, 무료 지도·광고·제휴 모델, **광고·수익 설정**(`#ads-settings`), **Supabase 실시간 공유 DB 설정**(`#sb-settings`).
+- AdSense 배너 슬롯 1곳(기본 데모, 외부 요청 0), 사용 방법 4단계, 데이터 출처(공공데이터포털 15012892 · **행정안전부 표준데이터 약 5.2만 곳 · 23,895곳 연결** · OpenStreetMap Overpass · 내장 정선 DB), 참고 오픈소스 5곳, 논문 4편, 해외 사업체 비교표, 무료 지도·광고·제휴 모델, **광고·수익 설정**(`#ads-settings`), **Supabase 실시간 공유 DB 설정**(`#sb-settings`).
 
 ### ⑦ 4개 국어
 - 브라우저 언어 자동 감지(en/ja/zh/그 외 ko) + 상단 `KO·EN·JP·CN` 전환(`localStorage.cleanloo_lang_v1` 우선). 모드 배지·검색창·반경 버튼·Supabase 설정·SQL 안내 문구·오류 메시지·토스트까지 전부 번역. 외국어에서는 Google Maps 길찾기를 첫 버튼으로 제공하고 Kakao·Naver도 유지.
@@ -101,6 +108,15 @@ python3 build.py --deploy   # index.html·단독 HTML·배포 저장소 복사
 - `연결 해제(내 기기 모드로)` → 로컬 모드 + 플래그 저장(새로고침 유지, Supabase 요청 0), `연결 테스트 및 저장` → 재연결·플래그 삭제. 전체 초기화는 해제 선택을 보존.
 - 검수: **로컬 Playwright 32/32**, **라이브 Playwright 20/20** (배지 `실시간 공유 모드`, Supabase GET 200, `Authorization` 미전송, 해제·재로드·재연결, JWT 모의 시 Bearer 동반, `file://` 단독 HTML 자동 연결, 콘솔·HTTP 오류 0).
 - 라이브 스크린샷 갱신: `assets/live/live-desktop-1440.png`, `assets/live/live-mobile-390.png`.
+
+### 2026-12-28 패치 — 전국 공공데이터 23,895곳(`kr-public`) 주변 조회·전국 검색 연결
+- `cleanloo-db` `toilets`에 적재된 행안부 공공데이터 **23,895건**(`region_id = 'kr-public'`, `source = '행안부 공공데이터'`, REST `count=exact` 확인 `0-999/23895`)을 앱에 연결.
+- `pullPublicNearby()`(프리셋·내 위치 시 5km 박스 300건) · `pullPublicSearch()`(2글자 이상 300ms 디바운스, ilike 4필드 150건) · `inRegion()`의 `kr-public` 거리/검색 통과 규칙 · 시드 우선 중복 제거(60m) · `공공데이터` 배지/`미평가` 표시 · 리뷰 즉시 별점 반영 · 원거리 검색 시 `S.mapFocus`(중앙값 좌표·5km)로 지도·거리 기준 이동.
+- `pullShared()` `region_id=neq.kr-public` 필터, 연결 해제 시 공공데이터 레이어 제거·외부 요청 0, `apikey` 전용 헤더 유지, 4개 국어 배지·출처·지도 라벨 번역, 가이드 전국 데이터 문구 갱신, SW 캐시 `clean-toilet-rank-v4`.
+- 검수: **로컬 Playwright 88/88**, **모바일 390·320 4개 국어 × 4탭 넘침 74/74**, **라이브 Playwright 36/36** — 초기 군포 `291곳`(정선 13 + 공공데이터 278), 서울 전체·수원 프리셋 공공데이터 표시, 검색 `대전` 150곳(전부 공공데이터·중구/서구 우선)·`수원`·`군포`, 지도 `대전` 핀 100개·라벨 `기준 ‘대전’ 검색 결과 지도 · 반경 5km 안 100곳`, 리뷰 작성 시 5.0/평가 1·1위 반영, 즐겨찾기, 연결 해제 후 요청 0·새로고침 유지·재연결 복귀, 1글자 검색 쿼리 없음, 내 위치(군포 좌표·Overpass 모의) OSM+공공데이터 합산, PC 단독 HTML `file://`, 콘솔·4xx/5xx 0.
+- 라이브 스크린샷 갱신: `assets/live/live-desktop-1440.png`, `assets/live/live-mobile-390.png`, `live-search-1440.png`, `live-map-1440.png`, `live-mobile-search-390.png`, `live-mobile-map-390.png`.
+- 로컬 검수 스크린샷: `assets/test/v13-local-gunpo-1440.png`, `v13-local-search-daejeon-1440.png`, `v13-local-map-daejeon-1440.png`, `v13-local-mobile-390.png`, `v13-local-mobile-search-390.png`, `v13-local-mobile-map-390.png`.
+- sw 캐시: `clean-toilet-rank-v4`
 
 ## 6. 알려진 한계
 - 청결 별점·평가 수는 공식 실측이 아닌 **초기 시드(예시)** 값이며 화면에 그렇게 표시합니다. 사용자 리뷰·별점은 기본 실시간 공유 모드에서 공유 DB에 저장·공유되고, 연결을 해제하면 이 기기에만 저장됩니다.
