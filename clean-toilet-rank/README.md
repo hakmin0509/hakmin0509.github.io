@@ -118,6 +118,15 @@ python3 build.py --deploy   # index.html·단독 HTML·배포 저장소 복사
 - 로컬 검수 스크린샷: `assets/test/v13-local-gunpo-1440.png`, `v13-local-search-daejeon-1440.png`, `v13-local-map-daejeon-1440.png`, `v13-local-mobile-390.png`, `v13-local-mobile-search-390.png`, `v13-local-mobile-map-390.png`.
 - sw 캐시: `clean-toilet-rank-v4`
 
+### 2026-12-28 패치 — 앱 이름 `클린루 (CleanLoo) · 깨끗한 화장실 지도`로 변경
+- 한국어 브랜드 표기를 `깨끗한 화장실 랭킹 (CleanLoo)` → **`클린루 (CleanLoo) · 깨끗한 화장실 지도`**로 일괄 변경: 헤더(`클린루` + 작은 글씨 `깨끗한 화장실 지도`, i18n `brandName`/`brandSmall`), `<title>`·`docTitle`, `manifest.json`(`name`: `클린루 (CleanLoo) · 깨끗한 화장실 지도`, `short_name`: `클린루 CleanLoo`), i18n 한국어 문자열(`guideLead`·`guideFootHtml`·`sbDesc`·`sponsorSrc`·`importErr*`), `intro.html`(title·og:title·brand·본문·CTA·푸터), `README.md`, 허브 카드 `apps/index.html`.
+- 영어·일본어·중국어 브랜드는 `CleanLoo` 중심 유지(`brandName: CleanLoo`, docTitle·brandSmall 그대로). 배포 URL `/clean-toilet-rank/` 유지.
+- PC 단독 HTML: `/workspace/downloads/클린루_깨끗한_화장실_지도.html` 생성. SW 캐시 `clean-toilet-rank-v5`.
+- 검수: **로컬 Playwright 66/66** (헤더 `클린루`+`깨끗한 화장실 지도`, 1440·1200·1024 헤더 겹침 0, 4개 국어 CleanLoo 유지, Supabase 실시간 공유 모드·공공데이터 291곳(정선 13+278), 모바일 390 넘침 0, 단독 HTML·소개·허브), **라이브 Playwright 70/70** (kr-public `0-999/23895`, 실시간 공유 모드, 검색 `대전` 150곳, 지도 핀, 4개 국어, 콘솔·HTTP 오류 0, SW 캐시 v5).
+- 라이브 스크린샷 갱신: `assets/live/live-desktop-1440.png`, `assets/live/live-mobile-390.png`, `live-search-1440.png`, `live-map-1440.png`, `live-mobile-search-390.png`, `live-mobile-map-390.png`.
+- 로컬 검수 스크린샷: `assets/test/rename-local-1440.png`, `rename-local-mobile-390.png`, `rename-local-intro-1440.png`.
+- sw 캐시: `clean-toilet-rank-v5`
+
 ## 6. 알려진 한계
 - 청결 별점·평가 수는 공식 실측이 아닌 **초기 시드(예시)** 값이며 화면에 그렇게 표시합니다. 사용자 리뷰·별점은 기본 실시간 공유 모드에서 공유 DB에 저장·공유되고, 연결을 해제하면 이 기기에만 저장됩니다.
 - 실시간 검색은 OpenStreetMap Overpass API 공개 서버를 쓰므로 일시적으로 느리거나 막힐 수 있고, 이때 내장 정선 DB로 자동 폴백합니다. 5km 검색은 결과가 많아 최대 300곳까지만 표시합니다.
