@@ -34,7 +34,7 @@
 ### ⑤ 검수 (2026-12-28)
 - **실제 Supabase `cleanloo-db`**: `?spot=demo-sanbon-01&lang=zh-TW` 페이지에서 실제 POST→`toilet_reviews` id 22 저장 성공(`[[scan:demo-sanbon-01|zh-TW|12]]`, rating 3, client_id `q-…`), 새로고침 시 60초 중복 방지로 추가 POST 0건, `?stats=demo-sanbon-01`에서 공유 DB 1건 조회·언어/시간대/출처 표시 확인.
 - **로컬 Playwright 85/85** (콘솔·JS 에러 0, 390×844·1440×900 넘침 0, 리뷰 오염 0, QR 생성기 PNG·스티커 PNG 디코딩 일치 포함).
-- **라이브 Playwright LIVE_PENDING** (HTTP 200, `clean-toilet-rank-v9`, 스크린샷 `cleanloo-screenshots/v21-stats-mobile.png`·`v21-stats-desktop.png`).
+- **라이브 Playwright 31/31**: 기본·`?stats=demo-sanbon-01` HTTP 200, `sw.js` `clean-toilet-rank-v9`, `assets/qrcode.js` 200, 390×844·1440×900 콘솔/JS/4xx 0·가로 넘침 0, 라이브 통계판 실시간 공유 DB 1건(zh-TW·12시) 표시, QR 생성기 PNG 다운로드 디코딩 일치, 스크린샷 `cleanloo-screenshots/v21-stats-mobile.png`·`v21-stats-desktop.png` 저장.
 - 테스트로 공유 DB에 남은 `demo-sanbon-01` 스캔 행 1건은 anon 정책상 삭제할 수 없어 유지했습니다.
 
 ---
