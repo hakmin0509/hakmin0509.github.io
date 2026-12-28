@@ -1643,16 +1643,14 @@ window.PUBLIC_OFFICES = [{"id":"gp-cityhall","type":"admin","sub":"city","name":
     }
     var q = buildOverpassQuery(state.center.lat, state.center.lng, state.radiusKm * 1000);
     setLiveStatus("OSM 실시간으로 반경 " + state.radiusKm + "km를 조회 중…", "");
-    var idx = 0;
-    function tryNext() {
-      if (token !== state.liveToken) return;
-      if (idx >= OVERPASS.length) {
-        setLiveStatus("실시간 조회에 연결하지 못했습니다. 내장 목록만 보여 드립니다.", "warn");
-        return;
-      }
-      var url = OVERPASS[idx++];
+    // 공개 미러 여러 곳에 동시에 요청해 먼저 성공한 응답을 쓴다(실패는 9초 뒤 포기).
+    var done = false;
+    var fails = 0;
+    var ctrls = [];
+    OVERPASS.forEach(function (url) {
       var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
+      if (ctrl) ctrls.push(ctrl);
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 9000);
       fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -1663,7 +1661,11 @@ window.PUBLIC_OFFICES = [{"id":"gp-cityhall","type":"admin","sub":"city","name":
         if (!res.ok) throw new Error("HTTP " + res.status);
         return res.json();
       }).then(function (data) {
-        if (token !== state.liveToken) return;
+        if (done || token !== state.liveToken) return;
+        if (!data || !Array.isArray(data.elements)) throw new Error("bad response");
+        if (!data.elements.length && data.remark) throw new Error("overpass remark");
+        done = true;
+        ctrls.forEach(function (c) { try { c.abort(); } catch (e) {} });
         var parsed = parseOverpass(data);
         state.live = parsed;
         lastFitKey = "";
@@ -1675,11 +1677,16 @@ window.PUBLIC_OFFICES = [{"id":"gp-cityhall","type":"admin","sub":"city","name":
         }
       }).catch(function () {
         clearTimeout(timer);
-        if (token !== state.liveToken) return;
-        tryNext();
+        if (done || token !== state.liveToken) return;
+        fails++;
+        if (fails >= OVERPASS.length) {
+          state.live = [];
+          lastFitKey = "";
+          render();
+          setLiveStatus("실시간 조회에 연결하지 못했습니다. 내장 목록만 보여 드립니다.", "warn");
+        }
       });
-    }
-    tryNext();
+    });
   }
 
   /* ───────────── 상세 카드 ───────────── */
