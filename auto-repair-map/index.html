@@ -771,11 +771,11 @@ a{ color: var(--accent-strong); text-underline-offset: 3px; }
     suwon: { label: '수원·분당', centers: [[37.263, 127.03], [37.39, 127.12]], zoom: 11 }
   };
 
-  var OVERPASS = [
-    'https://overpass-api.de/api/interpreter',
-    'https://overpass.kumi.systems/api/interpreter',
-    'https://lz4.overpass-api.de/api/interpreter',
-    'https://overpass.private.coffee/api/interpreter'
+  // 공개 Overpass 서버는 한 곳이 붐빌 때가 있어, 같은 묶음 2곳에 동시에 보내 먼저 답한 쪽을 쓴다.
+  var OVERPASS_GROUPS = [
+    ['https://overpass.openstreetmap.fr/api/interpreter', 'https://overpass-api.de/api/interpreter'],
+    ['https://overpass.kumi.systems/api/interpreter', 'https://lz4.overpass-api.de/api/interpreter'],
+    ['https://overpass.private.coffee/api/interpreter']
   ];
   var OVERPASS_TIMEOUT_MS = 9000;
   var PAGE_SIZE = 30;
@@ -1334,8 +1334,11 @@ a{ color: var(--accent-strong); text-underline-offset: 3px; }
       });
     }
 
-    // 공개 Overpass 서버는 한 곳이 붐빌 때가 있어 두 곳을 동시에 보내 먼저 답한 쪽을 쓴다.
-    anyOf(OVERPASS.slice(0, 2)).catch(function () { return anyOf(OVERPASS.slice(2)); }).then(function (data) {
+    function tryGroup(i) {
+      if (i >= OVERPASS_GROUPS.length) return Promise.reject(new Error('all endpoints failed'));
+      return anyOf(OVERPASS_GROUPS[i]).catch(function () { return tryGroup(i + 1); });
+    }
+    tryGroup(0).then(function (data) {
       if (seq !== state.fetchSeq || key !== areaKey()) return;
       state.osm = normalizeOsm(data && data.elements);
       state.fetching = false;
