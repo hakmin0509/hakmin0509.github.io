@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>제로키친 — 10초 마감 폐기 기록 · 버린 식재료비 계산</title>
+<meta name="description" content="동네 백반집·반찬가게·빵집·카페 사장님을 위한 10초 폐기 기록. 버린 식재료비를 원으로 보여 주고, 내일 발주량을 추천합니다. 무료, 서버 없음, 데이터는 내 폰에만.">
+<meta name="theme-color" content="#14532D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --bg: #F6F7F4; --card: #FFFFFF; --green: #14532D; --green-soft: #E6F0E8;
+    --coral: #C2410C; --coral-soft: #FCEDE5; --gray: #F1F3EF;
+    --ink: #17231B; --muted: #6A756D; --line: #E2E7E1;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+    line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--green); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 18px; }
+  header.top { display: flex; align-items: center; gap: 9px; padding: 16px 0; }
+  .mark { width: 30px; height: 30px; border-radius: 9px; background: var(--green); display: grid; place-items: center; }
+  .mark svg { width: 22px; height: 22px; }
+  .brand { font-size: 17px; font-weight: 900; letter-spacing: -.03em; }
+  .top .go { margin-left: auto; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+
+  .hero {
+    background: linear-gradient(135deg, #14532D 0%, #1B6A3B 100%); color: #fff;
+    border-radius: 26px; padding: 34px 24px 30px; margin-top: 6px;
+    box-shadow: 0 16px 36px rgba(20, 83, 45, .22);
+  }
+  .eyebrow { font-size: 13px; font-weight: 700; color: rgba(255,255,255,.82); letter-spacing: .01em; }
+  h1 { margin: 8px 0 10px; font-size: clamp(27px, 6vw, 38px); line-height: 1.22; letter-spacing: -.04em; font-weight: 900; }
+  .hero p { margin: 0; font-size: 15.5px; color: rgba(255,255,255,.9); max-width: 560px; }
+  .cta { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; background: #fff; color: var(--green); font-weight: 800; font-size: 16px; text-decoration: none; padding: 14px 22px; border-radius: 14px; white-space: nowrap; }
+  .cta-sub { margin-top: 10px; font-size: 12.5px; color: rgba(255,255,255,.72); }
+
+  section { margin-top: 30px; }
+  h2 { font-size: 20px; letter-spacing: -.03em; margin: 0 0 12px; font-weight: 900; }
+  .lead { color: var(--muted); font-size: 14.5px; margin: -6px 0 14px; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .stat { background: var(--card); border-radius: 18px; padding: 16px; box-shadow: 0 1px 2px rgba(23,35,27,.04), 0 10px 26px rgba(23,35,27,.05); }
+  .stat b { display: block; font-size: 24px; font-weight: 900; color: var(--green); letter-spacing: -.03em; line-height: 1.2; }
+  .stat span { display: block; margin-top: 5px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .src-note { font-size: 11.5px; color: var(--muted); margin-top: 8px; }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .step { background: var(--card); border-radius: 18px; padding: 16px; box-shadow: 0 1px 2px rgba(23,35,27,.04), 0 10px 26px rgba(23,35,27,.05); }
+  .step .n { width: 28px; height: 28px; border-radius: 9px; background: var(--green); color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 800; }
+  .step h3 { margin: 10px 0 4px; font-size: 15.5px; letter-spacing: -.02em; }
+  .step p { margin: 0; font-size: 13px; color: var(--muted); }
+
+  .feature { background: var(--card); border-radius: 20px; padding: 20px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(23,35,27,.04), 0 10px 26px rgba(23,35,27,.05); }
+  .feature h3 { margin: 0 0 5px; font-size: 16.5px; letter-spacing: -.02em; }
+  .feature p { margin: 0; font-size: 14px; color: var(--muted); }
+  .feature .tag { display: inline-block; font-size: 11.5px; font-weight: 800; color: var(--green); background: var(--green-soft); border-radius: 999px; padding: 3px 9px; margin-bottom: 8px; }
+  .feature.warn .tag { color: var(--coral); background: var(--coral-soft); }
+
+  details { background: var(--card); border-radius: 18px; padding: 0 18px; box-shadow: 0 1px 2px rgba(23,35,27,.04), 0 10px 26px rgba(23,35,27,.05); margin-top: 10px; }
+  summary { cursor: pointer; padding: 16px 0; font-weight: 800; font-size: 15px; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-size: 20px; font-weight: 500; color: var(--muted); line-height: 1; }
+  details[open] summary::after { content: "−"; }
+  details .body { padding: 0 0 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+  .ref { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .ref:last-child { border-bottom: 0; }
+  .ref .t { font-size: 13.5px; font-weight: 800; line-height: 1.45; }
+  .ref .m { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .ref .f { font-size: 12.5px; margin-top: 4px; line-height: 1.55; }
+  .ref .f b { color: var(--coral); }
+  .ref a { font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .ref a:hover { text-decoration: underline; }
+  .formula { background: var(--gray); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+  .formula .n { font-size: 12.5px; font-weight: 800; color: var(--green); }
+  .formula code { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; margin-top: 3px; }
+  .note { font-size: 13px; color: var(--muted); line-height: 1.65; }
+
+  footer { margin: 34px 0 40px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); text-align: center; }
+  footer a { font-weight: 700; text-decoration: none; }
+
+  @media (max-width: 620px) {
+    .stat-grid, .steps { grid-template-columns: 1fr; }
+    .hero { padding: 28px 20px 26px; border-radius: 22px; }
+    .stat b { font-size: 22px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .cta { transition: transform .12s; }
+    .cta:active { transform: scale(.98); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 512 512" fill="none"><circle cx="256" cy="280" r="112" stroke="#fff" stroke-width="60"/><path d="M330 112c38 6 62 30 68 68-38-4-64-26-68-68z" fill="#F97316"/></svg>
+    </span>
+    <span class="brand">제로키친</span>
+    <a class="go" href="./index.html">앱 열기 →</a>
+  </header>
+
+  <div class="hero">
+    <div class="eyebrow">동네 가게 사장님을 위한 10초 폐기 기록</div>
+    <h1>버린 재료를<br>10초면 적을 수 있어요</h1>
+    <p>백반집·반찬가게·빵집·카페 사장님이 오늘 버린 것을 큰 버튼으로 톡톡 누르면, 이번 달 버린 돈과 내일 덜 준비할 양을 바로 계산해 드립니다.</p>
+    <a class="cta" href="./index.html">지금 10초 기록 시작하기 →</a>
+    <div class="cta-sub">무료 · 설치 없이 브라우저에서 · 데이터는 내 폰에만 저장</div>
+  </div>
+
+  <section>
+    <h2>측정만 해도 줄어듭니다</h2>
+    <p class="lead">해외 연구와 보고서가 말하는 “버린 것을 기록하는 일”의 힘입니다.</p>
+    <div class="stat-grid">
+      <div class="stat"><b>26%</b><span>식당 114곳이 12개월 만에 주방 음식물 폐기량을 줄인 평균 비율</span></div>
+      <div class="stat"><b>7 : 1</b><span>폐기 줄이는 데 1달러를 쓰면 3년 동안 평균 7달러를 돌려받은 비율</span></div>
+      <div class="stat"><b>21%</b><span>식당 172곳에 행동 개입을 적용한 뒤 줄어든 평균 폐기량</span></div>
+    </div>
+    <p class="src-note">출처: Champions 12.3 「The Business Case for Reducing Food Loss and Waste: Restaurants」(2019) · de Visser-Amundson, <i>Journal of Sustainable Tourism</i>(2020). 외국 연구 결과로, 동네 가게에 그대로 보장되는 수치는 아닙니다.</p>
+  </section>
+
+  <section>
+    <h2>이렇게 씁니다</h2>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><h3>사유 한 번 누르고</h3><p>조리과다·유통기한·고객잔반·손질로스 중 하나를 고릅니다.</p></div>
+      <div class="step"><span class="n">2</span><h3>메뉴 버튼을 톡</h3><p>제육볶음 1인분처럼 큰 버튼을 누르면 10초 만에 기록 끝.</p></div>
+      <div class="step"><span class="n">3</span><h3>내일 덜 준비할 양 확인</h3><p>요일별 폐기 흐름을 계산해 추천 준비량과 예상 절약액을 알려 드려요.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>제로키친에 있는 것</h2>
+    <div class="feature">
+      <span class="tag">10초 기록</span>
+      <h3>버린 식재료비를 원으로 보여 줍니다</h3>
+      <p>대표 메뉴 8~10개를 업종에 맞게 미리 세팅해 두었고, 메뉴 이름·원가·기준 준비량은 내 가게에 맞게 바꿀 수 있습니다. 폐기 사유도 한 번에 고릅니다.</p>
+    </div>
+    <div class="feature">
+      <span class="tag">분석·리포트</span>
+      <h3>이번 주·이번 달 버린 돈, TOP 3 품목, 사유별 비중</h3>
+      <p>요일별 폐기 패턴과 “이번 달 그대로면 1년 손실 얼마” 계산, 20%·35%·50% 절감 목표 시뮬레이터를 제공합니다. CSV 내보내기와 JSON 백업도 됩니다.</p>
+    </div>
+    <div class="feature">
+      <span class="tag">내일 발주</span>
+      <h3>지수평활 × 요일 계수 + 뉴스벤더 안전계수</h3>
+      <p>최근 14일 폐기 기록의 흐름(SES, α=0.3)과 요일 계수로 내일 폐기량을 예측하고, 원가율에서 나온 뉴스벤더 임계비율로 안전 여유를 남긴 추천 준비량을 계산합니다.</p>
+    </div>
+    <div class="feature warn">
+      <span class="tag">솔직하게</span>
+      <h3>카메라 AI도, 저울 연동도 없습니다</h3>
+      <p>손으로 누르는 기록 도구입니다. 처음 보이는 숫자는 <b>예시 데이터</b>이고, 첫 실제 기록을 남기면 자동으로 내 가게 기록으로 바뀝니다. 데이터는 서버로 보내지 않고 내 브라우저에만 저장됩니다.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>자세히 보기</h2>
+    <details>
+      <summary>앱이 쓰는 계산식 6개</summary>
+      <div class="body">
+        <div class="formula"><div class="n">① 단순 지수평활 (SES)</div><code>S_t = α·x_t + (1−α)·S_{t−1},  α = 0.3</code></div>
+        <div class="formula"><div class="n">② 요일 계수</div><code>w_d = (n_d·raw_d + 1) / (n_d + 1),  raw_d = 요일 평균 ÷ 전체 평균</code></div>
+        <div class="formula"><div class="n">③ 뉴스벤더 임계비율 · 안전계수</div><code>CR = 1 − 원가율,  z = Φ⁻¹(CR)</code></div>
+        <div class="formula"><div class="n">④ 추천 준비량</div><code>Q* = B − max(0, ŵ − z·σ),  ŵ = S × w_내일</code></div>
+        <div class="formula"><div class="n">⑤ 예상 절약액</div><code>(B − Q*) × 단위 원가</code></div>
+        <div class="formula"><div class="n">⑥ 폐기율 · 연 손실</div><code>폐기율 = 이번 달 폐기 원가 ÷ 월 식재료비,  연 손실 = 이번 달 폐기액 × 12</code></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>학술 논문·보고서 근거 (원문에서 확인한 수치)</summary>
+      <div class="body">
+        <div class="ref">
+          <div class="t">The Business Case for Reducing Food Loss and Waste (Champions 12.3, 2017)</div>
+          <div class="m">Hanson &amp; Mitchell · WRI·WRAP</div>
+          <div class="f">17개국 약 1,200개 사업장 → 99%가 투자 대비 이익, <b>중앙값 투자 1달러당 14달러 회수</b>.</div>
+          <a href="https://champions123.org/publication/business-case-reducing-food-loss-and-waste" target="_blank" rel="noopener noreferrer">champions123.org ↗</a>
+        </div>
+        <div class="ref">
+          <div class="t">The Business Case for Reducing Food Loss and Waste: Restaurants (2019)</div>
+          <div class="m">Clowes, Hanson &amp; Swannell · Champions 12.3</div>
+          <div class="f">12개국 식당 114곳 → <b>3년 평균 편익/비용 7:1</b>, 12개월 폐기량 <b>평균 26% 감소</b>, COGS의 <b>2%포인트 이상</b> 절감.</div>
+          <a href="https://champions123.org/publication/business-case-reducing-food-loss-and-waste-restaurants" target="_blank" rel="noopener noreferrer">champions123.org ↗</a>
+        </div>
+        <div class="ref">
+          <div class="t">What gets measured gets managed – Or does it? (2019)</div>
+          <div class="m">Eriksson et al. · Resources, Conservation &amp; Recycling: X, 4, 100021</div>
+          <div class="f">유럽 호텔·식당·구내식당 <b>735곳</b> → <b>61%가 폐기 감소</b>. 자동화 기록 도구가 더 많은 데이터를 남기고 감소폭도 조금 더 컸음.</div>
+          <a href="https://doi.org/10.1016/j.rcrx.2019.100021" target="_blank" rel="noopener noreferrer">DOI ↗</a>
+        </div>
+        <div class="ref">
+          <div class="t">Reducing food waste in hotel kitchens based on self-reported data (2020)</div>
+          <div class="m">Leverenz et al. · Industrial Marketing Management, 93, 617–627</div>
+          <div class="f">독일 호텔 주방 4곳, 12개월 셀프 기록 → 조식 잔반 <b>평균 64.3% 감소</b>, 주방당 <b>연 약 9,000유로 절감</b>.</div>
+          <a href="https://doi.org/10.1016/j.indmarman.2020.08.008" target="_blank" rel="noopener noreferrer">DOI ↗</a>
+        </div>
+        <div class="ref">
+          <div class="t">A multi-stakeholder partnership to fight food waste in the hospitality industry (2020)</div>
+          <div class="m">de Visser-Amundson · Journal of Sustainable Tourism, 30(10), 2448–2475</div>
+          <div class="f">네덜란드 Food Waste Challenge 참여 식당 <b>172곳</b> → 행동 개입 후 폐기량 <b>평균 21% 감소</b>.</div>
+          <a href="https://doi.org/10.1080/09669582.2020.1849232" target="_blank" rel="noopener noreferrer">DOI ↗</a>
+        </div>
+        <div class="ref">
+          <div class="t">Tackling the issue of food waste in restaurants (2018)</div>
+          <div class="m">Sakaguchi, Pak &amp; Potts · Journal of Cleaner Production, 180, 430–436</div>
+          <div class="f">버클리 식당 29곳 설문 → <b>34%는 폐기량을 측정하지 않았고</b>, 정확한 중량 계량은 약 <b>7%</b>뿐.</div>
+          <a href="https://doi.org/10.1016/j.jclepro.2017.12.136" target="_blank" rel="noopener noreferrer">DOI ↗</a>
+        </div>
+        <div class="ref">
+          <div class="t">The Distribution Free Newsboy Problem: Review and Extensions (1993)</div>
+          <div class="m">Gallego &amp; Moon · Journal of the Operational Research Society, 44(8), 825–834</div>
+          <div class="f">평균·분산만 알아도 최적 발주량이 <b>Q* = μ + zσ, z = Φ⁻¹(Cu/(Cu+Co))</b>임을 증명·확장(Scarf의 규칙).</div>
+          <a href="https://doi.org/10.1057/jors.1993.141" target="_blank" rel="noopener noreferrer">DOI ↗</a>
+        </div>
+        <div class="ref">
+          <div class="t">Exponential smoothing: The state of the art (1985)</div>
+          <div class="m">Gardner · Journal of Forecasting, 4(1), 1–28</div>
+          <div class="f">지수평활법 연구를 정리한 표준 리뷰. 단순 지수평활과 Holt–Winters 계절 조정, 평활상수 지침 제시.</div>
+          <a href="https://doi.org/10.1002/for.3980040103" target="_blank" rel="noopener noreferrer">DOI ↗</a>
+        </div>
+        <div class="ref">
+          <div class="t">위노우(Winnow) 벤치마크</div>
+          <div class="m">The Caterer(2021-02-18) · Waste360(2024-04-25) 보도</div>
+          <div class="f">40개국 1,300개 주방 → 폐기량 <b>평균 50% 감소</b>, 식재료 구매비 <b>3~8% 절감</b>. 제로키친은 비교용 벤치마크로만 인용합니다.</div>
+          <a href="https://www.thecaterer.com/products--equipment/waste-not-want-not-technology" target="_blank" rel="noopener noreferrer">The Caterer ↗</a>
+        </div>
+      </div>
+    </details>
+
+    <details>
+      <summary>참고한 GitHub 오픈소스 (별 수 2026-12-29 확인)</summary>
+      <div class="body">
+        <div class="ref">
+          <div class="t">Nixtla/statsforecast</div>
+          <div class="m">★ 5,059 · Apache-2.0</div>
+          <div class="f">지수평활(ETS) 모델 패밀리 구현·검증 방식을 참고. 코드 미복사.</div>
+          <a href="https://github.com/Nixtla/statsforecast" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+        <div class="ref">
+          <div class="t">awslabs/gluonts</div>
+          <div class="m">★ 5,278 · Apache-2.0</div>
+          <div class="f">확률적 예측과 불확실성(표준편차) 처리 방식을 참고. 코드 미복사.</div>
+          <a href="https://github.com/awslabs/gluonts" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+        <div class="ref">
+          <div class="t">oroojlooy/newsvendor</div>
+          <div class="m">★ 27 · BSD-3-Clause</div>
+          <div class="f">임계비율 → z → 최적 발주량 Q* 흐름을 참고. 코드 미복사.</div>
+          <a href="https://github.com/oroojlooy/newsvendor" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+        <div class="ref">
+          <div class="t">nchandra/ExponentialSmoothing</div>
+          <div class="m">★ 35 · 라이선스 없음</div>
+          <div class="f">Holt–Winters 구현. 라이선스가 없어 코드는 쓰지 않고 개념만 참고.</div>
+          <a href="https://github.com/nchandra/ExponentialSmoothing" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </div>
+        <p class="note" style="margin-top:10px">제로키친은 외부 라이브러리 없이 순수 JavaScript로 직접 구현했습니다. 앱 안의 <b>근거·설정</b> 탭에서도 같은 목록을 볼 수 있습니다.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>개인정보와 데이터 보관</summary>
+      <div class="body">
+        <p class="note">상호명·메뉴·폐기 기록은 모두 지금 쓰는 브라우저의 <b>localStorage</b>에만 저장됩니다. 서버나 외부로 전송하지 않습니다. 브라우저 데이터를 지우거나 기기를 바꾸면 기록이 사라지므로, 분석 탭의 <b>JSON 백업</b>으로 파일을 받아 두시길 권합니다. 인터넷이 없어도 한 번 열어 본 뒤에는 오프라인으로 동작합니다(PWA).</p>
+      </div>
+    </details>
+  </section>
+
+  <footer>
+    제로키친 · 10초 마감 폐기 기록 · 버린 식재료비 계산<br>
+    <a href="./index.html">앱으로 돌아가기 →</a>
+  </footer>
+</div>
+</body>
+</html>
