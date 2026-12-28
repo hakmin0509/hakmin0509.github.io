@@ -44,13 +44,13 @@
 - `tests/test_local.py`, `tests/test_standalone.py`, `tests/test_intro.py`, `tests/test_hub.py`, `tests/test_live.py`
 - `tools/make_icons.py`, `tools/capture_intro.py`, `tools/update_hub.py`
 
-## 검증 결과
+## 검증 결과 (2026-12-28, 마지막 실행 로그 기준)
 
-(아래 수치는 마지막 실행 로그 기준)
+- `impeccable detect --json index.html` → 0건 · `intro.html` → 0건 · standalone HTML → 0건
+- 로컬 Playwright `tests/test_local.py` → **145/145 통과** (출결 기록·달력 반영·월 이동·성취도 점수 추가/삭제·SVG 그래프·성취기준 80/60 배지·카톡 복사 클립보드 일치·JSON 백업/복원·잘못된 JSON 거부·근거·논문·학생 추가 다이얼로그·다크 스킴에서도 라이트 고정·1440/390/320 전 탭 가로 넘침 0·390 터치 타깃 ≥44px·콘솔 오류 0)
+- 단독 HTML `tests/test_standalone.py` → **27/27 통과** (`file://`, manifest/SW/사이트 링크 제거 확인, 백업 다운로드·복원, 1440/390 넘침 0, 콘솔 오류 0)
+- 소개 페이지 `tests/test_intro.py` → **43/43 통과** (1440/390/320 넘침 0, 이미지 5장 로드, FAQ 토글, CTA → 앱 이동, 핵심 사실 문구, 콘솔 오류 0)
+- 허브 `tests/test_hub.py` → **15/15 통과** (카드 `data-student-growth="1"`, 학습/코칭 9·전체 61 칩 일치, 필터, 아이콘 로드, sitemap 2개 URL)
+- 라이브 `tests/test_live.py` → **27/27 통과** — https://hakmin0509.github.io/student-growth/ (200, SW 활성, 1440/390 전 탭 넘침 0, 카톡 복사 클립보드 일치, 🔴 집중 관리 경보·추이 문구, 근거·논문, 소개 페이지·허브 카드)
+- 라이브 캡처: `assets/live/live-desktop-1440.png`, `assets/live/live-mobile-390.png`, `assets/live/live-report-1440.png` (+ `live-mobile-390-report.png`, `live-intro-390.png`, `live-hub-card.png`)
 
-- `impeccable detect --json index.html` → 0건 · `intro.html` → 0건 · standalone → 0건
-- 로컬 Playwright `tests/test_local.py` → 통과 (아래 19장 검증 요약 참고)
-- 단독 HTML `tests/test_standalone.py` → 통과
-- 소개 페이지 `tests/test_intro.py` → 통과
-- 허브 `tests/test_hub.py` → 통과
-- 라이브 `tests/test_live.py` → 통과, 스크린샷 `assets/live/`
