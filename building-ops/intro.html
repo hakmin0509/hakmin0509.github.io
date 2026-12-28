@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>건물관리 통합 매니저 (BuildingOps) 소개 | 호실·수납·민원·예방점검 한 화면</title>
+<meta name="description" content="소형 건물주·관리소장을 위한 무료 건물관리 통합 매니저 소개. 건물별 호실·보증금·월세·관리비·만기일 관리, 이번 달 수납률과 미납·만기임박 D-Day, 시설 민원 티켓 보드(접수→진행 중→완료), 30일 내 예방점검을 한 번의 방문으로 묶는 클러스터링 추천, 미납·만기 카톡 안내문 1탭 복사, UTF-8 BOM 장부 CSV 내보내기. 로그인 없이 기록은 기기 브라우저에만 저장됩니다.">
+<meta name="theme-color" content="#1F3A5F">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="건물관리 통합 매니저 (BuildingOps) 소개">
+<meta property="og:description" content="월세 장부, 민원, 점검일을 한 화면에서. 30일 안에 돌아오는 점검은 한 번의 방문으로 묶으세요.">
+<meta property="og:url" content="https://hakmin0509.github.io/building-ops/intro.html">
+<meta property="og:locale" content="ko_KR">
+<link rel="canonical" href="https://hakmin0509.github.io/building-ops/intro.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231F3A5F'/%3E%3Crect x='15' y='12' width='21' height='42' rx='3' fill='%23F5EFE3'/%3E%3Crect x='19' y='16' width='12' height='21' fill='%23162B47'/%3E%3Crect x='38' y='33' width='12' height='21' rx='2' fill='%23B9C7D8'/%3E%3Ccircle cx='44' cy='18' r='7' fill='%23E8B04B'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme: light;
+  --bg: #F3F4F1;
+  --surface: #FFFFFF;
+  --surface-2: #EAEDE9;
+  --ink: #1A2433;
+  --ink-2: #3C495B;
+  --ink-3: #58667A;
+  --line: #D5DBE1;
+  --line-strong: #98A5B4;
+  --navy: #1F3A5F;
+  --navy-deep: #162B47;
+  --navy-tint: #E5ECF4;
+  --navy-line: #B3C4D8;
+  --warn: #7A4E0C;
+  --warn-tint: #FBF0DA;
+  --danger: #93372A;
+  --danger-tint: #F8E4DF;
+  --ok: #24603F;
+  --ok-tint: #E2F0E8;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --shadow-soft: 0 1px 2px rgba(22, 36, 56, .04), 0 8px 20px rgba(22, 36, 56, .05);
+  --shadow-shot: 0 2px 4px rgba(22, 36, 56, .05), 0 18px 44px rgba(22, 36, 56, .12);
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif;
+  --pad: clamp(16px, 4vw, 32px);
+  --container: 1080px;
+}
+*, *::before, *::after{ box-sizing: border-box; }
+html{ -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+body{
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--sans); font-size: 16px; line-height: 1.6;
+  overflow-wrap: break-word; -webkit-font-smoothing: antialiased; min-height: 100dvh;
+}
+h1, h2, h3{ margin: 0; font-weight: 800; letter-spacing: -.025em; line-height: 1.25; word-break: keep-all; text-wrap: balance; }
+p{ margin: 0; text-wrap: pretty; }
+ul, ol{ margin: 0; padding: 0; }
+li{ list-style: none; }
+img, svg{ display: block; }
+a{ color: var(--navy-deep); text-underline-offset: 3px; }
+button{ font: inherit; }
+:focus-visible{ outline: 3px solid var(--navy); outline-offset: 2px; }
+::selection{ background: #C6D6EA; color: var(--ink); }
+.container{ max-width: var(--container); margin: 0 auto; padding: 0 var(--pad); }
+.ic{ width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sprite{ position: absolute; width: 0; height: 0; overflow: hidden; }
+.sr-only{ position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ── 헤더 ── */
+.site-head{ position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+.head-in{ min-height: 64px; display: flex; align-items: center; gap: 14px; flex-wrap: nowrap; }
+.brand{ display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); min-height: 44px; min-width: 0; flex: none; }
+.brand-mark{ width: 36px; height: 36px; border-radius: 11px; background: var(--navy); color: #fff; display: grid; place-items: center; flex: none; }
+.brand-mark .ic{ width: 21px; height: 21px; }
+.brand-text{ display: flex; flex-direction: column; line-height: 1.15; }
+.brand-text strong{ font-size: 16px; font-weight: 800; white-space: nowrap; }
+.brand-text small{ font-size: 11px; color: var(--ink-3); font-weight: 700; letter-spacing: .02em; }
+.nav{ margin-left: auto; display: flex; align-items: center; gap: 2px; }
+.nav a{ display: inline-flex; align-items: center; min-height: 44px; padding: 0 10px; font-size: 14px; font-weight: 700; color: var(--ink-2); text-decoration: none; border-radius: 10px; white-space: nowrap; }
+.nav a:hover{ background: var(--surface-2); color: var(--ink); }
+.nav .nav-cta{ background: var(--navy); color: #fff; padding: 0 16px; margin-left: 6px; }
+.nav .nav-cta:hover{ background: var(--navy-deep); color: #fff; }
+@media (max-width: 860px){
+  .nav a:not(.nav-cta){ display: none; }
+  .nav .nav-cta{ margin-left: 0; }
+}
+@media (max-width: 360px){
+  .brand-text strong{ font-size: 14px; }
+  .brand-text small{ display: none; }
+  .brand-mark{ width: 32px; height: 32px; }
+}
+
+/* ── 버튼 ── */
+.btn-row{ display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 48px; padding: 0 20px; border-radius: 12px; border: 1px solid transparent;
+  font-size: 16px; font-weight: 700; text-decoration: none; line-height: 1.2; white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.btn:active{ transform: translateY(1px); }
+.btn-primary{ background: var(--navy); border-color: var(--navy); color: #fff; }
+.btn-primary:hover{ background: var(--navy-deep); border-color: var(--navy-deep); }
+.btn-ghost{ background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
+.btn-ghost:hover{ background: var(--surface-2); }
+
+/* ── 섹션 ── */
+.hero{ padding: clamp(36px, 5vw, 72px) 0 clamp(48px, 6vw, 88px); }
+.hero-grid{ display: grid; gap: 34px; align-items: center; }
+@media (min-width: 980px){
+  .hero-grid{ grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); gap: 52px; }
+}
+h1{ font-size: clamp(32px, 4.8vw, 52px); line-height: 1.18; letter-spacing: -.035em; }
+h1 em{ font-style: normal; color: var(--navy-deep); }
+.hero-lead{ margin-top: 18px; font-size: clamp(16.5px, 1.5vw, 18.5px); color: var(--ink-2); line-height: 1.7; max-width: 34em; }
+.hero-note{ margin-top: 14px; font-size: 13px; color: var(--ink-3); line-height: 1.6; }
+.sec{ padding: clamp(52px, 6.5vw, 92px) 0; }
+.sec.band{ background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.sec h2{ font-size: clamp(27px, 3.2vw, 38px); }
+.sec-sub{ margin-top: 14px; font-size: 17px; color: var(--ink-2); line-height: 1.7; max-width: 46em; }
+.sec-head + .steps, .sec-head + .contrast, .sec-head + .who, .sec-head + .priv, .sec-head + .ev-list, .sec-head + .faq{ margin-top: 34px; }
+
+/* ── 화면 프레임 ── */
+.frame{ border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; background: var(--surface); box-shadow: var(--shadow-shot); }
+.frame img{ width: 100%; height: auto; display: block; }
+figcaption{ margin-top: 10px; font-size: 13px; color: var(--ink-3); text-align: center; line-height: 1.6; }
+.hero-shot{ margin: 0; }
+.hero-shot .frame{ border-radius: var(--r-xl); }
+
+/* ── 비교 ── */
+.contrast{ display: grid; gap: 16px; }
+@media (min-width: 860px){ .contrast{ grid-template-columns: 1fr 1fr; gap: 22px; } }
+.contrast-col{ border-radius: var(--r-lg); padding: 24px 24px 26px; }
+.contrast-col h3{ font-size: 20px; margin-bottom: 14px; }
+.contrast-col.old{ background: var(--bg); border: 1px solid var(--line); color: var(--ink-2); }
+.contrast-col.new{ background: var(--navy-tint); border: 1px solid var(--navy-line); }
+.contrast-col ul{ display: flex; flex-direction: column; gap: 10px; }
+.contrast-col li{ display: flex; gap: 10px; align-items: flex-start; font-size: 16.5px; line-height: 1.55; }
+.contrast-col.old li{ color: var(--ink-3); }
+.contrast-col .mark{ font-weight: 800; flex: none; width: 20px; text-align: center; }
+.contrast-col.new .mark{ color: var(--navy-deep); }
+.contrast-note{ font-size: 14px; color: var(--ink-3); margin-top: 16px; line-height: 1.65; }
+.contrast-col.new .contrast-note{ color: var(--ink-2); }
+
+/* ── 기능 2단 ── */
+.split{ display: grid; gap: 28px; align-items: center; }
+@media (min-width: 920px){
+  .split{ grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); gap: 54px; }
+  .split.rev .split-text{ order: 2; }
+  .split.rev .split-shot{ order: 1; }
+}
+.split-text h3{ font-size: clamp(22px, 2.4vw, 28px); }
+.split-text p{ margin-top: 14px; font-size: 16.5px; color: var(--ink-2); line-height: 1.7; max-width: 32em; }
+.mini-list{ margin-top: 18px; display: flex; flex-direction: column; gap: 9px; }
+.mini-list li{ display: flex; gap: 9px; align-items: flex-start; font-size: 15.5px; font-weight: 600; line-height: 1.55; }
+.mini-list .ic{ color: var(--navy); width: 19px; height: 19px; margin-top: 3px; }
+.split-shot{ display: flex; flex-direction: column; align-items: center; margin: 0; }
+.phone{ width: min(310px, 80vw); border-radius: 30px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow-shot); }
+.phone img{ width: 100%; height: auto; display: block; }
+.wide-shot{ margin: 34px 0 0; }
+.wide-cap{ margin-top: 10px; font-size: 13px; color: var(--ink-3); text-align: center; line-height: 1.6; }
+
+/* ── 기능 3칸 ── */
+.feat-grid{ display: grid; gap: 22px; margin-top: 32px; }
+@media (min-width: 900px){ .feat-grid{ grid-template-columns: repeat(3, 1fr); gap: 28px; } }
+.feat-item{ border-top: 2px solid var(--navy); padding-top: 14px; }
+.feat-item h3{ font-size: 20px; display: flex; align-items: center; gap: 8px; }
+.feat-item h3 .ic{ color: var(--navy); }
+.feat-item p{ margin-top: 8px; font-size: 15.5px; color: var(--ink-2); line-height: 1.65; }
+
+/* ── 단계 ── */
+.steps{ display: grid; gap: 22px; }
+@media (min-width: 900px){ .steps{ grid-template-columns: repeat(4, 1fr); gap: 28px; } }
+.step-item{ border-top: 2px solid var(--line-strong); padding-top: 14px; }
+.step-k{ font-size: 13px; font-weight: 800; color: var(--navy-deep); }
+.step-item h3{ font-size: 21px; margin-top: 5px; }
+.step-item p{ font-size: 15px; color: var(--ink-2); margin-top: 7px; line-height: 1.65; }
+
+/* ── 근거 ── */
+.ev-list{ display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.ev-row{ padding: 20px 0; border-bottom: 1px solid var(--line); display: grid; gap: 5px; }
+@media (min-width: 880px){ .ev-row{ grid-template-columns: 230px minmax(0, 1fr); gap: 28px; } }
+.ev-src{ font-size: 13.5px; font-weight: 800; color: var(--navy-deep); line-height: 1.5; }
+.ev-src span{ display: block; font-size: 12px; font-weight: 600; color: var(--ink-3); margin-top: 2px; }
+.ev-row h3{ font-size: 19px; }
+.ev-row p{ font-size: 14.5px; color: var(--ink-2); margin-top: 3px; line-height: 1.65; }
+.ev-row a{ font-size: 13px; font-weight: 700; word-break: break-all; }
+.ev-more{ font-size: 14.5px; color: var(--ink-2); margin-top: 18px; line-height: 1.7; }
+
+/* ── 대상 ── */
+.who{ display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.who-row{ display: grid; gap: 6px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+@media (min-width: 820px){ .who-row{ grid-template-columns: 240px minmax(0, 1fr); gap: 32px; align-items: baseline; } }
+.who-row h3{ font-size: 20px; }
+.who-row p{ font-size: 16px; color: var(--ink-2); line-height: 1.65; max-width: 44em; }
+
+/* ── 개인정보 ── */
+.priv{ display: grid; gap: 18px; }
+@media (min-width: 860px){ .priv{ grid-template-columns: repeat(3, 1fr); gap: 28px; } }
+.priv-item{ padding-top: 14px; border-top: 2px solid var(--navy); }
+.priv-item h3{ font-size: 19px; display: flex; align-items: center; gap: 8px; }
+.priv-item h3 .ic{ color: var(--navy); }
+.priv-item p{ font-size: 15px; color: var(--ink-2); margin-top: 7px; line-height: 1.65; }
+
+/* ── FAQ ── */
+.faq{ border-top: 1px solid var(--line); }
+.faq details{ border-bottom: 1px solid var(--line); }
+.faq summary{ list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 17px 0; font-size: 17px; font-weight: 800; min-height: 44px; }
+.faq summary::-webkit-details-marker{ display: none; }
+.faq summary .plus{ flex: none; width: 20px; height: 20px; color: var(--navy-deep); transition: transform 180ms var(--ease-out); }
+.faq details[open] summary .plus{ transform: rotate(45deg); }
+.faq details p{ font-size: 15.5px; color: var(--ink-2); line-height: 1.7; padding-bottom: 18px; max-width: 52em; }
+
+/* ── 마무리 CTA ── */
+.cta{ background: var(--navy-deep); padding: clamp(56px, 7vw, 100px) 0; text-align: center; }
+.cta h2{ font-size: clamp(28px, 3.8vw, 44px); color: #F3F4F1; }
+.cta p{ color: #C9D7E8; font-size: clamp(16px, 1.4vw, 18.5px); margin-top: 12px; line-height: 1.7; }
+.cta .btn-row{ justify-content: center; }
+.cta .btn-primary{ background: #fff; border-color: #fff; color: var(--navy-deep); }
+.cta .btn-primary:hover{ background: var(--navy-tint); border-color: var(--navy-tint); }
+.cta .btn-ghost{ background: transparent; border-color: #8FA8C6; color: #F3F4F1; }
+.cta .btn-ghost:hover{ border-color: #F3F4F1; background: rgba(255, 255, 255, .08); }
+.cta small{ display: block; margin-top: 16px; font-size: 13px; color: #B5C8DE; }
+
+/* ── 푸터 ── */
+.site-foot{ padding: 26px 0 40px; font-size: 13.5px; color: var(--ink-3); text-align: center; line-height: 1.8; }
+.site-foot a{ color: var(--navy-deep); font-weight: 700; }
+
+@media (max-width: 520px){
+  .hero{ padding-top: 28px; }
+  .contrast-col{ padding: 20px 18px 22px; }
+  .sec{ padding: 46px 0; }
+}
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior: auto; }
+  *, *::before, *::after{ transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  .btn:active{ transform: none; }
+}
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V5.5L13 3v18"/><path d="M13 9h6.5a.5.5 0 0 1 .5.5V21"/><path d="M2.5 21h19"/><path d="M7.5 8h2M7.5 11.5h2M7.5 15h2M7.5 18.5h2M16 12.5h1.5M16 16h1.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3.5l8.5 4.5L12 12.5 3.5 8Z"/><path d="M3.5 12.5L12 17l8.5-4.5"/><path d="M3.5 16.5L12 21l8.5-4.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5l7.5 3v5.3c0 4.4-3 7.6-7.5 9.2-4.5-1.6-7.5-4.8-7.5-9.2V6.5Z"/><path d="M8.8 12l2.3 2.3 4.2-4.6"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="7.5" width="16" height="12" rx="2.5"/><path d="M16 13.5h1.5"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0 5 5l-8.5 8.5a2.1 2.1 0 0 1-3-3Z"/><path d="M14.5 6.5l2-2 3 3-2 2"/><path d="M5 5l3 3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<header class="site-head">
+  <div class="container head-in">
+    <a class="brand" href="./" aria-label="건물관리 통합 매니저 앱 열기">
+      <span class="brand-mark" aria-hidden="true"><svg class="ic"><use href="#i-building"></use></svg></span>
+      <span class="brand-text"><strong>건물관리 통합 매니저</strong><small>BuildingOps</small></span>
+    </a>
+    <nav class="nav" aria-label="소개 페이지 메뉴">
+      <a href="#why">왜 만들었나</a>
+      <a href="#rooms">호실</a>
+      <a href="#ledger">수납</a>
+      <a href="#facility">점검</a>
+      <a href="#evidence">근거</a>
+      <a href="#faq">FAQ</a>
+      <a class="nav-cta" href="./">앱 열기</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- 1. 히어로 -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <h1>월세 장부, 민원, 점검일<br><em>한 화면에서</em> 끝내세요</h1>
+        <p class="hero-lead">건물관리 통합 매니저는 소형 건물주와 관리소장을 위한 무료 웹앱입니다. 건물별 호실·보증금·월세·관리비·만기일을 한곳에 두고, 이번 달 수납률과 미납 호실을 바로 확인하세요. 시설 민원은 티켓으로 옮기고, 30일 안에 돌아오는 예방점검은 한 번의 방문으로 묶어 처리합니다.</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="./">무료로 열기</a>
+          <a class="btn btn-ghost" href="#rooms">기능 살펴보기</a>
+        </div>
+        <p class="hero-note">로그인 없음 · 입력한 기록은 이 기기 브라우저에만 저장 · PC 단독 HTML 제공</p>
+      </div>
+      <figure class="hero-shot">
+        <div class="frame">
+          <img src="./assets/intro/shot-dashboard-1440.jpg" width="1440" height="900" alt="건물관리 통합 매니저 대시보드 화면. 상단에 입주율 83%, 이번 달 수납률 68%, 미납 2건·만기 2건, 미해결 시설 민원 2건이 보이고, 아래에 101호부터 302호까지 호실 카드가 놓여 있다." fetchpriority="high">
+        </div>
+        <figcaption>대시보드 (데스크톱 1440px) — 샘플 건물 2동이 미리 들어 있어 바로 열어 볼 수 있어요</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 2. 왜 -->
+  <section class="sec band" id="why" aria-labelledby="why-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 id="why-title">엑셀 장부, 카톡 민원, 벽에 붙은 점검표를 한곳으로</h2>
+        <p class="sec-sub">건물 한 동을 관리할 때 필요한 기록은 네 가지입니다. 호실과 세입자, 매달 수납, 시설 민원, 정기 점검. 지금은 각각 다른 파일과 대화방에 흩어져 있죠.</p>
+      </div>
+      <div class="contrast">
+        <div class="contrast-col old">
+          <h3>지금 쓰는 방식</h3>
+          <ul>
+            <li><span class="mark" aria-hidden="true">×</span><span>월세·관리비는 엑셀 파일을 매달 고쳐 써요</span></li>
+            <li><span class="mark" aria-hidden="true">×</span><span>누가 냈고 누가 안 냈는지 카톡을 올려 찾아요</span></li>
+            <li><span class="mark" aria-hidden="true">×</span><span>민원은 카톡에 묻혀 완료 여부를 놓쳐요</span></li>
+            <li><span class="mark" aria-hidden="true">×</span><span>점검이 겹치는 주인지 달력으로 계산해요</span></li>
+          </ul>
+          <p class="contrast-note">기록이 여기저기 흩어지면, 매달 같은 일을 처음부터 다시 하게 됩니다.</p>
+        </div>
+        <div class="contrast-col new">
+          <h3>건물관리 통합 매니저</h3>
+          <ul>
+            <li><span class="mark" aria-hidden="true">✓</span><span>건물·호실·만기일·수납 상태를 한 장부에</span></li>
+            <li><span class="mark" aria-hidden="true">✓</span><span>이번 달 수납률·미납·만기임박을 대시보드에</span></li>
+            <li><span class="mark" aria-hidden="true">✓</span><span>민원은 접수 → 진행 중 → 완료 티켓으로</span></li>
+            <li><span class="mark" aria-hidden="true">✓</span><span>30일 안에 도래하는 점검을 자동으로 묶어 추천</span></li>
+          </ul>
+          <p class="contrast-note">서버도 계정도 없습니다. 입력한 기록은 이 브라우저의 저장 공간에만 남아요.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 대시보드·호실 -->
+  <section class="sec" id="rooms" aria-labelledby="rooms-title">
+    <div class="container">
+      <div class="split">
+        <div class="split-text">
+          <h2 id="rooms-title">오늘의 건물 현황을 열면 바로 보여요</h2>
+          <p>상단 KPI 네 칸은 입주율, 이번 달 수납률, 미납·만기임박 건수, 미해결 시설 민원입니다. 건물이 여러 동이면 위의 건물 선택에서 바꾸고, “＋ 건물”로 새 건물을 추가할 수 있어요.</p>
+          <ul class="mini-list">
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg><span>건물 전환·추가 — 군포 하우스온 상가빌딩·산본 리버 원룸텔 샘플 2동 탑재</span></li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg><span>호실 카드 — 보증금·월세·관리비·만기일·세입자 연락처·수납 상태</span></li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg><span>필터 5가지 — 전체·입주·공실·미납·만기임박</span></li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg><span>호실별 원클릭 수납 완료 토글</span></li>
+            <li><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg><span>월세·관리비 안내, 만기 확인 카톡 문구 1탭 복사</span></li>
+          </ul>
+        </div>
+        <figure class="split-shot">
+          <div class="phone">
+            <img src="./assets/intro/shot-dashboard-390.jpg" width="390" height="844" alt="모바일 390px 화면. 입주율 83%, 이번 달 수납률 68% 등 핵심 지표 네 칸과 하단 탭 바가 보인다." loading="lazy">
+          </div>
+          <figcaption>모바일 390px — 핵심 지표 네 칸</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 수납·임대차 장부 -->
+  <section class="sec band" id="ledger" aria-labelledby="ledger-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 id="ledger-title">월세·관리비 수납과 만기 D-Day를 장부 하나로</h2>
+        <p class="sec-sub">월을 고르면(이번 달·지난달 버튼 또는 월 선택) 호실별 월세·관리비·합계와 납부 상태를 한 줄씩 보여 줍니다. 상태를 완납·부분납·미납 중에서 바꾸면 바로 저장되고 대시보드 숫자도 함께 바뀌어요.</p>
+      </div>
+      <figure class="wide-shot">
+        <div class="frame">
+          <img src="./assets/intro/shot-ledger-1440.jpg" width="1440" height="1850" alt="수납·임대차 장부 화면. 2026년 12월 기준 호실별 월세·관리비·합계와 납부 상태 선택 칸, 청구 합계 9,845,000원·수납 6,682,500원·미수 3,162,500원, 만기 D-Day 목록, 미납·만기 대상자 카톡 안내문 미리보기가 차례로 보인다." loading="lazy">
+        </div>
+        <figcaption class="wide-cap">수납·임대차 장부 (1440px) — 상태 선택, 만기 D-Day, 카톡 안내문 미리보기</figcaption>
+      </figure>
+      <div class="feat-grid">
+        <article class="feat-item">
+          <h3><svg class="ic" aria-hidden="true"><use href="#i-wallet"></use></svg>만기 D-Day</h3>
+          <p>만기일이 가까운 순서로 정렬하고, D-90 이내는 노랑, D-30 이내는 빨강 배지로 강조해요. 지난 만기는 “만기 경과”로 표시됩니다.</p>
+        </article>
+        <article class="feat-item">
+          <h3><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg>미납·만기 카톡 안내문</h3>
+          <p>이번 달 미납·부분납 호실과 90일 안에 만기가 돌아오는 호실의 문구를 미리 보여 줘요. “문구 복사”를 한 번 누르면 카톡에 그대로 붙여 넣을 수 있어요.</p>
+        </article>
+        <article class="feat-item">
+          <h3><svg class="ic" aria-hidden="true"><use href="#i-layers"></use></svg>엑셀에서 안 깨지는 CSV</h3>
+          <p>장부 CSV는 UTF-8 BOM으로 저장해 엑셀에서 한글이 깨지지 않아요. 부분납은 합계의 50%를 수납액으로 계산하고, 공실은 청구에서 빼요.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 시설 민원·예방점검 -->
+  <section class="sec" id="facility" aria-labelledby="facility-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 id="facility-title">민원은 티켓으로, 점검은 한 번에 묶어서</h2>
+        <p class="sec-sub">시설 민원은 접수 → 진행 중 → 완료 세 칸 보드에서 옮기며 관리합니다. 긴급·일반·예방 긴급도, 호실, 담당업체, 수리비를 카드에 남기고요. 예방점검은 30일 안에 도래하는 항목을 자동으로 모아 한 번의 방문으로 묶도록 안내합니다.</p>
+      </div>
+      <figure class="wide-shot">
+        <div class="frame">
+          <img src="./assets/intro/shot-facility-1440.jpg" width="1440" height="1941" alt="시설 민원·예방점검 화면. 접수·진행 중·완료 세 칸의 민원 티켓 보드, 그 아래 30일 안에 도래하는 점검 4건(승강기 안전점검 D-7, 전기안전점검 D-15, 옥상 방수·곰팡이 점검 D-25, 보일러·배관 동파 점검 D-30)을 한 번의 방문으로 묶으라는 추천 배너와 예방점검 체크리스트가 보인다." loading="lazy">
+        </div>
+        <figcaption class="wide-cap">시설 민원·예방점검 (1440px) — 티켓 보드와 30일 내 4건을 묶는 추천 배너</figcaption>
+      </figure>
+      <div class="feat-grid">
+        <article class="feat-item">
+          <h3><svg class="ic" aria-hidden="true"><use href="#i-wrench"></use></svg>하자·민원 티켓 보드</h3>
+          <p>새 민원을 등록하고 상태를 옮겨요. 긴급·일반·예방 긴급도, 호실(공용 포함), 담당업체, 수리비, 메모를 남기고 완료되지 않은 민원 수는 대시보드에 바로 표시됩니다.</p>
+        </article>
+        <article class="feat-item">
+          <h3><svg class="ic" aria-hidden="true"><use href="#i-layers"></use></svg>가까운 점검 묶기</h3>
+          <p>승강기 안전점검(30일)·소방시설 작동기능점검(365일)·저수조 청소(180일)·보일러·배관 동파 점검·옥상 방수·곰팡이 점검·전기안전점검 등을 주기별로 관리해요. 30일 안 도래 점검이 2건 이상이면 배너가 뜨고, “한 번에 완료 처리”를 누르면 다음 예정일이 오늘 기준으로 갱신됩니다.</p>
+        </article>
+        <article class="feat-item">
+          <h3><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg>왜 묶어야 할까요</h3>
+          <p>De Santis &amp; Rossini(2025) 사례에서는 예방정비 작업을 가까운 시기끼리 묶는 클러스터링으로 건물 운영 중단·작업일이 58.9% 줄었어요. 앱은 출장비를 회당 8만원으로 잡은 절감액도 함께 계산해 보여 줍니다.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. 쓰는 순서 -->
+  <section class="sec band" id="how" aria-labelledby="how-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 id="how-title">건물 한 동이면 5분이면 시작해요</h2>
+        <p class="sec-sub">가입도 결제도 없어요. 샘플 건물 두 동이 들어 있어 화면을 먼저 눌러 보고, 내 건물을 추가하면 됩니다.</p>
+      </div>
+      <ol class="steps">
+        <li class="step-item">
+          <span class="step-k">STEP 1</span>
+          <h3>건물 등록</h3>
+          <p>건물 선택 옆 “＋ 건물”을 눌러 이름·주소·입금 계좌·납부 기한일을 넣어요. 예방점검 기본 7개 항목도 함께 만들어집니다.</p>
+        </li>
+        <li class="step-item">
+          <span class="step-k">STEP 2</span>
+          <h3>호실·세입자 등록</h3>
+          <p>호실명, 입주 상태, 세입자(상호), 연락처, 보증금·월세·관리비, 만기일을 넣어요. 공실로 바꾸면 세입자 칸이 접힙니다.</p>
+        </li>
+        <li class="step-item">
+          <span class="step-k">STEP 3</span>
+          <h3>수납 확인·안내</h3>
+          <p>수납·임대 탭에서 이번 달 상태를 확인하고, 미납·만기 대상자에게 보낼 카톡 문구를 복사해 보내요. 필요하면 장부 CSV를 내려받아요.</p>
+        </li>
+        <li class="step-item">
+          <span class="step-k">STEP 4</span>
+          <h3>민원·점검 처리</h3>
+          <p>시설·점검 탭에서 민원 카드를 옮기고, “가까운 점검 묶기” 배너가 뜨면 한 번에 완료 처리합니다. 끝난 항목은 다음 예정일이 자동으로 잡혀요.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 7. 근거 -->
+  <section class="sec" id="evidence" aria-labelledby="evidence-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 id="evidence-title">어떤 표준과 연구를 참고했나요</h2>
+        <p class="sec-sub">시설관리 국제표준 ISO 41001:2018과 예방정비 연구 3편, 오픈소스 2곳의 구조를 참고했습니다. 앱 안 “근거·논문” 탭에서도 같은 내용을 볼 수 있어요.</p>
+      </div>
+      <div class="ev-list">
+        <div class="ev-row">
+          <div class="ev-src">Journal of Civil Engineering and Management · 2025<span>De Santis &amp; Rossini</span></div>
+          <div>
+            <h3>예방정비 작업 클러스터링</h3>
+            <p>서로 가까운 시기의 예방정비 작업을 한 묶음으로 묶어 건물 운영 중단을 줄이는 최적화 모델. 사례 연구에서 운영 중단·작업일이 58.9% 줄었습니다.</p>
+            <a href="https://doi.org/10.3846/jcem.2025.24957" target="_blank" rel="noopener">https://doi.org/10.3846/jcem.2025.24957</a>
+          </div>
+        </div>
+        <div class="ev-row">
+          <div class="ev-src">Industrial Engineering and Management Journal · 2022<span>Mahabir &amp; Pun</span></div>
+          <div>
+            <h3>ISO 41001:2018 기반 CMMS·티켓 수명주기</h3>
+            <p>시설관리 표준에 맞춰 유지관리시스템을 운용하면 티켓·작업 이력이 이어져 재작업과 이월 작업이 줄어든다는 현장 사례.</p>
+            <a href="https://doi.org/10.47412/pnyo5452" target="_blank" rel="noopener">https://doi.org/10.47412/pnyo5452</a>
+          </div>
+        </div>
+        <div class="ev-row">
+          <div class="ev-src">Applied Sciences · 2020<span>González-Domínguez 외</span></div>
+          <div>
+            <h3>상태 저하 한계 기반 주기적 예방점검</h3>
+            <p>건물 상태가 허용 한계 아래로 내려가기 전에 점검 주기를 정하는 마르코프 체인 기반 도구.</p>
+            <a href="https://doi.org/10.3390/app10155263" target="_blank" rel="noopener">https://doi.org/10.3390/app10155263</a>
+          </div>
+        </div>
+        <div class="ev-row">
+          <div class="ev-src">표준<span>ISO 41001:2018</span></div>
+          <div>
+            <h3>시설관리 경영시스템</h3>
+            <p>시설·자산·이용자 요구를 체계적으로 관리하고 기록을 남기도록 하는 표준. 호실·입주자 기록, 민원 티켓 수명주기, 예방점검 일정을 한 체계에 두는 구조로 참고했습니다.</p>
+          </div>
+        </div>
+        <div class="ev-row">
+          <div class="ev-src">GitHub 오픈소스 · MIT License<span>ryjord/Apex-FM · open-condo-software/condo</span></div>
+          <div>
+            <h3>시설관리·공동주택 관리 오픈소스</h3>
+            <p>Apex-FM의 자산·도움말 데스크(티켓) 구조와 condo의 티켓·입주민·납부 추적 구조를 참고했습니다.</p>
+            <a href="https://github.com/ryjord/Apex-FM" target="_blank" rel="noopener">github.com/ryjord/Apex-FM</a>
+            <br>
+            <a href="https://github.com/open-condo-software/condo" target="_blank" rel="noopener">github.com/open-condo-software/condo</a>
+          </div>
+        </div>
+      </div>
+      <p class="ev-more">점검 주기와 비용은 참고용 기본값입니다. 실제 법정 점검 주기·비용은 관할 지자체와 법령 안내를 확인하고, 점검 항목의 주기·이름·담당업체를 고쳐 쓰세요.</p>
+    </div>
+  </section>
+
+  <!-- 8. 대상 -->
+  <section class="sec band" id="who" aria-labelledby="who-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 id="who-title">이런 분에게 맞아요</h2>
+      </div>
+      <div class="who">
+        <div class="who-row">
+          <h3>소형 건물주</h3>
+          <p>상가·원룸·빌라를 1~3동 직접 관리하시는 분. 월세·관리비 수납과 만기 연장을 엑셀 대신 한 화면에서 챙기고 싶을 때 좋아요.</p>
+        </div>
+        <div class="who-row">
+          <h3>상가·원룸 관리소장·실무자</h3>
+          <p>여러 호실의 민원 접수·진행·완료 이력과 법정·예방점검 일정을 기록으로 남겨야 하는 분.</p>
+        </div>
+        <div class="who-row">
+          <h3>건물 인수·임대 준비 중인 분</h3>
+          <p>호실별 조건과 만기일을 먼저 정리해 두고, 첫 달 수납부터 바로 시작하고 싶은 분.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. 개인정보 -->
+  <section class="sec" id="privacy" aria-labelledby="privacy-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 id="privacy-title">기록은 이 브라우저에만 남아요</h2>
+      </div>
+      <div class="priv">
+        <div class="priv-item">
+          <h3><svg class="ic" aria-hidden="true"><use href="#i-shield"></use></svg>서버 전송 없음</h3>
+          <p>호실·수납·민원·점검 기록은 외부 서버로 보내지 않고 이 기기 브라우저의 localStorage에만 저장됩니다. 사진·연락처를 서버로 올리지 않아요.</p>
+        </div>
+        <div class="priv-item">
+          <h3><svg class="ic" aria-hidden="true"><use href="#i-check"></use></svg>로그인·계정 없음</h3>
+          <p>가입 절차 없이 열면 바로 씁니다. 브라우저를 바꾸거나 다른 기기에서 열면 새 기록으로 시작해요.</p>
+        </div>
+        <div class="priv-item">
+          <h3><svg class="ic" aria-hidden="true"><use href="#i-wallet"></use></svg>초기화와 백업</h3>
+          <p>“샘플 데이터로 초기화”를 누르면 입력한 기록이 모두 지워집니다. 브라우저 저장 공간을 비워도 사라지니, 장부 CSV를 정기적으로 내려받아 보관하세요.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. FAQ -->
+  <section class="sec band" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="sec-head">
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>무료인가요?<svg class="ic plus" aria-hidden="true"><use href="#i-plus"></use></svg></summary>
+          <p>무료 웹앱입니다. 로그인도 결제도 없고, 앱 화면 맨 아래에 얇은 광고 한 곳만 붙습니다.</p>
+        </details>
+        <details>
+          <summary>인터넷 없이 PC에서도 쓸 수 있나요?<svg class="ic plus" aria-hidden="true"><use href="#i-plus"></use></svg></summary>
+          <p>따로 받은 PC 단독 HTML 파일(건물관리_통합_매니저.html)을 브라우저로 열면 인터넷 연결 없이도 저장·CSV 내보내기·카톡 문구 복사가 모두 동작합니다.</p>
+        </details>
+        <details>
+          <summary>부분납은 어떻게 계산하나요?<svg class="ic plus" aria-hidden="true"><use href="#i-plus"></use></svg></summary>
+          <p>부분납은 월세+관리비 합계의 50%를 수납액으로 계산합니다. 장부 아래에 같은 안내가 적혀 있고, 받은 금액을 세밀하게 관리하려면 완납·미납으로 바꿔 쓰면 됩니다.</p>
+        </details>
+        <details>
+          <summary>점검 주기는 법적으로 정확한가요?<svg class="ic plus" aria-hidden="true"><use href="#i-plus"></use></svg></summary>
+          <p>승강기 30일, 소방시설 작동기능점검 365일, 저수조 청소 180일처럼 흔히 쓰는 주기를 기본값으로 넣었습니다. 실제 법정 주기·비용은 관할 지자체와 법령을 확인하고, 점검 항목의 주기·이름을 고쳐 쓰세요.</p>
+        </details>
+        <details>
+          <summary>기록을 다른 기기로 옮길 수 있나요?<svg class="ic plus" aria-hidden="true"><use href="#i-plus"></use></svg></summary>
+          <p>기록은 이 브라우저에만 저장되며 자동 동기화는 없습니다. 수납·임대 탭의 “장부 CSV 내보내기”로 엑셀 파일을 내려받아 보관할 수 있어요.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. 마무리 CTA -->
+  <section class="cta" aria-labelledby="cta-title">
+    <div class="container">
+      <h2 id="cta-title">오늘 호실부터 넣어 보세요</h2>
+      <p>샘플 건물 2동이 들어 있어 열자마자 화면을 볼 수 있어요.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="./">무료로 열기</a>
+        <a class="btn btn-ghost" href="#why">소개 다시 보기</a>
+      </div>
+      <small>무료 · 로그인 없음 · 기록은 이 기기 브라우저에만 저장</small>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="container">
+    <p>건물관리 통합 매니저 v1.0 · BuildingOps · © 2026 김학민 · <a href="https://hakmin0509.github.io/apps/">앱 모음 보기</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
