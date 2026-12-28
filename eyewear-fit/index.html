@@ -1,0 +1,3138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>내 얼굴형 안경 찾기 · 주변 안경점 — 얼굴형 분석, 가상 피팅, PD 측정</title>
+<meta name="description" content="정면 사진 한 장으로 얼굴형 6가지와 동공간거리(PD)·적정 안경테 폭을 재고, 6종 안경테(보스턴·웰링턴·라운드·스퀘어·캣아이·하금테)를 가상으로 씌워 보는 무료 앱. 사진은 서버로 보내지 않고 브라우저 안에서만 분석하며, 내 주변 안경점을 실시간 검색해 네이버 지도·카카오맵 길찾기로 연결합니다.">
+<meta name="theme-color" content="#F2F3F0">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index, follow">
+<meta name="app-version" content="v1.0">
+<meta name="google-adsense-account" content="ca-pub-8297080251593582">
+<meta property="og:type" content="website">
+<meta property="og:title" content="내 얼굴형 안경 찾기 · 주변 안경점 — 얼굴형 분석, 가상 피팅, PD 측정">
+<meta property="og:description" content="사진 한 장으로 얼굴형·PD·적정 안경테 폭을 재고 6종 안경테를 가상 피팅. 주변 안경점 검색과 지도 길찾기까지.">
+<meta property="og:url" content="https://hakmin0509.github.io/eyewear-fit/">
+<meta property="og:locale" content="ko_KR">
+<link rel="canonical" href="https://hakmin0509.github.io/eyewear-fit/">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14.4' fill='%238A4A20'/%3E%3Cpath d='M31 30.2 Q32 25.6 33 30.2' fill='none' stroke='%23fff' stroke-width='2.9' stroke-linecap='round'/%3E%3Cpath d='M22.8 29.2 L12.5 24.5 Q11.9 24.2 12.5 27.7' fill='none' stroke='%23fff' stroke-width='2.9' stroke-linecap='round'/%3E%3Cpath d='M41.2 29.2 L51.5 24.5 Q52.1 24.2 51.5 27.7' fill='none' stroke='%23fff' stroke-width='2.9' stroke-linecap='round'/%3E%3Ccircle cx='21.8' cy='33.2' r='9.6' fill='%23fff6ea' fill-opacity='.14' stroke='%23fff' stroke-width='2.9'/%3E%3Ccircle cx='42.2' cy='33.2' r='9.6' fill='%23fff6ea' fill-opacity='.14' stroke='%23fff' stroke-width='2.9'/%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme: light;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 140ms;
+  --bg: #F2F3F0;
+  --bg-2: #E6E8E3;
+  --surface: #FFFFFF;
+  --surface-2: #F5F6F3;
+  --ink: #1C1A17;
+  --ink-2: #45403A;
+  --ink-3: #6A645B;
+  --line: #DEE0D9;
+  --line-strong: #BFC3B8;
+  --accent: #8A4A20;
+  --accent-strong: #6B3715;
+  --accent-tint: #F6E9DC;
+  --accent-tint-2: #E8D0B8;
+  --ok: #2C6A4E;
+  --ok-strong: #1F4E39;
+  --ok-tint: #E3F0E9;
+  --warn: #8A5A00;
+  --warn-tint: #FAEFD3;
+  --bad: #A33A2B;
+  --bad-tint: #F9E5E1;
+  --focus: #8A4A20;
+  --r-card: 22px;
+  --r-md: 14px;
+  --r-sm: 10px;
+  --shadow: 0 1px 2px rgba(28, 26, 23, .05), 0 12px 30px rgba(28, 26, 23, .08);
+  --sans: Pretendard, "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", system-ui, sans-serif;
+  --serif: "Nanum Myeongjo", "Noto Serif KR", "Noto Serif CJK KR", Georgia, serif;
+  --tabbar-h: 64px;
+}
+*, *::before, *::after{ box-sizing: border-box; }
+html{
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: auto;
+}
+html, body{ margin: 0; }
+body{
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.55;
+  min-height: 100dvh;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, p, ul, ol, dl, dd, dt, figure{ margin: 0; }
+ul, ol{ padding: 0; list-style: none; }
+button{ font: inherit; color: inherit; }
+img, canvas, svg{ display: block; max-width: 100%; }
+a{ color: var(--accent-strong); text-underline-offset: 3px; }
+:focus-visible{ outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+::selection{ background: var(--accent-tint-2); color: var(--ink); }
+[hidden]{ display: none !important; }
+.sr-only{
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.skip-link{
+  position: absolute; left: 12px; top: -60px; z-index: 100;
+  background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 10px;
+  text-decoration: none; font-weight: 600;
+  transition: top 160ms var(--ease-out);
+}
+.skip-link:focus{ top: 10px; }
+
+/* ── 앱 상단 바 ───────────────────────────── */
+.appbar{
+  position: sticky; top: 0; z-index: 40;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  padding-top: env(safe-area-inset-top);
+}
+.appbar-in{
+  max-width: 1120px; margin: 0 auto; padding: 0 24px;
+  height: 62px; display: flex; align-items: center; gap: 18px;
+}
+.brand{
+  display: inline-flex; align-items: center; gap: 10px;
+  text-decoration: none; color: var(--ink); min-width: 0;
+}
+.brand svg{ width: 34px; height: 34px; flex: none; }
+.brand-text{
+  font-weight: 800; font-size: 17px; letter-spacing: -0.02em; white-space: nowrap;
+}
+.brand-sub{
+  font-family: var(--serif); font-size: 13px; color: var(--ink-3); white-space: nowrap;
+}
+.topnav{
+  margin-left: auto; display: flex; align-items: center; gap: 4px;
+}
+.topnav-btn{
+  appearance: none; border: 0; background: transparent;
+  height: 40px; padding: 0 16px; border-radius: 999px;
+  font-size: 15px; font-weight: 600; color: var(--ink-2);
+  cursor: pointer; white-space: nowrap;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform var(--dur-press) var(--ease-out);
+}
+.topnav-btn:active{ transform: scale(0.97); }
+.topnav-btn[aria-current="page"]{ background: var(--accent); color: #fff; }
+@media (hover: hover) and (pointer: fine){
+  .topnav-btn:not([aria-current="page"]):hover{ background: var(--accent-tint); color: var(--accent-strong); }
+}
+
+/* ── 모바일 하단 탭 ───────────────────────── */
+.tabbar{
+  display: none;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+}
+.tab{
+  appearance: none; border: 0; background: transparent;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: 52px; border-radius: 12px;
+  font-size: 12px; font-weight: 600; color: var(--ink-3);
+  cursor: pointer; user-select: none; -webkit-user-select: none;
+  transition: color 160ms var(--ease-out), transform var(--dur-press) var(--ease-out);
+}
+.tab svg{ width: 23px; height: 23px; }
+.tab:active{ transform: scale(0.96); }
+.tab[aria-current="page"]{ color: var(--accent-strong); }
+.tab[aria-current="page"] .tab-ico{ background: var(--accent-tint); }
+.tab-ico{
+  display: grid; place-items: center; width: 44px; height: 28px; border-radius: 999px;
+  transition: background-color 160ms var(--ease-out);
+}
+
+/* ── 본문 ─────────────────────────────────── */
+.app-main{
+  max-width: 1120px; margin: 0 auto;
+  padding: 30px 24px 72px;
+}
+.view-head{ margin-bottom: 24px; }
+.view-title{
+  font-size: clamp(28px, 3.2vw, 40px); font-weight: 800;
+  letter-spacing: -0.025em; line-height: 1.18; text-wrap: balance;
+}
+.view-sub{
+  margin-top: 12px; max-width: 66ch;
+  font-size: 16px; color: var(--ink-2); line-height: 1.6; text-wrap: pretty;
+}
+.panel{
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-card); padding: 22px;
+}
+.panel-title{
+  font-size: 18px; font-weight: 800; letter-spacing: -0.015em; margin-bottom: 14px;
+}
+.section-h3{ font-size: 19px; font-weight: 800; letter-spacing: -0.015em; margin-bottom: 10px; }
+
+/* ── 버튼 ─────────────────────────────────── */
+.btn{
+  appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 46px; padding: 0 20px; border-radius: 12px;
+  font-size: 15px; font-weight: 700; letter-spacing: -0.01em;
+  cursor: pointer; text-decoration: none; white-space: nowrap;
+  border: 1px solid transparent;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  transition: transform var(--dur-press) var(--ease-out), background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+.btn:active{ transform: scale(0.97); }
+.btn:disabled{ opacity: .5; cursor: not-allowed; transform: none; }
+.btn-primary{ background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-quiet{ background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
+.btn-sm{ min-height: 40px; padding: 0 14px; font-size: 14px; border-radius: 10px; }
+.btn-block{ width: 100%; }
+@media (hover: hover) and (pointer: fine){
+  .btn-primary:hover{ background: var(--accent-strong); border-color: var(--accent-strong); }
+  .btn-quiet:hover{ border-color: var(--ink-3); background: var(--surface-2); }
+}
+.btn svg{ width: 18px; height: 18px; flex: none; }
+
+.chip{
+  appearance: none; border: 1px solid var(--line-strong); background: var(--surface);
+  min-height: 42px; padding: 0 15px; border-radius: 999px;
+  font-size: 14px; font-weight: 600; color: var(--ink-2); cursor: pointer; white-space: nowrap;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  transition: transform var(--dur-press) var(--ease-out), background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+.chip:active{ transform: scale(0.97); }
+.chip[aria-pressed="true"]{ background: var(--accent); border-color: var(--accent); color: #fff; }
+@media (hover: hover) and (pointer: fine){
+  .chip:not([aria-pressed="true"]):hover{ border-color: var(--ink-3); background: var(--surface-2); }
+}
+
+/* ── 분석 화면 ────────────────────────────── */
+.analyze-grid{
+  display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 26px; align-items: start;
+}
+.stage-col{ display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.stage-card{
+  position: relative; background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-card); overflow: hidden;
+}
+.stage-card canvas{
+  width: 100%; height: auto; aspect-ratio: 4 / 5; display: block;
+  background: #EDEFEA;
+}
+.stage-empty{
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 28px; text-align: center; background: #EDEFEA; color: var(--ink-2);
+}
+.stage-empty svg{ width: 84px; height: 84px; }
+.stage-empty strong{ font-size: 17px; color: var(--ink); }
+.stage-empty span{ font-size: 14px; max-width: 26ch; }
+.stage-cap{
+  padding: 11px 16px; font-size: 13px; color: var(--ink-3); border-top: 1px solid var(--line);
+  display: flex; align-items: center; gap: 8px; line-height: 1.45;
+}
+.stage-cap-dot{
+  width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none;
+}
+.lm-toggle{
+  position: absolute; top: 12px; left: 12px;
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255, 255, 255, .94); border: 1px solid var(--line);
+  border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 600; color: var(--ink-2);
+  cursor: pointer;
+}
+.lm-toggle input{ accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+
+.source-actions{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cam-box{
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+  padding: 10px; display: flex; flex-direction: column; gap: 10px;
+}
+.cam-box video{
+  width: 100%; border-radius: 10px; background: #14120F; aspect-ratio: 4 / 3; object-fit: cover; transform: scaleX(-1);
+}
+.cam-actions{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cam-note{ font-size: 13px; color: var(--ink-3); line-height: 1.45; }
+
+.examples{ display: flex; flex-direction: column; gap: 8px; }
+.examples-label{ font-size: 13px; font-weight: 700; color: var(--ink-3); }
+.example-row{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.example-btn{
+  appearance: none; background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: var(--r-md); padding: 8px 4px 9px;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  font-size: 13px; font-weight: 700; color: var(--ink-2); cursor: pointer;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  transition: transform var(--dur-press) var(--ease-out), border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+}
+.example-btn canvas{ width: 62px; height: 62px; border-radius: 50%; border: 1px solid var(--line); }
+.example-btn:active{ transform: scale(0.97); }
+.example-btn[aria-pressed="true"]{ border-color: var(--accent); background: var(--accent-tint); color: var(--accent-strong); }
+@media (hover: hover) and (pointer: fine){
+  .example-btn:not([aria-pressed="true"]):hover{ border-color: var(--ink-3); background: var(--surface-2); }
+}
+
+.result-col{ display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.empty-result{
+  background: var(--surface); border: 1px dashed var(--line-strong); border-radius: var(--r-card);
+  padding: 28px 24px; color: var(--ink-2);
+}
+.empty-result h2{ font-size: 19px; font-weight: 800; color: var(--ink); margin-bottom: 8px; }
+.empty-result p{ font-size: 15px; line-height: 1.6; max-width: 54ch; }
+.empty-steps{ margin-top: 14px; display: grid; gap: 8px; }
+.empty-steps li{
+  display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; line-height: 1.5;
+}
+.step-n{
+  flex: none; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--accent-tint); color: var(--accent-strong);
+  display: grid; place-items: center; font-size: 12px; font-weight: 800; margin-top: 1px;
+}
+
+.result-card{ display: flex; flex-direction: column; gap: 16px; }
+.result-title{ font-size: 15px; font-weight: 700; color: var(--ink-3); letter-spacing: 0; }
+.shape-band{
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  background: var(--accent-tint); border-radius: var(--r-md); padding: 16px 18px;
+}
+.shape-label{ font-size: 13px; font-weight: 700; color: var(--accent-strong); }
+.shape-name{
+  font-family: var(--serif); font-size: clamp(30px, 4vw, 40px); font-weight: 700;
+  line-height: 1.15; color: var(--ink); letter-spacing: -0.02em; margin-top: 2px;
+}
+.shape-en{ font-size: 14px; color: var(--ink-2); font-weight: 600; letter-spacing: 0.01em; }
+.conf{ text-align: right; flex: none; }
+.conf strong{ display: block; font-size: 26px; font-weight: 800; color: var(--accent-strong); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.conf small{ font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
+.shape-desc{ font-size: 15.5px; color: var(--ink-2); line-height: 1.6; text-wrap: pretty; }
+
+.shape-bars{ display: grid; gap: 7px; }
+.shape-bar-row{
+  display: grid; grid-template-columns: 84px 1fr 44px; align-items: center; gap: 10px;
+  font-size: 13.5px; color: var(--ink-2);
+}
+.shape-bar-row.is-top{ color: var(--ink); font-weight: 700; }
+.shape-bar-name{ white-space: nowrap; }
+.shape-bar-track{ display: block; height: 8px; border-radius: 999px; background: var(--bg-2); overflow: hidden; }
+.shape-bar-fill{ display: block; height: 100%; border-radius: 999px; background: var(--line-strong); transition: width 260ms var(--ease-out); }
+.shape-bar-row.is-top .shape-bar-fill{ background: var(--accent); }
+.shape-bar-pct{ text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+.metrics{
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px;
+  background: var(--line); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden;
+}
+.metric{ background: var(--surface); padding: 12px 14px; }
+.metric dt{ font-size: 12.5px; color: var(--ink-3); font-weight: 600; line-height: 1.35; }
+.metric dd{ font-size: 18px; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; margin-top: 3px; color: var(--ink); }
+.metric dd small{ font-size: 12.5px; font-weight: 600; color: var(--ink-3); margin-left: 2px; }
+.method-note{
+  font-size: 13px; color: var(--ink-3); line-height: 1.5;
+  padding-left: 12px; border-left: 3px solid var(--line-strong);
+}
+.result-actions{ display: flex; gap: 10px; flex-wrap: wrap; }
+.result-actions .btn-primary{ flex: 1 1 190px; }
+
+.tune{
+  border-top: 1px solid var(--line); padding-top: 14px;
+}
+.tune summary{
+  cursor: pointer; font-size: 15px; font-weight: 700; color: var(--ink);
+  padding: 4px 0; list-style-position: outside; margin-left: 18px;
+}
+.tune summary::marker{ color: var(--accent); }
+.tune-help{ font-size: 13.5px; color: var(--ink-3); line-height: 1.55; margin: 8px 0 12px; }
+.tune-grid{ display: grid; gap: 10px; margin-bottom: 12px; }
+.slider-row{ display: grid; gap: 4px; font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.slider-row .slider-head{ display: flex; justify-content: space-between; gap: 8px; }
+.slider-row output{ font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 700; }
+input[type="range"]{
+  width: 100%; height: 30px; margin: 0; accent-color: var(--accent); cursor: pointer;
+  touch-action: pan-y;
+}
+
+/* ── 가상 피팅 ────────────────────────────── */
+.fit-grid{
+  display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 26px; align-items: start;
+}
+.fit-stage-col{ display: flex; flex-direction: column; gap: 12px; min-width: 0; position: sticky; top: 82px; }
+.fit-actions{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fit-side{ display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+.top3{ display: grid; gap: 8px; }
+.top3-btn{
+  appearance: none; width: 100%; text-align: left; cursor: pointer;
+  display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 10px;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-md);
+  padding: 10px 12px; min-height: 58px; color: var(--ink);
+  transition: transform var(--dur-press) var(--ease-out), border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+}
+.top3-btn:active{ transform: scale(0.985); }
+.top3-btn[aria-pressed="true"]{ border-color: var(--accent); background: var(--accent-tint); }
+.top3-rank{
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--bg-2); color: var(--ink-2); font-size: 13px; font-weight: 800;
+}
+.top3-btn[aria-pressed="true"] .top3-rank{ background: var(--accent); color: #fff; }
+.top3-main{ display: block; min-width: 0; }
+.top3-name{ display: block; font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
+.top3-why{ display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.4; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top3-score{ font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent-strong); }
+.top3-empty{ font-size: 14px; color: var(--ink-3); line-height: 1.55; }
+
+.style-grid{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.style-btn{
+  appearance: none; cursor: pointer; background: var(--surface);
+  border: 1px solid var(--line-strong); border-radius: var(--r-md);
+  padding: 10px 6px 9px; display: flex; flex-direction: column; align-items: center; gap: 5px;
+  min-height: 84px; color: var(--ink-2); font-size: 13.5px; font-weight: 700;
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  transition: transform var(--dur-press) var(--ease-out), border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+}
+.style-btn:active{ transform: scale(0.97); }
+.style-btn svg{ width: 76px; height: 32px; }
+.style-btn[aria-pressed="true"]{ border-color: var(--accent); background: var(--accent-tint); color: var(--accent-strong); }
+.style-btn .style-pct{ font-size: 12px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.style-btn[aria-pressed="true"] .style-pct{ color: var(--accent-strong); }
+@media (hover: hover) and (pointer: fine){
+  .style-btn:not([aria-pressed="true"]):hover{ border-color: var(--ink-3); background: var(--surface-2); }
+  .top3-btn:not([aria-pressed="true"]):hover{ border-color: var(--ink-3); background: var(--surface-2); }
+}
+
+.swatches{ display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.swatch{
+  appearance: none; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 0 13px 0 8px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--line-strong);
+  font-size: 13.5px; font-weight: 700; color: var(--ink-2);
+  user-select: none; -webkit-user-select: none; touch-action: manipulation;
+  transition: transform var(--dur-press) var(--ease-out), border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+}
+.swatch:active{ transform: scale(0.97); }
+.swatch-dot{ width: 24px; height: 24px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .16); flex: none; }
+.swatch[aria-pressed="true"]{ border-color: var(--accent); background: var(--accent-tint); color: var(--accent-strong); }
+.fit-sliders{ display: grid; gap: 10px; }
+
+.tip-card{ background: var(--surface-2); }
+.tip-card .panel-title{ margin-bottom: 8px; }
+.tip-reason{ font-size: 15px; color: var(--ink-2); line-height: 1.6; }
+.tip-tip{ font-size: 14px; color: var(--ink-2); line-height: 1.6; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+.tip-tip strong{ color: var(--ink); }
+
+/* ── 안경점 ───────────────────────────────── */
+.shop-controls{ display: flex; flex-direction: column; gap: 14px; }
+.ctl-label{ font-size: 13px; font-weight: 700; color: var(--ink-3); margin-bottom: 7px; }
+.chip-row{ display: flex; flex-wrap: wrap; gap: 7px; }
+.shop-ctl-2{ display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.shop-status{
+  margin: 14px 2px 12px; font-size: 14px; color: var(--ink-2); min-height: 21px; line-height: 1.5;
+}
+.shop-status.is-error{ color: var(--bad); }
+.shop-list{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.shop-card{
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+  padding: 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0;
+}
+.shop-head{ display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.shop-name{ font-size: 16.5px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.35; }
+.shop-dist{ font-size: 13.5px; font-weight: 700; color: var(--accent-strong); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.shop-meta{ font-size: 13.5px; color: var(--ink-3); line-height: 1.5; }
+.shop-meta span{ display: block; }
+.bm-btn{
+  appearance: none; cursor: pointer; flex: none; width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid transparent; background: transparent; display: grid; place-items: center; color: var(--line-strong);
+  transition: transform var(--dur-press) var(--ease-out), color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+}
+.bm-btn:active{ transform: scale(0.94); }
+.bm-btn svg{ width: 22px; height: 22px; }
+.bm-btn[aria-pressed="true"]{ color: var(--accent); }
+@media (hover: hover) and (pointer: fine){
+  .bm-btn:hover{ background: var(--surface-2); color: var(--ink-2); }
+}
+.shop-links{ display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.shop-link{
+  appearance: none; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 40px; padding: 0 13px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
+  border: 1px solid var(--line-strong); color: var(--ink); background: var(--surface);
+  transition: transform var(--dur-press) var(--ease-out), border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+}
+.shop-link:active{ transform: scale(0.97); }
+.shop-link.is-naver{ border-color: #1E8E5A; color: #14623E; }
+.shop-link.is-kakao{ border-color: #C9A227; color: #6A4E00; }
+@media (hover: hover) and (pointer: fine){
+  .shop-link:hover{ background: var(--surface-2); }
+}
+
+.fallback{ margin-top: 14px; }
+.fallback p{ font-size: 14.5px; color: var(--ink-2); line-height: 1.6; margin-bottom: 12px; max-width: 68ch; }
+.chain-list{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; }
+.chain-item{ display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; min-width: 0; }
+.chain-name{ font-weight: 700; color: var(--ink); min-width: 0; }
+.chain-name small{ display: block; font-weight: 500; color: var(--ink-3); font-size: 12.5px; }
+.chain-link{ flex: none; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.source-note{ margin-top: 10px; font-size: 12.5px; color: var(--ink-3); line-height: 1.5; }
+
+.saved-panel{ margin-top: 16px; }
+.saved-list{ display: grid; gap: 8px; }
+.saved-item{ display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.saved-item:last-child{ border-bottom: 0; }
+.saved-name{ font-weight: 700; min-width: 0; }
+.saved-name small{ display: block; font-weight: 500; color: var(--ink-3); font-size: 12.5px; }
+.saved-actions{ display: flex; gap: 6px; flex: none; }
+.saved-actions .shop-link{ min-height: 36px; padding: 0 10px; font-size: 12.5px; }
+
+.map-jump{ margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
+.map-jump a{
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px;
+  border-radius: 12px; border: 1px solid var(--line-strong); background: var(--surface);
+  text-decoration: none; font-size: 14px; font-weight: 700; color: var(--ink);
+}
+.map-jump svg{ width: 16px; height: 16px; }
+
+/* ── 근거·논문 ────────────────────────────── */
+.ev-grid{ display: grid; gap: 14px; }
+.ev-panel p{ font-size: 15px; color: var(--ink-2); line-height: 1.65; max-width: 72ch; }
+.ev-panel p + p{ margin-top: 8px; }
+.ev-list{ display: grid; gap: 10px; margin-top: 12px; }
+.ev-item{
+  border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; background: var(--surface);
+}
+.ev-item h4{ font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.4; }
+.ev-meta{ font-size: 13px; color: var(--ink-3); margin-top: 3px; line-height: 1.45; }
+.ev-item p{ margin-top: 6px; font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+.ev-item a{ font-size: 13px; font-weight: 700; display: inline-block; margin-top: 6px; word-break: break-all; }
+.formula-list{ display: grid; gap: 8px; margin-top: 10px; }
+.formula-list li{ font-size: 14px; color: var(--ink-2); line-height: 1.6; padding-left: 14px; position: relative; }
+.formula-list li::before{ content: ""; position: absolute; left: 0; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.formula-list code{
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 13px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; color: var(--ink);
+}
+
+/* ── 광고 자리 ────────────────────────────── */
+.ad-slot{
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+  padding: 12px 16px;
+}
+.ad-slot-head{ display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.ad-label{
+  font-size: 12px; font-weight: 700; color: var(--ink-3); border: 1px solid var(--line-strong);
+  border-radius: 6px; padding: 1px 6px;
+}
+.ad-note{ font-size: 12.5px; color: var(--ink-3); }
+.ad-slot .adsbygoogle{ display: block; min-height: 0; }
+.ad-fallback{ font-size: 12.5px; color: var(--ink-3); line-height: 1.5; }
+
+/* ── 푸터 ─────────────────────────────────── */
+.foot{
+  max-width: 1120px; margin: 0 auto; padding: 18px 24px 40px;
+  font-size: 13px; color: var(--ink-3); display: flex; flex-wrap: wrap; gap: 6px 14px;
+  border-top: 1px solid var(--line);
+}
+.foot a{ color: var(--ink-3); }
+
+/* ── 토스트 ───────────────────────────────── */
+.toast{
+  position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translate(-50%, 0);
+  background: var(--ink); color: #fff; font-size: 14px; font-weight: 600;
+  padding: 11px 18px; border-radius: 12px; z-index: 80; max-width: calc(100vw - 32px);
+  opacity: 1; transition: opacity 240ms ease, transform 240ms var(--ease-out);
+}
+.toast[data-hidden="true"]{ opacity: 0; transform: translate(-50%, 8px); pointer-events: none; }
+
+/* ── 반응형 ───────────────────────────────── */
+@media (max-width: 960px){
+  .topnav{ display: none; }
+  .tabbar{ display: grid; }
+  .appbar-in{ height: 56px; padding: 0 16px; }
+  .brand-sub{ display: none; }
+  .app-main{ padding: 20px 16px calc(var(--tabbar-h) + 40px + env(safe-area-inset-bottom)); }
+  .foot{ padding: 16px 16px calc(var(--tabbar-h) + 30px + env(safe-area-inset-bottom)); border-top: 0; }
+  .toast{ bottom: calc(var(--tabbar-h) + 20px + env(safe-area-inset-bottom)); }
+  .analyze-grid, .fit-grid{ grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .fit-stage-col{ position: static; }
+  .view-head{ margin-bottom: 16px; }
+  .view-sub{ font-size: 15px; }
+  .panel{ padding: 18px 16px; border-radius: 18px; }
+  .stage-card{ border-radius: 18px; }
+}
+@media (max-width: 640px){
+  .metrics{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shop-list, .chain-list{ grid-template-columns: minmax(0, 1fr); }
+  .style-grid{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .source-actions{ grid-template-columns: 1fr 1fr; }
+  .btn{ min-height: 48px; }
+  .result-actions{ flex-direction: column; }
+  .result-actions .btn{ width: 100%; }
+  .fit-actions{ grid-template-columns: 1fr 1fr; }
+  .shop-ctl-2{ align-items: stretch; }
+  .shop-ctl-2 > div{ width: 100%; }
+  #btnLocate{ width: 100%; }
+  .saved-item{ flex-direction: column; align-items: flex-start; }
+  .toast{ width: max-content; }
+}
+@media (max-width: 360px){
+  .shape-bar-row{ grid-template-columns: 76px 1fr 40px; }
+  .examples .example-btn{ font-size: 12px; }
+  .metrics{ grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+<header class="appbar">
+  <div class="appbar-in">
+    <a class="brand" href="./" aria-label="내 얼굴형 안경 찾기 처음으로">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14.4" fill="#8A4A20"/><path d="M31 30.2 Q32 25.6 33 30.2" fill="none" stroke="#fff" stroke-width="2.9" stroke-linecap="round"/><path d="M22.8 29.2 L12.5 24.5 Q11.9 24.2 12.5 27.7" fill="none" stroke="#fff" stroke-width="2.9" stroke-linecap="round"/><path d="M41.2 29.2 L51.5 24.5 Q52.1 24.2 51.5 27.7" fill="none" stroke="#fff" stroke-width="2.9" stroke-linecap="round"/><circle cx="21.8" cy="33.2" r="9.6" fill="#fff6ea" fill-opacity=".14" stroke="#fff" stroke-width="2.9"/><circle cx="42.2" cy="33.2" r="9.6" fill="#fff6ea" fill-opacity=".14" stroke="#fff" stroke-width="2.9"/></svg>
+      <span class="brand-text">얼굴형 안경 찾기</span>
+      <span class="brand-sub">Eyewear Fit</span>
+    </a>
+
+    <nav class="topnav" aria-label="주요 화면">
+      <button type="button" class="topnav-btn" data-tab="analyze" aria-current="page">얼굴형 분석</button>
+      <button type="button" class="topnav-btn" data-tab="fit">가상 피팅</button>
+      <button type="button" class="topnav-btn" data-tab="shops">주변 안경점</button>
+      <button type="button" class="topnav-btn" data-tab="evidence">근거·논문</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="app-main">
+
+  <!-- ══════════ 얼굴형 분석 ══════════ -->
+  <section class="view" id="view-analyze" data-view="analyze" aria-labelledby="analyze-title">
+    <div class="view-head">
+      <h1 id="analyze-title" class="view-title">내 얼굴형에 맞는 안경 찾기</h1>
+      <p class="view-sub">정면 사진 한 장으로 얼굴형과 동공간거리(PD), 적정 안경테 폭을 재고 6가지 안경테를 가상으로 씌워 봅니다. 사진은 서버로 보내지 않고 이 브라우저 안에서만 분석합니다.</p>
+    </div>
+
+    <div class="analyze-grid">
+      <div class="stage-col">
+        <div class="stage-card">
+          <canvas id="stage" width="720" height="900" role="img" aria-label="얼굴 사진과 분석 결과를 보여 주는 화면"></canvas>
+          <div class="stage-empty" id="stageEmpty">
+            <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><rect x="6" y="6" width="84" height="84" rx="20" fill="#F6E9DC"/><circle cx="35" cy="48" r="14" stroke="#8A4A20" stroke-width="4"/><circle cx="63" cy="48" r="14" stroke="#8A4A20" stroke-width="4"/><path d="M48.4 44 Q49 38 51 44" stroke="#8A4A20" stroke-width="4" stroke-linecap="round"/><path d="M21 45 L10 39" stroke="#8A4A20" stroke-width="4" stroke-linecap="round"/><path d="M77 45 L88 39" stroke="#8A4A20" stroke-width="4" stroke-linecap="round"/></svg>
+            <strong>얼굴 사진을 불러와 주세요</strong>
+            <span>사진 올리기, 카메라 촬영, 또는 아래 예시 얼굴 3종으로 바로 체험할 수 있어요.</span>
+          </div>
+          <label class="lm-toggle" id="lmToggle" hidden><input type="checkbox" id="showLandmarks"> 측정점 표시</label>
+          <p class="stage-cap"><span class="stage-cap-dot" aria-hidden="true"></span><span id="stageCap">예시 얼굴 3종으로 바로 체험할 수 있어요.</span></p>
+        </div>
+
+        <div class="source-actions">
+          <button type="button" class="btn btn-primary" id="btnUpload">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5"/><path d="M7.5 9.5 12 5l4.5 4.5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            사진 올리기
+          </button>
+          <button type="button" class="btn btn-quiet" id="btnCamera">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/></svg>
+            카메라로 찍기
+          </button>
+          <input id="fileInput" type="file" accept="image/*" hidden>
+        </div>
+
+        <div class="cam-box" id="camBox" hidden>
+          <video id="camVideo" playsinline autoplay muted aria-label="카메라 미리보기"></video>
+          <p class="cam-note">카메라 영상은 이 기기에서만 보이고, 촬영 버튼을 누를 때만 분석합니다. 정면을 바라봐 주세요.</p>
+          <div class="cam-actions">
+            <button type="button" class="btn btn-primary" id="btnCamShot">촬영해서 분석</button>
+            <button type="button" class="btn btn-quiet" id="btnCamClose">닫기</button>
+          </div>
+        </div>
+
+        <div class="examples">
+          <p class="examples-label" id="examplesLabel">예시 얼굴로 체험</p>
+          <div class="example-row" role="group" aria-labelledby="examplesLabel">
+            <button type="button" class="example-btn" data-example="oval" aria-pressed="false">
+              <canvas class="example-thumb" width="120" height="120" aria-hidden="true"></canvas>
+              계란형 예시
+            </button>
+            <button type="button" class="example-btn" data-example="round" aria-pressed="false">
+              <canvas class="example-thumb" width="120" height="120" aria-hidden="true"></canvas>
+              둥근형 예시
+            </button>
+            <button type="button" class="example-btn" data-example="square" aria-pressed="false">
+              <canvas class="example-thumb" width="120" height="120" aria-hidden="true"></canvas>
+              각진형 예시
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-col">
+        <div class="empty-result" id="resultEmpty">
+          <h2>얼굴형을 분석하면 이런 걸 알려 드려요</h2>
+          <p>사진 속 얼굴 비율(이마·광대·턱 너비와 얼굴 세로 길이)을 재서 6가지 얼굴형 중 어디에 가까운지 알려 주고, 추정 PD와 적정 안경테 폭까지 계산합니다.</p>
+          <ul class="empty-steps">
+            <li><span class="step-n">1</span><span>왼쪽에서 <strong>사진 올리기</strong> 또는 <strong>예시 얼굴</strong>을 고릅니다.</span></li>
+            <li><span class="step-n">2</span><span>얼굴형·일치도·추정 PD·적정 안경테 폭을 확인합니다.</span></li>
+            <li><span class="step-n">3</span><span><strong>추천 안경테 입혀 보기</strong>로 6가지 테를 씌워 보고 PNG로 저장합니다.</span></li>
+          </ul>
+        </div>
+
+        <section class="panel result-card" id="resultCard" hidden aria-labelledby="resultTitle">
+          <h2 class="result-title" id="resultTitle">분석 결과</h2>
+
+          <div class="shape-band">
+            <div>
+              <p class="shape-label">내 얼굴형</p>
+              <p class="shape-name" id="shapeName">-</p>
+              <p class="shape-en" id="shapeEn"></p>
+            </div>
+            <div class="conf">
+              <strong id="shapeConf">-</strong>
+              <small>일치도</small>
+            </div>
+          </div>
+
+          <p class="shape-desc" id="shapeDesc"></p>
+
+          <ul class="shape-bars" id="shapeBars" aria-label="얼굴형별 일치도"></ul>
+
+          <dl class="metrics">
+            <div class="metric">
+              <dt>얼굴 세로 / 가로</dt>
+              <dd id="mRatio">-</dd>
+            </div>
+            <div class="metric">
+              <dt>이마 : 광대 : 턱</dt>
+              <dd id="mTriple">-</dd>
+            </div>
+            <div class="metric">
+              <dt>동공간거리(PD) 추정</dt>
+              <dd id="mPd">-</dd>
+            </div>
+            <div class="metric">
+              <dt>적정 안경테 전체 폭</dt>
+              <dd id="mFrame">-</dd>
+            </div>
+            <div class="metric">
+              <dt>얼굴 폭 추정</dt>
+              <dd id="mFaceW">-</dd>
+            </div>
+            <div class="metric">
+              <dt>추천 렌즈 폭</dt>
+              <dd id="mLens">-</dd>
+            </div>
+          </dl>
+
+          <p class="method-note" id="methodNote"></p>
+
+          <div class="result-actions">
+            <button type="button" class="btn btn-primary" id="goFitBtn">추천 안경테 입혀 보기</button>
+            <button type="button" class="btn btn-quiet" id="clearFaceBtn">지우기</button>
+          </div>
+
+          <details class="tune" id="tuneBox">
+            <summary>비율 직접 조절 · 수동 보정</summary>
+            <p class="tune-help">사진 각도나 조명 때문에 결과가 다르면 슬라이더로 비율을 고쳐 보세요. 고친 값은 바로 다시 계산되고 가상 피팅과 추천 순위에도 반영됩니다.</p>
+            <div class="tune-grid">
+              <label class="slider-row" for="tuneForehead">
+                <span class="slider-head">이마 너비 (광대 대비) <output id="outForehead" for="tuneForehead">-</output></span>
+                <input type="range" id="tuneForehead" min="65" max="105" step="1" value="86">
+              </label>
+              <label class="slider-row" for="tuneJaw">
+                <span class="slider-head">턱선 너비 (광대 대비) <output id="outJaw" for="tuneJaw">-</output></span>
+                <input type="range" id="tuneJaw" min="50" max="100" step="1" value="78">
+              </label>
+              <label class="slider-row" for="tuneLength">
+                <span class="slider-head">얼굴 세로 / 가로 <output id="outLength" for="tuneLength">-</output></span>
+                <input type="range" id="tuneLength" min="100" max="175" step="1" value="130">
+              </label>
+              <label class="slider-row" for="tunePdNom">
+                <span class="slider-head">기준 PD (mm, 척도 보정) <output id="outPdNom" for="tunePdNom">63</output></span>
+                <input type="range" id="tunePdNom" min="54" max="72" step="1" value="63">
+              </label>
+            </div>
+            <button type="button" class="btn btn-quiet btn-sm" id="tuneResetBtn">측정값으로 되돌리기</button>
+          </details>
+        </section>
+
+        <section class="ad-slot" id="adsenseSlot" aria-labelledby="adSlotLabel" hidden>
+          <div class="ad-slot-head">
+            <span class="ad-label" id="adSlotLabel">광고</span>
+            <span class="ad-note">Google AdSense 배너 자리</span>
+          </div>
+          <div class="ad-slot-body">
+            <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8297080251593582" data-ad-slot="auto" data-ad-format="auto" data-full-width-responsive="true"></ins>
+            <p class="ad-fallback">광고가 연결되면 분석 결과 맨 아래에만 얇은 배너가 표시됩니다. 사진 분석·가상 피팅 화면에는 광고가 없습니다.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 가상 피팅 ══════════ -->
+  <section class="view" id="view-fit" data-view="fit" aria-labelledby="fit-title" hidden>
+    <div class="view-head">
+      <h2 id="fit-title" class="view-title">가상 피팅</h2>
+      <p class="view-sub">얼굴형 추천 순서대로 6가지 안경테를 씌워 봅니다. 크기·높이·기울기를 미세 조절하고 PNG로 저장하세요.</p>
+    </div>
+
+    <div class="fit-grid">
+      <div class="fit-stage-col">
+        <div class="stage-card">
+          <canvas id="fitStage" width="720" height="900" role="img" aria-label="선택한 안경테를 씌운 가상 피팅 화면"></canvas>
+          <div class="stage-empty" id="fitEmpty">
+            <svg viewBox="0 0 96 96" fill="none" aria-hidden="true"><rect x="6" y="6" width="84" height="84" rx="20" fill="#F6E9DC"/><circle cx="35" cy="48" r="14" stroke="#8A4A20" stroke-width="4"/><circle cx="63" cy="48" r="14" stroke="#8A4A20" stroke-width="4"/><path d="M48.4 44 Q49 38 51 44" stroke="#8A4A20" stroke-width="4" stroke-linecap="round"/><path d="M21 45 L10 39" stroke="#8A4A20" stroke-width="4" stroke-linecap="round"/><path d="M77 45 L88 39" stroke="#8A4A20" stroke-width="4" stroke-linecap="round"/></svg>
+            <strong>아직 얼굴이 없어요</strong>
+            <span>예시 얼굴로 바로 시작하거나, 얼굴형 분석 탭에서 사진을 불러와 주세요.</span>
+            <div class="result-actions" style="margin-top:6px">
+              <button type="button" class="btn btn-primary" id="fitStartExample">계란형 예시로 시작</button>
+              <button type="button" class="btn btn-quiet" id="fitGoAnalyze">사진 올리기</button>
+            </div>
+          </div>
+          <p class="stage-cap"><span class="stage-cap-dot" aria-hidden="true"></span><span id="fitCap">추천 순위에서 안경테를 고르면 바로 씌워집니다.</span></p>
+        </div>
+        <div class="fit-actions">
+          <button type="button" class="btn btn-primary" id="savePngBtn" disabled>PNG로 저장</button>
+          <button type="button" class="btn btn-quiet" id="fitResetBtn" disabled>위치 초기화</button>
+        </div>
+      </div>
+
+      <div class="fit-side">
+        <div class="panel">
+          <h3 class="panel-title" id="top3Title">내 얼굴형 추천 TOP 3</h3>
+          <ol class="top3" id="top3List" aria-labelledby="top3Title">
+            <li class="top3-empty">아직 분석 결과가 없어요. 얼굴형 분석 탭에서 사진이나 예시 얼굴을 먼저 불러와 주세요.</li>
+          </ol>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title" id="styleTitle">안경테 6종</h3>
+          <div class="style-grid" id="styleGrid" role="group" aria-labelledby="styleTitle"></div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title" id="fitCtlTitle">색상과 위치</h3>
+          <div class="swatches" id="colorRow" role="group" aria-label="프레임 색상"></div>
+          <div class="fit-sliders">
+            <label class="slider-row" for="fitSize">
+              <span class="slider-head">테 크기 <output id="outFitSize" for="fitSize">100%</output></span>
+              <input type="range" id="fitSize" min="75" max="130" step="1" value="100">
+            </label>
+            <label class="slider-row" for="fitY">
+              <span class="slider-head">높이 위치 <output id="outFitY" for="fitY">0</output></span>
+              <input type="range" id="fitY" min="-25" max="25" step="1" value="0">
+            </label>
+            <label class="slider-row" for="fitTilt">
+              <span class="slider-head">기울기 <output id="outFitTilt" for="fitTilt">0°</output></span>
+              <input type="range" id="fitTilt" min="-12" max="12" step="1" value="0">
+            </label>
+          </div>
+        </div>
+
+        <div class="panel tip-card" id="fitTipCard">
+          <h3 class="panel-title" id="fitTipTitle">추천 이유와 착용 팁</h3>
+          <p class="tip-reason" id="fitTipReason">얼굴형을 분석하면 선택한 안경테가 왜 잘 맞는지, 어떤 점을 살펴 가며 골라야 하는지 알려 드립니다.</p>
+          <p class="tip-tip" id="fitTipTip" hidden></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 주변 안경점 ══════════ -->
+  <section class="view" id="view-shops" data-view="shops" aria-labelledby="shops-title" hidden>
+    <div class="view-head">
+      <h2 id="shops-title" class="view-title">주변 안경점</h2>
+      <p class="view-sub">현재 위치나 주요 지역을 고르면 OpenStreetMap에 등록된 주변 안경점을 거리순으로 찾아 주고, 네이버 지도와 카카오맵 길찾기로 연결합니다.</p>
+    </div>
+
+    <div class="panel shop-controls">
+      <div>
+        <p class="ctl-label" id="regionLabel">지역</p>
+        <div class="chip-row" id="regionRow" role="group" aria-labelledby="regionLabel"></div>
+      </div>
+      <div class="shop-ctl-2">
+        <div>
+          <p class="ctl-label" id="radiusLabel">검색 반경</p>
+          <div class="chip-row" id="radiusRow" role="group" aria-labelledby="radiusLabel">
+            <button type="button" class="chip" data-radius="1000" aria-pressed="false">1 km</button>
+            <button type="button" class="chip" data-radius="2000" aria-pressed="false">2 km</button>
+            <button type="button" class="chip" data-radius="5000" aria-pressed="true">5 km</button>
+          </div>
+        </div>
+        <button type="button" class="btn btn-quiet" id="btnLocate">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7.5"/></svg>
+          내 위치로 찾기
+        </button>
+      </div>
+    </div>
+
+    <p class="shop-status" id="shopStatus" role="status" aria-live="polite"></p>
+    <div class="shop-list" id="shopList" aria-label="주변 안경점 목록"></div>
+
+    <section class="panel fallback" id="shopFallback" hidden aria-labelledby="fallbackTitle">
+      <h3 class="section-h3" id="fallbackTitle">주요 안경원 안내</h3>
+      <p id="fallbackDesc">OpenStreetMap에 등록된 안경점이 적거나 검색이 되지 않는 지역이에요. 아래 주요 안경 체인의 공식 홈페이지에서 매장을 찾거나, 지도 앱에서 바로 검색해 보세요.</p>
+      <ul class="chain-list" id="chainList"></ul>
+      <p class="source-note">체인 정보 출처: 한국안경신문 「2026 전국 안경 프랜차이즈 운영 현황」(2026-01-08)의 공식 홈페이지 주소. 매장 위치·영업시간은 각 공식 홈페이지나 지도 앱에서 확인하세요.</p>
+    </section>
+
+    <section class="panel saved-panel" id="savedPanel" hidden aria-labelledby="savedTitle">
+      <h3 class="section-h3" id="savedTitle">저장한 안경점</h3>
+      <ul class="saved-list" id="savedList"></ul>
+    </section>
+
+    <div class="map-jump">
+      <a id="naverRegionLink" href="https://map.naver.com/p/search/%EC%95%88%EA%B2%BD%EC%A0%90" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+        <span id="naverRegionText">네이버 지도에서 안경점 검색</span>
+      </a>
+      <a id="kakaoRegionLink" href="https://map.kakao.com/?q=%EC%95%88%EA%B2%BD%EC%A0%90" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg>
+        <span id="kakaoRegionText">카카오맵에서 안경점 검색</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ══════════ 근거·논문 ══════════ -->
+  <section class="view" id="view-evidence" data-view="evidence" aria-labelledby="ev-title" hidden>
+    <div class="view-head">
+      <h2 id="ev-title" class="view-title">근거·논문</h2>
+      <p class="view-sub">이 앱이 얼굴형을 분류하고 안경테를 추천하는 방식, 참고한 GitHub 오픈소스 2곳과 논문 3편, 사진 처리 원칙을 정리했습니다.</p>
+    </div>
+
+    <div class="ev-grid">
+      <section class="panel ev-panel" aria-labelledby="evPrivacyTitle">
+        <h3 class="section-h3" id="evPrivacyTitle">사진은 기기를 떠나지 않습니다</h3>
+        <p>얼굴 사진은 서버로 전송하지 않습니다. 사진을 불러오면 브라우저 안의 Canvas에서만 픽셀과 랜드마크를 분석하고, 저장되는 것은 사진이 아니라 얼굴형·비율·PD 같은 숫자와 피팅 설정뿐입니다. 분석 결과·설정·저장한 안경점·최근 검색 결과는 이 기기의 localStorage에만 남고, 얼굴 지우기를 누르면 바로 지워집니다.</p>
+        <p>정밀 측정을 쓸 때만 MediaPipe FaceLandmarker 모델 파일을 외부 CDN에서 내려받습니다. 사진 자체는 어디에도 보내지 않으며, 인터넷이 없거나 CDN을 막은 환경에서는 내장 간이 분석과 비율 직접 조절로 똑같이 계산합니다.</p>
+      </section>
+
+      <section class="panel ev-panel" aria-labelledby="evHowTitle">
+        <h3 class="section-h3" id="evHowTitle">이렇게 계산합니다</h3>
+        <ul class="formula-list">
+          <li>얼굴 너비의 기준은 광대 너비입니다. 이마 너비와 턱선 너비를 광대 너비로 나눠 <code>이마 비 · 턱 비</code>를 구합니다.</li>
+          <li>이마 끝에서 턱 끝까지의 세로 길이를 광대 너비로 나눠 <code>세로/가로 비</code>를 구합니다. 이 세 값으로 6가지 얼굴형 프로필(계란형·둥근형·각진형·하트형·다이아몬드형·긴 얼굴형)과의 거리를 가중 정규분포 유사도로 계산해 일치도(%)를 냅니다.</li>
+          <li>동공간거리(PD)는 두 눈동자 중심 사이 픽셀 거리를 광대 너비와 견줘 비율을 구한 뒤, 기준 PD(기본 63mm)로 척도를 맞춥니다. <code>얼굴 폭(mm) = 기준 PD × (광대 너비 ÷ PD 픽셀)</code>. 그래서 기준 PD를 실제 값으로 바꾸면 추정 폭이 더 정확해집니다.</li>
+          <li>적정 안경테 전체 폭은 추정 얼굴 폭을 기준으로 <code>얼굴 폭 - 4mm ~ + 6mm</code> 범위로 안내하고, 렌즈 한쪽 폭은 <code>(안경테 폭 - 다리 14mm - 브리지 18mm) ÷ 2</code>로 어림합니다.</li>
+          <li>안경테 추천은 얼굴형별 기본 궁합표에 실제 비율 보정(세로가 짧을수록 스퀘어·웰링턴 가점, 턱이 뚜렷할수록 라운드·보스턴 가점, 이마와 턱 차이가 클수록 캣아이 감점)을 더해 6종을 점수순으로 정렬합니다.</li>
+        </ul>
+      </section>
+
+      <section class="panel ev-panel" aria-labelledby="evOsTitle">
+        <h3 class="section-h3" id="evOsTitle">참고한 GitHub 오픈소스</h3>
+        <div class="ev-list">
+          <article class="ev-item">
+            <h4>Nael-Niel / Facefit</h4>
+            <p class="ev-meta">브라우저 얼굴형 분류 + 안경 가상 피팅(Canvas)</p>
+            <p>MediaPipe 얼굴 랜드마크로 서버 없이 브라우저에서 6가지 얼굴형을 분류하고, 얼굴 위에 안경을 Canvas로 겹쳐 그리는 구조를 참고했습니다. 이 앱도 같은 방식으로 얼굴형 판정과 6종 안경테 Canvas 피팅을 한 화면에서 처리합니다.</p>
+            <a href="https://github.com/Nael-Niel/Facefit" target="_blank" rel="noopener">https://github.com/Nael-Niel/Facefit</a>
+          </article>
+          <article class="ev-item">
+            <h4>ElevenSpectacles / virtual-try-on <span style="font-weight:600;color:var(--ink-3)">(MIT)</span></h4>
+            <p class="ev-meta">홍채 기준 PD · 안경테 폭(mm) 적합도 판정</p>
+            <p>홍채 중심 사이 거리로 동공간거리(PD)를 재고, 안경테 폭이 좁은지·맞는지·넓은지 판정하는 아이디어를 참고했습니다. 이 앱에서는 PD 비율과 기준 PD(mm)로 얼굴 폭과 적정 안경테 전체 폭(mm)을 계산합니다.</p>
+            <a href="https://github.com/ElevenSpectacles/virtual-try-on" target="_blank" rel="noopener">https://github.com/ElevenSpectacles/virtual-try-on</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel ev-panel" aria-labelledby="evPaperTitle">
+        <h3 class="section-h3" id="evPaperTitle">참고한 논문 3편</h3>
+        <div class="ev-list">
+          <article class="ev-item">
+            <h4>초경량 랜드마크 기반 얼굴형 분류 (91.7%)</h4>
+            <p class="ev-meta">Rasane et al. (2025) · DOI: 10.1109/apcit65661.2025.11410736</p>
+            <p>14개 핵심 랜드마크에서 크기 불변의 5대 비율(턱선·광대·얼굴 길이·이마·입 너비)만 뽑아 2ms 수준의 초경량 모델로 6가지 얼굴형을 91.7% 정확도로 분류했습니다. 이 앱이 광대 너비 기준의 이마·턱·세로 비율로 얼굴형을 판정하는 근거입니다.</p>
+            <a href="https://doi.org/10.1109/apcit65661.2025.11410736" target="_blank" rel="noopener">https://doi.org/10.1109/apcit65661.2025.11410736</a>
+          </article>
+          <article class="ev-item">
+            <h4>상안·중안·하관 비율 정밀 계산</h4>
+            <p class="ev-meta">Marinescu (2021) · DOI: 10.24193/subbi.2021.2.05</p>
+            <p>얼굴을 상안·중안·하관으로 나눠 비율(RTop, RBot, fAR)을 계산하는 방법을 제시했습니다. 이 앱은 이마·광대·턱 너비 비율과 얼굴 세로/가로 비를 함께 쓰고, 수동 보정 슬라이더에서도 같은 비율을 그대로 보여 줍니다.</p>
+            <a href="https://doi.org/10.24193/subbi.2021.2.05" target="_blank" rel="noopener">https://doi.org/10.24193/subbi.2021.2.05</a>
+          </article>
+          <article class="ev-item">
+            <h4>얼굴 기하학과 안경테 기하학 궁합 점수화</h4>
+            <p class="ev-meta">Zafar &amp; Popa (2016) · DOI: 10.20380/gi2016.23</p>
+            <p>얼굴의 기하학적 특징과 안경테 모양의 궁합을 점수로 매겨 착용자를 위한 추천 TOP 3와 착용 팁을 제시했습니다. 이 앱의 얼굴형 × 안경테 궁합표, 추천 TOP 3, 스타일별 착용 팁이 여기에 바탕을 둡니다.</p>
+            <a href="https://doi.org/10.20380/gi2016.23" target="_blank" rel="noopener">https://doi.org/10.20380/gi2016.23</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel ev-panel" aria-labelledby="evLimitTitle">
+        <h3 class="section-h3" id="evLimitTitle">알아 두실 점</h3>
+        <p>사진의 각도(정면에서 조금이라도 돌아가면), 조명, 안경 착용 여부, 머리카락에 따라 비율 측정값이 달라질 수 있습니다. 간이 분석은 배경색과 피부색에도 영향을 받으므로, 결과가 평소 생각과 다르면 비율 직접 조절로 보정하거나 정면 사진을 다시 찍어 보세요.</p>
+        <p>이 앱의 PD와 안경테 폭은 사진 기반 추정치입니다. 실제 렌즈 처방과 안경테 피팅은 안경원에서 실측 PD와 얼굴 폭으로 확인하는 것이 가장 정확합니다.</p>
+      </section>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span>© 2026 김학민</span>
+  <a href="./intro.html">소개 페이지</a>
+  <span>사진은 서버로 전송되지 않습니다.</span>
+</footer>
+
+<nav class="tabbar" aria-label="하단 화면 전환">
+  <button type="button" class="tab" data-tab="analyze" aria-current="page">
+    <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.2"/><path d="M8.4 10.4c.8-1.4 2.2-2.2 3.6-2.2s2.8.8 3.6 2.2"/><circle cx="9" cy="13.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="13.2" r="1.1" fill="currentColor" stroke="none"/><path d="M9.4 16.6c1.5 1.1 3.7 1.1 5.2 0"/></svg></span>
+    분석
+  </button>
+  <button type="button" class="tab" data-tab="fit">
+    <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.4" cy="13" r="4.2"/><circle cx="16.6" cy="13" r="4.2"/><path d="M11.6 12.2c.2-1.3.6-1.6.8-1.6s.6.3.8 1.6"/><path d="M3.2 11.4 1.8 10M20.8 11.4 22.2 10"/></svg></span>
+    가상 피팅
+  </button>
+  <button type="button" class="tab" data-tab="shops">
+    <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6.6-5.3 6.6-10.4A6.6 6.6 0 1 0 5.4 10.6C5.4 15.7 12 21 12 21z"/><circle cx="12" cy="10.4" r="2.4"/></svg></span>
+    안경점
+  </button>
+  <button type="button" class="tab" data-tab="evidence">
+    <span class="tab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h9.5a2.5 2.5 0 0 1 2.5 2.5v12.5H7.5A2.5 2.5 0 0 1 5 17V4.5z"/><path d="M5 17a2.5 2.5 0 0 1 2.5-2.5H17"/><path d="M8.5 8.5h6M8.5 11.5h4"/></svg></span>
+    근거
+  </button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite" data-hidden="true"></div>
+<script>
+(function () {
+  'use strict';
+
+  /* ═══════════════════════════════════════════════════════════
+     1. 상수 · 설정
+     ═══════════════════════════════════════════════════════════ */
+  var STAGE_W = 720, STAGE_H = 900;
+  var STORAGE_KEY = 'eyewear-fit.v1';
+
+  var SHAPES = [
+    { key: 'oval',    name: '계란형',      en: 'Oval',     desc: '세로가 가로보다 길고, 이마에서 광대를 지나 턱까지 부드럽게 좁아지는 가장 균형 잡힌 얼굴형입니다.' },
+    { key: 'round',   name: '둥근형',      en: 'Round',    desc: '얼굴 세로와 가로가 비슷하고 볼살이 부드럽게 차 있어 턱선이 둥근 얼굴형입니다.' },
+    { key: 'square',  name: '각진형',      en: 'Square',   desc: '이마·광대·턱선 너비가 비슷하고 턱 모서리가 또렷해 각진 인상을 주는 얼굴형입니다.' },
+    { key: 'heart',   name: '하트형',      en: 'Heart',    desc: '이마와 광대가 넓고 아래로 갈수록 좁아지며 턱 끝이 뾰족한 얼굴형입니다.' },
+    { key: 'diamond', name: '다이아몬드형', en: 'Diamond',  desc: '광대가 가장 넓고 이마와 턱이 모두 상대적으로 좁아 마름모꼴을 이루는 얼굴형입니다.' },
+    { key: 'oblong',  name: '긴 얼굴형',    en: 'Oblong',   desc: '세로가 가로보다 훨씬 길고 이마와 턱 너비가 비슷한, 길쭉한 얼굴형입니다.' }
+  ];
+
+  var PROFILES = {
+    oval:    { f: 0.86, j: 0.77, L: 1.30 },
+    round:   { f: 0.92, j: 0.86, L: 1.14 },
+    square:  { f: 0.94, j: 0.92, L: 1.22 },
+    heart:   { f: 0.95, j: 0.66, L: 1.28 },
+    diamond: { f: 0.78, j: 0.70, L: 1.30 },
+    oblong:  { f: 0.86, j: 0.80, L: 1.52 }
+  };
+  var SIGMA = { f: 0.07, j: 0.06, L: 0.09 };
+
+  var FRAMES = [
+    {
+      key: 'boston', name: '보스턴', en: 'Boston', ratio: 0.90, rim: 0.078, shapePath: 'boston',
+      why: {
+        oval: '타원형 테두리가 계란형의 부드러운 턱선과 자연스럽게 이어집니다.',
+        round: '둥근 테보다 윗선이 살짝 각져 있어 둥근 얼굴에 윤곽을 더해 줍니다.',
+        square: '둥근 아래선이 각진 턱 모서리를 부드럽게 눌러 줍니다.',
+        heart: '아래가 둥근 팬토형이 좁은 턱에 시선을 채워 균형을 맞춥니다.',
+        diamond: '부드러운 곡선이 광대의 각을 완화하고 이마에 볼륨을 더합니다.',
+        oblong: '세로로 긴 얼굴에는 조금 작아 보일 수 있어 테의 세로 길이를 확인하세요.'
+      },
+      tip: '키홀 브리지가 콧등에 닿는지, 렌즈 아래 여백이 3~4mm 남는지 확인하세요.'
+    },
+    {
+      key: 'wellington', name: '웰링턴', en: 'Wellington', ratio: 0.80, rim: 0.082, shapePath: 'wellington',
+      why: {
+        oval: '계란형의 균형을 그대로 살려 주는 가장 클래식한 선택입니다.',
+        round: '윗선이 넓은 사다리꼴이 볼살을 정리하고 세로선을 강조해 줍니다.',
+        square: '약하게 각진 테가 각진 턱을 더 강조할 수 있어 라운드보다 순점수가 낮습니다.',
+        heart: '아래로 좁아지는 테가 좁은 턱을 보완해 이마와 턱의 균형을 맞춥니다.',
+        diamond: '윗선이 넓어 좁은 이마를 채워 주고 광대에 쏠린 시선을 분산합니다.',
+        oblong: '세로로 높은 렌즈가 긴 얼굴의 세로 길이를 줄여 보이게 합니다.'
+      },
+      tip: '테 전체 폭이 얼굴 폭보다 2~4mm 작게 오는지 확인하세요.'
+    },
+    {
+      key: 'round', name: '라운드', en: 'Round', ratio: 0.94, rim: 0.060, shapePath: 'round',
+      why: {
+        oval: '무난하게 어울리지만 계란형 고유의 곡선을 조금 더 강조할 수 있습니다.',
+        round: '둥근 테가 둥근 얼굴을 더 동그랗게 보이게 해 추천 순위가 낮습니다.',
+        square: '부드러운 원형이 각진 턱선과 이마를 눌러 인상을 부드럽게 합니다.',
+        heart: '원형 테가 날렵한 턱선에 부드러움을 더하고 이마 강조를 줄입니다.',
+        diamond: '원형 테는 넓은 광대를 더 돋보이게 할 수 있어 주의가 필요합니다.',
+        oblong: '작은 원형은 긴 얼굴을 더 길어 보이게 해 순점수가 낮습니다.'
+      },
+      tip: '렌즈 지름 46~50mm의 작은 원형이 얼굴 비율에 잘 맞습니다.'
+    },
+    {
+      key: 'square', name: '스퀘어', en: 'Square', ratio: 0.74, rim: 0.080, shapePath: 'square',
+      why: {
+        oval: '계란형에 각진 선을 더해 또렷한 인상을 주는 선택입니다.',
+        round: '각진 모서리가 볼살의 둥근 선을 정리해 얼굴이 갸름해 보입니다.',
+        square: '각진 테가 각진 턱을 더 강조하므로 추천 순위가 낮습니다.',
+        heart: '각진 테가 좁은 턱과 대비를 이뤄 하관을 무겁게 보일 수 있습니다.',
+        diamond: '각진 테가 광대 각을 강조하니 곡선 테보다 순점수가 낮습니다.',
+        oblong: '가로선이 긴 얼굴을 나눠 주어 시선을 옆으로 넓혀 줍니다.'
+      },
+      tip: '테 모서리가 얼굴 옆선보다 넓지 않은지 확인하세요.'
+    },
+    {
+      key: 'cateye', name: '캣아이', en: 'Cat-eye', ratio: 0.72, rim: 0.072, shapePath: 'cateye',
+      why: {
+        oval: '계란형에 세련된 포인트를 주는 스타일입니다.',
+        round: '올라간 끝선이 둥근 얼굴에 리프트 효과를 줍니다.',
+        square: '올라간 눈꼬리가 각진 턱의 무게를 덜어 줍니다.',
+        heart: '윗선을 강조해 넓은 이마가 더 넓어 보일 수 있습니다.',
+        diamond: '올라간 윗선이 좁은 이마를 채우고 광대를 균형 있게 보여 줍니다.',
+        oblong: '윗선 강조가 긴 얼굴을 조금 더 길어 보이게 할 수 있습니다.'
+      },
+      tip: '바깥 끝이 얼굴 옆선을 넘지 않는 정도가 가장 자연스럽습니다.'
+    },
+    {
+      key: 'halfrim', name: '하금테', en: 'Half-rim', ratio: 0.78, rim: 0.058, shapePath: 'halfrim',
+      why: {
+        oval: '윗선 강조가 계란형의 단정한 인상을 살려 줍니다.',
+        round: '눈썹 라인을 강조해 둥근 얼굴에 세로 축을 더해 줍니다.',
+        square: '얇은 아래선이 각진 턱의 무게를 덜어 줍니다.',
+        heart: '윗선이 두꺼워 넓은 이마를 강조할 수 있습니다.',
+        diamond: '두꺼운 윗선이 좁은 이마를 채워 주고 광대를 돋보이게 합니다.',
+        oblong: '가로 브로우 라인이 긴 얼굴을 나눠 주어 균형을 맞춥니다.'
+      },
+      tip: '브로우 라인이 눈썹 라인과 비슷한 높이에 오는 것이 가장 자연스럽습니다.'
+    }
+  ];
+
+  var BASE_SCORE = {
+    oval:    { boston: 84, wellington: 88, round: 78, square: 86, cateye: 80, halfrim: 86 },
+    round:   { boston: 68, wellington: 86, round: 58, square: 93, cateye: 80, halfrim: 85 },
+    square:  { boston: 88, wellington: 78, round: 92, square: 60, cateye: 86, halfrim: 74 },
+    heart:   { boston: 87, wellington: 82, round: 90, square: 74, cateye: 64, halfrim: 70 },
+    diamond: { boston: 82, wellington: 74, round: 66, square: 76, cateye: 91, halfrim: 89 },
+    oblong:  { boston: 76, wellington: 91, round: 68, square: 87, cateye: 78, halfrim: 85 }
+  };
+
+  var COLORS = [
+    { key: 'tortoise', name: '토터스', hex: '#6B3A1E', hi: '#935B33' },
+    { key: 'black',    name: '블랙',   hex: '#1F1D1B', hi: '#4A4642' },
+    { key: 'gold',     name: '골드',   hex: '#8E6F2C', hi: '#C9A85A' },
+    { key: 'burgundy', name: '버건디', hex: '#6E2626', hi: '#97514F' }
+  ];
+
+  var REGIONS = [
+    { key: 'gunpo',   name: '군포·산본',  lat: 37.3585, lon: 126.9330 },
+    { key: 'suwon',   name: '수원 인계',  lat: 37.2636, lon: 127.0286 },
+    { key: 'anyang',  name: '안양 범계',  lat: 37.3897, lon: 126.9510 },
+    { key: 'gangnam', name: '강남·신사',  lat: 37.5006, lon: 127.0250 },
+    { key: 'hongdae', name: '홍대·합정',  lat: 37.5559, lon: 126.9237 },
+    { key: 'jamsil',  name: '잠실',      lat: 37.5133, lon: 127.1001 },
+    { key: 'incheon', name: '인천 부평',  lat: 37.4894, lon: 126.7246 },
+    { key: 'daejeon', name: '대전 둔산',  lat: 36.3511, lon: 127.3848 },
+    { key: 'daegu',   name: '대구 동성로', lat: 35.8693, lon: 128.5950 },
+    { key: 'busan',   name: '부산 서면',  lat: 35.1578, lon: 129.0594 }
+  ];
+
+  var CHAINS = [
+    { name: '다비치안경', note: '전국 가맹 318개', url: 'https://davich.com/' },
+    { name: '토마토디앤씨', note: '일공공일안경·안경나라', url: 'https://tomatodnc.kr/' },
+    { name: '위드렌즈', note: '가맹 154개', url: 'https://widlens.com' },
+    { name: '이노티안경', note: '가맹 130개', url: 'http://www.inoti.co.kr' },
+    { name: '아이데코안경', note: '가맹 105개', url: 'http://eyedecochain.co.kr/' },
+    { name: '안경진정성', note: '가맹 88개', url: 'http://www.jinjungsung.com' },
+    { name: '아이젠트리', note: '가맹 73개', url: 'http://www.eyegentry.com' },
+    { name: '룩옵티컬', note: '가맹 약 50개', url: 'https://lookoptical.kr' }
+  ];
+
+  var EXAMPLES = {
+    oval: {
+      label: '계란형 예시',
+      profile: { f: 0.86, j: 0.77, L: 1.30, pdRatio: 0.44 },
+      skin: '#EBC09B', skinShade: '#D19E77', hair: '#33271F', iris: '#5A3B22',
+      lip: '#C67B6B', lipDark: '#99584B', cloth: '#49545F', clothShade: '#3A444E',
+      bg1: '#F1EDE6', bg2: '#E2DBCE', chinT: 0.98, chinFlat: 0
+    },
+    round: {
+      label: '둥근형 예시',
+      profile: { f: 0.92, j: 0.86, L: 1.14, pdRatio: 0.44 },
+      skin: '#F0C7A2', skinShade: '#D6A57E', hair: '#2C2320', iris: '#4A3524',
+      lip: '#CB8272', lipDark: '#A15F52', cloth: '#6A5346', clothShade: '#57433A',
+      bg1: '#F2EEE8', bg2: '#E6DFD4', chinT: 1.12, chinFlat: 0
+    },
+    square: {
+      label: '각진형 예시',
+      profile: { f: 0.94, j: 0.92, L: 1.22, pdRatio: 0.44 },
+      skin: '#E3B48D', skinShade: '#C8926A', hair: '#241E1B', iris: '#3E2C1D',
+      lip: '#BC7264', lipDark: '#8F5347', cloth: '#42574B', clothShade: '#34463C',
+      bg1: '#EFECE6', bg2: '#DFD9CE', chinT: 0.70, chinFlat: 0.85
+    }
+  };
+
+  /* ═══════════════════════════════════════════════════════════
+     2. DOM 헬퍼 · 상태
+     ═══════════════════════════════════════════════════════════ */
+  function $(id) { return document.getElementById(id); }
+  function make(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function round1(v) { return Math.round(v * 10) / 10; }
+
+  var defaultState = function () {
+    return {
+      v: 1,
+      source: null,          // 'example' | 'photo' | 'camera' | null
+      exampleId: null,
+      measure: null,         // { f, j, L, pdRatio }
+      autoMeasure: null,
+      geo: null,             // stage 좌표계
+      method: null,          // 'mediapipe' | 'heuristic' | 'example' | 'manual'
+      pdNom: 63,
+      tryon: { style: 'wellington', color: 'tortoise', size: 100, offsetY: 0, tilt: 0 },
+      bookmarks: [],
+      lastRegion: 'gunpo',
+      lastRadius: 5000,
+      myLoc: null,
+      shopCache: {},
+      lastTab: 'analyze'
+    };
+  };
+
+  var state = defaultState();
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      var saved = JSON.parse(raw);
+      if (!saved || typeof saved !== 'object') return;
+      var base = defaultState();
+      state = Object.assign(base, saved);
+      state.tryon = Object.assign(base.tryon, saved.tryon || {});
+      if (!Array.isArray(state.bookmarks)) state.bookmarks = [];
+      if (!state.shopCache || typeof state.shopCache !== 'object') state.shopCache = {};
+      if (!EXAMPLES[state.exampleId]) state.exampleId = null;
+      if (state.measure && !(state.measure.f > 0 && state.measure.j > 0 && state.measure.L > 0)) {
+        state.measure = null; state.geo = null; state.source = null;
+      }
+    } catch (e) { state = defaultState(); }
+  }
+  var saveTimer = null;
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) { /* 저장 공간이 없거나 비공개 모드면 조용히 넘어감 */ }
+  }
+  function saveStateSoon() {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveState, 120);
+  }
+
+  var baseCanvas = document.createElement('canvas');
+  baseCanvas.width = STAGE_W; baseCanvas.height = STAGE_H;
+  var baseCtx = baseCanvas.getContext('2d');
+  var faceReady = false;         // 지금 화면에 얼굴 이미지가 그려져 있는지
+  var currentGeo = null;         // 현재 피팅 좌표(예시/사진). state.geo에 저장
+  var landmarksVisible = false;
+  var mpBlocked = false;
+  var currentTab = 'analyze';
+  var camStream = null;
+
+  /* ═══════════════════════════════════════════════════════════
+     3. 얼굴형 분류 · 안경테 추천 엔진
+     ═══════════════════════════════════════════════════════════ */
+  function classify(measure) {
+    var m = {
+      f: clamp(measure.f, 0.58, 1.10),
+      j: clamp(measure.j, 0.42, 1.04),
+      L: clamp(measure.L, 0.92, 1.95)
+    };
+    var raw = SHAPES.map(function (s) {
+      var p = PROFILES[s.key];
+      var d = Math.pow((m.f - p.f) / SIGMA.f, 2) + Math.pow((m.j - p.j) / SIGMA.j, 2) + Math.pow((m.L - p.L) / SIGMA.L, 2);
+      return { key: s.key, name: s.name, score: Math.exp(-0.5 * d) };
+    });
+    var sum = raw.reduce(function (a, b) { return a + b.score; }, 0) || 1;
+    var rows = raw.map(function (r) { return { key: r.key, name: r.name, pct: (r.score / sum) * 100, score: r.score }; });
+    var sorted = rows.slice().sort(function (a, b) { return b.pct - a.pct; });
+    var rounded = sorted.map(function (r) { return { key: r.key, name: r.name, pct: Math.round(r.pct) }; });
+    var diff = 100 - rounded.reduce(function (a, b) { return a + b.pct; }, 0);
+    rounded[0].pct += diff;
+    return { top: rounded[0].key, topPct: rounded[0].pct, rows: rounded };
+  }
+
+  function recommend(shapeKey, m) {
+    var base = BASE_SCORE[shapeKey] || BASE_SCORE.oval;
+    var list = FRAMES.map(function (fr) {
+      var s = base[fr.key];
+      var adj = 0;
+      if (m.L < 1.22) {
+        if (fr.key === 'square') adj += 4;
+        if (fr.key === 'round') adj -= 4;
+        if (fr.key === 'wellington') adj += 2;
+      }
+      if (m.L > 1.52) {
+        if (fr.key === 'wellington') adj += 4;
+        if (fr.key === 'square') adj += 2;
+        if (fr.key === 'cateye') adj -= 2;
+        if (fr.key === 'round') adj -= 2;
+      }
+      if (m.j > 0.89) {
+        if (fr.key === 'round' || fr.key === 'boston') adj += 4;
+        if (fr.key === 'square') adj -= 4;
+      }
+      if (m.f - m.j > 0.19) {
+        if (fr.key === 'cateye') adj -= 5;
+        if (fr.key === 'halfrim') adj -= 2;
+        if (fr.key === 'round' || fr.key === 'boston') adj += 2;
+      }
+      if (m.f < 0.83 && m.j < 0.77) {
+        if (fr.key === 'cateye' || fr.key === 'halfrim') adj += 3;
+        if (fr.key === 'round') adj -= 3;
+      }
+      var total = clamp(Math.round(s + adj), 40, 98);
+      return { key: fr.key, name: fr.name, score: total, base: s, adj: adj };
+    });
+    list.sort(function (a, b) {
+      if (b.score !== a.score) return b.score - a.score;
+      return FRAMES.findIndex(function (f) { return f.key === a.key; }) - FRAMES.findIndex(function (f) { return f.key === b.key; });
+    });
+    return list;
+  }
+
+  function deriveMetrics(m, pdNom) {
+    var pdRatio = clamp(m.pdRatio || 0.45, 0.30, 0.62);
+    var faceW = pdNom / pdRatio;
+    var frameMin = Math.round((faceW - 4) / 2) * 2;
+    var frameMax = Math.round((faceW + 6) / 2) * 2;
+    var frameMid = Math.round((faceW + 1) / 2) * 2;
+    if (frameMax <= frameMin) frameMax = frameMin + 10;
+    var lensMin = Math.round((frameMin - 28) / 2);
+    var lensMax = Math.round((frameMid - 28) / 2);
+    if (lensMax < lensMin) lensMax = lensMin + 2;
+    return {
+      faceW: Math.round(faceW),
+      frameMin: frameMin, frameMax: frameMax, frameMid: frameMid,
+      lensMin: lensMin, lensMax: lensMax,
+      pd: Math.round(pdNom)
+    };
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     4. 예시 얼굴 (Canvas 인물화) — 3종
+     ═══════════════════════════════════════════════════════════ */
+  function buildExampleGeo(key) {
+    var ex = EXAMPLES[key], p = ex.profile;
+    var cx = 360, half = 150, topY = 200;
+    var cheekW = half * 2;
+    var faceLen = p.L * cheekW;
+    var foreH = p.f * half, jawH = p.j * half;
+    var pd = p.pdRatio * cheekW;
+    var eyeY = topY + faceLen * 0.43;
+    return {
+      example: key, cx: cx, half: half, topY: topY, cheekW: cheekW, faceLen: faceLen,
+      foreH: foreH, jawH: jawH, pd: pd, eyeY: eyeY, chinY: topY + faceLen,
+      leftPupil: { x: cx - pd / 2, y: eyeY }, rightPupil: { x: cx + pd / 2, y: eyeY },
+      faceLeftX: cx - half, faceRightX: cx + half,
+      levels: {
+        fore: { x1: cx - foreH, x2: cx + foreH, y: topY + faceLen * 0.20 },
+        cheek: { x1: cx - half, x2: cx + half, y: topY + faceLen * 0.44 },
+        jaw: { x1: cx - jawH, x2: cx + jawH, y: topY + faceLen * 0.82 },
+        top: topY, chin: topY + faceLen
+      }
+    };
+  }
+
+  function smoothClosed(ctx, pts, tension) {
+    var n = pts.length, t = tension == null ? 1 : tension;
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (var i = 0; i < n; i++) {
+      var p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+      ctx.bezierCurveTo(
+        p1.x + (p2.x - p0.x) / 6 * t, p1.y + (p2.y - p0.y) / 6 * t,
+        p2.x - (p3.x - p1.x) / 6 * t, p2.y - (p3.y - p1.y) / 6 * t,
+        p2.x, p2.y
+      );
+    }
+    ctx.closePath();
+  }
+
+  function drawExampleFace(ctx, key) {
+    var ex = EXAMPLES[key];
+    var g = buildExampleGeo(key);
+    var cx = g.cx, topY = g.topY, L = g.faceLen, half = g.half, foreH = g.foreH, jawH = g.jawH, chinY = g.chinY, eyeY = g.eyeY, pd = g.pd;
+    var i, side;
+
+    // 배경 (스튜디오 그라데이션)
+    var bg = ctx.createLinearGradient(0, 0, 0, STAGE_H);
+    bg.addColorStop(0, ex.bg1); bg.addColorStop(1, ex.bg2);
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+    var rg = ctx.createRadialGradient(cx, topY + L * 0.35, 40, cx, topY + L * 0.42, 560);
+    rg.addColorStop(0, 'rgba(255,255,255,0.40)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+
+    // 목
+    var shY = chinY + 74;
+    ctx.fillStyle = ex.skinShade;
+    ctx.beginPath();
+    ctx.moveTo(cx - jawH * 0.54, chinY - 26);
+    ctx.bezierCurveTo(cx - jawH * 0.50, chinY + 24, cx - jawH * 0.56, chinY + 54, cx - 66, shY + 8);
+    ctx.lineTo(cx + 66, shY + 8);
+    ctx.bezierCurveTo(cx + jawH * 0.56, chinY + 54, cx + jawH * 0.50, chinY + 24, cx + jawH * 0.54, chinY - 26);
+    ctx.closePath(); ctx.fill();
+    // 턱 밑 그림자
+    ctx.fillStyle = 'rgba(110,62,36,0.20)';
+    ctx.beginPath();
+    ctx.ellipse(cx, chinY + 8, jawH * 0.56, 14, 0, 0, Math.PI);
+    ctx.fill();
+
+    // 어깨 · 옷 (라운드 넥라인)
+    ctx.fillStyle = ex.cloth;
+    ctx.beginPath();
+    ctx.moveTo(cx - 330, STAGE_H);
+    ctx.bezierCurveTo(cx - 300, shY + 40, cx - 176, shY + 8, cx - 84, shY - 4);
+    ctx.quadraticCurveTo(cx, shY + 46, cx + 84, shY - 4);
+    ctx.bezierCurveTo(cx + 176, shY + 8, cx + 300, shY + 40, cx + 330, STAGE_H);
+    ctx.closePath(); ctx.fill();
+    // 넥라인 안쪽 어두운 띠
+    ctx.strokeStyle = ex.clothShade; ctx.lineWidth = 12; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - 88, shY - 3);
+    ctx.quadraticCurveTo(cx, shY + 50, cx + 88, shY - 3);
+    ctx.stroke();
+
+    // 머리카락 (뒤)
+    ctx.fillStyle = ex.hair;
+    ctx.beginPath();
+    ctx.ellipse(cx, topY - L * 0.05, half * 1.15, L * 0.40, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 귀
+    for (i = 0; i < 2; i++) {
+      side = i === 0 ? -1 : 1;
+      var earX = cx + side * (half + 6), earY = topY + L * 0.47;
+      ctx.fillStyle = ex.skinShade;
+      ctx.beginPath(); ctx.ellipse(earX, earY, 15, 30, side * 0.08, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(120,72,44,0.35)'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.ellipse(earX + side * 2, earY + 2, 7, 17, side * 0.08, -1.2, 1.6); ctx.stroke();
+    }
+
+    // 얼굴 윤곽 (좌 → 아래 → 우)
+    var pts = [];
+    function add(x, y) { pts.push({ x: x, y: y }); }
+    add(cx, topY);
+    add(cx - foreH * 0.62, topY + L * 0.035);
+    add(cx - foreH * 0.98, topY + L * 0.14);
+    add(cx - (foreH * 0.5 + half * 0.5), topY + L * 0.29);
+    add(cx - half, topY + L * 0.44);
+    add(cx - (half * 0.62 + jawH * 0.38), topY + L * 0.66);
+    add(cx - jawH, topY + L * 0.82);
+    if (ex.chinFlat > 0) add(cx - jawH * 0.82, topY + L * 0.935);
+    add(cx - jawH * 0.46, topY + L * 0.966);
+    add(cx - jawH * 0.20, topY + L * 0.994);
+    add(cx, chinY);
+    add(cx + jawH * 0.20, topY + L * 0.994);
+    add(cx + jawH * 0.46, topY + L * 0.966);
+    if (ex.chinFlat > 0) add(cx + jawH * 0.82, topY + L * 0.935);
+    add(cx + jawH, topY + L * 0.82);
+    add(cx + (half * 0.62 + jawH * 0.38), topY + L * 0.66);
+    add(cx + half, topY + L * 0.44);
+    add(cx + (foreH * 0.5 + half * 0.5), topY + L * 0.29);
+    add(cx + foreH * 0.98, topY + L * 0.14);
+    add(cx + foreH * 0.62, topY + L * 0.035);
+
+    ctx.beginPath();
+    smoothClosed(ctx, pts, ex.chinT);
+    var fg = ctx.createLinearGradient(cx - half, 0, cx + half, 0);
+    fg.addColorStop(0, ex.skinShade); fg.addColorStop(0.24, ex.skin); fg.addColorStop(0.76, ex.skin); fg.addColorStop(1, ex.skinShade);
+    ctx.fillStyle = fg; ctx.fill();
+    ctx.strokeStyle = 'rgba(120,72,44,0.22)'; ctx.lineWidth = 2; ctx.stroke();
+
+    // 이마 하이라이트 · 볼 홍조
+    ctx.save();
+    ctx.beginPath(); smoothClosed(ctx, pts, ex.chinT); ctx.clip();
+    var hl = ctx.createRadialGradient(cx - foreH * 0.2, topY + L * 0.16, 8, cx - foreH * 0.2, topY + L * 0.16, 90);
+    hl.addColorStop(0, 'rgba(255,242,226,0.42)'); hl.addColorStop(1, 'rgba(255,242,226,0)');
+    ctx.fillStyle = hl; ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+    for (i = 0; i < 2; i++) {
+      side = i === 0 ? -1 : 1;
+      var bl = ctx.createRadialGradient(cx + side * half * 0.58, topY + L * 0.57, 6, cx + side * half * 0.58, topY + L * 0.57, 54);
+      bl.addColorStop(0, 'rgba(206,108,92,0.22)'); bl.addColorStop(1, 'rgba(206,108,92,0)');
+      ctx.fillStyle = bl; ctx.fillRect(0, 0, STAGE_W, STAGE_H);
+    }
+    // 코 옆 그림자
+    ctx.fillStyle = 'rgba(130,78,48,0.13)';
+    ctx.beginPath();
+    ctx.moveTo(cx + 2, eyeY + 8);
+    ctx.quadraticCurveTo(cx + 16, topY + L * 0.54, cx + 6, topY + L * 0.62);
+    ctx.quadraticCurveTo(cx + 4, topY + L * 0.56, cx + 2, eyeY + 8);
+    ctx.fill();
+    ctx.restore();
+
+    // 앞머리 (헤어라인)
+    ctx.fillStyle = ex.hair;
+    ctx.beginPath();
+    ctx.moveTo(cx - foreH * 1.02, topY + L * 0.015);
+    ctx.bezierCurveTo(cx - half * 1.20, topY - L * 0.02, cx - half * 1.18, topY - L * 0.30, cx - half * 0.55, topY - L * 0.40);
+    ctx.bezierCurveTo(cx - half * 0.20, topY - L * 0.45, cx + half * 0.20, topY - L * 0.45, cx + half * 0.55, topY - L * 0.40);
+    ctx.bezierCurveTo(cx + half * 1.18, topY - L * 0.30, cx + half * 1.20, topY - L * 0.02, cx + foreH * 1.02, topY + L * 0.015);
+    ctx.bezierCurveTo(cx + foreH * 0.52, topY - L * 0.040, cx + foreH * 0.18, topY - L * 0.052, cx - foreH * 0.04, topY - L * 0.030);
+    ctx.bezierCurveTo(cx - foreH * 0.30, topY - L * 0.052, cx - foreH * 0.56, topY - L * 0.040, cx - foreH * 1.02, topY + L * 0.015);
+    ctx.closePath(); ctx.fill();
+    // 머리카락 하이라이트
+    ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.lineWidth = L * 0.03; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - half * 0.62, topY - L * 0.28);
+    ctx.quadraticCurveTo(cx - half * 0.12, topY - L * 0.37, cx + half * 0.42, topY - L * 0.30);
+    ctx.stroke();
+
+    // 눈썹
+    var browY = eyeY - L * 0.098;
+    for (i = 0; i < 2; i++) {
+      side = i === 0 ? -1 : 1;
+      var bxx = cx + side * (pd * 0.5 + 2);
+      var bw = pd * 0.40;
+      var innerX = cx + side * (pd * 0.5 - pd * 0.21);
+      var outerX = cx + side * (pd * 0.5 + pd * 0.21);
+      ctx.strokeStyle = ex.hair; ctx.lineWidth = L * 0.034; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(innerX, browY + 5);
+      ctx.quadraticCurveTo(bxx + side * 2, browY - 9, outerX, browY + 2);
+      ctx.stroke();
+    }
+
+    // 눈
+    var ew = 31, eh = 14;
+    for (i = 0; i < 2; i++) {
+      side = i === 0 ? -1 : 1;
+      var ecx = cx + side * pd * 0.5;
+      // 흰자
+      ctx.fillStyle = '#FBF8F3';
+      ctx.beginPath();
+      ctx.moveTo(ecx - ew, eyeY + 1);
+      ctx.quadraticCurveTo(ecx, eyeY - eh * 1.75, ecx + ew, eyeY + 1);
+      ctx.quadraticCurveTo(ecx, eyeY + eh * 1.45, ecx - ew, eyeY + 1);
+      ctx.closePath(); ctx.fill();
+      // 홍채 · 동공 · 반사
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(ecx - ew, eyeY + 1);
+      ctx.quadraticCurveTo(ecx, eyeY - eh * 1.75, ecx + ew, eyeY + 1);
+      ctx.quadraticCurveTo(ecx, eyeY + eh * 1.45, ecx - ew, eyeY + 1);
+      ctx.closePath(); ctx.clip();
+      ctx.fillStyle = ex.iris;
+      ctx.beginPath(); ctx.arc(ecx - side * 1.5, eyeY - 1, 11.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1B1410';
+      ctx.beginPath(); ctx.arc(ecx - side * 1.5, eyeY - 1, 5.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.beginPath(); ctx.arc(ecx - side * 1.5 - 4, eyeY - 5, 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      // 윗눈꺼풀 선
+      ctx.strokeStyle = ex.hair; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(ecx - ew, eyeY + 1);
+      ctx.quadraticCurveTo(ecx, eyeY - eh * 1.75, ecx + ew, eyeY + 1);
+      ctx.stroke();
+      // 쌍꺼풀 주름
+      ctx.strokeStyle = 'rgba(120,72,44,0.30)'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(ecx - ew * 0.8, eyeY - eh * 0.5);
+      ctx.quadraticCurveTo(ecx, eyeY - eh * 2.05, ecx + ew * 0.8, eyeY - eh * 0.5);
+      ctx.stroke();
+    }
+
+    // 코
+    var noseY = topY + L * 0.60;
+    ctx.strokeStyle = 'rgba(140,84,52,0.45)'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - 15, noseY + 8);
+    ctx.quadraticCurveTo(cx - 17, noseY + 17, cx - 6, noseY + 17);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx + 15, noseY + 8);
+    ctx.quadraticCurveTo(cx + 17, noseY + 17, cx + 6, noseY + 17);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,240,225,0.45)';
+    ctx.beginPath(); ctx.ellipse(cx - 1, noseY + 3, 6, 8, 0, 0, Math.PI * 2); ctx.fill();
+
+    // 입술
+    var mY = topY + L * 0.745;
+    var mw = 42;
+    ctx.fillStyle = ex.lip;
+    ctx.beginPath();
+    ctx.moveTo(cx - mw, mY);
+    ctx.quadraticCurveTo(cx - mw * 0.52, mY - 12, cx - 3, mY - 6);
+    ctx.quadraticCurveTo(cx, mY - 9, cx + 3, mY - 6);
+    ctx.quadraticCurveTo(cx + mw * 0.52, mY - 12, cx + mw, mY);
+    ctx.quadraticCurveTo(cx, mY + 6, cx - mw, mY);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,215,200,0.55)';
+    ctx.beginPath();
+    ctx.moveTo(cx - mw * 0.72, mY + 4);
+    ctx.quadraticCurveTo(cx, mY + 22, cx + mw * 0.72, mY + 4);
+    ctx.quadraticCurveTo(cx, mY + 9, cx - mw * 0.72, mY + 4);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = ex.lipDark; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - mw * 0.96, mY);
+    ctx.quadraticCurveTo(cx, mY + 5.5, cx + mw * 0.96, mY);
+    ctx.stroke();
+    // 입꼬리 살짝 올림
+    ctx.beginPath(); ctx.moveTo(cx - mw * 0.98, mY + 0.5); ctx.lineTo(cx - mw * 1.06, mY - 3.5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + mw * 0.98, mY + 0.5); ctx.lineTo(cx + mw * 1.06, mY - 3.5); ctx.stroke();
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     5. 안경테 그리기 (가상 피팅 Canvas)
+     ═══════════════════════════════════════════════════════════ */
+  function lensShapePath(ctx, kind, hw, hh, side) {
+    ctx.beginPath();
+    if (kind === 'round') {
+      ctx.ellipse(0, 0, hw, hh, 0, 0, Math.PI * 2);
+    } else if (kind === 'boston') {
+      ctx.moveTo(-hw, -hh * 0.16);
+      ctx.bezierCurveTo(-hw, -hh * 0.80, -hw * 0.56, -hh, 0, -hh);
+      ctx.bezierCurveTo(hw * 0.56, -hh, hw, -hh * 0.80, hw, -hh * 0.16);
+      ctx.bezierCurveTo(hw, hh * 0.64, hw * 0.58, hh, 0, hh);
+      ctx.bezierCurveTo(-hw * 0.58, hh, -hw, hh * 0.64, -hw, -hh * 0.16);
+      ctx.closePath();
+    } else if (kind === 'wellington') {
+      ctx.moveTo(-hw * 0.90, -hh);
+      ctx.lineTo(hw * 0.90, -hh);
+      ctx.quadraticCurveTo(hw, -hh, hw, -hh * 0.76);
+      ctx.lineTo(hw * 0.88, hh * 0.52);
+      ctx.quadraticCurveTo(hw * 0.86, hh, hw * 0.58, hh);
+      ctx.lineTo(-hw * 0.58, hh);
+      ctx.quadraticCurveTo(-hw * 0.86, hh, -hw * 0.88, hh * 0.52);
+      ctx.lineTo(-hw, -hh * 0.76);
+      ctx.quadraticCurveTo(-hw, -hh, -hw * 0.90, -hh);
+      ctx.closePath();
+    } else if (kind === 'square' || kind === 'halfrim') {
+      var r = hh * (kind === 'halfrim' ? 0.44 : 0.24);
+      ctx.moveTo(-hw + r, -hh);
+      ctx.lineTo(hw - r, -hh);
+      ctx.quadraticCurveTo(hw, -hh, hw, -hh + r);
+      ctx.lineTo(hw, hh - r);
+      ctx.quadraticCurveTo(hw, hh, hw - r, hh);
+      ctx.lineTo(-hw + r, hh);
+      ctx.quadraticCurveTo(-hw, hh, -hw, hh - r);
+      ctx.lineTo(-hw, -hh + r);
+      ctx.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+      ctx.closePath();
+    } else if (kind === 'cateye') {
+      // 왼쪽 눈은 좌우 반전해서 바깥쪽(+x)이 올라가게
+      if (side < 0) ctx.scale(-1, 1);
+      ctx.moveTo(-hw * 0.96, -hh * 0.70);
+      ctx.quadraticCurveTo(-hw * 0.50, -hh * 0.98, hw * 0.20, -hh * 0.92);
+      ctx.quadraticCurveTo(hw * 0.78, -hh * 0.88, hw * 1.04, -hh * 1.22);
+      ctx.quadraticCurveTo(hw * 1.08, -hh * 0.60, hw * 0.98, -hh * 0.10);
+      ctx.quadraticCurveTo(hw * 0.86, hh * 0.80, hw * 0.40, hh * 0.95);
+      ctx.quadraticCurveTo(-hw * 0.12, hh * 1.03, -hw * 0.60, hh * 0.80);
+      ctx.quadraticCurveTo(-hw * 1.02, hh * 0.52, -hw * 1.00, -hh * 0.10);
+      ctx.quadraticCurveTo(-hw * 0.99, -hh * 0.50, -hw * 0.96, -hh * 0.70);
+      ctx.closePath();
+    }
+  }
+
+  function drawGlasses(ctx, geo, styleKey, colorKey, sizePct, offsetY, tilt) {
+    var frame = null;
+    for (var i = 0; i < FRAMES.length; i++) if (FRAMES[i].key === styleKey) frame = FRAMES[i];
+    if (!frame || !geo) return;
+    var col = COLORS[0];
+    for (var c = 0; c < COLORS.length; c++) if (COLORS[c].key === colorKey) col = COLORS[c];
+
+    var S = (sizePct || 100) / 100;
+    var pd = geo.pd || Math.hypot(geo.rightPupil.x - geo.leftPupil.x, geo.rightPupil.y - geo.leftPupil.y);
+    if (!(pd > 10)) return;
+    var U = pd * S;
+    var lensW = U * 0.79, lensH = lensW * frame.ratio;
+    var bridge = U * 0.285, end = U * 0.13;
+    var d = lensW + bridge;
+    var midX = (geo.leftPupil.x + geo.rightPupil.x) / 2;
+    var midY = (geo.leftPupil.y + geo.rightPupil.y) / 2 + U * 0.045 + (offsetY || 0) / 100 * U * 0.30;
+    var cy = midY;
+    var cxL = midX - d / 2, cxR = midX + d / 2;
+    var hw = lensW / 2, hh = lensH / 2;
+    var rim = U * frame.rim * (colorKey === 'gold' ? 0.80 : 1);
+    var metal = colorKey === 'gold';
+
+    ctx.save();
+    ctx.translate(midX, midY);
+    ctx.rotate((tilt || 0) * Math.PI / 180);
+    ctx.translate(-midX, -midY);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    // ── 다리(템플) ──
+    ctx.strokeStyle = col.hex;
+    ctx.lineWidth = Math.max(2, U * 0.050);
+    for (var s = 0; s < 2; s++) {
+      var side = s === 0 ? -1 : 1;
+      var edgeX = side < 0 ? geo.faceLeftX : geo.faceRightX;
+      if (!isFinite(edgeX)) edgeX = midX + side * (d / 2 + hw + end + U * 0.08);
+      var hingeX = midX + side * (d / 2 + hw + end * 0.72);
+      var hingeY = cy - hh * 0.20;
+      var armOutX = Math.max(edgeX * (side < 0 ? 1 : 1), 0) + side * U * 0.07;
+      armOutX = side < 0 ? edgeX - U * 0.05 : edgeX + U * 0.05;
+      ctx.beginPath();
+      ctx.moveTo(hingeX, hingeY);
+      ctx.quadraticCurveTo((hingeX + armOutX) / 2, hingeY - U * 0.02, armOutX, hingeY + U * 0.02);
+      ctx.quadraticCurveTo(armOutX + side * U * 0.02, hingeY + U * 0.10, armOutX - side * U * 0.01, hingeY + U * 0.20);
+      ctx.stroke();
+    }
+
+    // ── 렌즈 (틴트 + 그림자) ──
+    var centers = [cxL, cxR];
+    var sides = [-1, 1];
+    ctx.save();
+    ctx.shadowColor = 'rgba(30,20,10,0.20)';
+    ctx.shadowBlur = U * 0.08;
+    ctx.shadowOffsetY = U * 0.035;
+    for (var k = 0; k < 2; k++) {
+      ctx.save();
+      ctx.translate(centers[k], cy);
+      lensShapePath(ctx, frame.shapePath, hw, hh, sides[k]);
+      ctx.fillStyle = 'rgba(84,104,122,0.07)';
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+    // 렌즈 반사광
+    for (var g = 0; g < 2; g++) {
+      ctx.save();
+      ctx.translate(centers[g], cy);
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+      ctx.lineWidth = Math.max(2, U * 0.022);
+      ctx.beginPath();
+      ctx.moveTo(-hw * 0.62, -hh * 0.42);
+      ctx.quadraticCurveTo(-hw * 0.46, -hh * 0.66, -hw * 0.18, -hh * 0.72);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // ── 테두리 ──
+    if (!metal) {
+      for (var r = 0; r < 2; r++) {
+        ctx.save();
+        ctx.translate(centers[r], cy);
+        lensShapePath(ctx, frame.shapePath, hw, hh, sides[r]);
+        ctx.strokeStyle = col.hex;
+        ctx.lineWidth = frame.shapePath === 'halfrim' ? rim * 0.42 : rim;
+        ctx.stroke();
+        ctx.restore();
+      }
+    } else {
+      // 골드 메탈: 가는 금속 테 + 하이라이트
+      for (var r2 = 0; r2 < 2; r2++) {
+        ctx.save();
+        ctx.translate(centers[r2], cy);
+        lensShapePath(ctx, frame.shapePath, hw, hh, sides[r2]);
+        ctx.strokeStyle = col.hex; ctx.lineWidth = Math.max(2.2, rim * 0.66); ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // ── 브리지 ──
+    if (frame.shapePath === 'halfrim') {
+      ctx.strokeStyle = col.hex;
+      ctx.lineWidth = Math.max(2.5, rim * 1.55);
+      ctx.beginPath();
+      ctx.moveTo(cxL + hw * 0.94, cy - hh * 0.92);
+      ctx.quadraticCurveTo(midX, cy - hh * 1.06, cxR - hw * 0.94, cy - hh * 0.92);
+      ctx.stroke();
+      // 브로우 바 (위쪽 굵은 라인)
+      for (var b = 0; b < 2; b++) {
+        var bx = centers[b], bs = sides[b];
+        ctx.beginPath();
+        ctx.moveTo(bx - bs * hw * 0.98, cy - hh * 0.86);
+        ctx.quadraticCurveTo(bx, cy - hh * 1.10, bx + bs * hw * 1.02, cy - hh * 0.86);
+        ctx.stroke();
+      }
+    } else {
+      var bw = metal ? 0.045 : 0.082;
+      ctx.strokeStyle = col.hex;
+      ctx.lineWidth = Math.max(2.5, U * bw);
+      ctx.beginPath();
+      ctx.moveTo(cxL + hw * (frame.shapePath === 'wellington' ? 0.90 : 0.96), cy - hh * (frame.shapePath === 'wellington' ? 0.80 : 0.20));
+      ctx.quadraticCurveTo(midX, cy - hh * (frame.shapePath === 'cateye' ? 0.86 : 0.54), cxR - hw * (frame.shapePath === 'wellington' ? 0.90 : 0.96), cy - hh * (frame.shapePath === 'wellington' ? 0.80 : 0.20));
+      ctx.stroke();
+    }
+
+    // ── 골드 하이라이트 ──
+    if (metal) {
+      ctx.strokeStyle = col.hi;
+      ctx.lineWidth = Math.max(1.2, U * 0.018);
+      ctx.beginPath();
+      ctx.moveTo(midX - d / 2 - hw * 0.55, cy - hh * 0.66);
+      ctx.quadraticCurveTo(midX - d / 2, cy - hh * 1.02, midX - d / 2 + hw * 0.5, cy - hh * 0.7);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     6. 측정점 오버레이
+     ═══════════════════════════════════════════════════════════ */
+  function drawMeasureOverlay(ctx, geo) {
+    if (!geo || !geo.levels) return;
+    var lv = geo.levels;
+    ctx.save();
+    ctx.lineWidth = 3;
+    ctx.setLineDash([9, 7]);
+    ctx.strokeStyle = 'rgba(138,74,32,0.95)';
+    // 세로 길이
+    ctx.beginPath(); ctx.moveTo(geo.cx || (geo.leftPupil.x + geo.rightPupil.x) / 2, lv.top); ctx.lineTo(geo.cx || (geo.leftPupil.x + geo.rightPupil.x) / 2, lv.chin); ctx.stroke();
+    // 이마 · 광대 · 턱
+    ctx.beginPath(); ctx.moveTo(lv.fore.x1, lv.fore.y); ctx.lineTo(lv.fore.x2, lv.fore.y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(lv.cheek.x1, lv.cheek.y); ctx.lineTo(lv.cheek.x2, lv.cheek.y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(lv.jaw.x1, lv.jaw.y); ctx.lineTo(lv.jaw.x2, lv.jaw.y); ctx.stroke();
+    // PD
+    ctx.beginPath(); ctx.moveTo(geo.leftPupil.x, geo.leftPupil.y); ctx.lineTo(geo.rightPupil.x, geo.rightPupil.y); ctx.stroke();
+    ctx.setLineDash([]);
+    // 점
+    ctx.fillStyle = '#8A4A20';
+    var marks = [
+      [geo.leftPupil.x, geo.leftPupil.y], [geo.rightPupil.x, geo.rightPupil.y],
+      [lv.fore.x1, lv.fore.y], [lv.fore.x2, lv.fore.y],
+      [lv.cheek.x1, lv.cheek.y], [lv.cheek.x2, lv.cheek.y],
+      [lv.jaw.x1, lv.jaw.y], [lv.jaw.x2, lv.jaw.y]
+    ];
+    for (var i = 0; i < marks.length; i++) {
+      ctx.beginPath(); ctx.arc(marks[i][0], marks[i][1], i < 2 ? 7 : 5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     7. 사진 → 스테이지 배치 · 분석
+     ═══════════════════════════════════════════════════════════ */
+  function drawCoverToBase(img, mirror) {
+    var iw = img.videoWidth || img.naturalWidth || img.width;
+    var ih = img.videoHeight || img.naturalHeight || img.height;
+    if (!iw || !ih) return false;
+    baseCtx.save();
+    baseCtx.fillStyle = '#EDEFEA';
+    baseCtx.fillRect(0, 0, STAGE_W, STAGE_H);
+    var s = Math.max(STAGE_W / iw, STAGE_H / ih);
+    var dw = iw * s, dh = ih * s;
+    var dx = (STAGE_W - dw) / 2, dy = (STAGE_H - dh) / 2;
+    if (mirror) { baseCtx.translate(STAGE_W, 0); baseCtx.scale(-1, 1); }
+    baseCtx.drawImage(img, dx, dy, dw, dh);
+    baseCtx.restore();
+    return true;
+  }
+
+  function loadImageFile(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\//.test(file.type || '')) { reject(new Error('image type')); return; }
+      if (file.size > 25 * 1024 * 1024) { reject(new Error('too large')); return; }
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('load')); };
+      img.src = url;
+    });
+  }
+
+  /* ── 7a. MediaPipe FaceLandmarker (정밀 측정) ── */
+  var mpPromise = null;
+  function mpAllowed() {
+    if (window.__EF_NO_MP) return false;
+    if (mpBlocked) return false;
+    if (navigator.onLine === false) return false;
+    return true;
+  }
+  function withTimeout(p, ms) {
+    return new Promise(function (resolve, reject) {
+      var t = setTimeout(function () { reject(new Error('timeout')); }, ms);
+      Promise.resolve(p).then(function (v) { clearTimeout(t); resolve(v); }, function (e) { clearTimeout(t); reject(e); });
+    });
+  }
+  function getFaceLandmarker() {
+    if (mpPromise) return mpPromise;
+    mpPromise = (function () {
+      var origErr = console.error;
+      console.error = function () {
+        try {
+          var s = Array.prototype.join.call(arguments, ' ');
+          if (/^(INFO|WARNING|W0000|I0000)/.test(s)) return;
+        } catch (e) { /* 무시 */ }
+        return origErr.apply(console, arguments);
+      };
+      return (async function () {
+        try {
+          var vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+          var fileset = await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+          var fl = await vision.FaceLandmarker.createFromOptions(fileset, {
+            baseOptions: {
+              modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+              delegate: 'CPU'
+            },
+            runningMode: 'IMAGE', numFaces: 1, outputFaceBlendshapes: false
+          });
+          return fl;
+        } finally {
+          console.error = origErr;
+        }
+      })();
+    })();
+    mpPromise.catch(function () { mpPromise = null; });
+    return mpPromise;
+  }
+
+  function mpMeasure() {
+    return withTimeout(getFaceLandmarker(), 15000).then(function (fl) {
+      var res = fl.detect(baseCanvas);
+      if (!res || !res.faceLandmarks || !res.faceLandmarks.length) return null;
+      var L = res.faceLandmarks[0];
+      function X(i) { return L[i].x * STAGE_W; }
+      function Y(i) { return L[i].y * STAGE_H; }
+      function dist(a, b) { return Math.hypot(X(a) - X(b), Y(a) - Y(b)); }
+      if (L.length < 468) return null;
+      // 동공: 홍채 랜드마크 468 · 473, 없으면 눈꼬리 중점
+      var pA, pB;
+      if (L[468] && L[473]) {
+        pA = { x: X(468), y: Y(468) };
+        pB = { x: X(473), y: Y(473) };
+      } else {
+        pA = { x: (X(33) + X(133)) / 2, y: (Y(33) + Y(133)) / 2 };
+        pB = { x: (X(362) + X(263)) / 2, y: (Y(362) + Y(263)) / 2 };
+      }
+      if (pA.x > pB.x) { var tmp = pA; pA = pB; pB = tmp; }
+      var pd = Math.hypot(pB.x - pA.x, pB.y - pA.y);
+      var cheekW = dist(234, 454);
+      var foreW = dist(54, 284);
+      var jawW = dist(172, 397);
+      var faceLen = dist(10, 152);
+      if (!(cheekW > 30) || !(pd > 10)) return null;
+      var measure = {
+        f: clamp(foreW / cheekW, 0.60, 1.08),
+        j: clamp(jawW / cheekW, 0.45, 1.02),
+        L: clamp(faceLen / cheekW, 0.95, 1.90),
+        pdRatio: clamp(pd / cheekW, 0.30, 0.62)
+      };
+      var fx1 = Math.min(X(234), X(454)), fx2 = Math.max(X(234), X(454));
+      var jx1 = Math.min(X(172), X(397)), jx2 = Math.max(X(172), X(397));
+      var frx1 = Math.min(X(54), X(284)), frx2 = Math.max(X(54), X(284));
+      var geo = {
+        cx: (pA.x + pB.x) / 2,
+        pd: pd,
+        leftPupil: pA, rightPupil: pB,
+        faceLeftX: fx1, faceRightX: fx2,
+        topY: Y(10), chinY: Y(152),
+        levels: {
+          fore: { x1: frx1, x2: frx2, y: (Y(54) + Y(284)) / 2 },
+          cheek: { x1: fx1, x2: fx2, y: (Y(234) + Y(454)) / 2 },
+          jaw: { x1: jx1, x2: jx2, y: (Y(172) + Y(397)) / 2 },
+          top: Y(10), chin: Y(152)
+        }
+      };
+      return { measure: measure, geo: geo, method: 'mediapipe' };
+    });
+  }
+
+  /* ── 7b. 간이 픽셀 분석(오프라인 · CDN 차단 시 폴백) ── */
+  function heuristicMeasure() {
+    var w = 180, h = 225, sc = STAGE_W / w; // 4
+    var small = document.createElement('canvas');
+    small.width = w; small.height = h;
+    var sctx = small.getContext('2d');
+    sctx.drawImage(baseCanvas, 0, 0, w, h);
+    var data;
+    try { data = sctx.getImageData(0, 0, w, h).data; } catch (e) { return null; }
+    var mask = new Uint8Array(w * h);
+    var colCount = new Float32Array(w);
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        var i = (y * w + x) * 4;
+        var r = data[i], g = data[i + 1], b = data[i + 2];
+        var lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        var cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+        var cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+        if (r > 55 && g > 28 && b > 12 && r > g && r >= b - 6 && cb >= 78 && cb <= 130 && cr >= 133 && cr <= 180 && lum > 35) {
+          mask[y * w + x] = 1;
+          colCount[x]++;
+        }
+      }
+    }
+    // 얼굴 중심 열 범위: 중앙에서 위로 시작해 피부가 충분한 열로 좌우 확장
+    var maxCol = 0;
+    for (var cx0 = 0; cx0 < w; cx0++) if (colCount[cx0] > maxCol) maxCol = colCount[cx0];
+    if (maxCol < h * 0.10) return null;
+    var seed = -1;
+    for (var dist = 0; dist < w / 2 && seed < 0; dist++) {
+      if (colCount[Math.round(w / 2 - dist)] >= maxCol * 0.40) seed = Math.round(w / 2 - dist);
+      else if (colCount[Math.round(w / 2 + dist)] >= maxCol * 0.40) seed = Math.round(w / 2 + dist);
+    }
+    if (seed < 0) return null;
+    var colL = seed, colR = seed;
+    while (colL > 0 && colCount[colL - 1] >= maxCol * 0.20) colL--;
+    while (colR < w - 1 && colCount[colR + 1] >= maxCol * 0.20) colR++;
+    if (colR - colL < w * 0.18) return null;
+    // 배경이 피부색과 비슷해 얼굴 범위가 화면 전체로 번지면 자동 측정을 포기 (수동 보정 안내)
+    if (colR - colL > w * 0.78) return null;
+
+    // 행별 피부 범위 (입·눈처럼 중간이 비어도 좌우 끝까지 범위로 계산)
+    var rowL = new Float32Array(h), rowR = new Float32Array(h), rowW = new Float32Array(h), rowN = new Float32Array(h);
+    for (var ry = 0; ry < h; ry++) {
+      var mn = -1, mx = -1, cnt = 0;
+      for (var rx = colL; rx <= colR; rx++) {
+        if (mask[ry * w + rx]) { if (mn < 0) mn = rx; mx = rx; cnt++; }
+      }
+      rowN[ry] = cnt;
+      if (cnt >= 3) { rowL[ry] = mn; rowR[ry] = mx; rowW[ry] = mx - mn + 1; }
+    }
+    var validTop = -1, validBot = -1;
+    for (var vy = 0; vy < h; vy++) if (rowN[vy] >= 4) { if (validTop < 0) validTop = vy; validBot = vy; }
+    if (validTop < 0 || validBot - validTop < 30) return null;
+    var validH = validBot - validTop + 1;
+    // 상단 60% 안에서 최대 너비(광대/머리 폭)
+    var headEnd = Math.min(validBot, Math.round(validTop + validH * 0.58));
+    var headMax = 0;
+    for (var hy = validTop; hy <= headEnd; hy++) if (rowW[hy] > headMax) headMax = rowW[hy];
+    if (headMax < 20) return null;
+    var faceTop = -1;
+    for (var ty = validTop; ty <= headEnd; ty++) if (rowW[ty] >= headMax * 0.34) { faceTop = ty; break; }
+    if (faceTop < 0) return null;
+    // 광대 봉우리
+    var peakRow = faceTop, peakW = 0;
+    for (var py = faceTop; py <= headEnd; py++) if (rowW[py] > peakW) { peakW = rowW[py]; peakRow = py; }
+    // 턱(목 시작): 광대 봉우리 아래에서 너비가 줄었다가 다시 넓어지는 골(목)을 찾는다
+    var chinRow = -1, emptyRun = 0;
+    var minRow = -1, minW = peakW;
+    for (var cy = peakRow + 2; cy <= validBot; cy++) {
+      if (rowN[cy] < 3) {
+        emptyRun++;
+        if (emptyRun >= 4 && chinRow < 0) { chinRow = cy - emptyRun + 1; break; }
+        continue;
+      }
+      emptyRun = 0;
+      if (rowW[cy] < minW) { minW = rowW[cy]; minRow = cy; }
+      if (minRow > 0 && rowW[cy] > minW * 1.12 && minW < peakW * 0.85) {
+        chinRow = minRow; // 목의 가장 좁은 골 = 턱 아래
+        break;
+      }
+    }
+    if (chinRow < 0 && minRow > 0 && minW < peakW * 0.85) chinRow = minRow;
+    if (chinRow < 0) {
+      // 클로즈업: 너비가 0.55*peakW 위인 마지막 행까지를 얼굴로 본다
+      for (var cy2 = validBot; cy2 >= peakRow; cy2--) { if (rowW[cy2] >= peakW * 0.55) { chinRow = cy2; break; } }
+    }
+    if (chinRow < 0) chinRow = validBot;
+    var faceH = chinRow - faceTop;
+    if (faceH < 36) return null;
+    // 빈 행은 이웃 값으로 보간
+    function spanAt(frac) {
+      var yy0 = clamp(Math.round(faceTop + faceH * frac), faceTop, chinRow);
+      var best = 0, bestL = 0, bestR = 0;
+      for (var k = -2; k <= 2; k++) {
+        var yy = clamp(yy0 + k, faceTop, chinRow);
+        if (rowW[yy] > best) { best = rowW[yy]; bestL = rowL[yy]; bestR = rowR[yy]; }
+      }
+      if (!best) { best = peakW; bestL = colL; bestR = colR; }
+      return { w: best, l: bestL, r: bestR };
+    }
+    var foreS = spanAt(0.22), jawS = spanAt(0.82), cheekS = spanAt(0.46);
+    var cheekW = 0;
+    for (var qy = Math.round(faceTop + faceH * 0.28); qy <= Math.round(faceTop + faceH * 0.58); qy++) {
+      if (qy <= chinRow && rowW[qy] > cheekW) cheekW = rowW[qy];
+    }
+    if (cheekW < 20) cheekW = cheekS.w;
+    if (!(cheekW > 0)) return null;
+
+    // 중심 x · 얼굴 좌우 끝
+    var cheekL = 0, cheekR = 0;
+    for (var qy2 = Math.round(faceTop + faceH * 0.28); qy2 <= Math.round(faceTop + faceH * 0.58); qy2++) {
+      if (rowW[qy2] >= cheekW) { cheekL = rowL[qy2]; cheekR = rowR[qy2]; break; }
+    }
+    if (!cheekL && !cheekR) { cheekL = colL; cheekR = colR; }
+    var faceCx = (cheekL + cheekR) / 2;
+
+    // 눈동자: 0.34~0.50 구간에서 어두운 픽셀 무게중심 (좌우 각각)
+    var eyeTop = Math.round(faceTop + faceH * 0.41), eyeBot = Math.round(faceTop + faceH * 0.53);
+    var sumLum = 0, nLum = 0;
+    for (var yl = faceTop; yl <= chinRow; yl++) {
+      for (var xl = cheekL; xl <= cheekR; xl++) {
+        if (mask[yl * w + xl]) {
+          var ii = (yl * w + xl) * 4;
+          sumLum += 0.299 * data[ii] + 0.587 * data[ii + 1] + 0.114 * data[ii + 2]; nLum++;
+        }
+      }
+    }
+    var avgLum = nLum ? sumLum / nLum : 150;
+    var darkT = Math.min(80, avgLum * 0.44);
+    var accL = { x: 0, y: 0, n: 0 }, accR = { x: 0, y: 0, n: 0 };
+    for (var ye = eyeTop; ye <= eyeBot; ye++) {
+      for (var xe = cheekL; xe <= cheekR; xe++) {
+        var jj = (ye * w + xe) * 4;
+        var lum2 = 0.299 * data[jj] + 0.587 * data[jj + 1] + 0.114 * data[jj + 2];
+        if (lum2 < darkT) {
+          if (xe < faceCx - cheekW * 0.12) { accL.x += xe; accL.y += ye; accL.n++; }
+          else if (xe > faceCx + cheekW * 0.12) { accR.x += xe; accR.y += ye; accR.n++; }
+        }
+      }
+    }
+    var pdPx = 0, pupilY = faceTop + faceH * 0.44, pupilCx = faceCx;
+    if (accL.n >= 4 && accR.n >= 4) {
+      var pL = { x: accL.x / accL.n, y: accL.y / accL.n };
+      var pR = { x: accR.x / accR.n, y: accR.y / accR.n };
+      var sep = Math.abs(pR.x - pL.x);
+      if (sep > cheekW * 0.26 && sep < cheekW * 0.64 && Math.abs(pL.y - pR.y) < faceH * 0.12) {
+        pdPx = sep; pupilY = (pL.y + pR.y) / 2; pupilCx = (pL.x + pR.x) / 2;
+      }
+    }
+    if (!pdPx) pdPx = cheekW * 0.45;
+
+    // 간이 측정 보정 계수: 피부 마스크 너비(귀 포함)를 랜드마크 기준 비율 스케일에 맞춤
+    var measure = {
+      f: clamp((foreS.w / cheekW) * 0.93, 0.60, 1.08),
+      j: clamp((jawS.w / cheekW) * 0.85, 0.45, 1.02),
+      L: clamp((faceH / cheekW) * 1.02, 0.95, 1.90),
+      pdRatio: clamp((pdPx / cheekW) * 0.85, 0.30, 0.62)
+    };
+    var geo = {
+      cx: pupilCx * sc, pd: pdPx * sc,
+      leftPupil: { x: (pupilCx - pdPx / 2) * sc, y: pupilY * sc },
+      rightPupil: { x: (pupilCx + pdPx / 2) * sc, y: pupilY * sc },
+      faceLeftX: cheekL * sc, faceRightX: (cheekR + 1) * sc,
+      topY: faceTop * sc, chinY: chinRow * sc,
+      levels: {
+        fore: { x1: colL * sc, x2: (colR + 1) * sc, y: Math.round(faceTop + faceH * 0.22) * sc },
+        cheek: { x1: cheekL * sc, x2: (cheekR + 1) * sc, y: Math.round(faceTop + faceH * 0.44) * sc },
+        jaw: { x1: colL * sc, x2: (colR + 1) * sc, y: Math.round(faceTop + faceH * 0.82) * sc },
+        top: faceTop * sc, chin: chinRow * sc
+      }
+    };
+    // 이마·턱 수평선은 실제 그 행의 좌우 끝으로 보정
+    var fy = Math.round(faceTop + faceH * 0.22), jy = Math.round(faceTop + faceH * 0.82);
+    if (rowW[fy] > 0) { geo.levels.fore.x1 = rowL[fy] * sc; geo.levels.fore.x2 = (rowR[fy] + 1) * sc; }
+    if (rowW[jy] > 0) { geo.levels.jaw.x1 = rowL[jy] * sc; geo.levels.jaw.x2 = (rowR[jy] + 1) * sc; }
+    return { measure: measure, geo: geo, method: 'heuristic' };
+  }
+
+  /* ── 7c. 분석 실행 ── */
+  var analyzing = false;
+  function setBusy(busy) {
+    analyzing = busy;
+    $('btnUpload').disabled = busy;
+    $('btnCamera').disabled = busy;
+    $('btnCamShot').disabled = busy;
+    var btns = document.querySelectorAll('.example-btn');
+    for (var i = 0; i < btns.length; i++) btns[i].disabled = busy;
+  }
+
+  function analyzeCurrentBase() {
+    if (analyzing) return Promise.resolve();
+    setBusy(true);
+    $('stageCap').textContent = '얼굴 비율을 재는 중…';
+    return Promise.resolve().then(function () {
+      if (!mpAllowed()) return null;
+      return mpMeasure().catch(function () { mpBlocked = true; return null; });
+    }).then(function (r) {
+      if (r) return r;
+      var h = null;
+      try { h = heuristicMeasure(); } catch (e) { h = null; }
+      if (h) return h;
+      return null;
+    }).then(function (r) {
+      if (r) {
+        applyAnalysis(r.measure, r.geo, r.method, { keepTune: false });
+      } else {
+        // 얼굴을 못 찾음 → 수동 비율 기본값으로 안내
+        var def = { f: 0.88, j: 0.80, L: 1.30, pdRatio: 0.45 };
+        var geo = centeredGeo(def);
+        applyAnalysis(def, geo, 'manual', { keepTune: false });
+        toast('얼굴을 자동으로 찾지 못했어요. 비율 직접 조절로 맞춰 보세요.');
+        $('tuneBox').open = true;
+      }
+    }).catch(function () {
+      toast('분석 중 문제가 생겼어요. 다시 시도해 주세요.');
+      $('stageCap').textContent = '분석하지 못했어요. 다시 시도해 주세요.';
+    }).then(function () {
+      setBusy(false);
+    });
+  }
+
+  function centeredGeo(m) {
+    var cx = 360, half = 150, topY = 200;
+    var cheekW = half * 2, faceLen = m.L * cheekW;
+    var pd = (m.pdRatio || 0.45) * cheekW;
+    var eyeY = topY + faceLen * 0.43;
+    return {
+      cx: cx, pd: pd, leftPupil: { x: cx - pd / 2, y: eyeY }, rightPupil: { x: cx + pd / 2, y: eyeY },
+      faceLeftX: cx - half, faceRightX: cx + half, topY: topY, chinY: topY + faceLen,
+      levels: {
+        fore: { x1: cx - m.f * half, x2: cx + m.f * half, y: topY + faceLen * 0.20 },
+        cheek: { x1: cx - half, x2: cx + half, y: topY + faceLen * 0.44 },
+        jaw: { x1: cx - m.j * half, x2: cx + m.j * half, y: topY + faceLen * 0.82 },
+        top: topY, chin: topY + faceLen
+      }
+    };
+  }
+
+  function applyAnalysis(measure, geo, method, opts) {
+    opts = opts || {};
+    state.measure = { f: measure.f, j: measure.j, L: measure.L, pdRatio: measure.pdRatio || 0.45 };
+    if (!opts.keepTune) state.autoMeasure = { f: state.measure.f, j: state.measure.j, L: state.measure.L, pdRatio: state.measure.pdRatio };
+    state.geo = geo;
+    state.method = method;
+    currentGeo = geo;
+    var cls = classify(state.measure);
+    var rec = recommend(cls.top, state.measure);
+    if (!opts.keepStyle) {
+      if (!FRAMES.some(function (f) { return f.key === state.tryon.style; })) state.tryon.style = rec[0].key;
+    }
+    // 추천 1위를 기본 선택으로 (사용자가 직접 고르기 전에는)
+    if (!state.tryonTouched) state.tryon.style = rec[0].key;
+    renderResult(cls);
+    renderFitUI(cls, rec);
+    paintStages();
+    saveStateSoon();
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     8. 결과 · 피팅 UI 렌더
+     ═══════════════════════════════════════════════════════════ */
+  function shapeOf(key) {
+    for (var i = 0; i < SHAPES.length; i++) if (SHAPES[i].key === key) return SHAPES[i];
+    return SHAPES[0];
+  }
+  function frameOf(key) {
+    for (var i = 0; i < FRAMES.length; i++) if (FRAMES[i].key === key) return FRAMES[i];
+    return FRAMES[0];
+  }
+  function colorOf(key) {
+    for (var i = 0; i < COLORS.length; i++) if (COLORS[i].key === key) return COLORS[i];
+    return COLORS[0];
+  }
+  function methodText(method) {
+    if (method === 'mediapipe') return '측정 방법: MediaPipe FaceLandmarker 478개 랜드마크(브라우저 안에서만 처리)로 이마·광대·턱 너비와 PD를 쟀습니다.';
+    if (method === 'heuristic') return '측정 방법: 내장 간이 픽셀 분석(피부 영역·어두운 눈동자)으로 쟀습니다. 조명과 배경에 따라 오차가 있어 아래 비율 직접 조절로 보정할 수 있어요.';
+    if (method === 'example') return '측정 방법: 예시 얼굴의 기준 비율 데이터로 계산했습니다. 같은 알고리즘으로 사진도 분석합니다.';
+    return '측정 방법: 자동으로 얼굴을 찾지 못해 기본 비율로 시작했습니다. 아래 비율 직접 조절로 실제 얼굴에 맞게 고쳐 주세요.';
+  }
+
+  function renderResult(cls) {
+    if (!state.measure) {
+      $('resultCard').hidden = true;
+      $('resultEmpty').hidden = false;
+      $('adsenseSlot').hidden = true;
+      return;
+    }
+    cls = cls || classify(state.measure);
+    var sh = shapeOf(cls.top);
+    var met = deriveMetrics(state.measure, state.pdNom);
+    $('resultEmpty').hidden = true;
+    $('resultCard').hidden = false;
+    $('adsenseSlot').hidden = false;
+    $('shapeName').textContent = sh.name;
+    $('shapeEn').textContent = sh.en;
+    $('shapeConf').textContent = cls.topPct + '%';
+    $('shapeDesc').textContent = sh.desc;
+
+    // 얼굴형 순위 바
+    var bars = $('shapeBars');
+    bars.textContent = '';
+    cls.rows.forEach(function (r, i) {
+      var li = make('li', 'shape-bar-row' + (i === 0 ? ' is-top' : ''));
+      li.appendChild(make('span', 'shape-bar-name', r.name));
+      var track = make('span', 'shape-bar-track');
+      var fill = make('span', 'shape-bar-fill');
+      fill.style.width = Math.max(3, r.pct) + '%';
+      track.appendChild(fill);
+      li.appendChild(track);
+      li.appendChild(make('span', 'shape-bar-pct', r.pct + '%'));
+      bars.appendChild(li);
+    });
+
+    $('mRatio').textContent = state.measure.L.toFixed(2);
+    $('mTriple').textContent = state.measure.f.toFixed(2) + ' : 1.00 : ' + state.measure.j.toFixed(2);
+    $('mPd').innerHTML = '';
+    $('mPd').appendChild(document.createTextNode(met.pd + ' '));
+    $('mPd').appendChild(make('small', '', 'mm'));
+    $('mFrame').innerHTML = '';
+    $('mFrame').appendChild(document.createTextNode(met.frameMin + '–' + met.frameMax + ' '));
+    $('mFrame').appendChild(make('small', '', 'mm'));
+    $('mFaceW').innerHTML = '';
+    $('mFaceW').appendChild(document.createTextNode(met.faceW + ' '));
+    $('mFaceW').appendChild(make('small', '', 'mm'));
+    $('mLens').innerHTML = '';
+    $('mLens').appendChild(document.createTextNode(met.lensMin + '–' + met.lensMax + ' '));
+    $('mLens').appendChild(make('small', '', 'mm'));
+    $('methodNote').textContent = methodText(state.method);
+
+    syncTuneInputs();
+  }
+
+  function syncTuneInputs() {
+    var m = state.measure;
+    if (!m) return;
+    $('tuneForehead').value = Math.round(m.f * 100);
+    $('tuneJaw').value = Math.round(m.j * 100);
+    $('tuneLength').value = Math.round(m.L * 100);
+    $('tunePdNom').value = state.pdNom;
+    $('outForehead').textContent = m.f.toFixed(2);
+    $('outJaw').textContent = m.j.toFixed(2);
+    $('outLength').textContent = m.L.toFixed(2);
+    $('outPdNom').textContent = state.pdNom + ' mm';
+  }
+
+  function styleIconSvg(key) {
+    if (key === 'round') return '<svg viewBox="0 0 76 32" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><circle cx="22" cy="16" r="9.5"/><circle cx="54" cy="16" r="9.5"/><path d="M31.5 14 Q38 9.5 44.5 14" stroke-linecap="round"/><path d="M12.5 14 5 11M63.5 14 71 11" stroke-linecap="round"/></svg>';
+    if (key === 'square') return '<svg viewBox="0 0 76 32" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><rect x="11" y="7" width="23" height="18" rx="3"/><rect x="42" y="7" width="23" height="18" rx="3"/><path d="M34 14h8" stroke-linecap="round"/><path d="M11 13 5 10.5M65 13 71 10.5" stroke-linecap="round"/></svg>';
+    if (key === 'boston') return '<svg viewBox="0 0 76 32" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M11.5 13 Q11.5 7 22 7 Q32.5 7 32.5 13 Q33 25 22 25 Q11 25 11.5 13Z"/><path d="M43.5 13 Q43.5 7 54 7 Q64.5 7 64.5 13 Q65 25 54 25 Q43 25 43.5 13Z"/><path d="M32.5 12 Q38 8 43.5 12" stroke-linecap="round"/><path d="M12 12 5 9.5M64 12 71 9.5" stroke-linecap="round"/></svg>';
+    if (key === 'wellington') return '<svg viewBox="0 0 76 32" fill="none" stroke="currentColor" stroke-width="3.2" aria-hidden="true"><path d="M12 8h21l-1.5 12q-.4 4.6-5 4.6h-8q-4.6 0-5-4.6Z"/><path d="M43 8h21l-1.5 12q-.4 4.6-5 4.6h-8q-4.6 0-5-4.6Z"/><path d="M33 11.5q5-3 10 0" stroke-linecap="round"/><path d="M12 11.5 5 9M64 11.5 71 9" stroke-linecap="round"/></svg>';
+    if (key === 'cateye') return '<svg viewBox="0 0 76 32" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M32 13 Q22 8 9 6 Q11.5 22 21 24.5 Q30 25.5 32 15Z"/><path d="M44 13 Q54 8 67 6 Q64.5 22 55 24.5 Q46 25.5 44 15Z"/><path d="M33 12.5q5-3 10 0" stroke-linecap="round"/><path d="M10 8 5 6.5M66 8 71 6.5" stroke-linecap="round"/></svg>';
+    return '<svg viewBox="0 0 76 32" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 12q.5-4 6-4h8q4 0 5 4l-.5 9q-.4 4-4.5 4h-8q-4.2 0-4.8-4Z"/><path d="M44.5 12q1-4 5-4h8q5.5 0 6 4l-1.2 9q-.6 4-4.8 4h-8q-4.1 0-4.5-4Z"/><path d="M32 10.5q6-2.5 12 0" stroke-width="4.4" stroke-linecap="round"/><path d="M8 9q12-3 22-1" stroke-width="4.4" stroke-linecap="round"/><path d="M68 9q-12-3-22-1" stroke-width="4.4" stroke-linecap="round"/></svg>';
+  }
+
+  function renderFitUI(cls, rec) {
+    cls = cls || (state.measure ? classify(state.measure) : null);
+    rec = rec || (state.measure ? recommend(cls.top, state.measure) : null);
+
+    // TOP 3
+    var top3 = $('top3List');
+    top3.textContent = '';
+    if (cls && rec) {
+      var shKey = cls.top;
+      rec.slice(0, 3).forEach(function (r, i) {
+        var li = make('li');
+        var btn = make('button', 'top3-btn');
+        btn.type = 'button';
+        btn.setAttribute('data-style', r.key);
+        btn.setAttribute('aria-pressed', state.tryon.style === r.key ? 'true' : 'false');
+        btn.appendChild(make('span', 'top3-rank', String(i + 1)));
+        var main = make('span', 'top3-main');
+        main.appendChild(make('span', 'top3-name', r.name));
+        main.appendChild(make('span', 'top3-why', frameOf(r.key).why[shKey]));
+        btn.appendChild(main);
+        btn.appendChild(make('span', 'top3-score', r.score + '점'));
+        li.appendChild(btn);
+        top3.appendChild(li);
+      });
+    } else {
+      top3.appendChild(make('li', 'top3-empty', '아직 분석 결과가 없어요. 얼굴형 분석 탭에서 사진이나 예시 얼굴을 먼저 불러와 주세요.'));
+    }
+
+    // 안경테 6종
+    var grid = $('styleGrid');
+    grid.textContent = '';
+    FRAMES.forEach(function (fr) {
+      var btn = make('button', 'style-btn');
+      btn.type = 'button';
+      btn.setAttribute('data-style', fr.key);
+      btn.setAttribute('aria-pressed', state.tryon.style === fr.key ? 'true' : 'false');
+      btn.innerHTML = styleIconSvg(fr.key);
+      btn.appendChild(make('span', 'style-name', fr.name));
+      var sc = rec ? rec.filter(function (x) { return x.key === fr.key; })[0].score : null;
+      btn.appendChild(make('span', 'style-pct', sc != null ? sc + '점' : fr.en));
+      grid.appendChild(btn);
+    });
+
+    // 색상
+    var row = $('colorRow');
+    row.textContent = '';
+    COLORS.forEach(function (c) {
+      var btn = make('button', 'swatch');
+      btn.type = 'button';
+      btn.setAttribute('data-color', c.key);
+      btn.setAttribute('aria-pressed', state.tryon.color === c.key ? 'true' : 'false');
+      var dot = make('span', 'swatch-dot');
+      dot.style.background = c.hex;
+      btn.appendChild(dot);
+      btn.appendChild(document.createTextNode(c.name));
+      row.appendChild(btn);
+    });
+
+    // 팁 카드
+    var fr = frameOf(state.tryon.style);
+    if (cls && rec) {
+      var cur = rec.filter(function (x) { return x.key === fr.key; })[0];
+      var rank = rec.findIndex(function (x) { return x.key === fr.key; }) + 1;
+      $('fitTipTitle').textContent = fr.name + ' · 추천 ' + cur.score + '점 (' + rank + '위)';
+      $('fitTipReason').textContent = '내 얼굴형(' + shapeOf(cls.top).name + ')에는 ' + fr.why[cls.top];
+      $('fitTipTip').hidden = false;
+      $('fitTipTip').innerHTML = '';
+      $('fitTipTip').appendChild(make('strong', '', '착용 팁 · '));
+      $('fitTipTip').appendChild(document.createTextNode(fr.tip));
+    } else {
+      $('fitTipTitle').textContent = '추천 이유와 착용 팁';
+      $('fitTipReason').textContent = '얼굴형을 분석하면 선택한 안경테가 왜 잘 맞는지, 어떤 점을 살펴 가며 골라야 하는지 알려 드립니다.';
+      $('fitTipTip').hidden = true;
+    }
+
+    syncFitInputs();
+  }
+
+  function syncFitInputs() {
+    var t = state.tryon;
+    $('fitSize').value = t.size;
+    $('fitY').value = t.offsetY;
+    $('fitTilt').value = t.tilt;
+    $('outFitSize').textContent = t.size + '%';
+    $('outFitY').textContent = (t.offsetY > 0 ? '+' : '') + t.offsetY;
+    $('outFitTilt').textContent = (t.tilt > 0 ? '+' : '') + t.tilt + '°';
+    var col = colorOf(t.color).name, fr = frameOf(t.style);
+    $('fitCap').textContent = fr.name + ' · ' + col + ' · 크기 ' + t.size + '% · 높이 ' + t.offsetY + ' · 기울기 ' + t.tilt + '°';
+    var has = faceReady;
+    $('savePngBtn').disabled = !has;
+    $('fitResetBtn').disabled = !has;
+    $('fitEmpty').hidden = has;
+    if (currentTab === 'fit') {
+      $('fitCap').hidden = !has;
+    }
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     9. 스테이지 그리기 · PNG 저장
+     ═══════════════════════════════════════════════════════════ */
+  function paintAnalyzeStage() {
+    var c = $('stage');
+    var ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, STAGE_W, STAGE_H);
+    if (faceReady) {
+      ctx.drawImage(baseCanvas, 0, 0, STAGE_W, STAGE_H);
+      if (landmarksVisible && currentGeo) drawMeasureOverlay(ctx, currentGeo);
+    }
+    $('stageEmpty').hidden = faceReady;
+    if (!faceReady) $('lmToggle').hidden = true;
+    else if (currentGeo) $('lmToggle').hidden = false;
+  }
+
+  function paintFitStage() {
+    var c = $('fitStage');
+    var ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, STAGE_W, STAGE_H);
+    if (faceReady) {
+      ctx.drawImage(baseCanvas, 0, 0, STAGE_W, STAGE_H);
+      drawGlasses(ctx, currentGeo, state.tryon.style, state.tryon.color, state.tryon.size, state.tryon.offsetY, state.tryon.tilt);
+    }
+    $('fitEmpty').hidden = faceReady;
+  }
+
+  function paintStages() {
+    paintAnalyzeStage();
+    paintFitStage();
+    syncFitInputs();
+  }
+
+  function exportPng() {
+    if (!faceReady) return;
+    var out = document.createElement('canvas');
+    out.width = STAGE_W * 2; out.height = STAGE_H * 2;
+    var ctx = out.getContext('2d');
+    ctx.scale(2, 2);
+    ctx.drawImage(baseCanvas, 0, 0, STAGE_W, STAGE_H);
+    drawGlasses(ctx, currentGeo, state.tryon.style, state.tryon.color, state.tryon.size, state.tryon.offsetY, state.tryon.tilt);
+    var name = 'eyewear-fit-' + state.tryon.style + '-' + state.tryon.color + '.png';
+    out.toBlob(function (blob) {
+      if (!blob) { toast('PNG 저장에 실패했어요.'); return; }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 800);
+      toast('가상 피팅 PNG를 저장했어요.');
+    }, 'image/png');
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     10. 사진 · 카메라 · 예시 얼굴 이벤트
+     ═══════════════════════════════════════════════════════════ */
+  function useExample(key) {
+    if (!EXAMPLES[key]) return;
+    var g = buildExampleGeo(key);
+    var p = EXAMPLES[key].profile;
+    baseCtx.clearRect(0, 0, STAGE_W, STAGE_H);
+    drawExampleFace(baseCtx, key);
+    faceReady = true;
+    state.source = 'example'; state.exampleId = key;
+    state.tryonTouched = false;
+    var btns = document.querySelectorAll('.example-btn');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-example') === key ? 'true' : 'false');
+    }
+    $('lmToggle').hidden = false;
+    $('stageCap').textContent = EXAMPLES[key].label + '를 불러왔어요. 기준 비율로 분석 중…';
+    applyAnalysis({ f: p.f, j: p.j, L: p.L, pdRatio: p.pdRatio }, g, 'example');
+    $('stageCap').textContent = EXAMPLES[key].label + ' 분석 완료 · 비율 직접 조절로 얼굴형을 바꿔 볼 수 있어요.';
+    saveState();
+  }
+
+  function usePhotoImage(img) {
+    if (!drawCoverToBase(img, false)) { toast('사진을 불러오지 못했어요. 다른 사진을 골라 주세요.'); return; }
+    faceReady = true;
+    state.source = 'photo'; state.exampleId = null;
+    state.tryonTouched = false;
+    var btns = document.querySelectorAll('.example-btn');
+    for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', 'false');
+    paintAnalyzeStage();
+    analyzeCurrentBase();
+  }
+
+  function handleFile(file) {
+    loadImageFile(file).then(function (img) {
+      usePhotoImage(img);
+    }).catch(function (err) {
+      var msg = err && err.message === 'too large'
+        ? '사진이 25MB보다 커요. 더 작은 사진을 골라 주세요.'
+        : '이미지 파일을 열지 못했어요. JPG·PNG 사진을 골라 주세요.';
+      toast(msg);
+    });
+  }
+
+  function openCamera() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      toast('이 브라우저에서는 카메라를 쓸 수 없어요. 사진 올리기를 이용해 주세요.');
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false })
+      .then(function (stream) {
+        camStream = stream;
+        var v = $('camVideo');
+        v.srcObject = stream;
+        $('camBox').hidden = false;
+        $('btnCamera').setAttribute('aria-expanded', 'true');
+        var p = v.play();
+        if (p && p.catch) p.catch(function () {});
+      })
+      .catch(function () {
+        toast('카메라를 열 수 없어요. 권한을 허용했는지 확인하거나 사진 올리기를 이용해 주세요.');
+      });
+  }
+  function closeCamera() {
+    if (camStream) {
+      camStream.getTracks().forEach(function (t) { t.stop(); });
+      camStream = null;
+    }
+    $('camVideo').srcObject = null;
+    $('camBox').hidden = true;
+    $('btnCamera').setAttribute('aria-expanded', 'false');
+  }
+  function captureCamera() {
+    var v = $('camVideo');
+    if (!v || !v.videoWidth) { toast('카메라 영상이 아직 준비되지 않았어요.'); return; }
+    var frame = document.createElement('canvas');
+    frame.width = v.videoWidth; frame.height = v.videoHeight;
+    frame.getContext('2d').drawImage(v, 0, 0, frame.width, frame.height);
+    closeCamera();
+    usePhotoImage(frame);
+  }
+
+  /* 예시 썸네일 */
+  function drawExampleThumbs() {
+    var off = document.createElement('canvas');
+    off.width = STAGE_W; off.height = STAGE_H;
+    var octx = off.getContext('2d');
+    var btns = document.querySelectorAll('.example-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var key = btns[i].getAttribute('data-example');
+      if (!EXAMPLES[key]) continue;
+      octx.clearRect(0, 0, STAGE_W, STAGE_H);
+      drawExampleFace(octx, key);
+      var cv = btns[i].querySelector('canvas');
+      if (!cv) continue;
+      var cctx = cv.getContext('2d');
+      cctx.clearRect(0, 0, cv.width, cv.height);
+      // 얼굴 중심 크롭 (440×440)
+      cctx.drawImage(off, 150, 120, 420, 420, 0, 0, cv.width, cv.height);
+    }
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     11. 주변 안경점 (OpenStreetMap Overpass)
+     ═══════════════════════════════════════════════════════════ */
+  var OVERPASS_ENDPOINTS = [
+    'https://overpass-api.de/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter'
+  ];
+  var shopAbort = null;
+  var shopReqSeq = 0;
+  var activeRegion = 'gunpo';
+  var activeCenter = null; // {lat, lon, name}
+
+  function regionByKey(key) {
+    for (var i = 0; i < REGIONS.length; i++) if (REGIONS[i].key === key) return REGIONS[i];
+    return REGIONS[0];
+  }
+  function haversine(lat1, lon1, lat2, lon2) {
+    var R = 6371000;
+    var toRad = Math.PI / 180;
+    var dLat = (lat2 - lat1) * toRad, dLon = (lon2 - lon1) * toRad;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+  function fmtDist(m) { return m < 1000 ? Math.round(m) + 'm' : (m / 1000).toFixed(1) + 'km'; }
+  function fmtWalk(m) { return Math.max(1, Math.round(m / 78)) + '분'; }
+
+  function buildRegionChips() {
+    var row = $('regionRow');
+    row.textContent = '';
+    REGIONS.forEach(function (rg) {
+      var b = make('button', 'chip', rg.name);
+      b.type = 'button';
+      b.setAttribute('data-region', rg.key);
+      b.setAttribute('aria-pressed', 'false');
+      row.appendChild(b);
+    });
+  }
+  function markRegionChip(key) {
+    var chips = document.querySelectorAll('#regionRow .chip');
+    for (var i = 0; i < chips.length; i++) {
+      chips[i].setAttribute('aria-pressed', chips[i].getAttribute('data-region') === key ? 'true' : 'false');
+    }
+    var chips2 = document.querySelectorAll('#radiusRow .chip');
+    for (var k = 0; k < chips2.length; k++) {
+      chips2[k].setAttribute('aria-pressed', Number(chips2[k].getAttribute('data-radius')) === Number(state.lastRadius) ? 'true' : 'false');
+    }
+  }
+  function updateRegionLinks(name) {
+    var q = encodeURIComponent(name + ' 안경점');
+    $('naverRegionLink').href = 'https://map.naver.com/p/search/' + q;
+    $('kakaoRegionLink').href = 'https://map.kakao.com/?q=' + q;
+    $('naverRegionText').textContent = '네이버 지도에서 \'' + name + ' 안경점\' 검색';
+    $('kakaoRegionText').textContent = '카카오맵에서 \'' + name + ' 안경점\' 검색';
+  }
+
+  function shopCardEl(shop) {
+    var card = make('article', 'shop-card');
+    var head = make('div', 'shop-head');
+    var titleBox = make('div');
+    titleBox.appendChild(make('h3', 'shop-name', shop.name));
+    titleBox.appendChild(make('p', 'shop-dist', fmtDist(shop.dist) + ' · 도보 약 ' + fmtWalk(shop.dist)));
+    head.appendChild(titleBox);
+
+    var bmKey = shop.name + '|' + shop.lat.toFixed(4) + '|' + shop.lon.toFixed(4);
+    var isSaved = state.bookmarks.some(function (b) { return b.id === bmKey; });
+    var bm = make('button', 'bm-btn');
+    bm.type = 'button';
+    bm.setAttribute('aria-label', (isSaved ? '저장 해제: ' : '저장: ') + shop.name);
+    bm.setAttribute('aria-pressed', isSaved ? 'true' : 'false');
+    bm.innerHTML = '<svg viewBox="0 0 24 24" fill="' + (isSaved ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.8h12a1 1 0 0 1 1 1V21l-7-4.2L5 21V4.8a1 1 0 0 1 1-1z"/></svg>';
+    bm.addEventListener('click', function () {
+      toggleBookmark({ id: bmKey, name: shop.name, lat: shop.lat, lon: shop.lon, addr: shop.addr || '' });
+      var now = state.bookmarks.some(function (b) { return b.id === bmKey; });
+      bm.setAttribute('aria-pressed', now ? 'true' : 'false');
+      bm.setAttribute('aria-label', (now ? '저장 해제: ' : '저장: ') + shop.name);
+      bm.querySelector('svg').setAttribute('fill', now ? 'currentColor' : 'none');
+    });
+    head.appendChild(bm);
+    card.appendChild(head);
+
+    var meta = make('div', 'shop-meta');
+    if (shop.addr) meta.appendChild(make('span', '', '주소 · ' + shop.addr));
+    if (shop.hours) meta.appendChild(make('span', '', '영업시간 · ' + shop.hours));
+    if (shop.phone) meta.appendChild(make('span', '', '전화 · ' + shop.phone));
+    if (!shop.addr && !shop.hours && !shop.phone) meta.appendChild(make('span', '', 'OpenStreetMap 등록 정보에 상세 주소가 없어요.'));
+    card.appendChild(meta);
+
+    var links = make('div', 'shop-links');
+    var naverQ = encodeURIComponent(shop.name + (shop.addr ? ' ' + shop.addr : ''));
+    var a1 = make('a', 'shop-link is-naver', '네이버 지도');
+    a1.href = 'https://map.naver.com/p/search/' + naverQ; a1.target = '_blank'; a1.rel = 'noopener';
+    var a2 = make('a', 'shop-link is-kakao', '카카오맵 길찾기');
+    a2.href = 'https://map.kakao.com/link/to/' + encodeURIComponent(shop.name) + ',' + shop.lat + ',' + shop.lon; a2.target = '_blank'; a2.rel = 'noopener';
+    links.appendChild(a1); links.appendChild(a2);
+    card.appendChild(links);
+    return card;
+  }
+
+  function toggleBookmark(b) {
+    var idx = -1;
+    for (var i = 0; i < state.bookmarks.length; i++) if (state.bookmarks[i].id === b.id) { idx = i; break; }
+    if (idx >= 0) state.bookmarks.splice(idx, 1);
+    else state.bookmarks.unshift(b);
+    saveState();
+    renderSaved();
+  }
+
+  function renderSaved() {
+    var panel = $('savedPanel'), list = $('savedList');
+    list.textContent = '';
+    if (!state.bookmarks.length) { panel.hidden = true; return; }
+    panel.hidden = false;
+    state.bookmarks.forEach(function (b) {
+      var li = make('li', 'saved-item');
+      var nm = make('div', 'saved-name');
+      nm.appendChild(document.createTextNode(b.name));
+      if (b.addr) nm.appendChild(make('small', '', b.addr));
+      li.appendChild(nm);
+      var acts = make('div', 'saved-actions');
+      var nv = make('a', 'shop-link is-naver', '네이버');
+      nv.href = 'https://map.naver.com/p/search/' + encodeURIComponent(b.name + (b.addr ? ' ' + b.addr : '')); nv.target = '_blank'; nv.rel = 'noopener';
+      var kk = make('a', 'shop-link is-kakao', '카카오');
+      kk.href = 'https://map.kakao.com/link/to/' + encodeURIComponent(b.name) + ',' + b.lat + ',' + b.lon; kk.target = '_blank'; kk.rel = 'noopener';
+      var rm = make('button', 'shop-link', '삭제');
+      rm.type = 'button';
+      rm.setAttribute('aria-label', b.name + ' 저장 삭제');
+      rm.addEventListener('click', function () { toggleBookmark(b); });
+      acts.appendChild(nv); acts.appendChild(kk); acts.appendChild(rm);
+      li.appendChild(acts);
+      list.appendChild(li);
+    });
+  }
+
+  function buildChainList() {
+    var ul = $('chainList');
+    ul.textContent = '';
+    CHAINS.forEach(function (c) {
+      var li = make('li', 'chain-item');
+      var nm = make('div', 'chain-name');
+      nm.appendChild(document.createTextNode(c.name));
+      nm.appendChild(make('small', '', c.note));
+      var a = make('a', 'chain-link', '공식 홈페이지');
+      a.href = c.url; a.target = '_blank'; a.rel = 'noopener';
+      li.appendChild(nm); li.appendChild(a);
+      ul.appendChild(li);
+    });
+  }
+
+  function setShopStatus(text, isError) {
+    var el = $('shopStatus');
+    el.textContent = text;
+    if (isError) el.classList.add('is-error'); else el.classList.remove('is-error');
+  }
+
+  function renderShops(list, center, radius, fromCache) {
+    var box = $('shopList');
+    box.textContent = '';
+    if (!list.length) {
+      $('shopFallback').hidden = false;
+      $('fallbackDesc').textContent = center.name + ' 반경 ' + (radius / 1000) + 'km 안에는 OpenStreetMap에 등록된 안경점이 없어요. 아래 주요 안경 체인의 공식 홈페이지에서 매장을 찾거나, 지도 앱에서 바로 검색해 보세요.';
+      setShopStatus(center.name + ' · 반경 ' + (radius / 1000) + 'km · 등록된 안경점이 없어요', false);
+      return;
+    }
+    $('shopFallback').hidden = true;
+    list.forEach(function (s) { box.appendChild(shopCardEl(s)); });
+    setShopStatus(center.name + ' · 반경 ' + (radius / 1000) + 'km · ' + list.length + '곳' + (fromCache ? ' · 저장된 최근 결과' : ' · OpenStreetMap 실시간'), false);
+  }
+
+  function parseOverpass(json, lat0, lon0) {
+    var els = (json && json.elements) || [];
+    var seen = {}, out = [];
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      var lat = e.lat != null ? e.lat : (e.center && e.center.lat);
+      var lon = e.lon != null ? e.lon : (e.center && e.center.lon);
+      if (lat == null || lon == null) continue;
+      var t = e.tags || {};
+      var name = String(t.name || t['name:ko'] || '').trim();
+      var dist = haversine(lat0, lon0, lat, lon);
+      var addr = [
+        t['addr:province'] || t['addr:state'] || '', t['addr:city'] || '',
+        t['addr:district'] || t['addr:suburb'] || t['addr:quarter'] || '',
+        t['addr:street'] ? (t['addr:street'] + ' ' + (t['addr:housenumber'] || '')).trim() : '',
+        t['addr:full'] || ''
+      ].filter(Boolean).join(' ').trim();
+      var key = (name || 'unnamed') + '|' + lat.toFixed(5) + '|' + lon.toFixed(5);
+      if (seen[key]) continue;
+      seen[key] = 1;
+      out.push({
+        name: name || '상호 미등록 안경점', lat: lat, lon: lon, dist: dist, addr: addr,
+        hours: String(t.opening_hours || ''), phone: String(t.phone || t['contact:phone'] || ''),
+        unnamed: !name
+      });
+    }
+    out.sort(function (a, b) { return a.dist - b.dist; });
+    // 이름 있는 곳 우선(같은 거리대), 최대 24곳
+    return out.slice(0, 24);
+  }
+
+  function fetchOverpass(center, radius, seq) {
+    var q = '[out:json][timeout:20];(nwr["shop"="optician"](around:' + radius + ',' + center.lat + ',' + center.lon + ');nwr["healthcare"="optometrist"](around:' + radius + ',' + center.lat + ',' + center.lon + '););out center tags 60;';
+    function attempt(idx) {
+      if (idx >= OVERPASS_ENDPOINTS.length) return Promise.reject(new Error('all endpoints failed'));
+      if (shopAbort) { try { shopAbort.abort(); } catch (e) {} }
+      var ctrl = new AbortController();
+      shopAbort = ctrl;
+      var timer = setTimeout(function () { ctrl.abort(); }, 16000);
+      var url = OVERPASS_ENDPOINTS[idx] + '?data=' + encodeURIComponent(q);
+      return fetch(url, { signal: ctrl.signal, headers: { 'Accept': 'application/json' } })
+        .then(function (res) {
+          clearTimeout(timer);
+          if (!res.ok) throw new Error('http ' + res.status);
+          return res.json();
+        })
+        .then(function (json) {
+          if (seq !== shopReqSeq) return null;
+          return json;
+        })
+        .catch(function (err) {
+          clearTimeout(timer);
+          if (seq !== shopReqSeq) return null;
+          if (idx + 1 < OVERPASS_ENDPOINTS.length) return attempt(idx + 1);
+          throw err;
+        });
+    }
+    return attempt(0);
+  }
+
+  function searchShops(center, radius, regionKey, opts) {
+    opts = opts || {};
+    var key = (regionKey || 'my') + '|' + (center.lat.toFixed(3)) + '|' + (center.lon.toFixed(3)) + '|' + radius;
+    var seq = ++shopReqSeq;
+    activeCenter = center;
+    updateRegionLinks(center.name);
+    var cached = state.shopCache[key];
+    var fresh = cached && (Date.now() - cached.t < 10 * 60 * 1000);
+    if (opts.useCacheOnly) {
+      if (cached && cached.list) renderShops(cached.list, center, radius, true);
+      else renderShops([], center, radius, false);
+      return;
+    }
+    if (opts.auto && fresh) {
+      renderShops(cached.list, center, radius, true);
+      return;
+    }
+    $('shopFallback').hidden = true;
+    setShopStatus(center.name + ' 반경 ' + (radius / 1000) + 'km에서 주변 안경점을 찾는 중…', false);
+    $('shopList').textContent = '';
+
+    fetchOverpass(center, radius, seq).then(function (json) {
+      if (!json || seq !== shopReqSeq) return;
+      var list = parseOverpass(json, center.lat, center.lon);
+      state.shopCache[key] = { t: Date.now(), list: list };
+      // 캐시가 너무 커지지 않게 최근 12개만
+      var keys = Object.keys(state.shopCache);
+      if (keys.length > 12) {
+        keys.sort(function (a, b) { return state.shopCache[a].t - state.shopCache[b].t; });
+        for (var i = 0; i < keys.length - 12; i++) delete state.shopCache[keys[i]];
+      }
+      saveStateSoon();
+      renderShops(list, center, radius, false);
+    }).catch(function () {
+      if (seq !== shopReqSeq) return;
+      if (cached && cached.list && cached.list.length) {
+        renderShops(cached.list, center, radius, true);
+        setShopStatus(center.name + ' · 실시간 검색에 실패해 저장된 최근 결과를 보여 드려요.', true);
+      } else {
+        $('shopList').textContent = '';
+        $('shopFallback').hidden = false;
+        $('fallbackDesc').textContent = '지금은 OpenStreetMap 검색에 연결하지 못했어요. 인터넷 연결을 확인하거나, 아래 주요 안경 체인 공식 홈페이지와 지도 앱 검색을 이용해 주세요.';
+        setShopStatus('주변 안경점 검색에 실패했어요. 잠시 뒤 다시 시도해 주세요.', true);
+      }
+    });
+  }
+
+  function selectRegion(regionKey) {
+    var rg = regionByKey(regionKey);
+    activeRegion = rg.key;
+    state.lastRegion = rg.key;
+    saveStateSoon();
+    markRegionChip(rg.key);
+    searchShops({ lat: rg.lat, lon: rg.lon, name: rg.name }, state.lastRadius, rg.key, {});
+  }
+
+  function locateMe() {
+    if (!navigator.geolocation) {
+      toast('이 브라우저에서는 위치를 쓸 수 없어요. 지역을 골라 주세요.');
+      return;
+    }
+    setShopStatus('현재 위치를 확인하는 중…', false);
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      var lat = pos.coords.latitude, lon = pos.coords.longitude;
+      state.myLoc = { lat: lat, lon: lon };
+      saveStateSoon();
+      activeRegion = 'my';
+      state.lastRegion = 'my';
+      markRegionChip('__my__');
+      searchShops({ lat: lat, lon: lon, name: '내 위치' }, state.lastRadius, 'my', {});
+    }, function () {
+      toast('위치 권한을 허용하지 않아 군포·산본 기준으로 찾았어요.');
+      selectRegion('gunpo');
+    }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     12. 탭 전환 · 초기화
+     ═══════════════════════════════════════════════════════════ */
+  var TAB_NAMES = ['analyze', 'fit', 'shops', 'evidence'];
+  function showTab(name, opts) {
+    opts = opts || {};
+    if (TAB_NAMES.indexOf(name) < 0) name = 'analyze';
+    currentTab = name;
+    state.lastTab = name;
+    saveStateSoon();
+    TAB_NAMES.forEach(function (t) {
+      $('view-' + t).hidden = t !== name;
+    });
+    var tbs = document.querySelectorAll('[data-tab]');
+    for (var i = 0; i < tbs.length; i++) {
+      if (tbs[i].getAttribute('data-tab') === name) tbs[i].setAttribute('aria-current', 'page');
+      else tbs[i].removeAttribute('aria-current');
+    }
+    if (opts.updateHash !== false && window.history && history.replaceState) {
+      try { history.replaceState(null, '', name === 'analyze' ? location.pathname + location.search : '#' + name); } catch (e) {}
+    }
+    if (opts.scroll !== false) window.scrollTo(0, 0);
+    if (name === 'analyze') paintAnalyzeStage();
+    if (name === 'fit') { paintFitStage(); renderFitUI(); }
+    if (name === 'shops') {
+      markRegionChip(activeRegion);
+      if (activeRegion === 'my' && state.myLoc) {
+        searchShops({ lat: state.myLoc.lat, lon: state.myLoc.lon, name: '내 위치' }, state.lastRadius, 'my', { auto: true });
+      } else {
+        var rg = regionByKey(state.lastRegion === 'my' ? 'gunpo' : state.lastRegion);
+        activeRegion = rg.key;
+        markRegionChip(rg.key);
+        updateRegionLinks(rg.name);
+        searchShops({ lat: rg.lat, lon: rg.lon, name: rg.name }, state.lastRadius, rg.key, { auto: true });
+      }
+    }
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.setAttribute('data-hidden', 'false');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.setAttribute('data-hidden', 'true'); }, 2600);
+  }
+
+  function clearFace() {
+    faceReady = false;
+    currentGeo = null;
+    baseCtx.clearRect(0, 0, STAGE_W, STAGE_H);
+    state.source = null; state.exampleId = null; state.measure = null; state.autoMeasure = null; state.geo = null; state.method = null;
+    var btns = document.querySelectorAll('.example-btn');
+    for (var i = 0; i < btns.length; i++) btns[i].setAttribute('aria-pressed', 'false');
+    $('stageCap').textContent = '예시 얼굴 3종으로 바로 체험할 수 있어요.';
+    $('lmToggle').hidden = true;
+    renderResult(null);
+    renderFitUI();
+    paintStages();
+    saveState();
+    toast('얼굴 분석 결과를 지웠어요.');
+  }
+
+  /* ── 수동 비율 조절 ── */
+  function applyManual() {
+    if (!state.measure) return;
+    var m = {
+      f: Number($('tuneForehead').value) / 100,
+      j: Number($('tuneJaw').value) / 100,
+      L: Number($('tuneLength').value) / 100,
+      pdRatio: state.measure.pdRatio || 0.45
+    };
+    state.pdNom = Number($('tunePdNom').value);
+    $('outForehead').textContent = m.f.toFixed(2);
+    $('outJaw').textContent = m.j.toFixed(2);
+    $('outLength').textContent = m.L.toFixed(2);
+    $('outPdNom').textContent = state.pdNom + ' mm';
+    state.measure = m;
+    if (state.method !== 'manual') state.method = state.method || 'manual';
+    var cls = classify(m);
+    var rec = recommend(cls.top, m);
+    renderResult(cls);
+    renderFitUI(cls, rec);
+    paintStages();
+    saveStateSoon();
+  }
+
+  /* ═══════════════════════════════════════════════════════════
+     13. 초기화 · 이벤트 연결
+     ═══════════════════════════════════════════════════════════ */
+  function bindEvents() {
+    // 탭
+    var tbs = document.querySelectorAll('[data-tab]');
+    for (var i = 0; i < tbs.length; i++) {
+      tbs[i].addEventListener('click', function () { showTab(this.getAttribute('data-tab')); });
+    }
+
+    // 사진 · 카메라
+    $('btnUpload').addEventListener('click', function () { $('fileInput').click(); });
+    $('fileInput').addEventListener('change', function () {
+      var f = this.files && this.files[0];
+      if (f) handleFile(f);
+      this.value = '';
+    });
+    $('btnCamera').addEventListener('click', function () {
+      if ($('camBox').hidden) openCamera(); else closeCamera();
+    });
+    $('btnCamShot').addEventListener('click', captureCamera);
+    $('btnCamClose').addEventListener('click', closeCamera);
+    $('btnCamShot').setAttribute('aria-expanded', 'false');
+    $('btnCamera').setAttribute('aria-expanded', 'false');
+
+    // 예시
+    var exBtns = document.querySelectorAll('.example-btn');
+    for (var e = 0; e < exBtns.length; e++) {
+      exBtns[e].addEventListener('click', function () { useExample(this.getAttribute('data-example')); });
+    }
+
+    // 측정점
+    $('showLandmarks').addEventListener('change', function () {
+      landmarksVisible = this.checked;
+      paintAnalyzeStage();
+    });
+
+    // 결과 동작
+    $('goFitBtn').addEventListener('click', function () { showTab('fit'); });
+    $('clearFaceBtn').addEventListener('click', clearFace);
+
+    // 수동 조절
+    ['tuneForehead', 'tuneJaw', 'tuneLength', 'tunePdNom'].forEach(function (id) {
+      $(id).addEventListener('input', applyManual);
+    });
+    $('tuneResetBtn').addEventListener('click', function () {
+      if (!state.autoMeasure) return;
+      state.measure = { f: state.autoMeasure.f, j: state.autoMeasure.j, L: state.autoMeasure.L, pdRatio: state.autoMeasure.pdRatio };
+      if (state.source === 'example' && state.exampleId) state.method = 'example';
+      var cls = classify(state.measure);
+      var rec = recommend(cls.top, state.measure);
+      renderResult(cls);
+      renderFitUI(cls, rec);
+      paintStages();
+      saveStateSoon();
+      toast('측정값으로 되돌렸어요.');
+    });
+
+    // 피팅: TOP3 · 안경테 · 색상 · 슬라이더
+    $('top3List').addEventListener('click', function (ev) {
+      var btn = ev.target.closest ? ev.target.closest('.top3-btn') : null;
+      if (btn) selectStyle(btn.getAttribute('data-style'));
+    });
+    $('styleGrid').addEventListener('click', function (ev) {
+      var btn = ev.target.closest ? ev.target.closest('.style-btn') : null;
+      if (btn) selectStyle(btn.getAttribute('data-style'));
+    });
+    $('colorRow').addEventListener('click', function (ev) {
+      var btn = ev.target.closest ? ev.target.closest('.swatch') : null;
+      if (!btn) return;
+      state.tryon.color = btn.getAttribute('data-color');
+      renderFitUI();
+      paintFitStage();
+      saveStateSoon();
+    });
+    $('fitSize').addEventListener('input', function () { state.tryon.size = Number(this.value); syncFitInputs(); paintFitStage(); saveStateSoon(); });
+    $('fitY').addEventListener('input', function () { state.tryon.offsetY = Number(this.value); syncFitInputs(); paintFitStage(); saveStateSoon(); });
+    $('fitTilt').addEventListener('input', function () { state.tryon.tilt = Number(this.value); syncFitInputs(); paintFitStage(); saveStateSoon(); });
+    $('fitResetBtn').addEventListener('click', function () {
+      state.tryon.size = 100; state.tryon.offsetY = 0; state.tryon.tilt = 0;
+      syncFitInputs(); paintFitStage(); saveStateSoon();
+      toast('안경테 위치를 초기화했어요.');
+    });
+    $('savePngBtn').addEventListener('click', exportPng);
+    $('fitStartExample').addEventListener('click', function () {
+      useExample('oval');
+      showTab('fit');
+    });
+    $('fitGoAnalyze').addEventListener('click', function () { showTab('analyze'); });
+
+    // 안경점
+    $('regionRow').addEventListener('click', function (ev) {
+      var btn = ev.target.closest ? ev.target.closest('.chip') : null;
+      if (btn) selectRegion(btn.getAttribute('data-region'));
+    });
+    $('radiusRow').addEventListener('click', function (ev) {
+      var btn = ev.target.closest ? ev.target.closest('.chip') : null;
+      if (!btn) return;
+      state.lastRadius = Number(btn.getAttribute('data-radius'));
+      saveStateSoon();
+      if (activeRegion === 'my' && state.myLoc) {
+        markRegionChip('__my__');
+        searchShops({ lat: state.myLoc.lat, lon: state.myLoc.lon, name: '내 위치' }, state.lastRadius, 'my', {});
+      } else {
+        selectRegion(activeRegion === 'my' ? 'gunpo' : activeRegion);
+      }
+    });
+    $('btnLocate').addEventListener('click', locateMe);
+  }
+
+  function selectStyle(key) {
+    state.tryon.style = key;
+    state.tryonTouched = true;
+    renderFitUI();
+    paintFitStage();
+    saveStateSoon();
+  }
+
+  function restoreFromState() {
+    // 예시 얼굴이면 바로 그려서 복원
+    if (state.source === 'example' && state.exampleId && state.measure && state.geo) {
+      baseCtx.clearRect(0, 0, STAGE_W, STAGE_H);
+      drawExampleFace(baseCtx, state.exampleId);
+      faceReady = true;
+      currentGeo = state.geo;
+      var btns = document.querySelectorAll('.example-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-example') === state.exampleId ? 'true' : 'false');
+      }
+      $('stageCap').textContent = EXAMPLES[state.exampleId].label + ' 복원됨 · 비율 직접 조절로 얼굴형을 바꿔 볼 수 있어요.';
+      var cls = classify(state.measure);
+      renderResult(cls);
+      renderFitUI(cls, recommend(cls.top, state.measure));
+    } else if (state.measure && state.geo) {
+      // 사진은 저장하지 않으므로 결과 숫자만 복원 (얼굴은 다시 불러와야 함)
+      currentGeo = state.geo;
+      faceReady = false;
+      $('stageCap').textContent = '지난 분석 결과를 불러왔어요. 사진은 저장하지 않으니 가상 피팅을 하려면 사진을 다시 올려 주세요.';
+      $('stageEmpty').querySelector('strong').textContent = '지난 분석 결과 · ' + shapeOf(classify(state.measure).top).name;
+      $('stageEmpty').querySelector('span').textContent = '사진은 저장하지 않습니다. 다시 사진을 올리거나 예시 얼굴로 체험해 보세요.';
+      var cls2 = classify(state.measure);
+      renderResult(cls2);
+      renderFitUI(cls2, recommend(cls2.top, state.measure));
+    } else {
+      renderResult(null);
+      renderFitUI();
+    }
+    paintStages();
+  }
+
+  function init() {
+    loadState();
+    baseCtx.fillStyle = '#EDEFEA';
+    baseCtx.fillRect(0, 0, STAGE_W, STAGE_H);
+    if (typeof state.pdNom !== 'number' || !(state.pdNom >= 50 && state.pdNom <= 80)) state.pdNom = 63;
+    if (!state.tryon) state.tryon = defaultState().tryon;
+
+    drawExampleThumbs();
+    buildRegionChips();
+    buildChainList();
+    renderSaved();
+    bindEvents();
+    restoreFromState();
+
+    // 시작 탭: 해시 우선
+    var hash = (location.hash || '').replace('#', '');
+    var startTab = TAB_NAMES.indexOf(hash) >= 0 ? hash : 'analyze';
+    showTab(startTab, { updateHash: false, scroll: false });
+
+    // 레거시 브라우저용 - 서비스워커 등록
+    /* __SW_START__ */
+    if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+    /* __SW_END__ */
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+  // 테스트용 훅 (외부 노출 없이 검사 스크립트에서만 읽음)
+  window.__eyewearFit = {
+    classify: classify,
+    recommend: recommend,
+    deriveMetrics: deriveMetrics,
+    state: function () { return state; },
+    heuristic: function () { return heuristicMeasure(); },
+    mpMeasure: function () { return mpMeasure(); }
+  };
+})();
+</script>
+</body>
+</html>
