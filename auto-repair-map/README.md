@@ -18,7 +18,7 @@
    - 필터 칩 4개로 종류별 켜기/끄기(켜기 전에도 해당 반경의 개수를 칩에 표시), 거리순 정렬, 30곳씩 ‘더 보기’.
 2. **실시간 내 주변 탐색(OSM Overpass API) + 내장 기본 DB 169곳**
    - `📍 내 위치 주변 찾기`(Geolocation, 권한 거부·실패 안내) 또는 빠른 지역 칩 5개: `군포·당동·산본`, `안양·의왕`, `서울 강남·서초`, `서울 마포·영등포`, `수원·분당`. 반경 3km/5km 토글(기본 5km; 수원·분당과 마포·영등포 칩은 두 중심점의 합집합).
-   - Overpass 질의: `shop=car_repair`, `shop=tyres`, `amenity=vehicle_inspection` → 중심점별 `around:R,lat,lng`, `out center tags 200`. 엔드포인트 3곳 순차 재시도(overpass-api.de → lz4.overpass-api.de → overpass.kumi.systems, 각 15초 타임아웃).
+   - Overpass 질의: `shop=car_repair`, `shop=tyres`, `amenity=vehicle_inspection` → 중심점별 `around:R,lat,lng`, `out center tags 200`. 엔드포인트 4곳을 2개씩 묶어 동시에 요청해 먼저 답한 쪽을 사용(overpass-api.de + kumi.systems → 둘 다 실패하면 lz4.overpass-api.de + private.coffee, 각 9초 타임아웃; 공개 Overpass 서버가 붐빌 때를 대비).
    - OSM 결과 분류: 이름/태그로 ①~④ 자동 배정, 전화번호 `+82` 정규화, 내장 DB·OSM 항목과 이름 같고 0.5km 이내 또는 40m 이내면 중복 제거.
    - 실패·오프라인 시: 상태 문구만 경고로 바꾸고 내장 목록 유지. Leaflet CDN을 못 불러오면 **SVG 간이 약도**(검색 반경 원·북쪽 표시·색 핀 클릭)로 자동 전환.
    - `file://`·오프라인에서도 즉시 동작(내장 169곳·계산기·체크리스트는 네트워크 없이 동작).
