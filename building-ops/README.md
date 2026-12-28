@@ -68,10 +68,47 @@ python3 build.py            # index.html + /workspace/downloads/건물관리_통
 python3 build.py --deploy   # /workspace/hakmin0509.github.io-repo/building-ops/ 로 복사
 ```
 
-## 검증 결과
-- 로컬 Playwright 전수 검사(`tests/local_test.py`): **250/250 통과** — CRUD, 건물 전환, 수납 토글, 카톡 복사 클립보드 일치, CSV 다운로드(BOM·행 수), 티켓 상태 변경, 예방점검 완료·클러스터링, 새로고침 유지, 1440/1024/768/390/320 넘침 0, 터치 타깃 44px, 콘솔 오류 0, PC 단독 HTML(`file://`) 전수 검사 포함
-- `impeccable detect --json`(로컬 `index.html` 대시보드·장부·시설·근거·모달 1440/390 + `intro.html`): **0건**
-- 라이브 검증(`tests/live_test.py`) 결과와 스크린샷: 아래 "라이브 검증" 절 참고
+## 검증 결과 (2026-12-28)
 
-## 라이브 검증 (2026-12-28)
-(테스트 후 기입)
+| 검사 | 결과 | 로그 |
+|---|---|---|
+| 로컬 전수 검사 (`tests/local_test.py`, http) | **250 / 250 통과** | `tests/local.log` |
+| 소개 페이지 검사 (`tests/intro_test.py`) | **65 / 65 통과** | `tests/intro.log` |
+| 라이브 검사 (`tests/live_test.py`: 앱·소개·허브·sitemap) | **83 / 83 통과** | `tests/live.log` |
+| `impeccable detect --json` — 로컬 `index.html` (1440 대시보드·장부·시설·근거·호실 모달 + 390 대시보드·시설·장부) | **0건** | `tests/detect_local.py` |
+| `impeccable detect --json` — `intro.html` (1440 6상태 + 390 3상태) | **0건** | `tests/detect_intro.py` |
+| `impeccable detect --json` — PC 단독 HTML (`file://`, 1440 5상태 + 390 3상태) | **0건** | `tests/detect_standalone.py` |
+
+### 로컬 검사 범위 (`local_test.py` 250건)
+- 초기 KPI(입주율 83%·수납률 68%·미납 2·만기 2·민원 2건), 호실 카드 6장, 필터 카운트 5종
+- 건물 전환(산본 리버 원룸텔 72%·미납 2·만기 1), 호실 필터 5종(입주 5·공실 1·미납 2·만기임박 2)
+- 카톡 복사: 대시보드 월세·만기 문구, 장부 미납·만기 미리보기와 클립보드 문자열 **정확히 일치**
+- 수납 토글(68%→90%→68%), 새로고침 후 유지
+- 호실 CRUD(추가·중복/빈 이름 검증·공실 전환·수정·삭제 확인 모달), 건물 CRUD(추가·기본 점검 7항목 생성·수정·삭제)
+- 장부: 월 선택·지난달(전액 완납)·월 직접 변경·상태 변경(완납/부분납/미납)·부분납 50% 계산·미리보기 문구
+- CSV 다운로드: UTF-8 BOM, 헤더 14열, 데이터 6행, 파일명 `군포 하우스온 상가빌딩_장부_YYYY-MM.csv`
+- 시설: 민원 등록·상태 전이(접수→진행 중→완료→다시 열기)·삭제, 대시보드 KPI 반영
+- 예방점검: 클러스터 배너 4건(절감 240,000원·점검비 710,000원·58.9%), 개별 완료(D+30), 묶음 완료 후 배너 소멸·다음 예정일 +30/+180, 항목 추가·검증·삭제, 건물 2(3건 묶음) 전환
+- 근거 탭 DOI 3·GitHub 2 링크와 `target=_blank rel=noopener`, ISO 41001·MIT·localStorage 문구
+- 초기화(취소/확인), 반응형 1440/1024/768/390/320 모든 탭 **가로 넘침 0**, 터치 타깃 44px 이상, 콘솔 오류 0
+- PC 단독 HTML(`file://`): 네트워크 요청 0, manifest/SW/상대링크/애드센스 제거, 탭·납부·호실 추가·복사·CSV·민원·점검 묶음·건물 전환·새로고침 유지, 콘솔 오류 0
+
+### 라이브 검사 범위 (`live_test.py` 83건)
+- `https://hakmin0509.github.io/building-ops/` 200, manifest·sw(`building-ops-v1`)·아이콘 192/512/maskable/180, 소개 이미지 4장 200
+- 소개 페이지 광고 슬롯·스크립트 없음, 섹션 11개, 실제 라이브 스크린샷 4장
+- 허브 라이브: 카드 `data-building-ops="1"`, 전체 66·사업 11 칩 카운트 **자동 재계산**, 사업 필터 11개에 카드 노출·아이콘 로드·링크 정상
+- sitemap에 앱·소개 2개 URL
+- 라이브 Playwright: KPI·필터·복사·토글 후 새로고침 유지·장부·CSV BOM·미리보기 복사 일치·월 전환·민원 등록/전이/삭제·클러스터 4건 완료·건물 전환·근거 링크·초기화·1440/390/320 넘침 0·서비스 워커 등록·콘솔 오류 0
+- 소개 라이브: 이미지 4장 로드, CTA로 앱 이동, 390/320 넘침 0, 콘솔 오류 0
+
+### 라이브 스크린샷 (`assets/live/`)
+- `live-desktop-1440.png` — 라이브 대시보드 (1440×900)
+- `live-mobile-390.png` — 라이브 대시보드 모바일 (390×844)
+- `live-ledger-1440.png` — 라이브 수납·임대차 장부 전체
+- `live-facility-1440.png` — 라이브 시설 민원·예방점검 전체 (클러스터 배너 포함)
+- `live-facility-viewport-1440.png` — 라이브 시설 탭 첫 화면
+- `live-evidence-1440.png` — 라이브 근거·논문 탭
+- `live-intro-1440.png` · `live-intro-390.png` — 라이브 소개 페이지
+- `live-mobile-facility-390.png` — 라이브 시설 탭 모바일
+
+소개 페이지용 이미지(`assets/intro/shot-*.jpg`)도 모두 라이브 앱을 Playwright로 다시 열어 캡처한 화면입니다.
