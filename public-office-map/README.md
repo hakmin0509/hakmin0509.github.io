@@ -84,6 +84,7 @@ python3 tools/detect.py index|intro|standalone              # impeccable detect
 - 라이브 스크린샷(`assets/live/`): `live-desktop-1440.png`, `live-mobile-390.png`, `live-filter-1440.png` (+ `live-seoul-1440.png`, `live-case-1440.png`, `live-detail-1440.png`, `live-mobile-list-390.png`, `live-mobile-case-390.png`, `live-hub-card.png`, `live-intro-1440.png`, `live-intro-full-1440.png`, `live-intro-390.png`).
 - PC 단독 HTML: `/workspace/downloads/내주변_관공서_지도.html` (308,592 bytes, Leaflet·마커클러스터·내장 DB·CSS·JS 인라인).
 - 실시간 조회 실측(2026-12-28, 군포·산본 5km): 내장 51곳 + OSM 실시간 41곳 = 92곳(의왕시청·의왕우체국·안양 각 동 행정복지센터 등). 서울 시청·중구 5km 에서는 내장 + 실시간으로 100곳 이상.
+- 같은 날 저녁 Overpass 공개 서버가 429·504 로 몰리자, 앱은 15초 안에 "실시간 조회에 연결하지 못했습니다. 내장 목록만 보여 드립니다." 로 폴백하고 내장 목록(군포·산본 5km 51곳)을 그대로 보여 주는 것을 라이브에서 확인했다(그래서 라이브 재실행 스크린샷 일부는 실시간 결과 대신 이 폴백 문구를 보여 줄 수 있다. `assets/intro/shot-*.png` 는 실시간 41곳이 더해진 상태로 캡처).
 
 ## 참고
 
