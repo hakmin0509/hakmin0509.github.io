@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>전국 학원 · 독서실 · 스터디카페 지도 | 내 주변 학원가·독서실 찾기</title>
+<meta name="description" content="전국 주요 학원가의 입시·보습·국영수 학원, 예체능·어학·코딩 학원, 독서실, 24시간 스터디카페, 공공도서관 246곳을 지도에서 찾아보세요. 내 위치 주변은 OpenStreetMap 실시간 데이터로 함께 불러오고, 네이버지도·카카오맵 길찾기로 바로 이어집니다.">
+<meta name="theme-color" content="#312E81">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="index, follow">
+<meta name="google-adsense-account" content="ca-pub-8297080251593582">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8297080251593582" crossorigin="anonymous"></script>
+<meta property="og:type" content="website">
+<meta property="og:title" content="전국 학원 · 독서실 · 스터디카페 지도">
+<meta property="og:description" content="입시·보습·어학·예체능 학원, 독서실, 스터디카페, 공공도서관 246곳을 지도에서. 내 주변 실시간 탐색 + 네이버지도·카카오맵 길찾기.">
+<meta property="og:url" content="https://hakmin0509.github.io/academy-study-map/">
+<meta property="og:image" content="https://hakmin0509.github.io/academy-study-map/assets/intro/shot-map-1440.png">
+<meta property="og:locale" content="ko_KR">
+<link rel="canonical" href="https://hakmin0509.github.io/academy-study-map/">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23312E81'/%3E%3Cpath d='M32 11c-8 0-14 5.8-14 13.4C18 34 32 46 32 46s14-12 14-21.6C46 16.8 40 11 32 11z' fill='%23fff'/%3E%3Ccircle cx='32' cy='24.5' r='5.2' fill='%23059669'/%3E%3Crect x='22' y='49' width='20' height='4' rx='2' fill='%23059669'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  color-scheme: light;
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --surface-2: #F1F5F9;
+  --ink: #0F172A;
+  --ink-2: #334155;
+  --ink-3: #475569;
+  --line: #CBD5E1;
+  --line-2: #E2E8F0;
+  --indigo: #312E81;
+  --indigo-deep: #1E1B5E;
+  --indigo-tint: #EEF2FF;
+  --indigo-line: #C7D2FE;
+  --emerald: #059669;
+  --emerald-ink: #065F46;
+  --emerald-tint: #ECFDF5;
+  --emerald-line: #A7F3D0;
+  --orange-ink: #9A3412;
+  --orange-tint: #FFF7ED;
+  --orange-line: #FDBA74;
+  --sky-ink: #075985;
+  --sky-tint: #F0F9FF;
+  --sky-line: #7DD3FC;
+  --slate-ink: #334155;
+  --slate-tint: #F1F5F9;
+  --slate-line: #CBD5E1;
+  --c-exam: #312E81;
+  --c-arts: #EA580C;
+  --c-reading: #059669;
+  --c-studycafe: #0EA5E9;
+  --c-library: #475569;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --shadow-pop: 0 2px 6px rgba(15, 23, 42, .08), 0 18px 44px rgba(15, 23, 42, .18);
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-control: cubic-bezier(.4, 0, .2, 1);
+  --dur-press: 140ms;
+  --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR", sans-serif;
+}
+*, *::before, *::after{ box-sizing: border-box; }
+html{ -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body{ margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.55; overflow-wrap: break-word; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul{ margin: 0; }
+ul{ padding: 0; list-style: none; }
+a{ color: var(--indigo); text-underline-offset: 3px; }
+button{ font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+input{ font: inherit; }
+:focus-visible{ outline: 3px solid var(--emerald); outline-offset: 2px; }
+::selection{ background: #C7D2FE; color: var(--ink); }
+.sr-only{ position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+[hidden]{ display: none !important; }
+
+/* ── 레이아웃 ─────────────────────────────── */
+.app{
+  display: grid;
+  grid-template-columns: minmax(380px, 430px) minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas: "head map" "controls map" "list map";
+  height: 100dvh;
+  min-height: 480px;
+}
+.top{ grid-area: head; background: var(--indigo); color: #FFFFFF; padding: 14px 18px 12px; }
+.brand{ display: flex; align-items: center; gap: 11px; }
+.brand-mark{ flex: 0 0 auto; width: 38px; height: 38px; border-radius: 11px; background: rgba(255, 255, 255, .12); display: inline-flex; align-items: center; justify-content: center; }
+.brand-mark svg{ width: 26px; height: 26px; display: block; }
+.brand-text{ min-width: 0; flex: 1 1 auto; }
+.top h1{ font-size: clamp(17px, 1.35vw, 19px); font-weight: 800; letter-spacing: -.02em; line-height: 1.3; text-wrap: balance; word-break: keep-all; }
+.brand-sub{ margin-top: 2px; font-size: 13px; line-height: 1.4; color: #C7D2FE; }
+.intro-link{ flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 999px; background: rgba(255, 255, 255, .12); color: #FFFFFF; font-size: 13px; font-weight: 700; text-decoration: none; transition: background var(--dur-press) var(--ease-control); }
+.intro-link:active{ transform: scale(.97); }
+@media (hover: hover) and (pointer: fine){
+  .intro-link:hover{ background: rgba(255, 255, 255, .22); }
+}
+
+.controls{ grid-area: controls; background: var(--surface); border-bottom: 1px solid var(--line-2); border-right: 1px solid var(--line-2); padding: 12px 18px 12px; display: flex; flex-direction: column; gap: 10px; }
+.search-wrap{ position: relative; }
+.search-icon{ position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 19px; height: 19px; color: var(--ink-3); pointer-events: none; }
+#search{ width: 100%; height: 46px; padding: 0 14px 0 41px; font-size: 16px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; appearance: none; -webkit-appearance: none; }
+#search::placeholder{ color: #64748B; opacity: 1; }
+#search:focus{ border-color: var(--indigo); outline: 3px solid var(--indigo-line); outline-offset: 0; }
+#search::-webkit-search-cancel-button{ cursor: pointer; }
+
+.find-row{ display: flex; gap: 8px; align-items: stretch; }
+.btn-primary{
+  flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 46px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--indigo); color: #FFFFFF;
+  font-size: 15px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap;
+  transition: transform var(--dur-press) var(--ease-out), background var(--dur-press) var(--ease-control);
+}
+.btn-primary svg{ width: 18px; height: 18px; flex: 0 0 auto; }
+.btn-primary:active{ transform: scale(.97); background: var(--indigo-deep); }
+.btn-primary[disabled]{ opacity: .62; cursor: progress; }
+.seg{ flex: 0 0 auto; display: inline-flex; border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 2px; background: var(--surface-2); }
+.seg-btn{ min-width: 50px; min-height: 38px; padding: 0 9px; border: 0; border-radius: 9px; background: transparent; color: var(--ink-2); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; transition: background var(--dur-press) var(--ease-control), color var(--dur-press) var(--ease-control); }
+.seg-btn[aria-pressed="true"]{ background: var(--surface); color: var(--indigo); box-shadow: 0 1px 2px rgba(15, 23, 42, .12); }
+.seg-btn:active{ transform: scale(.97); }
+
+.chip-block{ display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.chip-cap{ font-size: 12px; font-weight: 700; color: var(--ink-3); letter-spacing: 0; }
+.chips{ display: flex; gap: 7px; overflow-x: auto; padding: 2px 18px 4px; margin: 0 -18px; scroll-padding-inline: 18px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.chips::-webkit-scrollbar{ display: none; }
+.chips.sub{ padding-top: 0; }
+.chip{
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink-2);
+  font-size: 13px; font-weight: 700; white-space: nowrap; user-select: none; -webkit-user-select: none;
+  transition: border-color var(--dur-press) var(--ease-control), background var(--dur-press) var(--ease-control), color var(--dur-press) var(--ease-control);
+}
+.chip:active{ transform: scale(.97); }
+.chip[aria-pressed="true"]{ background: var(--indigo-tint); border-color: var(--indigo); color: var(--indigo-deep); box-shadow: inset 0 0 0 1px var(--indigo); }
+.chip .dot{ flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: var(--dot, var(--indigo)); }
+.chip .n{ font-size: 12px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.chip[aria-pressed="true"] .n{ color: var(--indigo-deep); }
+.chip-open svg{ width: 15px; height: 15px; }
+.chip-open[aria-pressed="true"]{ background: var(--emerald-tint); border-color: var(--emerald); color: var(--emerald-ink); box-shadow: inset 0 0 0 1px var(--emerald); }
+.toggles{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.link-btn{ min-height: 38px; padding: 0 6px; border: 0; background: transparent; color: var(--indigo); font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.link-btn:active{ transform: scale(.97); }
+
+/* ── 지도 ─────────────────────────────────── */
+.map-wrap{ grid-area: map; position: relative; min-height: 0; background: #E2E8F0; }
+#map{ position: absolute; inset: 0; z-index: 1; font-family: var(--font); }
+.map-tag{ position: absolute; left: 12px; top: 12px; z-index: 450; padding: 6px 11px; border-radius: 999px; background: rgba(255, 255, 255, .94); color: var(--ink); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; box-shadow: 0 1px 3px rgba(15, 23, 42, .16); pointer-events: none; }
+.map-fallback{ position: absolute; inset: 0; z-index: 500; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 24px; text-align: center; background: #E2E8F0; color: var(--ink-2); }
+.map-fallback strong{ font-size: 16px; color: var(--ink); }
+.map-fallback span{ max-width: 34ch; font-size: 14px; }
+.leaflet-container{ background: #E2E8F0; }
+.leaflet-popup-content-wrapper{ border-radius: 14px; box-shadow: var(--shadow-pop); }
+.leaflet-popup-content{ margin: 14px 16px; font-family: var(--font); font-size: 14px; line-height: 1.5; color: var(--ink); }
+.pop{ display: flex; flex-direction: column; gap: 7px; min-width: 210px; max-width: 270px; }
+.pop-top{ display: flex; align-items: center; gap: 7px; }
+.pop-badge{ display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 800; }
+.pop h3{ font-size: 16px; font-weight: 800; line-height: 1.35; letter-spacing: -.01em; }
+.pop .pop-row{ display: flex; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.pop .pop-row svg{ flex: 0 0 auto; width: 14px; height: 14px; margin-top: 2px; color: var(--ink-3); }
+.pop .pop-links{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.pop .pop-links a{ display: inline-flex; align-items: center; min-height: 34px; padding: 0 10px; border-radius: 9px; font-size: 13px; font-weight: 700; text-decoration: none; }
+.pop-link-naver{ background: #03C75A; color: #FFFFFF; }
+.pop-link-kakao{ background: #FEE500; color: #3C1E1E; }
+.pop-link-tel{ background: var(--indigo-tint); color: var(--indigo-deep); }
+.pin{ background: transparent; border: 0; }
+.pin svg{ display: block; filter: drop-shadow(0 2px 2px rgba(15, 23, 42, .28)); }
+.pin.selected svg{ filter: drop-shadow(0 0 0 #0F172A) drop-shadow(0 3px 4px rgba(15, 23, 42, .35)); }
+.user-dot{ background: transparent; border: 0; }
+.user-dot span{ display: block; width: 18px; height: 18px; border-radius: 50%; background: #2563EB; border: 3px solid #FFFFFF; box-shadow: 0 0 0 5px rgba(37, 99, 235, .25), 0 1px 4px rgba(15, 23, 42, .3); }
+
+/* ── 목록 ─────────────────────────────────── */
+.list-wrap{ grid-area: list; min-height: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); border-right: 1px solid var(--line-2); padding: 12px 16px 20px; }
+.status-row{ display: flex; flex-direction: column; gap: 4px; padding: 2px 2px 10px; }
+.status{ font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.live-note{ font-size: 13px; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.live-note.err{ border-color: var(--orange-line); background: var(--orange-tint); color: var(--orange-ink); }
+.live-note .link-btn{ min-height: 30px; padding: 0 2px; }
+
+.list{ display: flex; flex-direction: column; gap: 8px; }
+.card{ background: var(--surface); border: 1px solid var(--line-2); border-radius: 14px; padding: 12px 14px 11px; display: flex; flex-direction: column; gap: 6px; transition: border-color var(--dur-press) var(--ease-control), box-shadow var(--dur-press) var(--ease-control); }
+.card.selected{ border-color: var(--indigo); box-shadow: inset 0 0 0 1px var(--indigo); }
+@media (hover: hover) and (pointer: fine){
+  .card:hover{ border-color: var(--indigo-line); }
+}
+.card-top{ display: flex; align-items: flex-start; gap: 8px; }
+.card-top-left{ min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 4px; }
+.badge{ align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 800; line-height: 1.5; background: var(--tint, var(--slate-tint)); color: var(--tint-ink, var(--slate-ink)); }
+.badge .dot{ width: 7px; height: 7px; border-radius: 50%; background: var(--dot, var(--slate)); }
+.card h3{ font-size: 16px; font-weight: 800; line-height: 1.35; letter-spacing: -.01em; text-wrap: pretty; word-break: keep-all; }
+.dist{ flex: 0 0 auto; font-size: 12px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; padding-top: 2px; white-space: nowrap; }
+.card-desc{ font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+.card-meta{ display: flex; flex-direction: column; gap: 3px; }
+.meta-row{ display: flex; align-items: flex-start; gap: 6px; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.meta-row svg{ flex: 0 0 auto; width: 14px; height: 14px; margin-top: 3px; color: var(--ink-3); }
+.meta-row a{ color: var(--indigo); font-weight: 700; text-decoration: none; }
+.meta-row .geo-tag{ flex: 0 0 auto; margin-left: 4px; padding: 0 6px; border-radius: 6px; background: var(--surface-2); color: var(--ink-3); font-size: 11px; font-weight: 700; line-height: 1.7; }
+.card-actions{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.act{ display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 38px; padding: 0 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink-2); font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: transform var(--dur-press) var(--ease-out), border-color var(--dur-press) var(--ease-control), background var(--dur-press) var(--ease-control); }
+.act svg{ width: 14px; height: 14px; flex: 0 0 auto; }
+.act:active{ transform: scale(.97); }
+.act-map{ border-color: var(--indigo-line); color: var(--indigo-deep); background: var(--indigo-tint); }
+.act-naver{ border-color: #86EFAC; color: #166534; }
+.act-kakao{ border-color: #FDE047; color: #713F12; }
+@media (hover: hover) and (pointer: fine){
+  .act:hover{ border-color: var(--indigo); background: var(--surface-2); }
+  .act-map:hover{ background: #E0E7FF; }
+}
+
+.empty{ display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 34px 18px; text-align: center; background: var(--surface); border: 1px dashed var(--line); border-radius: 14px; }
+.empty svg{ width: 34px; height: 34px; color: var(--ink-3); }
+.empty strong{ font-size: 16px; }
+.empty p{ font-size: 14px; color: var(--ink-2); max-width: 36ch; }
+
+.ad-slot{ margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line-2); display: flex; flex-direction: column; gap: 4px; }
+.ad-label{ font-size: 11px; font-weight: 700; color: var(--ink-3); }
+.ad-slot .adsbygoogle{ display: block; min-height: 0; }
+.foot{ margin-top: 12px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; line-height: 1.55; color: var(--ink-3); }
+.foot a{ color: var(--ink-2); }
+
+/* ── 반응형 ───────────────────────────────── */
+@media (max-width: 959px){
+  .app{
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 44dvh auto;
+    grid-template-areas: "head" "controls" "map" "list";
+    height: auto; min-height: 100dvh;
+  }
+  .controls{ border-right: 0; padding-bottom: 10px; }
+  .list-wrap{ overflow: visible; border-right: 0; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  .map-wrap{ min-height: 290px; border-bottom: 1px solid var(--line-2); }
+  .act{ min-height: 44px; }
+  .chip{ min-height: 40px; }
+  .seg-btn{ min-height: 40px; }
+}
+@media (max-width: 380px){
+  .top{ padding: 12px 14px 11px; }
+  .controls{ padding-left: 14px; padding-right: 14px; }
+  .chips{ padding-left: 14px; padding-right: 14px; margin-left: -14px; margin-right: -14px; }
+  .list-wrap{ padding-left: 12px; padding-right: 12px; }
+  .brand-sub{ font-size: 12px; }
+  .btn-primary{ font-size: 14px; padding: 0 10px; }
+  .seg-btn{ min-width: 44px; padding: 0 7px; }
+}
+@media (prefers-reduced-motion: reduce){
+  *{ scroll-behavior: auto !important; }
+  .btn-primary, .chip, .seg-btn, .act, .intro-link, .card{ transition-duration: 0.01ms; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5c-4.6 0-8 3.3-8 7.7 0 5.4 8 12.3 8 12.3s8-6.9 8-12.3c0-4.4-3.4-7.7-8-7.7z" fill="#FFFFFF"/><path d="M12.2 11.2c1.2-.9 2.5-1 3.8-.4 1.3-.6 2.6-.5 3.8.4v5.1c-1.2-.8-2.5-.9-3.8-.3-1.3-.6-2.6-.5-3.8.3v-5.1z" fill="#312E81"/><path d="M16 10.8v5.2" stroke="#FFFFFF" stroke-width="1.1"/><circle cx="16" cy="24.5" r="3.4" fill="#059669"/></svg>
+      </span>
+      <div class="brand-text">
+        <h1>전국 학원·독서실·스터디카페 지도</h1>
+        <p class="brand-sub" id="brandSub">전국 주요 학원가 내장 · 내 주변은 실시간으로</p>
+      </div>
+      <a class="intro-link" href="./intro.html">소개</a>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="검색과 필터">
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <label class="sr-only" for="search">학원·독서실·과목·지역 검색</label>
+      <input id="search" type="search" placeholder="학원·독서실·과목·지역 검색 (예: 수학, 대치동)" autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+
+    <div class="find-row">
+      <button type="button" class="btn-primary" id="nearBtn">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 10-14 0c0 4.9 7 11 7 11z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.6" stroke="currentColor" stroke-width="2"/></svg>
+        <span id="nearBtnLabel">내 위치 주변 찾기</span>
+      </button>
+      <div class="seg" role="group" aria-label="검색 반경">
+        <button type="button" class="seg-btn" data-radius="2000" aria-pressed="false">2km</button>
+        <button type="button" class="seg-btn" data-radius="5000" aria-pressed="true">5km</button>
+      </div>
+    </div>
+
+    <div class="chip-block">
+      <p class="chip-cap" id="regionCap">빠른 지역</p>
+      <div class="chips" role="group" aria-labelledby="regionCap" id="regionChips"></div>
+      <div class="chips sub" role="group" aria-label="세부 지역" id="subChips" hidden></div>
+    </div>
+
+    <div class="chip-block">
+      <p class="chip-cap" id="catCap">공간 종류</p>
+      <div class="chips" role="group" aria-labelledby="catCap" id="catChips"></div>
+    </div>
+
+    <div class="toggles">
+      <button type="button" class="chip chip-open" id="openNowBtn" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        지금 열려있는 곳
+      </button>
+      <button type="button" class="link-btn" id="resetBtn" hidden>필터 초기화</button>
+    </div>
+  </section>
+
+  <section class="map-wrap" id="mapWrap" aria-label="지도">
+    <div id="map" role="application" aria-label="학원·독서실·스터디카페 지도"></div>
+    <div class="map-tag" id="mapTag" aria-hidden="true"></div>
+    <div class="map-fallback" id="mapFallback" hidden>
+      <strong>지도를 불러오지 못했습니다</strong>
+      <span>오프라인이거나 지도 스크립트가 차단되어 지도 핀을 표시할 수 없습니다. 아래 목록은 그대로 볼 수 있습니다.</span>
+    </div>
+  </section>
+
+  <section class="list-wrap" id="listWrap" aria-label="검색 결과 목록">
+    <div class="status-row">
+      <p class="status" id="status" role="status" aria-live="polite">불러오는 중…</p>
+      <p class="live-note" id="liveNote" hidden></p>
+    </div>
+
+    <ul class="list" id="placeList"></ul>
+
+    <div class="empty" id="empty" hidden>
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.5 11h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <strong>이 조건에 맞는 곳이 없습니다</strong>
+      <p>검색어를 줄이거나 공간 종류·지역 필터를 풀어 보세요.</p>
+      <button type="button" class="act act-map" id="emptyReset">필터 초기화</button>
+    </div>
+
+    <aside class="ad-slot" id="adSlot" aria-label="광고">
+      <span class="ad-label">광고</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-8297080251593582" data-ad-slot="auto" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+
+    <footer class="foot">
+      <p>기본 데이터는 OpenStreetMap 기여자(ODbL)와 각 시설의 공개 정보를 정리했습니다. 운영시간·전화·휴무는 바뀔 수 있으니 방문 전에 확인하세요. 지도 타일 © OpenStreetMap 기여자.</p>
+      <p class="credits">참고한 오픈소스: <a href="https://github.com/newclear2222-idea/ACADEMY-search" target="_blank" rel="noopener">ACADEMY-search</a> · <a href="https://github.com/keewon/pins_on_the_map" target="_blank" rel="noopener">pins_on_the_map</a></p>
+    </footer>
+  </section>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+window.__PLACES__ = [{"id":"gunpo-studycafe-0","name":"카공족 산본역점","cat":"studycafe","region":"gunpo","addr":"경기 군포시 산본로323번길 26-6 백두빌딩 4층","lat":37.358824,"lng":126.931274,"phone":"","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","스터디룸","프린터","사물함","커피 무료"],"desc":"산본역 3번 출구 도보권, 24시간 무인 스터디카페. 24시간권 5,900원·복사·스캔 무료.","src":"web","geo":"exact"},{"id":"gunpo-studycafe-1","name":"카공족온","cat":"studycafe","region":"gunpo","addr":"경기 군포시 산본로323번길 24 4층","lat":37.35868,"lng":126.931382,"phone":"","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","스터디룸","프린터"],"desc":"카공족 산본역 인근 24시간 스터디카페. 1층 삼통치킨 건물 4층.","src":"web","geo":"exact"},{"id":"gunpo-studycafe-2","name":"스터디카페 콤마","cat":"studycafe","region":"gunpo","addr":"경기 군포시 산본로323번길 13 603호","lat":37.358869,"lng":126.932701,"phone":"","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","고등학생 이상","스터디룸"],"desc":"산본역 3번출구(신진약국) 건물 6층. 24시간 이용권 5,900원, 고등학생부터 이용.","src":"web","geo":"exact"},{"id":"gunpo-studycafe-3","name":"타임유스터디카페 산본역점","cat":"studycafe","region":"gunpo","addr":"경기 군포시 산본로323번길 26-22 성훈빌딩 6층","lat":37.359403,"lng":126.930777,"phone":"010-7700-8293","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","주차","스터디룸","사물함"],"desc":"산본역점 85평, 24시간 연중무휴. 파티션·오픈·집중 데스크와 사물함.","src":"web","geo":"exact"},{"id":"gunpo-reading-4","name":"타임유스터디독서실 산본학원가점","cat":"reading","region":"gunpo","addr":"경기 군포시 산본로386번길 5-7 신호프라자 4층","lat":37.365088,"lng":126.930174,"phone":"010-5330-1066","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","관리형","주차"],"desc":"산본 학원가 신호프라자 4층, 93평 규모의 24시간 독서실·스터디 공간.","src":"web","geo":"exact"},{"id":"gunpo-studycafe-5","name":"시스스터디카페 산본센터","cat":"studycafe","region":"gunpo","addr":"경기 군포시 산본로323번길 20-25 7층","lat":37.359664,"lng":126.930885,"phone":"0507-1334-3914","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","1인실","칸막이석","스타벅스 원두"],"desc":"산본역 중심상가의 집중형 스터디카페. 1인실·소파석·칸막이석·오픈석, 스타벅스 원두 무료.","src":"web","geo":"exact"},{"id":"gunpo-studycafe-6","name":"초월스터디카페 산본점","cat":"studycafe","region":"gunpo","addr":"경기 군포시 광정로 60 우주타운빌딩 601·602호","lat":37.358635,"lng":126.930635,"phone":"010-9755-5244","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","스터디룸","사물함","연중무휴"],"desc":"산본역 3번 출구 도보 5분, 24시간 연중무휴. 당일권 2시간 3,000원·4시간 5,000원, 중학생 출입 제한.","src":"web","geo":"exact"},{"id":"gunpo-studycafe-7","name":"멘토즈스터디카페 산본점","cat":"studycafe","region":"gunpo","addr":"경기 군포시 광정로 80 7층 701호","lat":37.360296,"lng":126.929585,"phone":"","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","주차"],"desc":"광정로 신원타워 7층, 매일 24시간 운영하는 스터디카페.","src":"web","geo":"exact"},{"id":"gunpo-studycafe-8","name":"디딤스터디카페워크라운지 산본점","cat":"studycafe","region":"gunpo","addr":"경기 군포시 번영로 497 5층","lat":37.358057,"lng":126.93226,"phone":"","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","커피 무료","노트북석"],"desc":"번영로 5층, 24시간 운영. 24시간권 6,900원·원두커피 무제한, 고등학생 이상.","src":"web","geo":"exact"},{"id":"gunpo-studycafe-9","name":"공본스터디카페 산본학원가센터","cat":"studycafe","region":"gunpo","addr":"경기 군포시 산본로386번길 5-1 2층 202호","lat":37.364883,"lng":126.930319,"phone":"","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","주차"],"desc":"산본 학원가 안쪽 2층, 24시간 스터디카페.","src":"web","geo":"exact"},{"id":"gunpo-studycafe-10","name":"웨일스터디카페","cat":"studycafe","region":"gunpo","addr":"경기 군포시 산본로323번길 23 8층","lat":37.358454,"lng":126.931567,"phone":"","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","사물함"],"desc":"산본역 도보권 8층, 24시간 운영. 사물함 4주 8,000원.","src":"web","geo":"exact"},{"id":"gunpo-studycafe-11","name":"위 스터디룸&카페 산본점","cat":"studycafe","region":"gunpo","addr":"경기 군포시 광정로 58 7층 701호","lat":37.35851,"lng":126.930985,"phone":"","hours":"08:00-02:00","hoursText":"매일 08:00~02:00","tags":["스터디룸","심야"],"desc":"2~4인 스터룸·6~10인 세미나룸이 있는 스터디카페. 매일 08:00~02:00.","src":"web","geo":"exact"},{"id":"gunpo-reading-12","name":"베리타스 독서실","cat":"reading","region":"gunpo","addr":"경기 군포시 산본로 329 경원빌딩 9층","lat":37.360019,"lng":126.933081,"phone":"","hours":"08:00-01:00","hoursText":"매일 08:00~01:00","tags":["독서실","주차","관리형"],"desc":"산본로 경원빌딩 9층 독서실. 평일·토요일 08:00~01:00, 일요일 08:00~24:00.","src":"web","geo":"exact"},{"id":"gunpo-reading-13","name":"스터디플러스독서실","cat":"reading","region":"gunpo","addr":"경기 군포시 광정로 78 4층","lat":37.360009,"lng":126.929778,"phone":"","hours":"08:00-02:00","hoursText":"매일 08:00~02:00","tags":["독서실","심야"],"desc":"광정로 78 4층 독서실. 매일 08:00~02:00, 예약 가능.","src":"web","geo":"exact"},{"id":"gunpo-reading-14","name":"스터디캡슐독서실 산본센터","cat":"reading","region":"gunpo","addr":"경기 군포시 산본로323번길 27 성원빌딩 3층","lat":37.35819,"lng":126.931335,"phone":"","hours":"08:00-02:00","hoursText":"매일 08:00~02:00","tags":["독서실","주차","심야"],"desc":"성원빌딩 3층 독서실. 매일 08:00~02:00, 추석·설 연휴 정상 운영.","src":"web","geo":"exact"},{"id":"gunpo-reading-15","name":"자기주도파이터클럽 산본점","cat":"reading","region":"gunpo","addr":"경기 군포시 산본로323번길 27 2층 201호","lat":37.35819,"lng":126.931335,"phone":"","hours":"08:00-24:00","hoursText":"매일 08:00~24:00","tags":["독서실","자기주도"],"desc":"성원빌딩 2층 독서실. 매일 08:00~24:00.","src":"web","geo":"exact"},{"id":"gunpo-studycafe-16","name":"랭스터디카페 산본점","cat":"studycafe","region":"gunpo","addr":"경기 군포시 산본로323번길 16-31 6층","lat":37.360105,"lng":126.931029,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["스터디카페","스터디룸"],"desc":"산본역 6층 스터디카페. 요금제가 세분화되어 있고 리뷰 평점이 높은 곳.","src":"web","geo":"exact"},{"id":"gunpo-arts-17","name":"힘코딩","cat":"arts","region":"gunpo","addr":"","lat":37.3603,"lng":126.92964,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["코딩","SW"],"desc":"산본역 인근 코딩·소프트웨어 학원.","src":"osm","geo":"exact"},{"id":"gunpo-studycafe-18","name":"더킹스터디카페","cat":"studycafe","region":"gunpo","addr":"","lat":37.34692,"lng":126.9561,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["스터디카페"],"desc":"산본 남쪽 금정 방면 스터디카페.","src":"osm","geo":"exact"},{"id":"gunpo-studycafe-19","name":"올탑스터디카페","cat":"studycafe","region":"gunpo","addr":"","lat":37.34843,"lng":126.95526,"phone":"","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간"],"desc":"산본 남쪽 24시간 운영 스터디카페.","src":"osm","geo":"exact"},{"id":"gunpo-arts-20","name":"홍익입시미술학원","cat":"arts","region":"gunpo","addr":"","lat":37.34725,"lng":126.95591,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["미술","입시미술"],"desc":"산본 남쪽 입시 미술 학원.","src":"osm","geo":"exact"},{"id":"gunpo-arts-21","name":"킹스어학원","cat":"arts","region":"gunpo","addr":"","lat":37.34754,"lng":126.95582,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["어학","영어"],"desc":"산본 남쪽 어학원.","src":"osm","geo":"exact"},{"id":"gunpo-arts-22","name":"코뮌영어학원","cat":"arts","region":"gunpo","addr":"","lat":37.3463,"lng":126.95617,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["영어"],"desc":"산본 남쪽 영어 학원.","src":"osm","geo":"exact"},{"id":"gunpo-arts-23","name":"예음피아노학원","cat":"arts","region":"gunpo","addr":"","lat":37.34618,"lng":126.95615,"phone":"","hours":"13:00-19:00","hoursText":"매일 13:00~19:00","tags":["피아노","음악"],"desc":"산본 남쪽 피아노 학원. 평일 13:00~19:00.","src":"osm","geo":"exact"},{"id":"gunpo-exam-24","name":"솔루션학원","cat":"exam","region":"gunpo","addr":"","lat":37.34758,"lng":126.95592,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["보습"],"desc":"산본 남쪽 보습 학원.","src":"osm","geo":"exact"},{"id":"gunpo-exam-25","name":"멘토학원","cat":"exam","region":"gunpo","addr":"","lat":37.3478,"lng":126.95562,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["보습"],"desc":"산본 남쪽 보습 학원.","src":"osm","geo":"exact"},{"id":"gunpo-exam-26","name":"솔리드학원","cat":"exam","region":"gunpo","addr":"","lat":37.34621,"lng":126.95618,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["보습"],"desc":"산본 남쪽 보습 학원.","src":"osm","geo":"exact"},{"id":"gunpo-exam-27","name":"채움학원","cat":"exam","region":"gunpo","addr":"","lat":37.3463,"lng":126.9561,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["보습"],"desc":"산본 남쪽 보습 학원.","src":"osm","geo":"exact"},{"id":"gunpo-exam-28","name":"윤덕호수학학원","cat":"exam","region":"gunpo","addr":"","lat":37.34624,"lng":126.9561,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["수학"],"desc":"산본 남쪽 수학 학원.","src":"osm","geo":"exact"},{"id":"gunpo-exam-29","name":"아소비학원","cat":"exam","region":"gunpo","addr":"","lat":37.34633,"lng":126.95618,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["보습","초등"],"desc":"산본 남쪽 초등 보습 학원.","src":"osm","geo":"exact"},{"id":"gunpo-exam-30","name":"이혜민영수독해력학원","cat":"exam","region":"gunpo","addr":"","lat":37.3463,"lng":126.95626,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["영어","수학","독해"],"desc":"산본 남쪽 영어·수학·독해 학원.","src":"osm","geo":"exact"},{"id":"gunpo-exam-31","name":"상승에듀","cat":"exam","region":"gunpo","addr":"","lat":37.34628,"lng":126.95636,"phone":"","hours":"10:00-22:00","hoursText":"매일 10:00~22:00","tags":["보습"],"desc":"산본 남쪽 보습 학원. 평일 10:00~22:00.","src":"osm","geo":"exact"},{"id":"gunpo-exam-32","name":"이지아이엠 영수학원","cat":"exam","region":"gunpo","addr":"","lat":37.37577,"lng":126.95678,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["영어","수학"],"desc":"산본·금정 사이 영어·수학 학원.","src":"osm","geo":"exact"},{"id":"gunpo-arts-33","name":"더 베스트 잉글리쉬 학원","cat":"arts","region":"gunpo","addr":"","lat":37.38274,"lng":126.93105,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["영어"],"desc":"군포·안양 경계 영어 학원.","src":"osm","geo":"exact"},{"id":"gunpo-arts-34","name":"잠수함속토끼미술학원","cat":"arts","region":"gunpo","addr":"","lat":37.3824,"lng":126.96013,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["미술"],"desc":"평촌 학원가 미술 학원.","src":"osm","geo":"exact"},{"id":"gunpo-exam-35","name":"평촌청솔학원","cat":"exam","region":"gunpo","addr":"경기 안양시 동안구 평촌대로 121 문원빌딩","lat":37.382881,"lng":126.959737,"phone":"031-383-9001","hours":"","hoursText":"운영시간 확인 필요","tags":["재수종합","입시","국영수"],"desc":"평촌 학원가 대표 재수종합·입시 학원. 문원빌딩 본관과 지지평촌빌딩 5층 별관.","src":"web","geo":"exact"},{"id":"gunpo-exam-36","name":"깊은생각 평촌학원","cat":"exam","region":"gunpo","addr":"경기 안양시 동안구 평촌대로 118 301호","lat":37.383137,"lng":126.960878,"phone":"031-385-3132","hours":"","hoursText":"운영시간 확인 필요","tags":["수학","중등","심화"],"desc":"평촌대로 118, 중등 심화 수학 중심 학원.","src":"web","geo":"exact"},{"id":"gunpo-exam-37","name":"CMS 평촌영재교육센터","cat":"exam","region":"gunpo","addr":"경기 안양시 동안구 평촌대로 136 신세기타운 5층","lat":37.384539,"lng":126.960036,"phone":"031-476-1288","hours":"12:00-21:30","hoursText":"매일 12:00~21:30","tags":["영재","수학","과학"],"desc":"평촌대로 신세기타운 5층, 영재·사고력 수학·과학 센터. 12:00~21:30.","src":"web","geo":"exact"},{"id":"gunpo-studycafe-38","name":"카공족올데이 범계역점","cat":"studycafe","region":"gunpo","addr":"경기 안양시 동안구 평촌대로223번길 11 성우프라자 4층 405호","lat":37.391,"lng":126.954992,"phone":"","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","범계역","종일권","커피 무료"],"desc":"범계역 4번 출구 도보 3분, 24시간 무인 스터디카페. 종일권 6,000원·커피 무한 제공.","src":"web","geo":"exact"},{"id":"gunpo-studycafe-39","name":"천일문스터디카페 평촌점","cat":"studycafe","region":"gunpo","addr":"경기 안양시 동안구 평촌대로 141","lat":37.384593,"lng":126.958789,"phone":"","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","관리형","1인실","스터디룸"],"desc":"평촌대로 141, 24시간 관리형 스터디카페. 일일 종일권 12,000원·1인실·무료음료.","src":"web","geo":"exact"},{"id":"gunpo-studycafe-40","name":"가치스터디카페","cat":"studycafe","region":"gunpo","addr":"경기 안양시 동안구 평촌대로 127","lat":37.383261,"lng":126.959527,"phone":"","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","1인실","주차"],"desc":"평촌대로 127, 24시간 스터디카페. 일일 종일권 11,000원·2시간 4,000원.","src":"web","geo":"exact"},{"id":"gunpo-studycafe-41","name":"마인드풀스터디카페 범계점","cat":"studycafe","region":"gunpo","addr":"경기 안양시 동안구 평촌대로217번길 25 동화프라자 6층 601호","lat":37.390434,"lng":126.954454,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["범계역","스터디카페"],"desc":"범계역 도보 5분, 동화프라자 6층 스터디카페.","src":"web","geo":"exact"},{"id":"gunpo-studycafe-42","name":"시스스터디카페 평촌호계점","cat":"studycafe","region":"gunpo","addr":"경기 안양시 동안구 경수대로 596","lat":37.375784,"lng":126.956869,"phone":"","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","1인실"],"desc":"경수대로 596, 24시간 스터디카페. 일일 종일권 11,500원.","src":"web","geo":"exact"},{"id":"gunpo-library-43","name":"군포시 산본도서관","cat":"library","region":"gunpo","addr":"","lat":37.36157,"lng":126.92868,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","산본"],"desc":"군포시 산본동 공공도서관.","src":"osm","geo":"exact"},{"id":"gunpo-library-44","name":"군포시 중앙도서관","cat":"library","region":"gunpo","addr":"","lat":37.35538,"lng":126.91579,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","군포"],"desc":"군포시 중앙도서관.","src":"osm","geo":"exact"},{"id":"gunpo-library-45","name":"당동도서관","cat":"library","region":"gunpo","addr":"","lat":37.35369,"lng":126.94516,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","당동"],"desc":"군포 당동 권역 도서관.","src":"osm","geo":"exact"},{"id":"gunpo-library-46","name":"당정문화도서관","cat":"library","region":"gunpo","addr":"","lat":37.34719,"lng":126.95479,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","당정"],"desc":"군포 당정동 문화도서관.","src":"osm","geo":"exact"},{"id":"gunpo-library-47","name":"군포 책마을","cat":"library","region":"gunpo","addr":"","lat":37.35858,"lng":126.91904,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["도서관","군포"],"desc":"군포시 산본동 책마을.","src":"osm","geo":"exact"},{"id":"gunpo-library-48","name":"평촌도서관","cat":"library","region":"gunpo","addr":"","lat":37.39601,"lng":126.95774,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","평촌"],"desc":"안양시 동안구 평촌도서관.","src":"osm","geo":"exact"},{"id":"gunpo-library-49","name":"안양시립 호계도서관","cat":"library","region":"gunpo","addr":"","lat":37.38305,"lng":126.95055,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","호계"],"desc":"안양시립 호계도서관 본관·별관.","src":"osm","geo":"exact"},{"id":"gunpo-library-50","name":"안양어린이도서관","cat":"library","region":"gunpo","addr":"","lat":37.38499,"lng":126.95463,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["어린이도서관","안양"],"desc":"안양시 어린이도서관.","src":"osm","geo":"exact"},{"id":"gunpo-library-51","name":"비산도서관","cat":"library","region":"gunpo","addr":"","lat":37.39922,"lng":126.9377,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","비산"],"desc":"안양시 동안구 비산도서관.","src":"osm","geo":"exact"},{"id":"gunpo-library-52","name":"삼덕도서관","cat":"library","region":"gunpo","addr":"","lat":37.39639,"lng":126.91543,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","삼덕"],"desc":"안양시 만안구 삼덕도서관.","src":"osm","geo":"exact"},{"id":"gunpo-library-53","name":"안양시립 관양도서관","cat":"library","region":"gunpo","addr":"","lat":37.41094,"lng":126.96806,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","관양"],"desc":"안양시 동안구 관양도서관.","src":"osm","geo":"exact"},{"id":"gunpo-library-54","name":"의왕시중앙도서관 책마루","cat":"library","region":"gunpo","addr":"","lat":37.34226,"lng":126.96948,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","의왕"],"desc":"의왕시 중앙도서관 책마루.","src":"osm","geo":"exact"},{"id":"gunpo-library-55","name":"과천시 정보과학도서관","cat":"library","region":"gunpo","addr":"","lat":37.41874,"lng":126.98967,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","과천"],"desc":"과천시 정보과학도서관.","src":"osm","geo":"exact"},{"id":"bundang-studycafe-56","name":"커피랑도서관 분당수내역점","cat":"studycafe","region":"bundang","addr":"경기 성남시 분당구 황새울로214번길 8 3층 302호","lat":37.377949,"lng":127.112861,"phone":"","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","수내역","관리형","1인실"],"desc":"수내역 인근 24시간 관리형 스터디카페. 종일권 12,000원·1인실·무료음료.","src":"web","geo":"centerline"},{"id":"bundang-studycafe-57","name":"토즈스터디센터 분당수내2센터","cat":"studycafe","region":"bundang","addr":"경기 성남시 분당구 돌마로 361","lat":37.369761,"lng":127.123563,"phone":"","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","1인실","노트북석"],"desc":"돌마로 361, 24시간 스터디카페. 종일권 13,000원·2시간 4,000원.","src":"web","geo":"approx"},{"id":"bundang-studycafe-58","name":"랭스터디카페 서현점","cat":"studycafe","region":"bundang","addr":"경기 성남시 분당구 분당로53번길 19 3층","lat":37.384465,"lng":127.122131,"phone":"","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","스터디룸","주차"],"desc":"서현역 인근 3층, 24시간 스터디카페. 1시간권 2,500원.","src":"web","geo":"exact"},{"id":"bundang-studycafe-59","name":"예스터디카페 서현역점","cat":"studycafe","region":"bundang","addr":"경기 성남시 분당구 분당로53번길 15","lat":37.384357,"lng":127.121983,"phone":"","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","서현역","1인실"],"desc":"서현역 도보권 24시간 스터디카페. 종일권 11,000원·2시간 3,500원.","src":"web","geo":"exact"},{"id":"bundang-studycafe-60","name":"타임유 분당정자점","cat":"studycafe","region":"bundang","addr":"경기 성남시 분당구 내정로17번길 4-7 환호빌딩 2층","lat":37.362325,"lng":127.114078,"phone":"010-4095-6751","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","정자역","싱글룸"],"desc":"정자동 환호빌딩 2층, 24시간 연중무휴. 파티션·포커스룸·사물함.","src":"web","geo":"exact"},{"id":"bundang-studycafe-61","name":"커피랑도서관 정자역점","cat":"studycafe","region":"bundang","addr":"경기 성남시 분당구 정자로 13 월드비터 4층 417·418호","lat":37.36367,"lng":127.10624,"phone":"0507-1494-1197","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","정자역","스터디룸","주차"],"desc":"정자역 3번 출구 도보 5분, 24시간 스터디카페. 2시간 5,000원·10인 스터디룸.","src":"web","geo":"exact"},{"id":"bundang-studycafe-62","name":"블루문스터디카페 수내점","cat":"studycafe","region":"bundang","addr":"경기 성남시 분당구 수내동 88-5 301호","lat":37.366795,"lng":127.127311,"phone":"031-712-5530","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","수내역"],"desc":"수내동 88-5 301호, 24시간 스터디카페.","src":"web","geo":"exact"},{"id":"bundang-studycafe-63","name":"어나덜미스터디카페","cat":"studycafe","region":"bundang","addr":"","lat":37.32267,"lng":127.09446,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["스터디카페","수지"],"desc":"수지구 풍덕천동 권역 스터디카페.","src":"osm","geo":"exact"},{"id":"bundang-reading-64","name":"유베이스관리형독서실 서현점","cat":"reading","region":"bundang","addr":"경기 성남시 분당구 돌마로 481 313·314·315호","lat":37.369988,"lng":127.123664,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["관리형","독서실","주차"],"desc":"돌마로 481, 관리형 독서실. 주차 가능.","src":"web","geo":"loose"},{"id":"bundang-arts-65","name":"최선어학원 분당캠퍼스","cat":"arts","region":"bundang","addr":"","lat":37.37777,"lng":127.11379,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["영어","어학원"],"desc":"수내동 최선어학원 분당캠퍼스.","src":"osm","geo":"exact"},{"id":"bundang-exam-66","name":"수학의 아침 수내캠퍼스","cat":"exam","region":"bundang","addr":"","lat":37.37657,"lng":127.11298,"phone":"031-607-3400","hours":"","hoursText":"운영시간 확인 필요","tags":["수학"],"desc":"수내역 인근 수학 전문 학원.","src":"osm","geo":"exact"},{"id":"bundang-exam-67","name":"입실론 수학전문학원","cat":"exam","region":"bundang","addr":"","lat":37.37773,"lng":127.13291,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["수학"],"desc":"서현동 수학 전문 학원.","src":"osm","geo":"exact"},{"id":"bundang-arts-68","name":"에이블 어학원","cat":"arts","region":"bundang","addr":"","lat":37.37765,"lng":127.13278,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["어학","영어"],"desc":"서현동 어학원.","src":"osm","geo":"exact"},{"id":"bundang-arts-69","name":"신이화피아노학원","cat":"arts","region":"bundang","addr":"","lat":37.34908,"lng":127.1156,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["피아노","음악"],"desc":"수내동 피아노 학원.","src":"osm","geo":"exact"},{"id":"bundang-exam-70","name":"분당청솔학원","cat":"exam","region":"bundang","addr":"","lat":37.39943,"lng":127.12667,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["재수","입시"],"desc":"분당 정자·이매 권역 입시·재수 학원.","src":"osm","geo":"exact"},{"id":"bundang-arts-71","name":"정상어학원 이매캠퍼스","cat":"arts","region":"bundang","addr":"","lat":37.40516,"lng":127.12601,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["영어","어학원"],"desc":"이매동 정상어학원 캠퍼스.","src":"osm","geo":"exact"},{"id":"bundang-exam-72","name":"루트 수학학원","cat":"exam","region":"bundang","addr":"","lat":37.40515,"lng":127.12624,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["수학"],"desc":"이매동 수학 학원.","src":"osm","geo":"exact"},{"id":"bundang-arts-73","name":"폴리어학원 분당캠퍼스","cat":"arts","region":"bundang","addr":"","lat":37.36726,"lng":127.10769,"phone":"031-715-2367","hours":"","hoursText":"운영시간 확인 필요","tags":["영어","어학원","정자역"],"desc":"정자동 폴리어학원 분당캠퍼스.","src":"web","geo":"exact"},{"id":"bundang-arts-74","name":"토스정자어학원","cat":"arts","region":"bundang","addr":"","lat":37.36481,"lng":127.10768,"phone":"031-713-5218","hours":"","hoursText":"운영시간 확인 필요","tags":["영어","어학원","정자동"],"desc":"정자동 어학원.","src":"web","geo":"exact"},{"id":"bundang-arts-75","name":"어라운즈아카데미어학원","cat":"arts","region":"bundang","addr":"","lat":37.36813,"lng":127.1063,"phone":"031-8039-6454","hours":"","hoursText":"운영시간 확인 필요","tags":["영어","어학원","정자동"],"desc":"정자동 젤존타워 어학원.","src":"web","geo":"exact"},{"id":"bundang-arts-76","name":"아발론랭콘수내캠퍼스","cat":"arts","region":"bundang","addr":"","lat":37.37408,"lng":127.11947,"phone":"031-716-1323","hours":"","hoursText":"운영시간 확인 필요","tags":["영어","어학원","수내동"],"desc":"수내동 아발론랭콘 캠퍼스.","src":"web","geo":"exact"},{"id":"bundang-arts-77","name":"바우하우스미술학원 정자캠퍼스","cat":"arts","region":"bundang","addr":"","lat":37.36878,"lng":127.10749,"phone":"031-718-4177","hours":"","hoursText":"운영시간 확인 필요","tags":["미술"],"desc":"정자동 미술 학원.","src":"web","geo":"exact"},{"id":"bundang-arts-78","name":"AMJ 어학원","cat":"arts","region":"bundang","addr":"","lat":37.36754,"lng":127.10775,"phone":"031-719-0959","hours":"","hoursText":"운영시간 확인 필요","tags":["영어","어학원"],"desc":"정자동 어학원.","src":"web","geo":"exact"},{"id":"bundang-arts-79","name":"MI어학원 분당캠퍼스","cat":"arts","region":"bundang","addr":"","lat":37.37081,"lng":127.10747,"phone":"031-605-2400","hours":"","hoursText":"운영시간 확인 필요","tags":["영어","어학원"],"desc":"정자동 MI어학원 분당캠퍼스.","src":"web","geo":"exact"},{"id":"bundang-arts-80","name":"제이리어학원","cat":"arts","region":"bundang","addr":"","lat":37.36049,"lng":127.10502,"phone":"031-713-9405","hours":"","hoursText":"운영시간 확인 필요","tags":["영어","어학원"],"desc":"정자동 더샵스타파크 어학원.","src":"web","geo":"exact"},{"id":"bundang-exam-81","name":"진격학원","cat":"exam","region":"bundang","addr":"","lat":37.36616,"lng":127.10644,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["보습","정자동"],"desc":"정자동 보습 학원.","src":"web","geo":"exact"},{"id":"bundang-exam-82","name":"올가교육 분당고등국어학원","cat":"exam","region":"bundang","addr":"","lat":37.37945,"lng":127.11628,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["국어"],"desc":"수내동 고등 국어 학원.","src":"web","geo":"exact"},{"id":"bundang-arts-83","name":"마치모어 어학원","cat":"arts","region":"bundang","addr":"","lat":37.37329,"lng":127.12012,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["어학","영어"],"desc":"수내동 어학원.","src":"osm","geo":"exact"},{"id":"bundang-arts-84","name":"DEC 동아어학원","cat":"arts","region":"bundang","addr":"","lat":37.32295,"lng":127.07956,"phone":"031-265-0583","hours":"","hoursText":"운영시간 확인 필요","tags":["어학","영어","수지"],"desc":"수지구 동아어학원.","src":"osm","geo":"exact"},{"id":"bundang-exam-85","name":"더쎈수학 교습소","cat":"exam","region":"bundang","addr":"","lat":37.33294,"lng":127.11104,"phone":"","hours":"14:00-20:00","hoursText":"매일 14:00~20:00","tags":["수학"],"desc":"죽전 권역 수학 교습소. 평일 14:00~20:00.","src":"osm","geo":"exact"},{"id":"bundang-library-86","name":"수내도서관","cat":"library","region":"bundang","addr":"","lat":37.3675,"lng":127.12894,"phone":"","hours":"07:00-23:00","hoursText":"매일 07:00~23:00","tags":["공공도서관","수내"],"desc":"수내역 인근 공공도서관. 매일 07:00~23:00.","src":"osm","geo":"exact"},{"id":"bundang-library-87","name":"분당도서관","cat":"library","region":"bundang","addr":"","lat":37.35812,"lng":127.11656,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","분당"],"desc":"성남시 분당도서관(계원예고 인근).","src":"osm","geo":"exact"},{"id":"bundang-library-88","name":"구미도서관","cat":"library","region":"bundang","addr":"","lat":37.34546,"lng":127.10776,"phone":"031-729-4700","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","구미"],"desc":"성남시 구미도서관.","src":"osm","geo":"exact"},{"id":"bundang-library-89","name":"판교도서관","cat":"library","region":"bundang","addr":"","lat":37.39199,"lng":127.09057,"phone":"031-729-4900","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","판교"],"desc":"성남시 판교도서관.","src":"osm","geo":"exact"},{"id":"bundang-library-90","name":"성남시 중앙도서관","cat":"library","region":"bundang","addr":"","lat":37.40425,"lng":127.13487,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","성남"],"desc":"성남시 중앙도서관.","src":"osm","geo":"exact"},{"id":"bundang-library-91","name":"수지도서관","cat":"library","region":"bundang","addr":"","lat":37.3202,"lng":127.09457,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","수지"],"desc":"용인시 수지도서관.","src":"osm","geo":"exact"},{"id":"bundang-library-92","name":"서현도서관","cat":"library","region":"bundang","addr":"","lat":37.3835,"lng":127.13248,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","서현"],"desc":"성남시 서현도서관.","src":"osm","geo":"exact"},{"id":"bundang-library-93","name":"운중도서관","cat":"library","region":"bundang","addr":"","lat":37.38999,"lng":127.07497,"phone":"031-729-4370","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","운중"],"desc":"성남시 운중도서관.","src":"osm","geo":"exact"},{"id":"bundang-library-94","name":"동천도서관","cat":"library","region":"bundang","addr":"","lat":37.33042,"lng":127.09019,"phone":"","hours":"09:00-22:00","hoursText":"매일 09:00~22:00","tags":["공공도서관","동천"],"desc":"용인시 동천도서관. 평일 09:00~22:00.","src":"osm","geo":"exact"},{"id":"bundang-library-95","name":"성복도서관","cat":"library","region":"bundang","addr":"","lat":37.31696,"lng":127.06317,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","수지"],"desc":"용인시 성복도서관.","src":"osm","geo":"exact"},{"id":"bundang-library-96","name":"광교홍재도서관","cat":"library","region":"bundang","addr":"","lat":37.30296,"lng":127.04744,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","광교"],"desc":"수원시 광교홍재도서관.","src":"osm","geo":"exact"},{"id":"gangnam-exam-97","name":"두각 본관","cat":"exam","region":"gangnam","addr":"","lat":37.49722,"lng":127.05686,"phone":"02-556-2700","hours":"","hoursText":"운영시간 확인 필요","tags":["입시","수능","단과"],"desc":"대치동 도곡로 435 두각 본관. 고3·N수 대입 단과 학원.","src":"osm","geo":"exact"},{"id":"gangnam-exam-98","name":"두각 S관","cat":"exam","region":"gangnam","addr":"","lat":37.49801,"lng":127.05728,"phone":"02-556-2733","hours":"","hoursText":"운영시간 확인 필요","tags":["입시","수능","단과"],"desc":"대치동 도곡로 429 두각 S관.","src":"osm","geo":"exact"},{"id":"gangnam-exam-99","name":"두각 세림관","cat":"exam","region":"gangnam","addr":"","lat":37.49722,"lng":127.05686,"phone":"02-556-1988","hours":"","hoursText":"운영시간 확인 필요","tags":["입시","단과"],"desc":"대치동 두각 세림관(본관2·3과 같은 건물).","src":"osm","geo":"exact"},{"id":"gangnam-exam-100","name":"강대마이맥학원 태성관","cat":"exam","region":"gangnam","addr":"","lat":37.49946,"lng":127.06177,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["입시","단과"],"desc":"대치동 태성관 강대마이맥 학원.","src":"osm","geo":"exact"},{"id":"gangnam-exam-101","name":"강대마이맥학원 퀀텀관","cat":"exam","region":"gangnam","addr":"","lat":37.49797,"lng":127.05712,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["입시","단과"],"desc":"대치동 퀀텀관 강대마이맥 학원.","src":"osm","geo":"exact"},{"id":"gangnam-exam-102","name":"미래탐구 고등관","cat":"exam","region":"gangnam","addr":"","lat":37.49771,"lng":127.05822,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["입시","종합"],"desc":"대치동 미래탐구 고등관.","src":"osm","geo":"exact"},{"id":"gangnam-exam-103","name":"대찬학원 상담센터","cat":"exam","region":"gangnam","addr":"","lat":37.49757,"lng":127.0578,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["입시","단과"],"desc":"대치동 대찬학원.","src":"osm","geo":"exact"},{"id":"gangnam-exam-104","name":"새움학원","cat":"exam","region":"gangnam","addr":"","lat":37.49823,"lng":127.05747,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["입시","단과"],"desc":"대치동 새움학원.","src":"osm","geo":"exact"},{"id":"gangnam-exam-105","name":"자강학원","cat":"exam","region":"gangnam","addr":"","lat":37.50289,"lng":127.05946,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["입시","보습"],"desc":"대치동 자강학원.","src":"osm","geo":"exact"},{"id":"gangnam-exam-106","name":"브레인밸리학원","cat":"exam","region":"gangnam","addr":"","lat":37.50291,"lng":127.05965,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["입시","보습"],"desc":"대치동 브레인밸리 학원.","src":"osm","geo":"exact"},{"id":"gangnam-exam-107","name":"솔학원","cat":"exam","region":"gangnam","addr":"","lat":37.50052,"lng":127.05266,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["입시","보습"],"desc":"대치동 솔학원.","src":"osm","geo":"exact"},{"id":"gangnam-exam-108","name":"필수학학원","cat":"exam","region":"gangnam","addr":"","lat":37.49893,"lng":127.05256,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["수학"],"desc":"대치동 수학 학원.","src":"osm","geo":"exact"},{"id":"gangnam-exam-109","name":"Xmath","cat":"exam","region":"gangnam","addr":"","lat":37.49788,"lng":127.05295,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["수학"],"desc":"대치동 수학 학원.","src":"osm","geo":"exact"},{"id":"gangnam-exam-110","name":"감성수학","cat":"exam","region":"gangnam","addr":"","lat":37.50249,"lng":127.05721,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["수학"],"desc":"대치동 수학 학원.","src":"osm","geo":"exact"},{"id":"gangnam-exam-111","name":"이것이수학이다","cat":"exam","region":"gangnam","addr":"","lat":37.49989,"lng":127.06083,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["수학"],"desc":"대치동 수학 학원.","src":"osm","geo":"exact"},{"id":"gangnam-exam-112","name":"기파랑문해원","cat":"exam","region":"gangnam","addr":"","lat":37.49785,"lng":127.05279,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["국어","독서논술"],"desc":"대치동 국어·문해력 학원.","src":"osm","geo":"exact"},{"id":"gangnam-exam-113","name":"강남대성학원","cat":"exam","region":"gangnam","addr":"","lat":37.49583,"lng":127.03101,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["재수종합","입시"],"desc":"강남 대성학원(대치·역삼 권역).","src":"osm","geo":"exact"},{"id":"gangnam-arts-114","name":"스텔라극상위영어","cat":"arts","region":"gangnam","addr":"","lat":37.50161,"lng":127.05615,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["영어"],"desc":"대치동 영어 학원.","src":"osm","geo":"exact"},{"id":"gangnam-arts-115","name":"케이에스 영어학원","cat":"arts","region":"gangnam","addr":"","lat":37.502,"lng":127.05725,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["영어"],"desc":"대치동 영어 학원.","src":"osm","geo":"exact"},{"id":"gangnam-arts-116","name":"김도현뉴미디어영어학원","cat":"arts","region":"gangnam","addr":"","lat":37.50014,"lng":127.05148,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["영어"],"desc":"대치동 영어 학원.","src":"osm","geo":"exact"},{"id":"gangnam-arts-117","name":"덕스어학원","cat":"arts","region":"gangnam","addr":"","lat":37.49983,"lng":127.06741,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["어학","영어"],"desc":"대치동 어학원.","src":"osm","geo":"exact"},{"id":"gangnam-exam-118","name":"시대인재 본관","cat":"exam","region":"gangnam","addr":"서울 강남구 도곡로 460 동선빌딩","lat":37.498434,"lng":127.060692,"phone":"02-552-2373","hours":"","hoursText":"운영시간 확인 필요","tags":["입시","수능","단과","은마사거리"],"desc":"대치동 도곡로 460 동선빌딩, 시대인재 본관. 고3 02-552-2373·고1·2 02-554-2373.","src":"web","geo":"exact"},{"id":"gangnam-exam-119","name":"러셀 대치","cat":"exam","region":"gangnam","addr":"서울 강남구 남부순환로 2942 풍림빌딩 2·5~7층","lat":37.493632,"lng":127.062339,"phone":"02-2138-1010","hours":"","hoursText":"운영시간 확인 필요","tags":["재수종합","독서실","대치역"],"desc":"대치역 8번 출구 풍림빌딩. 재수종합·단과와 바른공부 자습전용관(독서실) 운영.","src":"web","geo":"exact"},{"id":"gangnam-exam-120","name":"깊은생각 대치","cat":"exam","region":"gangnam","addr":"서울 강남구 도곡로 457 진흥빌딩","lat":37.498963,"lng":127.06021,"phone":"02-565-0526","hours":"","hoursText":"운영시간 확인 필요","tags":["입시","단과","수리논술"],"desc":"대치동 도곡로 457 진흥빌딩, 깊은생각 본원.","src":"web","geo":"exact"},{"id":"gangnam-reading-121","name":"대치스터디벙커 알파관","cat":"reading","region":"gangnam","addr":"서울 강남구 도곡로 516 삼성상가 207호","lat":37.499173,"lng":127.062973,"phone":"1866-5145","hours":"05:00-01:00","hoursText":"매일 05:00~01:00","tags":["관리형","여학생 전용","고정석"],"desc":"관리형 독서실·스터디카페 알파관(여학생 전용). 05:00~익일 01:00.","src":"web","geo":"exact"},{"id":"gangnam-reading-122","name":"대치스터디벙커 타임관","cat":"reading","region":"gangnam","addr":"서울 강남구 삼성로 212 은마종합상가 308호","lat":37.495985,"lng":127.063873,"phone":"1866-5145","hours":"05:00-01:00","hoursText":"매일 05:00~01:00","tags":["관리형","고정석","자유석"],"desc":"은마종합상가 308호, 고정석·자유석 시간권 관리형 독서실.","src":"web","geo":"exact"},{"id":"gangnam-reading-123","name":"대치스터디벙커 코어관","cat":"reading","region":"gangnam","addr":"서울 강남구 삼성로 212 은마종합상가 309호","lat":37.495985,"lng":127.063873,"phone":"1866-5145","hours":"05:00-01:00","hoursText":"매일 05:00~01:00","tags":["관리형","프리미엄 고정석"],"desc":"은마종합상가 309호, 프리미엄 고정석 관리형 독서실.","src":"web","geo":"exact"},{"id":"gangnam-studycafe-124","name":"랭스터디카페 대치점","cat":"studycafe","region":"gangnam","addr":"서울 강남구 도곡로 446 지하 1층","lat":37.498024,"lng":127.059433,"phone":"02-508-0225","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","한티역","스터디룸"],"desc":"한티역 3번 출구 도보권, 도곡로 446 지하 1층. 24시간 운영, 1인석·2인석·스터디룸.","src":"web","geo":"exact"},{"id":"gangnam-studycafe-125","name":"스카이캐슬 스터디카페 1호점","cat":"studycafe","region":"gangnam","addr":"서울 강남구 역삼로63길 5","lat":37.501568,"lng":127.052563,"phone":"010-3228-3223","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","그룹룸","커피 무료"],"desc":"대치동 365일 24시간 스터디카페. 10인실 그룹룸·무료 커피·구운고구마.","src":"web","geo":"loose"},{"id":"gangnam-studycafe-126","name":"스터디카페 포레 대치2호점","cat":"studycafe","region":"gangnam","addr":"서울 강남구 선릉로76길 9 대원빌딩 2층","lat":37.501581,"lng":127.051326,"phone":"010-2792-9376","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","1인실","북카페"],"desc":"선릉로76길 9 대원빌딩 2층, 365일 24시간. 1인실·온돌좌식·북카페존.","src":"web","geo":"exact"},{"id":"gangnam-studycafe-127","name":"초심스터디카페 대치학원가사거리점","cat":"studycafe","region":"gangnam","addr":"서울 강남구 삼성로 301 지하 제비3~4호","lat":37.499068,"lng":127.060469,"phone":"010-4007-0550","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","스터디룸","학원가사거리"],"desc":"대치 학원가 사거리 지하, 24시간. 2시간 4,000원·8인 스터디룸.","src":"web","geo":"exact"},{"id":"gangnam-studycafe-128","name":"솔리드 스터디카페 한티점","cat":"studycafe","region":"gangnam","addr":"서울 강남구 도곡로63길 13 문성빌딩 지하 1층","lat":37.497935,"lng":127.054475,"phone":"010-3600-3816","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","한티역"],"desc":"한티역 2번 출구 170m, 문성빌딩 지하 1층. 24시간 운영.","src":"web","geo":"approx"},{"id":"gangnam-studycafe-129","name":"시작스터디카페 한티2호점","cat":"studycafe","region":"gangnam","addr":"서울 강남구 선릉로 310 지하 1층","lat":37.497258,"lng":127.052794,"phone":"070-8018-4094","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","한티역","환기 시스템"],"desc":"한티역 인근 선릉로 310 지하 1층. 24시간, 급배기 환기 시스템.","src":"web","geo":"exact"},{"id":"gangnam-studycafe-130","name":"얼리버드스터디카페 대치점","cat":"studycafe","region":"gangnam","addr":"서울 강남구 선릉로 224 3층","lat":37.495206,"lng":127.053313,"phone":"02-558-8685","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","한티역","노트북 라운지"],"desc":"한티역 앞 대로변 대치아이파크 상가 3층. 24시간, 시디즈 의자·노트북 라운지.","src":"web","geo":"approx"},{"id":"gangnam-studycafe-131","name":"스터디카페 포레 대치본점","cat":"studycafe","region":"gangnam","addr":"서울 강남구 삼성로 412 포우빌딩 2층","lat":37.50391,"lng":127.057335,"phone":"010-9391-8881","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","1인실","주차","북카페"],"desc":"휘문고 후문 도보 3분, 삼성로 412 포우빌딩 2층. 24시간, 6종 좌석·주차.","src":"web","geo":"approx"},{"id":"gangnam-reading-132","name":"댓츠원 스터디랩 대치센터","cat":"reading","region":"gangnam","addr":"서울 강남구 역삼로 441 시상빌딩 2층","lat":37.501836,"lng":127.055359,"phone":"010-9002-1360","hours":"07:00-24:00","hoursText":"매일 07:00~24:00","tags":["관리형","1:1 학습 코칭","플래너 검사"],"desc":"입시 전문가가 관리하는 1:1 관리형 독서실. 월~토 07:00~24:00, 일·공휴일 08:00~23:00.","src":"web","geo":"approx"},{"id":"gangnam-reading-133","name":"비밀의 서재 대치1관","cat":"reading","region":"gangnam","addr":"서울 강남구 도곡로 432 지하 1층","lat":37.497574,"lng":127.057795,"phone":"02-568-7333","hours":"08:00-23:50","hoursText":"매일 08:00~23:50","tags":["관리형","시간표","교시제"],"desc":"대치동 관리형 프리미엄 독서실 1관. 08:00~23:50 교시제, 20분 순찰.","src":"web","geo":"exact"},{"id":"gangnam-reading-134","name":"비밀의 서재 대치2관","cat":"reading","region":"gangnam","addr":"서울 강남구 도곡로 456 제이타워 지하 1층","lat":37.498354,"lng":127.060393,"phone":"02-538-7334","hours":"08:00-23:50","hoursText":"매일 08:00~23:50","tags":["관리형","시간표","교시제"],"desc":"대치동 관리형 프리미엄 독서실 2관. 08:00~23:50 교시제.","src":"web","geo":"exact"},{"id":"gangnam-studycafe-135","name":"작심스터디카페 대치점","cat":"studycafe","region":"gangnam","addr":"","lat":37.50177,"lng":127.05711,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["스터디카페","대치동"],"desc":"대치동 작심스터디카페.","src":"osm","geo":"exact"},{"id":"gangnam-reading-136","name":"일원청소년독서실","cat":"reading","region":"gangnam","addr":"","lat":37.49281,"lng":127.08218,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["청소년 독서실","일원동"],"desc":"강남구 일원청소년독서실.","src":"osm","geo":"exact"},{"id":"gangnam-library-137","name":"강남구립 개포하늘꿈도서관","cat":"library","region":"gangnam","addr":"","lat":37.49069,"lng":127.0804,"phone":"02-451-1511","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","개포"],"desc":"강남구립 개포하늘꿈도서관.","src":"osm","geo":"exact"},{"id":"gangnam-library-138","name":"서울특별시립 강남도서관","cat":"library","region":"gangnam","addr":"","lat":37.51375,"lng":127.04706,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","강남"],"desc":"서울특별시립 강남도서관.","src":"osm","geo":"exact"},{"id":"gangnam-library-139","name":"국립어린이청소년도서관","cat":"library","region":"gangnam","addr":"","lat":37.50092,"lng":127.02965,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["국립도서관","어린이청소년"],"desc":"국립어린이청소년도서관(역삼·강남).","src":"osm","geo":"exact"},{"id":"gangnam-library-140","name":"별마당도서관","cat":"library","region":"gangnam","addr":"","lat":37.51017,"lng":127.06009,"phone":"","hours":"10:00-22:00","hoursText":"매일 10:00~22:00","tags":["열람실","코엑스"],"desc":"코엑스 별마당도서관. 매일 10:00~22:00.","src":"osm","geo":"exact"},{"id":"gangnam-library-141","name":"역삼도서관","cat":"library","region":"gangnam","addr":"","lat":37.49547,"lng":127.03318,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","역삼"],"desc":"강남구 역삼도서관.","src":"osm","geo":"exact"},{"id":"gangnam-library-142","name":"강남구 삼성도서관","cat":"library","region":"gangnam","addr":"","lat":37.51434,"lng":127.06287,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","삼성"],"desc":"강남구 삼성도서관.","src":"osm","geo":"exact"},{"id":"gangnam-library-143","name":"강남구립 논현도서관","cat":"library","region":"gangnam","addr":"","lat":37.51732,"lng":127.03725,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","논현"],"desc":"강남구립 논현도서관.","src":"osm","geo":"exact"},{"id":"gangnam-library-144","name":"개포도서관","cat":"library","region":"gangnam","addr":"","lat":37.48374,"lng":127.06402,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","개포"],"desc":"서울시교육청 개포도서관.","src":"osm","geo":"exact"},{"id":"mokdong-exam-145","name":"목동종로학원","cat":"exam","region":"mokdong","addr":"서울 양천구 오목로 282","lat":37.52515,"lng":126.86854,"phone":"02-2649-1881","hours":"","hoursText":"운영시간 확인 필요","tags":["재수종합","입시","독서실"],"desc":"오목로 282, 목동종로학원·종로 MAX 목동독서실. 재수종합 02-2649-1881.","src":"web","geo":"exact"},{"id":"mokdong-exam-146","name":"목동대성학원","cat":"exam","region":"mokdong","addr":"","lat":37.52404,"lng":126.87316,"phone":"02-2647-8233","hours":"","hoursText":"운영시간 확인 필요","tags":["입시","종합"],"desc":"목동 405-70 3층 목동대성학원.","src":"web","geo":"exact"},{"id":"mokdong-exam-147","name":"하이스트학원 목동본원","cat":"exam","region":"mokdong","addr":"","lat":37.524427,"lng":126.869161,"phone":"02-2654-5003","hours":"","hoursText":"운영시간 확인 필요","tags":["종합","목동역"],"desc":"목동 408-216 하이스트빌딩, 목동역 5번 출구 인근.","src":"web","geo":"exact"},{"id":"mokdong-exam-148","name":"목동대학학원","cat":"exam","region":"mokdong","addr":"","lat":37.52512,"lng":126.87366,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["종합","오목교역"],"desc":"오목교역 1번 출구 인근 목동대학학원.","src":"osm","geo":"exact"},{"id":"mokdong-exam-149","name":"목동청솔학원","cat":"exam","region":"mokdong","addr":"","lat":37.5255,"lng":126.8608,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["입시","종합"],"desc":"목동 청솔학원.","src":"osm","geo":"exact"},{"id":"mokdong-exam-150","name":"예섬학원","cat":"exam","region":"mokdong","addr":"서울 양천구 오목로 336 협성빌딩 B동 5층","lat":37.524917,"lng":126.874979,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["국어","입시"],"desc":"오목로 336 협성빌딩 B동 5층, 국어 전문 학원.","src":"web","geo":"approx"},{"id":"mokdong-exam-151","name":"아드폰테스특목자사의대관학원","cat":"exam","region":"mokdong","addr":"서울 양천구 목동동로 233 3층","lat":37.526994,"lng":126.871379,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["특목","자사고","입시"],"desc":"목동동로 233 한국방송회관 3층, 특목·자사고·대입 학원.","src":"web","geo":"exact"},{"id":"mokdong-arts-152","name":"청담어학원 목동","cat":"arts","region":"mokdong","addr":"서울 양천구 목동동로 233-1 3층","lat":37.5275,"lng":126.871552,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["영어","어학원"],"desc":"목동동로 233-1 현대드림타워 3층, 청담어학원 목동 캠퍼스.","src":"web","geo":"exact"},{"id":"mokdong-arts-153","name":"유닛소프트코딩학원","cat":"arts","region":"mokdong","addr":"서울 양천구 목동서로 213 901·906호","lat":37.528023,"lng":126.870639,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["코딩","컴퓨터"],"desc":"목동서로 213 세신비젼프라자 9층, 컴퓨터·코딩 학원.","src":"web","geo":"exact"},{"id":"mokdong-studycafe-154","name":"더공간스터디카페 오목교역점","cat":"studycafe","region":"mokdong","addr":"서울 양천구 신목로 97 4층","lat":37.523424,"lng":126.874985,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["오목교역","스터디카페"],"desc":"오목교역 110m, 신목로 97 4층 스터디카페.","src":"web","geo":"exact"},{"id":"mokdong-studycafe-155","name":"작심스터디카페 오목교역점","cat":"studycafe","region":"mokdong","addr":"서울 양천구 오목로 321-1 서경빌딩 2층","lat":37.524744,"lng":126.873063,"phone":"0507-1493-0910","hours":"","hoursText":"운영시간 확인 필요","tags":["오목교역","스터디카페"],"desc":"오목교역 190m, 오목로 321-1 서경빌딩 2층.","src":"web","geo":"approx"},{"id":"mokdong-studycafe-156","name":"작심스터디카페 서울목1동점","cat":"studycafe","region":"mokdong","addr":"서울 양천구 목동서로 213","lat":37.528023,"lng":126.870639,"phone":"","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","1인실","노트북석"],"desc":"목동서로 213, 24시간 스터디카페. 종일권 14,000원·2시간 4,500원.","src":"web","geo":"exact"},{"id":"mokdong-studycafe-157","name":"초심스터디카페 오목교점","cat":"studycafe","region":"mokdong","addr":"서울 양천구 신목로 98 4층","lat":37.523311,"lng":126.875462,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["오목교역","스터디카페"],"desc":"신목로 98 4층, 오목교역 앞 스터디카페.","src":"web","geo":"exact"},{"id":"mokdong-library-158","name":"목동도서관","cat":"library","region":"mokdong","addr":"","lat":37.53397,"lng":126.87564,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","목동"],"desc":"양천구 목동도서관.","src":"osm","geo":"exact"},{"id":"mokdong-library-159","name":"서울 양천도서관","cat":"library","region":"mokdong","addr":"","lat":37.53352,"lng":126.8762,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","양천"],"desc":"서울 양천도서관.","src":"osm","geo":"exact"},{"id":"mokdong-library-160","name":"선유정보문화도서관","cat":"library","region":"mokdong","addr":"","lat":37.53336,"lng":126.89296,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","선유도"],"desc":"영등포구 선유정보문화도서관.","src":"osm","geo":"exact"},{"id":"mokdong-library-161","name":"파리공원 책쉼터","cat":"library","region":"mokdong","addr":"","lat":37.53451,"lng":126.87707,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["열람실","파리공원"],"desc":"파리공원 내 책쉼터.","src":"osm","geo":"exact"},{"id":"nowon-exam-162","name":"미래탐구 중계캠퍼스","cat":"exam","region":"nowon","addr":"서울 노원구 한글비석로 232 유경백화점 8층","lat":37.648362,"lng":127.076934,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["입시","종합","영재"],"desc":"은행사거리 한글비석로 232 유경백화점 8층, 초~고 종합 입시 학원.","src":"web","geo":"exact"},{"id":"nowon-exam-163","name":"칼수학학원","cat":"exam","region":"nowon","addr":"서울 노원구 한글비석로 272 중원코아빌딩 5·8층","lat":37.652059,"lng":127.077113,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["수학","무학년제"],"desc":"한글비석로 272 중원코아빌딩, 초·중 무학년제·고등 담임제 수학 학원.","src":"web","geo":"approx"},{"id":"nowon-exam-164","name":"수학의기술 은행사거리점","cat":"exam","region":"nowon","addr":"서울 노원구 한글비석로 254 대명프라자 4·9층","lat":37.650498,"lng":127.076372,"phone":"02-6956-7963","hours":"","hoursText":"운영시간 확인 필요","tags":["수학","중등","고등"],"desc":"한글비석로 254 대명프라자 4층 초중등관·9층 고등관 수학 학원.","src":"web","geo":"approx"},{"id":"nowon-exam-165","name":"수학만학원","cat":"exam","region":"nowon","addr":"서울 노원구 한글비석로 272 3층","lat":37.652059,"lng":127.077113,"phone":"02-936-6284","hours":"","hoursText":"운영시간 확인 필요","tags":["수학"],"desc":"한글비석로 272 3층 수학 전문 학원. 상담 평일 14~22시·주말 12~22시.","src":"web","geo":"approx"},{"id":"nowon-exam-166","name":"대치메이드학원 중계점","cat":"exam","region":"nowon","addr":"서울 노원구 한글비석로 264 그랜드프라자 405호","lat":37.651307,"lng":127.076577,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["종합","국영수과"],"desc":"은행사거리 그랜드프라자 405호, 수학·국어·영어·과학 종합 학원.","src":"web","geo":"approx"},{"id":"nowon-exam-167","name":"짱솔학원 중계점","cat":"exam","region":"nowon","addr":"서울 노원구 한글비석로 264 그랜드프라자 4층","lat":37.651307,"lng":127.076577,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["수학","소수정예"],"desc":"그랜드프라자 4층, 1:1 맞춤·소수정예 수학 학원.","src":"web","geo":"approx"},{"id":"nowon-exam-168","name":"대치세이노학원 중계점","cat":"exam","region":"nowon","addr":"서울 노원구 한글비석로 264 그랜드프라자 405호","lat":37.651307,"lng":127.076577,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["수학"],"desc":"그랜드프라자 405호, 대치 세이노학원 중계점(수학).","src":"web","geo":"approx"},{"id":"nowon-exam-169","name":"유투엠수학 중계점","cat":"exam","region":"nowon","addr":"서울 노원구 한글비석로 270 스카이타워 9층","lat":37.651834,"lng":127.0769,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["수학","초등","경시"],"desc":"한글비석로 270 스카이타워 9층, 초4~중3 수학 전문.","src":"web","geo":"approx"},{"id":"nowon-exam-170","name":"수와식학원","cat":"exam","region":"nowon","addr":"서울 노원구 한글비석로 250 그린코아빌딩 5층","lat":37.650033,"lng":127.077012,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["수학","수리논술","소수정예"],"desc":"한글비석로 250 그린코아빌딩 5층, 4명 소수 정원제 수학·수리논술.","src":"web","geo":"exact"},{"id":"nowon-exam-171","name":"더원학원","cat":"exam","region":"nowon","addr":"서울 노원구 한글비석로 359 2층","lat":37.65753,"lng":127.074826,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["입시","보습"],"desc":"한글비석로 359 2층, 2009년 개원 입시·보습 학원.","src":"web","geo":"exact"},{"id":"nowon-studycafe-172","name":"스코관리형스터디카페 중계은행사거리점","cat":"studycafe","region":"nowon","addr":"서울 노원구 중계로18길 13 지층 2·3호","lat":37.651138,"lng":127.077823,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["관리형","스터디카페"],"desc":"중계로18길 13 지층, 관리형 스터디카페.","src":"web","geo":"loose"},{"id":"nowon-reading-173","name":"단디 중계 관리형독서실","cat":"reading","region":"nowon","addr":"서울 노원구 중계로12가길 19 3·4층","lat":37.64736,"lng":127.08211,"phone":"","hours":"24h","hoursText":"24시간 연속 운영","tags":["관리형","24시간","휴대폰 제출","교시제"],"desc":"중계로12가길 19, 3층 24시간 스터디카페·4층 관리형 독서실. 하루 최대 14시간 순공 관리.","src":"web","geo":"loose"},{"id":"nowon-studycafe-174","name":"커피랑도서관 은행사거리점","cat":"studycafe","region":"nowon","addr":"서울 노원구 한글비석로 242 삼부프라자 3층","lat":37.649239,"lng":127.076988,"phone":"02-933-1140","hours":"","hoursText":"운영시간 확인 필요","tags":["스터디카페","스터디룸","주차","도서 500권"],"desc":"한글비석로 242 삼부프라자 3층(다이소 건물). 2·4·6·8인 스터디룸, 도서 500권, 커피 무료.","src":"web","geo":"exact"},{"id":"nowon-studycafe-175","name":"집중스터디카페 중계점","cat":"studycafe","region":"nowon","addr":"서울 노원구 중계로 162-11 현대프라자 3층","lat":37.649806,"lng":127.081491,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["스터디카페"],"desc":"중계로 162-11 현대프라자 3층 스터디카페.","src":"web","geo":"exact"},{"id":"nowon-arts-176","name":"G그린섬 미술학원","cat":"arts","region":"nowon","addr":"","lat":37.65423,"lng":127.06212,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["미술","입시미술"],"desc":"노원구 입시·회화 미술 학원.","src":"osm","geo":"exact"},{"id":"nowon-arts-177","name":"모드컴퓨터아트스쿨 노원점","cat":"arts","region":"nowon","addr":"","lat":37.65427,"lng":127.06232,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["컴퓨터","디자인"],"desc":"노원 컴퓨터·디자인 아트스쿨.","src":"osm","geo":"exact"},{"id":"nowon-reading-178","name":"미래독서실","cat":"reading","region":"nowon","addr":"","lat":37.6239,"lng":127.06365,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["독서실","하계"],"desc":"노원 하계동 미래독서실.","src":"osm","geo":"exact"},{"id":"nowon-library-179","name":"노원중앙도서관","cat":"library","region":"nowon","addr":"","lat":37.66108,"lng":127.06508,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","노원"],"desc":"노원구 중계동 노원중앙도서관.","src":"osm","geo":"exact"},{"id":"nowon-library-180","name":"노원정보도서관","cat":"library","region":"nowon","addr":"","lat":37.66071,"lng":127.06533,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","노원"],"desc":"노원구 노원정보도서관.","src":"osm","geo":"exact"},{"id":"nowon-library-181","name":"노원평생학습관","cat":"library","region":"nowon","addr":"","lat":37.63928,"lng":127.06759,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["평생학습관","하계"],"desc":"노원구 하계동 노원평생학습관.","src":"osm","geo":"exact"},{"id":"nowon-library-182","name":"불암도서관","cat":"library","region":"nowon","addr":"","lat":37.64529,"lng":127.08289,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","중계"],"desc":"노원구 불암도서관.","src":"osm","geo":"exact"},{"id":"nowon-library-183","name":"하계역 스마트도서관","cat":"library","region":"nowon","addr":"","lat":37.63759,"lng":127.06763,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["스마트도서관","하계역"],"desc":"하계역 1번 출구 스마트도서관(무인 대출·반납).","src":"osm","geo":"exact"},{"id":"nowon-library-184","name":"마들이음도서관","cat":"library","region":"nowon","addr":"","lat":37.65982,"lng":127.06349,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["작은도서관","중계"],"desc":"노원구 중계동 마들이음도서관.","src":"osm","geo":"exact"},{"id":"nowon-library-185","name":"서울점자도서관","cat":"library","region":"nowon","addr":"","lat":37.65834,"lng":127.06875,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["점자도서관","중계"],"desc":"서울점자도서관(중계동).","src":"osm","geo":"exact"},{"id":"busan-library-186","name":"부산광역시립 부전도서관","cat":"library","region":"busan","addr":"","lat":35.15591,"lng":129.06192,"phone":"051-802-5901","hours":"07:00-23:00","hoursText":"매일 07:00~23:00","tags":["공공도서관","서면","부전역"],"desc":"부전역 인근 시립 도서관. 매일 07:00~23:00.","src":"osm","geo":"exact"},{"id":"busan-library-187","name":"부산영어도서관","cat":"library","region":"busan","addr":"","lat":35.15666,"lng":129.05227,"phone":"051-818-2800","hours":"","hoursText":"운영시간 확인 필요","tags":["영어도서관","부산"],"desc":"부산영어도서관.","src":"osm","geo":"exact"},{"id":"busan-library-188","name":"부산광역시립시민도서관","cat":"library","region":"busan","addr":"","lat":35.18341,"lng":129.05018,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","부산"],"desc":"부산광역시립시민도서관.","src":"osm","geo":"exact"},{"id":"busan-library-189","name":"연제도서관","cat":"library","region":"busan","addr":"","lat":35.17413,"lng":129.08299,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","연제"],"desc":"부산 연제구 연제도서관.","src":"osm","geo":"exact"},{"id":"busan-library-190","name":"연제만화도서관","cat":"library","region":"busan","addr":"","lat":35.17301,"lng":129.09289,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["만화도서관","연제"],"desc":"연제만화도서관.","src":"osm","geo":"exact"},{"id":"busan-arts-191","name":"유니콘어학원","cat":"arts","region":"busan","addr":"부산 동구 범일로 76 201호","lat":35.136712,"lng":129.059648,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["영어","어학원","범일역"],"desc":"범일로 76 201호, 범일역 어학원. 월 3.5만원대 7개 반.","src":"web","geo":"approx"},{"id":"busan-exam-192","name":"유니콘수학학원","cat":"exam","region":"busan","addr":"부산 동구 범일로 76 2층 202호","lat":35.136712,"lng":129.059648,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["수학","범일역"],"desc":"범일로 76 2층 202호 수학 학원.","src":"web","geo":"approx"},{"id":"busan-exam-193","name":"엔에스엘초중등전문학원","cat":"exam","region":"busan","addr":"부산 동구 범일로 86 501호","lat":35.13761,"lng":129.059563,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["초등","중등","종합"],"desc":"범일로 86 501호, 초·중등 전문 학원.","src":"web","geo":"approx"},{"id":"busan-exam-194","name":"브릭스영수전문학원","cat":"exam","region":"busan","addr":"부산 동구 중앙대로 509-1 2층","lat":35.139088,"lng":129.054951,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["영어","수학"],"desc":"중앙대로 509-1 고려빌딩 2층, 영어·수학 전문 학원.","src":"web","geo":"approx"},{"id":"busan-arts-195","name":"동양미술학원","cat":"arts","region":"busan","addr":"부산 동구 범곡남로 10-1 1층","lat":35.1385,"lng":129.056,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["미술","1982년 개원"],"desc":"범곡남로 10-1, 1982년 개원한 범일동 미술 학원. (좌표는 범일동 일대 근사)","src":"web","geo":"exact"},{"id":"busan-arts-196","name":"뮤엠영어하버시티학원","cat":"arts","region":"busan","addr":"부산 동구 범일로 21","lat":35.135094,"lng":129.059801,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["영어","어학원"],"desc":"범일로 21, 하버시티 상권 영어 학원.","src":"web","geo":"loose"},{"id":"busan-exam-197","name":"아소비미래엔수학하버시티학원","cat":"exam","region":"busan","addr":"부산 동구 범일로 21","lat":35.135094,"lng":129.059801,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["수학","초등"],"desc":"범일로 21, 초등 수학 중심 학원.","src":"web","geo":"loose"},{"id":"busan-arts-198","name":"홍쌤디자인학원","cat":"arts","region":"busan","addr":"부산 동구 범일로 89-1 4·5층","lat":35.13788,"lng":129.059537,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["디자인","미술"],"desc":"범일로 89-1 4·5층, 디자인 전문 학원.","src":"web","geo":"approx"},{"id":"busan-arts-199","name":"빅탑댄스댄스스포츠학원","cat":"arts","region":"busan","addr":"부산 동구 범일로102번길 18 3층","lat":35.138,"lng":129.056,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["댄스","댄스스포츠"],"desc":"범일로102번길 18 3층, 댄스·댄스스포츠 학원. (좌표는 범일동 일대 근사)","src":"web","geo":"exact"},{"id":"busan-exam-200","name":"경성단과학원","cat":"exam","region":"busan","addr":"","lat":35.14017,"lng":129.0495,"phone":"051-636-2695","hours":"","hoursText":"운영시간 확인 필요","tags":["단과","입시"],"desc":"부산 동구·서구 권역 단과 입시 학원.","src":"web","geo":"exact"},{"id":"busan-exam-201","name":"메가세종학원","cat":"exam","region":"busan","addr":"","lat":35.09267,"lng":129.04424,"phone":"051-415-1227","hours":"","hoursText":"운영시간 확인 필요","tags":["입시","종합"],"desc":"부산 동래·명륜 권역 종합 입시 학원.","src":"web","geo":"exact"},{"id":"busan-exam-202","name":"삼성에듀학원","cat":"exam","region":"busan","addr":"","lat":35.09441,"lng":129.04337,"phone":"051-414-7979","hours":"","hoursText":"운영시간 확인 필요","tags":["보습"],"desc":"부산 동래 권역 보습 학원.","src":"web","geo":"exact"},{"id":"busan-exam-203","name":"대림단과학원","cat":"exam","region":"busan","addr":"","lat":35.10317,"lng":129.03118,"phone":"051-468-5822","hours":"","hoursText":"운영시간 확인 필요","tags":["단과"],"desc":"부산 서구 권역 단과 학원.","src":"web","geo":"exact"},{"id":"busan-exam-204","name":"서연단과학원","cat":"exam","region":"busan","addr":"","lat":35.11223,"lng":129.01624,"phone":"051-245-9990","hours":"","hoursText":"운영시간 확인 필요","tags":["단과"],"desc":"부산 서구 권역 단과 학원.","src":"web","geo":"exact"},{"id":"busan-arts-205","name":"중앙학원","cat":"arts","region":"busan","addr":"","lat":35.11788,"lng":129.01855,"phone":"051-243-8242","hours":"","hoursText":"운영시간 확인 필요","tags":["어학","보습"],"desc":"부산 서구 권역 어학·보습 학원.","src":"web","geo":"exact"},{"id":"busan-arts-206","name":"JW English","cat":"arts","region":"busan","addr":"","lat":35.17223,"lng":129.03274,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["영어","어학원"],"desc":"부산 연제·동래 권역 영어 학원.","src":"osm","geo":"exact"},{"id":"daegu-exam-207","name":"송원학원","cat":"exam","region":"daegu","addr":"","lat":35.85922,"lng":128.63864,"phone":"053-753-1000","hours":"","hoursText":"운영시간 확인 필요","tags":["재수종합","입시","수성구"],"desc":"달구벌대로 2521, 대구 대표 재수종합·입시 학원.","src":"web","geo":"exact"},{"id":"daegu-exam-208","name":"지성학원","cat":"exam","region":"daegu","addr":"","lat":35.85997,"lng":128.6229,"phone":"053-743-5425","hours":"","hoursText":"운영시간 확인 필요","tags":["재수종합","입시"],"desc":"범어3동 범어천로 148, 대구 대표 입시 학원.","src":"web","geo":"exact"},{"id":"daegu-exam-209","name":"범어1셜대학원","cat":"exam","region":"daegu","addr":"","lat":35.85829,"lng":128.63497,"phone":"053-742-5757","hours":"","hoursText":"운영시간 확인 필요","tags":["수학","과학","영재"],"desc":"달구벌대로 2490, 수학·과학 영재·입시 학원.","src":"web","geo":"exact"},{"id":"daegu-exam-210","name":"범어2셜대학원","cat":"exam","region":"daegu","addr":"","lat":35.85934,"lng":128.6313,"phone":"053-754-0666","hours":"","hoursText":"운영시간 확인 필요","tags":["수학","과학"],"desc":"범어2동 달구벌대로, 셜대학원 2관.","src":"web","geo":"exact"},{"id":"daegu-exam-211","name":"범어3셜대학원","cat":"exam","region":"daegu","addr":"","lat":35.85852,"lng":128.62212,"phone":"053-756-4848","hours":"","hoursText":"운영시간 확인 필요","tags":["수학","과학"],"desc":"범어동 804-1, 셜대학원 3관.","src":"web","geo":"exact"},{"id":"daegu-exam-212","name":"유성학원","cat":"exam","region":"daegu","addr":"","lat":35.85859,"lng":128.64497,"phone":"053-744-0444","hours":"","hoursText":"운영시간 확인 필요","tags":["입시","종합"],"desc":"달구벌대로 2580 2층, 입시 학원.","src":"web","geo":"exact"},{"id":"daegu-exam-213","name":"포엠학원 대구수성캠퍼스","cat":"exam","region":"daegu","addr":"","lat":35.85863,"lng":128.63721,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["입시","국어","논술"],"desc":"범어동 포엠학원 대구수성캠퍼스.","src":"web","geo":"exact"},{"id":"daegu-exam-214","name":"김샘학원 수성캠퍼스","cat":"exam","region":"daegu","addr":"","lat":35.85732,"lng":128.65019,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["입시","종합"],"desc":"수성구 김샘학원 수성캠퍼스.","src":"osm","geo":"exact"},{"id":"daegu-exam-215","name":"이룸수학과학학원","cat":"exam","region":"daegu","addr":"","lat":35.85458,"lng":128.63987,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["수학","과학"],"desc":"수성구 수학·과학 학원.","src":"osm","geo":"exact"},{"id":"daegu-reading-216","name":"잇올 스파르타 대구 수성구센터 1관","cat":"reading","region":"daegu","addr":"","lat":35.85947,"lng":128.64116,"phone":"053-716-3800","hours":"06:30-21:50","hoursText":"매일 06:30~21:50","tags":["독학재수","관리형","독서실"],"desc":"달구벌대로 2545 산수골빌딩 6층, 독학재수 관리형 독서실. 06:30~21:50.","src":"web","geo":"exact"},{"id":"daegu-studycafe-217","name":"멘토즈 스터디카페 대구범어점","cat":"studycafe","region":"daegu","addr":"대구 수성구 상록로 5 범어N타워 6·7층","lat":35.860735,"lng":128.623324,"phone":"053-751-0982","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","범어역","몰입형"],"desc":"범어역 2분, 범어N타워 6·7층. 24시간 연중무휴, 6층 몰입형·7층 라운지.","src":"web","geo":"loose"},{"id":"daegu-studycafe-218","name":"데이스터디카페 범어센터","cat":"studycafe","region":"daegu","addr":"대구 수성구 상록로 47 3층","lat":35.86364,"lng":128.623935,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["범어역","스터디카페"],"desc":"상록로 47 3층, 범어역 도보권 스터디카페.","src":"web","geo":"approx"},{"id":"daegu-studycafe-219","name":"공본스터디카페 대구범어센터","cat":"studycafe","region":"daegu","addr":"","lat":35.861594,"lng":128.623069,"phone":"010-7387-0309","hours":"","hoursText":"운영시간 확인 필요","tags":["스터디카페","범어동"],"desc":"범어동 481-13 2층 공본스터디카페.","src":"web","geo":"exact"},{"id":"daegu-reading-220","name":"그린램프라이브러리 범어캠퍼스독서실","cat":"reading","region":"daegu","addr":"대구 수성구 달구벌대로 2495","lat":35.858483,"lng":128.635607,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["독서실","범어역"],"desc":"달구벌대로 2495, 범어역·수성구청역 67m 독서실.","src":"web","geo":"approx"},{"id":"daegu-studycafe-221","name":"작심스터디카페 대구범어학원가점","cat":"studycafe","region":"daegu","addr":"대구 수성구 달구벌대로 2516","lat":35.858486,"lng":128.63778,"phone":"","hours":"24h","hoursText":"24시간 연속 운영","tags":["24시간","범어역","노트북석"],"desc":"달구벌대로 2516, 24시간 스터디카페. 종일권 12,500원·2시간 4,000원.","src":"web","geo":"exact"},{"id":"daegu-reading-222","name":"코오롱독서실","cat":"reading","region":"daegu","addr":"","lat":35.86306,"lng":128.61594,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["독서실","중구"],"desc":"대구 중구 코오롱독서실.","src":"osm","geo":"exact"},{"id":"daegu-library-223","name":"범어도서관","cat":"library","region":"daegu","addr":"","lat":35.85958,"lng":128.63058,"phone":"","hours":"09:00-20:00","hoursText":"매일 09:00~20:00","tags":["공공도서관","범어"],"desc":"수성구 범어도서관. 평일 09:00~20:00, 주말 09:00~17:00.","src":"osm","geo":"exact"},{"id":"daegu-library-224","name":"수성도서관","cat":"library","region":"daegu","addr":"","lat":35.87205,"lng":128.6392,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","수성"],"desc":"대구 수성도서관.","src":"osm","geo":"exact"},{"id":"daegu-library-225","name":"대구시립중앙도서관","cat":"library","region":"daegu","addr":"","lat":35.86848,"lng":128.60169,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","중구"],"desc":"대구광역시립 중앙도서관.","src":"osm","geo":"exact"},{"id":"daegu-library-226","name":"수성구립 용학도서관","cat":"library","region":"daegu","addr":"","lat":35.82106,"lng":128.64611,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","수성"],"desc":"수성구립 용학도서관.","src":"osm","geo":"exact"},{"id":"daegu-library-227","name":"대구광역시립북부도서관","cat":"library","region":"daegu","addr":"","lat":35.88515,"lng":128.58401,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","북구"],"desc":"대구광역시립 북부도서관.","src":"osm","geo":"exact"},{"id":"daegu-library-228","name":"대봉도서관","cat":"library","region":"daegu","addr":"","lat":35.85744,"lng":128.60286,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","중구"],"desc":"대구 남구·중구 권역 대봉도서관.","src":"osm","geo":"exact"},{"id":"daegu-library-229","name":"동인 느티나무도서관","cat":"library","region":"daegu","addr":"","lat":35.87126,"lng":128.60719,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["작은도서관","중구"],"desc":"대구 중구 동인동 느티나무도서관.","src":"osm","geo":"exact"},{"id":"daejeon-exam-230","name":"러셀 대전학원","cat":"exam","region":"daejeon","addr":"대전 서구 둔산로123번길 21 엠시티타워 5·6층","lat":36.352444,"lng":127.387687,"phone":"042-381-2020","hours":"","hoursText":"운영시간 확인 필요","tags":["재수종합","입시","시청역"],"desc":"시청역 5번 출구 도보 1분, 엠시티타워 5·6층. 재수종합·단과 학원.","src":"web","geo":"centerline"},{"id":"daejeon-exam-231","name":"m2o 수학과학학원","cat":"exam","region":"daejeon","addr":"","lat":36.3527,"lng":127.3899,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["수학","과학"],"desc":"둔산동 수학·과학 학원.","src":"osm","geo":"exact"},{"id":"daejeon-arts-232","name":"최선어학원","cat":"arts","region":"daejeon","addr":"","lat":36.35203,"lng":127.38995,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["영어","어학원"],"desc":"둔산동 최선어학원.","src":"osm","geo":"exact"},{"id":"daejeon-exam-233","name":"대치 깊은생각 2관","cat":"exam","region":"daejeon","addr":"","lat":36.35164,"lng":127.38981,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["입시","수학"],"desc":"둔산동 대치 깊은생각 2관.","src":"osm","geo":"exact"},{"id":"daejeon-arts-234","name":"팔로 대전 둔산점","cat":"arts","region":"daejeon","addr":"","lat":36.35099,"lng":127.3761,"phone":"010-3310-1638","hours":"","hoursText":"운영시간 확인 필요","tags":["어학","외국어"],"desc":"둔산동 팔로 어학원 대전 둔산점.","src":"osm","geo":"exact"},{"id":"daejeon-reading-235","name":"일등독서실","cat":"reading","region":"daejeon","addr":"","lat":36.34395,"lng":127.3692,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["독서실","갈마"],"desc":"서구 갈마동 일등독서실.","src":"osm","geo":"exact"},{"id":"daejeon-reading-236","name":"가람독서실","cat":"reading","region":"daejeon","addr":"","lat":36.35705,"lng":127.40005,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["독서실","둔산"],"desc":"서구 둔산동 가람독서실.","src":"osm","geo":"exact"},{"id":"daejeon-studycafe-237","name":"대전멘토즈스터디카페 시청역점","cat":"studycafe","region":"daejeon","addr":"대전 서구 둔산로 130 대덕프라자 8층","lat":36.35097,"lng":127.38815,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["24시간","시청역","스터디카페"],"desc":"시청역 150m, 둔산로 130 대덕프라자 8층 스터디카페.","src":"web","geo":"exact"},{"id":"daejeon-studycafe-238","name":"초월스터디카페 대전 시청점","cat":"studycafe","region":"daejeon","addr":"대전 서구 둔산로 130 대덕프라자 2층","lat":36.351108,"lng":127.388104,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["시청역","스터디카페"],"desc":"둔산로 130 대덕프라자 2층, 시청역 150m 스터디카페.","src":"web","geo":"exact"},{"id":"daejeon-library-239","name":"갈마도서관","cat":"library","region":"daejeon","addr":"","lat":36.34072,"lng":127.36568,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","갈마"],"desc":"대전 서구 갈마도서관.","src":"osm","geo":"exact"},{"id":"daejeon-library-240","name":"둔산도서관","cat":"library","region":"daejeon","addr":"","lat":36.36004,"lng":127.39316,"phone":"042-288-4800","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","둔산"],"desc":"대전 서구 둔산도서관.","src":"osm","geo":"exact"},{"id":"daejeon-library-241","name":"유성도서관","cat":"library","region":"daejeon","addr":"","lat":36.37844,"lng":127.37598,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","유성"],"desc":"대전 유성도서관.","src":"osm","geo":"exact"},{"id":"daejeon-library-242","name":"월평도서관","cat":"library","region":"daejeon","addr":"","lat":36.3571,"lng":127.37221,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["공공도서관","월평"],"desc":"대전 서구 월평도서관.","src":"osm","geo":"exact"},{"id":"daejeon-library-243","name":"문학마을도서관","cat":"library","region":"daejeon","addr":"","lat":36.36081,"lng":127.35944,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["작은도서관","둔산"],"desc":"대전 서구 문학마을도서관.","src":"osm","geo":"exact"},{"id":"daejeon-library-244","name":"만년뜰작은도서관","cat":"library","region":"daejeon","addr":"","lat":36.36765,"lng":127.37484,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["작은도서관","만년동"],"desc":"대전 서구 만년뜰작은도서관.","src":"osm","geo":"exact"},{"id":"daejeon-library-245","name":"꿈그린작은도서관","cat":"library","region":"daejeon","addr":"","lat":36.36366,"lng":127.41384,"phone":"","hours":"","hoursText":"운영시간 확인 필요","tags":["작은도서관","탄방"],"desc":"대전 서구 꿈그린작은도서관.","src":"osm","geo":"exact"}];
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var PLACES = window.__PLACES__ || [];
+  var CAT_KEYS = ['exam', 'arts', 'reading', 'studycafe', 'library'];
+  var CATS = {
+    exam: { short: '입시·보습·국영수', label: '입시·보습·국영수 학원', color: '#312E81', tint: '#EEF2FF', ink: '#312E81', glyph: '입' },
+    arts: { short: '예체능·어학·코딩', label: '예체능·어학·코딩 학원', color: '#EA580C', tint: '#FFF7ED', ink: '#9A3412', glyph: '예' },
+    reading: { short: '독서실', label: '독서실', color: '#059669', tint: '#ECFDF5', ink: '#065F46', glyph: '독' },
+    studycafe: { short: '스터디카페', label: '스터디카페', color: '#0EA5E9', tint: '#F0F9FF', ink: '#075985', glyph: '스' },
+    library: { short: '공공도서관·열람실', label: '공공도서관·열람실', color: '#475569', tint: '#F1F5F9', ink: '#334155', glyph: '도' }
+  };
+  var AREAS = [
+    { id: 'gunpo', label: '군포·산본·평촌', subs: [{ key: 'gunpo', label: '산본·평촌', lat: 37.3665, lng: 126.9465, zoom: 13 }] },
+    { id: 'bundang', label: '분당·수지', subs: [{ key: 'bundang', label: '분당·수지', lat: 37.362, lng: 127.112, zoom: 12 }] },
+    { id: 'gangnam', label: '강남·대치동', subs: [{ key: 'gangnam', label: '강남·대치동', lat: 37.4955, lng: 127.058, zoom: 14 }] },
+    { id: 'mokdong-nowon', label: '목동·노원(중계)', subs: [
+      { key: 'mokdong', label: '목동', lat: 37.526, lng: 126.873, zoom: 14 },
+      { key: 'nowon', label: '노원·중계', lat: 37.6505, lng: 127.077, zoom: 14 }
+    ] },
+    { id: 'yeongnam', label: '부산·대구·대전', subs: [
+      { key: 'busan', label: '부산', lat: 35.150, lng: 129.058, zoom: 13 },
+      { key: 'daegu', label: '대구', lat: 35.859, lng: 128.634, zoom: 14 },
+      { key: 'daejeon', label: '대전', lat: 36.352, lng: 127.386, zoom: 14 }
+    ] }
+  ];
+  var REGION_LABEL = { gunpo: '군포·산본·평촌', bundang: '분당·수지', gangnam: '강남·대치동', mokdong: '목동', nowon: '노원·중계', busan: '부산', daegu: '대구', daejeon: '대전' };
+  var ENDPOINTS = [
+    'https://overpass-api.de/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter',
+    'https://overpass.private.coffee/api/interpreter'
+  ];
+
+  var S = {
+    areaId: 'gunpo', key: 'gunpo', near: false,
+    center: { lat: 37.3665, lng: 126.9465 },
+    radius: 5000, builtin: [], live: [], loading: false,
+    cat: 'all', q: '', openNow: false, selected: null, userPos: null
+  };
+  var liveCache = {};
+  var map = null, markerLayer = null, userMarker = null, leafletOK = false;
+  var markerById = {};
+  var iconCache = {};
+  var lastFiltered = [];
+
+  function $(sel) { return document.querySelector(sel); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function normName(s) { return String(s || '').replace(/\s+/g, '').replace(/[()\[\]]/g, '').toLowerCase(); }
+  function digits(s) { return String(s || '').replace(/[^0-9+]/g, ''); }
+
+  function haversine(lat1, lng1, lat2, lng2) {
+    var R = 6371000, toRad = Math.PI / 180;
+    var dLat = (lat2 - lat1) * toRad, dLng = (lng2 - lng1) * toRad;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.sqrt(a));
+  }
+  function distOf(p) { return haversine(S.center.lat, S.center.lng, p.lat, p.lng); }
+  function fmtDist(m) { return m < 1000 ? Math.round(m) + 'm' : (m / 1000).toFixed(1) + 'km'; }
+
+  function isOpenNow(p) {
+    if (p.hours === '24h') return true;
+    if (!p.hours) return /24시간|24\/7/.test(p.hoursText || '');
+    var m = /^(\d{2}):(\d{2})-(\d{2}):(\d{2})$/.exec(p.hours);
+    if (!m) return false;
+    var now = new Date();
+    var mins = now.getHours() * 60 + now.getMinutes();
+    var o = (+m[1]) * 60 + (+m[2]), c = (+m[3]) * 60 + (+m[4]);
+    return o <= c ? (mins >= o && mins < c) : (mins >= o || mins < c);
+  }
+
+  // ── 지도 ──────────────────────────────────────────────
+  function initMap() {
+    leafletOK = typeof window.L !== 'undefined';
+    if (!leafletOK) {
+      $('#mapFallback').hidden = false;
+      return;
+    }
+    map = L.map('map', { zoomControl: false, scrollWheelZoom: true, keyboard: true });
+    L.control.zoom({ position: 'topright' }).addTo(map);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자'
+    }).addTo(map);
+    map.setView([S.center.lat, S.center.lng], 13);
+    markerLayer = L.layerGroup().addTo(map);
+  }
+
+  function catPinIcon(cat, selected) {
+    var key = cat + (selected ? '-s' : '');
+    if (iconCache[key]) return iconCache[key];
+    var c = CATS[cat];
+    var w = selected ? 36 : 30, h = selected ? 46 : 38;
+    var html = '<svg width="' + w + '" height="' + h + '" viewBox="0 0 30 38" aria-hidden="true">' +
+      '<path d="M15 1C7.3 1 1 7.3 1 15c0 9.7 14 22 14 22s14-12.3 14-22C29 7.3 22.7 1 15 1z" fill="' + c.color + '" stroke="#FFFFFF" stroke-width="2"/>' +
+      '<text x="15" y="19.8" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF" font-family="-apple-system, Apple SD Gothic Neo, Malgun Gothic, sans-serif">' + c.glyph + '</text></svg>';
+    iconCache[key] = L.divIcon({ className: 'pin' + (selected ? ' selected' : ''), html: html, iconSize: [w, h], iconAnchor: [w / 2, h], popupAnchor: [0, -h + 6] });
+    return iconCache[key];
+  }
+
+  function naverUrl(p) {
+    return 'https://map.naver.com/p/search/' + encodeURIComponent(p.name + (p.addr ? ' ' + p.addr : ''));
+  }
+  function kakaoUrl(p) {
+    return 'https://map.kakao.com/link/to/' + encodeURIComponent(p.name) + ',' + p.lat + ',' + p.lng;
+  }
+
+  function popupHtml(p) {
+    var c = CATS[p.cat];
+    var h = '<div class="pop">';
+    h += '<div class="pop-top"><span class="badge" style="--dot:' + c.color + ';--tint:' + c.tint + ';--tint-ink:' + c.ink + '"><span class="dot"></span>' + esc(c.short) + '</span></div>';
+    h += '<h3>' + esc(p.name) + '</h3>';
+    h += '<div class="pop-row"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + esc(p.hoursText || '운영시간 확인 필요') + '</span></div>';
+    if (p.addr) h += '<div class="pop-row"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 10-14 0c0 4.9 7 11 7 11z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="2"/></svg><span>' + esc(p.addr) + '</span></div>';
+    if (p.phone) h += '<div class="pop-row"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 4h3l1.5 4-2 1.4a12 12 0 005.6 5.6l1.4-2 4 1.5v3c0 1.1-.9 2-2 2C10.8 19.5 4.5 13.2 4.5 6c0-1.1.9-2 2-2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>' + esc(p.phone) + '</span></div>';
+    h += '<div class="pop-links">';
+    h += '<a class="pop-link-naver" href="' + naverUrl(p) + '" target="_blank" rel="noopener">네이버지도</a>';
+    h += '<a class="pop-link-kakao" href="' + kakaoUrl(p) + '" target="_blank" rel="noopener">카카오맵 길찾기</a>';
+    if (p.phone) h += '<a class="pop-link-tel" href="tel:' + digits(p.phone) + '">전화</a>';
+    h += '</div></div>';
+    return h;
+  }
+
+  function renderMarkers(filtered) {
+    if (!leafletOK) return;
+    markerLayer.clearLayers();
+    markerById = {};
+    filtered.forEach(function (p) {
+      var mk = L.marker([p.lat, p.lng], { icon: catPinIcon(p.cat, S.selected === p.id), title: p.name, keyboard: true, riseOnHover: true });
+      mk.bindPopup(popupHtml(p), { maxWidth: 292, minWidth: 220, autoPanPadding: [24, 24] });
+      mk.on('click', function () { onMarkerClick(p.id); });
+      mk.addTo(markerLayer);
+      markerById[p.id] = mk;
+    });
+  }
+
+  function setUserMarker(lat, lng) {
+    if (!leafletOK) return;
+    if (userMarker) { map.removeLayer(userMarker); userMarker = null; }
+    if (lat == null) return;
+    userMarker = L.marker([lat, lng], {
+      icon: L.divIcon({ className: 'user-dot', html: '<span></span>', iconSize: [18, 18], iconAnchor: [9, 9] }),
+      interactive: false, zIndexOffset: 1000
+    }).addTo(map);
+  }
+
+  function fitTo(list, maxZoom) {
+    if (!leafletOK || !list.length) return;
+    var b = L.latLngBounds(list.map(function (p) { return [p.lat, p.lng]; }));
+    map.fitBounds(b, { padding: [28, 28], maxZoom: maxZoom || 15 });
+  }
+
+  // ── 실시간 OSM Overpass ───────────────────────────────
+  function overpassQuery(lat, lng, r) {
+    return '[out:json][timeout:20];(' +
+      'nwr["amenity"~"^(library|prep_school|college|language_school|music_school)$"](around:' + r + ',' + lat + ',' + lng + ');' +
+      'nwr["name"~"학원|독서실|스터디카페|스터디 카페|도서관|열람실"](around:' + r + ',' + lat + ',' + lng + ');' +
+      ');out center tags 250;';
+  }
+
+  function classifyOsm(t, name) {
+    var amenity = t.amenity || '';
+    if (/스터디\s*카페|스터디룸|스터디\s*룸/.test(name)) return 'studycafe';
+    if (/독서실|열람실/.test(name)) return 'reading';
+    if (amenity === 'library' || /도서관|문고/.test(name)) return 'library';
+    if (/GS25|CU |CU편|세븐일레븐|이마트|스타벅스|메가커피|컴포즈|투썸|베이커리|주차장|충전|정류|버스|지하철|택시|약국|병원|의원|치과|한의원|부동산|미용실|헤어|네일|편의점|주유소|은행|마트|아파트|공원|어린이집|유치원|초등학교|중학교|고등학교|대학교|대학원|운전|입구|사거리|삼거리|정육|식당|카페|커피|분식|치킨|호프|주점|학식당|매장|점$/.test(name)) return null;
+    if (amenity === 'college' || amenity === 'university') return null;
+    if (amenity === 'language_school' || amenity === 'music_school') return 'arts';
+    if (/어학원|영어|중국어|일본어|미술|음악|피아노|바이올린|댄스|무용|발레|체육|태권도|합기도|유도|수영|코딩|컴퓨터|디자인|보컬|드럼|기타|예술|만화|애니|사진|바둑|체스/.test(name)) return 'arts';
+    if (amenity === 'prep_school' || /학원|교습소|학습센터|공부방|에듀|아카데미|교육원|독학/.test(name)) return 'exam';
+    return null;
+  }
+
+  function osmToPlace(el) {
+    var t = el.tags || {};
+    var name = String(t.name || '').trim();
+    if (!name) return null;
+    var c = el.center || { lat: el.lat, lon: el.lon };
+    if (!c || !c.lat || !c.lon) return null;
+    var cat = classifyOsm(t, name);
+    if (!cat) return null;
+    var addr = [t['addr:province'] || t['addr:city'] || '', t['addr:district'] || '', t['addr:street'] ? (t['addr:street'] + ' ' + (t['addr:housenumber'] || '')) : ''].join(' ').replace(/\s+/g, ' ').trim();
+    var oh = String(t.opening_hours || '').trim();
+    var is24 = /24\/7|24시간/i.test(oh);
+    return {
+      id: 'osm-' + el.type + '-' + el.id,
+      name: name,
+      cat: cat,
+      region: 'live',
+      addr: addr,
+      lat: +c.lat, lng: +c.lon,
+      phone: t.phone || t['contact:phone'] || '',
+      hours: is24 ? '24h' : '',
+      hoursText: is24 ? '24시간 연속 운영 (OSM)' : (oh ? 'OSM 운영시간: ' + oh : '운영시간 확인 필요'),
+      tags: [t.amenity || '', t.operator || ''].filter(Boolean),
+      desc: 'OpenStreetMap에 등록된 ' + CATS[cat].label + '입니다.',
+      src: 'osm-live',
+      geo: 'exact'
+    };
+  }
+
+  function fetchOverpass(lat, lng, radius) {
+    var q = overpassQuery(lat, lng, radius);
+    var body = 'data=' + encodeURIComponent(q);
+    var i = 0;
+    function tryNext(lastErr) {
+      if (i >= ENDPOINTS.length) return Promise.reject(lastErr || new Error('Overpass 실패'));
+      var ep = ENDPOINTS[i++];
+      var ctrl = new AbortController();
+      var to = setTimeout(function () { ctrl.abort(); }, 14000);
+      return fetch(ep, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+        body: body,
+        signal: ctrl.signal
+      }).then(function (res) {
+        clearTimeout(to);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      }).catch(function (err) {
+        clearTimeout(to);
+        return tryNext(err);
+      });
+    }
+    return tryNext(null);
+  }
+
+  function liveKey() { return S.center.lat.toFixed(3) + ',' + S.center.lng.toFixed(3) + ',' + S.radius; }
+
+  function fetchLive(force) {
+    var key = liveKey();
+    if (!force && liveCache[key]) {
+      S.live = liveCache[key];
+      renderAll();
+      return;
+    }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      S.live = [];
+      showNote('오프라인 상태라 내장 DB만 보여 드립니다.', false, false);
+      renderAll();
+      return;
+    }
+    S.loading = true;
+    hideNote();
+    updateStatus();
+    fetchOverpass(S.center.lat, S.center.lng, S.radius).then(function (j) {
+      var els = (j && j.elements) || [];
+      var out = [], seen = {};
+      els.forEach(function (el) {
+        var p = osmToPlace(el);
+        if (!p) return;
+        var nn = normName(p.name);
+        var coordKey = p.lat.toFixed(4) + ',' + p.lng.toFixed(4);
+        if (seen[nn + '|' + coordKey] || seen[coordKey]) return;
+        // 내장 DB와 같은 곳이면 내장 항목(운영시간·전화 포함)을 남긴다
+        var dup = S.builtin.some(function (b) {
+          if (normName(b.name) === nn) return true;
+          var d = haversine(b.lat, b.lng, p.lat, p.lng);
+          return d < 55 && (normName(b.name).indexOf(nn) >= 0 || nn.indexOf(normName(b.name)) >= 0);
+        });
+        if (dup) return;
+        seen[nn + '|' + coordKey] = true;
+        seen[coordKey] = true;
+        out.push(p);
+      });
+      liveCache[key] = out;
+      S.live = out;
+      S.loading = false;
+      if (!out.length) showNote('이 반경에서 OpenStreetMap에 추가로 등록된 학원·독서실을 찾지 못해 내장 DB만 보여 드립니다.', false, false);
+      else hideNote();
+      renderAll();
+    }).catch(function () {
+      S.live = [];
+      S.loading = false;
+      showNote('실시간 조회에 실패해 내장 DB만 보여 드립니다.', true, true);
+      renderAll();
+    });
+  }
+
+  function showNote(text, isErr, retry) {
+    var el = $('#liveNote');
+    el.hidden = false;
+    el.className = 'live-note' + (isErr ? ' err' : '');
+    el.innerHTML = esc(text) + (retry ? ' <button type="button" class="link-btn" id="liveRetry">다시 시도</button>' : '');
+    var btn = $('#liveRetry');
+    if (btn) btn.addEventListener('click', function () { fetchLive(true); });
+  }
+  function hideNote() { var el = $('#liveNote'); el.hidden = true; el.textContent = ''; }
+
+  // ── 필터·렌더 ─────────────────────────────────────────
+  function pool() { return S.builtin.concat(S.live); }
+
+  function baseFiltered() {
+    var q = S.q.trim().toLowerCase();
+    return pool().filter(function (p) {
+      if (S.openNow && !isOpenNow(p)) return false;
+      if (q) {
+        var hay = (p.name + ' ' + (p.addr || '') + ' ' + (p.desc || '') + ' ' + (p.tags || []).join(' ') + ' ' + CATS[p.cat].label).toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      return true;
+    });
+  }
+  function getFiltered() {
+    var base = baseFiltered();
+    var out = base.filter(function (p) { return S.cat === 'all' || p.cat === S.cat; });
+    out.sort(function (a, b) { return distOf(a) - distOf(b) || a.name.localeCompare(b.name, 'ko'); });
+    return out;
+  }
+
+  function currentLabel() {
+    if (S.near) return '내 위치 주변 ' + (S.radius / 1000) + 'km';
+    var found = null;
+    AREAS.forEach(function (a) { a.subs.forEach(function (s) { if (s.key === S.key) found = s; }); });
+    return found ? found.label : (REGION_LABEL[S.key] || '전국');
+  }
+
+  function updateStatus() {
+    var all = pool();
+    var filtered = lastFiltered;
+    var txt = currentLabel() + ' · ';
+    if (filtered.length === all.length) txt += all.length + '곳';
+    else txt += '표시 ' + filtered.length + '곳 / 전체 ' + all.length + '곳';
+    txt += ' (내장 DB ' + S.builtin.length + (S.live.length ? ' · OSM 실시간 ' + S.live.length : '') + ')';
+    if (S.loading) txt += ' · 주변 정보 불러오는 중…';
+    $('#status').textContent = txt;
+    $('#mapTag').textContent = '지도 핀 ' + filtered.length + '곳';
+  }
+
+  function updateCatCounts() {
+    var base = baseFiltered();
+    var counts = { all: base.length };
+    CAT_KEYS.forEach(function (k) { counts[k] = 0; });
+    base.forEach(function (p) { counts[p.cat] = (counts[p.cat] || 0) + 1; });
+    document.querySelectorAll('#catChips [data-cat]').forEach(function (b) {
+      var k = b.getAttribute('data-cat');
+      b.setAttribute('aria-pressed', String(S.cat === k));
+      var n = b.querySelector('.n');
+      if (n) n.textContent = counts[k] != null ? counts[k] : 0;
+    });
+    $('#openNowBtn').setAttribute('aria-pressed', String(S.openNow));
+    var hasFilter = S.cat !== 'all' || !!S.q.trim() || S.openNow;
+    $('#resetBtn').hidden = !hasFilter;
+  }
+
+  function cardHtml(p) {
+    var c = CATS[p.cat];
+    var d = fmtDist(distOf(p));
+    var h = '<li><article class="card' + (S.selected === p.id ? ' selected' : '') + '" data-id="' + esc(p.id) + '">';
+    h += '<div class="card-top"><div class="card-top-left">';
+    h += '<span class="badge" style="--dot:' + c.color + ';--tint:' + c.tint + ';--tint-ink:' + c.ink + '"><span class="dot"></span>' + esc(c.short) + '</span>';
+    h += '<h3>' + esc(p.name) + '</h3></div>';
+    h += '<span class="dist" aria-label="현재 기준 거리 ' + esc(d) + '">' + esc(d) + '</span></div>';
+    if (p.desc) h += '<p class="card-desc">' + esc(p.desc) + '</p>';
+    h += '<div class="card-meta">';
+    h += '<div class="meta-row"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>' + esc(p.hoursText || '운영시간 확인 필요') + '</span></div>';
+    if (p.phone) h += '<div class="meta-row"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6.5 4h3l1.5 4-2 1.4a12 12 0 005.6 5.6l1.4-2 4 1.5v3c0 1.1-.9 2-2 2C10.8 19.5 4.5 13.2 4.5 6c0-1.1.9-2 2-2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><a href="tel:' + esc(digits(p.phone)) + '">' + esc(p.phone) + '</a></div>';
+    if (p.addr) h += '<div class="meta-row"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 10-14 0c0 4.9 7 11 7 11z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="2"/></svg><span>' + esc(p.addr) + (p.geo && p.geo !== 'exact' ? '<span class="geo-tag">위치 근사</span>' : '') + '</span></div>';
+    if (p.src === 'osm-live') h += '<div class="meta-row"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5s1.3-6.1 3.9-8.5z" stroke="currentColor" stroke-width="1.8"/></svg><span>OpenStreetMap 실시간 조회</span></div>';
+    h += '</div>';
+    h += '<div class="card-actions">';
+    h += '<button type="button" class="act act-map" data-action="focus" data-id="' + esc(p.id) + '">지도에서 보기</button>';
+    h += '<a class="act act-naver" href="' + esc(naverUrl(p)) + '" target="_blank" rel="noopener">네이버지도</a>';
+    h += '<a class="act act-kakao" href="' + esc(kakaoUrl(p)) + '" target="_blank" rel="noopener">카카오맵 길찾기</a>';
+    h += '</div></article></li>';
+    return h;
+  }
+
+  function renderList(filtered) {
+    var list = $('#placeList');
+    if (!filtered.length) {
+      list.innerHTML = '';
+      $('#empty').hidden = false;
+      return;
+    }
+    $('#empty').hidden = true;
+    list.innerHTML = filtered.map(cardHtml).join('');
+  }
+
+  function renderAll() {
+    lastFiltered = getFiltered();
+    updateCatCounts();
+    renderList(lastFiltered);
+    renderMarkers(lastFiltered);
+    updateStatus();
+  }
+
+  function setSelected(id, opts) {
+    S.selected = id;
+    document.querySelectorAll('.card.selected').forEach(function (el) { el.classList.remove('selected'); });
+    var card = document.querySelector('.card[data-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+    if (card) card.classList.add('selected');
+    return card;
+  }
+
+  function onMarkerClick(id) {
+    var card = setSelected(id);
+    if (card) {
+      var scroller = $('#listWrap');
+      if (scroller.scrollHeight > scroller.clientHeight + 4) {
+        card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      } else {
+        card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    }
+  }
+
+  function focusPlace(id) {
+    var p = null;
+    lastFiltered.forEach(function (x) { if (x.id === id) p = x; });
+    if (!p) return;
+    setSelected(id);
+    renderMarkers(lastFiltered);
+    if (leafletOK) {
+      map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 16), { duration: 0.55 });
+      var mk = markerById[id];
+      if (mk) setTimeout(function () { mk.openPopup(); }, 120);
+    }
+    if (window.innerWidth < 960) {
+      $('#mapWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  // ── 지역·위치 전환 ────────────────────────────────────
+  function areaSub(areaId, key) {
+    var area = null, sub = null;
+    AREAS.forEach(function (a) { if (a.id === areaId) area = a; });
+    if (area) area.subs.forEach(function (s) { if (s.key === key) sub = s; });
+    return { area: area, sub: sub };
+  }
+
+  function renderRegionState() {
+    document.querySelectorAll('#regionChips [data-area]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(!S.near && S.areaId === b.getAttribute('data-area')));
+    });
+    var a = areaSub(S.areaId, S.key).area;
+    var subWrap = $('#subChips');
+    if (!S.near && a && a.subs.length > 1) {
+      subWrap.hidden = false;
+      subWrap.innerHTML = a.subs.map(function (s) {
+        return '<button type="button" class="chip" data-sub="' + esc(s.key) + '" aria-pressed="' + (S.key === s.key) + '">' + esc(s.label) + '</button>';
+      }).join('');
+    } else {
+      subWrap.hidden = true;
+      subWrap.innerHTML = '';
+    }
+  }
+
+  function selectSub(areaId, key, doFetch) {
+    var r = areaSub(areaId, key);
+    if (!r.sub) return;
+    S.near = false;
+    S.areaId = areaId;
+    S.key = key;
+    S.center = { lat: r.sub.lat, lng: r.sub.lng };
+    S.builtin = PLACES.filter(function (p) { return p.region === key; });
+    S.live = [];
+    S.selected = null;
+    setUserMarker(null);
+    renderRegionState();
+    fitTo(S.builtin, 14);
+    if (!leafletOK) map = null;
+    renderAll();
+    if (doFetch !== false) fetchLive(false);
+  }
+
+  function selectNear() {
+    var btn = $('#nearBtn');
+    var lbl = $('#nearBtnLabel');
+    if (!navigator.geolocation) {
+      showNote('이 브라우저에서는 위치 기능을 쓸 수 없습니다. 빠른 지역 칩으로 찾아보세요.', true, false);
+      return;
+    }
+    btn.disabled = true;
+    lbl.textContent = '위치 찾는 중…';
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      btn.disabled = false;
+      lbl.textContent = '내 위치 주변 찾기';
+      var lat = pos.coords.latitude, lng = pos.coords.longitude;
+      S.near = true;
+      S.userPos = { lat: lat, lng: lng };
+      S.center = { lat: lat, lng: lng };
+      S.builtin = PLACES.filter(function (p) { return haversine(lat, lng, p.lat, p.lng) <= S.radius; });
+      S.live = [];
+      S.selected = null;
+      renderRegionState();
+      setUserMarker(lat, lng);
+      if (leafletOK) map.setView([lat, lng], S.radius <= 2000 ? 15 : 14);
+      renderAll();
+      fetchLive(true);
+    }, function () {
+      btn.disabled = false;
+      lbl.textContent = '내 위치 주변 찾기';
+      showNote('위치를 찾지 못했습니다. 브라우저 위치 권한을 허용하거나 빠른 지역 칩을 눌러 보세요.', true, false);
+    }, { enableHighAccuracy: false, timeout: 9000, maximumAge: 300000 });
+  }
+
+  function setRadius(r) {
+    S.radius = r;
+    document.querySelectorAll('.seg-btn').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-radius') === r)); });
+    if (S.near && S.userPos) {
+      S.builtin = PLACES.filter(function (p) { return haversine(S.userPos.lat, S.userPos.lng, p.lat, p.lng) <= r; });
+      if (leafletOK) map.setView([S.userPos.lat, S.userPos.lng], r <= 2000 ? 15 : 14);
+      renderAll();
+      fetchLive(true);
+    } else if (S.areaId) {
+      fetchLive(false);
+    }
+  }
+
+  // ── 초기화 ────────────────────────────────────────────
+  function buildStaticChips() {
+    $('#regionChips').innerHTML = AREAS.map(function (a) {
+      return '<button type="button" class="chip" data-area="' + esc(a.id) + '" aria-pressed="false">' + esc(a.label) + '</button>';
+    }).join('');
+    var html = '<button type="button" class="chip" data-cat="all" aria-pressed="true">전체<span class="n">0</span></button>';
+    CAT_KEYS.forEach(function (k) {
+      html += '<button type="button" class="chip" data-cat="' + k + '" aria-pressed="false" style="--dot:' + CATS[k].color + '"><span class="dot"></span>' + esc(CATS[k].label) + '<span class="n">0</span></button>';
+    });
+    $('#catChips').innerHTML = html;
+  }
+
+  function resetFilters() {
+    S.cat = 'all';
+    S.q = '';
+    S.openNow = false;
+    $('#search').value = '';
+    renderAll();
+  }
+
+  function bindEvents() {
+    $('#regionChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-area]');
+      if (!b) return;
+      var areaId = b.getAttribute('data-area');
+      var area = null;
+      AREAS.forEach(function (a) { if (a.id === areaId) area = a; });
+      if (!area) return;
+      selectSub(areaId, area.subs[0].key, true);
+    });
+    $('#subChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-sub]');
+      if (!b) return;
+      selectSub(S.areaId, b.getAttribute('data-sub'), true);
+    });
+    $('#catChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cat]');
+      if (!b) return;
+      S.cat = b.getAttribute('data-cat');
+      renderAll();
+    });
+    $('#openNowBtn').addEventListener('click', function () {
+      S.openNow = !S.openNow;
+      renderAll();
+    });
+    $('#resetBtn').addEventListener('click', resetFilters);
+    $('#emptyReset').addEventListener('click', resetFilters);
+    $('#search').addEventListener('input', function (e) {
+      S.q = e.target.value;
+      renderAll();
+    });
+    $('#nearBtn').addEventListener('click', selectNear);
+    document.querySelectorAll('.seg-btn').forEach(function (b) {
+      b.addEventListener('click', function () { setRadius(+b.getAttribute('data-radius')); });
+    });
+    $('#placeList').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-action="focus"]');
+      if (btn) focusPlace(btn.getAttribute('data-id'));
+    });
+    window.addEventListener('resize', function () {
+      if (leafletOK && map) setTimeout(function () { map.invalidateSize(); }, 80);
+    });
+  }
+
+  function registerSW() {
+    /* __SW_START__ */
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+    /* __SW_END__ */
+  }
+
+  function init() {
+    buildStaticChips();
+    initMap();
+    bindEvents();
+    $('#brandSub').textContent = '전국 ' + PLACES.length + '곳 내장 · 내 주변 실시간 탐색';
+    selectSub('gunpo', 'gunpo', true);
+    registerSW();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
