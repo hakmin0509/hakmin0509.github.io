@@ -5,7 +5,7 @@
 - 앱: https://hakmin0509.github.io/auto-repair-map/
 - 소개: https://hakmin0509.github.io/auto-repair-map/intro.html
 - PC 단독 HTML: `downloads/내주변_정비소_검사소_지도.html`
-- 앱 모음 허브: https://hakmin0509.github.io/apps/ (`data-auto-repair-map="1"`, 유틸/게임, 배포 시점 전체 69개 · 유틸 36개)
+- 앱 모음 허브: https://hakmin0509.github.io/apps/ (`data-auto-repair-map="1"`, 유틸/게임, 2026-12-28 밤 기준 전체 70개 · 유틸 36개)
 - 피클 미니앱에는 등록하지 않음. 체크리스트 상태만 `localStorage`(`auto-repair-map.prep.v1`)에 저장하며, **위치 좌표는 브라우저 안에서만 사용하고 저장·전송하지 않음**.
 
 ## 기능
@@ -73,5 +73,6 @@
 - 로컬 Playwright `tests/test_local.py` → **157/157 통과** (내장 DB 169곳·4종 분포·좌표/전화 검증, 이카검사정비·TS 안양 포함, Leaflet 지도·마커 수 일치·거리순 정렬·중복 제거, OSM 픽스처 병합 21곳, 필터/지역 칩/반경 3·5km, 상세 시트·tel/네이버/카카오 링크·Escape·전화번호 없는 곳 tel 숨김, 영업 여부 8케이스, 계산기 18케이스(2019-06·2022-03·2024-03·2015·2000-01·2026-12·지연 등)·렌더 8케이스, 체크리스트 저장/복원/초기화, 탭·해시, 내 위치 GPS·kakao from, 권한 거부 메시지, Overpass 실패 폴백, Leaflet 차단 SVG 약도 클릭, 1440/390/320 넘침 0·콘솔 오류 0)
 - 단독 HTML `tests/test_standalone.py` → **39/39 통과** (`file://`, 광고·SW·manifest·소개 링크 제거, 온라인 Leaflet+OSM 동작, 오프라인 Leaflet 없음→SVG 약도 35핀·내장 35곳·계산기, 1440/390 넘침 0·콘솔 오류 0)
 - 소개 페이지 `tests/test_intro.py` → **47/47 통과** (1440/768/390/320 넘침 0, h1 2줄 이하, 섹션 8개, 이미지 5장 로드·alt, 카드 4·기능 4·단계 3·FAQ 4, 로컬 링크 유효, 광고 없음, 콘솔 오류 0)
-- 허브 `tests/test_hub.py` → **33/33 통과** (카드 `data-auto-repair-map="1"`, 전체 69·유틸 36 칩 일치, 필터, 아이콘 로드, sitemap 2개 URL·유효 XML·lastmod 2026-12-28)
-- 라이브 `tests/test_live.py` → (배포 후 실행 결과로 갱신)
+- 허브 `tests/test_hub.py` → **33/33 통과** (카드 `data-auto-repair-map="1"`, 전체 70·유틸 36 칩 일치, 필터, 아이콘 로드, sitemap 2개 URL·유효 XML·lastmod 2026-12-28)
+- 라이브 `tests/test_live.py` → **47/47 통과** — https://hakmin0509.github.io/auto-repair-map/ (HTTP 200: 앱·소개·매니페스트·SW·아이콘·허브 카드·허브 아이콘·sitemap, Leaflet CDN 지도·실시간 Overpass 21곳 병합(내장 35곳+OSM 21곳=56곳)·마커 수 일치, 상세 시트·네이버지도·카카오맵·tel 링크, 필터 토글·안양·의왕 칩과 TS 안양 검사소, 계산기 2022-03 → 2027-03-01·2024-03 사업용, 서비스워커 등록, 소개 페이지 이미지 로드, 허브 카드·유틸 필터, 1440/390 넘침 0·콘솔 오류 0). 라이브 스크린샷: `assets/live/live-desktop-1440.png`, `assets/live/live-mobile-390.png`, `assets/live/live-calculator-1440.png`(그 밖에 live-detail-1440·live-mobile-390-detail·live-calculator-390·live-intro-1440·live-intro-390·live-hub-card)
+- 공개 Overpass 서버가 한때 504를 연달아 돌려줄 때가 있어(라이브 검증 중 overpass-api.de·kumi.systems 등 동시 장애 확인), 5개 인스턴스를 3묶음(openstreetmap.fr+overpass-api.de → kumi+lz4 → private.coffee)으로 묶어 2곳 동시 요청·먼저 응답 우선으로 바꿔 라이브 47/47을 통과했습니다. 모두 실패하면 내장 목록만으로 동작합니다.
