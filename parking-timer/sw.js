@@ -1,10 +1,10 @@
-/* 주차 기둥 · 무료주차 타이머 PWA 서비스워커 — parking-timer-v1
+/* 주차 기둥 · 무료주차 타이머 PWA 서비스워커 — parking-timer-v2
    범위(scope)는 이 파일이 있는 /parking-timer/ 폴더로 한정됩니다.
    같은 출처의 /parking-timer/ 아래 GET 요청만 처리하고(루트·다른 앱 폴더는 가로채지 않음),
    네트워크 우선 전략으로 최신 파일을 받아 캐시에 저장해 오프라인에서도 앱 껍데기가 열리게 합니다.
    모든 기록과 사진은 사용자의 브라우저(IndexedDB)에만 있고 서버로 보내지 않습니다. */
 const CACHE_PREFIX = "parking-timer-";
-const CACHE_NAME = "parking-timer-v1";
+const CACHE_NAME = "parking-timer-v2";
 const PRECACHE = [
   "./",
   "./index.html",

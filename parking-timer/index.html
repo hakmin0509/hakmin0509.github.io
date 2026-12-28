@@ -158,6 +158,8 @@ fieldset.field > legend{ padding:0; margin-bottom:6px; }
 .photo-empty svg{ color:var(--ink-3); }
 .photo-ctl{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; }
 .photo-ctl .btn-rm{ color:var(--danger); }
+.photo-ctl .btn-ocr{ background:var(--accent-tint); color:var(--accent-strong); }
+.photo-ctl .btn-ocr:disabled:hover{ background:var(--accent-tint); }
 .check-inline{ display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 4px; font-size:13px; font-weight:600; color:var(--ink-2); cursor:pointer; white-space:nowrap; }
 .pillar-row{ display:flex; gap:8px; }
 .pillar-row input{ flex:1; min-width:0; min-height:58px; padding:6px 16px; border:1.5px solid transparent; border-radius:16px; background:var(--bg); font-size:26px; font-weight:800; letter-spacing:-.01em; text-transform:uppercase; }
@@ -305,6 +307,7 @@ dialog.photo-view::backdrop{ background:rgba(25,31,40,.72); }
 @media (hover:hover) and (pointer:fine){
   .btn-primary:hover{ background:var(--accent-strong); }
   .btn-quiet:hover,.btn-sub:hover{ background:#E9EDF1; color:var(--ink); }
+  .photo-ctl .btn-ocr:hover{ background:var(--accent-soft); color:var(--accent-deep); }
   .btn-danger:hover{ background:#FBDCD8; }
   .btn-text:hover{ background:var(--accent-tint); }
   .icon-btn:hover{ background:var(--surface-2); color:var(--ink); }
@@ -440,9 +443,13 @@ dialog.photo-view::backdrop{ background:rgba(25,31,40,.72); }
             <input type="file" id="photoInput" accept="image/*" capture="environment" class="sr-only">
             <button type="button" class="btn btn-sub btn-sm" id="btnPhotoView" hidden>크게 보기</button>
             <button type="button" class="btn btn-sub btn-sm btn-rm" id="btnPhotoRemove" hidden>사진 빼기</button>
+            <button type="button" class="btn btn-sub btn-sm btn-ocr" id="btnPhotoOcr" hidden aria-label="사진에서 층과 기둥 번호 다시 읽기">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+              <span id="ocrBtnLabel">사진에서 번호 다시 읽기</span>
+            </button>
             <label class="check-inline" for="wmInline"><input type="checkbox" id="wmInline" checked><span>입차 시각 워터마크</span></label>
           </div>
-          <p class="hint">사진은 긴 변 1280px 이하로 줄여 이 기기에만 저장합니다.</p>
+          <p class="hint" id="ocrHint" role="status" aria-live="polite">사진을 넣으면 층·기둥 번호를 사진에서 자동으로 읽어요. 사진은 긴 변 1280px 이하로 줄여 이 기기에만 저장합니다.</p>
         </div>
 
         <fieldset class="field">
@@ -452,7 +459,12 @@ dialog.photo-view::backdrop{ background:rgba(25,31,40,.72); }
             <button type="button" class="chip" data-floor="B2" aria-pressed="false" aria-label="지하 2층">B2</button>
             <button type="button" class="chip" data-floor="B3" aria-pressed="false" aria-label="지하 3층">B3</button>
             <button type="button" class="chip" data-floor="B4" aria-pressed="false" aria-label="지하 4층">B4</button>
+            <button type="button" class="chip" data-floor="B5" aria-pressed="false" aria-label="지하 5층">B5</button>
             <button type="button" class="chip" data-floor="1F" aria-pressed="false" aria-label="지상 1층">1F</button>
+            <button type="button" class="chip" data-floor="2F" aria-pressed="false" aria-label="지상 2층">2F</button>
+            <button type="button" class="chip" data-floor="3F" aria-pressed="false" aria-label="지상 3층">3F</button>
+            <button type="button" class="chip" data-floor="4F" aria-pressed="false" aria-label="지상 4층">4F</button>
+            <button type="button" class="chip" data-floor="5F" aria-pressed="false" aria-label="지상 5층">5F</button>
             <button type="button" class="chip" data-floor="ROOF" aria-pressed="false" aria-label="옥상">옥상</button>
           </div>
         </fieldset>
@@ -681,7 +693,7 @@ dialog.photo-view::backdrop{ background:rgba(25,31,40,.72); }
 
     <h2 class="sec">개인정보 안내</h2>
     <div class="card prose-card">
-      <p>주차 기록과 기둥 사진은 이 기기의 브라우저 저장소(IndexedDB, 쓸 수 없으면 localStorage)에만 저장됩니다. 서버·계정·광고·분석 도구가 없고, 어떤 기록도 밖으로 보내지 않습니다.</p>
+      <p>주차 기록과 기둥 사진은 이 기기의 브라우저 저장소(IndexedDB, 쓸 수 없으면 localStorage)에만 저장됩니다. 서버·계정·광고·분석 도구가 없고, 어떤 기록도 밖으로 보내지 않습니다. 사진 속 층·기둥 번호는 브라우저 안에서 도는 문자 인식(Tesseract.js)으로 읽으며, 이때 인식 라이브러리만 CDN에서 내려받을 뿐 사진은 어디로도 보내지 않습니다.</p>
       <p>사진은 긴 변 1280px 이하 JPEG로 줄여 저장합니다. 브라우저를 지우면 기록도 함께 지워지니, 필요하면 JSON 백업이나 캘린더 알림 파일을 따로 받아 두세요.</p>
     </div>
     <p class="foot-note">주차 기둥 · 무료주차 타이머 v1.0 · 2026-12-26 · <a href="intro.html">소개 페이지</a></p>
@@ -740,7 +752,8 @@ function pad2(n){ return String(n).padStart(2,'0'); }
 function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
 function uid(){ return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 
-var FLOORS = { B1:'지하 1층', B2:'지하 2층', B3:'지하 3층', B4:'지하 4층', '1F':'지상 1층', ROOF:'옥상' };
+var FLOORS = { B1:'지하 1층', B2:'지하 2층', B3:'지하 3층', B4:'지하 4층', B5:'지하 5층', '1F':'지상 1층', '2F':'지상 2층', '3F':'지상 3층', '4F':'지상 4층', '5F':'지상 5층', ROOF:'옥상' };
+var OCR_HINT_DEFAULT = '사진을 넣으면 층·기둥 번호를 사진에서 자동으로 읽어요. 사진은 긴 변 1280px 이하로 줄여 이 기기에만 저장합니다.';
 var FREE_PRESETS = [30, 60, 120, 180, 240];
 var RATE_PRESETS = [500, 1000, 1500];
 var ALERT_BEFORE_MS = 10 * 60000;
@@ -870,7 +883,7 @@ function switchTab(name, silent){
 }
 
 /* ── 폼 상태 ──────────────────────────── */
-var editing = false, draftFloor = null, draftPhoto = null;
+var editing = false, draftFloor = null, draftPhoto = null, draftOcrSrc = null;
 var formFreeValue = 120, formFreeCustom = false;
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 var recog = null, listening = false;
@@ -897,9 +910,11 @@ function setPhotoUi(){
   $('#photoEmpty').hidden = has;
   $('#btnPhotoView').hidden = !has;
   $('#btnPhotoRemove').hidden = !has;
+  $('#btnPhotoOcr').hidden = !has;
 }
 function resetForm(){
-  editing = false; draftFloor = null; draftPhoto = null;
+  editing = false; draftFloor = null; draftPhoto = null; draftOcrSrc = null;
+  cancelOcr();
   formFreeValue = state.prefs.freeMin;
   formFreeCustom = FREE_PRESETS.indexOf(formFreeValue) < 0;
   $('#pillarInput').value = '';
@@ -918,10 +933,12 @@ function resetForm(){
   $('#wmInline').checked = state.prefs.watermark !== false;
   $('#sttHint').textContent = SR ? '마이크 버튼을 누르고 “지하 2층 C14번 기둥”처럼 말하세요.' : '이 브라우저는 음성 입력을 지원하지 않아요. 기둥 번호를 직접 입력해 주세요.';
   updateMicUi();
+  setOcrHint(OCR_HINT_DEFAULT);
 }
 function loadFormFrom(rec){
   draftFloor = rec.floor || null;
   draftPhoto = rec.photo || '';
+  draftOcrSrc = rec.photo || '';
   formFreeValue = rec.freeMin;
   formFreeCustom = FREE_PRESETS.indexOf(rec.freeMin) < 0;
   $('#pillarInput').value = rec.pillar;
@@ -977,6 +994,8 @@ function processPhotoFile(file){
     var canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
     var ctx = canvas.getContext('2d');
     ctx.drawImage(img, 0, 0, w, h);
+    // 워터마크를 그리기 전 사진을 번호 인식(OCR)용 원본으로 남긴다
+    draftOcrSrc = canvas.toDataURL('image/jpeg', 0.92);
     if(state.prefs.watermark !== false){
       var entryAt = fromLocalInput($('#entryInput').value) || Date.now();
       drawWatermark(ctx, w, h, watermarkText(entryAt, draftFloor, $('#pillarInput').value.trim().toUpperCase()));
@@ -984,6 +1003,7 @@ function processPhotoFile(file){
     draftPhoto = canvas.toDataURL('image/jpeg', 0.82);
     setPhotoUi();
     toast('기둥 사진을 넣었어요. 긴 변 1280px 이하로 줄여 저장합니다.');
+    runPhotoOcr(draftOcrSrc);
   }).catch(function(){ toast('사진을 읽지 못했어요. 다른 사진으로 다시 해 주세요.'); });
 }
 
@@ -1066,7 +1086,7 @@ function parseSpeech(text){
   var floor = null, pillar = '', rest = s;
   if(/옥상/.test(s)){ floor = 'ROOF'; rest = s.replace(/옥상/, ' '); }
   else {
-    var mf = s.match(/지하\s*([1-4])\s*층|B\s*([1-4])|비\s*([1-4])/i);
+    var mf = s.match(/지하\s*([1-5])\s*층|B\s*([1-5])|비\s*([1-5])/i);
     if(mf){ floor = 'B' + (mf[1] || mf[2] || mf[3]); rest = s.replace(mf[0], ' '); }
     else {
       var gf = s.match(/지상\s*1\s*층|1\s*층|일\s*층/);
@@ -1126,6 +1146,261 @@ function setupSpeech(){
     else if(code === 'no-speech') toast('말소리를 못 들었어요. 다시 눌러 말해 주세요.');
   };
   recog.onend = function(){ listening = false; updateMicUi(); };
+}
+
+/* ── 기둥 사진 번호 OCR (층 · 기둥 번호 자동 인식) ── */
+var OCR_TESS_VERSION = '5.1.1';
+var OCR_TESS_JS = 'https://cdn.jsdelivr.net/npm/tesseract.js@' + OCR_TESS_VERSION + '/dist/tesseract.min.js';
+var OCR_TESS_WORKER = 'https://cdn.jsdelivr.net/npm/tesseract.js@' + OCR_TESS_VERSION + '/dist/worker.min.js';
+var OCR_TESS_CORE = 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1';
+var OCR_LANG_PATH = 'https://tessdata.projectnaptha.com/4.0.0';
+var ocrScriptPromise = null, ocrWorkerPromise = null, ocrWorker = null;
+var ocrBusy = false, ocrSeq = 0, ocrProgress = 0;
+
+function setOcrHint(text){ var el = $('#ocrHint'); if(el) el.textContent = text; }
+function ocrSetBusy(busy){
+  ocrBusy = !!busy;
+  var btn = $('#btnPhotoOcr'), lab = $('#ocrBtnLabel');
+  if(btn){ btn.disabled = !!busy; btn.setAttribute('aria-busy', busy ? 'true' : 'false'); }
+  if(lab) lab.textContent = busy ? (ocrProgress > 0 && ocrProgress < 1 ? '번호 읽는 중 ' + Math.round(ocrProgress * 100) + '%' : '사진에서 번호 읽는 중…') : '사진에서 번호 다시 읽기';
+}
+function cancelOcr(){
+  ocrSeq++;
+  if(ocrBusy){ ocrProgress = 0; ocrSetBusy(false); }
+}
+function fixOcrNumber(s){ return String(s || '').replace(/O/g, '0').replace(/[IL]/g, '1'); }
+function normalizePillarToken(tok){
+  var t = String(tok || '').toUpperCase();
+  if(!/[A-Z]/.test(t) || !/[0-9]/.test(t)) return '';
+  if(/^(B[1-5]|F[1-5]|[1-5]F|ROOF)$/.test(t)) return '';
+  var out = '';
+  if(t.indexOf('-') >= 0){
+    var parts = t.split('-').filter(Boolean);
+    if(parts.length !== 2) return '';
+    var a = parts[0], b = parts[1];
+    if(/^[0-9OIL]+$/.test(a) && /^[A-Z]+$/.test(b)) out = fixOcrNumber(a) + '-' + b;
+    else if(/^[A-Z]+$/.test(a) && /^[0-9OIL]+$/.test(b)) out = a + '-' + fixOcrNumber(b);
+    else return '';
+  } else {
+    var m = t.match(/^([A-Z]+)([0-9OIL]+)$/);
+    if(m){
+      var letters = m[1], num = m[2];
+      // 'CI4' · 'CL4' · 'Ci4' 처럼 숫자 1을 글자로 잘못 읽은 경우를 C14 로 되돌린다
+      while(letters.length > 1 && /[IL]$/.test(letters) && /^[0-9]+$/.test(num)){ letters = letters.slice(0, -1); num = '1' + num; }
+      out = letters + fixOcrNumber(num);
+    } else {
+      var m2 = t.match(/^([0-9OIL]+)([A-Z]+)$/);
+      if(!m2) return '';
+      out = fixOcrNumber(m2[1]) + '-' + m2[2];
+    }
+  }
+  if(!/^([A-Z]{1,2}-?[0-9]{1,3}|[0-9]{1,3}-[A-Z]{1,2})$/.test(out)) return '';
+  return out.length <= 12 ? out : '';
+}
+function parseOcrText(raw){
+  var src = String(raw == null ? '' : raw)
+    .replace(/[–—−_]/g, '-')
+    .replace(/[|｜]/g, ' ')
+    .replace(/\r/g, '\n')
+    .replace(/[ \t]+/g, ' ');
+  var up = src.toUpperCase();
+  // 'B2C14' 처럼 붙어 읽힌 경우 'B2 C14' 로 나눈다
+  up = up.replace(/(\d)([A-Z]\s*-?\s*\d)/g, '$1 $2');
+  up = up.replace(/([A-Z0-9])\s*-\s*([A-Z0-9])/g, '$1-$2');
+
+  var floor = '', m;
+  if(/옥\s*상/.test(src) || /(^|[^A-Z])ROOF(?![A-Z])/.test(up)) floor = 'ROOF';
+  if(!floor && (m = src.match(/지\s*하\s*([1-5])\s*층/))) floor = 'B' + m[1];
+  if(!floor && (m = src.match(/지\s*하\s*([1-5])(?!\s*[A-Z0-9])/))) floor = 'B' + m[1];
+  if(!floor && (m = src.match(/지\s*상\s*([1-5])\s*층/))) floor = m[1] + 'F';
+  if(!floor && (m = up.match(/(^|[^A-Z0-9])B\s*-?\s*([1-5])(?![0-9])/))) floor = 'B' + m[2];
+  if(!floor && (m = up.match(/(^|[^A-Z0-9])([1-5])\s*F(?![A-Z])/))) floor = m[2] + 'F';
+  if(!floor && (m = up.match(/(^|[^A-Z0-9])F\s*-?\s*([1-5])(?![0-9])/))) floor = m[2] + 'F';
+
+  // 층으로 읽은 토큰과 다른 층 표기는 기둥 번호 후보에서 지운다
+  var rest = up;
+  rest = rest.replace(/옥\s*상/g, ' ').replace(/ROOF/g, ' ')
+    .replace(/지\s*하\s*[1-5]\s*층?/g, ' ').replace(/지\s*상\s*[1-5]\s*층?/g, ' ')
+    .replace(/(^|[^A-Z0-9])B\s*-?\s*[1-5](?![0-9])/g, '$1 ')
+    .replace(/(^|[^A-Z0-9])F\s*-?\s*[1-5](?![0-9])/g, '$1 ')
+    .replace(/(^|[^A-Z0-9])[1-5]\s*F(?![A-Z])/g, '$1 ');
+
+  var pillar = '';
+  var tokens = rest.match(/[A-Z0-9]+(?:-[A-Z0-9]+)?/g) || [];
+  for(var i = 0; i < tokens.length; i++){
+    var p = normalizePillarToken(tokens[i]);
+    if(p){ pillar = p; break; }
+  }
+  return { floor: floor, pillar: pillar, raw: src };
+}
+function ocrMerge(acc, text){
+  var p = parseOcrText(text);
+  if(p.floor && !acc.floor) acc.floor = p.floor;
+  if(p.pillar && !acc.pillar) acc.pillar = p.pillar;
+  return acc;
+}
+function loadTesseractScript(){
+  if(window.Tesseract) return Promise.resolve(window.Tesseract);
+  if(ocrScriptPromise) return ocrScriptPromise;
+  ocrScriptPromise = new Promise(function(res, rej){
+    var s = document.createElement('script');
+    s.src = OCR_TESS_JS;
+    s.async = true;
+    s.onload = function(){ if(window.Tesseract) res(window.Tesseract); else { ocrScriptPromise = null; rej(new Error('tesseract-missing')); } };
+    s.onerror = function(){ ocrScriptPromise = null; rej(new Error('tesseract-load-failed')); };
+    document.head.appendChild(s);
+  });
+  return ocrScriptPromise;
+}
+function getOcrWorker(){
+  if(ocrWorker) return Promise.resolve(ocrWorker);
+  if(ocrWorkerPromise) return ocrWorkerPromise;
+  ocrWorkerPromise = loadTesseractScript().then(function(T){
+    return T.createWorker('eng', 1, {
+      workerPath: OCR_TESS_WORKER,
+      corePath: OCR_TESS_CORE,
+      langPath: OCR_LANG_PATH,
+      logger: function(m){
+        if(m && m.status === 'recognizing text' && typeof m.progress === 'number'){
+          ocrProgress = m.progress;
+          if(ocrBusy) ocrSetBusy(true);
+        }
+      }
+    });
+  }).then(function(w){ ocrWorker = w; return w; }).catch(function(err){ ocrWorkerPromise = null; throw err; });
+  return ocrWorkerPromise;
+}
+function ocrCanvasFromImage(img, mode){
+  var w = img.naturalWidth || img.width || 1, h = img.naturalHeight || img.height || 1;
+  var c = document.createElement('canvas'); c.width = w; c.height = h;
+  var x = c.getContext('2d');
+  x.drawImage(img, 0, 0, w, h);
+  if(mode === 'gray'){
+    var d = x.getImageData(0, 0, w, h), px = d.data;
+    for(var i = 0; i < px.length; i += 4){
+      var g = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+      g = clamp(Math.round((g - 128) * 1.8 + 128), 0, 255);
+      px[i] = px[i + 1] = px[i + 2] = g;
+    }
+    x.putImageData(d, 0, 0);
+  }
+  return c;
+}
+function ocrTileCanvas(base, sx, sy, sw, sh, outW){
+  var scale = outW / Math.max(sw, sh);
+  var c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(sw * scale)); c.height = Math.max(1, Math.round(sh * scale));
+  var x = c.getContext('2d');
+  x.drawImage(base, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  return c;
+}
+function recognizeText(w, canvas, psm){
+  return Promise.resolve(w.setParameters({ tessedit_pageseg_mode: String(psm) })).then(function(){
+    return w.recognize(canvas);
+  }).then(function(r){ return (r && r.data && r.data.text) ? String(r.data.text) : ''; });
+}
+function ocrWithTesseract(source){
+  return Promise.all([getOcrWorker(), loadImage(source)]).then(function(arr){
+    var w = arr[0], img = arr[1];
+    var base = ocrCanvasFromImage(img, 'color');
+    var acc = { floor: '', pillar: '' }, texts = [];
+    function merge(t){ if(t){ texts.push(t); ocrMerge(acc, t); } }
+    function done(){ return !!(acc.floor && acc.pillar); }
+    return recognizeText(w, base, 11).then(merge).then(function(){
+      if(done()) return;
+      return recognizeText(w, ocrCanvasFromImage(img, 'gray'), 6).then(merge);
+    }).then(function(){
+      if(done()) return;
+      // 작은 표지판은 겹치는 2×2 타일로 나눠 글자를 크게 만들어 읽는다
+      var W = base.width, H = base.height;
+      var tw = Math.max(1, Math.round(W * 0.5)), th = Math.max(1, Math.round(H * 0.5));
+      var xs = [0, Math.max(0, W - tw)];
+      var ys = [0, Math.max(0, H - th)];
+      var tiles = [];
+      ys.forEach(function(y0){ xs.forEach(function(x0){ tiles.push([x0, y0]); }); });
+      var chain = Promise.resolve();
+      tiles.forEach(function(xy){
+        chain = chain.then(function(){
+          if(done()) return;
+          var tile = ocrTileCanvas(base, xy[0], xy[1], tw, th, 1280);
+          return recognizeText(w, tile, 11).then(merge).then(function(){
+            if(done()) return;
+            return recognizeText(w, tile, 6).then(merge);
+          });
+        });
+      });
+      return chain;
+    }).then(function(){
+      return { floor: acc.floor, pillar: acc.pillar, raw: texts.join('\n'), engine: 'tesseract' };
+    });
+  });
+}
+function ocrWithTextDetector(source){
+  return loadImage(source).then(function(img){
+    var canvas = ocrCanvasFromImage(img, 'color');
+    return new Promise(function(res, rej){
+      var td;
+      try { td = new window.TextDetector(); } catch(e){ rej(e); return; }
+      Promise.resolve(td.detect(canvas)).then(function(blocks){
+        var text = (blocks || []).map(function(b){ return String((b && b.rawValue) || ''); }).join('\n');
+        res({ floor: '', pillar: '', raw: text, engine: 'textdetector' });
+      }).catch(rej);
+    });
+  }).then(function(r){
+    var p = parseOcrText(r.raw);
+    r.floor = p.floor; r.pillar = p.pillar;
+    return r;
+  });
+}
+function applyOcrResult(r){
+  var gotFloor = false, gotPillar = false;
+  if(r.floor && FLOORS[r.floor]){ draftFloor = r.floor; updateFloorChips(); gotFloor = true; }
+  if(r.pillar && r.pillar.length <= 12){ $('#pillarInput').value = r.pillar; hideErr('#pillarErr'); gotPillar = true; }
+  var parts = [];
+  if(gotFloor) parts.push(r.floor);
+  if(gotPillar) parts.push(r.pillar);
+  ocrProgress = 0; ocrSetBusy(false);
+  if(gotFloor || gotPillar){
+    var msg = '사진에서 ' + parts.join(' · ') + ' 번호를 읽었습니다';
+    setOcrHint(msg + (!(gotFloor && gotPillar) ? (gotFloor ? ' · 기둥 번호는 직접 입력해 주세요.' : ' · 층은 직접 골라 주세요.') : ''));
+    toast(msg);
+  } else {
+    setOcrHint('사진에서 번호를 찾지 못했어요. 번호가 안 보이면 직접 입력해 주세요.');
+    toast('사진이 저장됐습니다. 번호가 안 보이면 직접 입력해 주세요');
+  }
+  window.__lastOcr = { floor: gotFloor ? r.floor : '', pillar: gotPillar ? r.pillar : '', parts: parts, engine: r.engine || '', raw: r.raw || '', at: Date.now() };
+  return window.__lastOcr;
+}
+function runPhotoOcr(source){
+  if(!source) return Promise.resolve(null);
+  var seq = ++ocrSeq;
+  var engine = ('TextDetector' in window) ? 'textdetector' : 'tesseract';
+  ocrProgress = 0;
+  ocrSetBusy(true);
+  setOcrHint('사진에서 층·기둥 번호를 읽는 중…');
+  var work;
+  if(engine === 'textdetector'){
+    work = ocrWithTextDetector(source).then(function(r){
+      if(r.floor && r.pillar) return r;
+      // TextDetector 가 일부만 읽었거나 비어 있으면 Tesseract 로 이어서 읽는다
+      return ocrWithTesseract(source).then(function(r2){
+        return { floor: r.floor || r2.floor, pillar: r.pillar || r2.pillar, raw: (r.raw ? r.raw + '\n' : '') + r2.raw, engine: 'textdetector+tesseract' };
+      }).catch(function(){ return r; });
+    }).catch(function(){ return ocrWithTesseract(source); });
+  } else {
+    work = ocrWithTesseract(source);
+  }
+  return work.then(function(r){
+    if(seq !== ocrSeq) return null;
+    return applyOcrResult(r);
+  }).catch(function(err){
+    if(seq !== ocrSeq) return null;
+    ocrProgress = 0; ocrSetBusy(false);
+    setOcrHint('사진에서 번호를 자동으로 읽지 못했어요. 번호가 안 보이면 직접 입력해 주세요.');
+    toast('사진이 저장됐습니다. 번호가 안 보이면 직접 입력해 주세요');
+    window.__lastOcr = { floor: '', pillar: '', parts: [], engine: engine, raw: '', error: String((err && err.message) || err), at: Date.now() };
+    return { floor: '', pillar: '', raw: '', engine: engine, error: true };
+  });
 }
 
 /* ── 저장(기록) ───────────────────────── */
@@ -1789,7 +2064,8 @@ function bindEvents(){
 
   // 사진
   $('#photoInput').addEventListener('change', function(){ var f = this.files && this.files[0]; if(f) processPhotoFile(f); this.value = ''; });
-  $('#btnPhotoRemove').addEventListener('click', function(){ draftPhoto = null; setPhotoUi(); toast('사진을 뺐어요.'); });
+  $('#btnPhotoRemove').addEventListener('click', function(){ draftPhoto = null; draftOcrSrc = null; cancelOcr(); setPhotoUi(); setOcrHint(OCR_HINT_DEFAULT); toast('사진을 뺐어요.'); });
+  $('#btnPhotoOcr').addEventListener('click', function(){ if(draftPhoto && !ocrBusy) runPhotoOcr(draftOcrSrc || draftPhoto); });
   $('#btnPhotoView').addEventListener('click', function(){ if(draftPhoto) openPhoto(draftPhoto, watermarkText(fromLocalInput($('#entryInput').value) || Date.now(), draftFloor, $('#pillarInput').value.trim().toUpperCase())); });
   $('#wmInline').addEventListener('change', function(){ state.prefs.watermark = !!this.checked; persist(); });
   $('#photoPreview').addEventListener('click', function(){ if(draftPhoto) openPhoto(draftPhoto, watermarkText(fromLocalInput($('#entryInput').value) || Date.now(), draftFloor, $('#pillarInput').value.trim().toUpperCase())); });
@@ -1807,6 +2083,7 @@ function bindEvents(){
     $('#wmInline').checked = state.prefs.watermark !== false;
     hideErr('#pillarErr'); hideErr('#entryErr'); hideErr('#freeErr');
     draftPhoto = makeSamplePillarPhoto(now, 'B2', 'C14');
+    draftOcrSrc = draftPhoto;
     setPhotoUi(); updateFloorChips(); updateFormFreeUi();
     toast('예시 주차를 채웠어요. “주차 기록 시작”을 누르면 타이머가 돌아가요.');
   });
@@ -1951,7 +2228,11 @@ window.__parkingTimer = {
   buildIcs: function(){ return state.current ? buildIcs(state.current) : ''; },
   feeInfo: function(){ return state.current ? feeInfo(state.current, Date.now()) : null; },
   fireAlertPreview: function(){ fireAlert('soon'); },
-  switchTab: switchTab
+  switchTab: switchTab,
+  parseOcrText: parseOcrText,
+  getForm: function(){ return { floor: draftFloor, pillar: $('#pillarInput').value, hasPhoto: !!draftPhoto, ocrBusy: ocrBusy }; },
+  lastOcr: function(){ return window.__lastOcr || null; },
+  runPhotoOcr: function(){ return draftPhoto ? runPhotoOcr(draftOcrSrc || draftPhoto) : Promise.resolve(null); }
 };
 
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
