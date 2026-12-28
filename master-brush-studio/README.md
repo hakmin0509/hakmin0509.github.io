@@ -107,7 +107,7 @@ projects/master-brush-studio/
   - **PC용 단독 HTML**(file://): 로드·그리기·고흐 사진 변환·PNG 다운로드·콘솔 에러 0.
 - **소개 페이지 레이아웃 검사**(`tmp-mbs-intro-test.py`): 1440/1024/768/390/320 넘침 0, 깨진 이미지 0, 21개 화법 타일(10+11), h1 1개·2줄 이내, 콘솔 에러 0 → **26/26 통과**.
 - **impeccable detect**: 로컬 11개 상태 **0건**.
-- **라이브 검증**(배포 후 `tmp-mbs-live-test.py`): 라이브 index·intro·허브 카드·sitemap 확인, 고흐/김환기 사진 변환·PNG 다운로드, 스크린샷 `assets/live/live-desktop-1440.png`, `live-mobile-390.png`, `live-intro-1440.png` 캡처.
+- **라이브 검증**(배포 후 `tmp-mbs-live-test.py`): **30/30 통과** — 라이브 index 200 · intro·manifest·sw·icon·허브 카드·sitemap 확인, 라이브에서 김환기 그리기, 서양 11인(뱅크시 포함), 고흐 사진 변환(144만 px)·PNG 다운로드, 한지 족자+이름 낙관 액자 PNG 다운로드, 김환기 사진 변환, 허브 유틸 필터에서 카드 노출, 모바일 넘침 0·터치 그리기, 소개 페이지 이미지 전부 로드·pageerror 0. 스크린샷: `assets/live/live-desktop-1440.png`, `live-mobile-390.png`, `live-intro-1440.png`(+`live-kimwhanki-conv-1440.png`).
 
 ## 6. 변경 이력
 - **v1.0 (2026-12-28)** 최초 배포. 요청 반영: ① 한국 화가 10 + 서양 화가 10 → **뱅크시 추가(서양 11, 총 21인)** ② **사진 → 거장 화법 자동 변환**(스트로크 기반 렌더링·로컬 Canvas) ③ **한국 거장 10선 기본 앞배치 / 서양 거장 11인 탭** ④ **이름 붉은 낙관 + 선물용 액자 3종(전통 원목 액자·한지 족자·모던 갤러리) 미리보기·PNG·공유** ⑤ **모바일 첫 화면 큰 3단계 버튼(사진 고르기 → 화법 선택 → 낙관·액자 저장)**.
