@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#F8FAFC">
 <meta name="color-scheme" content="light">
 <meta name="description" content="내 주변 공중화장실을 청결 별점·거리순으로 찾고, 지금 열림·비데·기저귀교환대·장애인칸·24시간 개방으로 걸러 보는 무료 웹앱. 첫 화면에서 내 위치 주변 바로 찾기와 가장 가까운 열린 곳 바로 길찾기, 원터치 상태 제보(문 닫힘·휴지 없음·비번 필요), 외국인용 한국어 보여주기(Ask Local), 서울 25개 자치구와 전국 181곳 정선 데이터, 1·2·5km 실시간 OSM 검색, Supabase 공유 DB, 카카오맵·네이버지도·구글맵 길찾기, 8개 국어, 청결 리뷰·제보, 즐겨찾기, 지도 핀, 광고·수익 설정까지.">
-<meta name="app-version" content="v2.0">
+<meta name="app-version" content="v2.1">
 <title>클린루 (CleanLoo) · 깨끗한 화장실 지도 · 내 주변 공중화장실 청결 순위·지도</title>
 <link rel="manifest" href="./manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
@@ -840,6 +840,174 @@ body.senior .ask-ko{ font-size: clamp(32px, 8.4vw, 48px); }
   .t-actions .btn-sm svg{ width: 15px; height: 15px; }
   .list-grid{ gap: 8px; }
 }
+
+/* ── v2.1 미니멀 UI 다이어트 ───────────────── */
+.region-block{ background: transparent; border: 0; box-shadow: none; padding: 0; border-radius: 0; margin-top: 10px; }
+.region-current{ position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.control-search{ display: flex; align-items: center; gap: 6px; min-width: 0; }
+.control-search .search-box{ flex: 1 1 auto; min-width: 0; margin-top: 0; }
+.control-search .search-box input[type="search"]{ min-height: 46px; padding-left: 38px; padding-right: 40px; }
+.control-search .search-ico{ left: 11px; width: 18px; height: 18px; }
+.ctrl-btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: 0 0 auto;
+  min-height: 46px; padding: 0 10px; border-radius: 14px; border: 1px solid var(--line-strong);
+  background: var(--surface); color: var(--ink); font-size: 13.5px; font-weight: 800; white-space: nowrap;
+  box-shadow: var(--shadow-sm); transition: background-color 150ms var(--ease-out), transform 140ms var(--ease-out);
+}
+.ctrl-btn:active{ transform: scale(.98); }
+.ctrl-btn svg{ width: 18px; height: 18px; flex-shrink: 0; }
+.ctrl-geo{ background: var(--mint-tint); color: var(--mint-deep); border-color: rgba(18, 135, 111, .32); }
+.ctrl-geo:hover{ background: #C5E7D9; }
+.ctrl-near{ padding: 0 12px; background: linear-gradient(180deg, #FFF8E6, #F7E7BC); color: var(--amber-deep); border-color: #DDBB63; }
+.ctrl-near:hover{ background: #F7E7BC; }
+.ctrl-filters{ display: flex; align-items: center; gap: 6px; min-width: 0; margin-top: 8px; }
+.pop-wrap{ position: relative; }
+.region-pick{ flex: 1 1 auto; min-width: 0; }
+.sort-pick, .filter-pick{ flex: 0 0 auto; }
+.pill-btn{
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 44px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--line-strong);
+  background: var(--surface); color: var(--ink); font-size: 13.5px; font-weight: 800; white-space: nowrap; line-height: 1.2;
+  box-shadow: var(--shadow-sm); transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+.pill-btn svg{ width: 16px; height: 16px; flex-shrink: 0; }
+.pill-btn .caret{ font-size: 11px; opacity: .68; margin-left: 1px; flex-shrink: 0; }
+.region-toggle{ width: 100%; justify-content: flex-start; }
+#region-toggle-label{ min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toggle-pill[aria-pressed="true"]{ background: var(--mint); color: #fff; border-color: var(--mint); }
+.filter-toggle{ position: relative; }
+.filter-dot{
+  position: absolute; top: -4px; right: -3px; display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; border-radius: 50%; background: var(--amber); color: #fff; font-size: 11px; font-weight: 800; line-height: 1;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+.popover{
+  position: absolute; top: calc(100% + 8px); left: 0; z-index: 70; width: min(360px, calc(100vw - 24px));
+  padding: 12px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface);
+  box-shadow: 0 18px 42px -18px rgba(10, 31, 28, .38), 0 2px 6px rgba(10, 31, 28, .06);
+}
+.region-pop{ width: min(420px, calc(100vw - 24px)); }
+.filter-pop{ left: auto; right: 0; }
+.sort-pop{ left: auto; right: 0; width: auto; min-width: 172px; padding: 6px; }
+.pop-title{ margin: 0 2px 8px; font-size: 12px; font-weight: 800; color: var(--ink-3); }
+.pop-title-radius{ margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.region-pop .region-row{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; overflow: visible; white-space: normal; }
+.region-pop .preset-btn{
+  width: 100%; min-width: 0; min-height: 44px; justify-content: flex-start; padding: 5px 9px; border-radius: 11px;
+  border-color: var(--line); font-size: 12.5px; text-align: left; white-space: normal; line-height: 1.28;
+}
+.region-pop .preset-btn span{ min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.region-pop .preset-btn[aria-pressed="true"]{ background: var(--mint-tint); border-color: var(--mint); color: var(--mint-deep); }
+.sort-pop .sort-group{ display: flex; flex-direction: column; width: 100%; padding: 0; border: 0; background: transparent; gap: 2px; }
+.sort-pop .sort-btn{ width: 100%; justify-content: flex-start; text-align: left; min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 14px; }
+.sort-pop .sort-btn[aria-pressed="true"]{ background: var(--mint-tint); color: var(--mint-deep); }
+.filter-pop .chips{ display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.filter-pop .chip{ min-height: 40px; padding: 0 11px; font-size: 13px; gap: 5px; }
+.filter-pop .radius-row{ display: flex; width: 100%; margin-top: 0; padding: 3px; background: var(--surface-2); gap: 2px; }
+.filter-pop .radius-label{ padding: 0 5px 0 7px; font-size: 11px; }
+.filter-pop .radius-btn{ flex: 1 1 0; min-width: 0; min-height: 40px; padding: 0 8px; font-size: 13.5px; }
+
+.list-head{ margin: 10px 2px 8px; }
+.t-card{ gap: 8px; padding: 14px 14px 12px; border-radius: 18px; }
+.t-card.is-clickable, .map-card.is-clickable{ cursor: pointer; }
+.t-card.is-clickable:active{ transform: scale(.995); }
+.t-head{ display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.t-title-wrap{ display: flex; align-items: center; gap: 8px; min-width: 0; }
+.t-title-wrap .t-rank{ flex-shrink: 0; margin-right: 0; }
+.t-name{ display: block; font-size: 17px; line-height: 1.35; font-weight: 800; overflow-wrap: anywhere; }
+.t-score-chip{
+  flex: 0 0 auto; display: inline-flex; align-items: center; min-height: 30px; padding: 0 9px; border-radius: 999px;
+  background: var(--amber-tint); color: var(--amber-deep); font-size: 13.5px; font-weight: 800; white-space: nowrap;
+  font-variant-numeric: tabular-nums; line-height: 1;
+}
+.t-score-chip.is-none{ background: var(--surface-2); color: var(--ink-3); font-size: 12px; font-weight: 700; }
+.t-info-line{ display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0; font-size: 13px; line-height: 1.45; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.t-info-line .sep{ color: var(--line-strong); }
+.t-info-line strong{ color: var(--ink); font-weight: 800; }
+.t-info-line .t-area-inline{ overflow-wrap: anywhere; }
+.t-status{ display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border-radius: 999px; font-size: 12.5px; font-weight: 800; white-space: nowrap; line-height: 1; }
+.t-status.is-open{ background: var(--mint-tint); color: var(--mint-deep); }
+.t-status.is-closed{ background: var(--red-tint); color: var(--red-deep); }
+.t-status.is-24{ background: var(--amber-tint); color: var(--amber-deep); }
+.t-status.is-check{ background: var(--blue-tint); color: var(--blue-deep); }
+.t-report-warn{ display: inline-flex; align-items: center; min-height: 24px; padding: 0 8px; border-radius: 999px; background: var(--red-tint); color: var(--red-deep); font-size: 12px; font-weight: 800; line-height: 1; }
+.t-report-warn.nopaper{ background: var(--amber-tint); color: var(--amber-deep); }
+.t-report-warn.code{ background: var(--blue-tint); color: var(--blue-deep); }
+.t-facility-line{ margin: 0; font-size: 13px; line-height: 1.45; font-weight: 600; color: var(--ink-3); overflow-wrap: anywhere; }
+.t-fac-more{ display: inline-block; margin-left: 6px; padding: 0 5px; border-radius: 6px; background: var(--surface-2); color: var(--ink-2); font-size: 12px; font-weight: 800; }
+.t-actions{ display: flex; flex-wrap: nowrap; gap: 8px; margin-top: 2px; }
+.t-actions .t-go, .t-actions .t-detail-btn{ flex: 1 1 0; justify-content: center; min-height: 44px; padding: 0 10px; font-size: 14px; border-radius: 12px; gap: 5px; }
+.t-actions .t-go svg{ width: 16px; height: 16px; }
+.t-actions .t-detail-btn{ background: var(--surface); }
+.map-card{ gap: 8px; }
+
+.detail-modal{ position: fixed; inset: 0; z-index: 110; display: flex; align-items: flex-end; justify-content: center; }
+.detail-backdrop{ position: absolute; inset: 0; background: rgba(10, 31, 28, .58); }
+.detail-sheet{
+  position: relative; z-index: 1; width: min(640px, 100%); max-height: 88dvh; overflow-y: auto;
+  background: var(--surface); border-radius: 24px 24px 0 0; padding: 0 16px calc(20px + env(safe-area-inset-bottom));
+  box-shadow: 0 -18px 52px -18px rgba(10, 31, 28, .5);
+}
+.detail-sheet-head{ position: sticky; top: 0; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 16px 0 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.detail-heading{ display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+.detail-heading h2{ font-size: 19px; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+.detail-close{ position: static; flex-shrink: 0; width: 44px; height: 44px; }
+.detail-body{ display: flex; flex-direction: column; gap: 14px; padding-top: 14px; }
+.detail-statusline{ display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.detail-info{ display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.detail-info > div{ display: flex; align-items: flex-start; gap: 10px; }
+.detail-info dt{ flex: 0 0 66px; padding-top: 1px; font-size: 12.5px; font-weight: 800; color: var(--ink-3); }
+.detail-info dd{ flex: 1; min-width: 0; margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }
+.detail-note{ display: block; margin-top: 2px; font-size: 13px; color: var(--ink-2); }
+.detail-section{ padding-top: 12px; border-top: 1px solid var(--line); }
+.detail-section h3{ margin-bottom: 8px; font-size: 14px; font-weight: 800; color: var(--ink); }
+.detail-section-head{ display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.detail-section-head h3{ margin-bottom: 0; }
+.detail-score .t-score{ min-width: 0; text-align: left; }
+.detail-score .t-score-num{ display: inline-block; margin-right: 8px; font-size: 22px; vertical-align: middle; }
+.detail-score .stars{ justify-content: flex-start; vertical-align: middle; }
+.detail-score .votes{ margin-top: 4px; }
+.detail-score .score-bar{ max-width: 280px; }
+.detail-dirs{ display: flex; flex-wrap: wrap; gap: 6px; }
+.detail-dirs .btn{ flex: 1 1 140px; justify-content: center; min-height: 44px; }
+.detail-foot{ display: flex; justify-content: flex-end; padding-top: 12px; border-top: 1px solid var(--line); }
+body.senior .pill-btn, body.senior .ctrl-btn{ font-size: 16px; min-height: 48px; }
+
+@media (min-width: 600px){
+  .ctrl-filters{ gap: 8px; margin-top: 10px; }
+  .pill-btn{ font-size: 14px; padding: 0 13px; }
+  .control-search .search-box input[type="search"]{ min-height: 48px; padding-left: 42px; padding-right: 48px; }
+  .control-search .search-ico{ left: 13px; width: 19px; height: 19px; }
+  .ctrl-btn{ min-height: 48px; padding: 0 13px; font-size: 14px; }
+  .list-head{ margin: 12px 2px 8px; }
+  .t-card{ padding: 16px 16px 14px; }
+  .t-name{ font-size: 18px; }
+  .detail-modal{ align-items: center; padding: 24px; }
+  .detail-sheet{ border-radius: 24px; padding: 0 22px 22px; max-height: calc(100dvh - 48px); }
+  .detail-sheet-head{ padding: 18px 0 14px; }
+  .detail-heading h2{ font-size: 21px; }
+}
+@media (max-width: 599px){
+  .list-head{ margin: 8px 2px 6px; }
+  .t-card{ padding: 12px 12px 11px; border-radius: 17px; gap: 7px; }
+  .t-name{ font-size: 16.5px; }
+  .t-score-chip{ min-height: 28px; padding: 0 8px; font-size: 13px; }
+  .t-info-line{ font-size: 12.5px; gap: 3px 5px; }
+  .t-facility-line{ font-size: 12.5px; }
+  .t-actions .t-go, .t-actions .t-detail-btn{ min-height: 44px; font-size: 13.5px; padding: 0 8px; }
+  .pill-btn{ padding: 0 9px; font-size: 13px; gap: 3px; }
+  .ctrl-geo{ padding: 0 9px; }
+}
+@media (max-width: 420px){
+  .ctrl-filters{ gap: 2px; }
+  .pill-btn{ padding: 0 6px; font-size: 12.5px; gap: 2px; }
+  .region-toggle svg{ display: none; }
+  html[lang="ko"] .region-toggle svg{ display: block; }
+}
+@media (max-width: 360px){
+  .ctrl-geo span{ display: none; }
+  .ctrl-geo{ padding: 0 11px; }
+}
 </style>
 </head>
 <body>
@@ -910,45 +1078,72 @@ body.senior .ask-ko{ font-size: clamp(32px, 8.4vw, 48px); }
       <p class="panel-lead" data-i18n="aroundLead">지역을 고르거나 내 위치로 찾아 청결 별점과 거리순으로 비교하세요. 카카오맵·네이버지도 길찾기, 시설 필터, 리뷰·즐겨찾기까지 한 화면에 있습니다.</p>
     </div>
 
-    <div class="quick-row">
-      <button type="button" class="btn btn-primary quick-btn" id="geo-btn">
+    <div class="control-search" role="search">
+      <div class="search-box">
+        <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
+        <label class="sr-only" for="place-search" data-i18n="searchLabel">장소·구·동·역 검색</label>
+        <input type="search" id="place-search" maxlength="40" autocomplete="off" enterkeyhint="search" placeholder="구·동·역·장소명 검색 (예: 성수, 송파구, 홍대입구역)" aria-label="구·동·역·장소명으로 화장실 검색" data-i18n-placeholder="searchPh" data-i18n-aria="searchAria">
+        <button type="button" class="search-clear" id="search-clear" hidden aria-label="검색 지우기" data-i18n-aria="searchClear">×</button>
+      </div>
+      <button type="button" class="ctrl-btn ctrl-geo" id="geo-btn" aria-label="내 위치 주변 바로 찾기" data-i18n-aria="geoBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>
-        <span data-i18n="geoBtn">내 위치 주변 바로 찾기</span>
+        <span data-i18n="nearMeBtn">내 주변</span>
       </button>
-      <button type="button" class="btn quick-btn" id="near-open-btn">
+      <button type="button" class="ctrl-btn ctrl-near" id="near-open-btn" aria-label="가장 가까운 열린 곳 바로 길찾기" data-i18n-aria="nearOpenBtn" title="가장 가까운 열린 곳 바로 길찾기" data-i18n-title="nearOpenBtn">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 22 2l-9 19-2-8-8-2Z"/></svg>
-        <span data-i18n="nearOpenBtn">가장 가까운 열린 곳 바로 길찾기</span>
       </button>
     </div>
     <div class="status-banner" id="search-status" hidden role="status"></div>
 
     <div class="region-block">
-      <div class="search-row">
-        <div class="search-box">
-          <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
-          <label class="sr-only" for="place-search" data-i18n="searchLabel">장소·구·동·역 검색</label>
-          <input type="search" id="place-search" maxlength="40" autocomplete="off" enterkeyhint="search" placeholder="구·동·역·장소명 검색 (예: 성수, 송파구, 홍대입구역)" aria-label="구·동·역·장소명으로 화장실 검색" data-i18n-placeholder="searchPh" data-i18n-aria="searchAria">
-          <button type="button" class="search-clear" id="search-clear" hidden aria-label="검색 지우기" data-i18n-aria="searchClear">×</button>
+      <div class="search-info" id="search-info" hidden role="status" aria-live="polite"></div>
+      <div class="ctrl-filters">
+        <div class="pop-wrap region-pick">
+          <button type="button" class="pill-btn region-toggle" id="region-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="region-popover" aria-label="권역 선택" data-i18n-aria="regionToggleAria">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span id="region-toggle-label">군포·산본역</span>
+            <span class="caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="popover region-pop" id="region-popover" hidden>
+            <div class="region-row" id="preset-row" role="group" aria-label="지역 프리셋" data-i18n-aria="presetGroupAria"></div>
+          </div>
         </div>
-        <div class="radius-row" id="osm-radius-row" role="group" aria-label="실시간 검색 반경" data-i18n-aria="radiusAria">
-          <span class="radius-label" aria-hidden="true">OSM</span>
-          <button type="button" class="radius-btn" data-osm-radius="1000" aria-pressed="false">1km</button>
-          <button type="button" class="radius-btn" data-osm-radius="2000" aria-pressed="true">2km</button>
-          <button type="button" class="radius-btn" data-osm-radius="5000" aria-pressed="false">5km</button>
+        <button type="button" class="pill-btn toggle-pill" id="open-now-btn" aria-pressed="false">
+          <span data-i18n="openNowShort">지금 열림</span>
+        </button>
+        <div class="pop-wrap sort-pick">
+          <button type="button" class="pill-btn" id="sort-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="sort-popover" aria-label="정렬 기준" data-i18n-aria="sortGroupAria">
+            <span id="sort-label">청결도순</span>
+            <span class="caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="popover sort-pop" id="sort-popover" hidden>
+            <div class="sort-group" role="group" aria-label="정렬 기준" data-i18n-aria="sortGroupAria">
+              <button type="button" class="sort-btn" data-sort="rating" aria-pressed="true" data-i18n="sortRating">청결도순</button>
+              <button type="button" class="sort-btn" data-sort="distance" aria-pressed="false" data-i18n="sortDistance">거리순</button>
+            </div>
+          </div>
+        </div>
+        <div class="pop-wrap filter-pick">
+          <button type="button" class="pill-btn filter-toggle" id="filter-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="filter-popover" aria-label="시설·반경 필터" data-i18n-aria="filterPopoverAria">
+            <span data-i18n="filterBtn">필터</span>
+            <span class="filter-dot" id="filter-count" hidden>1</span>
+            <span class="caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="popover filter-pop" id="filter-popover" hidden>
+            <p class="pop-title" data-i18n="filterFacilities">시설</p>
+            <div class="chips filter-chips" id="filter-chips" role="group" aria-label="시설 필터" data-i18n-aria="filterGroupAria"></div>
+            <p class="pop-title pop-title-radius" data-i18n="filterRadius">실시간 검색 반경</p>
+            <div class="radius-row" id="osm-radius-row" role="group" aria-label="실시간 검색 반경" data-i18n-aria="radiusAria">
+              <span class="radius-label" aria-hidden="true">OSM</span>
+              <button type="button" class="radius-btn" data-osm-radius="1000" aria-pressed="false">1km</button>
+              <button type="button" class="radius-btn" data-osm-radius="2000" aria-pressed="true">2km</button>
+              <button type="button" class="radius-btn" data-osm-radius="5000" aria-pressed="false">5km</button>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="search-info" id="search-info" hidden role="status" aria-live="polite"></div>
-      <div class="region-row" id="preset-row" role="group" aria-label="지역 프리셋" data-i18n-aria="presetGroupAria"></div>
       <div class="region-current" id="region-current" aria-live="polite"></div>
       <button type="button" class="btn btn-quiet btn-sm" id="live-retry-btn" hidden data-i18n="retryBtn">실시간 다시 조회</button>
-    </div>
-
-    <div class="toolbar">
-      <div class="sort-group" role="group" aria-label="정렬 기준" data-i18n-aria="sortGroupAria">
-        <button type="button" class="sort-btn" data-sort="rating" aria-pressed="true" data-i18n="sortRating">청결도순</button>
-        <button type="button" class="sort-btn" data-sort="distance" aria-pressed="false" data-i18n="sortDistance">거리순</button>
-      </div>
-      <div class="chips" id="filter-chips" role="group" aria-label="시설 필터" data-i18n-aria="filterGroupAria"></div>
     </div>
 
     <div class="list-head">
@@ -1382,7 +1577,7 @@ grant usage, select on all sequences in schema public to anon;</code></pre></div
   </section>
 
   <footer class="site-foot">
-    <span>CleanLoo v2.0 · 2026-12-28</span>
+    <span>CleanLoo v2.1 · 2026-12-28</span>
     <a href="./intro.html" data-i18n="footerIntro">앱 소개 보기</a>
     <a href="https://hakmin0509.github.io/apps/" data-i18n="footerApps">다른 앱 모음</a>
   </footer>
@@ -1406,6 +1601,20 @@ grant usage, select on all sequences in schema public to anon;</code></pre></div
     <span data-i18n="tabGuide">가이드·근거</span>
   </button>
 </nav>
+
+<div class="detail-modal" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title" aria-label="화장실 상세 정보" data-i18n-aria="detailAria" hidden>
+  <div class="detail-backdrop" data-act="detail-close"></div>
+  <div class="detail-sheet" role="document">
+    <div class="detail-sheet-head">
+      <div class="detail-heading">
+        <span class="t-rank" id="detail-rank" hidden></span>
+        <h2 id="detail-title"></h2>
+      </div>
+      <button type="button" class="ask-close detail-close" data-act="detail-close" aria-label="상세 닫기" data-i18n-aria="detailCloseAria">×</button>
+    </div>
+    <div class="detail-body" id="detail-body"></div>
+  </div>
+</div>
 
 <div class="ask-modal" id="ask-modal" role="dialog" aria-modal="true" aria-labelledby="ask-ko-title" hidden>
   <div class="ask-backdrop" data-act="ask-close"></div>
@@ -1681,7 +1890,7 @@ window.CLEANLOO_I18N = {
       geoBtn: `내 위치 주변 바로 찾기`,
       retryBtn: `실시간 다시 조회`,
       sortGroupAria: `정렬 기준`,
-      sortRating: `청결도순`,
+      sortRating: `청결순`,
       sortDistance: `거리순`,
       listNote: `초기 시드 별점 · 리뷰 반영`,
       listTitleClean: `청결 랭킹`,
@@ -1973,7 +2182,29 @@ window.CLEANLOO_I18N = {
       agoMin: `{n}분 전`,
       agoHour: `{n}시간 전`,
       toastStatusReported: `{label} 제보 고마워요!`,
-      toastStatusDuplicate: `방금 같은 제보를 남겼어요`
+      toastStatusDuplicate: `방금 같은 제보를 남겼어요`,
+      nearMeBtn: `내 주변`,
+      regionToggleAria: `권역 선택`,
+      filterBtn: `필터`,
+      filterPopoverAria: `시설·반경 필터`,
+      filterFacilities: `시설`,
+      filterRadius: `실시간 검색 반경`,
+      facilityNone: `시설 정보 없음`,
+      facMoreAria: `시설 {n}개 더 있음`,
+      detailBtn: `상세 · 제보`,
+      detailAria: `화장실 상세 정보`,
+      detailCloseAria: `상세 닫기`,
+      detailInfoTitle: `기본 정보`,
+      detailAddress: `주소`,
+      detailHours: `운영시간`,
+      detailSource: `출처`,
+      detailFee: `요금`,
+      detailCleanTitle: `청결도`,
+      detailFacilities: `전체 시설`,
+      detailReports: `상태 제보`,
+      detailMapApps: `지도 앱 선택`,
+      detailReviewTitle: `리뷰·별점`,
+      openNowShort: `지금 열림`
     }
   },
 
@@ -2640,7 +2871,29 @@ window.CLEANLOO_I18N = {
       agoMin: `{n} min ago`,
       agoHour: `{n} h ago`,
       toastStatusReported: `Thanks — reported: {label}`,
-      toastStatusDuplicate: `You already reported this just now`
+      toastStatusDuplicate: `You already reported this just now`,
+      nearMeBtn: `Near me`,
+      regionToggleAria: `Choose area`,
+      filterBtn: `Filters`,
+      filterPopoverAria: `Facility and radius filters`,
+      filterFacilities: `Facilities`,
+      filterRadius: `Live search radius`,
+      facilityNone: `No facility info`,
+      facMoreAria: `{n} more facilities`,
+      detailBtn: `Details · Report`,
+      detailAria: `Toilet details`,
+      detailCloseAria: `Close details`,
+      detailInfoTitle: `Basic info`,
+      detailAddress: `Address`,
+      detailHours: `Hours`,
+      detailSource: `Source`,
+      detailFee: `Fee`,
+      detailCleanTitle: `Cleanliness`,
+      detailFacilities: `All facilities`,
+      detailReports: `Status reports`,
+      detailMapApps: `Choose a map app`,
+      detailReviewTitle: `Reviews & rating`,
+      openNowShort: `Open now`
     }
   },
 
@@ -3307,7 +3560,29 @@ window.CLEANLOO_I18N = {
       agoMin: `{n}分前`,
       agoHour: `{n}時間前`,
       toastStatusReported: `「{label}」の報告ありがとうございます`,
-      toastStatusDuplicate: `たった今同じ報告をしました`
+      toastStatusDuplicate: `たった今同じ報告をしました`,
+      nearMeBtn: `現在地周辺`,
+      regionToggleAria: `エリアを選ぶ`,
+      filterBtn: `フィルター`,
+      filterPopoverAria: `設備・範囲フィルター`,
+      filterFacilities: `設備`,
+      filterRadius: `リアルタイム検索範囲`,
+      facilityNone: `設備情報なし`,
+      facMoreAria: `設備はあと{n}件`,
+      detailBtn: `詳細・報告`,
+      detailAria: `トイレの詳細`,
+      detailCloseAria: `詳細を閉じる`,
+      detailInfoTitle: `基本情報`,
+      detailAddress: `住所`,
+      detailHours: `営業時間`,
+      detailSource: `出典`,
+      detailFee: `料金`,
+      detailCleanTitle: `清潔度`,
+      detailFacilities: `すべての設備`,
+      detailReports: `状態報告`,
+      detailMapApps: `地図アプリを選ぶ`,
+      detailReviewTitle: `口コミ・評価`,
+      openNowShort: `営業中`
     }
   },
 
@@ -3974,7 +4249,29 @@ window.CLEANLOO_I18N = {
       agoMin: `{n}分钟前`,
       agoHour: `{n}小时前`,
       toastStatusReported: `感谢上报：{label}`,
-      toastStatusDuplicate: `刚刚已经上报过同样的内容`
+      toastStatusDuplicate: `刚刚已经上报过同样的内容`,
+      nearMeBtn: `附近`,
+      regionToggleAria: `选择区域`,
+      filterBtn: `筛选`,
+      filterPopoverAria: `设施与范围筛选`,
+      filterFacilities: `设施`,
+      filterRadius: `实时搜索范围`,
+      facilityNone: `暂无设施信息`,
+      facMoreAria: `还有 {n} 项设施`,
+      detailBtn: `详情 · 上报`,
+      detailAria: `洗手间详情`,
+      detailCloseAria: `关闭详情`,
+      detailInfoTitle: `基本信息`,
+      detailAddress: `地址`,
+      detailHours: `开放时间`,
+      detailSource: `来源`,
+      detailFee: `费用`,
+      detailCleanTitle: `清洁度`,
+      detailFacilities: `全部设施`,
+      detailReports: `状态上报`,
+      detailMapApps: `选择地图应用`,
+      detailReviewTitle: `评论与评分`,
+      openNowShort: `现在开放`
     }
   },
 
@@ -4642,7 +4939,29 @@ window.CLEANLOO_I18N = {
       agoMin: `{n} 分鐘前`,
       agoHour: `{n} 小時前`,
       toastStatusReported: `感謝回報：{label}`,
-      toastStatusDuplicate: `剛剛已經回報過相同內容`
+      toastStatusDuplicate: `剛剛已經回報過相同內容`,
+      nearMeBtn: `附近`,
+      regionToggleAria: `選擇區域`,
+      filterBtn: `篩選`,
+      filterPopoverAria: `設施與範圍篩選`,
+      filterFacilities: `設施`,
+      filterRadius: `即時搜尋範圍`,
+      facilityNone: `暫無設施資訊`,
+      facMoreAria: `還有 {n} 項設施`,
+      detailBtn: `詳情 · 回報`,
+      detailAria: `洗手間詳情`,
+      detailCloseAria: `關閉詳情`,
+      detailInfoTitle: `基本資訊`,
+      detailAddress: `地址`,
+      detailHours: `開放時間`,
+      detailSource: `來源`,
+      detailFee: `費用`,
+      detailCleanTitle: `清潔度`,
+      detailFacilities: `全部設施`,
+      detailReports: `狀態回報`,
+      detailMapApps: `選擇地圖應用程式`,
+      detailReviewTitle: `評論與評分`,
+      openNowShort: `現在開放`
     }
   },
 
@@ -5310,7 +5629,29 @@ window.CLEANLOO_I18N = {
       agoMin: `{n} phút trước`,
       agoHour: `{n} giờ trước`,
       toastStatusReported: `Cảm ơn đã báo: {label}`,
-      toastStatusDuplicate: `Bạn vừa báo nội dung này rồi`
+      toastStatusDuplicate: `Bạn vừa báo nội dung này rồi`,
+      nearMeBtn: `Gần tôi`,
+      regionToggleAria: `Chọn khu vực`,
+      filterBtn: `Bộ lọc`,
+      filterPopoverAria: `Bộ lọc tiện nghi và bán kính`,
+      filterFacilities: `Tiện nghi`,
+      filterRadius: `Bán kính tìm kiếm trực tiếp`,
+      facilityNone: `Không có thông tin tiện nghi`,
+      facMoreAria: `Thêm {n} tiện nghi`,
+      detailBtn: `Chi tiết · Báo cáo`,
+      detailAria: `Thông tin nhà vệ sinh`,
+      detailCloseAria: `Đóng chi tiết`,
+      detailInfoTitle: `Thông tin cơ bản`,
+      detailAddress: `Địa chỉ`,
+      detailHours: `Giờ mở cửa`,
+      detailSource: `Nguồn`,
+      detailFee: `Phí`,
+      detailCleanTitle: `Độ sạch`,
+      detailFacilities: `Tất cả tiện nghi`,
+      detailReports: `Báo cáo tình trạng`,
+      detailMapApps: `Chọn ứng dụng bản đồ`,
+      detailReviewTitle: `Đánh giá & nhận xét`,
+      openNowShort: `Đang mở`
     }
   },
 
@@ -5978,7 +6319,29 @@ window.CLEANLOO_I18N = {
       agoMin: `{n} นาทีที่แล้ว`,
       agoHour: `{n} ชั่วโมงที่แล้ว`,
       toastStatusReported: `ขอบคุณที่รายงาน: {label}`,
-      toastStatusDuplicate: `คุณเพิ่งรายงานสิ่งนี้ไปแล้ว`
+      toastStatusDuplicate: `คุณเพิ่งรายงานสิ่งนี้ไปแล้ว`,
+      nearMeBtn: `ใกล้ฉัน`,
+      regionToggleAria: `เลือกพื้นที่`,
+      filterBtn: `ตัวกรอง`,
+      filterPopoverAria: `ตัวกรองสิ่งอำนวยความสะดวกและรัศมี`,
+      filterFacilities: `สิ่งอำนวยความสะดวก`,
+      filterRadius: `รัศมีค้นหาแบบเรียลไทม์`,
+      facilityNone: `ไม่มีข้อมูลสิ่งอำนวยความสะดวก`,
+      facMoreAria: `มีเพิ่มอีก {n} รายการ`,
+      detailBtn: `รายละเอียด · รายงาน`,
+      detailAria: `รายละเอียดห้องน้ำ`,
+      detailCloseAria: `ปิดรายละเอียด`,
+      detailInfoTitle: `ข้อมูลพื้นฐาน`,
+      detailAddress: `ที่อยู่`,
+      detailHours: `เวลาทำการ`,
+      detailSource: `แหล่งที่มา`,
+      detailFee: `ค่าบริการ`,
+      detailCleanTitle: `ความสะอาด`,
+      detailFacilities: `สิ่งอำนวยความสะดวกทั้งหมด`,
+      detailReports: `รายงานสถานะ`,
+      detailMapApps: `เลือกแอปแผนที่`,
+      detailReviewTitle: `รีวิวและคะแนน`,
+      openNowShort: `เปิดอยู่`
     }
   },
 
@@ -6646,7 +7009,29 @@ window.CLEANLOO_I18N = {
       agoMin: `{n} menit lalu`,
       agoHour: `{n} jam lalu`,
       toastStatusReported: `Terima kasih, laporan: {label}`,
-      toastStatusDuplicate: `Anda baru saja melaporkan hal yang sama`
+      toastStatusDuplicate: `Anda baru saja melaporkan hal yang sama`,
+      nearMeBtn: `Dekat saya`,
+      regionToggleAria: `Pilih area`,
+      filterBtn: `Filter`,
+      filterPopoverAria: `Filter fasilitas dan radius`,
+      filterFacilities: `Fasilitas`,
+      filterRadius: `Radius pencarian langsung`,
+      facilityNone: `Tidak ada info fasilitas`,
+      facMoreAria: `{n} fasilitas lainnya`,
+      detailBtn: `Detail · Lapor`,
+      detailAria: `Detail toilet`,
+      detailCloseAria: `Tutup detail`,
+      detailInfoTitle: `Informasi dasar`,
+      detailAddress: `Alamat`,
+      detailHours: `Jam buka`,
+      detailSource: `Sumber`,
+      detailFee: `Biaya`,
+      detailCleanTitle: `Kebersihan`,
+      detailFacilities: `Semua fasilitas`,
+      detailReports: `Laporan status`,
+      detailMapApps: `Pilih aplikasi peta`,
+      detailReviewTitle: `Ulasan & penilaian`,
+      openNowShort: `Buka`
     }
   }
 };
@@ -6654,6 +7039,7 @@ window.CLEANLOO_I18N = {
 </script>
 <script>
 /* 클린루 (CleanLoo) · 깨끗한 화장실 지도 — 앱 로직 (바닐라 JS, 외부 라이브러리 0)
+   v2.1: 미니멀 UI 다이어트(상단 컨트롤 2줄 · 카드 4줄·버튼 2개 · 상세 모달에 전체 기능) ·
    v2.0: 첫 화면 1초 컷 리뉴얼 · 지금 열림(서울 시각 기준) 필터·배지 · 원터치 상태 제보(문 닫힘·휴지 없음·비번 필요) ·
    한국어 보여주기(Ask Local) · 가장 가까운 열린 곳 바로 길찾기 · 남녀공용/분리 배지 ·
    프리미엄 UI · Supabase 실시간 공유 DB(anon 키 전용·service_role 차단·로컬 대기열) · OSM 1/2/5km ·
@@ -6713,6 +7099,7 @@ window.CLEANLOO_I18N = {
     senior: false,
     ads: { publisherId: '', slotId: '', affiliateUrl: '' },
     openReviewId: null,
+    detailId: null,
     mapRangeM: 1000,
     mapSelectedId: null,
     geoBusy: false,
@@ -7172,6 +7559,13 @@ window.CLEANLOO_I18N = {
     return { code: open ? 'open' : 'closed' };
   }
   function isOpenNow(t) { var c = analyzeHours(t).code; return c === '24h' || c === 'open'; }
+  function statusSummaryHTML(t) {
+    var c = analyzeHours(t).code;
+    if (c === '24h') return '<span class="t-status is-24">' + esc(T('badge24h')) + '</span>';
+    if (c === 'open') return '<span class="t-status is-open">' + esc(T('filterOpenNow')) + '</span>';
+    if (c === 'closed') return '<span class="t-status is-closed">' + esc(T('badgeClosedNow')) + '</span>';
+    return '<span class="t-status is-check">' + esc(T('badgeHoursCheck')) + '</span>';
+  }
   function statusBadgeHTML(t) {
     var c = analyzeHours(t).code;
     if (c === '24h') return '<span class="badge badge-open24">' + IC.moon() + esc(T('badge24h')) + '</span>';
@@ -7218,6 +7612,12 @@ window.CLEANLOO_I18N = {
       return '<span class="badge badge-report ' + r.status + '">' + esc(T('repBadgeFmt', { label: statusLabel(r.status), ago: agoText(r.at) })) + '</span>';
     }).join('');
   }
+  function reportWarningHTML(t) {
+    var fr = freshReports(t.id);
+    if (!fr.length) return '';
+    var r = fr[0];
+    return '<span class="t-report-warn ' + r.status + '">' + esc(T('repBadgeFmt', { label: statusLabel(r.status), ago: agoText(r.at) })) + '</span>';
+  }
   function reportRowHTML(t) {
     var btn = function (st) {
       return '<button type="button" class="rep-btn" data-act="report-status" data-status="' + st + '" data-id="' + escAttr(t.id) + '">' + IC.status(st) + '<span>' + esc(statusLabel(st)) + '</span></button>';
@@ -7241,6 +7641,7 @@ window.CLEANLOO_I18N = {
     toast(T('toastStatusReported', { label: statusLabel(status) }));
     renderList();
     if (S.tab === 'map') renderMap(); else renderMapCardOnly();
+    if (S.detailId) renderDetail();
     shareStatus(id, rec);
   }
   function shareStatus(toiletId, rec) {
@@ -7270,6 +7671,7 @@ window.CLEANLOO_I18N = {
   function openAskModal() {
     var m = $('#ask-modal');
     if (!m) return;
+    closePopovers();
     _askReturnFocus = document.activeElement;
     m.hidden = false;
     document.body.classList.add('modal-open');
@@ -7280,9 +7682,115 @@ window.CLEANLOO_I18N = {
     var m = $('#ask-modal');
     if (!m || m.hidden) return;
     m.hidden = true;
-    document.body.classList.remove('modal-open');
+    if (!detailModalOpen()) document.body.classList.remove('modal-open');
     if (_askReturnFocus && _askReturnFocus.focus) _askReturnFocus.focus({ preventScroll: true });
     else { var ab = $('#ask-local-btn'); if (ab) ab.focus({ preventScroll: true }); }
+  }
+
+  /* ── 접기/펼치기 팝오버 (권역·정렬·필터) ── */
+  function closePopovers() {
+    $all('.popover').forEach(function (p) { p.hidden = true; });
+    ['#region-toggle', '#sort-toggle', '#filter-toggle'].forEach(function (sel) {
+      var b = $(sel); if (b) b.setAttribute('aria-expanded', 'false');
+    });
+  }
+  function togglePopover(popId, btnId) {
+    var p = $(popId), b = $(btnId);
+    if (!p || !b) return;
+    var willOpen = p.hidden;
+    closePopovers();
+    if (willOpen) { p.hidden = false; b.setAttribute('aria-expanded', 'true'); }
+  }
+
+  /* ── 화장실 상세 모달 ───────────────────── */
+  var _detailReturnFocus = null;
+  function detailModalOpen() { var m = $('#detail-modal'); return !!(m && !m.hidden); }
+  function openDetail(id) {
+    var t = findToilet(id);
+    if (!t) return;
+    closePopovers();
+    _detailReturnFocus = document.activeElement;
+    S.detailId = id;
+    var m = $('#detail-modal');
+    if (!m) return;
+    m.hidden = false;
+    document.body.classList.add('modal-open');
+    renderDetail();
+    var c = m.querySelector('.detail-close');
+    if (c) c.focus({ preventScroll: true });
+  }
+  function closeDetail() {
+    var m = $('#detail-modal');
+    if (!m || m.hidden) return;
+    m.hidden = true;
+    S.detailId = null;
+    if (!askModalOpen()) document.body.classList.remove('modal-open');
+    if (_detailReturnFocus && _detailReturnFocus.focus) _detailReturnFocus.focus({ preventScroll: true });
+    _detailReturnFocus = null;
+  }
+  function detailDirLinksHTML(t) {
+    var nm = tName(t);
+    return '<a class="btn btn-quiet btn-sm" href="' + escAttr(kakaoUrl(t)) + '" target="_blank" rel="noopener" aria-label="' + escAttr(T('ariaKakaoDir', { name: nm })) + '">' + esc(T('btnKakao')) + '</a>' +
+      '<a class="btn btn-quiet btn-sm" href="' + escAttr(naverUrl(t)) + '" target="_blank" rel="noopener" aria-label="' + escAttr(T('ariaNaverView', { name: nm })) + '">' + esc(T('btnNaver')) + '</a>' +
+      '<a class="btn btn-quiet btn-sm" href="' + escAttr(googleUrl(t)) + '" target="_blank" rel="noopener" aria-label="' + escAttr(T('ariaGoogleDir', { name: nm })) + '">' + esc(T('btnGoogle')) + '</a>';
+  }
+  function renderDetail() {
+    var m = $('#detail-modal'), body = $('#detail-body');
+    if (!m || !body || !S.detailId) return;
+    var t = findToilet(S.detailId);
+    if (!t) { closeDetail(); return; }
+    var list = filteredSorted();
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) if (list[i].id === t.id) { idx = i; break; }
+    var rank = idx + 1;
+    var rankEl = $('#detail-rank'), titleEl = $('#detail-title');
+    if (titleEl) titleEl.textContent = tName(t);
+    if (rankEl) {
+      rankEl.hidden = !(rank > 0);
+      rankEl.textContent = rank > 0 ? String(rank) : '';
+      rankEl.className = 't-rank' + (rank === 1 ? ' is-gold' : rank === 2 ? ' is-silver' : rank === 3 ? ' is-bronze' : '');
+    }
+    m.setAttribute('aria-label', T('detailAria'));
+    var note = tNote(t);
+    var fav = isFav(t.id);
+    var nm = tName(t);
+    var topTags = (t.source === '내 제보' ? ' <span class="badge badge-open24">' + esc(T('mineBadge')) + '</span>' : '') + pubBadgeHTML(t);
+    /* 공유 DB 갱신·제보·즐겨찾기로 모달을 다시 그릴 때 입력 중인 리뷰 초안은 유지 */
+    var oldForm = body.querySelector('.review-form');
+    var draft = null;
+    if (oldForm) {
+      var oldTa = oldForm.querySelector('textarea');
+      var oldR = oldForm.querySelector('input[type="radio"]:checked');
+      draft = { text: oldTa ? oldTa.value : '', rating: oldR ? oldR.value : '' };
+    }
+    body.innerHTML =
+      '<div class="detail-statusline">' + statusSummaryHTML(t) + reportWarningHTML(t) + topTags + '</div>' +
+      '<dl class="detail-info">' +
+        '<div><dt>' + esc(T('detailAddress')) + '</dt><dd>' + esc(tArea(t)) + (note ? '<span class="detail-note">' + esc(note) + '</span>' : '') + '</dd></div>' +
+        '<div><dt>' + esc(T('detailHours')) + '</dt><dd>' + esc(hoursText(t)) + '</dd></div>' +
+        '<div><dt>' + esc(T('detailSource')) + '</dt><dd>' + esc(sourceText(t)) + '</dd></div>' +
+        '<div><dt>' + esc(T('detailFee')) + '</dt><dd>' + esc(feeText(t)) + '</dd></div>' +
+      '</dl>' +
+      '<section class="detail-section"><h3>' + esc(T('detailCleanTitle')) + '</h3><div class="detail-score">' + scoreHTML(t) + '</div></section>' +
+      '<section class="detail-section"><h3>' + esc(T('detailFacilities')) + '</h3>' + badgesHTML(t) + '</section>' +
+      '<section class="detail-section"><h3>' + esc(T('detailReports')) + '</h3>' + reportRowHTML(t) + '</section>' +
+      '<section class="detail-section"><h3>' + esc(T('detailMapApps')) + '</h3><div class="detail-dirs">' + detailDirLinksHTML(t) + '</div></section>' +
+      '<section class="detail-section"><div class="detail-section-head"><h3>' + esc(T('detailReviewTitle')) + '</h3>' +
+        '<button type="button" class="fav-btn" data-act="fav" data-id="' + escAttr(t.id) + '" aria-pressed="' + (fav ? 'true' : 'false') + '" aria-label="' + escAttr(T(fav ? 'favAriaRemove' : 'favAriaSave', { name: nm })) + '">' + IC.heart() + '<span>' + esc(fav ? T('favSaved') : T('favSave')) + '</span></button></div>' +
+        reviewFormHTML(t) +
+      '</section>' +
+      (S.tab === 'map' ? '<div class="detail-foot"><button type="button" class="btn btn-quiet btn-sm" data-act="show-in-list" data-id="' + escAttr(t.id) + '">' + esc(T('showInList')) + '</button></div>' : '');
+    if (draft && (draft.text || (draft.rating && draft.rating !== '5'))) {
+      var newForm = body.querySelector('.review-form');
+      if (newForm) {
+        var newTa = newForm.querySelector('textarea');
+        if (newTa && draft.text) newTa.value = draft.text;
+        if (draft.rating) {
+          var newR = newForm.querySelector('input[type="radio"][value="' + draft.rating + '"]');
+          if (newR) { newR.checked = true; syncStarPick(newForm.querySelector('.star-pick')); }
+        }
+      }
+    }
   }
 
   /* ── 공통 UI ──────────────────────────── */
@@ -7469,18 +7977,27 @@ window.CLEANLOO_I18N = {
     if (!el) return;
     var sub = '', count = (S.query || '').trim() ? filteredSorted().length : S.items.length;
     var focusQ = (S.query && S.mapFocus) ? S.mapFocus.label : '';
+    var toggleLabel = '';
     if (S.regionId === 'live') {
       sub = (S.source === 'live-osm' ? T('liveSourceLive') : T('liveSourceFallback')) + '<span style="font-variant-numeric: tabular-nums;">' +
         S.center.lat.toFixed(4) + ', ' + S.center.lng.toFixed(4) + '</span> ' + esc(T('aroundSuffix'));
+      toggleLabel = T('centerLabelMine');
     } else if (focusQ) {
       sub = esc(T('searchFocusSub', { q: focusQ }));
+      toggleLabel = focusQ;
     } else {
       var r = regionById(S.regionId);
       sub = esc(regionDesc(r));
+      toggleLabel = regionShort(r);
     }
-    el.innerHTML = '<div class="rc-main"><span class="rc-kicker">' + esc(T('centerKicker')) + '</span> <strong>' + esc(focusQ || centerLabelText()) + '</strong> <span aria-hidden="true">·</span> <span>' + T('countRestrooms', { n: count }) + '</span></div>' +
+    var rt = $('#region-toggle-label');
+    if (rt) rt.textContent = toggleLabel;
+    var rb = $('#region-toggle');
+    if (rb) rb.setAttribute('title', focusQ || centerLabelText());
+    el.innerHTML = '<div class="rc-main"><span class="rc-kicker">' + esc(T('centerKicker')) + '</span> <strong>' + esc(focusQ || centerLabelText()) + '</strong> <span aria-hidden="true">·</span> <span>' + countRestroomsHTML(count) + '</span></div>' +
       '<p class="rc-sub">' + sub + '</p>';
   }
+  function countRestroomsHTML(n) { return T('countRestrooms', { n: n }); }
 
   function setRegion(id, opts) {
     opts = opts || {};
@@ -7591,9 +8108,19 @@ window.CLEANLOO_I18N = {
     wrap.innerHTML = FILTERS.map(function (f) {
       return '<button type="button" class="chip" data-filter="' + f.id + '" aria-pressed="' + (S.filter === f.id ? 'true' : 'false') + '">' + f.icon() + '<span>' + esc(T(f.key)) + '</span></button>';
     }).join('');
+    var on = $('#open-now-btn');
+    if (on) on.setAttribute('aria-pressed', S.filter === 'openNow' ? 'true' : 'false');
+    var badge = $('#filter-count');
+    if (badge) {
+      var activeFilter = S.filter !== 'all' && S.filter !== 'openNow' ? '1' : '';
+      badge.textContent = activeFilter;
+      badge.hidden = !activeFilter;
+    }
   }
   function renderSortButtons() {
     $all('[data-sort]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-sort') === S.sort ? 'true' : 'false'); });
+    var sl = $('#sort-label');
+    if (sl) sl.textContent = S.sort === 'rating' ? T('sortRating') : T('sortDistance');
   }
 
   /* ── 토일릿 카드 ──────────────────────── */
@@ -7640,9 +8167,47 @@ window.CLEANLOO_I18N = {
     });
     if (t.unisex === true) out += '<span class="badge badge-unisex">' + IC.unisex() + esc(T('badgeUnisex')) + '</span>';
     else if (t.unisex === false) out += '<span class="badge badge-unisex">' + IC.separate() + esc(T('badgeSeparate')) + '</span>';
-    out += statusBadgeHTML(t);
-    out += reportBadgesHTML(t);
     return out + '</div>';
+  }
+  function scoreChipHTML(t) {
+    var r = ratingOf(t);
+    if (r.avg == null) return '<span class="t-score-chip is-none">' + esc(T('scoreUnrated')) + '</span>';
+    return '<span class="t-score-chip" aria-label="' + escAttr(T('scoreAria', { v: r.avg.toFixed(1) })) + '">★ ' + r.avg.toFixed(1) + '</span>';
+  }
+  function facilitySummaryHTML(t) {
+    var items = [];
+    if (t.bidet) items.push(T('badgeBidet'));
+    if (t.accessible) items.push(T('badgeAccessible'));
+    if (t.diaper) items.push(T('badgeDiaper'));
+    if (t.stroller) items.push(T('badgeStroller'));
+    if (t.bell) items.push(T('badgeBell'));
+    if (t.unisex === true) items.push(T('badgeUnisex'));
+    else if (t.unisex === false) items.push(T('badgeSeparate'));
+    if (!items.length) return '<span class="t-fac-none">' + esc(T('facilityNone')) + '</span>';
+    var shown = items.slice(0, 3).map(function (x) { return esc(x); }).join(' · ');
+    var rest = items.length - 3;
+    if (rest > 0) {
+      var more = '+' + rest;
+      shown += '<span class="t-fac-more" aria-label="' + escAttr(T('facMoreAria', { n: rest })) + '" title="' + escAttr(T('facMoreAria', { n: rest })) + '">' + more + '</span>';
+    }
+    return shown;
+  }
+  function infoLineHTML(t) {
+    var d = distTo(t);
+    var out = '<p class="t-info-line"><span class="t-area-inline">' + esc(tArea(t)) + '</span>' +
+      '<span class="sep" aria-hidden="true">·</span><span class="t-dist">' + fmtDist(d);
+    if (d < 20000) out += ' <span class="t-walk">(' + T('walkMeta', { n: walkMin(d) }) + ')</span>';
+    out += '</span><span class="sep" aria-hidden="true">·</span>' + statusSummaryHTML(t);
+    var warn = reportWarningHTML(t);
+    if (warn) out += '<span class="sep" aria-hidden="true">·</span>' + warn;
+    return out + '</p>';
+  }
+  function dirGoHTML(t) {
+    var nm = tName(t);
+    if (S.lang === 'ko') {
+      return '<a class="btn btn-primary btn-sm t-go" href="' + escAttr(kakaoUrl(t)) + '" target="_blank" rel="noopener" aria-label="' + escAttr(T('ariaKakaoDir', { name: nm })) + '">' + IC.route() + esc(T('dirShort')) + '</a>';
+    }
+    return '<a class="btn btn-primary btn-sm t-go" href="' + escAttr(googleUrl(t)) + '" target="_blank" rel="noopener" aria-label="' + escAttr(T('ariaGoogleDir', { name: nm })) + '">' + IC.route() + esc(T('dirShort')) + '</a>';
   }
   function scoreHTML(t) {
     var r = ratingOf(t);
@@ -7678,31 +8243,22 @@ window.CLEANLOO_I18N = {
     return isPublicRow(t) ? ' <span class="badge badge-public" style="vertical-align:3px;">' + esc(T('pubBadge')) + '</span>' : '';
   }
   function cardHTML(t, idx) {
-    var d = distTo(t);
-    var fav = isFav(t.id);
-    var open = S.openReviewId === t.id;
-    var mine = t.source === '내 제보';
     var nm = tName(t);
     var medal = idx === 0 ? ' is-gold' : idx === 1 ? ' is-silver' : idx === 2 ? ' is-bronze' : '';
     var topCls = idx < 3 ? ' is-top is-top' + (idx + 1) : '';
-    return '<article class="t-card' + topCls + '" data-id="' + escAttr(t.id) + '" data-card-id="' + escAttr(t.id) + '">' +
-      '<div class="t-top">' +
+    return '<article class="t-card is-clickable' + topCls + '" data-id="' + escAttr(t.id) + '" data-card-id="' + escAttr(t.id) + '">' +
+      '<div class="t-head">' +
         '<div class="t-title-wrap">' +
-          '<h3 class="t-name"><span class="t-rank' + medal + '">' + (idx + 1) + '</span>' + esc(nm) + (mine ? ' <span class="badge badge-open24" style="vertical-align:3px;">' + esc(T('mineBadge')) + '</span>' : '') + pubBadgeHTML(t) + '</h3>' +
-          '<p class="t-area">' + esc(tArea(t)) + '</p>' +
+          '<span class="t-rank' + medal + '">' + (idx + 1) + '</span>' +
+          '<h3 class="t-name">' + esc(nm) + '</h3>' +
         '</div>' +
-        scoreHTML(t) +
+        scoreChipHTML(t) +
       '</div>' +
-      badgesHTML(t) +
-      '<div class="t-meta">' + (d < 20000 ? '<span>' + T('walkMeta', { n: walkMin(d) }) + '</span><span aria-hidden="true">·</span>' : '') + '<span>' + fmtDist(d) + '</span><span aria-hidden="true">·</span><span>' + esc(feeText(t)) + '</span><span aria-hidden="true">·</span><span>' + esc(sourceText(t)) + '</span></div>' +
-      reportRowHTML(t) +
+      infoLineHTML(t) +
+      '<p class="t-facility-line">' + facilitySummaryHTML(t) + '</p>' +
       '<div class="t-actions">' +
-        dirLinksHTML(t) +
-        '<button type="button" class="btn btn-quiet btn-sm" data-act="review" data-id="' + escAttr(t.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="rv-' + escAttr(t.id) + '">' + esc(open ? T('reviewClose') : T('reviewOpen')) + '</button>' +
-        '<button type="button" class="fav-btn" data-act="fav" data-id="' + escAttr(t.id) + '" aria-pressed="' + (fav ? 'true' : 'false') + '" aria-label="' + escAttr(T(fav ? 'favAriaRemove' : 'favAriaSave', { name: nm })) + '">' + IC.heart() + '<span>' + esc(fav ? T('favSaved') : T('favSave')) + '</span></button>' +
-      '</div>' +
-      '<div class="review-panel" id="rv-' + escAttr(t.id) + '"' + (open ? '' : ' hidden') + '>' +
-        (open ? reviewFormHTML(t) : '') +
+        dirGoHTML(t) +
+        '<button type="button" class="btn btn-quiet btn-sm t-detail-btn" data-act="detail" data-id="' + escAttr(t.id) + '">' + esc(T('detailBtn')) + '</button>' +
       '</div>' +
     '</article>';
   }
@@ -7753,6 +8309,7 @@ window.CLEANLOO_I18N = {
     renderModeBadge();
     refreshSbUi();
     if (S.tab === 'map') renderMap(); else renderMapCardOnly();
+    if (S.detailId) renderDetail();
   }
   function renderSearchInfo() {
     var q = (S.query || '').trim();
@@ -7813,6 +8370,7 @@ window.CLEANLOO_I18N = {
     renderFavBlock();
     renderMapCardOnly();
     if (S.tab === 'map') renderMapCardOnly();
+    if (S.detailId) renderDetail();
     if (btn) { /* renderList가 다시 그렸으니 포커스는 남기지 않음 */ }
   }
   function toggleReview(id) {
@@ -7903,19 +8461,23 @@ window.CLEANLOO_I18N = {
     var sel = list.filter(function (t) { return t.id === S.mapSelectedId; })[0] || list[0];
     if (!sel) {
       card.innerHTML = '<p class="map-card-empty">' + esc(T('mapCardEmpty')) + '</p>';
+      delete card.dataset.cardId;
+      card.classList.remove('is-clickable');
       return;
     }
-    var d = distTo(sel);
-    var fav = isFav(sel.id);
     var nm = tName(sel);
-    card.innerHTML = '<div class="t-top"><div class="t-title-wrap"><h3 class="t-name">' + esc(nm) + pubBadgeHTML(sel) + '</h3><p class="t-area">' + esc(tArea(sel)) + '</p></div>' + scoreHTML(sel) + '</div>' +
-      badgesHTML(sel) +
-      '<div class="t-meta">' + (d < 20000 ? '<span>' + T('walkMeta', { n: walkMin(d) }) + '</span><span aria-hidden="true">·</span>' : '') + '<span>' + fmtDist(d) + '</span><span aria-hidden="true">·</span><span>' + esc(feeText(sel)) + '</span></div>' +
-      reportRowHTML(sel) +
-      '<div class="t-actions">' +
-        dirLinksHTML(sel) +
-        '<button type="button" class="btn btn-quiet btn-sm" data-act="show-in-list" data-id="' + escAttr(sel.id) + '">' + esc(T('showInList')) + '</button>' +
-        '<button type="button" class="fav-btn" data-act="fav" data-id="' + escAttr(sel.id) + '" aria-pressed="' + (fav ? 'true' : 'false') + '" aria-label="' + escAttr(T(fav ? 'favAriaRemove' : 'favAriaSave', { name: nm })) + '">' + IC.heart() + '<span>' + esc(fav ? T('favSaved') : T('favSave')) + '</span></button>' +
+    var idx = list.indexOf(sel);
+    var medal = idx === 0 ? ' is-gold' : idx === 1 ? ' is-silver' : idx === 2 ? ' is-bronze' : '';
+    card.dataset.cardId = sel.id;
+    card.classList.add('is-clickable');
+    card.innerHTML = '<div class="t-head">' +
+        '<div class="t-title-wrap">' + (idx >= 0 ? '<span class="t-rank' + medal + '">' + (idx + 1) + '</span>' : '') + '<h3 class="t-name">' + esc(nm) + '</h3></div>' +
+        scoreChipHTML(sel) +
+      '</div>' +
+      infoLineHTML(sel) +
+      '<p class="t-facility-line">' + facilitySummaryHTML(sel) + '</p>' +
+      '<div class="t-actions">' + dirGoHTML(sel) +
+        '<button type="button" class="btn btn-quiet btn-sm t-detail-btn" data-act="detail" data-id="' + escAttr(sel.id) + '">' + esc(T('detailBtn')) + '</button>' +
       '</div>';
   }
   function renderMap() {
@@ -8807,19 +9369,36 @@ window.CLEANLOO_I18N = {
     document.addEventListener('click', function (e) {
       var inPicker = e.target && e.target.closest ? e.target.closest('.lang-picker') : null;
       if (!inPicker) setLangMenu(false);
-      var el = e.target.closest ? e.target.closest('[data-lang],[data-tab],[data-region],[data-filter],[data-sort],[data-range],[data-osm-radius],[data-act],[data-goto-ads],#lang-toggle,#geo-btn,#near-open-btn,#ask-local-btn,#ask-close,#ask-done,#live-retry-btn,#reset-filter-btn,#export-btn,#import-btn,#reset-btn,#reset-yes,#reset-no,#ads-reset,#mode-set-btn,#search-clear,#sb-sync,#sb-disconnect,#sb-copy-sql') : null;
+      var inPop = e.target && e.target.closest ? e.target.closest('.pop-wrap') : null;
+      if (!inPop) closePopovers();
+      var clickedCard = e.target && e.target.closest ? e.target.closest('.is-clickable') : null;
+      var clickedControl = e.target && e.target.closest ? e.target.closest('a,button,input,select,textarea,label') : null;
+      if (clickedCard && !clickedControl && !(window.getSelection && String(window.getSelection()).trim())) {
+        var cid = clickedCard.getAttribute('data-card-id') || clickedCard.getAttribute('data-id');
+        if (cid) { openDetail(cid); return; }
+      }
+      var el = e.target.closest ? e.target.closest('[data-lang],[data-tab],[data-region],[data-filter],[data-sort],[data-range],[data-osm-radius],[data-act],[data-goto-ads],#lang-toggle,#geo-btn,#near-open-btn,#ask-local-btn,#ask-close,#ask-done,#live-retry-btn,#reset-filter-btn,#export-btn,#import-btn,#reset-btn,#reset-yes,#reset-no,#ads-reset,#mode-set-btn,#search-clear,#sb-sync,#sb-disconnect,#sb-copy-sql,#region-toggle,#sort-toggle,#filter-toggle,#open-now-btn') : null;
       if (!el) return;
       if (el.id === 'lang-toggle') { var lm = $('#lang-menu'); setLangMenu(lm ? lm.hidden : false); return; }
+      if (el.id === 'region-toggle') { togglePopover('#region-popover', '#region-toggle'); return; }
+      if (el.id === 'sort-toggle') { togglePopover('#sort-popover', '#sort-toggle'); return; }
+      if (el.id === 'filter-toggle') { togglePopover('#filter-popover', '#filter-toggle'); return; }
       if (el.id === 'near-open-btn') { nearOpenGo(); return; }
+      if (el.id === 'open-now-btn') {
+        S.filter = S.filter === 'openNow' ? 'all' : 'openNow';
+        closePopovers(); renderChips(); renderList();
+        if (S.tab === 'map') renderMap(); else renderMapCardOnly();
+        return;
+      }
       if (el.id === 'ask-local-btn') { openAskModal(); return; }
       if (el.id === 'ask-close' || el.id === 'ask-done') { closeAskModal(); return; }
       if (el.matches('[data-lang]')) { applyLanguage(el.getAttribute('data-lang')); setLangMenu(false); return; }
-      if (el.matches('[data-tab]')) { switchTab(el.getAttribute('data-tab')); return; }
-      if (el.matches('[data-region]')) { setRegion(el.getAttribute('data-region')); return; }
-      if (el.matches('[data-filter]')) { S.filter = el.getAttribute('data-filter'); renderChips(); renderList(); if (S.tab === 'map') renderMap(); else renderMapCardOnly(); return; }
-      if (el.matches('[data-sort]')) { S.sort = el.getAttribute('data-sort'); renderSortButtons(); renderList(); if (S.tab === 'map') renderMap(); else renderMapCardOnly(); return; }
+      if (el.matches('[data-tab]')) { closePopovers(); switchTab(el.getAttribute('data-tab')); return; }
+      if (el.matches('[data-region]')) { closePopovers(); setRegion(el.getAttribute('data-region')); return; }
+      if (el.matches('[data-filter]')) { S.filter = el.getAttribute('data-filter'); closePopovers(); renderChips(); renderList(); if (S.tab === 'map') renderMap(); else renderMapCardOnly(); return; }
+      if (el.matches('[data-sort]')) { S.sort = el.getAttribute('data-sort'); closePopovers(); renderSortButtons(); renderList(); if (S.tab === 'map') renderMap(); else renderMapCardOnly(); return; }
       if (el.matches('[data-range]')) { S.mapRangeM = Math.round(Number(el.getAttribute('data-range')) * 1000); S.mapFocus = null; $all('[data-range]').forEach(function (b) { b.setAttribute('aria-pressed', b === el ? 'true' : 'false'); }); renderMap(); return; }
-      if (el.matches('[data-goto-ads]')) { gotoAds(); return; }
+      if (el.matches('[data-goto-ads]')) { closeDetail(); gotoAds(); return; }
       if (el.id === 'mode-set-btn') { gotoSb(); return; }
       if (el.id === 'search-clear') { var ps = $('#place-search'); if (ps) { ps.value = ''; ps.focus(); } setQuery(''); return; }
       if (el.id === 'sb-sync') { syncNow(); return; }
@@ -8828,7 +9407,7 @@ window.CLEANLOO_I18N = {
       if (el.matches('[data-osm-radius]')) {
         var rr = Number(el.getAttribute('data-osm-radius'));
         if (OSM_RADII.indexOf(rr) === -1) return;
-        S.osmRadius = rr; updateRadiusButtons();
+        S.osmRadius = rr; updateRadiusButtons(); closePopovers();
         if (S.regionId === 'live' && S.liveCenter) liveSearch(S.liveCenter.lat, S.liveCenter.lng).then(function () { setGeoBusy(false); });
         return;
       }
@@ -8844,6 +9423,8 @@ window.CLEANLOO_I18N = {
       if (el.matches('[data-act]')) {
         var act = el.getAttribute('data-act'), id = el.getAttribute('data-id');
         if (act === 'ask-close') { closeAskModal(); return; }
+        if (act === 'detail') { openDetail(id); return; }
+        if (act === 'detail-close') { closeDetail(); return; }
         if (act === 'report-status') { reportStatus(id, el.getAttribute('data-status')); return; }
         if (act === 'fav') { toggleFav(id); return; }
         if (act === 'fav-remove') { toggleFav(id); return; }
@@ -8851,9 +9432,10 @@ window.CLEANLOO_I18N = {
         if (act === 'del-report') { deleteReport(id); return; }
         if (act === 'map-pin') { S.mapSelectedId = id; renderMap(); return; }
         if (act === 'show-in-list') {
+          closeDetail();
           switchTab('around');
           setTimeout(function () {
-            var card = document.querySelector('[data-card-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
+            var card = document.querySelector('#rank-list [data-card-id="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]');
             if (card && card.scrollIntoView) card.scrollIntoView({ block: 'center', behavior: 'auto' });
           }, 40);
           return;
@@ -8877,11 +9459,15 @@ window.CLEANLOO_I18N = {
         var newRv = { rating: rating, text: text, date: today(), cid: 'c-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) };
         S.reviews[id].push(newRv);
         persistReviews();
+        if (ta) ta.value = '';
+        var five = form.querySelector('input[type="radio"][value="5"]');
+        if (five) five.checked = true;
         toast(T('toastReviewSaved'));
         sbShareReview(id, newRv);
         renderList();
         renderFavBlock();
         if (S.tab === 'map') renderMap(); else renderMapCardOnly();
+        if (S.detailId) renderDetail();
       }
     });
 
@@ -8934,6 +9520,17 @@ window.CLEANLOO_I18N = {
     });
 
     document.addEventListener('keydown', function (e) {
+      if (detailModalOpen()) {
+        if (e.key === 'Escape') { e.preventDefault(); closeDetail(); return; }
+        if (e.key === 'Tab') {
+          var df = $all('#detail-modal button, #detail-modal a[href], #detail-modal input, #detail-modal textarea').filter(function (x) { return !x.disabled && x.offsetParent !== null; });
+          if (df.length) {
+            var di = df.indexOf(document.activeElement);
+            if (e.shiftKey && (di <= 0)) { e.preventDefault(); df[df.length - 1].focus(); return; }
+            if (!e.shiftKey && (di === -1 || di === df.length - 1)) { e.preventDefault(); df[0].focus(); return; }
+          }
+        }
+      }
       if (askModalOpen()) {
         if (e.key === 'Escape') { e.preventDefault(); closeAskModal(); return; }
         if (e.key === 'Tab') {
@@ -8946,6 +9543,13 @@ window.CLEANLOO_I18N = {
         }
       }
       if (e.key !== 'Escape') return;
+      var openPop = $all('.popover').filter(function (p) { return !p.hidden; })[0];
+      if (openPop) {
+        var pc = openPop.id === 'region-popover' ? '#region-toggle' : openPop.id === 'sort-popover' ? '#sort-toggle' : '#filter-toggle';
+        closePopovers();
+        var pcb = $(pc); if (pcb) pcb.focus({ preventScroll: true });
+        return;
+      }
       var lm = $('#lang-menu');
       if (lm && !lm.hidden) { setLangMenu(false); var lt = $('#lang-toggle'); if (lt) lt.focus(); }
     });
