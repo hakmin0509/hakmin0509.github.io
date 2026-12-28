@@ -381,10 +381,15 @@ window.__PLACES__ = [{"id":"gunpo-studycafe-0","name":"카공족 산본역점","
     ] }
   ];
   var REGION_LABEL = { gunpo: '군포·산본·평촌', bundang: '분당·수지', gangnam: '강남·대치동', mokdong: '목동', nowon: '노원·중계', busan: '부산', daegu: '대구', daejeon: '대전' };
-  var ENDPOINTS = [
+  var PRIMARY_ENDPOINTS = [
+    'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
+    'https://overpass.kumi.systems/api/interpreter',
+    'https://overpass-api.de/api/interpreter'
+  ];
+  var NAME_ENDPOINTS = [
     'https://overpass-api.de/api/interpreter',
     'https://overpass.kumi.systems/api/interpreter',
-    'https://overpass.private.coffee/api/interpreter'
+    'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
   ];
 
   var S = {
@@ -394,6 +399,7 @@ window.__PLACES__ = [{"id":"gunpo-studycafe-0","name":"카공족 산본역점","
     cat: 'all', q: '', openNow: false, selected: null, userPos: null
   };
   var liveCache = {};
+  var liveToken = 0;
   var map = null, markerLayer = null, userMarker = null, leafletOK = false;
   var markerById = {};
   var iconCache = {};
@@ -510,11 +516,21 @@ window.__PLACES__ = [{"id":"gunpo-studycafe-0","name":"카공족 산본역점","
   }
 
   // ── 실시간 OSM Overpass ───────────────────────────────
-  function overpassQuery(lat, lng, r) {
+  // 1차: amenity 태그(도서관·학원·어학원·음악학원·대학) — 가볍고 빠른 질의
+  function overpassAmenityQuery(lat, lng, r) {
+    var b = '(around:' + r + ',' + lat + ',' + lng + ')';
     return '[out:json][timeout:20];(' +
-      'nwr["amenity"~"^(library|prep_school|college|language_school|music_school)$"](around:' + r + ',' + lat + ',' + lng + ');' +
-      'nwr["name"~"학원|독서실|스터디카페|스터디 카페|도서관|열람실"](around:' + r + ',' + lat + ',' + lng + ');' +
+      'nwr["amenity"="library"]' + b + ';' +
+      'nwr["amenity"="prep_school"]' + b + ';' +
+      'nwr["amenity"="college"]' + b + ';' +
+      'nwr["amenity"="language_school"]' + b + ';' +
+      'nwr["amenity"="music_school"]' + b + ';' +
       ');out center tags 250;';
+  }
+  // 2차: 이름에 학원·독서실·스터디카페가 들어간 곳 — 태그가 없는 곳까지 보완
+  function overpassNameQuery(lat, lng, r) {
+    var b = '(around:' + r + ',' + lat + ',' + lng + ')';
+    return '[out:json][timeout:20];nwr["name"~"학원|독서실|스터디카페|스터디 카페"]' + b + ';out center tags 250;';
   }
 
   function classifyOsm(t, name) {
@@ -559,33 +575,70 @@ window.__PLACES__ = [{"id":"gunpo-studycafe-0","name":"카공족 산본역점","
     };
   }
 
-  function fetchOverpass(lat, lng, radius) {
-    var q = overpassQuery(lat, lng, radius);
+  // 여러 Overpass 미러에 동시에 보내 가장 먼저 성공한 응답을 쓴다 (18초 제한)
+  function fetchOverpass(q, endpoints) {
     var body = 'data=' + encodeURIComponent(q);
-    var i = 0;
-    function tryNext(lastErr) {
-      if (i >= ENDPOINTS.length) return Promise.reject(lastErr || new Error('Overpass 실패'));
-      var ep = ENDPOINTS[i++];
-      var ctrl = new AbortController();
-      var to = setTimeout(function () { ctrl.abort(); }, 14000);
-      return fetch(ep, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-        body: body,
-        signal: ctrl.signal
-      }).then(function (res) {
-        clearTimeout(to);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.json();
-      }).catch(function (err) {
-        clearTimeout(to);
-        return tryNext(err);
+    return new Promise(function (resolve, reject) {
+      var pending = endpoints.length, done = false, lastErr = null;
+      var ctrls = [], timers = [];
+      function finishAll() {
+        timers.forEach(function (t) { clearTimeout(t); });
+        ctrls.forEach(function (c) { try { c.abort(); } catch (e) {} });
+      }
+      endpoints.forEach(function (ep) {
+        var ctrl = new AbortController();
+        ctrls.push(ctrl);
+        var to = setTimeout(function () { ctrl.abort(); fail(new Error('timeout')); }, 16000);
+        timers.push(to);
+        function fail(err) {
+          if (done) return;
+          pending--;
+          lastErr = err;
+          if (pending === 0) { done = true; finishAll(); reject(lastErr || new Error('Overpass 실패')); }
+        }
+        fetch(ep, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+          body: body,
+          signal: ctrl.signal
+        }).then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        }).then(function (j) {
+          if (done) return;
+          done = true;
+          finishAll();
+          resolve(j);
+        }).catch(fail);
       });
-    }
-    return tryNext(null);
+    });
   }
 
   function liveKey() { return S.center.lat.toFixed(3) + ',' + S.center.lng.toFixed(3) + ',' + S.radius; }
+
+  // OSM 요소 → 장소 배열. 이미 있는 목록(existing)과 겹치면 빼고, 같은 응답 안 중복도 뺀다.
+  function mergeLive(elements, existing) {
+    var out = [], seen = {};
+    existing = existing || [];
+    var known = existing.map(function (p) { return { nn: normName(p.name), lat: p.lat, lng: p.lng }; });
+    (elements || []).forEach(function (el) {
+      var p = osmToPlace(el);
+      if (!p) return;
+      var nn = normName(p.name);
+      var coordKey = p.lat.toFixed(4) + ',' + p.lng.toFixed(4);
+      if (seen[nn + '|' + coordKey] || seen[coordKey]) return;
+      var dup = known.some(function (b) {
+        if (b.nn === nn) return true;
+        var d = haversine(b.lat, b.lng, p.lat, p.lng);
+        return d < 55 && (b.nn.indexOf(nn) >= 0 || nn.indexOf(b.nn) >= 0);
+      });
+      if (dup) return;
+      seen[nn + '|' + coordKey] = true;
+      seen[coordKey] = true;
+      out.push(p);
+    });
+    return out;
+  }
 
   function fetchLive(force) {
     var key = liveKey();
@@ -600,40 +653,54 @@ window.__PLACES__ = [{"id":"gunpo-studycafe-0","name":"카공족 산본역점","
       renderAll();
       return;
     }
+    liveToken++;
+    var token = liveToken;
+    var lat = S.center.lat, lng = S.center.lng, rad = S.radius;
     S.loading = true;
+    S.live = [];
     hideNote();
-    updateStatus();
-    fetchOverpass(S.center.lat, S.center.lng, S.radius).then(function (j) {
-      var els = (j && j.elements) || [];
-      var out = [], seen = {};
-      els.forEach(function (el) {
-        var p = osmToPlace(el);
-        if (!p) return;
-        var nn = normName(p.name);
-        var coordKey = p.lat.toFixed(4) + ',' + p.lng.toFixed(4);
-        if (seen[nn + '|' + coordKey] || seen[coordKey]) return;
-        // 내장 DB와 같은 곳이면 내장 항목(운영시간·전화 포함)을 남긴다
-        var dup = S.builtin.some(function (b) {
-          if (normName(b.name) === nn) return true;
-          var d = haversine(b.lat, b.lng, p.lat, p.lng);
-          return d < 55 && (normName(b.name).indexOf(nn) >= 0 || nn.indexOf(normName(b.name)) >= 0);
-        });
-        if (dup) return;
-        seen[nn + '|' + coordKey] = true;
-        seen[coordKey] = true;
-        out.push(p);
-      });
-      liveCache[key] = out;
-      S.live = out;
+    renderAll();
+
+    function applyNameQuery() {
+      return fetchOverpass(overpassNameQuery(lat, lng, rad), NAME_ENDPOINTS).then(function (j2) {
+        if (token !== liveToken) return;
+        var extra = mergeLive((j2 && j2.elements) || [], S.builtin.concat(S.live));
+        if (extra.length) {
+          S.live = S.live.concat(extra);
+          liveCache[key] = S.live;
+          if (!S.loading) hideNote();
+          renderAll();
+        }
+      }).catch(function () {});
+    }
+
+    fetchOverpass(overpassAmenityQuery(lat, lng, rad), PRIMARY_ENDPOINTS).then(function (j) {
+      if (token !== liveToken) return;
+      S.live = mergeLive((j && j.elements) || [], S.builtin);
+      liveCache[key] = S.live;
       S.loading = false;
-      if (!out.length) showNote('이 반경에서 OpenStreetMap에 추가로 등록된 학원·독서실을 찾지 못해 내장 DB만 보여 드립니다.', false, false);
+      if (!S.live.length) showNote('이 반경에서 OpenStreetMap에 추가로 등록된 학원·독서실을 찾지 못해 내장 DB만 보여 드립니다.', false, false);
       else hideNote();
       renderAll();
+      applyNameQuery();
     }).catch(function () {
-      S.live = [];
-      S.loading = false;
-      showNote('실시간 조회에 실패해 내장 DB만 보여 드립니다.', true, true);
-      renderAll();
+      if (token !== liveToken) return;
+      // 1차가 모두 실패하면 이름 질의라도 시도
+      fetchOverpass(overpassNameQuery(lat, lng, rad), NAME_ENDPOINTS).then(function (j) {
+        if (token !== liveToken) return;
+        S.live = mergeLive((j && j.elements) || [], S.builtin);
+        liveCache[key] = S.live;
+        S.loading = false;
+        if (S.live.length) hideNote();
+        else showNote('실시간 조회에 실패해 내장 DB만 보여 드립니다.', true, true);
+        renderAll();
+      }).catch(function () {
+        if (token !== liveToken) return;
+        S.live = [];
+        S.loading = false;
+        showNote('실시간 조회에 실패해 내장 DB만 보여 드립니다.', true, true);
+        renderAll();
+      });
     });
   }
 
