@@ -109,11 +109,15 @@ python3 tools/detect.py index|intro|standalone
 | `tests/test_local.py` | 99 / 99 PASS |
 | `tests/test_standalone.py` (file://) | 31 / 31 PASS — 네트워크 요청 0 |
 | `tests/test_intro.py` | 28 / 28 PASS |
-| `tests/test_hub.py` | (아래 최종 로그 참고) |
-| `tests/test_live.py` | (아래 최종 로그 참고) |
+| `tests/test_hub.py` | 16 / 16 PASS — 허브 67앱(유틸 34), 칩 카운트 == DOM, sitemap 2 URL |
+| `tests/test_live.py` | 49 / 49 PASS — 라이브 콘솔 오류 0(실제 AdSense 스크립트, 슬롯 미지정), 허브 칩 67 |
 | `tools/detect.py index` | TOTAL 0 (1440/390 · EN/KO · 4탭 상태) |
 | `tools/detect.py intro` | TOTAL 0 (1440 EN/KO · 390 EN) |
 | `tools/detect.py standalone` | TOTAL 0 |
+
+- PWA: 라이브에서 서비스워커 등록 확인, 오프라인 전환 후 새로고침에도 앱 셸·계산 동작.
+- 라이브 스크린샷(`assets/live/`): live-desktop-1440.png · live-mobile-390.png · live-compat-1440.png · live-forecast-1440.png · live-tojeong-1440.png · live-tojeong-1440·live-months-1440 · live-intro-1440.png · live-intro-390.png · live-hub-card.png · live-share-card-1080.png.
+- 소개 페이지 스크린샷(`assets/intro/shot-*.png`)은 라이브 앱에서 다시 캡처한 것.
 
 - 가로 넘침 0: 1440 / 1024 / 768 / 390 / 320 (초기·결과·궁합·운세·토정비결).
 - 콘솔 오류 0 (로컬·단독·intro·라이브; 광고 스크립트는 슬롯 미지정이라 push 없음).
