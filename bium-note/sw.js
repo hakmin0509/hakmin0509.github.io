@@ -1,4 +1,4 @@
-const CACHE = 'bium-note-v1';
+const CACHE = 'bium-note-v2';
 const ASSETS = [
   './',
   './index.html',

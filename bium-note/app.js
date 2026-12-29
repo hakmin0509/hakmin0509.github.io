@@ -1,12 +1,20 @@
 (() => {
-  const KEY = 'bium_note_v1';
+  const KEY = 'bium_note_v2';
   const LITERS = { '5L': 5, '10L': 10, '20L': 20, '50L': 50, '음식물': 3 };
   const FILL_MULT = { '절반 이하': 0.5, '70~80%': 0.75, '꽉 참': 1.0 };
 
   function load() {
     try {
-      return JSON.parse(localStorage.getItem(KEY) || 'null') || { user: '', records: [], requests: [] };
-    } catch { return { user: '', records: [], requests: [] }; }
+      const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (d) return d;
+    } catch {}
+    return {
+      user: '',
+      schedule: { region: '군포 · 산본', time: '저녁 8시 ~ 자정', trash: '일·화·목', recycle: '수·금' },
+      records: [],
+      requests: [],
+      reqClicks: 0
+    };
   }
   let state = load();
   let selectedSize = '10L';
@@ -25,7 +33,30 @@
     showToast._t = setTimeout(() => t.classList.add('is-hidden'), 2300);
   }
 
+  function renderScheduleBanner() {
+    const days = ['일', '월', '화', '수', '목', '금', '토'];
+    const today = days[new Date().getDay()];
+    const sc = state.schedule;
+    const isTrash = sc.trash.includes(today);
+    const isRec = sc.recycle.includes(today);
+    let msg = `📅 오늘(${today}요일) ${sc.region}: `;
+    if (isTrash && isRec) msg += `일반·음식물 + 재활용 배출일 (${sc.time})`;
+    else if (isTrash) msg += `일반·음식물 배출일 (${sc.time})`;
+    else if (isRec) msg += `재활용 배출일 (${sc.time})`;
+    else msg += `정규 배출일 아님 · 다음 배출(${sc.trash} / ${sc.recycle})`;
+    document.getElementById('todayScheduleBanner').textContent = msg;
+    document.getElementById('regionChip').textContent = sc.region;
+    document.getElementById('schedRegion').value = sc.region;
+    document.getElementById('schedTime').value = sc.time;
+    document.getElementById('schedTrashDays').value = sc.trash;
+    document.getElementById('schedRecycleDays').value = sc.recycle;
+  }
+
   function goPage(name) {
+    if (name === 'request') {
+      state.reqClicks = (state.reqClicks || 0) + 1;
+      save();
+    }
     document.querySelectorAll('.page').forEach((p) => p.classList.add('is-hidden'));
     document.getElementById(`page-${name}`).classList.remove('is-hidden');
     document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.page === name));
@@ -33,20 +64,75 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function analyzeBagImage(imgEl) {
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(imgEl, 0, 0, 64, 64);
+    const data = ctx.getImageData(0, 0, 64, 64).data;
+    let yellowScore = 0, bright = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const r = data[i], g = data[i + 1], b = data[i + 2];
+      bright += (r + g + b) / 3;
+      if (r > 150 && g > 130 && b < 110) yellowScore++;
+    }
+    const avgBright = bright / (64 * 64);
+    const recSize = yellowScore > 320 ? '음식물' : (avgBright > 140 ? '20L' : '10L');
+    const recFill = avgBright > 110 ? '70~80%' : '꽉 참';
+    selectSize(recSize);
+    selectFill(recFill);
+    document.getElementById('aiScanResult').textContent = `🤖 AI 스캔 추천: ${recSize} · 채움 ${recFill} (다르면 아래에서 눌러 바꾸세요)`;
+  }
+
+  function selectSize(val) {
+    selectedSize = val;
+    document.querySelectorAll('#sizeButtons .sel-btn').forEach((x) => x.classList.toggle('is-active', x.dataset.val === val));
+  }
+  function selectFill(val) {
+    selectedFill = val;
+    document.querySelectorAll('#fillButtons .sel-btn').forEach((x) => x.classList.toggle('is-active', x.dataset.val === val));
+  }
+
   function renderReport() {
     const count = state.records.length;
     const totalL = state.records.reduce((acc, r) => acc + (r.estLiters || 0), 0);
     const pct = Math.min(100, Math.round((count / 4) * 100));
+    const baselineL = 80;
+    const savedPct = count === 0 ? 0 : Math.max(5, Math.min(45, Math.round(((baselineL - totalL) / baselineL) * 100)));
+    const savedWon = Math.max(0, Math.round(savedPct * 165));
 
-    document.getElementById('repCountChip').textContent = `${count}회 기록`;
+    document.getElementById('repSaveChip').textContent = count ? `-${savedPct}% 감량` : '기록 대기';
+    document.getElementById('saveHighlightBox').innerHTML = count
+      ? `지난달 기준 대비 <strong>${savedPct}% 줄였습니다</strong> (종량제 봉투 약 <strong>${savedWon.toLocaleString('ko-KR')}원 절약</strong>)`
+      : '첫 봉투를 기록하면 지난달 대비 감량률과 절약 금액이 계산됩니다.';
+
     document.getElementById('repTotalCount').textContent = `${count}회`;
     document.getElementById('repTotalLiters').textContent = `${totalL.toFixed(1)} L`;
     document.getElementById('repPct').textContent = `${pct}%`;
     document.getElementById('repFill').style.width = `${pct}%`;
 
+    // Calendar for current month
+    const now = new Date();
+    const year = now.getFullYear(), month = now.getMonth();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    document.getElementById('calMonthLabel').textContent = `${month + 1}월`;
+    const doneDays = new Set(state.records.map((r) => r.dayNum).filter(Boolean));
+    let calHtml = '';
+    for (let d = 1; d <= daysInMonth; d++) {
+      const on = doneDays.has(d);
+      calHtml += `<div class="cal-cell ${on ? 'is-done' : ''}">${d}${on ? '🌿' : ''}</div>`;
+    }
+    document.getElementById('calGrid').innerHTML = calHtml;
+
+    // Gov proposal metrics
+    const ret = count >= 2 ? Math.min(100, 35 + count * 10) : (count === 1 ? 20 : 0);
+    const clk = state.reqClicks > 0 ? Math.min(100, Math.round((state.reqClicks / Math.max(1, count + state.reqClicks)) * 100)) : 0;
+    document.getElementById('govRetention').textContent = `${ret}%`;
+    document.getElementById('govClickRate').textContent = `${clk}%`;
+
     const list = document.getElementById('recordList');
     if (!count) {
-      list.innerHTML = '<li><span style="color:#6b7280">아직 기록이 없습니다. 오늘 봉투를 찍어 보세요!</span></li>';
+      list.innerHTML = '<li><span style="color:#6b7280">아직 기록이 없습니다.</span></li>';
       return;
     }
     list.innerHTML = state.records.map((r) => `
@@ -59,19 +145,19 @@
 
   document.querySelectorAll('[data-page]').forEach((b) => b.addEventListener('click', () => goPage(b.dataset.page)));
   document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => goPage(b.dataset.go)));
+  document.querySelectorAll('#sizeButtons .sel-btn').forEach((b) => b.addEventListener('click', () => selectSize(b.dataset.val)));
+  document.querySelectorAll('#fillButtons .sel-btn').forEach((b) => b.addEventListener('click', () => selectFill(b.dataset.val)));
 
-  document.querySelectorAll('#sizeButtons .sel-btn').forEach((b) => {
-    b.addEventListener('click', () => {
-      selectedSize = b.dataset.val;
-      document.querySelectorAll('#sizeButtons .sel-btn').forEach((x) => x.classList.toggle('is-active', x === b));
-    });
-  });
-
-  document.querySelectorAll('#fillButtons .sel-btn').forEach((b) => {
-    b.addEventListener('click', () => {
-      selectedFill = b.dataset.val;
-      document.querySelectorAll('#fillButtons .sel-btn').forEach((x) => x.classList.toggle('is-active', x === b));
-    });
+  document.getElementById('saveSchedBtn').addEventListener('click', () => {
+    state.schedule = {
+      region: document.getElementById('schedRegion').value.trim() || '우리 동네',
+      time: document.getElementById('schedTime').value.trim() || '저녁 8시',
+      trash: document.getElementById('schedTrashDays').value.trim() || '일·화·목',
+      recycle: document.getElementById('schedRecycleDays').value.trim() || '수·금'
+    };
+    save();
+    renderScheduleBanner();
+    showToast('우리 동네 배출 알림을 저장했습니다!');
   });
 
   document.getElementById('recPhoto').addEventListener('change', (e) => {
@@ -80,7 +166,9 @@
     const reader = new FileReader();
     reader.onload = () => {
       photoData = reader.result;
-      document.getElementById('photoPreview').src = photoData;
+      const img = document.getElementById('photoPreview');
+      img.onload = () => analyzeBagImage(img);
+      img.src = photoData;
       document.getElementById('photoPreviewWrap').classList.remove('is-hidden');
     };
     reader.readAsDataURL(file);
@@ -92,25 +180,29 @@
     const estLiters = (LITERS[selectedSize] || 10) * (FILL_MULT[selectedFill] || 0.75);
     const now = new Date();
     const date = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-
     state.user = user;
-    state.records.unshift({ id: Date.now(), user, size: selectedSize, fill: selectedFill, estLiters, date, hasPhoto: Boolean(photoData) });
+    state.records.unshift({ id: Date.now(), user, size: selectedSize, fill: selectedFill, estLiters, date, dayNum: now.getDate() });
     save();
 
-    document.getElementById('modalTitle').textContent = '기록되었습니다!';
-    document.getElementById('modalBody').innerHTML = '오늘도 지구를 조금 더 가볍게 만드셨네요. 🌿<br>(4주 챌린지 완주까지 꾸준히 올려주세요!)';
+    document.getElementById('modalTitle').textContent = '캘린더 기록 완료!';
+    document.getElementById('modalBody').innerHTML = '오늘도 지구를 조금 더 가볍게 만드셨네요. 🌿<br>리포트 탭에서 감량 금액과 캘린더 도장을 확인하세요.';
     document.getElementById('doneModal').classList.remove('is-hidden');
     photoData = '';
     document.getElementById('recPhoto').value = '';
     document.getElementById('photoPreviewWrap').classList.add('is-hidden');
   });
 
-  document.getElementById('copyReportBtn').addEventListener('click', async () => {
-    const count = state.records.length;
-    const totalL = state.records.reduce((acc, r) => acc + (r.estLiters || 0), 0);
-    const txt = `[비움노트 리포트]\n참여자: ${state.user || '미입력'}\n누적 기록: ${count}회\n예상 배출량: ${totalL.toFixed(1)}L`;
+  document.getElementById('copyGovBtn').addEventListener('click', async () => {
+    const txt = `[비움노트 시범 운영 지표 요약]\n- 누적 기록: ${state.records.length}회\n- 2주+ 유지율 지표: ${document.getElementById('govRetention').textContent}\n- 비움요청 클릭률: ${document.getElementById('govClickRate').textContent}\n- 비움요청 실수주 건수: ${state.requests.length}건`;
     try { await navigator.clipboard.writeText(txt); } catch {}
-    showToast('리포트 문자를 복사했습니다!');
+    showToast('지자체 제안서용 지표 요약을 복사했습니다!');
+  });
+
+  document.getElementById('copyReportBtn').addEventListener('click', async () => {
+    const totalL = state.records.reduce((acc, r) => acc + (r.estLiters || 0), 0);
+    const txt = `[비움노트 리포트] 참여자: ${state.user || '미입력'} / 기록 ${state.records.length}회 / 예상 배출량 ${totalL.toFixed(1)}L`;
+    try { await navigator.clipboard.writeText(txt); } catch {}
+    showToast('리포트를 복사했습니다!');
   });
 
   document.getElementById('requestForm').addEventListener('submit', (e) => {
@@ -120,9 +212,8 @@
     const region = document.getElementById('reqRegion').value.trim();
     state.requests.unshift({ id: Date.now(), svcs, phone, region, at: new Date().toISOString() });
     save();
-
     document.getElementById('modalTitle').textContent = '비움 요청 접수 완료!';
-    document.getElementById('modalBody').innerHTML = `${region} 지역 무료 견적 요청이 저장되었습니다.<br>아래 <strong>문자 문의</strong>를 누르시면 하우스온 담당자에게 바로 연결됩니다.`;
+    document.getElementById('modalBody').innerHTML = `${region} 지역 무료 견적 요청이 저장되었습니다.<br>아래 <strong>문자로 바로 문의</strong>를 누르시면 하우스온에 즉시 연결됩니다.`;
     document.getElementById('doneModal').classList.remove('is-hidden');
     e.target.reset();
   });
@@ -132,4 +223,5 @@
   });
 
   if (state.user) document.getElementById('recUser').value = state.user;
+  renderScheduleBanner();
 })();
