@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>라이브커머스 회사 매출·DB 스튜디오 · LiveSales DB — 방송 매출표·자동 집계·쿠폰·배송비·BEP 정산</title>
+<meta name="description" content="쇼호스트·라이브커머스 방송사를 위한 올인원 매출·정산 데스크. 회사 매출표 대시보드(내장 SVG 차트·A4 인쇄), 방송 매출 DB(CSV·JSON 백업), 라이브 자동 주문 카운터, 네이버·카카오·그립 수수료 프리셋과 쿠폰·배송비·손익분기(BEP)·계약 방식 비교 정산, 9칸 결과 보고서. 가입 없이 무료, 자료는 이 브라우저에만 저장됩니다.">
+<meta name="theme-color" content="#12294A">
+<meta name="app-version" content="1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+
+<!-- 아이콘 스프라이트 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4"/><path d="M4 20h16"/><rect x="7" y="12" width="3" height="5" rx="1"/><rect x="12.5" y="8.5" width="3" height="8.5" rx="1"/><rect x="18" y="5.5" width="3" height="11.5" rx="1"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5.5" rx="7" ry="2.8"/><path d="M5 5.5v6.5c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V5.5"/><path d="M5 12v6.5c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V12"/></symbol>
+    <symbol id="i-live" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a9.9 9.9 0 0 0 0 14M19 5a9.9 9.9 0 0 1 0 14"/></symbol>
+    <symbol id="i-calc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3.5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 11L12 15.5 16.5 11M5 19.5h14"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 19.5h14"/></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V4h10v4"/><rect x="4" y="8" width="16" height="9" rx="2"/><path d="M7 14h10v6H7z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4V20.5H6z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6M9 8.5h2"/></symbol>
+    <symbol id="i-won" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5 8 17.5l4-9 4 9 3.5-11M6.8 12h10.4M6.8 15h10.4"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.6 15.6 20 20"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="./index.html" aria-label="라이브커머스 회사 매출·DB 스튜디오 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="13" width="3.6" height="6.4" rx="1.1" fill="#7DD3FC"/><rect x="10.2" y="9.6" width="3.6" height="9.8" rx="1.1" fill="#FFFFFF"/><rect x="16.4" y="5.8" width="3.6" height="13.6" rx="1.1" fill="#34D399"/><circle cx="18.9" cy="5.2" r="2.7" fill="#F43F5E" stroke="#12294A" stroke-width="1.2"/><circle cx="18.9" cy="5.2" r=".9" fill="#fff"/></svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">라이브커머스 매출·DB 스튜디오</span>
+        <span class="brand-sub">LiveSales DB · 쇼호스트 방송 매출·자동 집계·정산 데스크</span>
+      </span>
+    </a>
+    <div class="topbar-actions">
+      <span class="local-chip"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>자료는 이 브라우저에만 저장</span>
+      <a class="link-intro" href="intro.html">소개</a>
+    </div>
+  </div>
+  <nav class="tabbar" aria-label="업무 화면">
+    <div class="tabbar-inner" role="tablist">
+      <button class="tab" type="button" role="tab" id="tab-dash" data-tab="dash" aria-controls="panel-dash" aria-selected="true">
+        <svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><span class="tab-full">회사 매출표</span><span class="tab-short">매출표</span>
+      </button>
+      <button class="tab" type="button" role="tab" id="tab-db" data-tab="db" aria-controls="panel-db" aria-selected="false" tabindex="-1">
+        <svg class="ic" aria-hidden="true"><use href="#i-db"/></svg><span class="tab-full">방송 매출 DB</span><span class="tab-short">매출 DB</span>
+      </button>
+      <button class="tab" type="button" role="tab" id="tab-live" data-tab="live" aria-controls="panel-live" aria-selected="false" tabindex="-1">
+        <svg class="ic" aria-hidden="true"><use href="#i-live"/></svg><span class="tab-full">라이브 자동 집계</span><span class="tab-short">자동 집계</span>
+      </button>
+      <button class="tab" type="button" role="tab" id="tab-settle" data-tab="settle" aria-controls="panel-settle" aria-selected="false" tabindex="-1">
+        <svg class="ic" aria-hidden="true"><use href="#i-calc"/></svg><span class="tab-full">자동 정산 · 수수료</span><span class="tab-short">자동 정산</span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+
+  <!-- ══════════ 1. 회사 매출표 & 대시보드 ══════════ -->
+  <section class="panel" id="panel-dash" role="tabpanel" aria-labelledby="tab-dash" data-panel="dash">
+    <div class="panel-head">
+      <div>
+        <h2>회사 매출표 &amp; 대시보드</h2>
+        <p class="panel-lead" id="dashLead">방송 DB를 기간·플랫폼·쇼호스트로 걸러 핵심 지표와 차트로 봅니다.</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn-primary" type="button" id="btnPrintSales"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>A4 인쇄용 회사 매출표</button>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <label class="field-inline"><span>기간</span>
+        <select id="dashPeriod">
+          <option value="all">전체</option>
+          <option value="month">이번 달</option>
+          <option value="7d">최근 7일</option>
+        </select>
+      </label>
+      <label class="field-inline"><span>플랫폼</span><select id="dashPlatform"></select></label>
+      <label class="field-inline"><span>쇼호스트</span><select id="dashHost"></select></label>
+      <label class="field-inline"><span>목표 매출 (원)</span><input id="dashTarget" type="number" inputmode="numeric" min="0" step="1000000"></label>
+    </div>
+
+    <div class="kpi-grid">
+      <article class="kpi kpi-main">
+        <span class="kpi-label">총매출 (GMV)</span>
+        <strong id="kpiGmv">0원</strong>
+        <span class="kpi-sub" id="kpiGmvSub"></span>
+      </article>
+      <article class="kpi">
+        <span class="kpi-label">순매출</span>
+        <strong id="kpiNet">0원</strong>
+        <span class="kpi-sub" id="kpiNetSub"></span>
+      </article>
+      <article class="kpi kpi-profit">
+        <span class="kpi-label">회사 순수익</span>
+        <strong id="kpiProfit">0원</strong>
+        <span class="kpi-sub" id="kpiProfitSub"></span>
+      </article>
+      <article class="kpi">
+        <span class="kpi-label">목표 달성률</span>
+        <strong id="kpiAch">0%</strong>
+        <div class="progress"><i id="kpiAchBar"></i></div>
+        <span class="kpi-sub" id="kpiAchSub"></span>
+      </article>
+    </div>
+
+    <div class="funnel-grid" aria-label="실무 퍼널 KPI">
+      <div class="mini-kpi"><span>구매전환율 (CVR)</span><strong id="kpiCvr">-</strong><small id="kpiCvrSub"></small></div>
+      <div class="mini-kpi"><span>객단가 (AOV · 순매출 기준)</span><strong id="kpiAov">-</strong><small id="kpiAovSub"></small></div>
+      <div class="mini-kpi"><span>시청자 1인당 매출</span><strong id="kpiPerViewer">-</strong><small id="kpiPerViewerSub"></small></div>
+      <div class="mini-kpi"><span>주문건수 · 시청자수</span><strong id="kpiOrders">-</strong><small id="kpiOrdersSub"></small></div>
+    </div>
+
+    <div class="chart-grid">
+      <article class="card chart-card">
+        <h3>플랫폼별 매출 비중 <small>총매출(GMV) 기준</small></h3>
+        <div class="chart-box" id="chartPlatform"></div>
+      </article>
+      <article class="card chart-card">
+        <h3>쇼호스트별 매출 랭킹 &amp; 전환율 <small>막대=총매출 · 오른쪽=CVR</small></h3>
+        <div class="chart-box" id="chartHost"></div>
+      </article>
+      <article class="card chart-card chart-wide">
+        <h3>일별 매출 추이 <small>막대=총매출(GMV) · 선=순매출</small></h3>
+        <div class="chart-box" id="chartTrend"></div>
+      </article>
+    </div>
+
+    <article class="card report-card" id="reportCard">
+      <div class="report-head">
+        <div>
+          <h3>9칸 방송 결과 보고서</h3>
+          <p class="hint">현업 표준 9칸 요약(한줄결론·방송개요·시청·구매전환·순매출/객단가·다음 제안). 한 장 복사해 보고에 붙이거나 A4로 인쇄하세요.</p>
+        </div>
+        <div class="report-controls">
+          <label class="field-inline"><span>방송 선택</span><select id="reportSelect"></select></label>
+          <button class="btn btn-primary" type="button" id="btnCopyReport"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>9칸 보고서 복사</button>
+          <button class="btn" type="button" id="btnPrintReport"><svg class="ic" aria-hidden="true"><use href="#i-print"/></svg>보고서 인쇄</button>
+        </div>
+      </div>
+      <div class="report-grid" id="reportGrid"></div>
+    </article>
+  </section>
+
+  <!-- ══════════ 2. 방송 매출 DB ══════════ -->
+  <section class="panel" id="panel-db" role="tabpanel" aria-labelledby="tab-db" data-panel="db" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>방송 매출 DB</h2>
+        <p class="panel-lead">방송 회차별 매출을 기록하고 구매전환율·객단가·시청자 1인당 매출을 자동 계산합니다.</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn btn-primary" type="button" id="btnNewRecord"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>새 방송</button>
+        <button class="btn" type="button" id="btnExportCsv"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>CSV 내보내기</button>
+        <button class="btn" type="button" id="btnImportCsv"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>CSV 가져오기</button>
+        <input type="file" id="csvFile" accept=".csv,text/csv" hidden>
+        <button class="btn" type="button" id="btnExportJson"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>JSON 백업</button>
+        <button class="btn" type="button" id="btnImportJson"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>JSON 복원</button>
+        <input type="file" id="jsonFile" accept=".json,application/json" hidden>
+        <button class="btn btn-quiet" type="button" id="btnResetSample"><svg class="ic" aria-hidden="true"><use href="#i-rotate"/></svg>예시 복원</button>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <label class="field-inline grow"><span>검색 (방송명 · 쇼호스트 · 플랫폼)</span>
+        <input id="dbSearch" type="search" placeholder="예: 코트, 김세라, 그립" autocomplete="off">
+      </label>
+      <label class="field-inline"><span>플랫폼</span><select id="dbPlatform"></select></label>
+      <label class="field-inline"><span>쇼호스트</span><select id="dbHost"></select></label>
+      <label class="field-inline"><span>정산상태</span>
+        <select id="dbStatus">
+          <option value="all">전체</option>
+          <option value="방송직후(반영전)">방송직후(반영전)</option>
+          <option value="정산대기">정산대기</option>
+          <option value="정산완료(취소반영)">정산완료(취소반영)</option>
+        </select>
+      </label>
+      <label class="field-inline"><span>시작일</span><input id="dbFrom" type="date"></label>
+      <label class="field-inline"><span>종료일</span><input id="dbTo" type="date"></label>
+      <button class="btn btn-quiet" type="button" id="dbFilterReset">필터 초기화</button>
+    </div>
+
+    <p class="db-summary" id="dbSummary"></p>
+
+    <div class="table-wrap">
+      <table class="db-table" id="dbTable">
+        <thead>
+          <tr>
+            <th>방송일시</th>
+            <th>플랫폼</th>
+            <th>방송명 / 상품</th>
+            <th>쇼호스트</th>
+            <th class="num">시청자</th>
+            <th class="num">주문</th>
+            <th class="num">총매출</th>
+            <th class="num">순매출</th>
+            <th class="num" title="구매전환율 = 주문건수 ÷ 시청자수">CVR</th>
+            <th class="num" title="객단가 = 순매출 ÷ 주문건수">객단가</th>
+            <th>정산상태</th>
+            <th>관리</th>
+          </tr>
+        </thead>
+        <tbody id="dbBody"></tbody>
+      </table>
+    </div>
+
+    <div class="db-cards" id="dbCards"></div>
+
+    <div class="card empty-state" id="dbEmpty" hidden>
+      <strong>조건에 맞는 방송이 없습니다</strong>
+      <p>검색어나 필터를 바꾸거나, 새 방송을 추가해 매출 DB를 채워 보세요.</p>
+      <button class="btn btn-primary" type="button" data-act="new-from-empty"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>새 방송</button>
+    </div>
+  </section>
+
+  <!-- ══════════ 3. 라이브 자동 집계 · 주문 카운터 ══════════ -->
+  <section class="panel" id="panel-live" role="tabpanel" aria-labelledby="tab-live" data-panel="live" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>라이브 자동 집계 · 주문 카운터</h2>
+        <p class="panel-lead">방송 중 폰·태블릿에 띄워 두고 버튼 한 번으로 주문을 반영하세요. GMV·목표 달성률·호스트 인센티브가 실시간으로 계산됩니다.</p>
+      </div>
+    </div>
+
+    <div class="live-layout">
+      <aside class="card live-setup">
+        <h3>방송 설정</h3>
+        <label class="field"><span>방송명 / 상품명 *</span><input id="liveTitle" type="text" maxlength="60" placeholder="예: 겨울 니트·코트 특집"></label>
+        <label class="field"><span>상품 단가 (원) *</span><input id="liveUnitPrice" type="number" min="0" step="100" inputmode="numeric"></label>
+        <label class="field"><span>방송 목표 매출 (원)</span><input id="liveTarget" type="number" min="0" step="100000" inputmode="numeric"></label>
+        <label class="field"><span>쇼호스트 *</span><input id="liveHost" type="text" maxlength="20" list="hostList" placeholder="예: 김세라"></label>
+        <label class="field"><span>플랫폼</span><select id="livePlatform"></select></label>
+        <label class="field"><span>시청자수 (명)</span><input id="liveViewers" type="number" min="0" step="1" inputmode="numeric"></label>
+        <label class="field"><span>호스트 인센티브율 (%)</span><input id="liveIncRate" type="number" min="0" max="50" step="0.5" inputmode="decimal"></label>
+        <p class="hint">입력값과 집계는 이 브라우저에 자동 저장되어 새로고침해도 이어집니다. 인센티브는 매출(GMV) × 요율로 계산합니다.</p>
+      </aside>
+
+      <div class="card live-board">
+        <div class="live-top">
+          <span class="live-badge" id="liveBadge"><i></i>LIVE 집계 중</span>
+          <span class="live-clock">경과 <b id="liveElapsed">00:00</b></span>
+          <span class="live-rate" id="liveRateLabel">호스트 예상 인센티브 5%</span>
+        </div>
+
+        <div class="live-nums">
+          <div class="live-num"><span>누적 주문</span><strong id="liveOrders">0</strong><small>건</small></div>
+          <div class="live-num live-gmv"><span>실시간 GMV</span><strong id="liveGmv">0</strong><small>원</small></div>
+        </div>
+
+        <div class="progress big"><i id="liveBar"></i></div>
+        <div class="live-progress-meta"><span>목표 달성 <b id="liveAch">0%</b></span><span id="liveRemain">목표까지 —</span></div>
+
+        <div class="live-incentive"><span>호스트 예상 인센티브</span><strong id="liveIncentive">0원</strong></div>
+
+        <div class="live-buttons">
+          <button class="btn btn-live" type="button" data-add="1" id="btnAdd1">+1건</button>
+          <button class="btn btn-live" type="button" data-add="5" id="btnAdd5">+5건</button>
+          <button class="btn btn-live" type="button" data-add="10" id="btnAdd10">+10건</button>
+          <button class="btn" type="button" id="btnSub1"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg>1건 취소</button>
+          <button class="btn btn-quiet" type="button" id="btnLiveReset"><svg class="ic" aria-hidden="true"><use href="#i-rotate"/></svg>초기화</button>
+        </div>
+
+        <div class="live-sim">
+          <button class="btn" type="button" id="btnSim"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span id="btnSimText">자동 판매 흐름 재생</span></button>
+          <label class="field-inline"><span>속도</span>
+            <select id="simSpeed">
+              <option value="1">1× (0.7초마다)</option>
+              <option value="2">2×</option>
+              <option value="4">4×</option>
+            </select>
+          </label>
+          <p class="hint">재생하면 일정 간격으로 1~3건씩 자동 반영되어 방송 중 판매 흐름을 흉내 냅니다. 실제 방송에서는 +1·+5·+10건 버튼을 누르세요.</p>
+        </div>
+
+        <div class="live-chart" id="liveSpark" aria-label="GMV 흐름 그래프"></div>
+
+        <div class="live-log">
+          <h4>최근 주문 반영</h4>
+          <ul id="liveLog"></ul>
+        </div>
+
+        <div class="live-save">
+          <button class="btn btn-primary btn-lg" type="button" id="btnSaveLive"><svg class="ic" aria-hidden="true"><use href="#i-upload"/></svg>방송 DB로 저장</button>
+          <span class="hint" id="liveSaveNote">저장하면 정산 상태 '방송직후(반영전)'로 방송 매출 DB에 기록되고, 새 집계는 0건부터 다시 시작합니다.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 4. 자동 정산 & 수수료 분배 ══════════ -->
+  <section class="panel" id="panel-settle" role="tabpanel" aria-labelledby="tab-settle" data-panel="settle" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>자동 정산 &amp; 수수료 분배</h2>
+        <p class="panel-lead">플랫폼 수수료 프리셋, 쿠폰·배송비, 쇼호스트 개런티·인센티브·원천징수까지 넣어 회사 최종 순이익과 실지급액, 손익분기(BEP)를 계산합니다.</p>
+      </div>
+    </div>
+
+    <div class="settle-layout">
+      <div class="settle-col">
+        <article class="card">
+          <h3>1. 정산 대상</h3>
+          <label class="field"><span>방송 불러오기</span><select id="setSource"></select></label>
+          <p class="hint" id="setSourceNote">방송을 고르면 매출·취소·주문이 자동으로 채워집니다. '직접 입력'은 예상 매출 시나리오용입니다.</p>
+          <div class="grid-2" style="margin-top:10px">
+            <label class="field"><span>총매출 (GMV, 원)</span><input id="setGmv" type="number" min="0" step="10000" inputmode="numeric"></label>
+            <label class="field"><span>취소·반품 차감 (원)</span><input id="setRefund" type="number" min="0" step="10000" inputmode="numeric"></label>
+            <label class="field"><span>주문건수 (건)</span><input id="setOrders" type="number" min="0" step="1" inputmode="numeric"></label>
+            <label class="field"><span>방송명 (명세서 표시)</span><input id="setTitle" type="text" maxlength="60" placeholder="예: 겨울 니트·코트 특집"></label>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3>2. 플랫폼 수수료 프리셋</h3>
+          <div class="preset-grid" id="presetGrid" role="group" aria-label="수수료 프리셋">
+            <button type="button" class="preset" data-preset="naver-live" id="presetNaverLive" aria-pressed="false">
+              <b>네이버 쇼핑라이브</b><span>영세 1.95% + 버티컬 0.9% + 판매 0.91%~2.73%</span>
+            </button>
+            <button type="button" class="preset" data-preset="naver-calendar" id="presetNaverCal" aria-pressed="false">
+              <b>네이버 캘린더 노출형</b><span>버티컬 2.7% + 판매 2.73% + Npay</span>
+            </button>
+            <button type="button" class="preset" data-preset="kgt" id="presetKgt" aria-pressed="false">
+              <b>카카오·그립·틱톡 표준 프리셋</b><span>카카오 7.7% · 그립 12% · 틱톡 8%(참고)</span>
+            </button>
+            <button type="button" class="preset" data-preset="custom" id="presetCustom" aria-pressed="false">
+              <b>직접 입력</b><span>수수료율을 직접 넣습니다</span>
+            </button>
+          </div>
+
+          <div class="preset-detail" id="naverPanel" hidden>
+            <div class="grid-2">
+              <label class="field"><span>Npay 주문관리 등급 (VAT 포함)</span>
+                <select id="setNpay">
+                  <option value="1.947">영세 1.947%</option>
+                  <option value="2.563">중소1 2.563%</option>
+                  <option value="2.728">중소2 2.728%</option>
+                  <option value="3.003">중소3 3.003%</option>
+                  <option value="3.630">일반 3.630%</option>
+                </select>
+              </label>
+              <label class="field"><span>판매수수료 유형</span>
+                <select id="setSalesType">
+                  <option value="0.91">스마트스토어 판매자 마케팅 0.91%</option>
+                  <option value="1.82">브랜드스토어 판매자 마케팅 1.82%</option>
+                  <option value="2.73">스마트스토어 판매 2.73%</option>
+                  <option value="3.64">브랜드스토어 판매 3.64%</option>
+                </select>
+              </label>
+            </div>
+            <p class="sum-line">합산 = 버티컬 <b id="setVerticalLabel">0.9</b>% + 판매 <b id="setSalesLabel">2.73</b>% + Npay <b id="setNpayLabel">1.947</b>% = <strong id="setNaverTotal">5.577</strong>%</p>
+            <p class="hint">네이버 쇼핑라이브 고객센터·스마트스토어 판매자 도움말 기준(2025-06-02·2025-10-01 적용): 버티컬 사용료 0.9%(캘린더 노출 2.7%) + 판매수수료 + Npay 주문관리 수수료(등급별, VAT 포함). 표기 요율은 VAT 별도 기준이라 실제 정산은 VAT 포함(버티컬 1%·판매 3%)으로 조금 더 높습니다.</p>
+          </div>
+
+          <div class="preset-detail" id="kgtPanel" hidden>
+            <div class="seg" id="kgtSeg" role="group" aria-label="카카오·그립·틱톡 선택">
+              <button type="button" class="seg-btn" data-kgt="kakao" aria-pressed="false">카카오 파트너스 7.7%</button>
+              <button type="button" class="seg-btn" data-kgt="grip" aria-pressed="false">그립 12.0%</button>
+              <button type="button" class="seg-btn" data-kgt="tiktok" aria-pressed="false">틱톡샵 8.0%<small>참고</small></button>
+            </div>
+            <p class="hint">카카오 파트너스 라이브 7.7%(VAT 포함, 일반 기준) · 그립 판매 5.5% + 방송 3% + 결제 3.5% = 12% · 틱톡샵은 한국 정식 오픈(2027년 3월 예정) 전이라 수수료가 발표되지 않아 8%는 해외 표준 참고값입니다. 정산은 각 플랫폼 정산 내역이 최종 기준입니다.</p>
+          </div>
+
+          <div class="grid-2">
+            <label class="field"><span>플랫폼 수수료율 (%)</span><input id="setPlatformFee" type="number" min="0" max="60" step="0.001" inputmode="decimal"></label>
+            <label class="field"><span>PG 수수료율 (%)</span><input id="setPgFee" type="number" min="0" max="30" step="0.01" inputmode="decimal"></label>
+          </div>
+          <p class="hint" id="setFeeNote">프리셋에는 결제·주문관리(Npay 등) 수수료가 포함되어 PG 수수료는 0%로 둡니다. 직접 입력으로 바꾸면 PG 수수료를 따로 넣을 수 있습니다.</p>
+        </article>
+
+        <article class="card">
+          <h3>3. 원가 · 쿠폰 · 배송비 · 쇼호스트</h3>
+          <div class="grid-2">
+            <label class="field"><span>상품 원가율 (%, 순매출 기준)</span><input id="setCostRate" type="number" min="0" max="100" step="0.1" inputmode="decimal"></label>
+            <label class="field"><span>라이브 쿠폰 부담액 (원/건)</span><input id="setCoupon" type="number" min="0" step="100" inputmode="numeric"></label>
+            <label class="field"><span>판매자 부담 배송비 (원/건)</span><input id="setShipping" type="number" min="0" step="100" inputmode="numeric"></label>
+            <label class="field"><span>스태프·PD 비용 / 제작비 (원)</span><input id="setStaff" type="number" min="0" step="10000" inputmode="numeric"></label>
+            <label class="field"><span>쇼호스트 개런티 (고정급, 원)</span><input id="setGuarantee" type="number" min="0" step="10000" inputmode="numeric"></label>
+            <label class="field"><span>쇼호스트 인센티브율 (%, 순매출 기준)</span><input id="setIncentive" type="number" min="0" max="50" step="0.1" inputmode="decimal"></label>
+            <label class="field"><span>원천징수 구분</span>
+              <select id="setTax">
+                <option value="3.3">사업소득 3.3%</option>
+                <option value="8.8">기타소득 8.8%</option>
+                <option value="0">없음 (세금계산서 발행)</option>
+              </select>
+            </label>
+          </div>
+        </article>
+      </div>
+
+      <div class="settle-col">
+        <article class="card result-hero">
+          <span class="kpi-label">회사 최종 순이익</span>
+          <strong id="setProfit">0원</strong>
+          <div class="result-badges">
+            <span class="pill pill-emerald" id="setMargin">순이익률 0%</span>
+            <span class="pill" id="setNetLabel">순매출 0원</span>
+          </div>
+          <div class="host-pay">
+            <span>쇼호스트 실지급액</span><strong id="setHostNet">0원</strong>
+            <small id="setHostNote"></small>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3>정산 내역</h3>
+          <table class="breakdown" id="setBreakdown"><tbody id="setBreakdownBody"></tbody></table>
+          <div class="host-box" id="setHostBox"></div>
+        </article>
+
+        <article class="card bep-card">
+          <h3>손익분기(BEP) 계산기</h3>
+          <p class="hint">고정비(쇼호스트 개런티 + 스태프·PD/제작비) ÷ (건당 공헌이익 − 건당 쿠폰비)</p>
+          <div class="bep-grid">
+            <div><span>고정비</span><b id="bepFixed">0원</b></div>
+            <div><span>건당 매출 (객단가)</span><b id="bepAov">0원</b></div>
+            <div><span>건당 공헌이익</span><b id="bepContribution">0원</b></div>
+            <div><span>건당 쿠폰비</span><b id="bepCoupon">0원</b></div>
+            <div><span>순공헌이익 / 건</span><b id="bepNetContribution">0원</b></div>
+            <div><span>현재 주문</span><b id="bepOrders">0건</b></div>
+          </div>
+          <div class="bep-result">
+            <div><span>손익분기 주문 건수</span><strong id="bepUnits">-</strong></div>
+            <div><span>손익분기 매출</span><strong id="bepSales">-</strong></div>
+          </div>
+          <p class="bep-note" id="bepNote"></p>
+        </article>
+
+        <article class="card compare-card">
+          <h3>계약 방식 비교 — 어느 쪽이 유리한가</h3>
+          <p class="hint">지금 입력한 매출·주문 기준으로 셀프 방송 / 성과연동(R/S 10% + 제작비) / 고정 대행(200만원)의 회사 순이익을 비교합니다. 매출·주문을 바꾸면 비교도 다시 계산됩니다.</p>
+          <div class="compare-grid" id="compareGrid"></div>
+          <p class="compare-note" id="compareNote"></p>
+        </article>
+
+        <article class="card statement-card">
+          <div class="statement-head">
+            <h3>정산 명세서</h3>
+            <button class="btn btn-primary" type="button" id="btnCopyStatement"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg>명세서 복사</button>
+          </div>
+          <pre class="statement" id="setStatement"></pre>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>라이브커머스 매출·DB 스튜디오 (LiveSales DB) · 입력한 자료는 가입·서버 없이 이 브라우저에만 저장됩니다.</p>
+</footer>
+
+<!-- 방송 추가/수정 모달 -->
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h3 id="modalTitle">새 방송</h3>
+      <button class="icon-btn" type="button" id="modalClose" aria-label="닫기"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <form id="recordForm" novalidate>
+      <input type="hidden" id="fId">
+      <div class="grid-2">
+        <label class="field"><span>방송일시 *</span><input type="datetime-local" id="fDate" required></label>
+        <label class="field"><span>플랫폼 *</span><select id="fPlatform"></select></label>
+        <label class="field field-full"><span>방송명 / 상품명 *</span><input type="text" id="fTitle" maxlength="60" required placeholder="예: 겨울 니트·코트 특집"></label>
+        <label class="field"><span>쇼호스트 *</span><input type="text" id="fHost" maxlength="20" list="hostList" required placeholder="예: 김세라"></label>
+        <label class="field"><span>방송 목표 매출 (원, 선택)</span><input type="number" id="fGoal" min="0" step="100000" inputmode="numeric"></label>
+        <label class="field"><span>시청자수 (명)</span><input type="number" id="fViewers" min="0" step="1" inputmode="numeric"></label>
+        <label class="field"><span>주문건수 (건)</span><input type="number" id="fOrders" min="0" step="1" inputmode="numeric"></label>
+        <label class="field"><span>총매출 (GMV, 원) *</span><input type="number" id="fGmv" min="0" step="10000" inputmode="numeric" required></label>
+        <label class="field"><span>취소·반품액 (원)</span><input type="number" id="fRefund" min="0" step="10000" inputmode="numeric"></label>
+        <label class="field field-full"><span>정산상태</span>
+          <select id="fStatus">
+            <option value="방송직후(반영전)">방송직후(반영전) — 가집계, 취소 반영 전</option>
+            <option value="정산대기">정산대기 — 취소·반품 반영 중, 확정 전</option>
+            <option value="정산완료(취소반영)">정산완료(취소반영) — 7일 뒤 취소·반품 반영 확정</option>
+          </select>
+        </label>
+      </div>
+      <datalist id="hostList"></datalist>
+      <p class="form-error" id="formError" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="modalCancel">취소</button>
+        <button type="submit" class="btn btn-primary" id="btnSaveRecord">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="printArea" aria-hidden="true"></div>
+
+<script src="app.js?v=1"></script>
+</body>
+</html>
