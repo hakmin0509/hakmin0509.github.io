@@ -696,8 +696,8 @@
     }
     if (chRows.length) {
       h += '<div class="pp-sec"><h3><i>04</i>채널 수익 구조 <span style="font-weight:700;color:var(--ink-3);font-size:10px">— MD가 확인하는 마진</span></h3>' +
-        '<div class="pp-table-wrap"><table class="pp-table"><thead><tr><th>채널</th><th>수수료율</th><th>채널 정산가</th><th>공급가</th><th>채널 마진</th><th>마진율</th></tr></thead><tbody>' +
-        chRows.map((r) => '<tr><td>' + esc(r.ch.name) + '</td><td>' + r.ch.fee + '%</td><td>' + won(r.settle) + '</td><td>' + won(S) + '</td><td>' + (r.chMargin >= 0 ? '+' : '') + won(r.chMargin) + '</td><td>' + pct(r.rate) + '</td></tr>').join('') +
+        '<div class="pp-table-wrap"><table class="pp-table"><thead><tr><th>채널</th><th>수수료율</th><th>채널 정산가</th><th class="col-supply">공급가</th><th>채널 마진</th><th>마진율</th></tr></thead><tbody>' +
+        chRows.map((r) => '<tr><td>' + esc(r.ch.name) + '</td><td>' + r.ch.fee + '%</td><td>' + won(r.settle) + '</td><td class="col-supply">' + won(S) + '</td><td>' + (r.chMargin >= 0 ? '+' : '') + won(r.chMargin) + '</td><td>' + pct(r.rate) + '</td></tr>').join('') +
         '</tbody></table></div><p style="font-size:10px;color:#6b7a90;margin-top:3px">※ 수수료율은 통상 범위 기준 추정치이며 최종 조건은 계약 협의에 따릅니다.</p></div>';
     }
     const facts = [];
