@@ -1,14 +1,14 @@
-/* 전통 윷놀이 한판 · YutNori — service worker v2
+/* 전통 윷놀이 한판 · YutNori — service worker v3
    Network-first for same-origin GET requests: the latest app.css / app.js / intro.html is
    always fetched from the network (revalidated with cache: 'no-cache'), and the cache is
    used only when offline. */
-const CACHE = 'yutnori-v2';
+const CACHE = 'yutnori-v3';
 const ASSETS = [
   './',
   './index.html',
   './intro.html',
-  './app.css?v=2',
-  './app.js?v=2',
+  './app.css?v=3',
+  './app.js?v=3',
   './manifest.webmanifest',
   './icons/icon.svg',
   './icons/icon-192.png',

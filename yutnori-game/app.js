@@ -1,11 +1,13 @@
-/* 전통 윷놀이 한판 · YutNori — app.js v2
+/* 전통 윷놀이 한판 · YutNori — app.js v3 (app 2.1)
    정통 29칸 윷판 · 도·개·걸·윷·모·백도 · 잡기·업기·지름길 · 1인 AI 대전 · 2~4인 로컬 대전
    v2: 첫 화면 즉시 플레이 · 큰 이동 버튼 바 · 윷판 말풍선·점선 원 전체 클릭 가능
+   v3: AI 난이도 3단계(쉬움·보통·어려움) — 어려움 AI는 완주·잡기(업힌 말)·지름길·방·위협 회피·업기·새 말 분산을
+       수읽기로 계산하고 남은 결과의 다음 수(1수 앞)까지 견줍니다.
    외부 라이브러리·CDN 없이 브라우저에서만 동작합니다. */
 (function () {
   'use strict';
 
-  var VERSION = '2.0';
+  var VERSION = '2.1';
   var STORE_RECORD = 'yutnori-record-v1';
   var STORE_SETTINGS = 'yutnori-settings-v1';
   var STORE_MUTED = 'yutnori-muted';
@@ -83,6 +85,8 @@
   ];
 
   var DEFAULT_SETTINGS = { mode: 'ai', aiLevel: 'normal', localCount: 2, pieces: 4, backdo: true };
+  var AI_LEVELS = { easy: '쉬움', normal: '보통', hard: '어려움' };
+  function aiLevelLabel(level) { return AI_LEVELS[level] || AI_LEVELS.normal; }
 
   /* ── 상태 ───────────────────────────────── */
   var state = null;
@@ -193,7 +197,7 @@
         var r = JSON.parse(raw);
         if (r && typeof r === 'object') {
           if (r.mode === 'ai' || r.mode === 'local') s.mode = r.mode;
-          if (r.aiLevel === 'easy' || r.aiLevel === 'normal') s.aiLevel = r.aiLevel;
+          if (r.aiLevel === 'easy' || r.aiLevel === 'normal' || r.aiLevel === 'hard') s.aiLevel = r.aiLevel;
           if (r.localCount >= 2 && r.localCount <= 4) s.localCount = Math.floor(r.localCount);
           if (r.pieces >= 2 && r.pieces <= 4) s.pieces = Math.floor(r.pieces);
           if (typeof r.backdo === 'boolean') s.backdo = r.backdo;
@@ -310,7 +314,7 @@
       var pal = PALETTE[i];
       var isAI = settings.mode === 'ai' && i === 1;
       var tag = '';
-      if (settings.mode === 'ai') tag = i === 0 ? '나' : ('AI · ' + (settings.aiLevel === 'easy' ? '쉬움' : '보통'));
+      if (settings.mode === 'ai') tag = i === 0 ? '나' : ('AI · ' + aiLevelLabel(settings.aiLevel));
       var pieces = [];
       for (k = 0; k < settings.pieces; k++) {
         pieces.push({ id: i + '-' + k, owner: i, status: 'wait', path: 'O', idx: 0, entry: null });
@@ -772,6 +776,7 @@
 
   function chooseAiMove(pl) {
     var level = state.settings.aiLevel;
+    if (level === 'hard') return chooseHardMove(pl);
     var candidates = [], i, j, opts;
     for (i = 0; i < state.pending.length; i++) {
       opts = buildOptions(pl.idx, state.pending[i]);
@@ -786,6 +791,276 @@
       if (good.length && Math.random() < 0.55) return pickRandom(good);
       return pickRandom(candidates);
     }
+    candidates.sort(function (a, b) { return b.score - a.score; });
+    var best = candidates[0].score;
+    var top = candidates.filter(function (c) { return c.score >= best - 0.001; });
+    return pickRandom(top);
+  }
+
+  /* ── AI 어려움 (v3) — 수읽기 전략 AI ────────
+     실제 윷놀이 고수처럼 수를 계산한다.
+       ① 완주 최우선 (단, 업힌 말 잡기 + 보너스 던지기 연계가 더 이득이면 견줘 고른다)
+       ② 상대 말 잡기 — 특히 업힌 2~4말 — 큰 가산점 + 윷/모/잡기 연속 턴 콤보
+       ③ 5번 모·10번 뒷모 모서리와 28번 방 진입으로 줄어드는 남은 거리(지름길 절약 칸) 가산점
+       ④ 상대 말 바로 뒤(1~5칸 앞)에 놓이는 위험 칸 회피 — 도·개·걸·윷·모(·백도) 확률로 계산,
+          업힌 말은 위험 가중치 2배 이상
+       ⑤ 유리하면 업기(상대가 바로 뒤에서 노리면 회피), 불리하면 새 말 분산 투입
+       ⑥ 이번 차례에 남은 결과가 더 있으면, 이 수 뒤의 다음 수(1수 앞)까지 견줘 결과 순서를 정한다
+  */
+  var HARD = {
+    STEP: 26,             // 칸당 진행 가치
+    FINISH: 760,          // 완주 1말 가치
+    CAPTURE: 300,         // 상대 1말 잡기 기본 가치
+    CAPTURE_PROGRESS: 24, // 잡은 말이 진행해 둔 만큼 보태는 가치
+    EXTRA_THROW: 170,     // 잡기로 얻는 보너스 던지기 1회 가치
+    COMBO: 80,            // 윷·모 + 잡기, 또는 보너스가 남은 상태에서 또 잡기
+    SAVED_STEP: 34,       // 지름길로 절약한 칸당 가치
+    CORNER: 90,           // 5·10 모서리 진입
+    ROOM: 95,             // 28 중앙 방 진입
+    MERGE_AHEAD: 95,      // 유리할 때 업기
+    MERGE_BEHIND: -45,    // 불리할 때 업기(분산이 낫다)
+    MERGE_DANGER: 150,    // 상대가 바로 뒤에서 노리는 칸에서 업기 회피
+    START_BEHIND: 120,    // 불리할 때 새 말 투입
+    START_AHEAD: -25,     // 유리할 때 새 말 투입
+    START_EMPTY: 70,      // 판 위에 내 말이 없을 때
+    RISK_BASE: 150,       // 잡혔을 때 기본 손실
+    STACK_RISK_MULT: 2,   // 업힌 말 위험 가중치 배수 (2배 이상)
+    WAIT_BACK: 260,       // 백도로 출발 전까지 밀려날 때 추가 손실
+    WIN: 100000           // 마지막 말 완주 = 즉시 승리
+  };
+
+  // 완주까지 남은 최단 칸 수 (지름길에서는 28번 방을 정확히 밟아 C 코스로 꺾는 것을 전제)
+  function stepsToFinish(path, idx) {
+    if (path === 'O') return Math.max(0, 20 - idx);
+    if (path === 'A') {
+      if (idx <= 2) return (3 - idx) + 3;        // 5·20·21 → 28(방) → 26·27 → 도착
+      if (idx === 3) return 3;                   // 28(방) → 26·27 → 도착
+      return Math.max(0, PATHS.A.length - idx);  // 22·23·15…19
+    }
+    if (path === 'B') {
+      if (idx <= 3) return (3 - idx) + 3;        // 10·24·25·28 → 26·27 → 도착
+      return Math.max(0, PATHS.B.length - idx);  // 26·27
+    }
+    if (path === 'C') return Math.max(0, 3 - idx); // 28 → 26 → 27 → 도착
+    return 0;
+  }
+
+  function remainingOfPiece(p) {
+    if (!p) return 20;
+    if (p.status === 'done') return 0;
+    if (p.status === 'wait') return 22;
+    return stepsToFinish(p.path, p.idx);
+  }
+
+  function remainingOfState(st) {
+    if (!st) return 0;
+    return stepsToFinish(st.path, st.idx);
+  }
+
+  function sideRemaining(pl) {
+    var sum = 0, i;
+    for (i = 0; i < pl.pieces.length; i++) sum += remainingOfPiece(pl.pieces[i]);
+    return sum;
+  }
+
+  function optRemainingBefore(opt) {
+    if (opt.kind === 'start') return 20;
+    var h = findPieceById(opt.pieceIds[0]);
+    return h ? stepsToFinish(h.path, h.idx) : 20;
+  }
+
+  function stepDist() {
+    return state.settings.backdo
+      ? [[1, 0.1875], [2, 0.375], [3, 0.25], [4, 0.0625], [5, 0.0625], [-1, 0.0625]]
+      : [[1, 0.25], [2, 0.375], [3, 0.25], [4, 0.0625], [5, 0.0625]];
+  }
+
+  // 상대가 다음 던지기 한 번으로 destNode 에 정확히 멈춰 잡을 확률 (상대 말 전부·대기 말 출발 포함)
+  function threatProbOnNode(destNode, pIdx) {
+    var list = stepDist();
+    var prob = 0, i, j, k, op, groups, g, h, d, st;
+    for (i = 0; i < state.players.length; i++) {
+      op = state.players[i];
+      if (op.idx === pIdx) continue;
+      groups = boardGroups(op);
+      for (j = 0; j < groups.length; j++) {
+        g = groups[j]; h = g.head;
+        for (k = 0; k < list.length; k++) {
+          st = list[k][0];
+          d = st > 0
+            ? forwardDest({ path: h.path, idx: h.idx }, st)
+            : backwardDest({ path: h.path, idx: h.idx, entry: h.entry });
+          if (d.node === destNode) prob += list[k][1];
+        }
+      }
+      if (waitingCount(op) > 0 && destNode >= 1 && destNode <= 5) {
+        for (k = 0; k < list.length; k++) {
+          st = list[k][0];
+          if (st > 0 && st === destNode) prob += list[k][1];
+        }
+      }
+    }
+    return Math.min(0.9, prob);
+  }
+
+  function hardBaseScore(opt, pIdx) {
+    var me = state.players[pIdx];
+    var n = opt.count || 1;
+    var out = OUTCOMES[opt.resultKey] || OUTCOMES.do;
+    var steps = out.steps;
+    var s = 0, i;
+    var remBefore = optRemainingBefore(opt);
+    var remAfter = opt.dest === 'FINISH' ? 0 : (opt.dest === 'WAIT' ? 20 : remainingOfState(opt.state));
+    var gain = remBefore - remAfter;
+    s += HARD.STEP * gain;
+
+    // ① 완주 최우선 — 마지막 말이면 즉시 승리
+    if (opt.dest === 'FINISH') {
+      s += HARD.FINISH * n;
+      if (doneCount(me) + n >= me.pieces.length) s += HARD.WIN;
+      if (out.extra) s += 40;
+    }
+    if (opt.dest === 'WAIT') s -= HARD.WAIT_BACK;
+
+    // ② 잡기 — 업힌 2~4말을 통째로 잡을수록 크고, 보너스 던지기·연속 턴을 콤보로 계산
+    if (opt.captured.length) {
+      for (i = 0; i < opt.captured.length; i++) {
+        var cp = findPieceById(opt.captured[i]);
+        var cpProg = cp ? Math.max(0, 20 - remainingOfPiece(cp)) : 0;
+        s += HARD.CAPTURE + HARD.CAPTURE_PROGRESS * cpProg;
+      }
+      s += HARD.EXTRA_THROW;
+      if (out.extra || state.credits > 0) s += HARD.COMBO;
+      if (opt.captured.length >= 2) s += 60 * (opt.captured.length - 1);
+    }
+
+    // ③ 지름길 절약 칸 — 남은 거리가 실제로 뛰어 줄어든 만큼, 모서리·방 진입은 따로 더한다
+    var saved = gain - steps;
+    if (!opt.isBack && saved > 0) s += HARD.SAVED_STEP * saved;
+    if (opt.dest !== 'FINISH' && opt.dest !== 'WAIT' && opt.state) {
+      if ((opt.dest === 5 && opt.state.path === 'A' && opt.state.idx === 0) ||
+          (opt.dest === 10 && opt.state.path === 'B' && opt.state.idx === 0)) s += HARD.CORNER;
+      if (opt.dest === 28 && opt.state.path === 'C' && opt.state.idx === 0) s += HARD.ROOM;
+    }
+
+    // ④ 위험 칸 회피 — 업힌 말은 위험 가중치를 2배 이상으로
+    var riskProb = 0;
+    if (opt.dest !== 'FINISH' && opt.dest !== 'WAIT') {
+      riskProb = threatProbOnNode(opt.dest, pIdx);
+      var progAfter = Math.max(0, 20 - remAfter);
+      var riskWeight = n === 1 ? 1 : n * HARD.STACK_RISK_MULT;
+      s -= riskProb * (HARD.RISK_BASE + HARD.STEP * progAfter) * riskWeight;
+    }
+
+    // ⑤ 유리하면 업기, 불리하면 새 말 분산
+    var myRem = sideRemaining(me);
+    var oppMin = Infinity;
+    for (i = 0; i < state.players.length; i++) {
+      if (i === pIdx) continue;
+      oppMin = Math.min(oppMin, sideRemaining(state.players[i]));
+    }
+    var ahead = myRem + 1 < oppMin;
+    var behind = oppMin + 1 < myRem;
+    if (opt.mergedOwn > 0) {
+      s += ahead ? HARD.MERGE_AHEAD * Math.min(3, opt.mergedOwn) : HARD.MERGE_BEHIND * opt.mergedOwn;
+      if (riskProb >= 0.12) s -= HARD.MERGE_DANGER * (n + opt.mergedOwn - 1);
+    }
+    if (opt.kind === 'start') {
+      s += behind ? HARD.START_BEHIND : HARD.START_AHEAD;
+      if (boardCount(me) === 0) s += HARD.START_EMPTY;
+    }
+    if (opt.isBack && (opt.dest === 4 || opt.dest === 9)) s -= 40; // 지름길 입구에서 뒤로
+    return s;
+  }
+
+  function cloneSimState() {
+    return {
+      settings: state.settings,
+      players: state.players.map(function (pl) {
+        return {
+          idx: pl.idx,
+          pieces: pl.pieces.map(function (p) {
+            return { id: p.id, owner: p.owner, status: p.status, path: p.path, idx: p.idx, entry: p.entry };
+          })
+        };
+      }),
+      pending: state.pending.map(function (r) { return { id: r.id, key: r.key, steps: r.steps, extra: r.extra }; }),
+      credits: state.credits, current: state.current, phase: state.phase, winner: state.winner
+    };
+  }
+
+  function simMove(sim, opt, pIdx) {
+    var pl = sim.players[pIdx];
+    var moving = [], i, j;
+    if (opt.kind === 'start') {
+      for (i = 0; i < pl.pieces.length; i++) if (pl.pieces[i].status === 'wait') { moving.push(pl.pieces[i]); break; }
+    } else {
+      for (i = 0; i < pl.pieces.length; i++) if (opt.pieceIds.indexOf(pl.pieces[i].id) >= 0) moving.push(pl.pieces[i]);
+    }
+    if (!moving.length) return false;
+    if (opt.dest === 'FINISH') {
+      for (i = 0; i < moving.length; i++) { moving[i].status = 'done'; moving[i].path = 'O'; moving[i].idx = 0; moving[i].entry = null; }
+    } else if (opt.dest === 'WAIT') {
+      for (i = 0; i < moving.length; i++) { moving[i].status = 'wait'; moving[i].path = 'O'; moving[i].idx = 0; moving[i].entry = null; }
+    } else {
+      for (i = 0; i < sim.players.length; i++) {
+        if (i === pIdx) continue;
+        for (j = 0; j < sim.players[i].pieces.length; j++) {
+          var op = sim.players[i].pieces[j];
+          if (op.status === 'board' && nodeOf(op) === opt.dest) { op.status = 'wait'; op.path = 'O'; op.idx = 0; op.entry = null; }
+        }
+      }
+      for (i = 0; i < moving.length; i++) {
+        moving[i].status = 'board'; moving[i].path = opt.state.path; moving[i].idx = opt.state.idx; moving[i].entry = opt.state.entry;
+      }
+      for (j = 0; j < pl.pieces.length; j++) {
+        var q = pl.pieces[j];
+        if (q.status === 'board' && moving.indexOf(q) < 0 && nodeOf(q) === opt.dest) {
+          q.path = opt.state.path; q.idx = opt.state.idx; q.entry = opt.state.entry;
+        }
+      }
+    }
+    return true;
+  }
+
+  // ⑥ 이번 차례에 남은 결과가 더 있으면 이 수 뒤의 다음 수(1수 앞)까지 견준다
+  function hardLookahead(opt, pIdx) {
+    if (state.pending.length < 2) return 0;
+    var sim = cloneSimState();
+    if (!simMove(sim, opt, pIdx)) return 0;
+    var rest = [], i;
+    for (i = 0; i < sim.pending.length; i++) if (sim.pending[i].id !== opt.resultId) rest.push(sim.pending[i]);
+    if (!rest.length) return 0;
+    var real = state, best = 0;
+    state = sim;
+    try {
+      for (i = 0; i < rest.length; i++) {
+        var nextOpts = buildOptions(pIdx, rest[i]);
+        for (var j = 0; j < nextOpts.length; j++) {
+          var sc = hardBaseScore(nextOpts[j], pIdx);
+          if (sc > best) best = sc;
+        }
+      }
+    } finally {
+      state = real;
+    }
+    return best;
+  }
+
+  function hardScore(opt, pIdx) {
+    return hardBaseScore(opt, pIdx) + 0.55 * hardLookahead(opt, pIdx);
+  }
+
+  function chooseHardMove(pl) {
+    var candidates = [], i, j, opts;
+    for (i = 0; i < state.pending.length; i++) {
+      opts = buildOptions(pl.idx, state.pending[i]);
+      for (j = 0; j < opts.length; j++) {
+        opts[j].score = hardScore(opts[j], pl.idx);
+        candidates.push(opts[j]);
+      }
+    }
+    if (!candidates.length) return null;
     candidates.sort(function (a, b) { return b.score - a.score; });
     var best = candidates[0].score;
     var top = candidates.filter(function (c) { return c.score >= best - 0.001; });
@@ -1021,10 +1296,12 @@
       turnBadgeText.textContent = state.players[state.winner].name + ' 우승!';
       turnBadge.style.setProperty('--turn-color', state.players[state.winner].color);
       turnBadge.style.setProperty('--turn-tint', state.players[state.winner].tint);
+      turnBadge.dataset.aiLevel = '';
     } else {
       turnBadgeText.textContent = pl.name + (pl.tag ? ' · ' + pl.tag : '') + ' 차례';
       turnBadge.style.setProperty('--turn-color', pl.color);
       turnBadge.style.setProperty('--turn-tint', pl.tint);
+      turnBadge.dataset.aiLevel = pl.isAI ? state.settings.aiLevel : '';
     }
     if (state.bonusStreak > 0 && state.winner === null) {
       bonusBadge.hidden = false;
@@ -1234,9 +1511,13 @@
       var name = document.createElement('p');
       name.className = 'p-name';
       name.appendChild(document.createTextNode(pl.name));
+      if (pl.isAI) {
+        li.dataset.aiLevel = state.settings.aiLevel;
+        li.dataset.ai = '1';
+      }
       if (pl.tag) {
         var tag = document.createElement('span');
-        tag.className = 'p-tag';
+        tag.className = 'p-tag' + (pl.isAI ? ' p-tag--ai p-tag--' + state.settings.aiLevel : '');
         tag.textContent = pl.tag;
         name.appendChild(tag);
       }
@@ -1575,10 +1856,32 @@
     });
   }
 
+  // 진단용: 지금 차례의 결과별 선택지를 어려움 AI 점수 순(내림차순)으로 돌려준다 (상태는 바꾸지 않음)
+  function aiRanking() {
+    if (!state || state.winner !== null) return [];
+    var pl = state.players[state.current];
+    var out = [], i, j, opts;
+    for (i = 0; i < state.pending.length; i++) {
+      opts = buildOptions(pl.idx, state.pending[i]);
+      for (j = 0; j < opts.length; j++) {
+        out.push({
+          resultId: opts[j].resultId, resultKey: opts[j].resultKey, kind: opts[j].kind,
+          fromNode: opts[j].fromNode, dest: opts[j].dest, count: opts[j].count,
+          captured: opts[j].captured.length, mergedOwn: opts[j].mergedOwn, isBack: opts[j].isBack,
+          score: Math.round(hardScore(opts[j], pl.idx) * 100) / 100
+        });
+      }
+    }
+    out.sort(function (a, b) { return b.score - a.score; });
+    return out;
+  }
+
   window.__yutnori = {
     version: VERSION,
     state: snapshot,
     options: testOptions,
+    aiRanking: aiRanking,
+    stepDist: function () { return stepDist(); },
     forceNextRoll: function (key) { forcedRoll = key; },
     place: placePieces,
     setFast: function (v) { ui.fast = !!v; },
