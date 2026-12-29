@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>하우스 플랜 3D — 집짓기 3도면 · 3D 일조 · 위치분석</title>
+  <meta name="description" content="평면도를 그리면 평면도·입면도·단면도 3도면과 3D 집, 계절·시각별 태양 일조, 향·통풍·창호비 위치분석 리포트를 자동으로 만들어 주는 무료 웹앱. 논문 9편 근거, 서버비 0원.">
+  <meta name="theme-color" content="#2F4858">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="하우스 플랜 3D">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./css/style.css">
+  <script type="importmap">
+  { "imports": { "three": "./js/vendor/three.module.min.js" } }
+  </script>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="34" height="34"><rect width="40" height="40" rx="9" fill="#2F4858"/><polygon points="8,21 20,9 32,21" fill="#C0633F"/><rect x="12" y="21" width="16" height="11" fill="none" stroke="#F6F1E7" stroke-width="2.2"/><rect x="18" y="25" width="4" height="7" fill="#A97B54"/><rect x="13.5" y="23" width="3" height="3" fill="#7FB6D9"/><rect x="23.5" y="23" width="3" height="3" fill="#7FB6D9"/></svg>
+      </span>
+      <div class="brand-text">
+        <div class="brand-name">하우스 플랜 3D</div>
+        <div class="brand-sub">집짓기 3도면 · 3D 일조 · 위치분석</div>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="주요 화면">
+      <button class="tab on" data-tab="design" role="tab" aria-selected="true">① 설계</button>
+      <button class="tab" data-tab="drawings" role="tab" aria-selected="false">② 3도면</button>
+      <button class="tab" data-tab="view3d" role="tab" aria-selected="false">③ 3D 일조</button>
+      <button class="tab" data-tab="analysis" role="tab" aria-selected="false">④ 위치 분석</button>
+      <button class="tab" data-tab="evidence" role="tab" aria-selected="false">⑤ 근거·논문</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ============ ① 설계 (평면도 편집) ============ -->
+    <section class="pane on" id="pane-design" data-pane="design">
+      <div class="studio">
+        <div class="canvas-col">
+          <div class="toolbar" id="presetBar">
+            <span class="tb-label">원클릭 프리셋</span>
+            <button class="chip preset" data-preset="p24">24평 소형 단독</button>
+            <button class="chip preset" data-preset="p32">32평 ㄱ자 마당</button>
+            <button class="chip preset" data-preset="p38">38평 남향 패시브</button>
+          </div>
+          <div class="plan-wrap">
+            <svg id="planEditor" role="img" aria-label="평면도 편집기"></svg>
+          </div>
+          <div class="summary" id="designSummary"></div>
+        </div>
+
+        <aside class="side-col">
+          <div class="card">
+            <h3>방 추가 <span class="hint">탭하면 도면 빈 곳에 배치</span></h3>
+            <div class="palette" id="palette"></div>
+          </div>
+
+          <div class="card" id="inspector"></div>
+
+          <div class="card">
+            <h3>건물 설정</h3>
+            <div class="field-row">
+              <label>층수</label>
+              <div class="seg" id="segFloors">
+                <button data-floors="1" class="on">1층</button>
+                <button data-floors="2">2층</button>
+              </div>
+            </div>
+            <div class="field-pair">
+              <label>지붕 형태
+                <select id="selRoof">
+                  <option value="gable">박공지붕(맞배)</option>
+                  <option value="hip">우진각지붕</option>
+                  <option value="shed">외쪽지붕</option>
+                  <option value="flat">평지붕</option>
+                </select>
+              </label>
+              <label>층고
+                <select id="selFloorH">
+                  <option value="2.4">2.4 m</option>
+                  <option value="2.7">2.7 m</option>
+                  <option value="3.0">3.0 m</option>
+                </select>
+              </label>
+            </div>
+            <div class="field-pair">
+              <label>대지 면적 (㎡)
+                <input type="number" id="inpSiteArea" min="50" max="5000" step="10">
+              </label>
+              <label>프로젝트 이름
+                <input type="text" id="inpTitle" maxlength="30">
+              </label>
+            </div>
+            <div class="field-row" id="floorTabsRow">
+              <label>편집 층</label>
+              <div class="seg" id="segEditFloor">
+                <button data-efloor="0" class="on">1층</button>
+                <button data-efloor="1">2층</button>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ ② 3도면 ============ -->
+    <section class="pane" id="pane-drawings" data-pane="drawings">
+      <div class="draw-toolbar">
+        <div class="seg" id="drawTabs">
+          <button data-draw="plan" class="on">평면도</button>
+          <button data-draw="elev">입면도</button>
+          <button data-draw="sect">단면도</button>
+        </div>
+        <div class="seg" id="elevDirs" hidden>
+          <button data-dir="N">북</button>
+          <button data-dir="E">동</button>
+          <button data-dir="S" class="on">남</button>
+          <button data-dir="W">서</button>
+        </div>
+        <div class="seg" id="floorSwitch" hidden>
+          <button data-dfloor="0" class="on">1층</button>
+          <button data-dfloor="1">2층</button>
+        </div>
+        <div class="sect-ctl" id="sectCtl" hidden>
+          <div class="seg" id="sectAxis">
+            <button data-axis="z" class="on">동서 단면</button>
+            <button data-axis="x">남북 단면</button>
+          </div>
+          <input type="range" id="sectPos" min="0.3" max="15" step="0.1" aria-label="절단 위치">
+        </div>
+        <span class="spacer"></span>
+        <button class="btn ghost" id="btnPng">PNG 저장</button>
+        <button class="btn" id="btnPrint">인쇄 / A4 PDF</button>
+      </div>
+      <div class="sheet-head">
+        <div class="sheet-title" id="sheetTitle">평면도</div>
+        <div class="sheet-note" id="sheetNote"></div>
+      </div>
+      <div class="sheet-wrap">
+        <svg id="drawSvg" role="img" aria-label="자동 생성 도면"></svg>
+      </div>
+    </section>
+
+    <!-- ============ ③ 3D 일조 ============ -->
+    <section class="pane" id="pane-view3d" data-pane="view3d">
+      <div class="view3d">
+        <div class="canvas3d" id="canvas3dBox">
+          <canvas id="scene3d" aria-label="3D 집 미리보기"></canvas>
+          <div id="sceneFallback" class="fallback" hidden></div>
+          <div class="hud3d" id="hud3d"></div>
+          <button class="btn ghost small hud-btn" id="btnResetView">시점 초기화</button>
+        </div>
+        <div class="ctrl3d">
+          <div class="card">
+            <h3>태양 · 일조 시뮬레이션</h3>
+            <div class="field-row">
+              <label>계절</label>
+              <div class="seg" id="segSeason">
+                <button data-season="summer" class="on">하지</button>
+                <button data-season="equinox">춘추분</button>
+                <button data-season="winter">동지</button>
+              </div>
+            </div>
+            <div class="range-row">
+              <label for="sunHour">시각 <b id="hourVal">12:00</b></label>
+              <input type="range" id="sunHour" min="6" max="18" step="0.5" value="12">
+              <div class="range-ends"><span>06시</span><span>12시</span><span>18시</span></div>
+            </div>
+            <div class="range-row">
+              <label for="compass3d">나침반 방위(정면이 향하는 방향) <b id="bearingVal">180° 남향</b></label>
+              <input type="range" id="compass3d" min="0" max="359" step="1" value="180">
+              <div class="range-ends"><span>북 0°</span><span>동 90°</span><span>남 180°</span><span>서 270°</span></div>
+            </div>
+            <label class="switch"><input type="checkbox" id="roofToggle" checked> 지붕 표시 (끄면 내부·방 구조 노출)</label>
+            <div class="sun-info" id="sunInfo"></div>
+          </div>
+          <div class="card tips">
+            <p>• 드래그로 회전, 휠·핀치로 확대/축소</p>
+            <p>• 하지 정오는 처마 그림자가 짧고, 동지 정오는 남향 깊숙이 일사가 들어옵니다.</p>
+            <p>• 건물은 정면(평면 하단)이 나침반 방위를 향하도록 회전합니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ④ 위치 분석 ============ -->
+    <section class="pane" id="pane-analysis" data-pane="analysis">
+      <div class="analysis">
+        <div class="an-inputs card">
+          <h3>입지 · 배치 입력</h3>
+          <div class="field-pair">
+            <label>지역(위도)
+              <select id="selCity"></select>
+            </label>
+            <label>층수
+              <select id="selFloorsA">
+                <option value="1">1층</option>
+                <option value="2">2층</option>
+              </select>
+            </label>
+          </div>
+          <div class="field-pair">
+            <label>지붕 형태
+              <select id="selRoofA">
+                <option value="gable">박공지붕</option>
+                <option value="hip">우진각지붕</option>
+                <option value="shed">외쪽지붕</option>
+                <option value="flat">평지붕</option>
+              </select>
+            </label>
+            <label>층고
+              <select id="selFloorHA">
+                <option value="2.4">2.4 m</option>
+                <option value="2.7">2.7 m</option>
+                <option value="3.0">3.0 m</option>
+              </select>
+            </label>
+          </div>
+          <div class="range-row">
+            <label for="bearingA">건물 주 방향(정면 방위) <b id="bearingAVal">180° 남향</b></label>
+            <input type="range" id="bearingA" min="0" max="359" step="1" value="180">
+            <div class="range-ends"><span>북</span><span>동</span><span>남</span><span>서</span></div>
+          </div>
+          <div class="wwr-table" id="wwrTable"></div>
+        </div>
+
+        <div class="an-results">
+          <div class="score-card" id="scoreCard"></div>
+          <div class="card season-card" id="seasonCard"></div>
+          <div class="card warn-card" id="warnCard"></div>
+          <div class="card rec-card" id="recCard"></div>
+        </div>
+        <div class="disclaimer" id="analysisDisclaimer"></div>
+      </div>
+    </section>
+
+    <!-- ============ ⑤ 근거·논문·GitHub ============ -->
+    <section class="pane" id="pane-evidence" data-pane="evidence">
+      <div class="evidence" id="evidenceRoot"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+  <div id="printSheet" aria-hidden="true"></div>
+</div>
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
