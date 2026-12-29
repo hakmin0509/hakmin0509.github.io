@@ -156,10 +156,10 @@ export class Scene3D {
     TILE_ORDER.forEach((c) => {
       this.tileMats[c] = S({
         color: TILE_COLORS[c], roughness: 0.45, metalness: 0.15,
-        emissive: TILE_COLORS[c], emissiveIntensity: 0.45
+        emissive: TILE_COLORS[c], emissiveIntensity: 0.55
       });
     });
-    this.tileGeo = new THREE.BoxGeometry(0.195, 0.05, 0.195);
+    this.tileGeo = new THREE.BoxGeometry(0.2, 0.075, 0.2);
     this.trayTex = this._makeTrayTexture();
   }
 
@@ -538,9 +538,9 @@ export class Scene3D {
           parts.push(this._grp([this._pyr4(0.54, 0.32, 0.30, M.stone, 0, 0.68)]));
           parts.push(this._grp([this._pyr4(0.32, 0.0, 0.32, M.gold, 0, 0.98), this._sph(0.05, M.gold, 0, 1.33, 0)]));
         } else {
-          parts.push(this._grp([this._pyr4(1.0, 0.68, 0.48, M.stone, 0, 0), this._box(1.06, 0.05, 1.06, M.stoneDark, 0, 0.03, 0)]));
-          parts.push(this._grp([this._pyr4(0.68, 0.36, 0.40, M.stoneLight, 0, 0.48)]));
-          parts.push(this._grp([this._pyr4(0.36, 0.0, 0.36, M.gold, 0, 0.88), this._sph(0.05, M.gold, 0, 1.27, 0)]));
+          parts.push(this._grp([this._pyr4(1.0, 0.8, 0.27, M.stone, 0, 0), this._pyr4(0.8, 0.62, 0.22, M.stoneLight, 0, 0.27), this._box(1.06, 0.05, 1.06, M.stoneDark, 0, 0.03, 0)]));
+          parts.push(this._grp([this._pyr4(0.62, 0.36, 0.38, M.stoneLight, 0, 0.49)]));
+          parts.push(this._grp([this._pyr4(0.36, 0.0, 0.36, M.gold, 0, 0.87), this._sph(0.05, M.gold, 0, 1.26, 0)]));
         }
         return parts;
       }
@@ -852,7 +852,7 @@ export class Scene3D {
     const theta = seat.theta;
     const wx = Math.sin(theta) * TILE_R + Math.cos(theta) * lx;
     const wz = Math.cos(theta) * TILE_R - Math.sin(theta) * lx;
-    const wy = TABLE_TOP + 0.072 + 0.025 + q * 0.052;
+    const wy = TABLE_TOP + 0.072 + 0.0375 + q * 0.078;
     return new THREE.Vector3(wx, wy, wz);
   }
 
