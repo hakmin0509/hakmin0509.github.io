@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#2563EB">
+<meta name="app-version" content="1.0">
+<title>헬스케어 AI 서비스 · HealthCare AI — 걸음·식단·수면·체중 올인원</title>
+<meta name="description" content="걸음 수 링 게이지, 식단 탄단지 도넛 차트, BMR·TDEE 계산기, 운동 칼로리(MET), 수면·체중 7일 추이(EMA), AI 건강 점수와 주간 리포트까지. 6편의 DOI 검증 논문을 근거로 한 무료 올인원 건강 관리 웹앱. 가입·서버 없이 브라우저에서만 동작합니다.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="헬스케어 AI 서비스 · HealthCare AI">
+<meta property="og:description" content="걸음·식단·운동·수면·체중·수분을 한눈에 — AI 오늘의 코칭과 주간 건강 리포트.">
+<meta property="og:locale" content="ko_KR">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="./index.html" aria-label="헬스케어 AI 서비스 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 36 36" fill="none"><rect width="36" height="36" rx="11" fill="url(#bm-grad)"/><defs><linearGradient id="bm-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38BDF8"/><stop offset="1" stop-color="#2563EB"/></linearGradient></defs><path d="M18 26.2c-.7 0-1.4-.3-1.9-.8l-5.6-5.5c-2.1-2-2.3-5.5-.3-7.7 2.1-2.2 5.8-2.1 7.6.1 1.8-2.2 5.5-2.3 7.6-.1 2 2.2 1.8 5.7-.3 7.7l-5.6 5.5c-.5.5-1.2.8-1.9.8Z" fill="#fff"/><path d="M11.5 18h3l1.4-3.2 2.2 6.4 1.6-3.2h3" stroke="#2563EB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      </span>
+      <span class="brand-text"><strong>헬스케어 AI 서비스</strong><small>HealthCare AI</small></span>
+    </a>
+    <div class="header-right">
+      <span class="date-chip" id="header-date">오늘</span>
+      <a class="intro-link" href="intro.html">소개</a>
+    </div>
+  </div>
+</header>
+
+<nav class="tabbar" aria-label="주요 화면">
+  <div class="shell tabbar-inner" role="tablist" aria-label="주요 화면">
+    <button class="tab-btn active" type="button" role="tab" id="tab-today" data-tab="today" aria-controls="panel-today" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg>
+      <span>오늘</span>
+    </button>
+    <button class="tab-btn" type="button" role="tab" id="tab-diet" data-tab="diet" aria-controls="panel-diet" aria-selected="false" tabindex="-1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 10v11M17 3c-1.6 1.4-2 3.6-2 6s.6 3 2 3 2-.6 2-3-.4-4.6-2-6zM17 12v9"/></svg>
+      <span>식단·탄단지</span>
+    </button>
+    <button class="tab-btn" type="button" role="tab" id="tab-bio" data-tab="bio" aria-controls="panel-bio" aria-selected="false" tabindex="-1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>
+      <span>활동·수면</span>
+    </button>
+    <button class="tab-btn" type="button" role="tab" id="tab-insights" data-tab="insights" aria-controls="panel-insights" aria-selected="false" tabindex="-1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
+      <span>AI 리포트</span>
+    </button>
+  </div>
+</nav>
+
+<main id="main" class="shell">
+
+  <!-- ================= TODAY ================= -->
+  <section class="tab-panel" id="panel-today" role="tabpanel" aria-labelledby="tab-today">
+    <div class="page-head">
+      <div>
+        <h1>오늘의 건강 대시보드</h1>
+        <p class="lead" id="today-sub">오늘도 활기차게 시작해요.</p>
+      </div>
+      <p class="seed-note" id="seed-note" hidden>예시 데이터로 둘러보는 중이에요. <a href="#insights" data-goto="insights">AI 리포트</a>에서 모든 기록을 지울 수 있어요.</p>
+    </div>
+
+    <div class="today-grid">
+      <article class="card ring-card" aria-labelledby="ring-title">
+        <header class="card-head">
+          <h2 id="ring-title">오늘의 활동</h2>
+          <button class="mini-btn" type="button" data-edit="steps">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>걸음 수정
+          </button>
+        </header>
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 260 260" role="img" aria-labelledby="ring-aria">
+            <title id="ring-aria">오늘 걸음 수 링 게이지</title>
+            <defs>
+              <linearGradient id="ring-grad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#0EA5E9"/>
+                <stop offset="1" stop-color="#2563EB"/>
+              </linearGradient>
+            </defs>
+            <circle class="ring-track" cx="130" cy="130" r="102"/>
+            <circle class="ring-progress" id="steps-ring" cx="130" cy="130" r="102" transform="rotate(-90 130 130)"/>
+            <g id="ring-7000-tick" transform="rotate(252 130 130)">
+              <line x1="130" y1="20" x2="130" y2="40" class="ring-tick"/>
+            </g>
+          </svg>
+          <div class="ring-center">
+            <span class="ring-steps" id="ring-steps">7,524</span>
+            <span class="ring-goal" id="ring-goal">/ 10,000보</span>
+            <span class="ring-pct" id="ring-pct">75%</span>
+          </div>
+        </div>
+        <div class="ring-badges">
+          <span class="pill pill-sky" id="ring-7000-badge">7,000보 현실 목표 달성</span>
+          <span class="pill pill-ghost"><i class="tick-dot" aria-hidden="true"></i>눈금 = 7,000보</span>
+        </div>
+        <p class="ring-note" id="ring-note" aria-live="polite">10,000보까지 2,476보 남았어요.</p>
+      </article>
+
+      <div class="stat-grid">
+        <article class="card stat-card">
+          <div class="stat-top">
+            <span class="stat-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>운동 시간</span>
+            <button class="mini-btn" type="button" data-edit="exercise">기록</button>
+          </div>
+          <p class="stat-value" id="stat-exercise">45<span class="unit">분</span></p>
+          <p class="stat-sub" id="stat-exercise-sub">등산 45분 · 오늘 305 kcal</p>
+        </article>
+
+        <article class="card stat-card">
+          <div class="stat-top">
+            <span class="stat-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-8z"/></svg>소모 칼로리</span>
+          </div>
+          <p class="stat-value" id="stat-calories">305<span class="unit">kcal</span></p>
+          <p class="stat-sub" id="stat-calories-sub">운동 · MET 공식 기준</p>
+        </article>
+
+        <article class="card stat-card water-card">
+          <div class="stat-top">
+            <span class="stat-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/></svg>수분 섭취</span>
+            <button class="mini-btn" type="button" data-edit="water">직접 입력</button>
+          </div>
+          <p class="stat-value"><span id="stat-water">750</span><span class="unit">ml</span></p>
+          <div class="water-bar" aria-hidden="true"><span id="water-bar"></span></div>
+          <div class="water-foot">
+            <span class="stat-sub" id="stat-water-cups">3컵 / 목표 6컵</span>
+            <span class="water-actions">
+              <button class="water-btn water-minus" type="button" id="water-sub" aria-label="물 250ml 빼기">−250</button>
+              <button class="water-btn water-add" type="button" id="water-add" aria-label="물 250ml 추가">+250ml</button>
+            </span>
+          </div>
+        </article>
+
+        <article class="card stat-card">
+          <div class="stat-top">
+            <span class="stat-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>수면 시간</span>
+            <button class="mini-btn" type="button" data-edit="sleep">수정</button>
+          </div>
+          <p class="stat-value" id="stat-sleep">7시간 30분</p>
+          <p class="stat-sub" id="stat-sleep-sub">23:00 – 06:30 · 7시간 최적 구간</p>
+        </article>
+
+        <article class="card stat-card">
+          <div class="stat-top">
+            <span class="stat-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM8 8a4 4 0 0 0 8 0M12 8v3"/></svg>체중</span>
+            <button class="mini-btn" type="button" data-edit="weight">수정</button>
+          </div>
+          <p class="stat-value" id="stat-weight">59.6<span class="unit">kg</span></p>
+          <p class="stat-sub" id="stat-weight-sub">어제 59.7 kg · 7일 EMA −0.35 kg</p>
+        </article>
+
+        <article class="card stat-card">
+          <div class="stat-top">
+            <span class="stat-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>오늘 에너지 균형</span>
+          </div>
+          <p class="stat-value" id="stat-energy">−395<span class="unit">kcal</span></p>
+          <p class="stat-sub" id="stat-energy-sub">섭취 1,600 · 소비 1,995 (ENHANCE)</p>
+        </article>
+      </div>
+    </div>
+
+    <section class="coach-banner" aria-labelledby="coach-title">
+      <span class="coach-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg>
+      </span>
+      <div class="coach-copy">
+        <h2 id="coach-title">AI 오늘의 건강 코칭</h2>
+        <p id="coach-text" aria-live="polite">오늘 기록을 바탕으로 코칭을 준비하고 있어요.</p>
+      </div>
+      <button class="btn btn-secondary coach-btn" type="button" id="coach-action">물 +250ml 마시기</button>
+    </section>
+
+    <div class="today-lower">
+      <article class="card mini-card" aria-labelledby="mini-diet-title">
+        <header class="card-head">
+          <h2 id="mini-diet-title">오늘의 식단</h2>
+          <button class="mini-btn" type="button" data-goto="diet">식단 자세히</button>
+        </header>
+        <div class="mini-diet-body">
+          <div class="mini-donut-wrap">
+            <svg id="mini-donut" viewBox="0 0 120 120" role="img" aria-label="오늘 섭취 탄단지 비율"></svg>
+            <div class="mini-donut-center"><strong id="mini-diet-kcal">1,600</strong><span>/ <span id="mini-diet-goal">1,800</span> kcal</span></div>
+          </div>
+          <div class="mini-diet-info">
+            <p class="mini-diet-remain" id="mini-diet-remaining">200 kcal 남음</p>
+            <ul class="mini-meals" id="mini-meals"></ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="card mini-card" aria-labelledby="mini-week-title">
+        <header class="card-head">
+          <h2 id="mini-week-title">최근 7일 걸음</h2>
+          <span class="pill pill-ghost">하루 평균 <strong id="mini-steps-avg">7,183</strong>보</span>
+        </header>
+        <div class="chart-box mini-chart" id="mini-steps-chart"></div>
+        <p class="chart-note" id="mini-steps-sub">7,000보 달성 6 / 7일 · 점선이 7,000보 현실 목표</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= DIET ================= -->
+  <section class="tab-panel" id="panel-diet" role="tabpanel" aria-labelledby="tab-diet" hidden>
+    <div class="page-head">
+      <div>
+        <h1>식단 &amp; 탄단지 AI</h1>
+        <p class="lead">Mifflin-St Jeor 공식으로 기초대사량과 일일 권장 칼로리·탄단지 목표를 계산하고, 오늘 먹은 음식을 기록하면 비율과 부족 영양소를 바로 알려 드려요.</p>
+      </div>
+    </div>
+
+    <div class="diet-grid">
+      <article class="card tdee-card" aria-labelledby="tdee-title">
+        <header class="card-head"><h2 id="tdee-title">BMR · TDEE 계산기</h2></header>
+        <form id="profile-form" class="form-grid" novalidate>
+          <label class="field"><span>성별</span>
+            <select id="pf-gender"><option value="female">여성</option><option value="male">남성</option></select>
+          </label>
+          <label class="field"><span>나이 (세)</span>
+            <input id="pf-age" type="number" min="10" max="100" step="1" inputmode="numeric" required>
+          </label>
+          <label class="field"><span>키 (cm)</span>
+            <input id="pf-height" type="number" min="100" max="230" step="0.1" inputmode="decimal" required>
+          </label>
+          <label class="field"><span>체중 (kg)</span>
+            <input id="pf-weight" type="number" min="25" max="300" step="0.1" inputmode="decimal" required>
+          </label>
+          <label class="field field-wide"><span>활동량 (주간 생활 패턴)</span>
+            <select id="pf-activity">
+              <option value="sedentary">거의 앉아서 지내요 (×1.2)</option>
+              <option value="light">가벼운 활동·주 1~3회 운동 (×1.375)</option>
+              <option value="moderate">보통 활동·주 3~5회 운동 (×1.55)</option>
+              <option value="active">활발한 활동·주 6~7회 운동 (×1.725)</option>
+              <option value="very">매우 활발·고강도 노동/운동 (×1.9)</option>
+            </select>
+          </label>
+          <label class="field"><span>목표</span>
+            <select id="pf-goal"><option value="lose">감량 (−15%)</option><option value="maintain">유지</option><option value="gain">증량 (+15%)</option></select>
+          </label>
+          <label class="field"><span>탄단지 비율</span>
+            <select id="pf-split">
+              <option value="balanced">균형 40 / 30 / 30</option>
+              <option value="highProtein">고단백 35 / 35 / 30</option>
+              <option value="lowCarb">저탄고지 25 / 35 / 40</option>
+            </select>
+          </label>
+          <div class="form-actions field-wide">
+            <button type="submit" class="btn btn-primary">계산 적용</button>
+            <span class="form-hint" id="profile-hint">입력값은 이 브라우저에만 저장돼요.</span>
+          </div>
+        </form>
+
+        <div class="tdee-result" id="tdee-result">
+          <div class="tdee-main">
+            <div>
+              <span class="tdee-main-label">일일 권장 칼로리</span>
+              <p class="tdee-main-value"><strong id="tdee-target">1,800</strong><span>kcal</span></p>
+            </div>
+            <div class="tdee-chips">
+              <span class="pill pill-sky" id="tdee-goal-chip">목표 · 유지</span>
+              <span class="pill pill-ghost" id="tdee-adjust">조정 ±0 kcal</span>
+            </div>
+          </div>
+          <dl class="tdee-breakdown">
+            <div><dt>기초대사량 BMR</dt><dd id="tdee-bmr">1,306 kcal</dd></div>
+            <div><dt>활동대사량 TDEE</dt><dd id="tdee-tdee">1,796 kcal</dd></div>
+            <div><dt>활동 계수</dt><dd id="tdee-factor">×1.375</dd></div>
+          </dl>
+          <div class="macro-targets" id="macro-targets">
+            <div class="macro-target macro-c"><span class="mt-name">탄수화물</span><strong id="macro-c-target">180g</strong><small id="macro-c-pct">40% · 720 kcal</small></div>
+            <div class="macro-target macro-p"><span class="mt-name">단백질</span><strong id="macro-p-target">135g</strong><small id="macro-p-pct">30% · 540 kcal</small></div>
+            <div class="macro-target macro-f"><span class="mt-name">지방</span><strong id="macro-f-target">60g</strong><small id="macro-f-pct">30% · 540 kcal</small></div>
+          </div>
+          <p class="formula-note">Mifflin &amp; St. Jeor (1990): 남 = 10×체중 + 6.25×키 − 5×나이 + 5 / 여 = 같은 식 − 161. TDEE = BMR × 활동 계수. 감량·증량은 TDEE의 ±15%를 적용하고 최소 섭취량(남 1,500 / 여 1,200 kcal)을 지켜요.</p>
+        </div>
+
+        <div class="enhance-box">
+          <h3>오늘 에너지 밸런스 <span class="h3-tag">ENHANCE</span></h3>
+          <p class="enhance-eq" id="enhance-eq">BMR 1,306 + NEAT 224 + EAT 305 + TEF 160 = 1,995 kcal</p>
+          <p class="enhance-note" id="enhance-note">섭취 1,600 kcal → 오늘 −395 kcal (감량 방향).</p>
+          <p class="formula-note">Mifflin-St Jeor의 BMR에 걸음 수(NEAT: 걸음×체중×0.0005), 운동(EAT), 식사열(TEF: 섭취 열량의 10%)을 더해 오늘 실제 소비를 추정합니다 (Daw et al., 2026 ENHANCE 프레임워크 반영).</p>
+        </div>
+      </article>
+
+      <article class="card macro-chart-card" aria-labelledby="macro-title">
+        <header class="card-head"><h2 id="macro-title">탄수화물 · 단백질 · 지방 비율</h2></header>
+        <div class="donut-wrap">
+          <svg id="macro-donut" viewBox="0 0 220 220" role="img" aria-labelledby="donut-aria">
+            <title id="donut-aria">오늘 섭취한 탄수화물·단백질·지방 비율 도넛 차트</title>
+            <circle class="donut-track" cx="110" cy="110" r="82" pathLength="100"/>
+            <circle class="donut-seg donut-c" id="donut-seg-c" cx="110" cy="110" r="82" pathLength="100" transform="rotate(-90 110 110)"/>
+            <circle class="donut-seg donut-p" id="donut-seg-p" cx="110" cy="110" r="82" pathLength="100" transform="rotate(-90 110 110)"/>
+            <circle class="donut-seg donut-f" id="donut-seg-f" cx="110" cy="110" r="82" pathLength="100" transform="rotate(-90 110 110)"/>
+          </svg>
+          <div class="donut-center">
+            <strong id="donut-kcal">1,600</strong>
+            <span>/ <span id="donut-goal">1,800</span> kcal</span>
+            <em id="donut-remain">200 kcal 남음</em>
+          </div>
+        </div>
+        <div class="eaten-bar" aria-hidden="true"><span id="diet-eaten-bar"></span></div>
+        <ul class="macro-legend" id="macro-legend">
+          <li class="ml-row ml-c">
+            <div class="ml-head"><span class="ml-name"><i class="ml-dot"></i>탄수화물</span><span class="ml-val" id="ml-c-val">145g · 37%</span></div>
+            <div class="ml-bar"><span id="ml-c-bar"></span></div>
+            <p class="ml-sub" id="ml-c-sub">목표 180g의 81%</p>
+          </li>
+          <li class="ml-row ml-p">
+            <div class="ml-head"><span class="ml-name"><i class="ml-dot"></i>단백질</span><span class="ml-val" id="ml-p-val">104g · 27%</span></div>
+            <div class="ml-bar"><span id="ml-p-bar"></span></div>
+            <p class="ml-sub" id="ml-p-sub">목표 135g의 77%</p>
+          </li>
+          <li class="ml-row ml-f">
+            <div class="ml-head"><span class="ml-name"><i class="ml-dot"></i>지방</span><span class="ml-val" id="ml-f-val">67g · 37%</span></div>
+            <div class="ml-bar"><span id="ml-f-bar"></span></div>
+            <p class="ml-sub" id="ml-f-sub">목표 60g의 112%</p>
+          </li>
+        </ul>
+        <p class="ai-feedback" id="diet-feedback" aria-live="polite">식단을 추가하면 탄단지 균형을 코칭해 드려요.</p>
+        <p class="formula-note">도넛은 오늘 섭취한 열량 기준(탄수화물 4·단백질 4·지방 9 kcal/g)이고, 막대는 왼쪽 계산기에서 고른 목표 비율과 비교한 값이에요.</p>
+      </article>
+
+      <article class="card meals-card" aria-labelledby="meals-title">
+        <header class="card-head">
+          <h2 id="meals-title">오늘의 식단 기록</h2>
+          <span class="pill pill-ghost">끼니별 합계 <strong id="meal-summary-total">1,600 kcal</strong></span>
+        </header>
+        <div class="meals-layout">
+          <form id="meal-form" class="meal-form" novalidate>
+            <div class="meal-form-row">
+              <label class="field"><span>끼니</span>
+                <select id="meal-slot">
+                  <option value="breakfast">아침</option>
+                  <option value="lunch">점심</option>
+                  <option value="dinner">저녁</option>
+                  <option value="snack">간식</option>
+                </select>
+              </label>
+              <label class="field field-grow"><span>자주 먹는 한국 음식 프리셋 (32종)</span>
+                <select id="meal-preset">
+                  <option value="">직접 입력</option>
+                </select>
+              </label>
+            </div>
+            <div class="meal-form-row">
+              <label class="field field-grow"><span>음식 이름</span>
+                <input id="meal-name" type="text" maxlength="40" placeholder="예: 닭가슴살 샐러드" autocomplete="off">
+              </label>
+              <label class="field field-narrow"><span>칼로리</span>
+                <input id="meal-kcal" type="number" min="0" max="5000" step="1" inputmode="numeric" placeholder="550">
+              </label>
+            </div>
+            <div class="meal-form-row meal-macro-row">
+              <label class="field"><span>탄수화물 (g)</span>
+                <input id="meal-c" type="number" min="0" max="1000" step="0.1" inputmode="decimal" placeholder="52">
+              </label>
+              <label class="field"><span>단백질 (g)</span>
+                <input id="meal-p" type="number" min="0" max="1000" step="0.1" inputmode="decimal" placeholder="44">
+              </label>
+              <label class="field"><span>지방 (g)</span>
+                <input id="meal-f" type="number" min="0" max="1000" step="0.1" inputmode="decimal" placeholder="18">
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">식단 추가</button>
+              <span class="form-hint" id="meal-form-hint">프리셋을 고르면 값이 자동으로 채워져요. 필요하면 고쳐도 돼요.</span>
+            </div>
+          </form>
+
+          <div class="meal-list-wrap">
+            <div class="meal-summary" id="meal-summary"></div>
+            <ul class="meal-list" id="meal-list"></ul>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= ACTIVITY & BIO ================= -->
+  <section class="tab-panel" id="panel-bio" role="tabpanel" aria-labelledby="tab-bio" hidden>
+    <div class="page-head">
+      <div>
+        <h1>활동 · 수면 · 체중 기록</h1>
+        <p class="lead">운동 종목별 MET 계수로 칼로리를 계산하고, 수면과 체중의 7일 추이를 차트로 확인해요. 체중은 7일 지수이동평균(EMA) 추세선으로 수분 변동을 걷어 냅니다.</p>
+      </div>
+    </div>
+
+    <div class="bio-grid">
+      <article class="card exercise-card" aria-labelledby="ex-title">
+        <header class="card-head"><h2 id="ex-title">운동 칼로리 계산기</h2></header>
+        <form id="exercise-form" class="form-grid" novalidate>
+          <label class="field field-wide"><span>운동 종류 (MET 계수)</span>
+            <select id="ex-type"></select>
+          </label>
+          <label class="field"><span>운동 시간 (분)</span>
+            <input id="ex-min" type="number" min="1" max="600" step="1" inputmode="numeric" value="30">
+          </label>
+          <div class="field"><span>기준 체중</span>
+            <p class="field-static" id="ex-weight-note">59.6 kg</p>
+          </div>
+          <div class="form-actions field-wide">
+            <button type="submit" class="btn btn-primary">운동 기록 추가</button>
+          </div>
+        </form>
+        <p class="ex-preview" id="ex-kcal-preview" aria-live="polite">예상 소모: 183 kcal</p>
+        <p class="formula-note">kcal = MET × 3.5 × 체중(kg) ÷ 200 × 시간(분)</p>
+        <div class="list-head"><h3>오늘의 운동</h3><span class="pill pill-ghost" id="exercise-total">45분 · 305 kcal</span></div>
+        <ul class="record-list" id="exercise-list"></ul>
+      </article>
+
+      <article class="card sleep-card" aria-labelledby="sleep-title">
+        <header class="card-head"><h2 id="sleep-title">수면 기록</h2></header>
+        <form id="sleep-form" class="form-grid" novalidate>
+          <label class="field"><span>취침 시간</span>
+            <input id="sleep-start" type="time" value="23:00">
+          </label>
+          <label class="field"><span>기상 시간</span>
+            <input id="sleep-end" type="time" value="06:30">
+          </label>
+          <div class="form-actions field-wide">
+            <button type="submit" class="btn btn-primary">수면 저장</button>
+            <span class="sleep-preview" id="sleep-preview" aria-live="polite">7시간 30분</span>
+          </div>
+        </form>
+        <p class="sleep-tip" id="sleep-tip"></p>
+        <div class="chart-head"><h3>최근 7일 수면</h3><span class="pill pill-ghost">평균 <strong id="sleep-avg">7시간 6분</strong></span></div>
+        <div class="chart-box" id="sleep-chart"></div>
+        <p class="chart-note">점선 = 7시간 최적 구간. 수면 시간과 사망·심혈관 질환은 U자형이며 7시간에서 위험이 가장 낮아요 (Yin et al., 2017).</p>
+      </article>
+
+      <article class="card weight-card" aria-labelledby="weight-title">
+        <header class="card-head"><h2 id="weight-title">체중 기록 &amp; 7일 추세</h2></header>
+        <form id="weight-form" class="form-grid" novalidate>
+          <label class="field"><span>날짜</span>
+            <input id="weight-date" type="date">
+          </label>
+          <label class="field"><span>체중 (kg)</span>
+            <input id="weight-value" type="number" min="25" max="300" step="0.1" inputmode="decimal" placeholder="59.6">
+          </label>
+          <div class="form-actions field-wide">
+            <button type="submit" class="btn btn-primary">체중 저장</button>
+          </div>
+        </form>
+        <div class="chart-box" id="weight-chart"></div>
+        <div class="chart-legend">
+          <span><i class="lg-dot lg-raw"></i>일별 체중</span>
+          <span><i class="lg-line lg-ema"></i>7일 EMA 추세선</span>
+        </div>
+        <p class="chart-note" id="ema-note"></p>
+        <p class="chart-note">EMA(지수이동평균) 추세선은 오픈소스 weight-loss-tracker의 방식을 참고해 수분 변동을 부드럽게 걷어 냅니다.</p>
+      </article>
+
+      <article class="card memo-card" aria-labelledby="memo-title">
+        <header class="card-head"><h2 id="memo-title">오늘 컨디션 메모</h2></header>
+        <label class="sr-only" for="memo-input">오늘 컨디션 메모</label>
+        <textarea id="memo-input" rows="4" maxlength="200" placeholder="예: 아침에 가볍게 등산, 오후에는 컨디션 좋음"></textarea>
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" id="memo-save">메모 저장</button>
+          <span class="form-hint" id="memo-status" aria-live="polite"></span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= AI INSIGHTS ================= -->
+  <section class="tab-panel" id="panel-insights" role="tabpanel" aria-labelledby="tab-insights" hidden>
+    <div class="page-head">
+      <div>
+        <h1>AI 건강 리포트 &amp; 주간 요약</h1>
+        <p class="lead">최근 7일의 걸음·식단·운동·수면·체중·수분 기록을 공식에 따라 결정적으로 계산해 건강 점수와 잘한 점, 개선 포인트 3가지를 정리했어요.</p>
+      </div>
+    </div>
+
+    <div class="insight-grid">
+      <article class="card score-card" aria-labelledby="score-title">
+        <header class="card-head"><h2 id="score-title">이번 주 건강 점수</h2></header>
+        <div class="score-wrap">
+          <svg class="score-svg" viewBox="0 0 200 200" role="img" aria-labelledby="score-aria">
+            <title id="score-aria">건강 점수 링</title>
+            <circle class="score-track" cx="100" cy="100" r="78"/>
+            <circle class="score-progress" id="score-ring" cx="100" cy="100" r="78" transform="rotate(-90 100 100)"/>
+          </svg>
+          <div class="score-center"><strong id="score-value">98</strong><span>/ 100</span><em id="score-label">매우 좋음</em></div>
+        </div>
+        <p class="score-desc" id="score-desc">최근 7일 평균 기록 기준입니다.</p>
+        <ul class="score-breakdown" id="score-breakdown"></ul>
+      </article>
+
+      <article class="card report-card" aria-labelledby="report-title">
+        <header class="card-head"><h2 id="report-title">주간 요약</h2><span class="pill pill-ghost" id="report-range">최근 7일</span></header>
+        <div class="week-stats" id="week-stats"></div>
+        <div class="good-bad">
+          <div class="good-box">
+            <h3>잘한 점</h3>
+            <ul id="good-list"></ul>
+          </div>
+          <div class="improve-box">
+            <h3>개선 포인트 3</h3>
+            <ol id="improve-list"></ol>
+          </div>
+        </div>
+      </article>
+
+      <article class="card report-text-card" aria-labelledby="report-text-title">
+        <header class="card-head"><h2 id="report-text-title">주간 리포트 텍스트</h2></header>
+        <label class="sr-only" for="report-text">주간 리포트 텍스트</label>
+        <textarea id="report-text" rows="14" readonly></textarea>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="copy-report">리포트 복사</button>
+          <button type="button" class="btn btn-secondary" id="print-report">인쇄하기</button>
+        </div>
+        <p class="form-hint" id="copy-status" aria-live="polite"></p>
+      </article>
+
+      <article class="card backup-card" aria-labelledby="backup-title">
+        <header class="card-head"><h2 id="backup-title">백업 · 복원</h2></header>
+        <p class="backup-desc">모든 기록은 이 브라우저(localStorage)에만 저장돼요. JSON 파일로 백업해 두면 다른 기기에서도 그대로 복원할 수 있어요.</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="export-json">JSON 백업 다운로드</button>
+          <label class="btn btn-secondary file-btn" for="import-file">JSON 파일 복원<input type="file" id="import-file" accept="application/json,.json"></label>
+        </div>
+        <p class="form-hint" id="backup-status" aria-live="polite"></p>
+        <div class="danger-zone">
+          <button type="button" class="text-btn" id="reset-demo">샘플 데이터로 되돌리기</button>
+          <button type="button" class="text-btn danger" id="clear-all">모든 기록 삭제</button>
+        </div>
+      </article>
+
+      <article class="card evidence-card" id="evidence" aria-labelledby="evidence-title">
+        <header class="card-head"><h2 id="evidence-title">학술 근거 6편 (DOI 확인)</h2><span class="pill pill-sky">모두 DOI로 검증</span></header>
+        <p class="evidence-lead">이 앱의 목표 수치와 코칭 문구는 아래 논문의 핵심 결과를 따릅니다. 각 항목의 DOI 링크에서 원문을 확인할 수 있어요.</p>
+        <ol class="evidence-list" id="evidence-list"></ol>
+        <p class="evidence-credit">체중 차트의 7일 EMA(지수이동평균) 추세선은 오픈소스 프로젝트 <strong>weight-loss-tracker</strong>의 추세 체중선 방식을 참고했습니다. 논문 수치는 각 논문 초록 기준이며, 개인의 진단·치료를 대신하지 않습니다.</p>
+      </article>
+    </div>
+
+    <p class="disclaimer" role="note"><strong>안내</strong> 이 앱은 의료 진단·치료가 아닌 일상 건강 관리 참고용입니다. 질병이 있거나 약을 복용 중이라면 식단·운동·수분 섭취를 바꾸기 전에 의사와 상담하세요. 기록은 서버로 전송되지 않고 이 브라우저에만 저장됩니다.</p>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <p>헬스케어 AI 서비스 · HealthCare AI</p>
+    <p class="foot-note">가입·서버·추적 없음 · 기록은 이 브라우저에만 저장 · 일상 건강 관리 참고용, 의료 진단 아님</p>
+  </div>
+</footer>
+
+<div id="edit-modal" class="modal" hidden>
+  <div class="modal-panel" id="edit-panel" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+    <header class="modal-head">
+      <h2 id="edit-title">기록 수정</h2>
+      <button type="button" class="icon-btn" id="edit-close" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+    <form id="edit-form" novalidate>
+      <div id="edit-body" class="edit-body"></div>
+      <div class="btn-row modal-actions">
+        <button type="submit" class="btn btn-primary" id="edit-submit">저장</button>
+        <button type="button" class="btn btn-secondary" id="edit-cancel">취소</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<noscript><p style="padding:16px;text-align:center;">이 앱은 JavaScript가 필요합니다.</p></noscript>
+<script src="app.js?v=1"></script>
+</body>
+</html>

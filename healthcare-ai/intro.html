@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#2563EB">
+<title>헬스케어 AI 서비스 소개 — 걸음·식단·수면·체중 올인원 건강 관리</title>
+<meta name="description" content="걸음 수 링 게이지, 탄단지 도넛 차트, BMR·TDEE 계산기, MET 운동 칼로리, 7일 수면·체중(EMA) 추이, AI 건강 점수와 주간 리포트까지. 6편의 DOI 검증 논문을 근거로 한 무료 올인원 건강 관리 웹앱 소개.">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<style>
+:root {
+  --blue: #2563EB; --blue-deep: #1D4ED8; --sky: #0EA5E9; --sky-tint: #F0F8FF;
+  --bg: #F2F7FD; --card: #fff; --ink: #0F1B2D; --muted: #51647C; --line: #D9E6F5;
+  --shadow: 0 1px 2px rgba(15,27,45,.04), 0 18px 44px rgba(15,27,45,.08);
+  --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0; font-family: var(--font); color: var(--ink); font-size: 16px; line-height: 1.6;
+  word-break: keep-all; overflow-wrap: break-word;
+  background: linear-gradient(180deg, #E2EEFF 0px, #F2F7FD 420px);
+  background-repeat: no-repeat;
+  background-color: var(--bg); -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { font: inherit; cursor: pointer; }
+img, svg { display: block; max-width: 100%; }
+.shell { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+.site-header { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,.96); border-bottom: 1px solid var(--line); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 64px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); }
+.brand:hover { text-decoration: none; }
+.brand svg { width: 36px; height: 36px; }
+.brand strong { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 46px; padding: 10px 22px; border-radius: 12px; border: 1px solid transparent;
+  font-size: 15px; font-weight: 700; line-height: 1.2; transition: background .16s ease, transform .1s ease;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary:hover { background: var(--blue-deep); text-decoration: none; }
+.btn-secondary { background: #EFF6FF; color: var(--blue-deep); border-color: #C7E0FB; }
+.btn-secondary:hover { background: #E1EFFF; text-decoration: none; }
+.btn-sm { min-height: 40px; padding: 8px 16px; font-size: 14px; }
+
+.hero { padding: 64px 0 56px; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 48px; align-items: center; }
+.hero h1 { font-size: clamp(32px, 3.6vw, 50px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.2; text-wrap: balance; word-break: keep-all; }
+.hero h1 em { font-style: normal; color: var(--blue); }
+.hero-lead { margin-top: 18px; font-size: 18px; line-height: 1.6; color: var(--muted); max-width: 52ch; text-wrap: pretty; }
+.hero-actions { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 10px; }
+.hero-facts { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; font-weight: 600; color: var(--muted); }
+.hero-facts span { display: inline-flex; align-items: center; gap: 6px; }
+.hero-facts i { width: 6px; height: 6px; border-radius: 50%; background: var(--sky); display: inline-block; }
+
+/* Product preview (phone mock built from the real UI) */
+.pv-stage { position: relative; display: flex; justify-content: center; }
+.pv-phone {
+  width: 320px; max-width: 100%; background: #fff; border: 1px solid var(--line);
+  border-radius: 34px; box-shadow: var(--shadow); padding: 16px 16px 14px; position: relative;
+}
+.pv-screen { display: flex; flex-direction: column; gap: 12px; }
+.pv-top { display: flex; align-items: center; justify-content: space-between; }
+.pv-title { font-size: 13px; font-weight: 800; color: var(--ink); }
+.pv-date { font-size: 11px; color: var(--muted); font-weight: 600; }
+.pv-ring-wrap { position: relative; width: 172px; height: 172px; margin: 0 auto; }
+.pv-ring-wrap svg { width: 100%; height: 100%; }
+.pv-ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+.pv-ring-center strong { font-size: 31px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.pv-ring-center span { font-size: 11px; color: var(--muted); font-weight: 600; }
+.pv-ring-center em { font-style: normal; margin-top: 4px; font-size: 10.5px; font-weight: 800; color: var(--blue-deep); background: #E3F1FF; border-radius: 999px; padding: 2px 8px; }
+.pv-badge { align-self: center; font-size: 10.5px; font-weight: 800; color: #0B6B5B; background: #E7F8F1; border: 1px solid #BCE8D8; border-radius: 999px; padding: 3px 10px; }
+.pv-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pv-row { background: #F5FAFF; border: 1px solid #E4EFFB; border-radius: 12px; padding: 8px 10px; }
+.pv-row span { display: block; font-size: 10.5px; color: var(--muted); font-weight: 700; }
+.pv-row strong { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pv-row small { font-size: 10px; color: var(--muted); font-weight: 600; margin-left: 2px; }
+.pv-meal { display: flex; align-items: center; gap: 10px; background: #F5FAFF; border: 1px solid #E4EFFB; border-radius: 14px; padding: 9px 10px; }
+.pv-meal svg { width: 58px; height: 58px; flex: none; }
+.pv-meal-list { display: flex; flex-direction: column; gap: 2px; font-size: 10.5px; color: var(--muted); min-width: 0; }
+.pv-meal-list b { color: var(--ink); font-weight: 800; font-size: 11.5px; }
+.pv-nav { display: flex; justify-content: space-around; border-top: 1px solid var(--line); padding-top: 8px; font-size: 10px; color: var(--muted); font-weight: 700; }
+.pv-nav span { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.pv-nav span.on { color: var(--blue); }
+.pv-nav i { width: 16px; height: 16px; border-radius: 5px; background: currentColor; opacity: .85; display: block; }
+.pv-nav span:not(.on) i { background: #C7D6E8; }
+.pv-chip { position: absolute; z-index: 5; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 26px rgba(15,27,45,.12); padding: 9px 12px; font-size: 12px; font-weight: 700; max-width: 186px; line-height: 1.4; }
+.pv-chip small { display: block; font-size: 10.5px; color: var(--muted); font-weight: 600; margin-top: 1px; }
+.pv-chip-a { left: 0; top: 44px; }
+.pv-chip-b { right: 0; bottom: 74px; }
+.pv-chip b { color: var(--blue-deep); }
+
+.section { padding: 56px 0; }
+.section-head { max-width: 720px; margin-bottom: 28px; }
+.section-head h2 { font-size: clamp(26px, 3.1vw, 38px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.25; text-wrap: balance; }
+.section-head p { margin-top: 10px; color: var(--muted); font-size: 16.5px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 24px; }
+
+.feature { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 28px; align-items: center; padding: 28px 0; border-top: 1px solid var(--line); }
+.feature:first-of-type { border-top: 0; padding-top: 0; }
+.feature:nth-child(even) .feature-copy { order: 2; }
+.feature-kicker { font-size: 13px; font-weight: 800; color: var(--blue); }
+.feature h3 { margin-top: 4px; font-size: clamp(21px, 2.2vw, 27px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+.feature p { margin-top: 8px; color: var(--muted); font-size: 15.5px; }
+.feature ul { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.feature ul li { position: relative; padding-left: 18px; font-size: 14.5px; color: var(--ink); }
+.feature ul li::before { content: ""; position: absolute; left: 2px; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--sky); }
+.feature-visual { background: #fff; border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); padding: 20px; }
+.fv-title { font-size: 13px; font-weight: 800; color: var(--muted); margin-bottom: 12px; }
+.fv-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.fv-stat { background: #F5FAFF; border: 1px solid #E4EFFB; border-radius: 12px; padding: 10px 12px; }
+.fv-stat span { font-size: 11.5px; font-weight: 700; color: var(--muted); display: block; }
+.fv-stat strong { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.fv-stat small { font-size: 11px; color: var(--muted); font-weight: 600; }
+.fv-bars { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.fv-bar-row { display: flex; flex-direction: column; gap: 4px; }
+.fv-bar-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
+.fv-bar { height: 8px; border-radius: 999px; background: #EDF3FA; overflow: hidden; }
+.fv-bar span { display: block; height: 100%; border-radius: 999px; color: #fff; }
+.fv-c span { background: #2563EB; } .fv-p span { background: #0EA5E9; } .fv-f span { background: #F59E0B; }
+.fv-banner { background: #E9F4FF; border: 1px solid #C4E0FD; border-radius: 14px; padding: 12px 14px; font-size: 13.5px; font-weight: 600; line-height: 1.5; }
+.fv-banner strong { color: var(--blue-deep); display: block; font-size: 12.5px; margin-bottom: 2px; }
+.fv-chart { background: #F8FBFF; border: 1px solid #E4EFFB; border-radius: 14px; padding: 12px; }
+.fv-chart svg { width: 100%; height: auto; }
+.fv-legend { display: flex; gap: 14px; margin-top: 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
+.fv-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.fv-legend i { width: 16px; height: 3px; border-radius: 2px; display: inline-block; }
+
+.evidence { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ev { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 6px; }
+.ev-tag { align-self: flex-start; font-size: 11.5px; font-weight: 800; color: #1D4ED8; background: #DDEBFF; border-radius: 6px; padding: 2px 8px; }
+.ev h3 { font-size: 15px; font-weight: 800; line-height: 1.4; letter-spacing: -0.01em; }
+.ev-meta { font-size: 12px; color: var(--muted); }
+.ev p { font-size: 13px; color: var(--ink); line-height: 1.55; }
+.ev a { font-size: 12px; font-weight: 700; word-break: break-all; margin-top: auto; padding-top: 4px; }
+
+.cta-band {
+  margin: 24px 0 0; background: var(--blue); color: #fff; border-radius: 24px; padding: 34px 32px;
+  display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+}
+.cta-band h2 { color: #fff; font-size: clamp(23px, 2.6vw, 32px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+.cta-band p { margin-top: 6px; color: #EAF3FF; font-size: 15px; }
+.cta-band .btn { background: #fff; color: var(--blue-deep); }
+.cta-band .btn:hover { background: #EAF3FF; }
+
+.site-footer { border-top: 1px solid var(--line); background: #fff; padding: 22px 0 30px; margin-top: 48px; }
+.footer-inner { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+.footer-inner strong { color: var(--ink); font-weight: 800; }
+
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .hero { padding: 40px 0 36px; }
+  .feature { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .feature:nth-child(even) .feature-copy { order: 0; }
+  .evidence { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pv-chip-a { left: 0; top: 24px; }
+  .pv-chip-b { right: 0; bottom: 56px; }
+}
+@media (max-width: 600px) {
+  .shell { padding: 0 16px; }
+  .brand strong { font-size: 15.5px; }
+  .hero h1 { font-size: 31px; }
+  .hero-lead { font-size: 16px; }
+  .hero-actions .btn { width: 100%; }
+  .hero-facts { gap: 6px 12px; font-size: 12.5px; }
+  .section { padding: 40px 0; }
+  .feature { padding: 20px 0; }
+  .feature-visual { padding: 14px; }
+  .fv-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .evidence { grid-template-columns: minmax(0, 1fr); }
+  .cta-band { padding: 24px 20px; }
+  .cta-band .btn { width: 100%; }
+  .pv-chip { display: none; }
+  .pv-phone { width: 100%; max-width: 340px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="./index.html" aria-label="헬스케어 AI 서비스">
+      <svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><defs><linearGradient id="ibg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38BDF8"/><stop offset="1" stop-color="#2563EB"/></linearGradient></defs><rect width="36" height="36" rx="11" fill="url(#ibg)"/><path d="M18 26.2c-.7 0-1.4-.3-1.9-.8l-5.6-5.5c-2.1-2-2.3-5.5-.3-7.7 2.1-2.2 5.8-2.1 7.6.1 1.8-2.2 5.5-2.3 7.6-.1 2 2.2 1.8 5.7-.3 7.7l-5.6 5.5c-.5.5-1.2.8-1.9.8Z" fill="#fff"/><path d="M11.5 18h3l1.4-3.2 2.2 6.4 1.6-3.2h3" stroke="#2563EB" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      <strong>헬스케어 AI 서비스</strong>
+    </a>
+    <a class="btn btn-primary btn-sm" href="./index.html">앱 시작하기</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="shell hero-grid">
+      <div>
+        <h1>오늘의 건강을 한눈에,<br><em>AI 건강 코칭</em>까지.</h1>
+        <p class="hero-lead">오늘의 건강 데이터를 하나의 대시보드에서 기록하고, 공개된 공식과 6편의 DOI 검증 논문을 근거로 맞춤 코칭과 주간 리포트를 받아 보세요. 가입도, 서버도 필요 없습니다.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="./index.html">무료로 시작하기</a>
+          <a class="btn btn-secondary" href="#features">기능 살펴보기</a>
+        </div>
+        <p class="hero-facts">
+          <span><i></i>4개 탭 올인원</span>
+          <span><i></i>한국 음식 프리셋 32종</span>
+          <span><i></i>기록은 브라우저에만 저장</span>
+          <span><i></i>PC·모바일 PWA·오프라인</span>
+        </p>
+      </div>
+
+      <div class="pv-stage" aria-hidden="true">
+        <div class="pv-chip pv-chip-a">7,000보 현실 목표<small>Ding et al., 2025 · 사망 위험 47%↓</small></div>
+        <div class="pv-chip pv-chip-b">일일 권장 <b>1,800 kcal</b><small>탄 40 · 단 30 · 지 30</small></div>
+        <div class="pv-phone">
+          <div class="pv-screen">
+            <div class="pv-top"><span class="pv-title">오늘의 활동</span><span class="pv-date">12월 29일</span></div>
+            <div class="pv-ring-wrap">
+              <svg viewBox="0 0 200 200">
+                <defs><linearGradient id="pvr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0EA5E9"/><stop offset="1" stop-color="#2563EB"/></linearGradient></defs>
+                <circle cx="100" cy="100" r="80" fill="none" stroke="#E4EFFB" stroke-width="16"/>
+                <circle cx="100" cy="100" r="80" fill="none" stroke="url(#pvr)" stroke-width="16" stroke-linecap="round" stroke-dasharray="376.8 502.65" transform="rotate(-90 100 100)"/>
+                <g transform="rotate(252 100 100)"><line x1="100" y1="13" x2="100" y2="29" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
+              </svg>
+              <div class="pv-ring-center"><strong>7,524</strong><span>/ 10,000보</span><em>75%</em></div>
+            </div>
+            <span class="pv-badge">7,000보 현실 목표 달성</span>
+            <div class="pv-rows">
+              <div class="pv-row"><span>운동 시간</span><strong>45<small>분</small></strong></div>
+              <div class="pv-row"><span>소모 칼로리</span><strong>305<small>kcal</small></strong></div>
+              <div class="pv-row"><span>수면 시간</span><strong>7시간 30분</strong></div>
+              <div class="pv-row"><span>체중</span><strong>59.6<small>kg</small></strong></div>
+            </div>
+            <div class="pv-meal">
+              <svg viewBox="0 0 60 60">
+                <circle cx="30" cy="30" r="22" fill="none" stroke="#E6F0FB" stroke-width="9"/>
+                <circle cx="30" cy="30" r="22" fill="none" stroke="#2563EB" stroke-width="9" pathLength="100" transform="rotate(-90 30 30)" stroke-dasharray="38 62" stroke-dashoffset="0"/>
+                <circle cx="30" cy="30" r="22" fill="none" stroke="#0EA5E9" stroke-width="9" pathLength="100" transform="rotate(-90 30 30)" stroke-dasharray="26 74" stroke-dashoffset="-38"/>
+                <circle cx="30" cy="30" r="22" fill="none" stroke="#F59E0B" stroke-width="9" pathLength="100" transform="rotate(-90 30 30)" stroke-dasharray="36 64" stroke-dashoffset="-64"/>
+              </svg>
+              <div class="pv-meal-list">
+                <b>오늘의 식단 · 1,600 / 1,800 kcal</b>
+                <span>아침 450 · 점심 550 · 저녁 600</span>
+                <span>단백질 31g 부족 · 지방 112%</span>
+              </div>
+            </div>
+            <div class="pv-nav">
+              <span class="on"><i></i>오늘</span><span><i></i>식단</span><span><i></i>활동</span><span><i></i>리포트</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="shell">
+      <div class="section-head">
+        <h2>네 개의 화면으로 오늘의 건강을 끝까지 관리합니다.</h2>
+        <p>기록·계산·코칭·리포트가 서로 이어져, 하나만 고쳐도 모든 수치가 바로 다시 계산됩니다.</p>
+      </div>
+
+      <div class="feature">
+        <div class="feature-copy">
+          <p class="feature-kicker">오늘의 대시보드</p>
+          <h3>걸음 수 링 게이지와 오늘의 코칭을 첫 화면에</h3>
+          <p>7,524 / 10,000보를 링 게이지로 보여 주고, 7,000보 현실 목표를 눈금과 배지로 표시합니다. 운동 시간·소모 칼로리·수분·수면·체중·에너지 균형 카드마다 바로 수정 버튼이 있습니다.</p>
+          <ul>
+            <li>물 +250ml 원클릭 기록, −250ml 되돌리기</li>
+            <li>걸음·수면·체중·운동을 팝업에서 즉시 수정</li>
+            <li>오늘 기록을 종합한 AI 코칭 배너 자동 생성</li>
+          </ul>
+        </div>
+        <div class="feature-visual" aria-hidden="true">
+          <p class="fv-title">AI 오늘의 건강 코칭</p>
+          <div class="fv-banner"><strong>오늘의 코칭 예시</strong>오늘 7,524보 — 7,000보 현실 목표를 넘었어요. 물은 750ml 남았어요. 남은 200kcal 안에서 단백질 31g을 닭가슴살·두부·계란으로 채워 보세요.</div>
+          <div class="fv-stats" style="margin-top:12px;">
+            <div class="fv-stat"><span>걸음</span><strong>7,524</strong><small> / 10,000보</small></div>
+            <div class="fv-stat"><span>운동</span><strong>45</strong><small>분</small></div>
+            <div class="fv-stat"><span>수분</span><strong>750</strong><small>ml</small></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-copy">
+          <p class="feature-kicker">식단 &amp; 탄단지 AI</p>
+          <h3>BMR·TDEE 계산기와 실시간 탄단지 도넛 차트</h3>
+          <p>성별·나이·키·체중·활동량·목표를 넣으면 Mifflin-St Jeor 공식으로 기초대사량과 일일 권장 칼로리, 목표 탄수화물·단백질·지방을 계산합니다. 자주 먹는 한국 음식 32종 프리셋으로 식단을 추가하면 도넛 차트와 부족 영양소 코칭이 바로 갱신됩니다.</p>
+          <ul>
+            <li>목표별 감량 −15% · 유지 · 증량 +15%</li>
+            <li>탄단지 비율 3종(균형 40/30/30·고단백·저탄고지)</li>
+            <li>ENHANCE 에너지 밸런스: BMR + NEAT + EAT + TEF 10%</li>
+          </ul>
+        </div>
+        <div class="feature-visual" aria-hidden="true">
+          <p class="fv-title">탄수화물 · 단백질 · 지방 비율</p>
+          <div class="fv-bars">
+            <svg viewBox="0 0 520 132" role="img" aria-label="탄수화물 145g 37%, 단백질 104g 27%, 지방 67g 37% 목표 대비 막대" style="width:100%;height:auto">
+              <g font-size="13" font-weight="700" fill="#0F1B2D">
+                <text x="0" y="14">탄수화물</text><text x="520" y="14" text-anchor="end" fill="#51647C">145g · 37% / 목표 180g</text>
+                <rect x="0" y="22" width="520" height="8" rx="4" fill="#EDF3FA"/><rect x="0" y="22" width="421" height="8" rx="4" fill="#2563EB"/>
+                <text x="0" y="58">단백질</text><text x="520" y="58" text-anchor="end" fill="#51647C">104g · 27% / 목표 135g</text>
+                <rect x="0" y="66" width="520" height="8" rx="4" fill="#EDF3FA"/><rect x="0" y="66" width="400" height="8" rx="4" fill="#0EA5E9"/>
+                <text x="0" y="102">지방</text><text x="520" y="102" text-anchor="end" fill="#51647C">67g · 37% / 목표 60g</text>
+                <rect x="0" y="110" width="520" height="8" rx="4" fill="#EDF3FA"/><rect x="0" y="110" width="520" height="8" rx="4" fill="#F59E0B" opacity="0.55"/>
+              </g>
+            </svg>
+          </div>
+          <div class="fv-stats" style="margin-top:14px;">
+            <div class="fv-stat"><span>일일 권장</span><strong>1,800</strong><small> kcal</small></div>
+            <div class="fv-stat"><span>BMR</span><strong>1,306</strong><small> kcal</small></div>
+            <div class="fv-stat"><span>TDEE</span><strong>1,796</strong><small> kcal</small></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-copy">
+          <p class="feature-kicker">활동 · 수면 · 체중 기록</p>
+          <h3>MET 운동 칼로리와 7일 EMA 체중 추세선</h3>
+          <p>걷기·러닝·수영·자전거·근력·요가·등산 등 10종 운동의 MET 계수로 칼로리를 계산해 기록합니다. 수면은 취침·기상 시간만 넣으면 자동으로 계산되고, 체중 차트는 수분 변동에 흔들리지 않는 7일 EMA(지수이동평균) 추세선을 함께 그립니다.</p>
+          <ul>
+            <li>kcal = MET × 3.5 × 체중 ÷ 200 × 시간(분)</li>
+            <li>7일 수면 막대 차트와 7시간 최적 기준선</li>
+            <li>일별 체중 + 7일 EMA 추세선을 한 차트에</li>
+          </ul>
+        </div>
+        <div class="feature-visual" aria-hidden="true">
+          <p class="fv-title">최근 7일 체중 · EMA 추세선</p>
+          <div class="fv-chart">
+            <svg viewBox="0 0 520 180">
+              <line x1="40" y1="30" x2="500" y2="30" stroke="#E4EEFA"/>
+              <line x1="40" y1="90" x2="500" y2="90" stroke="#E4EEFA"/>
+              <line x1="40" y1="150" x2="500" y2="150" stroke="#E4EEFA"/>
+              <text x="32" y="34" text-anchor="end" font-size="11" fill="#6B7E96">60.2</text>
+              <text x="32" y="94" text-anchor="end" font-size="11" fill="#6B7E96">59.9</text>
+              <text x="32" y="154" text-anchor="end" font-size="11" fill="#6B7E96">59.6</text>
+              <polyline fill="none" stroke="#93C5FD" stroke-width="2" points="70,38 140,48 210,43 280,56 350,61 420,66 490,72"/>
+              <polyline fill="none" stroke="#2563EB" stroke-width="3.5" stroke-linecap="round" points="70,42 140,46 210,49 280,53 350,57 420,61 490,65"/>
+              <circle cx="490" cy="65" r="5" fill="#2563EB" stroke="#fff" stroke-width="2"/>
+              <circle cx="70" cy="38" r="3.5" fill="#60A5FA"/><circle cx="140" cy="48" r="3.5" fill="#60A5FA"/><circle cx="210" cy="43" r="3.5" fill="#60A5FA"/><circle cx="280" cy="56" r="3.5" fill="#60A5FA"/><circle cx="350" cy="61" r="3.5" fill="#60A5FA"/><circle cx="420" cy="66" r="3.5" fill="#60A5FA"/><circle cx="490" cy="72" r="3.5" fill="#60A5FA"/>
+              <text x="70" y="176" text-anchor="middle" font-size="11" fill="#6B7E96">수</text><text x="140" y="176" text-anchor="middle" font-size="11" fill="#6B7E96">목</text><text x="210" y="176" text-anchor="middle" font-size="11" fill="#6B7E96">금</text><text x="280" y="176" text-anchor="middle" font-size="11" fill="#6B7E96">토</text><text x="350" y="176" text-anchor="middle" font-size="11" fill="#6B7E96">일</text><text x="420" y="176" text-anchor="middle" font-size="11" fill="#6B7E96">월</text><text x="490" y="176" text-anchor="middle" font-size="11" fill="#6B7E96">오늘</text>
+            </svg>
+            <div class="fv-legend"><span><i style="background:#93C5FD;height:2px;"></i>일별 체중</span><span><i style="background:#2563EB;"></i>7일 EMA 추세선 (−0.35 kg)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="feature">
+        <div class="feature-copy">
+          <p class="feature-kicker">AI 건강 리포트</p>
+          <h3>건강 점수와 주간 리포트, JSON 백업까지</h3>
+          <p>최근 7일의 걸음·수면·운동·수분·칼로리 균형·체중 추세를 100점 만점 건강 점수로 종합하고, 잘한 점과 개선 포인트 3가지를 자동으로 정리합니다. 리포트 텍스트 복사, JSON 백업·복원, 인쇄까지 지원합니다.</p>
+          <ul>
+            <li>걸음 30 · 수면 20 · 운동 15 · 수분 10 · 칼로리 균형 15 · 체중 10점</li>
+            <li>7일 데이터 종합 주간 리포트 원클릭 복사</li>
+            <li>JSON 백업으로 다른 기기에서도 그대로 복원</li>
+          </ul>
+        </div>
+        <div class="feature-visual" aria-hidden="true">
+          <p class="fv-title">주간 요약 예시</p>
+          <div class="fv-stats">
+            <div class="fv-stat"><span>건강 점수</span><strong>98</strong><small> / 100 · 매우 좋음</small></div>
+            <div class="fv-stat"><span>평균 걸음</span><strong>7,183</strong><small>보</small></div>
+            <div class="fv-stat"><span>평균 수면</span><strong>7시간 6분</strong></div>
+            <div class="fv-stat"><span>주간 운동</span><strong>280</strong><small>분</small></div>
+            <div class="fv-stat"><span>평균 수분</span><strong>1,200</strong><small>ml</small></div>
+            <div class="fv-stat"><span>체중 EMA</span><strong>−0.35</strong><small>kg</small></div>
+          </div>
+          <div class="fv-banner" style="margin-top:12px;background:#FFF8EB;border-color:#F3DDB0;"><strong style="color:#92400E;">개선 포인트 예시</strong>수분 평균 1,200mL로 목표 1,500mL에 300mL 부족해요. 식사 전 물 500mL 한 잔이 12주에 약 2kg 추가 감량을 도왔어요 (Dennis et al., 2010).</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="evidence" style="padding-top:12px;">
+    <div class="shell">
+      <div class="section-head">
+        <h2>모든 목표 수치에는 DOI로 확인한 논문이 있습니다.</h2>
+        <p>수치와 코칭 문구는 아래 6편의 논문 결과를 따릅니다. 앱 안 「학술 근거」 탭에서도 같은 내용을 볼 수 있습니다.</p>
+      </div>
+      <div class="evidence">
+        <article class="ev">
+          <span class="ev-tag">걸음</span>
+          <h3>하루 7,000보면 사망 위험 47%↓</h3>
+          <p class="ev-meta">Ding et al. (2025) · The Lancet Public Health</p>
+          <p>57개 연구·35개 코호트 메타분석. 7,000보에서 모든 원인 사망 47%↓, 심혈관 질환 25%↓, 치매 38%↓, 우울 22%↓. 7,000보를 현실 목표로 표시합니다.</p>
+          <a href="https://doi.org/10.1016/s2468-2667(25)00164-1" target="_blank" rel="noopener noreferrer">DOI: 10.1016/s2468-2667(25)00164-1</a>
+        </article>
+        <article class="ev">
+          <span class="ev-tag">걸음</span>
+          <h3>나이별 권장 걸음 구간</h3>
+          <p class="ev-meta">Paluch et al. (2022) · The Lancet Public Health</p>
+          <p>15개 국제 코호트, 47,471명 분석. 60세 미만 8,000~10,000보, 60세 이상 6,000~8,000보에서 사망 위험이 감소하다 완만해집니다.</p>
+          <a href="https://doi.org/10.1016/s2468-2667(21)00302-9" target="_blank" rel="noopener noreferrer">DOI: 10.1016/s2468-2667(21)00302-9</a>
+        </article>
+        <article class="ev">
+          <span class="ev-tag">에너지</span>
+          <h3>BMR 공식과 ENHANCE 에너지 밸런스</h3>
+          <p class="ev-meta">Mifflin &amp; St. Jeor (1990) · Am J Clin Nutr + Daw et al. (2026) · Int J Obesity</p>
+          <p>Mifflin-St Jeor의 BMR에 걸음(NEAT)·운동(EAT)·식사열(TEF 10%)을 더해 오늘 소비를 추정하고, 7일 EMA 체중 추세로 보정합니다.</p>
+          <a href="https://doi.org/10.1093/ajcn/51.2.241" target="_blank" rel="noopener noreferrer">DOI: 10.1093/ajcn/51.2.241</a>
+          <a href="https://doi.org/10.1038/s41366-026-02100-8" target="_blank" rel="noopener noreferrer">DOI: 10.1038/s41366-026-02100-8</a>
+        </article>
+        <article class="ev">
+          <span class="ev-tag">AI 코칭</span>
+          <h3>수치는 공식으로 결정적으로, ±5% 검증</h3>
+          <p class="ev-meta">Lopes &amp; Bhavnagri (2026) · IJRASET</p>
+          <p>AI Fitness OS는 모든 목표를 공개된 공식으로 계산해 AI에 구속 조건으로 전달하고 식단안을 ±5% 허용오차로 재검증했습니다(1,000/1,000 통과).</p>
+          <a href="https://doi.org/10.22214/ijraset.2026.85100" target="_blank" rel="noopener noreferrer">DOI: 10.22214/ijraset.2026.85100</a>
+        </article>
+        <article class="ev">
+          <span class="ev-tag">수면</span>
+          <h3>수면은 하루 7시간에서 위험이 가장 낮음</h3>
+          <p class="ev-meta">Yin et al. (2017) · J Am Heart Assoc</p>
+          <p>57개 연구 메타분석. 7시간 미만은 1시간 짧을 때마다 사망 위험 6%↑, 초과는 1시간 길 때마다 13%↑인 U자형 관계입니다.</p>
+          <a href="https://doi.org/10.1161/jaha.117.005947" target="_blank" rel="noopener noreferrer">DOI: 10.1161/jaha.117.005947</a>
+        </article>
+        <article class="ev">
+          <span class="ev-tag">수분</span>
+          <h3>식사 전 물 500mL, 12주에 약 2kg 더 감량</h3>
+          <p class="ev-meta">Dennis et al. (2010) · Obesity</p>
+          <p>12주 무작위 대조시험. 저칼로리 식단에 식사 전 물 500mL를 더한 군이 식단 단독군보다 체중 감량이 약 2kg 더 많았습니다(44%↑).</p>
+          <a href="https://doi.org/10.1038/oby.2009.235" target="_blank" rel="noopener noreferrer">DOI: 10.1038/oby.2009.235</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:8px;">
+    <div class="shell">
+      <div class="cta-band">
+        <div>
+          <h2>오늘 걸음부터 기록해 보세요.</h2>
+          <p>가입 없이, 무료로, 브라우저에서 바로 시작합니다. 기록은 이 기기 밖으로 나가지 않습니다.</p>
+        </div>
+        <a class="btn" href="./index.html">헬스케어 AI 시작하기</a>
+      </div>
+      <p style="margin-top:14px;font-size:12.5px;color:var(--muted);line-height:1.6;">안내: 이 앱은 의료 진단·치료가 아닌 일상 건강 관리 참고용입니다. 질병이 있거나 약을 복용 중이라면 식단·운동·수분 섭취를 바꾸기 전에 의사와 상담하세요.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <strong>헬스케어 AI 서비스 · HealthCare AI</strong>
+    <span>가입·서버·추적 없음 · 기록은 이 브라우저에만 저장 · PWA 오프라인 지원</span>
+  </div>
+</footer>
+
+</body>
+</html>
