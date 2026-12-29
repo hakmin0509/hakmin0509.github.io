@@ -49,6 +49,18 @@ LD_LIBRARY_PATH=/workspace/scratch/libs/usr/lib/x86_64-linux-gnu python3 verify.
 LD_LIBRARY_PATH=/workspace/scratch/libs/usr/lib/x86_64-linux-gnu python3 verify.py live mobile
 ```
 
+## 검증 결과 (2026-12-30, Playwright + SwiftShader WebGL)
+
+| 대상 | 결과 |
+| --- | --- |
+| 로컬 (데스크톱 1280×800) | 62/62 통과 |
+| 로컬 (모바일 390×844, DPR 2) | 57/57 통과 |
+| 라이브 (데스크톱 1280×800) | 70/70 통과 |
+| 라이브 (모바일 390×844, DPR 2) | 54/54 통과 |
+
+모든 실행에서 콘솔 에러·페이지 에러·요청 실패 0건. 스크린샷은 `/workspace/age-wonders-3d-screenshots/`,
+결과 JSON·로그는 `/workspace/age-wonders-3d-tests/` 에 저장됩니다.
+
 검증 항목: 엔진 5파일 동일성(sha256), 설정 화면, 3D 씬(Three r160·렌더 콜·삼각형·캔버스 픽셀 색상 다양성),
 HUD/레이아웃(가로 넘침 0·겹침 없음), 카드 시트, UI 건설(3D 타일 +1), 불가사의 단계 3D 솟아오름,
 코인 3D 비행, 배속/효과음, 시점 프리셋 3종·드래그·휠, Raycaster 좌석 클릭, 새로고침 이어하기(3D 재구성),
