@@ -20,6 +20,8 @@
   let selectedSize = '10L';
   let selectedFill = '70~80%';
   let photoData = '';
+  let camStream = null;
+  let radarTimer = null;
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
@@ -70,18 +72,58 @@
     const ctx = c.getContext('2d');
     ctx.drawImage(imgEl, 0, 0, 64, 64);
     const data = ctx.getImageData(0, 0, 64, 64).data;
-    let yellowScore = 0, bright = 0;
+    let yellowScore = 0, bright = 0, darkArea = 0;
     for (let i = 0; i < data.length; i += 4) {
       const r = data[i], g = data[i + 1], b = data[i + 2];
-      bright += (r + g + b) / 3;
+      const l = (r + g + b) / 3;
+      bright += l;
+      if (l < 95) darkArea++;
       if (r > 150 && g > 130 && b < 110) yellowScore++;
     }
     const avgBright = bright / (64 * 64);
-    const recSize = yellowScore > 320 ? '음식물' : (avgBright > 140 ? '20L' : '10L');
-    const recFill = avgBright > 110 ? '70~80%' : '꽉 참';
+    const fillRatio = darkArea / (64 * 64);
+    const recSize = yellowScore > 320 ? '음식물' : (avgBright > 165 ? '50L' : avgBright > 135 ? '20L' : '10L');
+    const recFill = fillRatio > 0.55 ? '꽉 참' : fillRatio > 0.25 ? '70~80%' : '절반 이하';
     selectSize(recSize);
     selectFill(recFill);
-    document.getElementById('aiScanResult').textContent = `🤖 AI 스캔 추천: ${recSize} · 채움 ${recFill} (다르면 아래에서 눌러 바꾸세요)`;
+    document.getElementById('aiScanResult').textContent = `🤖 AI 스캔 판별: ${recSize} · 채움 ${recFill} (다르면 아래에서 수정)`;
+    return { recSize, recFill };
+  }
+
+  function stopRadarCam() {
+    if (radarTimer) { clearInterval(radarTimer); radarTimer = null; }
+    if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
+    document.getElementById('radarStage').classList.add('is-hidden');
+    document.getElementById('snapScanBtn').classList.add('is-hidden');
+    document.getElementById('toggleCamBtn').textContent = '카메라 켜기';
+  }
+
+  async function startRadarCam() {
+    if (camStream) { stopRadarCam(); return; }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      showToast('이 브라우저에서는 아래 파일 업로드로 촬영해 주세요.');
+      return;
+    }
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+      const video = document.getElementById('radarVideo');
+      video.srcObject = camStream;
+      document.getElementById('radarStage').classList.remove('is-hidden');
+      document.getElementById('snapScanBtn').classList.remove('is-hidden');
+      document.getElementById('toggleCamBtn').textContent = '카메라 끄기';
+
+      const probe = document.createElement('canvas');
+      probe.width = 64; probe.height = 64;
+      const pctx = probe.getContext('2d');
+      radarTimer = setInterval(() => {
+        if (video.readyState < 2) return;
+        pctx.drawImage(video, 0, 0, 64, 64);
+        const { recSize, recFill } = analyzeBagImage(probe);
+        document.getElementById('radarHud').textContent = `📡 레이더 실시간 판별: ${recSize} · 채움 ${recFill}`;
+      }, 600);
+    } catch {
+      showToast('카메라 권한이 거부되었습니다. 아래 파일 업로드로 찍어주세요.');
+    }
   }
 
   function selectSize(val) {
@@ -158,6 +200,23 @@
     save();
     renderScheduleBanner();
     showToast('우리 동네 배출 알림을 저장했습니다!');
+  });
+
+  document.getElementById('toggleCamBtn').addEventListener('click', startRadarCam);
+  document.getElementById('snapScanBtn').addEventListener('click', () => {
+    const video = document.getElementById('radarVideo');
+    if (!video || video.readyState < 2) return;
+    const snap = document.createElement('canvas');
+    snap.width = video.videoWidth || 640;
+    snap.height = video.videoHeight || 480;
+    snap.getContext('2d').drawImage(video, 0, 0, snap.width, snap.height);
+    photoData = snap.toDataURL('image/jpeg', 0.85);
+    const img = document.getElementById('photoPreview');
+    img.src = photoData;
+    document.getElementById('photoPreviewWrap').classList.remove('is-hidden');
+    analyzeBagImage(snap);
+    stopRadarCam();
+    showToast('레이더 스캔 촬영 확정! 아래 저장을 누르세요.');
   });
 
   document.getElementById('recPhoto').addEventListener('change', (e) => {
