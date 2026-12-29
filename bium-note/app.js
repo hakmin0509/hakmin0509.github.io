@@ -1,6 +1,6 @@
 (() => {
   const KEY = 'bium_note_v2';
-  const LITERS = { '5L': 5, '10L': 10, '20L': 20, '50L': 50, '음식물': 3 };
+  const LITERS = { '5L': 5, '10L': 10, '20L': 20, '50L': 50, '75L': 75, '음식물': 3 };
   const FILL_MULT = { '절반 이하': 0.5, '70~80%': 0.75, '꽉 참': 1.0 };
 
   function load() {
