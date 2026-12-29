@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>스윙체크 — 3초 골프 스윙 진단 | 헤드업·스웨이·척추각·템포</title>
+<meta name="description" content="골프 스윙 영상 한 편으로 헤드업·스웨이·척추각·템포를 3초 만에 확인하고 어제와 오늘 스윙을 나란히 비교하세요. 영상은 폰 밖으로 나가지 않습니다. 무료, 서버 없음, 설치 없음.">
+<meta name="theme-color" content="#14532D">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<header class="app-header">
+  <a class="brand" href="./index.html" aria-label="스윙체크 홈">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M6 21V3.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M6 4.6l10.8 3.7L6 12.4z" fill="#86EFAC"/><circle cx="17" cy="18.4" r="2" fill="#fff"/></svg>
+    </span>
+    <span class="brand-name">스윙체크</span>
+  </a>
+  <span class="priv-chip" title="스윙 영상과 기준점은 이 브라우저 안에서만 처리·저장됩니다.">🔒 영상은 기기 안에서만</span>
+  <a class="intro-link" href="intro.html">소개</a>
+</header>
+
+<main id="main">
+
+  <!-- ============ 분석 탭 ============ -->
+  <section class="tab active" id="tab-analyze" data-tab="analyze" aria-label="스윙 분석">
+
+    <div class="card source-card">
+      <div class="source-row">
+        <button class="btn btn-primary" id="btn-demo" type="button">데모로 체험</button>
+        <button class="btn btn-secondary" id="btn-upload" type="button">영상 불러오기</button>
+      </div>
+      <p class="source-hint" id="source-hint">영상 없이도 내장 데모 스윙으로 모든 기능을 바로 확인할 수 있어요. 내 영상은 기기 밖으로 전송되지 않습니다.</p>
+      <div class="demo-pick" id="demo-pick" hidden>
+        <span class="demo-pick-label">데모 선택</span>
+        <button class="seg-btn" data-demo="before" type="button">이전 스윙</button>
+        <button class="seg-btn" data-demo="after" type="button">교정 후 스윙</button>
+      </div>
+    </div>
+
+    <div class="card stage-card">
+      <div class="stage" id="stage-wrap">
+        <canvas id="stage-canvas" width="540" height="720" aria-label="스윙 분석 캔버스"></canvas>
+        <div class="stage-badges">
+          <span class="sbadge sbadge-demo" id="badge-mode" hidden>DEMO · 데모</span>
+          <span class="sbadge sbadge-phase" id="badge-phase" hidden></span>
+        </div>
+        <div class="stage-empty" id="stage-empty">
+          <div class="empty-mark" aria-hidden="true">⛳</div>
+          <p>스윙 영상을 고르거나<br>데모 스윙으로 바로 시작해 보세요.</p>
+        </div>
+        <div class="stage-loading" id="stage-loading" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="loading-text">분석 중…</span>
+        </div>
+      </div>
+
+      <div class="stage-tools">
+        <button class="chip-toggle on" id="tg-skeleton" type="button" aria-pressed="true">골격선</button>
+        <button class="chip-toggle on" id="tg-baseline" type="button" aria-pressed="true">기준선</button>
+        <button class="chip-toggle" id="tg-manual" type="button" aria-pressed="false">수동 기준점</button>
+      </div>
+      <div class="legend" id="legend">
+        <span><i class="lg lg-sway"></i>스웨이 기준선</span>
+        <span><i class="lg lg-head"></i>머리 높이선</span>
+        <span><i class="lg lg-spine"></i>척추 각도선</span>
+      </div>
+    </div>
+
+    <div class="metric-grid" id="metric-grid">
+      <article class="metric-card" id="m-headup">
+        <header><span class="m-label">헤드업</span><span class="badge na" data-badge>—</span></header>
+        <div class="m-value" data-value>—</div>
+        <div class="m-sub" data-sub>어드레스 대비 머리 높이 변화</div>
+      </article>
+      <article class="metric-card" id="m-sway">
+        <header><span class="m-label">스웨이</span><span class="badge na" data-badge>—</span></header>
+        <div class="m-value" data-value>—</div>
+        <div class="m-sub" data-sub>백스윙 탑 골반 좌우 이동</div>
+      </article>
+      <article class="metric-card" id="m-spine">
+        <header><span class="m-label">척추 각도</span><span class="badge na" data-badge>—</span></header>
+        <div class="m-value" data-value>—</div>
+        <div class="m-sub" data-sub>어드레스 → 임팩트 기울기 변화</div>
+      </article>
+      <article class="metric-card" id="m-tempo">
+        <header><span class="m-label">스윙 템포</span><span class="badge na" data-badge>—</span></header>
+        <div class="m-value" data-value>—</div>
+        <div class="m-sub" data-sub>백스윙 : 다운스윙 시간 비</div>
+      </article>
+    </div>
+    <div class="proxy-line" id="proxy-line" hidden></div>
+
+    <div class="card control-card">
+      <div class="frame-row">
+        <span class="frame-label" id="frame-readout">프레임 — / —</span>
+        <span class="engine-status" id="engine-status">대기</span>
+      </div>
+      <input type="range" id="frame-slider" min="0" max="47" value="0" step="1" aria-label="프레임 이동" disabled>
+      <p class="hint-line">슬라이더로 프레임을 맞춘 뒤 아래 단계 버튼을 누르면 그 지점으로 지정됩니다.</p>
+      <div class="phase-grid" id="phase-grid">
+        <button class="phase-chip" data-phase="address" type="button"><b>어드레스</b><span data-time>—</span></button>
+        <button class="phase-chip" data-phase="top" type="button"><b>백스윙 탑</b><span data-time>—</span></button>
+        <button class="phase-chip" data-phase="impact" type="button"><b>임팩트</b><span data-time>—</span></button>
+        <button class="phase-chip" data-phase="finish" type="button"><b>피니시</b><span data-time>—</span></button>
+      </div>
+      <div class="manual-panel" id="manual-panel" hidden>
+        <p class="manual-tip"><b>수동 기준점 모드.</b> <span id="manual-phase-label">어드레스</span> 프레임 위의 점 3개를 몸에 맞게 드래그하세요. 단계 버튼을 누르면 그 단계의 기준점을 편집합니다.</p>
+        <div class="manual-legend">
+          <span><i class="dot dot-head"></i>머리</span>
+          <span><i class="dot dot-shoulder"></i>어깨 중심</span>
+          <span><i class="dot dot-hip"></i>골반 중심</span>
+        </div>
+      </div>
+      <div class="golfdb-line" id="golfdb-line" hidden></div>
+    </div>
+
+    <div class="actions-row">
+      <button class="btn btn-primary" id="btn-sharecard" type="button" disabled>진단 카드 만들기</button>
+      <button class="btn btn-secondary" id="btn-save" type="button" disabled>스윙 저장</button>
+    </div>
+    <p class="disclaimer-line">2D 스마트폰 <b>참고 지표</b>입니다. 프로 3D 장비(트랙맨 등)의 측정값이 아닙니다. · <a href="intro.html#evidence">계산 근거 보기</a></p>
+  </section>
+
+  <!-- ============ 비교 탭 ============ -->
+  <section class="tab" id="tab-compare" data-tab="compare" aria-label="전후 비교" hidden>
+    <div class="card compare-head-card">
+      <div class="slot-row">
+        <label class="slot"><span class="slot-tag tag-a">A</span>
+          <select id="sel-a" aria-label="이전 스윙 선택"></select>
+        </label>
+        <label class="slot"><span class="slot-tag tag-b">B</span>
+          <select id="sel-b" aria-label="비교할 스윙 선택"></select>
+        </label>
+      </div>
+      <p class="hint-line">A(이전)와 B(교정 후)를 같은 박자로 맞춰 나란히 비교합니다. 기록 탭에 저장한 내 스윙도 고를 수 있어요.</p>
+    </div>
+
+    <div class="compare-grid">
+      <figure class="cmp-fig">
+        <figcaption><span class="slot-tag tag-a">A</span><span class="cmp-name" id="cmp-a-name">이전 스윙 (데모)</span></figcaption>
+        <canvas id="cmp-a" width="300" height="400" aria-label="이전 스윙 비교 캔버스"></canvas>
+        <div class="cmp-mini" id="cmp-a-stats"></div>
+      </figure>
+      <figure class="cmp-fig">
+        <figcaption><span class="slot-tag tag-b">B</span><span class="cmp-name" id="cmp-b-name">교정 후 스윙 (데모)</span></figcaption>
+        <canvas id="cmp-b" width="300" height="400" aria-label="교정 후 스윙 비교 캔버스"></canvas>
+        <div class="cmp-mini" id="cmp-b-stats"></div>
+      </figure>
+    </div>
+
+    <div class="card cmp-controls">
+      <div class="cmp-slide-row">
+        <button class="play-btn" id="cmp-play" type="button" aria-pressed="false">▶ 재생</button>
+        <input type="range" id="cmp-slider" min="0" max="100" value="62" step="1" aria-label="비교 프레임 이동">
+        <span class="cmp-phase" id="cmp-phase">임팩트</span>
+      </div>
+    </div>
+
+    <div class="card delta-card">
+      <h3 class="card-title">전후 증감 <span class="card-sub">B − A · 음수(−)면 좋아짐</span></h3>
+      <div class="delta-list">
+        <div class="delta-row" id="d-headup"><span class="d-name">헤드업</span><span class="d-vals" data-vals>—</span><span class="badge na" data-delta>—</span></div>
+        <div class="delta-row" id="d-sway"><span class="d-name">스웨이</span><span class="d-vals" data-vals>—</span><span class="badge na" data-delta>—</span></div>
+        <div class="delta-row" id="d-spine"><span class="d-name">척추 각도</span><span class="d-vals" data-vals>—</span><span class="badge na" data-delta>—</span></div>
+        <div class="delta-row" id="d-tempo"><span class="d-name">템포</span><span class="d-vals" data-vals>—</span><span class="badge na" data-delta>—</span></div>
+      </div>
+    </div>
+    <p class="disclaimer-line">Δ 배지가 초록이면 B가 A보다 좋아졌다는 뜻입니다. 판정 기준과 논문 근거는 <a href="#" data-goto-tab="settings">설정·근거</a>에서 확인하세요.</p>
+  </section>
+
+  <!-- ============ 기록 탭 ============ -->
+  <section class="tab" id="tab-records" data-tab="records" aria-label="연습 기록" hidden>
+    <div class="card rec-head">
+      <div>
+        <div class="rec-count"><b id="rec-count">0</b>개의 스윙 저장됨</div>
+        <div class="rec-note">이 기기(브라우저)에만 저장됩니다. 서버로 보내지 않아요.</div>
+      </div>
+      <button class="btn-mini danger" id="btn-clear-all" type="button">전체 삭제</button>
+    </div>
+    <div id="rec-list" class="rec-list"></div>
+    <div class="empty-state card" id="rec-empty">
+      <div class="empty-mark" aria-hidden="true">🏌️</div>
+      <p class="empty-title">아직 저장된 스윙이 없어요</p>
+      <p class="empty-sub">분석 탭에서 데모 스윙을 체험하거나 내 영상을 불러와<br>‘스윙 저장’을 누르면 여기에 쌓입니다.</p>
+      <button class="btn btn-primary btn-inline" id="btn-empty-demo" type="button">데모 스윙 체험하기</button>
+    </div>
+  </section>
+
+  <!-- ============ 설정·근거 탭 ============ -->
+  <section class="tab" id="tab-settings" data-tab="settings" aria-label="설정 및 근거" hidden>
+
+    <div class="card">
+      <h3 class="card-title">내 스윙 데이터</h3>
+      <div class="set-row">
+        <div><div class="set-name">저장된 스윙</div><div class="set-desc">브라우저 localStorage · 기기 밖 전송 없음</div></div>
+        <div class="set-right"><b id="set-rec-count">0</b>개</div>
+      </div>
+      <div class="set-row">
+        <div><div class="set-name">스윙 영상</div><div class="set-desc">업로드한 영상 원본은 저장하지 않습니다(분석 후 메모리 해제). 스냅샷만 기록에 남아요.</div></div>
+        <a class="btn-mini" href="intro.html">소개 페이지</a>
+      </div>
+      <div class="set-row">
+        <div><div class="set-name">전체 데이터 삭제</div><div class="set-desc">저장된 기록과 설정을 모두 지웁니다.</div></div>
+        <button class="btn-mini danger" id="btn-settings-clear" type="button">삭제</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">표시 설정</h3>
+      <div class="set-row">
+        <div><div class="set-name">골격선 표시</div><div class="set-desc">머리·어깨·팔꿈치·손목·골반·무릎·발목 연결선</div></div>
+        <button class="switch on" id="sw-skeleton" type="button" role="switch" aria-checked="true" aria-label="골격선 표시"></button>
+      </div>
+      <div class="set-row">
+        <div><div class="set-name">기준선 표시</div><div class="set-desc">스웨이 기준선 · 머리 높이선 · 척추 각도선</div></div>
+        <button class="switch on" id="sw-baseline" type="button" role="switch" aria-checked="true" aria-label="기준선 표시"></button>
+      </div>
+      <div class="set-row">
+        <div><div class="set-name">진단 카드 워터마크</div><div class="set-desc">카드 하단에 ‘스윙체크’ 워터마크 표시</div></div>
+        <button class="switch on" id="sw-watermark" type="button" role="switch" aria-checked="true" aria-label="워터마크 표시"></button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">지표 계산 원리 <span class="card-sub">모두 투명한 계산식 · 2D 참고 지표</span></h3>
+      <div class="metric-detail">
+        <div class="md-head"><b>1. 헤드업</b><span class="md-rule">양호 ≤ 4% · 주의 ≤ 8% · 개선 &gt; 8%</span></div>
+        <div class="formula">헤드업(%) = (어드레스 머리 y − 단계 머리 y) ÷ 어드레스 몸통 길이(어깨중심~골반중심) × 100<br>탑·임팩트 중 변화가 큰 값. +면 머리 상승, −면 하강.</div>
+        <p class="evidence">근거: Byrne &amp; Kenny (2008) 상급자 수직 머리 이동 19.7mm vs 고핸디 117.8mm(몸통 50cm 환산 시 약 3.9% vs 23.6%) → 4%를 ‘양호’ 상한으로 설정. 손지훈·구도훈 (2022) 비선수는 백스윙부터 머리 위치가 높아지는 패턴. ※ mm→% 환산은 본 앱의 추정치입니다.</p>
+      </div>
+      <div class="metric-detail">
+        <div class="md-head"><b>2. 스웨이</b><span class="md-rule">양호 ≤ 5% · 주의 ≤ 10% · 개선 &gt; 10%</span></div>
+        <div class="formula">스웨이(%) = (백스윙 탑 골반중심 x − 어드레스 골반중심 x) ÷ 어드레스 몸통 길이 × 100<br>방향은 화면 기준(좌/우). 임팩트 이동은 참고값으로만 표시하고 판정에 넣지 않습니다(정상적인 체중 이동).</div>
+        <p class="evidence">근거: 소재무 등 (2010) 백스윙 국면 골반 스웨이 약 2~3.3cm(몸통 50cm 환산 4~6.6%), 교정 후 탑 스웨이 2.00→0.23cm. 김창욱 (2009) 비숙련자일수록 백스윙 톱 체중이동이 과다(65.36% vs 62.63%) → 스웨이로 해석.</p>
+      </div>
+      <div class="metric-detail">
+        <div class="md-head"><b>3. 척추 각도</b><span class="md-rule">양호 ≤ 4° · 주의 ≤ 8° · 개선 &gt; 8°</span></div>
+        <div class="formula">척추 기울기 θ = atan2(어깨중심 x − 골반중심 x, 골반중심 y − 어깨중심 y) [°]<br>척추 각도 변화 = |θ(임팩트) − θ(어드레스)|. 수직선 기준 기울기의 변화량.</div>
+        <p class="evidence">근거: 조창호 등 (2004) KPGA 프로의 어드레스·임팩트 척추각 비교(아마추어는 임팩트에서 몸이 들려 불안정), 소재무 등 (2010) Early Extension 교정(임팩트 골반 전후 이동 −1.74cm). 2D 각도 추정 오차가 측면 3.8°·정면 6.2°(Zhai &amp; Park 2025)이므로 임계값을 그보다 크게 잡았습니다. 문헌에 2D 컷오프 합의는 없어 ‘참고 기준’입니다.</p>
+      </div>
+      <div class="metric-detail">
+        <div class="md-head"><b>4. 스윙 템포</b><span class="md-rule">양호 2.5~3.5 : 1 · 주의 2.0~4.5 : 1</span></div>
+        <div class="formula">템포 = (백스윙 탑 시각 − 어드레스 시각) : (임팩트 시각 − 백스윙 탑 시각)</div>
+        <p class="evidence">근거: Grober &amp; Cholewicki (2006) 프로 Tb/Td 2.5~3.5(평균 ~3.0), Grober (2010) 프로 평균 731±21ms : 258±8ms = 2.8:1, 안철진 등 (2005) KPGA 프로 백스윙 0.92~0.97초 : 다운스윙 0.28~0.32초 ≈ 3:1, Byrne &amp; Kenny (2008) 상급자 백스윙 시간 비중 75%(≈3:1).<br>※ 템포는 <b>실시간 1배속 영상</b>에서만 의미가 있습니다. 슬로모션이거나 탑에서 멈추는 영상은 비율이 실제와 달라집니다.</p>
+      </div>
+      <div class="metric-detail">
+        <div class="md-head"><b>보조: 어깨선 회전 근사</b><span class="md-rule">판정 제외 · 참고값</span></div>
+        <div class="formula">어깨선 수축률(%) = (1 − 탑 어깨선 길이 ÷ 어드레스 어깨선 길이) × 100<br>카메라 정면 촬영에서 몸통 회전을 2D로 근사한 값. X-factor(어깨 회전 − 골반 회전)는 2D 단일 카메라로 신뢰성 있게 측정할 수 없어 점수에 넣지 않습니다.</div>
+        <p class="evidence">근거: Bourgain 등 (2022) X-factor 정의·방법론 비일관, 3D 모션캡처가 표준. 이경헌 등 (2015) 엘리트 17명에서 X-factor·X-factor Stretch와 비거리 유의 상관 없음. 장재관 (2005) X-factor 정의(어깨선 회전각 − 골반선 회전각).</p>
+      </div>
+      <div class="metric-detail">
+        <div class="md-head"><b>자동 단계 감지</b><span class="md-rule">GolfDB 8 이벤트 구조</span></div>
+        <div class="formula">GolfDB의 8단계(어드레스·토우업·미드 백스윙·백스윙 탑·미드 다운스윙·임팩트·미드 팔로우스루·피니시)를 기준으로 4개 핵심 단계를 먼저 정하고 중간 4단계를 자동 계산합니다.<br>초기 제안: 손목 y 궤적의 최고점 = 백스윙 탑, 손목이 어드레스 높이로 되돌아오는 지점 = 임팩트(GolfPosePro 휴리스틱). 슬라이더로 언제든 수정하세요.</div>
+      </div>
+    </div>
+
+    <div class="card warn-card">
+      <h3 class="card-title">한계 고지 <span class="card-sub">정직하게 안내합니다</span></h3>
+      <ul class="limit-list">
+        <li><b>프로 3D 장비가 아닙니다.</b> 스마트폰 2D 단일 카메라 영상에서 추정한 <b>참고 지표</b>입니다. 트랙맨·K-vest 같은 3D 장비의 측정값이 아닙니다.</li>
+        <li><b>2D 포즈 추정의 오차.</b> 골프 스윙 프레임에서 MediaPipe Pose의 평균 OKS는 0.636(중앙값 0.617)이고 편차가 컸으며(Yuan &amp; Ndongmo 2026), 2D 각도 추정 중앙 오차는 측면 3.8°·후면 5.1°·정면 6.2°(Zhai &amp; Park 2025)로 보고됩니다.</li>
+        <li><b>촬영 환경에 민감합니다.</b> 어두운 조명, 복잡한 배경, 헐거운 옷, 클럽·손의 겹침(가림)이 있으면 관절 위치가 흔들릴 수 있습니다. 확신이 안 들면 <b>수동 기준점 모드</b>로 머리·어깨·골반 3점을 직접 찍어 보정하세요.</li>
+        <li><b>각도·방향의 의미.</b> 정면 촬영에서는 좌우 이동(스웨이)이, 측면 촬영에서는 앞뒤 이동(척추각·헤드업)이 잘 보입니다. 좌우 방향 표시는 화면 기준이며 실제 목표 방향과 다를 수 있습니다.</li>
+        <li><b>의학적 진단·교습이 아닙니다.</b> 통증이 있거나 자세 교정이 필요하면 전문 코치·의료진과 상담하세요.</li>
+      </ul>
+    </div>
+
+    <div class="card promise-card" id="promise">
+      <h3 class="card-title">착한 기부 약속 <span class="soon-pill">정식 출시 예정</span></h3>
+      <p class="promise-lead">지금 이 웹 버전은 <b>무료 체험판</b>입니다 — 결제가 없고, 기부금을 모금하지 않습니다. 아래는 향후 <b>Google Play 정식 유료 출시(₩4,900 · 1회 결제 평생 소장)</b> 때 적용할 <b>예정</b>인 자체 기부 정책입니다.</p>
+      <ul class="promise-list">
+        <li><b>이용자께 기부를 요청하지 않습니다.</b> 유료 판매 1건당 <b>1,000원</b>을 개발자가 장애인단체·어린이 보육원에 <b>자체 출연</b>해 기부(분기별 일괄)할 예정입니다.</li>
+        <li>기부처는 <b>사전 동의를 받은 뒤</b> 단체명과 기부 영수증을 공개할 계획입니다. 동의 전에는 단체명을 밝히지 않습니다.</li>
+      </ul>
+      <table class="price-table" aria-label="판매가 산정 내역">
+        <tbody>
+          <tr><th scope="row">판매가 (Google Play 단건)</th><td>₩4,900</td></tr>
+          <tr><th scope="row">부가세 (포함 10%)</th><td>−₩445</td></tr>
+          <tr><th scope="row">Google Play 수수료 (15%)</th><td>−₩668</td></tr>
+          <tr><th scope="row">환불 예비비 (3%)</th><td>−₩147</td></tr>
+          <tr class="row-total"><th scope="row">실수령액</th><td>₩3,640</td></tr>
+          <tr class="row-give"><th scope="row">└ 기부 (판매 1건당)</th><td>₩1,000</td></tr>
+          <tr><th scope="row">└ 운영·개발비</th><td>₩2,640</td></tr>
+        </tbody>
+      </table>
+      <p class="promise-note">※ 분기 종료 후 일괄 기부할 예정이며, 실제 정산·세금·환불 발생에 따라 금액은 달라질 수 있습니다. 정식 출시 전 정책을 확정해 다시 안내합니다. <b>현재 시점에는 기부금 모금이나 기부 약속의 이행이 아닙니다.</b></p>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">좋은 촬영 팁</h3>
+      <ul class="tip-list">
+        <li>전신(발끝~머리)과 클럽이 프레임 안에 들어오게, 카메라를 고정해서 촬영하세요.</li>
+        <li>스웨이는 <b>정면</b>(카메라가 몸을 정면으로 봄), 척추각·헤드업은 <b>측면</b>(몸 옆모습)이 잘 보입니다.</li>
+        <li>밝은 곳, 단순한 배경, 30fps 이상, 1~5초 길이의 스윙 1회 클립을 권장합니다.</li>
+        <li>화면에 두 사람 이상이 들어오면 포즈 감지가 흔들릴 수 있어요.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title">프라이버시</h3>
+      <ul class="tip-list">
+        <li>스윙 영상과 분석 결과는 <b>브라우저(기기) 안에서만</b> 처리·저장됩니다. 서버로 업로드하지 않습니다.</li>
+        <li>포즈 추정(MediaPipe) 라이브러리와 모델 파일만 CDN에서 내려받으며, <b>영상 프레임은 전송되지 않습니다.</b></li>
+        <li>오프라인·CDN 차단 시에는 자동 감지 대신 <b>수동 기준점 모드</b>로 동작합니다.</li>
+        <li>기록은 localStorage에만 있어 브라우저 데이터를 지우면 함께 삭제됩니다.</li>
+      </ul>
+    </div>
+
+    <div class="card" id="evidence">
+      <h3 class="card-title">근거 ① GitHub 오픈소스 <span class="card-sub">실제 별 수 · 라이선스 · 적용 부분</span></h3>
+      <div id="refs-github"></div>
+    </div>
+    <div class="card">
+      <h3 class="card-title">근거 ② 해외 논문 <span class="card-sub">실제 DOI/링크 · 적용 기준값</span></h3>
+      <div id="refs-intl"></div>
+    </div>
+    <div class="card">
+      <h3 class="card-title">근거 ③ 국내 논문 <span class="card-sub">KCI/DOI · 적용 기준값</span></h3>
+      <div id="refs-kr"></div>
+    </div>
+
+    <p class="settings-foot">스윙체크 v1.0 · 2026-12-29 · 정적 웹앱(서버비 0원) · <a href="intro.html">소개 페이지</a></p>
+  </section>
+
+</main>
+
+<nav class="bottom-nav" aria-label="주요 메뉴">
+  <button class="nav-btn active" data-tab="analyze" type="button" aria-label="분석">
+    <span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.5" r="2.2"/><path d="M6.5 21v-4.2a5.5 5.5 0 0 1 11 0V21"/><path d="M3.5 10.5l8.5 2.2 8.5-2.2"/></svg></span>
+    <span>분석</span>
+  </button>
+  <button class="nav-btn" data-tab="compare" type="button" aria-label="비교">
+    <span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="7.5" height="16" rx="2"/><rect x="13.5" y="4" width="7.5" height="16" rx="2"/><path d="M6 9h1.5M16.5 9H18"/></svg></span>
+    <span>비교</span>
+  </button>
+  <button class="nav-btn" data-tab="records" type="button" aria-label="기록">
+    <span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h14a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg></span>
+    <span>기록</span>
+  </button>
+  <button class="nav-btn" data-tab="settings" type="button" aria-label="설정과 근거">
+    <span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg></span>
+    <span>설정·근거</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 진단 카드 시트 -->
+<div class="sheet" id="share-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="share-title">
+  <div class="sheet-panel">
+    <div class="sheet-head">
+      <div>
+        <h3 id="share-title">진단 카드 만들기</h3>
+        <p class="sheet-sub">현재 프레임 스냅샷 + 골격선 + 핵심 숫자 3개</p>
+      </div>
+      <button class="icon-btn" id="share-close" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="seg seg-2" id="share-format" role="group" aria-label="카드 비율">
+      <button class="seg-btn on" data-layout="story" type="button">9:16 세로</button>
+      <button class="seg-btn" data-layout="square" type="button">1:1 정사각</button>
+    </div>
+    <div class="share-preview-wrap"><canvas id="share-preview" width="540" height="960" aria-label="진단 카드 미리보기"></canvas></div>
+    <div class="share-actions">
+      <button class="btn btn-primary" id="share-download" type="button">PNG 이미지 저장</button>
+      <button class="btn btn-secondary" id="share-close-2" type="button">닫기</button>
+    </div>
+    <p class="share-note" id="share-note">저장된 PNG는 내 기기 다운로드 폴더에 들어갑니다. 카드에는 ‘스윙체크’ 워터마크와 2D 참고 지표 고지가 들어갑니다.</p>
+  </div>
+</div>
+
+<input type="file" id="file-input" accept="video/mp4,video/quicktime,video/webm,video/*" hidden>
+<div id="video-host" class="video-host" aria-hidden="true"></div>
+
+<script src="refs.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
