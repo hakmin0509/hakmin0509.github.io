@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0F172A">
+<title>자동차 정비·진단 AI 스튜디오 · AutoCare AI</title>
+<meta name="description" content="내 차 소모품 10종 잔존 수명(D-Day), OBD-II 고장코드 49종 AI 판독, 증상별 의심 부품 TOP 3, 정비 이력·비용 장부와 A4 정비 이력서, 예지보전 리포트. 가입·서버 없이 브라우저에서만 동작하는 무료 자동차 정비 앱.">
+<meta property="og:title" content="자동차 정비·진단 AI 스튜디오 · AutoCare AI">
+<meta property="og:description" content="소모품 잔존 수명, OBD-II 고장코드 판독, 증상 진단, 정비 장부·이력서까지 한 화면에.">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="shell topbar-inner">
+    <a class="brand" href="./index.html" aria-label="AutoCare AI 홈">
+      <svg class="brand-logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1E3A8A"/><path d="M13 40a19 19 0 1 1 38 0" fill="none" stroke="#93C5FD" stroke-width="5" stroke-linecap="round"/><path d="M32 40l11-13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="40" r="4.5" fill="#fff"/><path d="M18 49h28" stroke="#60A5FA" stroke-width="5" stroke-linecap="round"/></svg>
+      <span class="brand-text"><strong>AutoCare AI</strong><small>자동차 정비·진단 스튜디오</small></span>
+    </a>
+    <div class="topbar-tools">
+      <label class="vehicle-pick">
+        <span class="sr-only">내 차량 선택</span>
+        <select id="vehicle-select" aria-label="내 차량 선택"></select>
+      </label>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-add-vehicle">+ 차량 등록</button>
+      <a class="btn btn-ghost btn-sm intro-link" href="intro.html">소개</a>
+    </div>
+  </div>
+  <nav class="shell tabbar" id="tabbar" role="tablist" aria-label="주요 화면">
+    <button type="button" class="tab" role="tab" data-tab="overview" id="tab-overview" aria-controls="panel-overview" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 16l5-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16" r="1.8" fill="currentColor"/><path d="M5 20h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>내 차 상태</span>
+    </button>
+    <button type="button" class="tab" role="tab" data-tab="diagnostics" id="tab-diagnostics" aria-controls="panel-diagnostics" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 3v5l-5 8.5A2.5 2.5 0 0 0 6.2 20h11.6a2.5 2.5 0 0 0 2.2-3.5L15 8V3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 3h8M8.5 14h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>OBD 진단</span>
+      <i class="tab-dot" aria-hidden="true"></i>
+    </button>
+    <button type="button" class="tab" role="tab" data-tab="logbook" id="tab-logbook" aria-controls="panel-logbook" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>정비 장부</span>
+    </button>
+    <button type="button" class="tab" role="tab" data-tab="report" id="tab-report" aria-controls="panel-report" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V5M4 19h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 15l3.5-4 3 2.5L19 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>리포트·근거</span>
+    </button>
+  </nav>
+</header>
+
+<main class="shell">
+
+  <!-- ================= 1. 내 차 상태 ================= -->
+  <section class="tab-panel" id="panel-overview" data-panel="overview" role="tabpanel" aria-labelledby="tab-overview">
+    <div id="ov-empty" class="card empty-state" hidden>
+      <span class="big">🚗</span>
+      <h2>등록된 차량이 없습니다</h2>
+      <p>차량을 등록하면 소모품 10종의 잔존 수명과 정기검사 D-Day를 자동으로 계산해 드립니다.</p>
+      <button type="button" class="btn btn-primary" id="btn-first-vehicle">+ 첫 차량 등록</button>
+    </div>
+
+    <div id="ov-content">
+      <div class="car-hero">
+        <div class="car-card">
+          <div class="car-emblem" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none"><path d="M8 30l3.2-9.4A4 4 0 0 1 15 18h18a4 4 0 0 1 3.8 2.6L40 30v6a1.5 1.5 0 0 1-1.5 1.5H37a3 3 0 0 1-6 0H17a3 3 0 0 1-6 0H9.5A1.5 1.5 0 0 1 8 36v-6z" stroke="#93C5FD" stroke-width="2.6" stroke-linejoin="round"/><path d="M12 29h24" stroke="#93C5FD" stroke-width="2.6" stroke-linecap="round"/><circle cx="14" cy="36" r="2.4" fill="#60A5FA"/><circle cx="34" cy="36" r="2.4" fill="#60A5FA"/></svg>
+          </div>
+          <div class="car-info">
+            <h1 id="ov-vehicle-name">—</h1>
+            <p id="ov-vehicle-meta">—</p>
+            <div class="car-tags" id="ov-vehicle-tags"></div>
+          </div>
+        </div>
+        <div class="odo-card">
+          <label for="odo-input">현재 주행거리 (km) — 바꾸고 ‘주행거리 갱신’</label>
+          <div class="odo-row">
+            <div class="odo-input-wrap">
+              <input id="odo-input" type="number" inputmode="numeric" min="0" max="2000000" step="1" value="0">
+              <span>km</span>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-update-odo">주행거리 갱신</button>
+          </div>
+          <p class="hint" id="odo-hint">주행거리를 갱신하면 10종 소모품 잔존율이 자동 재계산됩니다.</p>
+        </div>
+      </div>
+
+      <div class="kpi-row">
+        <div class="kpi" id="ov-kpi-health"><span>차량 건강 점수</span><strong id="ov-health">—</strong><em id="ov-health-sub">—</em></div>
+        <div class="kpi" id="ov-kpi-alert"><span>긴급·주의 항목</span><strong id="ov-alert-count">—</strong><em id="ov-alert-sub">—</em></div>
+        <div class="kpi" id="ov-kpi-cost"><span>다음 3개월 예상 정비비</span><strong id="ov-next-cost">—</strong><em id="ov-next-sub">—</em></div>
+        <div class="kpi" id="ov-kpi-insp"><span>정기검사</span><strong id="ov-inspection">—</strong><em id="ov-inspection-sub">—</em></div>
+      </div>
+
+      <div class="panel-head">
+        <h2>소모품 잔존 수명 <small>BMW CBS 방식</small></h2>
+        <p>주행거리와 경과 기간 중 먼저 도래하는 쪽으로 계산합니다 · 마지막 갱신 <span id="ov-updated">—</span></p>
+      </div>
+      <div class="gauge-grid" id="gauge-grid"></div>
+
+      <div class="info-strip">
+        <strong>BMW CBS(조건 기반 정비)란?</strong> BMW CarData·Connected RMI는 주행거리와 시간을 함께 보고 소모품마다 남은 수명을 계산해 “지금 갈 때인지”를 알려 줍니다. 이 앱도 같은 방식으로 10종 소모품의 잔존율(%)을 계산하며, 항목별 ‘교체 완료’를 누르면 그 시점의 주행거리·날짜로 주기가 다시 시작됩니다.
+      </div>
+
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-edit-vehicle">차량 정보 수정</button>
+        <button type="button" class="btn btn-danger btn-sm" id="btn-delete-vehicle">이 차량 삭제</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 2. OBD 진단 ================= -->
+  <section class="tab-panel" id="panel-diagnostics" data-panel="diagnostics" role="tabpanel" aria-labelledby="tab-diagnostics" hidden>
+    <div class="diag-grid">
+      <div class="card">
+        <h2 class="card-title">OBD-II 고장코드(DTC) <small>AI 판독기</small></h2>
+        <form id="dtc-form" novalidate>
+          <label class="field-label" for="dtc-input">고장코드 입력 — 여러 개는 쉼표(,)로 구분</label>
+          <div class="dtc-row">
+            <input class="input" id="dtc-input" type="text" placeholder="예: P0300, P0420" maxlength="60" autocomplete="off" spellcheck="false">
+            <button type="submit" class="btn btn-primary" id="btn-dtc-run">AI 판독</button>
+          </div>
+        </form>
+        <div class="chip-row dtc-quick" id="dtc-quick" role="group" aria-label="자주 나오는 코드"></div>
+        <label class="field-label" for="dtc-filter">코드·증상으로 검색</label>
+        <input class="input" id="dtc-filter" type="search" placeholder="코드 또는 키워드 (실화, 촉매, 누설…)" autocomplete="off">
+        <ul class="dtc-list" id="dtc-list"></ul>
+        <p class="hint" style="margin-top:8px">표준 OBD-II(P/C/B/U) 코드 <strong id="dtc-count">0</strong>종 내장 · OBD 스캐너로 읽은 코드를 입력하세요.</p>
+      </div>
+      <div class="card dtc-result" id="dtc-result" aria-live="polite">
+        <div class="result-empty">
+          <span class="big" aria-hidden="true">🔎</span>
+          <strong>코드를 입력하거나 왼쪽 목록에서 선택하세요.</strong>
+          <span>원인 부품, 주행 위험도, 예상 수리비, 자가 체크 포인트를 바로 보여 드립니다.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card symptom-wizard" id="symptom-wizard">
+      <h2 class="card-title">증상 빠른 진단 <small>소음·진동 → 의심 부품 TOP 3</small></h2>
+      <p class="lead">브레이크 소리, 핸들 떨림, 공회전 진동처럼 느끼는 증상을 고르면 의심 부품 TOP 3와 정비소에서 물어볼 질문을 만들어 드립니다. (현대자동차 서비스센터 소음·진동 AI 진단 연구 반영)</p>
+      <div class="chip-row" id="symptom-chips" role="group" aria-label="증상 선택"></div>
+      <div class="symptom-result" id="symptom-result" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ================= 3. 정비 장부 ================= -->
+  <section class="tab-panel" id="panel-logbook" data-panel="logbook" role="tabpanel" aria-labelledby="tab-logbook" hidden>
+    <div class="log-top">
+      <h2>정비 이력 &amp; 비용 장부</h2>
+      <div class="log-actions">
+        <button type="button" class="btn btn-primary" id="btn-add-log">+ 정비 기록 추가</button>
+        <button type="button" class="btn btn-ghost" id="btn-csv">CSV 내보내기</button>
+        <button type="button" class="btn btn-ghost" id="btn-print-sheet">A4 정비 이력서 인쇄</button>
+      </div>
+    </div>
+
+    <div class="log-kpis">
+      <div class="kpi"><span>총 정비비</span><strong id="log-total">—</strong><em id="log-total-sub">—</em></div>
+      <div class="kpi"><span>최근 12개월</span><strong id="log-year">—</strong><em id="log-year-sub">—</em></div>
+      <div class="kpi"><span>이번 달</span><strong id="log-month">—</strong><em id="log-month-sub">—</em></div>
+      <div class="kpi"><span>정비 건수</span><strong id="log-count">—</strong><em id="log-count-sub">—</em></div>
+    </div>
+
+    <div class="charts-row">
+      <div class="card chart-card">
+        <h3>월별 정비비 (최근 6개월)</h3>
+        <div id="chart-month"></div>
+      </div>
+      <div class="card chart-card">
+        <h3>항목별 정비비</h3>
+        <div id="chart-category"></div>
+      </div>
+    </div>
+
+    <div class="card table-card">
+      <div class="table-wrap">
+        <table class="log-table" id="log-table">
+          <thead>
+            <tr><th>정비일</th><th>주행거리</th><th>정비소</th><th>작업 항목</th><th class="num">부품비</th><th class="num">공임비</th><th class="num">합계</th><th>메모</th><th>관리</th></tr>
+          </thead>
+          <tbody id="log-tbody"></tbody>
+        </table>
+      </div>
+      <p class="log-empty" id="log-empty" hidden>아직 정비 기록이 없습니다. ‘+ 정비 기록 추가’로 첫 기록을 남겨 보세요.</p>
+    </div>
+  </section>
+
+  <!-- ================= 4. 리포트·근거 ================= -->
+  <section class="tab-panel" id="panel-report" data-panel="report" role="tabpanel" aria-labelledby="tab-report" hidden>
+    <div class="report-top">
+      <div class="card score-card">
+        <div class="score-ring">
+          <svg viewBox="0 0 176 176" aria-hidden="true">
+            <circle class="ring-track" cx="88" cy="88" r="72" fill="none" stroke-width="14"/>
+            <circle id="score-ring-value" cx="88" cy="88" r="72" fill="none" stroke="#34D399" stroke-width="14" stroke-linecap="round" stroke-dasharray="452.39" stroke-dashoffset="452.39"/>
+          </svg>
+          <div class="score-center"><strong id="rep-score">—</strong><span>점 / 100</span></div>
+        </div>
+        <h2 id="rep-grade">—</h2>
+        <p id="rep-grade-text">—</p>
+      </div>
+      <div class="report-stats" id="rep-stats">
+        <div class="kpi"><span>긴급 항목</span><strong id="rep-urgent">—</strong><em>즉시 교체·점검</em></div>
+        <div class="kpi"><span>주의 항목</span><strong id="rep-warn">—</strong><em>3개월 내 도래</em></div>
+        <div class="kpi"><span>정기검사</span><strong id="rep-insp">—</strong><em id="rep-insp-sub">—</em></div>
+        <div class="kpi"><span>누적 정비 기록</span><strong id="rep-logs">—</strong><em id="rep-logs-sub">—</em></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2 class="card-title">다음 3개월 예상 정비비 <small>예지보전</small></h2>
+      <div id="pred-wrap"></div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2 class="card-title">예지보전 인사이트</h2>
+      <ul class="insight-list" id="insight-list"></ul>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2 class="card-title">데이터 백업 · 복원</h2>
+      <p class="hint" style="margin-top:6px">모든 기록은 이 브라우저(localStorage)에만 저장됩니다. 다른 기기로 옮기거나 나중에 되돌리려면 JSON 백업을 내려받아 두세요.</p>
+      <div class="backup-row">
+        <button type="button" class="btn btn-primary" id="btn-backup">JSON 백업 내보내기</button>
+        <button type="button" class="btn btn-ghost" id="btn-restore">JSON 백업 복원</button>
+        <button type="button" class="btn btn-ghost" id="btn-demo">예시 데이터 복원</button>
+        <button type="button" class="btn btn-danger" id="btn-clear">전체 초기화</button>
+      </div>
+      <input type="file" id="backup-file" accept=".json,application/json" hidden>
+      <div id="backup-msg" class="hint" style="margin-top:8px" aria-live="polite"></div>
+    </div>
+
+    <div class="panel-head">
+      <h2>학술 근거 <small>국내외 논문 6편 · DOI 확인</small></h2>
+      <p>실제 발표된 논문만 수록했습니다.</p>
+    </div>
+    <div class="refs-grid" id="refs-papers"></div>
+
+    <div class="panel-head">
+      <h2>대형 자동차 업체·플랫폼 사례 <small>OEM</small></h2>
+    </div>
+    <div class="oem-grid" id="refs-oem"></div>
+
+    <p class="disclaimer">⚠️ 이 앱의 진단·비용·잔존 수명은 입력한 주행거리·날짜를 바탕으로 계산한 <strong>참고용 추정치</strong>입니다. 실제 고장 진단과 수리는 반드시 OBD 스캐너와 전문 정비사의 점검을 받으세요. 예상 수리비는 국산차·수입차의 일반적인 범위로 차종·지역·정비소에 따라 달라집니다.</p>
+  </section>
+</main>
+
+<!-- 인쇄 전용 A4 정비 이력서 -->
+<div id="print-sheet" aria-hidden="true"></div>
+
+<!-- 모달 -->
+<div class="modal-backdrop" id="modal-root" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <header>
+      <h2 id="modal-title">—</h2>
+      <button type="button" class="icon-btn" id="modal-close" aria-label="닫기">✕</button>
+    </header>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js?v=1"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0F172A">
+<title>자동차 정비·진단 AI 스튜디오 소개 — 소모품 수명 · OBD-II · 정비 장부</title>
+<meta name="description" content="내 차 소모품 10종 잔존 수명(D-Day), OBD-II 고장코드 49종 AI 판독, 증상별 의심 부품 TOP 3, 정비 이력·비용 장부와 A4 정비 이력서, 예지보전 리포트. 국내외 논문 6편과 BMW·Bosch·현대자동차 사례를 반영한 무료 자동차 정비 웹앱.">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<style>
+:root {
+  --bg: #0B1220; --bg-2: #0F172A; --surface: #121D33; --surface-2: #182642; --surface-3: #1E2F52;
+  --line: rgba(148, 163, 184, .18); --line-strong: rgba(148, 163, 184, .34);
+  --ink: #E8EEF8; --ink-2: #C3D0E4; --muted: #8FA2BF;
+  --blue: #3B82F6; --blue-deep: #1E3A8A; --blue-ink: #93C5FD; --blue-soft: rgba(59, 130, 246, .16);
+  --good: #34D399; --warn: #FBBF24; --urgent: #F87171;
+  --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0; font-family: var(--font); font-size: 16px; line-height: 1.62; color: var(--ink); word-break: keep-all; overflow-wrap: break-word;
+  background:
+    radial-gradient(1100px 560px at 85% -160px, rgba(30, 58, 138, .62), transparent 62%),
+    radial-gradient(720px 420px at -10% 120px, rgba(37, 99, 235, .18), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4, p, ul, ol, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: var(--blue-ink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { font: inherit; cursor: pointer; }
+img, svg { display: block; max-width: 100%; }
+.shell { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 22px; }
+
+.site-header { position: sticky; top: 0; z-index: 20; background: rgba(11, 18, 32, .9); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 62px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); }
+.brand:hover { text-decoration: none; }
+.brand svg { width: 34px; height: 34px; flex-shrink: 0; }
+.brand strong { font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 10px 22px; border-radius: 12px; border: 1px solid transparent; font-size: 15px; font-weight: 700; line-height: 1.2; transition: background .15s ease, transform .08s ease; white-space: nowrap; }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: linear-gradient(180deg, #2563EB, #1E40AF); color: #fff; box-shadow: 0 8px 22px rgba(30, 64, 175, .38); }
+.btn-primary:hover { background: linear-gradient(180deg, #3B82F6, #1D4ED8); text-decoration: none; }
+.btn-secondary { background: var(--surface-2); color: var(--ink-2); border-color: var(--line-strong); }
+.btn-secondary:hover { background: var(--surface-3); text-decoration: none; }
+.btn-sm { min-height: 38px; padding: 7px 14px; font-size: 13.5px; border-radius: 10px; }
+
+.hero { padding: 62px 0 54px; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 46px; align-items: center; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; background: var(--blue-soft); border: 1px solid rgba(59, 130, 246, .38); color: #BFDBFE; font-size: 12.5px; font-weight: 800; letter-spacing: .01em; }
+.hero h1 { margin-top: 16px; font-size: clamp(32px, 4.3vw, 54px); font-weight: 800; letter-spacing: -.035em; line-height: 1.16; text-wrap: balance; }
+.hero h1 em { font-style: normal; color: #60A5FA; }
+.hero-lead { margin-top: 18px; font-size: 17.5px; line-height: 1.65; color: var(--ink-2); max-width: 46ch; text-wrap: pretty; }
+.hero-actions { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 10px; }
+.hero-facts { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 7px 16px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.hero-facts span { display: inline-flex; align-items: center; gap: 6px; }
+.hero-facts i { width: 6px; height: 6px; border-radius: 50%; background: var(--good); display: inline-block; }
+
+.hero-panel { padding: 20px; border-radius: 22px; border: 1px solid rgba(59, 130, 246, .32); background: linear-gradient(160deg, rgba(30, 58, 138, .55), rgba(18, 29, 51, .95) 58%); box-shadow: 0 24px 60px rgba(0, 0, 0, .42); }
+.hp-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hp-top strong { font-size: 14px; font-weight: 800; }
+.hp-top span { font-size: 12px; color: var(--muted); }
+.hp-score { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+.hp-ring { position: relative; width: 84px; height: 84px; flex-shrink: 0; }
+.hp-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.hp-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 25px; font-weight: 800; }
+.hp-score p { font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+.hp-score p strong { color: var(--good); }
+.hp-gauges { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+.hp-gauge { padding: 11px 12px; border-radius: 12px; background: rgba(11, 18, 32, .55); border: 1px solid var(--line); }
+.hp-gauge .g-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; font-weight: 800; }
+.hp-gauge .g-top em { font-style: normal; font-size: 14px; font-weight: 800; }
+.hp-gauge .g-bar { margin-top: 6px; height: 8px; border-radius: 999px; background: #1C2B47; overflow: hidden; }
+.hp-gauge .g-bar i { display: block; height: 100%; border-radius: inherit; }
+.hp-gauge small { display: block; margin-top: 5px; font-size: 11.5px; color: var(--muted); }
+.hp-gauge.good em { color: var(--good); } .hp-gauge.good i { background: linear-gradient(90deg, #047857, #34D399); }
+.hp-gauge.warn em { color: var(--warn); } .hp-gauge.warn i { background: linear-gradient(90deg, #B45309, #FBBF24); }
+.hp-gauge.urgent em { color: var(--urgent); } .hp-gauge.urgent i { background: linear-gradient(90deg, #991B1B, #F87171); }
+
+.stats { padding: 6px 0 10px; }
+.stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.stat { padding: 16px 18px; border-radius: 15px; border: 1px solid var(--line); background: var(--surface); }
+.stat strong { display: block; font-size: 28px; font-weight: 800; letter-spacing: -.03em; color: #DBEAFE; line-height: 1.1; }
+.stat span { display: block; margin-top: 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+
+.section { padding: 66px 0 8px; }
+.section-head { max-width: 700px; margin-bottom: 30px; }
+.section-head .kicker { display: inline-block; font-size: 12.5px; font-weight: 800; letter-spacing: .06em; color: #60A5FA; }
+.section-head h2 { margin-top: 8px; font-size: clamp(25px, 3vw, 38px); font-weight: 800; letter-spacing: -.03em; line-height: 1.24; text-wrap: balance; }
+.section-head p { margin-top: 10px; font-size: 16px; color: var(--ink-2); line-height: 1.65; text-wrap: pretty; }
+
+.feature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.feature { padding: 22px; border-radius: 18px; border: 1px solid var(--line); background: var(--surface); }
+.feature .f-num { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 10px; background: var(--blue-soft); color: #BFDBFE; font-size: 13px; font-weight: 800; }
+.feature h3 { margin-top: 12px; font-size: 19px; font-weight: 800; letter-spacing: -.02em; }
+.feature p { margin-top: 7px; font-size: 14.5px; color: var(--ink-2); line-height: 1.65; }
+.feature ul { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.feature li { position: relative; padding-left: 18px; font-size: 13.5px; color: var(--ink-2); line-height: 1.55; }
+.feature li::before { content: "✓"; position: absolute; left: 0; color: var(--good); font-weight: 800; font-size: 12px; top: 1px; }
+
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.step { padding: 20px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); }
+.step b { display: inline-flex; padding: 3px 10px; border-radius: 999px; background: var(--blue-soft); color: #BFDBFE; font-size: 12px; font-weight: 800; }
+.step h3 { margin-top: 10px; font-size: 17px; font-weight: 800; }
+.step p { margin-top: 6px; font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+
+.paper-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+.paper { padding: 19px 20px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); display: flex; flex-direction: column; gap: 6px; }
+.paper .p-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.paper .p-tag { padding: 2px 9px; border-radius: 999px; background: var(--blue-soft); color: #BFDBFE; font-size: 11.5px; font-weight: 800; }
+.paper .p-year { font-size: 12px; color: var(--muted); font-weight: 700; }
+.paper h3 { font-size: 15.5px; font-weight: 800; line-height: 1.42; }
+.paper .p-authors { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.paper .p-journal { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.paper .p-summary { font-size: 13.5px; color: var(--ink-2); line-height: 1.62; }
+.paper .p-apply { font-size: 12.5px; color: var(--good); font-weight: 700; }
+.paper .p-doi { margin-top: 2px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; }
+
+.oem-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.oem { padding: 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); }
+.oem .o-org { display: inline-flex; padding: 2px 9px; border-radius: 999px; background: rgba(148, 163, 184, .16); font-size: 11px; font-weight: 800; letter-spacing: .04em; color: var(--ink-2); }
+.oem h3 { margin-top: 9px; font-size: 15px; font-weight: 800; line-height: 1.4; }
+.oem p { margin-top: 6px; font-size: 13.5px; color: var(--ink-2); line-height: 1.62; }
+.oem .o-use { margin-top: 8px; font-size: 12px; color: var(--good); font-weight: 700; }
+
+.oss-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.oss { padding: 17px 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); }
+.oss h3 { font-size: 15px; font-weight: 800; }
+.oss .o-lic { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--blue-soft); color: #BFDBFE; font-size: 11px; font-weight: 800; vertical-align: middle; }
+.oss p { margin-top: 6px; font-size: 13.5px; color: var(--ink-2); line-height: 1.6; }
+.oss a { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 700; }
+
+.faq { display: flex; flex-direction: column; gap: 10px; }
+.faq details { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 0 18px; }
+.faq summary { cursor: pointer; padding: 15px 0; font-size: 15.5px; font-weight: 800; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-size: 20px; font-weight: 600; color: #60A5FA; flex-shrink: 0; }
+.faq details[open] summary::after { content: "−"; }
+.faq details p { padding: 0 0 16px; font-size: 14.5px; color: var(--ink-2); line-height: 1.68; }
+
+.cta { margin-top: 60px; padding: 34px 26px; border-radius: 22px; border: 1px solid rgba(59, 130, 246, .38); background: linear-gradient(135deg, rgba(30, 58, 138, .62), rgba(18, 29, 51, .95) 64%); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.cta h2 { font-size: clamp(23px, 3vw, 32px); font-weight: 800; letter-spacing: -.03em; }
+.cta p { font-size: 15px; color: var(--ink-2); max-width: 46ch; }
+.cta .btn { margin-top: 8px; }
+
+.site-footer { margin-top: 40px; padding: 26px 0 44px; border-top: 1px solid var(--line); }
+.site-footer p { font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+.site-footer .foot-brand { font-size: 14px; font-weight: 800; color: var(--ink-2); margin-bottom: 6px; }
+
+@media (max-width: 960px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 30px; }
+  .feature-grid, .paper-grid { grid-template-columns: 1fr; }
+  .oem-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .oss-list, .steps { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  body { font-size: 15.5px; }
+  .shell { padding: 0 15px; }
+  .hero { padding: 40px 0 34px; }
+  .hero-lead { font-size: 16px; }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .stat { padding: 13px 14px; }
+  .stat strong { font-size: 23px; }
+  .section { padding-top: 48px; }
+  .section-head { margin-bottom: 22px; }
+  .oem-grid { grid-template-columns: 1fr; }
+  .feature, .paper, .step, .oem, .oss { padding: 17px 16px; }
+  .hero-panel { padding: 16px; border-radius: 18px; }
+  .cta { padding: 28px 18px; border-radius: 18px; }
+  .brand strong { font-size: 14.5px; }
+  .header-inner .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 13px; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="./index.html" aria-label="AutoCare AI 홈">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#1E3A8A"/><path d="M12 41a20 20 0 1 1 40 0" fill="none" stroke="rgba(147,197,253,.4)" stroke-width="5.6" stroke-linecap="round"/><path d="M12 41a20 20 0 0 1 29.1-17.8" fill="none" stroke="#34D399" stroke-width="5.6" stroke-linecap="round"/><path d="M32 41l10.8-13.2" fill="none" stroke="#fff" stroke-width="4.4" stroke-linecap="round"/><circle cx="32" cy="41" r="4.4" fill="#fff"/><path d="M18 51h28" stroke="#60A5FA" stroke-width="4.4" stroke-linecap="round"/></svg>
+      <strong>AutoCare AI · 자동차 정비·진단 스튜디오</strong>
+    </a>
+    <a class="btn btn-primary btn-sm" href="./index.html">앱 열기 →</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="shell hero-grid">
+      <div>
+        <span class="eyebrow">무료 · 가입 없음 · 서버 없음 · 오프라인 PWA</span>
+        <h1>차 고장, 정비소 가기 전에<br><em>1분 진단</em>부터.</h1>
+        <p class="hero-lead">주행거리만 넣으면 소모품 10종의 잔존 수명이 BMW CBS 방식으로 다시 계산됩니다. OBD-II 고장코드 49종을 AI가 판독하고, 증상을 고르면 의심 부품 TOP 3와 정비소에서 물어볼 질문까지 만들어 드립니다. 정비 이력은 A4 이력서와 CSV로 내보낼 수 있습니다.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="./index.html">내 차 진단 시작하기 →</a>
+          <a class="btn btn-secondary" href="#evidence">논문·OEM 근거 보기</a>
+        </div>
+        <div class="hero-facts">
+          <span><i></i>PC·모바일 동작</span>
+          <span><i></i>입력한 기록은 브라우저에만 저장</span>
+          <span><i></i>설치(PWA)·오프라인 사용</span>
+        </div>
+      </div>
+      <div class="hero-panel" aria-hidden="true">
+        <div class="hp-top"><strong>내 차 소모품 잔존 수명</strong><span>아반떼 2021 · 가솔린 · 47,800 km</span></div>
+        <div class="hp-score">
+          <div class="hp-ring">
+            <svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" fill="none" stroke="#1C2B47" stroke-width="8"/><circle cx="42" cy="42" r="34" fill="none" stroke="#34D399" stroke-width="8" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="66.2"/></svg>
+            <b>69</b>
+          </div>
+          <p><strong style="color:#FBBF24">주의</strong> · 긴급 1 / 주의 2<br>다음 3개월 예상 정비비 <strong style="color:#FBBF24">51만원</strong></p>
+        </div>
+        <div class="hp-gauges">
+          <div class="hp-gauge good"><div class="g-top"><span>🛢️ 엔진오일</span><em>89%</em></div><div class="g-bar"><i style="width:89%"></i></div><small>약 9,000 km · 약 280일 남음</small></div>
+          <div class="hp-gauge warn"><div class="g-top"><span>🛑 브레이크 패드·오일</span><em>15%</em></div><div class="g-bar"><i style="width:15%"></i></div><small>약 3.6개월 남음 · 다음 정비 때 교환</small></div>
+          <div class="hp-gauge urgent"><div class="g-top"><span>🛞 타이어 위치교환·트레드</span><em>0%</em></div><div class="g-bar"><i style="width:2%"></i></div><small>교체 시기 도래 · 지금 확인하세요</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="shell stats-grid">
+      <div class="stat"><strong>10종</strong><span>소모품 잔존 수명 게이지 (CBS)</span></div>
+      <div class="stat"><strong>49종</strong><span>OBD-II 고장코드(P/C/B/U) AI 판독</span></div>
+      <div class="stat"><strong>14종</strong><span>소음·진동·경고등 증상 빠른 진단</span></div>
+      <div class="stat"><strong>6편</strong><span>국내외 논문 DOI 근거 + OEM 사례 4곳</span></div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="shell">
+      <div class="section-head">
+        <span class="kicker">4 SCREENS</span>
+        <h2>네 개의 화면으로 차 관리가 끝납니다.</h2>
+        <p>운전자 혼자 쓰는 소모품 관리부터, 정비소·차량 관리자의 정비 이력 장부까지 한 앱에 담았습니다.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature">
+          <span class="f-num">01</span>
+          <h3>내 차 상태 &amp; 소모품 D-Day</h3>
+          <p>차량을 등록하고 주행거리만 갱신하면 잔존율이 자동으로 다시 계산됩니다. 주행거리와 경과 기간 중 먼저 도래하는 쪽을 기준으로 삼습니다.</p>
+          <ul>
+            <li>엔진오일 · 미션오일(전기차 감속기 오일) · 브레이크 패드·오일 · 타이어 위치교환·트레드</li>
+            <li>배터리(12V / 전기차 고전압) · 에어컨 필터 · 점화플러그(디젤 예열플러그) · 냉각수 · 와이퍼 · 정기검사 D-Day</li>
+            <li>유종별 주기(가솔린·디젤·하이브리드·전기차·LPG), 항목별 ‘교체 완료’ 원클릭 리셋</li>
+            <li>긴급(10% 이하) / 주의(25% 이하) / 양호 3단계 배지와 예상 교체 시점</li>
+          </ul>
+        </article>
+        <article class="feature">
+          <span class="f-num">02</span>
+          <h3>OBD-II 고장코드 &amp; 증상 AI 진단</h3>
+          <p>스캐너로 읽은 코드를 넣으면 원인 부품, 주행 위험도, 예상 수리비 범위, 자가 체크 포인트를 바로 보여 드립니다. 여러 코드를 한 번에 넣으면 AI 종합 판독이 연관성을 짚습니다.</p>
+          <ul>
+            <li>표준 DTC 49종: P0300 실화, P0420 촉매 효율, P0171 연료 희박, P0128 서모스탯, C0035 휠속도, U0100 ECM 통신 등</li>
+            <li>위험도 3단계: 즉시 정차·점검 / 점검 권장 / 경미·관찰</li>
+            <li>국산차·수입차 예상 수리비 참고 범위와 원인 부품 우선순위</li>
+            <li>증상 14종(브레이크 쇳소리, 핸들 떨림, 공회전 진동, 시동 지연, 냉각수 누수…) → 의심 부품 TOP 3 + 정비소 질문 멘트 복사</li>
+          </ul>
+        </article>
+        <article class="feature">
+          <span class="f-num">03</span>
+          <h3>정비 이력 &amp; 비용 장부</h3>
+          <p>정비일·주행거리·정비소·작업 항목·부품비·공임비·메모를 기록하면 해당 소모품 주기가 원클릭으로 자동 리셋됩니다.</p>
+          <ul>
+            <li>정비 기록 추가 · 수정 · 삭제, 작업 항목별 주기 자동 리셋</li>
+            <li>월별 정비비 막대 차트 · 항목별 도넛 차트 (내장 SVG)</li>
+            <li>중고차 판매·보증 첨부용 A4 정비 이력서 인쇄</li>
+            <li>CSV 내보내기(엑셀 한글 깨짐 방지 UTF-8 BOM)</li>
+          </ul>
+        </article>
+        <article class="feature">
+          <span class="f-num">04</span>
+          <h3>예지보전 리포트 &amp; 학술·산업 근거</h3>
+          <p>0~100점 차량 건강 점수, 다음 3개월 예상 정비비, 예지보전 인사이트를 한 화면에 정리합니다.</p>
+          <ul>
+            <li>건강 점수 등급(최상·양호·주의·정비 필요)과 긴급·주의 항목 요약</li>
+            <li>월평균 주행거리 기반 3개월 예상 정비 항목과 비용</li>
+            <li>JSON 백업 내보내기 · 복원 · 예시 데이터 · 전체 초기화</li>
+            <li>국내외 논문 6편(DOI)과 BMW·Bosch·현대자동차·Smartcar 사례 수록</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="shell">
+      <div class="section-head">
+        <span class="kicker">HOW IT WORKS</span>
+        <h2>3단계면 충분합니다.</h2>
+      </div>
+      <div class="steps">
+        <article class="step"><b>STEP 1</b><h3>차량 등록</h3><p>차종·연식·유종·현재 주행거리·정기검사 만료일을 넣습니다. 유종에 맞는 소모품 주기가 자동으로 잡힙니다.</p></article>
+        <article class="step"><b>STEP 2</b><h3>주행거리 갱신 · 코드 입력</h3><p>주행거리를 바꾸고 ‘갱신’을 누르면 10종 게이지가 다시 계산됩니다. OBD 코드나 증상을 넣으면 원인과 질문 멘트가 나옵니다.</p></article>
+        <article class="step"><b>STEP 3</b><h3>정비 기록 · 리포트</h3><p>정비를 마치면 기록 한 줄로 주기가 리셋됩니다. 그때그때 A4 이력서와 3개월 예상 정비비를 뽑아 두세요.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="evidence">
+    <div class="shell">
+      <div class="section-head">
+        <span class="kicker">EVIDENCE</span>
+        <h2>진단 규칙에는 DOI로 확인한 논문 6편이 있습니다.</h2>
+        <p>국내외 학술 논문과 대형 완성차 업체의 상태 기반 정비(CBS)·예지 진단 사례를 엔진 설계에 반영했습니다.</p>
+      </div>
+      <div class="paper-grid">
+        <article class="paper">
+          <div class="p-top"><span class="p-tag">해외</span><span class="p-year">2025</span></div>
+          <h3>An integrated deep learning approach for predictive vehicle maintenance</h3>
+          <p class="p-authors">Errezgouny, A., Chater, Y., Barranco, C. D. G., &amp; Cherkaoui, A.</p>
+          <p class="p-journal">Decision Analytics Journal · 16, 100597</p>
+          <p class="p-summary">OBD 시계열 주행·센서 데이터를 LSTM과 K-means로 묶어 차량 예지보전을 수행해 R² 97.5% 수준의 예측 성능을 보고했습니다.</p>
+          <p class="p-apply">반영: 주행거리 기반 소모품 잔존 수명과 3개월 예상 정비비 계산</p>
+          <p class="p-doi"><a href="https://doi.org/10.1016/j.dajour.2025.100597" target="_blank" rel="noopener">DOI: 10.1016/j.dajour.2025.100597</a></p>
+        </article>
+        <article class="paper">
+          <div class="p-top"><span class="p-tag">해외</span><span class="p-year">2024</span></div>
+          <h3>DTC-TranGru: Improving the performance of the next-DTC Prediction Model with Transformer and GRU</h3>
+          <p class="p-authors">Hafeez, A. B., Alonso, E., &amp; Riaz, A.</p>
+          <p class="p-journal">Proc. 39th ACM/SIGAPP Symposium on Applied Computing (SAC) · 927–934</p>
+          <p class="p-summary">약 25만 건의 DTC 시퀀스로 다음에 발생할 고장코드를 예측하는 Transformer+GRU 모델로 Top-5 81.4% 정확도를 보고했습니다.</p>
+          <p class="p-apply">반영: 복수 DTC 입력 시 연관 코드 조합 판독 규칙</p>
+          <p class="p-doi"><a href="https://doi.org/10.1145/3605098.3635962" target="_blank" rel="noopener">DOI: 10.1145/3605098.3635962</a></p>
+        </article>
+        <article class="paper">
+          <div class="p-top"><span class="p-tag">해외</span><span class="p-year">2026</span></div>
+          <h3>Machine Learning-Based Predictive Framework for OBD-II Vehicle Fault Detection and Maintenance Forecasting</h3>
+          <p class="p-authors">Divinagracia, N. A., Teleron, J. I., &amp; Asgar, N. C. D.</p>
+          <p class="p-journal">2026 Int. Conf. on Artificial Intelligence, Systems, and Emerging Technologies (ICAISET) · 1–6</p>
+          <p class="p-summary">OBD-II 9개 센서(RPM·냉각수 온도·배터리 전압 등)를 XGBoost로 학습해 웹 기반 고장 진단·정비 예측 프레임워크를 구현했습니다.</p>
+          <p class="p-apply">반영: DTC 판독 카드의 원인 부품 우선순위·주행 위험도 등급</p>
+          <p class="p-doi"><a href="https://doi.org/10.1109/icaiset66439.2026.11541761" target="_blank" rel="noopener">DOI: 10.1109/icaiset66439.2026.11541761</a></p>
+        </article>
+        <article class="paper">
+          <div class="p-top"><span class="p-tag">국내</span><span class="p-year">2025</span></div>
+          <h3>Deep Learning-Based Vehicle DTC Prognosis Approach</h3>
+          <p class="p-authors">Jun, H.-B., Kim, H., Eom, S., Jeon, S., Ha, S., Jung, S., &amp; Park, B. (전홍배·박범규 등)</p>
+          <p class="p-journal">International Journal of Automotive Technology (IJAT) · 27(1), 13–32</p>
+          <p class="p-summary">딥러닝으로 차량 DTC 데이터를 분석해 고장 발생을 사전에 예지하는 접근을 제시했습니다.</p>
+          <p class="p-apply">반영: 정비 이력·DTC 기록 축적 구조와 예지보전 리포트 설계</p>
+          <p class="p-doi"><a href="https://doi.org/10.1007/s12239-025-00272-2" target="_blank" rel="noopener">DOI: 10.1007/s12239-025-00272-2</a></p>
+        </article>
+        <article class="paper">
+          <div class="p-top"><span class="p-tag">국내</span><span class="p-year">2022</span></div>
+          <h3>자동차 파워트레인의 소음/진동 데이터를 활용한 AI 기반 진단기술 개발</h3>
+          <p class="p-authors">정인수, 이동철 (현대자동차) · 노경진, 장준혁 (한양대)</p>
+          <p class="p-journal">한국소음진동공학회논문집 32(1), 37–44 · 통권 264호</p>
+          <p class="p-summary">파워트레인 소음 데이터로 이상 소음 부품을, 엔진 진동 데이터로 이상 인젝터 실린더를 RNN·DNN으로 판별해 현대자동차 서비스센터 정비 장비에 현장 적용했습니다.</p>
+          <p class="p-apply">반영: 증상(소음·진동) → 의심 부품 TOP 3 진단 위자드와 정비소 질문 멘트</p>
+          <p class="p-doi"><a href="https://doi.org/10.5050/ksnve.2022.32.1.037" target="_blank" rel="noopener">DOI: 10.5050/ksnve.2022.32.1.037</a></p>
+        </article>
+        <article class="paper">
+          <div class="p-top"><span class="p-tag">국내</span><span class="p-year">2020</span></div>
+          <h3>차량 DTC 데이터 기반 고장 상태 예지 방안에 대한 사례 연구</h3>
+          <p class="p-authors">장명훈, 박한설, 김지인, 오정림, 전홍배 (홍익대)</p>
+          <p class="p-journal">한국CDE학회논문집 25(4), 358–365 · KCI ART002652451</p>
+          <p class="p-summary">수집한 DTC 데이터를 LSTM-Autoencoder로 학습해 특정 고장코드가 발생하기 24시간 전에 예측하는 사례 연구를 수행했습니다.</p>
+          <p class="p-apply">반영: 소모품 잔존 수명 25%·10% 시점의 사전 정비 알림</p>
+          <p class="p-doi"><a href="https://doi.org/10.7315/cde.2020.358" target="_blank" rel="noopener">DOI: 10.7315/cde.2020.358</a></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="oem">
+    <div class="shell">
+      <div class="section-head">
+        <span class="kicker">OEM &amp; PLATFORM</span>
+        <h2>대형 자동차 업체는 이렇게 합니다.</h2>
+        <p>이 앱의 구조는 완성차 업체와 차량 데이터 플랫폼이 실제로 쓰는 상태 기반 정비·예지 진단 방식을 운전자용으로 옮긴 것입니다.</p>
+      </div>
+      <div class="oem-grid">
+        <article class="oem"><span class="o-org">BMW</span><h3>BMW CarData · Connected RMI (CBS)</h3><p>고객 동의 기반으로 상태 기반 정비(CBS) 항목별 잔존 수명, 타이어 진단, 배터리 상태, 원격 DTC 조회 데이터를 제공합니다.</p><p class="o-use">반영: 10종 잔존 수명 게이지와 정기검사 D-Day 계산 방식</p></article>
+        <article class="oem"><span class="o-org">BOSCH</span><h3>Bosch Predictive Diagnostics</h3><p>차량 센서 데이터와 클라우드 AI로 연료분사·브레이크 등 부품의 잔존 수명을 예측해 고장 전 정비로 연결합니다.</p><p class="o-use">반영: 부품별 잔존율 → 정비 시점 예측 리포트</p></article>
+        <article class="oem"><span class="o-org">HYUNDAI</span><h3>현대자동차 서비스센터 AI 진단 장비</h3><p>파워트레인 소음·엔진 진동 데이터를 RNN·DNN으로 분석해 수 초 만에 이상 부품·실린더를 판별해 정비 현장에 적용했습니다(정인수·장준혁 등, 2022).</p><p class="o-use">반영: 증상 기반 의심 부품 TOP 3 진단</p></article>
+        <article class="oem"><span class="o-org">SMARTCAR</span><h3>Smartcar 차량 데이터 API</h3><p>현대·기아·도요타·BMW·테슬라 등 40여 브랜드의 주행거리·오일 수명·공기압·DTC를 표준 API로 통합 제공합니다.</p><p class="o-use">반영: 브랜드·유종별 소모품 주기 표준화</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="oss">
+    <div class="shell">
+      <div class="section-head">
+        <span class="kicker">OPEN SOURCE</span>
+        <h2>참고한 오픈소스 정비 프로젝트.</h2>
+        <p>기능 구성을 참고한 공개 프로젝트입니다. 이 앱은 별도 프로그램으로, 어떤 코드도 그대로 복제하지 않았습니다.</p>
+      </div>
+      <div class="oss-list">
+        <article class="oss"><h3>homelabforge/mygarage<span class="o-lic">MIT</span></h3><p>정비 이력, 주행거리/기간별 소모품 알림, 타이어 마모·공기압, OBD-II DTC 고장코드, 보험·정기검사 서류까지 통합 관리하는 셀프호스팅 앱.</p><a href="https://github.com/homelabforge/mygarage/" target="_blank" rel="noopener">github.com/homelabforge/mygarage</a></article>
+        <article class="oss"><h3>app-torq/torq<span class="o-lic">MIT</span></h3><p>정비 로그북, 셀프 정비 프로젝트 보드(OBD2 코드·토크 스펙·부품 목록), 정비 이력 PDF 내보내기 기능을 갖춘 웹앱.</p><a href="https://github.com/app-torq/torq" target="_blank" rel="noopener">github.com/app-torq/torq</a></article>
+        <article class="oss"><h3>lukislp/ObdGarage<span class="o-lic">AGPL-3.0</span></h3><p>OBD-II P/C/B/U 고장코드 진단, 검사/점검 플래너, 연비·정비비 추적 구조를 갖춘 앱.</p><a href="https://github.com/lukislp/ObdGarage" target="_blank" rel="noopener">github.com/lukislp/ObdGarage</a></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="shell">
+      <div class="section-head">
+        <span class="kicker">FAQ</span>
+        <h2>자주 묻는 질문</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>내 차 정보가 어디로 전송되나요?</summary>
+          <p>어디에도 전송되지 않습니다. 입력한 차량·정비 기록은 지금 쓰는 브라우저의 localStorage에만 저장되고, 서버도 계정도 없습니다. 기기를 바꾸려면 리포트 탭의 JSON 백업을 내려받아 복원하세요.</p>
+        </details>
+        <details>
+          <summary>OBD-II 고장코드는 어떻게 읽나요?</summary>
+          <p>차량의 OBD-II 단자에 스캐너를 꽂으면 나오는 5자리 코드(예: P0300)를 입력하세요. 이 앱은 스캐너와 직접 통신하지 않으며, 입력한 코드를 표준 코드 49종 데이터베이스와 규칙으로 판독합니다.</p>
+        </details>
+        <details>
+          <summary>소모품 잔존 수명은 어떤 기준인가요?</summary>
+          <p>BMW CBS(조건 기반 정비)처럼 주행거리와 경과 기간 중 먼저 도래하는 쪽으로 계산합니다. 항목별 권장 주기는 유종별 일반값이며, 실제 교환 시점은 차량 상태·운전 습관·정비사 권장에 따라 달라집니다. 항목의 ‘기준 수정’으로 실제 마지막 교체 시점을 넣으면 더 정확해집니다.</p>
+        </details>
+        <details>
+          <summary>예상 수리비는 얼마나 믿을 수 있나요?</summary>
+          <p>국산차·수입차의 일반적인 부품+공임 범위를 참고용으로 보여 주는 추정치입니다. 차종·지역·부품 등급(순정/호환/재생)에 따라 크게 달라지므로, 실제 견적은 반드시 정비소에서 확인하세요. 이 앱은 의학·법률과 마찬가지로 정비 진단을 대신하지 않습니다.</p>
+        </details>
+        <details>
+          <summary>PC에서 오프라인으로도 쓸 수 있나요?</summary>
+          <p>네. 브라우저에서 한 번 열면 PWA로 설치·오프라인 사용이 가능하고, 별도의 단독 HTML 파일로도 받아 PC에서 인터넷 없이 열 수 있습니다.</p>
+        </details>
+      </div>
+
+      <div class="cta">
+        <h2>오늘 주행거리 한 번 넣어 보세요.</h2>
+        <p>엔진오일부터 정기검사까지, 앞으로 3개월 안에 차에 무슨 일이 생길지 바로 보입니다.</p>
+        <a class="btn btn-primary" href="./index.html">AutoCare AI 열기 →</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="shell">
+    <p class="foot-brand">AutoCare AI · 자동차 정비·진단 AI 스튜디오</p>
+    <p>이 앱의 진단·잔존 수명·예상 수리비는 입력한 주행거리와 날짜를 바탕으로 계산한 참고용 추정치입니다. 실제 고장 진단과 수리는 반드시 OBD 스캐너와 전문 정비사의 점검을 받으세요. · 기록은 브라우저에만 저장되며 광고·추적 스크립트가 없습니다. · © 2026 AutoCare AI</p>
+  </div>
+</footer>
+
+</body>
+</html>
