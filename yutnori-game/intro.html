@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<!-- impeccable-disable cream-palette: 한지 바탕 #FEFCE8은 전통 보드게임 팔레트로 브리프에서 지정함 -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#B45309">
+<title>전통 윷놀이 한판 소개 — 도개걸윷모·잡기·업기·지름길 정통 규칙 웹게임</title>
+<meta name="description" content="윷가락 네 개로 노는 정통 윷놀이 웹게임 소개. 29칸 윷판과 지름길 4가지 코스, 도·개·걸·윷·모·백도 확률, 잡기·업기, 1인 AI 대전과 2~4인 로컬 대전, 팀당 2~4말, 백도 규칙 ON/OFF, PWA 오프라인과 PC 단독 HTML.">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root {
+  --paper: #FEFCE8; --card: #FFFDF3; --tint: #F8EFD2;
+  --wood: #B45309; --wood-deep: #92400E; --wood-dark: #78350F; --wood-soft: #FDE68A;
+  --line: #E6D7B0; --line-strong: #D6BF88;
+  --ink: #2A1A0C; --ink-2: #5A442E; --ink-3: #74604A;
+  --red: #DC2626; --blue: #2563EB;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+body {
+  margin: 0; font-family: var(--font); color: var(--ink); background: var(--paper);
+  font-size: 17px; line-height: 1.6; word-break: keep-all; overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ul, ol, dl, dd, dt, figure { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+a { color: var(--wood-deep); text-decoration: none; }
+a:hover { text-decoration: underline; }
+button { font: inherit; }
+img, svg { display: block; max-width: 100%; }
+:focus-visible { outline: 3px solid #1E40AF; outline-offset: 2px; }
+.shell { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+.site-header { position: sticky; top: 0; z-index: 20; background: var(--paper); border-bottom: 1px solid var(--line); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 62px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); }
+.brand:hover { text-decoration: none; }
+.brand svg { width: 34px; height: 34px; }
+.brand strong { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+.brand small { display: block; font-size: 12px; font-weight: 600; color: var(--ink-3); line-height: 1.2; }
+.header-nav { display: flex; align-items: center; gap: 4px; }
+.header-nav a { display: inline-flex; align-items: center; min-height: 42px; padding: 0 12px; border-radius: 10px; font-size: 14px; font-weight: 700; color: var(--ink-2); }
+.header-nav a:hover { background: var(--tint); text-decoration: none; }
+.header-nav a.nav-play { background: var(--wood); color: #fff; padding: 0 16px; margin-left: 6px; }
+.header-nav a.nav-play:hover { background: var(--wood-deep); }
+.hide-sm { display: inline-flex; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 48px; padding: 10px 24px; border-radius: 12px; border: 1px solid transparent;
+  font-size: 15px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2;
+  transition: background 150ms ease, transform 120ms var(--ease-out);
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--wood); color: #fff; box-shadow: 0 1px 2px rgba(42, 26, 12, 0.1), 0 8px 18px rgba(120, 53, 15, 0.18); }
+.btn-primary:hover { background: var(--wood-deep); text-decoration: none; }
+.btn-secondary { background: var(--tint); color: var(--wood-dark); border-color: #E3CD97; }
+.btn-secondary:hover { background: #F1E2BB; text-decoration: none; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ── 히어로 ───────────────────────────── */
+.hero { padding: 56px 0 48px; }
+.hero-grid { display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 44px; align-items: center; }
+.hero h1 { font-size: clamp(34px, 4.6vw, 58px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.14; text-wrap: balance; }
+.hero-lead { margin-top: 18px; font-size: 18px; line-height: 1.62; color: var(--ink-2); max-width: 46ch; text-wrap: pretty; }
+.hero-actions { margin-top: 26px; }
+.hero-facts { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
+.hero-facts li { display: inline-flex; align-items: center; gap: 6px; }
+.hero-facts li::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--wood); flex-shrink: 0; }
+.shot { border-radius: 16px; overflow: hidden; border: 1px solid var(--line-strong); background: var(--card); box-shadow: 0 1px 2px rgba(42, 26, 12, 0.06), 0 24px 48px rgba(42, 26, 12, 0.14); }
+.shot img { width: 100%; height: auto; }
+.shot-cap { margin-top: 10px; font-size: 12.5px; color: var(--ink-3); text-align: right; }
+
+/* ── 공통 섹션 ─────────────────────────── */
+.section { padding: 72px 0; }
+.section + .section { border-top: 1px solid var(--line); }
+.section h2 { font-size: clamp(26px, 3.2vw, 40px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.22; text-wrap: balance; }
+.section-lead { margin-top: 14px; font-size: 17px; color: var(--ink-2); max-width: 62ch; text-wrap: pretty; }
+.section-lead strong { color: var(--ink); }
+
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 44px; align-items: center; margin-top: 32px; }
+.split--flip .split-media { order: 2; }
+
+.feature-list { display: flex; flex-direction: column; gap: 22px; }
+.feature-list h3 { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+.feature-list p { margin-top: 4px; font-size: 15.5px; line-height: 1.65; color: var(--ink-2); }
+
+.phone-shot { max-width: 300px; margin: 0 auto; }
+.phone-shot .shot { border-radius: 28px; }
+.phone-shot .shot-cap { text-align: center; }
+
+/* ── 규칙 ─────────────────────────────── */
+.rules-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 36px; margin-top: 32px; align-items: start; }
+.rule-block h3 { font-size: 18px; font-weight: 800; margin-top: 22px; }
+.rule-block h3:first-child { margin-top: 0; }
+.rule-block p { margin-top: 6px; font-size: 15.5px; line-height: 1.65; color: var(--ink-2); }
+.rule-block p strong { color: var(--ink); }
+.table-wrap { border: 1px solid var(--line); border-radius: 16px; background: var(--card); padding: 16px 18px; }
+.table-wrap + .table-wrap { margin-top: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+caption { text-align: left; font-size: 13px; font-weight: 700; color: var(--ink-3); padding-bottom: 8px; }
+th, td { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { font-size: 12.5px; font-weight: 700; color: var(--ink-3); }
+td { color: var(--ink-2); }
+tr:last-child td, tr:last-child th { border-bottom: 0; }
+td.num, th.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 800; color: var(--ink); }
+td .route { font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.tbl-note { margin-top: 10px; font-size: 12.5px; line-height: 1.55; color: var(--ink-3); }
+
+/* ── 차례 순서 ─────────────────────────── */
+.turn-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 32px; counter-reset: step; }
+.turn-steps li { position: relative; padding: 18px 18px 16px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+.turn-steps li::before {
+  counter-increment: step; content: counter(step);
+  display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--wood); color: #fff; font-size: 13px; font-weight: 800; margin-bottom: 10px;
+}
+.turn-steps h3 { font-size: 16px; font-weight: 800; }
+.turn-steps p { margin-top: 4px; font-size: 14.5px; line-height: 1.6; color: var(--ink-2); }
+
+/* ── 모드 ─────────────────────────────── */
+.mode-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 32px; }
+.mode-item { padding: 20px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+.mode-item h3 { font-size: 18px; font-weight: 800; }
+.mode-item p { margin-top: 6px; font-size: 15px; line-height: 1.65; color: var(--ink-2); }
+.mode-item .tagline { margin-top: 12px; font-size: 13px; font-weight: 700; color: var(--wood-dark); }
+
+/* ── 설치 안내 ─────────────────────────── */
+.install-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 32px; }
+.install-item { padding: 20px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+.install-item h3 { font-size: 16px; font-weight: 800; }
+.install-item p { margin-top: 6px; font-size: 14.5px; line-height: 1.65; color: var(--ink-2); }
+.install-item code { font-family: inherit; font-weight: 700; color: var(--ink); }
+
+.closing { padding: 64px 0 72px; text-align: center; border-top: 1px solid var(--line); }
+.closing h2 { font-size: clamp(26px, 3.4vw, 42px); font-weight: 800; letter-spacing: -0.025em; text-wrap: balance; }
+.closing p { margin: 12px auto 24px; font-size: 16px; color: var(--ink-2); max-width: 48ch; }
+.closing .btn-row { justify-content: center; }
+
+.site-footer { border-top: 1px solid var(--line); padding: 22px 0 30px; }
+.footer-inner { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; justify-content: space-between; font-size: 13px; color: var(--ink-3); }
+.footer-inner a { color: var(--ink-2); font-weight: 700; }
+
+/* ── 반응형 ───────────────────────────── */
+@media (max-width: 880px) {
+  .hero-grid, .split, .rules-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .split--flip .split-media { order: 0; }
+  .hero { padding: 36px 0 36px; }
+  .section { padding: 52px 0; }
+  .turn-steps, .install-grid { grid-template-columns: minmax(0, 1fr); }
+  .mode-list { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  .shell { padding: 0 18px; }
+  .hide-sm { display: none; }
+  .brand strong { font-size: 15px; }
+  .header-nav a { padding: 0 9px; font-size: 13px; }
+  .header-nav a.nav-play { padding: 0 12px; }
+  .hero-facts { font-size: 13px; }
+  .btn { width: 100%; }
+  .btn-row .btn { flex: 1 1 100%; }
+  .closing .btn-row { flex-direction: column; }
+  .table-wrap { padding: 12px 12px; overflow-x: auto; }
+  table { font-size: 13px; }
+  th, td { padding: 6px 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .btn { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="index.html" aria-label="전통 윷놀이 한판 게임으로 이동">
+      <svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#B45309"/><rect x="7" y="7" width="22" height="22" rx="4" fill="none" stroke="#FEF3C7" stroke-width="2.4"/><path d="M9 9l18 18M27 9L9 27" stroke="#FEF3C7" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="18" r="2.6" fill="#FEF3C7"/><circle cx="23.5" cy="12.5" r="3.2" fill="#DC2626" stroke="#fff" stroke-width="1.2"/><circle cx="12.5" cy="23.5" r="3.2" fill="#2563EB" stroke="#fff" stroke-width="1.2"/></svg>
+      <span><strong>전통 윷놀이 한판</strong><small>YutNori</small></span>
+    </a>
+    <nav class="header-nav" aria-label="소개 페이지 메뉴">
+      <a class="hide-sm" href="#rules">규칙</a>
+      <a class="hide-sm" href="#modes">대전 방식</a>
+      <a class="nav-play" href="index.html">게임 시작</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <section class="hero">
+    <div class="shell hero-grid">
+      <div>
+        <h1>윷가락 네 개로,<br>한 판 승부</h1>
+        <p class="hero-lead">도·개·걸·윷·모부터 잡기, 업기, 지름길, 백도까지 정통 규칙 그대로. 혼자서는 AI와, 여럿이서는 한 화면에서 2~4명이 번갈아 던집니다.</p>
+        <div class="hero-actions btn-row">
+          <a class="btn btn-primary" href="index.html">지금 한 판 두기</a>
+          <a class="btn btn-secondary" href="#rules">규칙 먼저 보기</a>
+        </div>
+        <ul class="hero-facts">
+          <li>1인 AI 대전 · 로컬 2~4인</li>
+          <li>팀당 2~4말</li>
+          <li>가입·설치 없이 바로</li>
+        </ul>
+      </div>
+      <figure>
+        <div class="shot">
+          <img src="screens/play-desktop.png" width="1440" height="900" alt="전통 윷놀이 한판 게임 화면 — 29칸 윷판 위에 빨강·파랑 말이 놓여 있고, 오른쪽에 윷가락과 던지기 버튼이 있다.">
+        </div>
+        <figcaption class="shot-cap">실제 게임 화면 · 1440×900</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="shell">
+      <h2>윷판과 윷가락, 던지는 손맛까지 한 화면에</h2>
+      <p class="section-lead">윷을 던지고, 결과를 고르고, 말을 옮기는 일이 한 화면 안에서 끝납니다. 스크롤을 오르내리지 않아도 지금 차례와 남은 결과가 늘 눈앞에 있습니다.</p>
+      <div class="split split--flip">
+        <div class="split-media phone-shot">
+          <div class="shot">
+            <img src="screens/play-mobile.png" width="390" height="844" alt="휴대폰 화면 — 윷판 아래에 던지기 버튼과 남은 결과가 한 화면에 들어온다." loading="lazy">
+          </div>
+          <p class="shot-cap">휴대폰 390×844 — 윷판·던지기 버튼이 한 화면에</p>
+        </div>
+        <div class="feature-list">
+          <div>
+            <h3>29칸 정통 윷판</h3>
+            <p>바깥길 20칸에 대각선 지름길 9칸(가운데 방 포함)을 그대로 옮겼습니다. 출발·도착과 세 모서리, 가운데 방을 크게 표시해 길이 갈리는 자리가 한눈에 보입니다.</p>
+          </div>
+          <div>
+            <h3>윷가락이 공중에서 돌고 떨어집니다</h3>
+            <p>던지기를 누르면 네 개의 윷가락이 각자 다른 높이와 회전으로 날아올라 착지하고, 배(평평한 면)가 위로 몇 개인지에 따라 결과가 정해집니다. 나무가 부딪히는 소리, 잡기·완주·우승 효과음을 넣었고 음소거 버튼도 있습니다.</p>
+          </div>
+          <div>
+            <h3>결과를 고르고, 갈 수 있는 곳을 누릅니다</h3>
+            <p>윷과 모가 이어지면 결과가 칩으로 쌓입니다. 칩을 눌러 쓸 결과를 고르면 도착할 칸에 점선 테두리와 결과 이름이 표시되고, 움직일 수 있는 말에만 테두리가 켜집니다. 업은 말은 한 묶음으로 함께 움직입니다.</p>
+          </div>
+          <div>
+            <h3>전적은 이 브라우저에만</h3>
+            <p>1인 AI 대전의 승·패·연승·최다 연승과 전체 잡은 말, 대전 횟수를 브라우저에 저장합니다. 언제든 '전적 초기화'로 지울 수 있고, 서버로 보내는 정보는 없습니다.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="rules">
+    <div class="shell">
+      <h2>정통 규칙을 그대로</h2>
+      <p class="section-lead">집집마다 다른 백도·낙 규칙 중 <strong>백도(뒷도)</strong>는 켜고 끌 수 있게 두고, 나머지는 가장 널리 쓰는 규칙으로 맞췄습니다.</p>
+
+      <div class="rules-grid">
+        <div class="rule-block">
+          <h3>윷가락과 끗수</h3>
+          <p>윷가락 네 개를 던져 평평한 면이 위로 나온 개수를 셉니다. <strong>도</strong> 1개(1칸), <strong>개</strong> 2개(2칸), <strong>걸</strong> 3개(3칸), <strong>윷</strong> 4개(4칸), <strong>모</strong> 0개(5칸). 윷이나 모가 나오면 한 번 더 던지고, 상대 말을 잡아도 한 번 더 던집니다.</p>
+          <p>백도 규칙을 켜면 표시된 윷가락 하나만 배가 위로 나왔을 때 1칸 뒤로 갑니다. 끄면 그 경우도 도가 됩니다.</p>
+
+          <h3>지름길은 정확히 멈춰야</h3>
+          <p>출발에서 5칸째 모서리(<strong>모</strong>)나 10칸째 모서리(<strong>뒷모</strong>)에 정확히 멈추면 다음 이동은 대각선 지름길로 들어갑니다. 가운데 <strong>방</strong>에 정확히 멈추면 도착 쪽으로 꺾습니다. 모서리나 방을 지나치기만 하면 꺾지 못하고, 15칸째 모서리(<strong>찌모</strong>)는 지름길 입구가 아닙니다.</p>
+
+          <h3>업기와 잡기</h3>
+          <p>내 말이 있는 칸에 멈추면 <strong>업기</strong>로 한 덩어리가 되어 다음 이동부터 함께 다닙니다. 업힌 채 완주하면 말 수만큼 모두 완주합니다. 상대 말이 있는 칸에 정확히 멈추면 <strong>잡기</strong>로 상대 말을 모두 출발 전으로 돌려보내고 한 번 더 던집니다. 지나가기만 해서는 잡지 못합니다.</p>
+
+          <h3>백도와 완주</h3>
+          <p>백도는 1칸 뒤로 물러납니다. 첫 칸(1번)에서 백도가 나오면 출발 전(대기)으로 돌아가고, 말판 위에 내 말이 없으면 도처럼 대기 말 하나가 1번 칸에 나옵니다. 말은 도착점을 지나치면 남는 칸을 버리고 완주하며, 모든 말을 먼저 완주시킨 편이 이깁니다.</p>
+        </div>
+
+        <div>
+          <div class="table-wrap">
+            <table>
+              <caption>출발에서 완주까지 — 네 가지 코스</caption>
+              <thead>
+                <tr><th scope="col">코스</th><th scope="col">지나는 자리</th><th scope="col" class="num">거리</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>최단 코스</td><td><span class="route">5번 모서리 → 방(28)에서 꺾기 → 도착</span></td><td class="num">11칸</td></tr>
+                <tr><td>첫 모서리 지름길</td><td><span class="route">5번 → 방을 지나 15번 → 도착</span></td><td class="num">16칸</td></tr>
+                <tr><td>둘째 모서리 지름길</td><td><span class="route">10번 → 방을 지나 도착</span></td><td class="num">16칸</td></tr>
+                <tr><td>바깥길 한 바퀴</td><td><span class="route">5번 → 10번 → 15번 → 도착</span></td><td class="num">20칸</td></tr>
+              </tbody>
+            </table>
+            <p class="tbl-note">가장 빠른 길은 모(5칸)로 5번 모서리에 선 뒤 걸(3칸)로 방에 멈추고, 다시 걸(3칸)로 완주하는 11칸 코스입니다.</p>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <caption>윷가락 확률 (네 개가 각각 배·등 1/2, 16가지)</caption>
+              <thead>
+                <tr><th scope="col">결과</th><th scope="col">배가 위로</th><th scope="col" class="num">확률</th><th scope="col" class="num">이동</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>도</td><td>1개</td><td class="num">3/16 · 18.75%</td><td class="num">1칸</td></tr>
+                <tr><td>백도</td><td>표시된 1개</td><td class="num">1/16 · 6.25%</td><td class="num">뒤로 1칸</td></tr>
+                <tr><td>개</td><td>2개</td><td class="num">6/16 · 37.5%</td><td class="num">2칸</td></tr>
+                <tr><td>걸</td><td>3개</td><td class="num">4/16 · 25%</td><td class="num">3칸</td></tr>
+                <tr><td>윷</td><td>4개</td><td class="num">1/16 · 6.25%</td><td class="num">4칸 · 한 번 더</td></tr>
+                <tr><td>모</td><td>0개</td><td class="num">1/16 · 6.25%</td><td class="num">5칸 · 한 번 더</td></tr>
+              </tbody>
+            </table>
+            <p class="tbl-note">백도 규칙을 끄면 백도가 차지하던 1/16이 도로 돌아가 도는 4/16(25%)이 됩니다.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="turn">
+    <div class="shell">
+      <h2>한 차례는 이렇게 흐릅니다</h2>
+      <p class="section-lead">던질 기회가 남아 있으면 결과를 모아 두었다가 원하는 순서로 쓸 수 있습니다. 예를 들어 윷 다음 걸이 나오면 4칸과 3칸을 각각 다른 말에 나눠 쓰거나 한 말에 몰아 7칸을 움직일 수 있습니다.</p>
+      <ol class="turn-steps">
+        <li>
+          <h3>윷을 던진다</h3>
+          <p>윷가락 네 개가 착지하면 도·개·걸·윷·모·백도가 판정됩니다. 윷·모는 보너스 던지기가 하나 쌓입니다.</p>
+        </li>
+        <li>
+          <h3>결과를 고른다</h3>
+          <p>남은 결과가 칩으로 보입니다. 칩을 누르면 그 결과로 갈 수 있는 칸과 말이 윷판에 표시됩니다.</p>
+        </li>
+        <li>
+          <h3>말을 옮긴다</h3>
+          <p>테두리가 켜진 말(또는 '새 말 출발')을 누릅니다. 업은 말은 한꺼번에, 완주는 남는 칸을 버리고 처리합니다.</p>
+        </li>
+        <li>
+          <h3>잡으면 한 번 더</h3>
+          <p>상대 말을 잡으면 상대 말은 모두 출발 전으로 돌아가고 보너스 던지기가 하나 붙습니다.</p>
+        </li>
+        <li>
+          <h3>업으면 함께 간다</h3>
+          <p>내 말이 있는 칸에 멈추면 자동으로 업힙니다. 업힌 말은 다음 이동부터 한 묶음으로 움직이고, 잡히면 모두 돌아갑니다.</p>
+        </li>
+        <li>
+          <h3>모든 말을 완주시키면 승리</h3>
+          <p>한 편의 말이 전부 도착하면 판이 끝나고 우승 모달이 뜹니다. '한 판 더' 또는 '설정 바꾸기'로 이어 갑니다.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="modes">
+    <div class="shell">
+      <h2>혼자서도, 여럿이서도</h2>
+      <p class="section-lead">한 화면을 돌려 보며 순서대로 던지는 로컬 대전과, 혼자 AI를 상대하는 1인 대전을 게임 시작 전에 고릅니다.</p>
+      <div class="mode-list">
+        <div class="mode-item">
+          <h3>1인 AI 대전</h3>
+          <p>나(1번 빨강)와 AI(2번 파랑)가 번갈아 던집니다. AI가 윷을 던지고, 결과를 모아 최선의 말을 고릅니다.</p>
+          <p class="tagline">난이도 쉬움 — 무작위에 가깝게 · 보통 — 잡기·완주·지름길·위험 계산</p>
+        </div>
+        <div class="mode-item">
+          <h3>로컬 2~4인 대전</h3>
+          <p>가족·친구와 한 기기를 돌려 쓰며 2명, 3명, 4명이 차례로 던집니다. 1번 빨강 · 2번 파랑 · 3번 황토 · 4번 초록 말로 구분합니다.</p>
+          <p class="tagline">한 화면에서 순서대로 · 말 색과 번호로 구분</p>
+        </div>
+        <div class="mode-item">
+          <h3>팀당 말 2~4개</h3>
+          <p>기본은 정통 4말입니다. 시간이 짧을 때는 3말이나 2말(빠른 게임)로 한 판의 길이를 줄일 수 있습니다.</p>
+          <p class="tagline">4말 기본 · 3말 · 2말 빠른 게임</p>
+        </div>
+        <div class="mode-item">
+          <h3>백도 규칙 ON/OFF</h3>
+          <p>표시된 윷가락 하나만 배가 위로 나왔을 때 1칸 뒤로 가는 규칙을 켜거나 끕니다. 끄면 도가 4/16이 됩니다.</p>
+          <p class="tagline">기본 켜짐 · 게임 시작 전에 선택</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="offline">
+    <div class="shell">
+      <h2>설치 없이, 오프라인까지</h2>
+      <p class="section-lead">인터넷이 연결되면 최신 버전을 먼저 받아오고, 연결이 끊어지면 캐시로 이어서 게임합니다. 휴대폰 홈 화면에 추가하면 앱처럼 열립니다.</p>
+      <div class="install-grid">
+        <div class="install-item">
+          <h3>안드로이드 크롬</h3>
+          <p>게임 화면에서 주소창 오른쪽 메뉴(⋮) → <code>앱 설치</code> 또는 <code>홈 화면에 추가</code>를 누르면 아이콘이 생깁니다.</p>
+        </div>
+        <div class="install-item">
+          <h3>아이폰 사파리</h3>
+          <p>공유 버튼 → <code>홈 화면에 추가</code>를 누르면 전체 화면 앱처럼 열립니다.</p>
+        </div>
+        <div class="install-item">
+          <h3>PC 단독 파일</h3>
+          <p>CSS·JS·소개 페이지를 한 파일에 담은 <code>전통_윷놀이_게임.html</code>은 인터넷 없이도 브라우저에서 바로 열립니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="shell">
+      <h2>모처럼 모인 자리, 윷가락 네 개면 충분합니다</h2>
+      <p>윷판을 깔고, 던지고, 한 판 더. 설치도 가입도 없이 지금 바로 시작하세요.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="index.html">지금 한 판 두기</a>
+        <a class="btn btn-secondary" href="#rules">규칙 다시 보기</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <span>전통 윷놀이 한판 · YutNori — 무료 웹게임</span>
+    <span><a href="index.html">게임으로 돌아가기</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
