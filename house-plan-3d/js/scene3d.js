@@ -61,9 +61,9 @@ export class Scene3D {
     this.controls.update();
 
     // 조명
-    this.hemi = new THREE.HemisphereLight(0xffffff, 0x9a947e, 1.0);
+    this.hemi = new THREE.HemisphereLight(0xffffff, 0xb0a68c, 1.4);
     this.scene.add(this.hemi);
-    this.ambient = new THREE.AmbientLight(0xffffff, 0.25);
+    this.ambient = new THREE.AmbientLight(0xffffff, 0.3);
     this.scene.add(this.ambient);
     this.dirLight = new THREE.DirectionalLight(0xfff1d6, 2.3);
     this.dirLight.castShadow = true;
@@ -486,10 +486,10 @@ export class Scene3D {
     const day = alt > 0.5;
     this.sunMesh.visible = day;
     this.sunGlow.visible = day;
-    this.dirLight.intensity = day ? (1.3 + 1.6 * Math.max(0.15, Math.sin(Math.max(0, altR)))) : 0.08;
+    this.dirLight.intensity = day ? (1.6 + 2.2 * Math.max(0.15, Math.sin(Math.max(0, altR)))) : 0.08;
     this.dirLight.color.setHex(alt < 12 ? 0xffb46b : 0xfff3da);
-    this.hemi.intensity = day ? 0.95 : 0.45;
-    this.ambient.intensity = day ? 0.22 : 0.1;
+    this.hemi.intensity = day ? 1.35 : 0.5;
+    this.ambient.intensity = day ? 0.28 : 0.14;
     this.scene.background.setHex(day ? 0xEAF0F0 : 0xD9DEE3);
     if (this.houseOuter) this.houseOuter.rotation.y = (180 - bearing) * Math.PI / 180;
 
