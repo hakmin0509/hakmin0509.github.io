@@ -7,7 +7,9 @@
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const STORE_KEY = 'wallpaper-check:records:v1';
-  const HOUSEON_URL = 'https://hakmin0509.github.io/houseon/';
+  const HOUSEON_PHONE = '01030014507';
+  const PLACE_TXT = { window: '창가·외벽', ceiling: '천장', room: '안방·거실', balcony: '베란다 인접' };
+  const TOUCH_TXT = { damp: '눅눅·결로', lift: '바스락·들뜸', stain: '얼룩만', tear: '찢어짐·낙서' };
 
   /* ═══════════════ 상태 ═══════════════ */
   const state = {
@@ -727,7 +729,7 @@
   }
 
   function updateFinal() {
-    if (!state.analysis) { $('#final-box').hidden = true; return; }
+    if (!state.analysis) { $('#final-box').hidden = true; updateHouseonCta(); return; }
     const f = computeFinal(state.analysis, state.symptoms);
     state.final = f;
     const box = $('#final-box');
@@ -747,17 +749,129 @@
     const rl = $('#restore-line');
     if (f.restore) { rl.hidden = false; rl.textContent = f.restore; } else { rl.hidden = true; rl.textContent = ''; }
     $('#final-hint').textContent = f.missing > 0 ? `현장 정보 ${f.missing}개를 더 고르면 조치 순서가 더 구체해집니다.` : '사진 분석 + 현장 선택을 합친 참고 결과입니다. 확정 진단은 현장 점검이 필요합니다.';
-    $('#houseon-link').hidden = !f.houseon;
-    $('#houseon-link').href = HOUSEON_URL;
+    updateHouseonCta();
   }
   function buildFinalDesc(f) {
     const parts = [];
     const sym = state.symptoms;
-    const placeTxt = { window: '창가·외벽', ceiling: '천장', room: '안방·거실', balcony: '베란다 인접' }[sym.place];
-    const touchTxt = { damp: '눅눅·결로', lift: '바스락·들뜸', stain: '얼룩만', tear: '찢어짐·낙서' }[sym.touch];
+    const placeTxt = PLACE_TXT[sym.place];
+    const touchTxt = TOUCH_TXT[sym.touch];
     if (placeTxt || touchTxt) parts.push([placeTxt, touchTxt].filter(Boolean).join(' · ') + (f.level ? ` → 종합 심각도 ${f.level}/5` : ''));
     if (!parts.length) return `사진 기준 종합 심각도 ${f.level}/5`;
     return parts.join(' ');
+  }
+
+  /* ═══════════════ 임대인 전달 문자 · 하우스온 CTA ═══════════════ */
+  function todayDot(d) {
+    const t = d || new Date();
+    const p = (x) => String(x).padStart(2, '0');
+    return `${t.getFullYear()}.${p(t.getMonth() + 1)}.${p(t.getDate())}.`;
+  }
+
+  function findingLine(f) {
+    const lv = f.level;
+    if (f.type === 'leak') return `사진 점검상 누수·물얼룩 의심(심각도 ${lv}/5) — 누수·결로 가능성이 있어 현장 확인이 필요해 보입니다.`;
+    if (f.type === 'mold') {
+      const kind = state.symptoms.touch === 'damp' ? '결로성 곰팡이' : '곰팡이';
+      return `사진 점검상 ${kind} 의심(심각도 ${lv}/5) — 누수·결로 가능성이 있어 현장 확인이 필요해 보입니다.`;
+    }
+    if (f.type === 'peel') return `사진 점검상 벽지 들뜸·박리 의심(심각도 ${lv}/5) — 습기·누수 원인 확인이 필요해 보입니다.`;
+    if (f.type === 'tear') return `벽지 찢어짐 등 생활 손상 흔적(심각도 ${lv}/5)이 확인됩니다.`;
+    if (f.type === 'yellow') return `사진 점검상 생활 변색 의심(심각도 ${lv}/5)이 보입니다.`;
+    if (f.type === 'minor') return `사진 점검상 경미한 이상 가능성(심각도 ${lv}/5)이 있어 함께 확인 부탁드립니다.`;
+    return `사진 점검상 뚜렷한 이상 소견은 없었습니다(심각도 ${lv}/5). 다만 현장 확인을 함께 부탁드립니다.`;
+  }
+
+  // 진단에 맞는 참고 시세 (곰팡이·누수인데 단순 도배가 선택돼 있으면 곰팡이 제거 포함 범위로 계산)
+  function refCostForDiagnosis(f) {
+    const sel = Object.assign({}, state.cost);
+    if (f && (f.type === 'mold' || f.type === 'leak') && sel.state === 'simple') sel.state = 'mold';
+    const c = computeCost(sel);
+    return { c, sel };
+  }
+
+  function buildLandlordMessage() {
+    const a = state.analysis;
+    if (!a) return '';
+    const f = state.final || computeFinal(a, state.symptoms);
+    const sym = state.symptoms;
+    const place = PLACE_TXT[sym.place] || '위치 미선택';
+    const touch = TOUCH_TXT[sym.touch] || '상태 미선택';
+    const { c } = refCostForDiagnosis(f);
+    const costTxt = `${fmtWon(c.min)}~${fmtWon(c.max)} (${c.area.label}·${c.paperLabel}·${c.stateDef.label} 포함, 공개 시세 참고)`;
+    return [
+      `안녕하세요, 집주인님. 임차인입니다. 오늘(${todayDot()}) 벽지 상태를 확인하다 아래 하자를 발견해 연락드립니다.`,
+      `· 위치·증상: ${place} / ${touch}`,
+      `· 소견: ${findingLine(f)}`,
+      `· 참고 시세: ${costTxt}`,
+      `현장 확인 후 보수 일정을 함께 정하고 싶습니다. 편하실 때 연락 주세요. 감사합니다.`
+    ].join('\n');
+  }
+
+  function buildHouseonSms() {
+    const a = state.analysis;
+    const f = state.final || (a ? computeFinal(a, state.symptoms) : null);
+    const parts = ['[하우스온 견적 문의]'];
+    if (a && f) {
+      const sym = state.symptoms;
+      const where = [PLACE_TXT[sym.place], TOUCH_TXT[sym.touch]].filter(Boolean).join('·');
+      parts.push(`벽지 검사기 결과 ${f.title}(심각도 ${f.level}/5)`);
+      if (where) parts.push(where);
+      const { c } = refCostForDiagnosis(f);
+      parts.push(`참고 시세 ${fmtWon(c.min)}~${fmtWon(c.max)}`);
+    }
+    parts.push('사진 보내드리고 무료 견적 부탁드립니다.');
+    return parts.join(' · ');
+  }
+
+  function isHouseonHot() {
+    const a = state.analysis, f = state.final;
+    if (!a || !f) return false;
+    return f.type === 'mold' || f.type === 'leak' || f.houseon || state.symptoms.touch === 'damp' ||
+      a.levels.mold >= 2 || a.levels.water >= 2;
+  }
+
+  function updateHouseonCta() {
+    const hot = isHouseonHot();
+    $$('.houseon-cta').forEach((c) => c.classList.toggle('is-hot', hot));
+    $$('.houseon-cta .hc-hot').forEach((el) => { el.hidden = !hot; });
+    const smsBody = buildHouseonSms();
+    $$('.hc-sms').forEach((a) => a.setAttribute('href', 'sms:' + HOUSEON_PHONE + '?body=' + encodeURIComponent(smsBody)));
+    const card = $('#landlord-card');
+    const msg = state.analysis ? buildLandlordMessage() : '';
+    if (card) card.hidden = !state.analysis;
+    const msgEl = $('#landlord-msg');
+    if (msgEl) msgEl.textContent = msg;
+    const note = $('#landlord-note');
+    if (note) {
+      note.textContent = state.symptoms.tenure === 'own'
+        ? '자가 거주라면 이 초안 대신 위 하우스온 견적으로 바로 이어가세요. 이 초안은 참고용이며 법적 판단을 대신하지 않습니다.'
+        : '하자 통보 기록으로 남겨 두면 원상복구 분쟁 시 도움이 됩니다. 이 초안은 참고용이며 법적 판단을 대신하지 않습니다.';
+    }
+  }
+
+  async function copyText(text, okMsg) {
+    if (!text) { toast('복사할 내용이 없습니다.'); return false; }
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        toast(okMsg);
+        return true;
+      }
+    } catch (e) { /* 아래 대체 방식으로 */ }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.left = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
+      const ok = document.execCommand('copy');
+      ta.remove();
+      if (ok) { toast(okMsg); return true; }
+    } catch (e) { /* 실패 안내 */ }
+    toast('복사하지 못했습니다. 내용을 길게 눌러 직접 복사해 주세요.');
+    return false;
   }
 
   /* ═══════════════ 사진 결과 → 기록/리포트 요약 ═══════════════ */
@@ -853,6 +967,7 @@
     [...r.basis, ...r.stateNotes].forEach((t) => {
       const li = document.createElement('li'); li.textContent = t; bl.appendChild(li);
     });
+    updateHouseonCta();
   }
 
   /* ═══════════════ 기록 저장/비교 ═══════════════ */
@@ -1134,7 +1249,7 @@
       ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.font = `500 23px ${FONT}`;
       ctx.fillText('정확한 원인·누수 여부는 현장 점검이 필요합니다 · 무료 · 사진은 기기 안에서만', 96, 928);
       ctx.fillStyle = '#5B6672'; ctx.font = `500 20px ${FONT}`;
-      ctx.fillText('hakmin0509.github.io/wallpaper-check', 64, 1022);
+      ctx.fillText('종합 벽지 검사기 · 무료 · 사진은 기기 안에서만', 64, 1022);
     } else {
       // 9:16 세로
       ctx.fillStyle = '#5B6672'; ctx.font = `700 30px ${FONT}`;
@@ -1190,7 +1305,7 @@
       ctx.fillStyle = '#fff'; ctx.font = `600 25px ${FONT}`;
       ctx.fillText('기기 안 색상·패턴 보조 진단 · 현장 점검이 필요합니다', 92, 1852);
       ctx.fillStyle = '#5B6672'; ctx.font = `500 22px ${FONT}`;
-      ctx.fillText('종합 벽지 검사기 · hakmin0509.github.io/wallpaper-check', 64, 1906);
+      ctx.fillText('종합 벽지 검사기 · 무료 · 사진은 기기 안에서만', 64, 1906);
     }
     return c;
   }
@@ -1270,6 +1385,14 @@
     $('#cmp-b').addEventListener('change', (e) => { state.compareB = e.target.value; renderCompare(); });
     $('#btn-share-story').addEventListener('click', () => downloadShareCard('story'));
     $('#btn-share-square').addEventListener('click', () => downloadShareCard('square'));
+
+    // 임대인 전달 문자·하우스온 문의 문자 복사
+    $('#btn-copy-landlord').addEventListener('click', () => {
+      copyText($('#landlord-msg').textContent, '임대인 전달 문자를 복사했습니다. 카톡·문자에 붙여 넣으세요.');
+    });
+    $$('.hc-copy').forEach((b) => b.addEventListener('click', () => {
+      copyText(buildHouseonSms(), '하우스온 문의 문자를 복사했습니다. 문자에 붙여 넣으세요.');
+    }));
   }
 
   /* ═══════════════ 초기화 ═══════════════ */
@@ -1278,7 +1401,7 @@
     bindEvents();
     renderCost();
     renderReportTab();
-    // 서비스워커 (오프라인 캐시 wallpaper-check-v1)
+    // 서비스워커 (오프라인 캐시 wallpaper-check-v2)
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
@@ -1293,6 +1416,7 @@
     saveCurrentRecord, loadRecords, renderReportTab, buildShareCard, downloadShareCard,
     buildSample, setSymptoms: (s) => { Object.assign(state.symptoms, s); updateFinal(); },
     getFinal: () => state.final,
+    buildLandlordMessage, buildHouseonSms, updateHouseonCta, copyText, todayDot,
     records: () => state.records
   };
 
