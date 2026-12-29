@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#059669">
+<meta name="app-version" content="1.0">
+<title>다 푼 문제집 정리 코치 · Workbook Clear — 확인·정리·폐기 3단계 판정</title>
+<meta name="description" content="책장에 쌓인 문제집을 진도율로 관리하고, 다 푼 문제집은 3단계 판정과 4대 체크리스트로 안전하게 확인·보관·폐기하는 무료 웹앱. 핵심 오답 페이지만 사진으로 압축 보관하고, 비움 인증 리포트와 JSON 백업까지. 가입·서버 없이 브라우저에서만 동작합니다.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="다 푼 문제집 정리 코치 · Workbook Clear">
+<meta property="og:description" content="다 푼 문제집, 버려도 될까요? 3단계 판정으로 확인하고 종이를 비우세요.">
+<meta property="og:locale" content="ko_KR">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="./index.html" aria-label="다 푼 문제집 정리 코치 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 36 36" fill="none"><defs><linearGradient id="bm-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34D399"/><stop offset="1" stop-color="#047857"/></linearGradient></defs><rect width="36" height="36" rx="10" fill="url(#bm-g)"/><rect x="8" y="8" width="20" height="4.6" rx="1.6" fill="#fff" opacity=".55"/><rect x="8" y="14" width="20" height="4.6" rx="1.6" fill="#fff" opacity=".75"/><rect x="8" y="20" width="20" height="9" rx="2" fill="#fff"/><path d="M12 24.4l2.4 2.4 4.6-5.2" stroke="#047857" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      </span>
+      <span class="brand-text"><strong>다 푼 문제집 정리 코치</strong><small>Workbook Clear</small></span>
+    </a>
+    <div class="header-right">
+      <span class="date-chip" id="header-date">오늘</span>
+      <a class="intro-link" href="intro.html">소개</a>
+    </div>
+  </div>
+</header>
+
+<nav class="tabbar" aria-label="주요 화면">
+  <div class="shell tabbar-inner" role="tablist" aria-label="주요 화면">
+    <button class="tab-btn active" type="button" role="tab" id="tab-shelf" data-tab="shelf" aria-controls="panel-shelf" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5c2.8 0 5.3 1 8 3 2.7-2 5.2-3 8-3v13c-2.8 0-5.3 1-8 3-2.7-2-5.2-3-8-3z"/><path d="M12 8v13"/></svg>
+      <span>내 책장</span>
+    </button>
+    <button class="tab-btn" type="button" role="tab" id="tab-clear" data-tab="clear" aria-controls="panel-clear" aria-selected="false" tabindex="-1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9z"/><path d="M7 6H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2"/><path d="M8.5 13.5l2.5 2.5 4.5-5"/></svg>
+      <span>버리기 판정</span>
+    </button>
+    <button class="tab-btn" type="button" role="tab" id="tab-archive" data-tab="archive" aria-controls="panel-archive" aria-selected="false" tabindex="-1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5-8 8"/></svg>
+      <span>사진 보관함</span>
+    </button>
+    <button class="tab-btn" type="button" role="tab" id="tab-report" data-tab="report" aria-controls="panel-report" aria-selected="false" tabindex="-1">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-6"/><path d="M3 20h18"/></svg>
+      <span>비움 리포트</span>
+    </button>
+  </div>
+</nav>
+
+<main id="main" class="shell">
+
+  <!-- ================= SHELF ================= -->
+  <section class="tab-panel" id="panel-shelf" role="tabpanel" aria-labelledby="tab-shelf">
+    <div class="page-head">
+      <div>
+        <h1>내 책장 &amp; 상태 보드</h1>
+        <p class="lead">책장에 쌓인 문제집의 진도율을 관리하고, 다 푼 문제집은 3단계 판정으로 안전하게 비우세요.</p>
+      </div>
+      <button class="btn btn-primary" type="button" id="add-book">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        문제집 추가
+      </button>
+    </div>
+
+    <p class="seed-note" id="seed-note" hidden>예시 문제집 6권이 들어 있어요. 자유롭게 고치거나 <a href="#report" data-goto="report">비움 리포트</a>에서 예시 데이터로 되돌릴 수 있어요.</p>
+
+    <div class="kpi-grid" aria-label="책장 요약">
+      <article class="kpi">
+        <span class="kpi-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5c2.8 0 5.3 1 8 3 2.7-2 5.2-3 8-3v13c-2.8 0-5.3 1-8 3-2.7-2-5.2-3-8-3z"/></svg>전체 문제집</span>
+        <p class="kpi-value"><span id="kpi-total">6</span><small>권</small></p>
+        <p class="kpi-sub">책장에 등록된 교재</p>
+      </article>
+      <article class="kpi is-candidate">
+        <span class="kpi-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>다 푼 문제집 · 버릴 후보</span>
+        <p class="kpi-value"><span id="kpi-candidates">3</span><small>권</small></p>
+        <p class="kpi-sub">정리 대기 중</p>
+      </article>
+      <article class="kpi">
+        <span class="kpi-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4.5 4.5L19 7"/></svg>비운 문제집 · 절약한 무게</span>
+        <p class="kpi-value"><span id="kpi-cleared">1</span><small>권</small></p>
+        <p class="kpi-sub"><span id="kpi-saved-kg">0.8</span> kg · <span id="kpi-saved-pages">320</span>쪽 비움</p>
+      </article>
+      <article class="kpi">
+        <span class="kpi-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17V9M9 17V5M15 17v-6M21 17v-9"/></svg>평균 완독률</span>
+        <p class="kpi-value"><span id="kpi-avg">83</span><small>%</small></p>
+        <p class="kpi-sub">책장 전체 진도율 평균</p>
+      </article>
+    </div>
+
+    <div class="shelf-toolbar">
+      <div class="chips" role="group" aria-label="상태 필터" id="status-filters">
+        <button class="chip active" type="button" data-status="all" aria-pressed="true">전체 <span class="n" id="cnt-all">6</span></button>
+        <button class="chip" type="button" data-status="active" aria-pressed="false">풀고 있음 <span class="n" id="cnt-active">2</span></button>
+        <button class="chip" type="button" data-status="done" aria-pressed="false">다 풀었음(정리 대기) <span class="n" id="cnt-done">3</span></button>
+        <button class="chip" type="button" data-status="cleared" aria-pressed="false">폐기·정리 완료 <span class="n" id="cnt-cleared">1</span></button>
+      </div>
+      <label class="subject-filter" for="subject-filter">과목
+        <select class="select" id="subject-filter">
+          <option value="all">전체 과목</option>
+          <option value="국어">국어</option>
+          <option value="수학">수학</option>
+          <option value="영어">영어</option>
+          <option value="탐구">탐구</option>
+          <option value="기타">기타</option>
+        </select>
+      </label>
+    </div>
+    <p class="result-count" id="shelf-count" aria-live="polite">6권</p>
+
+    <ul class="book-list" id="book-list" aria-label="문제집 목록"></ul>
+
+    <div class="empty-state" id="shelf-empty" hidden>
+      <strong id="shelf-empty-title">아직 등록한 문제집이 없어요</strong>
+      <p id="shelf-empty-text">문제집을 추가하면 진도율·폐기 후보·비운 무게를 자동으로 계산해 드려요.</p>
+      <button class="btn btn-primary" type="button" id="empty-add">첫 문제집 추가하기</button>
+    </div>
+  </section>
+
+  <!-- ================= CLEAR CHECK ================= -->
+  <section class="tab-panel" id="panel-clear" role="tabpanel" aria-labelledby="tab-clear" hidden>
+    <div class="page-head">
+      <div>
+        <h1>버리기 판정 &amp; 최종 체크</h1>
+        <p class="lead">정리할 문제집을 고르고 세 단계만 답하면, 버릴지·찍어 둘지·보관할지·팔지 바로 알려드려요.</p>
+      </div>
+    </div>
+
+    <div class="clear-layout">
+      <aside class="card picker-card" aria-labelledby="picker-title">
+        <header class="card-head">
+          <h2 id="picker-title">정리할 문제집 고르기</h2>
+        </header>
+        <p class="picker-desc">다 풀었음(정리 대기) 문제집이 위에 먼저 보여요.</p>
+        <ul class="picker-list" id="picker-list"></ul>
+      </aside>
+
+      <div class="card wizard-card" id="wizard">
+        <div class="wizard-empty" id="wizard-empty">
+          <strong>왼쪽에서 문제집을 골라 주세요</strong>
+          <p>고르면 회독·완독 확인 → 버리기 전 4대 체크리스트 → 즉시 판정 세 단계가 이어져요.</p>
+        </div>
+        <div id="wizard-body" hidden>
+          <header class="wizard-head">
+            <div>
+              <span class="subject-badge" id="wz-subject">수학</span>
+              <h2 id="wz-title">수능특강 수학Ⅰ</h2>
+              <p class="wz-meta" id="wz-meta">고3 · 312쪽 · 8단원 · 진도율 100%</p>
+            </div>
+            <button type="button" class="text-btn" id="wz-change">다른 문제집 고르기</button>
+          </header>
+
+          <ol class="stepper" aria-label="진행 단계">
+            <li id="step-dot-1" class="active"><span>1</span>회독 확인</li>
+            <li id="step-dot-2"><span>2</span>4대 체크</li>
+            <li id="step-dot-3"><span>3</span>즉시 판정</li>
+          </ol>
+
+          <!-- Step 1 -->
+          <section class="wz-step" id="wz-step-1">
+            <h3 class="wz-q">이 문제집은 몇 회독 했나요?</h3>
+            <div class="seg-group" role="radiogroup" aria-label="회독 수">
+              <label class="seg"><input type="radio" name="wz-reads" value="0"><span>0회독 · 풀다 말았어요</span></label>
+              <label class="seg"><input type="radio" name="wz-reads" value="1" checked><span>1회독 완료</span></label>
+              <label class="seg"><input type="radio" name="wz-reads" value="2"><span>2회독 이상</span></label>
+            </div>
+            <fieldset class="wz-fieldset">
+              <legend class="wz-q">손대지 않은 빈 단원이 있나요?</legend>
+              <div class="seg-group" role="radiogroup" aria-label="빈 단원 여부">
+                <label class="seg"><input type="radio" name="wz-blank" value="no" checked><span>아니요, 다 풀었어요</span></label>
+                <label class="seg"><input type="radio" name="wz-blank" value="yes"><span>네, 빈 단원이 있어요</span></label>
+              </div>
+            </fieldset>
+            <p class="wz-tip">책장에 기록된 진도율은 <strong id="wz-progress">100%</strong>예요. 진도율이 낮아도 판정은 그대로 진행돼요.</p>
+            <div class="btn-row wz-actions">
+              <button type="button" class="btn btn-primary" id="wz1-next">다음: 4대 체크리스트</button>
+            </div>
+          </section>
+
+          <!-- Step 2 -->
+          <section class="wz-step" id="wz-step-2" hidden>
+            <h3 class="wz-q">버리기 전 4대 체크리스트</h3>
+            <ul class="check-list">
+              <li class="check-item">
+                <div>
+                  <p class="check-q">1. 오답 문제를 오답노트·앱에 따로 옮겼나요?</p>
+                  <p class="check-hint">안 옮겼다면 핵심 페이지만 사진으로 남긴 뒤 버리면 돼요.</p>
+                </div>
+                <div class="seg-group seg-2" role="radiogroup" aria-label="오답 옮김 여부">
+                  <label class="seg"><input type="radio" name="wz-c1" value="yes" checked><span>예</span></label>
+                  <label class="seg"><input type="radio" name="wz-c1" value="no"><span>아니요</span></label>
+                </div>
+              </li>
+              <li class="check-item">
+                <div>
+                  <p class="check-q">2. 중요한 필기·개념 포스트잇을 챙겼나요?</p>
+                  <p class="check-hint">포스트잇을 떼어 오답노트에 붙이거나 사진으로 남겼어요.</p>
+                </div>
+                <div class="seg-group seg-2" role="radiogroup" aria-label="필기·포스트잇 챙김 여부">
+                  <label class="seg"><input type="radio" name="wz-c2" value="yes" checked><span>예</span></label>
+                  <label class="seg"><input type="radio" name="wz-c2" value="no"><span>아니요</span></label>
+                </div>
+              </li>
+              <li class="check-item">
+                <div>
+                  <p class="check-q">3. 다음 시험·수능과 연계되는 교재인가요?</p>
+                  <p class="check-hint">연계 교재라면 시험 직전에 다시 펼칠 일이 있어요.</p>
+                </div>
+                <div class="seg-group seg-2" role="radiogroup" aria-label="시험·수능 연계 여부">
+                  <label class="seg"><input type="radio" name="wz-c3" value="yes"><span>예</span></label>
+                  <label class="seg"><input type="radio" name="wz-c3" value="no" checked><span>아니요</span></label>
+                </div>
+              </li>
+              <li class="check-item">
+                <div>
+                  <p class="check-q">4. 깨끗해서 중고로 팔 수 있나요?</p>
+                  <p class="check-hint">알라딘·당근마켓에 올리면 한 권에 몇천 원은 돌아와요.</p>
+                </div>
+                <div class="seg-group seg-2" role="radiogroup" aria-label="중고 판매 가능 여부">
+                  <label class="seg"><input type="radio" name="wz-c4" value="yes"><span>예</span></label>
+                  <label class="seg"><input type="radio" name="wz-c4" value="no" checked><span>아니요</span></label>
+                </div>
+              </li>
+            </ul>
+            <div class="btn-row wz-actions">
+              <button type="button" class="btn btn-secondary" id="wz2-back">이전</button>
+              <button type="button" class="btn btn-primary" id="wz2-next">다음: 판정 결과 보기</button>
+            </div>
+          </section>
+
+          <!-- Step 3 -->
+          <section class="wz-step" id="wz-step-3" hidden>
+            <div class="verdict v-recycle" id="verdict-box">
+              <span class="verdict-emoji" id="verdict-emoji" aria-hidden="true">🗑️</span>
+              <div>
+                <p class="verdict-kicker">즉시 판정 결과</p>
+                <h3 id="verdict-title">바로 분리수거 폐기</h3>
+                <p class="verdict-sub" id="verdict-sub"></p>
+              </div>
+            </div>
+            <ul class="reason-list" id="verdict-reasons"></ul>
+            <p class="verdict-evidence" id="verdict-evidence"></p>
+            <p class="cleared-banner" id="cleared-banner" hidden></p>
+            <div class="btn-row wz-actions" id="verdict-actions">
+              <button type="button" class="btn btn-secondary" id="wz3-back">이전</button>
+              <button type="button" class="btn btn-secondary" id="btn-archive-go" hidden>핵심 페이지 찍으러 가기</button>
+              <button type="button" class="btn btn-secondary" id="btn-keep-book" hidden>책장에 그대로 보관</button>
+              <button type="button" class="btn btn-primary" id="btn-clear-done">폐기 완료 처리</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ARCHIVE ================= -->
+  <section class="tab-panel" id="panel-archive" role="tabpanel" aria-labelledby="tab-archive" hidden>
+    <div class="page-head">
+      <div>
+        <h1>핵심 페이지 사진 보관함</h1>
+        <p class="lead">버리기 아까운 오답·필기 페이지만 사진으로 남기고, 두꺼운 문제집은 미련 없이 비우세요. 사진은 서버로 보내지 않고 이 브라우저에만 압축 저장돼요.</p>
+      </div>
+    </div>
+
+    <div class="archive-layout">
+      <article class="card upload-card" aria-labelledby="upload-title">
+        <header class="card-head">
+          <h2 id="upload-title">핵심 페이지 추가</h2>
+          <button type="button" class="mini-btn" id="ar-reset-form">입력 비우기</button>
+        </header>
+        <div class="form-grid">
+          <label class="field">
+            <span>책장에서 고르기 (선택)</span>
+            <select id="ar-book"><option value="">직접 입력</option></select>
+          </label>
+          <label class="field">
+            <span>과목</span>
+            <select id="ar-subject">
+              <option value="국어">국어</option>
+              <option value="수학" selected>수학</option>
+              <option value="영어">영어</option>
+              <option value="탐구">탐구</option>
+              <option value="기타">기타</option>
+            </select>
+          </label>
+          <label class="field field-wide">
+            <span>문제집 이름 *</span>
+            <input type="text" id="ar-title" maxlength="60" placeholder="예: 자이스토리 국어 기본">
+          </label>
+          <label class="field field-wide">
+            <span>메모 (선택)</span>
+            <input type="text" id="ar-memo" maxlength="100" placeholder="예: p.142 함수 단원 오답 3번">
+          </label>
+        </div>
+        <div class="upload-row">
+          <label class="btn btn-secondary file-btn" for="ar-camera">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            카메라로 촬영
+            <input type="file" id="ar-camera" accept="image/*" capture="environment">
+          </label>
+          <label class="btn btn-secondary file-btn" for="ar-files">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5-8 8"/></svg>
+            이미지 파일 선택
+            <input type="file" id="ar-files" accept="image/*" multiple>
+          </label>
+        </div>
+        <p class="form-hint" style="margin-top:10px;">긴 변 1280px 이하·JPEG로 자동 압축해요. 여러 장을 한 번에 고를 수 있고, PC에서는 파일 선택을 눌러 주세요.</p>
+        <ul class="pending-list" id="pending-list" aria-label="저장 대기 사진"></ul>
+        <p class="form-error" id="ar-error" role="alert" hidden></p>
+        <div class="btn-row" style="margin-top:12px;">
+          <button type="button" class="btn btn-primary" id="ar-save" disabled>보관함에 저장</button>
+        </div>
+      </article>
+
+      <article class="card archive-list-card" aria-labelledby="archive-list-title">
+        <header class="card-head">
+          <h2 id="archive-list-title">보관한 사진 <span class="count-pill" id="ar-count">0장</span></h2>
+          <span class="storage-note" id="ar-storage">0 KB / 약 4.5 MB</span>
+        </header>
+        <div class="chips ar-filter" role="group" aria-label="과목별 사진 보기" id="ar-filters">
+          <button class="chip active" type="button" data-ar-sub="all" aria-pressed="true">전체</button>
+          <button class="chip" type="button" data-ar-sub="국어" aria-pressed="false">국어</button>
+          <button class="chip" type="button" data-ar-sub="수학" aria-pressed="false">수학</button>
+          <button class="chip" type="button" data-ar-sub="영어" aria-pressed="false">영어</button>
+          <button class="chip" type="button" data-ar-sub="탐구" aria-pressed="false">탐구</button>
+          <button class="chip" type="button" data-ar-sub="기타" aria-pressed="false">기타</button>
+        </div>
+        <ul class="photo-grid" id="photo-grid" aria-label="보관한 핵심 페이지 사진"></ul>
+        <div class="empty-state empty-inline" id="ar-empty" style="margin-top:12px;">
+          <strong>아직 보관한 사진이 없어요</strong>
+          <p>버리기 전에 남기고 싶은 오답·필기 페이지를 찍어서 올려 보세요. 압축해서 이 브라우저에만 저장돼요.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ================= REPORT ================= -->
+  <section class="tab-panel" id="panel-report" role="tabpanel" aria-labelledby="tab-report" hidden>
+    <div class="page-head">
+      <div>
+        <h1>비움 리포트 &amp; 백업</h1>
+        <p class="lead">과목별 완독·폐기 현황을 한눈에 보고, 선생님·부모님께 보낼 비움 인증 리포트를 복사하거나 JSON으로 백업하세요.</p>
+      </div>
+    </div>
+
+    <div class="report-grid">
+      <article class="card chart-card" aria-labelledby="chart-title-h">
+        <header class="card-head"><h2 id="chart-title-h">과목별 완독 · 폐기 현황</h2></header>
+        <div class="chart-legend">
+          <span><i class="legend-dot legend-done" aria-hidden="true"></i>완독 (진도 100%)</span>
+          <span><i class="legend-dot legend-cleared" aria-hidden="true"></i>폐기 · 정리 완료</span>
+        </div>
+        <svg id="subject-chart" viewBox="0 0 640 290" role="img" aria-labelledby="chart-title chart-desc"></svg>
+      </article>
+
+      <article class="card summary-card" aria-labelledby="summary-title">
+        <header class="card-head"><h2 id="summary-title">이번 정리의 성과</h2></header>
+        <dl class="summary-list">
+          <div><dt>전체 문제집</dt><dd><span id="rep-total">6</span><small>권</small></dd></div>
+          <div><dt>완독 (진도 100%)</dt><dd><span id="rep-done">5</span><small>권</small></dd></div>
+          <div><dt>정리 대기</dt><dd><span id="rep-pending">3</span><small>권</small></dd></div>
+          <div><dt>비운 문제집</dt><dd><span id="rep-cleared">1</span><small>권</small></dd></div>
+          <div><dt>비운 무게</dt><dd><span id="rep-kg">0.8</span><small>kg</small></dd></div>
+          <div><dt>비운 쪽수</dt><dd><span id="rep-pages">320</span><small>쪽</small></dd></div>
+          <div><dt>보관한 사진</dt><dd><span id="rep-photos">0</span><small>장</small></dd></div>
+          <div><dt>평균 완독률</dt><dd><span id="rep-avg">83</span><small>%</small></dd></div>
+        </dl>
+      </article>
+
+      <article class="card report-text-card" aria-labelledby="report-text-title">
+        <header class="card-head"><h2 id="report-text-title">비움 인증 리포트</h2></header>
+        <p class="report-desc">오늘 정리한 결과를 그대로 복사해 선생님이나 부모님께 보고할 수 있어요.</p>
+        <label class="sr-only" for="report-text">비움 인증 리포트 텍스트</label>
+        <textarea id="report-text" rows="16" readonly></textarea>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="copy-report">리포트 복사</button>
+          <button type="button" class="btn btn-secondary" id="print-report">인쇄하기</button>
+        </div>
+        <p class="form-hint" id="copy-status" aria-live="polite"></p>
+      </article>
+
+      <article class="card backup-card" aria-labelledby="backup-title">
+        <header class="card-head"><h2 id="backup-title">백업 · 복원</h2></header>
+        <p class="backup-desc">모든 기록은 이 브라우저(localStorage)에만 저장돼요. JSON 파일로 백업해 두면 다른 기기에서도 문제집·보관 사진까지 그대로 복원할 수 있어요.</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="export-json">JSON 백업 다운로드</button>
+          <label class="btn btn-secondary file-btn" for="import-file">JSON 파일 복원<input type="file" id="import-file" accept="application/json,.json"></label>
+        </div>
+        <p class="form-hint" id="backup-status" aria-live="polite"></p>
+        <div class="danger-zone">
+          <button type="button" class="text-btn" id="reset-demo">예시 데이터로 되돌리기</button>
+          <button type="button" class="text-btn danger" id="clear-all">전체 삭제</button>
+        </div>
+      </article>
+
+      <article class="card evidence-card" id="evidence" aria-labelledby="evidence-title">
+        <header class="card-head">
+          <h2 id="evidence-title">학술 근거 4편 (DOI 확인)</h2>
+          <span class="count-pill">모두 DOI로 검증</span>
+        </header>
+        <p class="evidence-lead">정리된 책상, 오답 사진 보관, 간격을 둔 복습이 왜 도움이 되는지 해외 학술 논문 4편의 핵심 수치를 그대로 담았어요. 각 항목의 DOI 링크에서 원문을 확인할 수 있어요.</p>
+        <ol class="evidence-list" id="evidence-list"></ol>
+        <p class="evidence-credit">수치는 각 논문의 초록·본문 기준이며, 공부 방법을 대신하지 않는 참고 자료입니다. 버리기 판정 결과 화면에도 같은 근거를 짧게 안내해요.</p>
+      </article>
+    </div>
+
+    <p class="disclaimer" role="note"><strong>안내</strong> 이 앱은 문제집 정리를 돕는 참고 도구입니다. 시험 범위·수능 연계 여부는 학교와 출판사 안내를 함께 확인하세요. 문제집 목록과 보관 사진은 서버로 전송되지 않고 이 브라우저에만 저장됩니다.</p>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="shell footer-inner">
+    <p>다 푼 문제집 정리 코치 · Workbook Clear</p>
+    <p class="foot-note">가입·서버·추적 없음 · 기록과 사진은 이 브라우저에만 저장 · PWA 오프라인 지원</p>
+  </div>
+</footer>
+
+<!-- 문제집 추가/수정 모달 -->
+<div id="book-modal" class="modal" hidden>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="book-modal-title">
+    <header class="modal-head">
+      <h2 id="book-modal-title">문제집 추가</h2>
+      <button type="button" class="icon-btn" id="book-modal-close" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+    <form id="book-form" novalidate>
+      <input type="hidden" id="f-id" value="">
+      <div class="form-grid">
+        <label class="field field-wide"><span>교재명 *</span><input type="text" id="f-title" maxlength="60" placeholder="예: 수능특강 수학Ⅰ" required></label>
+        <label class="field"><span>과목</span>
+          <select id="f-subject">
+            <option value="국어">국어</option>
+            <option value="수학" selected>수학</option>
+            <option value="영어">영어</option>
+            <option value="탐구">탐구</option>
+            <option value="기타">기타</option>
+          </select>
+        </label>
+        <label class="field"><span>학년 / 학기</span><input type="text" id="f-grade" maxlength="20" placeholder="예: 고2 2학기"></label>
+        <label class="field"><span>총 페이지</span><input type="number" id="f-pages" min="1" max="2000" inputmode="numeric" value="300"></label>
+        <label class="field"><span>총 단원 수</span><input type="number" id="f-units" min="1" max="100" inputmode="numeric" value="10"></label>
+        <label class="field"><span>무게 (kg, 선택)</span><input type="number" id="f-weight" min="0.1" max="5" step="0.1" inputmode="decimal" placeholder="비우면 페이지로 자동 계산"></label>
+        <label class="field"><span>상태</span>
+          <select id="f-status">
+            <option value="active" selected>풀고 있음</option>
+            <option value="done">다 풀었음 (정리 대기)</option>
+            <option value="cleared">폐기·정리 완료</option>
+          </select>
+        </label>
+        <label class="field field-wide"><span>진도율 <strong id="f-progress-label">0%</strong></span><input type="range" id="f-progress" min="0" max="100" step="1" value="0"></label>
+        <label class="field field-wide"><span>메모 (선택)</span><input type="text" id="f-memo" maxlength="80" placeholder="예: 2회독 완료, 오답은 노트에 정리"></label>
+      </div>
+      <p class="form-error" id="book-error" role="alert" hidden></p>
+      <div class="btn-row modal-actions">
+        <button type="button" class="btn btn-secondary" id="book-cancel">취소</button>
+        <button type="submit" class="btn btn-primary" id="book-submit">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 전체 삭제 확인 모달 -->
+<div id="confirm-modal" class="modal" hidden>
+  <div class="modal-panel confirm-panel" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <header class="modal-head">
+      <h2 id="confirm-title">모든 기록을 삭제할까요?</h2>
+      <button type="button" class="icon-btn" id="confirm-close" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+    <p class="confirm-text">책장의 문제집 목록과 보관한 사진이 모두 지워집니다. 삭제한 기록은 되돌릴 수 없어요.</p>
+    <div class="btn-row modal-actions">
+      <button type="button" class="btn btn-secondary" id="confirm-no">취소</button>
+      <button type="button" class="btn btn-primary" id="confirm-yes">삭제하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 사진 크게 보기 -->
+<div id="photo-modal" class="modal" hidden>
+  <div class="modal-panel lightbox-panel" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <header class="modal-head">
+      <h2 id="lightbox-title">핵심 페이지 사진</h2>
+      <button type="button" class="icon-btn" id="lightbox-close" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+    <div id="lightbox-img-wrap"></div>
+    <p class="lightbox-caption" id="lightbox-caption"></p>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<noscript><p style="padding:16px;text-align:center;">이 앱은 JavaScript가 필요합니다.</p></noscript>
+<script src="app.js?v=1"></script>
+</body>
+</html>
