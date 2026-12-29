@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>사장님 매출파트너 — 동네 가게 홍보·쿠폰·예약 3종 도구</title>
+<meta name="description" content="동네 사장님을 위한 무료 매출 파트너. 홍보 문구 5종 자동 생성, QR 쿠폰 발급·방문 체크, 예약 관리까지 서버비 0원으로.">
+<meta name="theme-color" content="#0b2545">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="매출파트너">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="26" height="26"><rect width="32" height="32" rx="8" fill="#10b981"/><rect x="6" y="17" width="5" height="9" rx="1.5" fill="#0b2545"/><rect x="13.5" y="13" width="5" height="13" rx="1.5" fill="#0b2545"/><rect x="21" y="8" width="5" height="18" rx="1.5" fill="#0b2545"/></svg>
+      </span>
+      <div class="brand-text">
+        <strong>사장님 매출파트너</strong>
+        <small>우리 가게 홍보 · 쿠폰 · 예약 한 곳에서</small>
+      </div>
+    </div>
+    <div class="store-bar">
+      <label class="sr-only" for="storeSelect">매장 선택</label>
+      <div class="select-wrap">
+        <select id="storeSelect" aria-label="매장 선택"></select>
+      </div>
+      <button type="button" id="btnNewStore" class="btn btn-emerald btn-sm">+ 새 매장 등록</button>
+    </div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="주요 기능">
+    <button type="button" class="tab active" data-tab="dashboard" role="tab" aria-selected="true" id="tabbtn-dashboard"><span class="tab-ico">🏠</span><span>대시보드</span></button>
+    <button type="button" class="tab" data-tab="promo" role="tab" aria-selected="false" id="tabbtn-promo"><span class="tab-ico">✍️</span><span>홍보 제작기</span></button>
+    <button type="button" class="tab" data-tab="coupon" role="tab" aria-selected="false" id="tabbtn-coupon"><span class="tab-ico">🎟️</span><span>QR 쿠폰</span></button>
+    <button type="button" class="tab" data-tab="bookings" role="tab" aria-selected="false" id="tabbtn-bookings"><span class="tab-ico">📅</span><span>예약·요금제</span></button>
+  </nav>
+</header>
+
+<main class="container">
+
+  <!-- ============ TAB 1: 대시보드 ============ -->
+  <section id="tab-dashboard" class="tab-panel active" role="tabpanel" aria-labelledby="tabbtn-dashboard">
+    <div class="demo-banner" role="note">
+      <span class="demo-badge">데모·추정</span>
+      <span>프리로드된 매장의 수치는 화면 시연용 <strong>데모(추정) 데이터</strong>입니다. 이 화면에서 직접 발급·사용 처리한 쿠폰과 예약은 <strong>실시간 실제 기록</strong>으로 반영됩니다.</span>
+    </div>
+
+    <div class="dash-head">
+      <div>
+        <h1 id="dashStoreName">—</h1>
+        <p id="dashStoreMeta" class="muted">—</p>
+      </div>
+      <span id="dashMonth" class="month-chip">2026년 12월</span>
+    </div>
+
+    <div class="kpi-grid">
+      <article class="kpi-card" id="kpiCardViews">
+        <div class="kpi-top"><span class="kpi-ico ico-navy">👀</span><span class="kpi-label">홍보 조회</span></div>
+        <div class="kpi-value" id="kpiViews">0</div>
+        <div class="kpi-delta" id="kpiViewsDelta">—</div>
+      </article>
+      <article class="kpi-card" id="kpiCardInquiries">
+        <div class="kpi-top"><span class="kpi-ico ico-navy">📞</span><span class="kpi-label">전화/문의</span></div>
+        <div class="kpi-value" id="kpiInquiries">0</div>
+        <div class="kpi-delta" id="kpiInquiriesDelta">—</div>
+      </article>
+      <article class="kpi-card kpi-live" id="kpiCardUsed">
+        <div class="kpi-top"><span class="kpi-ico ico-emerald">🎟️</span><span class="kpi-label">쿠폰 사용 <small>(실제 방문)</small></span><span class="live-dot" title="실시간 반영">LIVE</span></div>
+        <div class="kpi-value" id="kpiUsed">0</div>
+        <div class="kpi-delta" id="kpiUsedDelta">—</div>
+      </article>
+      <article class="kpi-card" id="kpiCardRevenue">
+        <div class="kpi-top"><span class="kpi-ico ico-navy">₩</span><span class="kpi-label">예약/매출 추정</span></div>
+        <div class="kpi-value" id="kpiRevenue">0원</div>
+        <div class="kpi-delta" id="kpiRevenueDelta">—</div>
+      </article>
+    </div>
+
+    <div class="dash-grid">
+      <article class="card funnel-card">
+        <div class="card-head">
+          <h2>유입 퍼널 <small>조회 → 재방문</small></h2>
+          <span class="pill pill-soft">이번 달 누적</span>
+        </div>
+        <div id="funnelWrap" class="funnel-wrap"></div>
+        <div class="funnel-legend" id="funnelLegend"></div>
+      </article>
+
+      <article class="card goal-card">
+        <div class="card-head">
+          <h2>월간 목표</h2>
+          <button type="button" id="btnEditGoal" class="btn btn-ghost btn-xs">목표 수정</button>
+        </div>
+        <div class="goal-body">
+          <div id="goalGauge" class="goal-gauge"></div>
+          <div class="goal-info">
+            <p class="goal-title">쿠폰 사용(방문) 목표</p>
+            <p class="goal-nums"><strong id="goalNow">0</strong><span id="goalTarget"> / 20건</span></p>
+            <p class="goal-sub" id="goalSub">—</p>
+          </div>
+        </div>
+        <div class="week-compare">
+          <p class="week-title">지난주 대비</p>
+          <div id="weekCompare" class="week-chips"></div>
+        </div>
+      </article>
+    </div>
+
+    <article class="card quick-card">
+      <div class="card-head"><h2>빠른 실행</h2><span class="muted small">사장님이 매일 쓰는 3가지</span></div>
+      <div class="quick-grid">
+        <button type="button" class="quick-btn" data-action="go-promo">
+          <span class="quick-ico">✍️</span>
+          <span class="quick-txt"><strong>홍보 만들기</strong><small>당근·인스타·블로그·포스터·숏폼 5종</small></span>
+          <span class="quick-arrow">→</span>
+        </button>
+        <button type="button" class="quick-btn" data-action="go-coupon-new">
+          <span class="quick-ico">🎟️</span>
+          <span class="quick-txt"><strong>쿠폰 발급</strong><small>QR + 6자리 코드 자동 생성</small></span>
+          <span class="quick-arrow">→</span>
+        </button>
+        <button type="button" class="quick-btn" data-action="go-check">
+          <span class="quick-ico">✅</span>
+          <span class="quick-txt"><strong>방문 체크</strong><small>손님 쿠폰 사용 확인 +1</small></span>
+          <span class="quick-arrow">→</span>
+        </button>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ TAB 2: 홍보 제작기 ============ -->
+  <section id="tab-promo" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-promo" hidden>
+    <div class="page-head">
+      <h1>홍보 제작기</h1>
+      <p class="muted">매장 정보만 넣으면 <strong>5종 포맷을 한 번에</strong> 만들어 드려요. AI 서버비 0원, 무료 템플릿 엔진.</p>
+    </div>
+
+    <article class="card">
+      <div class="card-head">
+        <h2>매장·이벤트 정보</h2>
+        <button type="button" id="btnFillFromStore" class="btn btn-ghost btn-xs">매장 정보 불러오기</button>
+      </div>
+      <div class="form-grid form-grid-5">
+        <label class="field"><span>매장명</span><input type="text" id="pfName" maxlength="30" placeholder="예) 하우스온 (평촌·산본)"></label>
+        <label class="field"><span>업종</span><input type="text" id="pfIndustry" maxlength="40" placeholder="예) 베란다 곰팡이·결로 시공"></label>
+        <label class="field"><span>지역</span><input type="text" id="pfRegion" maxlength="20" placeholder="예) 평촌·산본"></label>
+        <label class="field"><span>이번 혜택</span><input type="text" id="pfBenefit" maxlength="50" placeholder="예) 시공 10,000원 할인"></label>
+        <label class="field"><span>강조 포인트</span><input type="text" id="pfPoints" maxlength="70" placeholder="예) 일라이트 마감·당일 견적"></label>
+      </div>
+      <div class="form-actions">
+        <button type="button" id="btnGenPromo" class="btn btn-primary btn-lg">⚡ 5종 포맷 한 번에 생성</button>
+        <span class="engine-note">템플릿 엔진(무료) · <em>OpenAI API 카피 연동 슬롯 준비됨</em></span>
+      </div>
+    </article>
+
+    <div id="promoEmpty" class="empty-state">
+      <div class="empty-ico">✍️</div>
+      <p><strong>아직 만든 홍보물이 없어요.</strong></p>
+      <p class="muted">위 정보를 확인하고 <strong>5종 포맷 한 번에 생성</strong>을 눌러 보세요.</p>
+    </div>
+
+    <div id="promoResults" class="promo-grid" aria-live="polite"></div>
+
+    <article class="card poster-card" id="posterCard">
+      <div class="card-head">
+        <h2>이벤트 포스터 <small>1080×1080 PNG</small></h2>
+        <button type="button" id="btnDownloadPoster" class="btn btn-emerald btn-sm">⬇ 포스터 PNG 다운로드</button>
+      </div>
+      <div class="poster-body">
+        <div class="poster-preview"><canvas id="posterCanvas" width="1080" height="1080" aria-label="이벤트 포스터 미리보기"></canvas></div>
+        <div class="poster-side">
+          <h3>포스터에 들어가는 것</h3>
+          <ul class="check-list">
+            <li>지역 · 업종 배지와 핵심 혜택 문구</li>
+            <li>매장명 · 강조 포인트 · 문의 전화번호</li>
+            <li>사용 가능한 쿠폰이 있으면 <strong>QR 코드 자동 삽입</strong></li>
+            <li>위험·과장 문구 자동 제외 (가성소다 등 화학약품 표현 없음)</li>
+          </ul>
+          <p class="muted small">당근·인스타 피드·매장 게시용 1:1 정사각형 이미지로 저장됩니다.</p>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ============ TAB 3: QR 쿠폰 & 방문 체크 ============ -->
+  <section id="tab-coupon" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-coupon" hidden>
+    <div class="page-head">
+      <h1>QR 쿠폰 · 방문 체크</h1>
+      <p class="muted">쿠폰을 만들면 <strong>실제 스캔되는 QR</strong>과 <strong>6자리 코드</strong>가 자동 발급됩니다. 코드는 1회만 사용 가능(중복 사용 차단).</p>
+    </div>
+
+    <div class="coupon-top">
+      <article class="card" id="couponNewCard">
+        <div class="card-head"><h2>새 쿠폰 만들기</h2><span class="pill pill-soft">발급 즉시 사용 가능</span></div>
+        <div class="form-grid form-grid-4">
+          <label class="field field-wide"><span>쿠폰명</span><input type="text" id="cfTitle" maxlength="45" placeholder="예) 겨울 베란다 결로·곰팡이 시공 10,000원 할인"></label>
+          <label class="field"><span>할인액(원)</span><input type="number" id="cfDiscount" min="0" step="1000" value="10000"></label>
+          <label class="field"><span>유효기간(까지)</span><input type="date" id="cfExpire"></label>
+          <label class="field"><span>수량 제한(매)</span><input type="number" id="cfLimit" min="1" max="30" step="1" value="3"></label>
+        </div>
+        <div class="form-actions">
+          <button type="button" id="btnCreateCoupon" class="btn btn-primary">＋ 쿠폰 발급 (QR · 코드 자동 생성)</button>
+          <span class="muted small">수량 제한만큼 서로 다른 6자리 코드가 만들어지고, 코드당 1회만 사용됩니다.</span>
+        </div>
+      </article>
+
+      <article class="card check-card" id="checkCard">
+        <div class="card-head"><h2>사용 확인</h2><span class="pill pill-emerald">손님 방문 시</span></div>
+        <p class="muted small">손님이 보여준 6자리 코드를 입력하세요. 확인 즉시 대시보드 <strong>쿠폰 사용(실제 방문)</strong>이 +1 됩니다.</p>
+        <div class="check-form">
+          <label class="sr-only" for="checkCode">쿠폰 코드 6자리</label>
+          <input type="text" id="checkCode" maxlength="6" inputmode="text" autocomplete="off" spellcheck="false" placeholder="6자리 코드 입력" aria-label="쿠폰 코드 6자리">
+          <button type="button" id="btnCheckCode" class="btn btn-primary">사용 확인</button>
+        </div>
+        <div id="checkResult" class="check-result" role="status" aria-live="polite"></div>
+      </article>
+    </div>
+
+    <div class="sec-head">
+      <h2>발급된 쿠폰 <span id="couponCount" class="count-badge">0</span></h2>
+      <span class="muted small" id="couponHint">코드 칩을 누르면 해당 코드의 QR이 표시됩니다.</span>
+    </div>
+    <div id="couponList" class="coupon-list"></div>
+  </section>
+
+  <!-- ============ TAB 4: 예약·고객·요금제 ============ -->
+  <section id="tab-bookings" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-bookings" hidden>
+    <div class="page-head">
+      <h1>예약 · 고객 · 요금제</h1>
+      <p class="muted">전화·당근·인스타로 들어온 예약을 기록하고 상태를 관리하세요.</p>
+    </div>
+
+    <article class="card">
+      <div class="card-head"><h2>방문 예약 추가</h2></div>
+      <div class="form-grid form-grid-6">
+        <label class="field"><span>고객명 *</span><input type="text" id="bfName" maxlength="20" placeholder="예) 김민"></label>
+        <label class="field"><span>연락처</span><input type="tel" id="bfPhone" maxlength="20" placeholder="010-0000-0000"></label>
+        <label class="field"><span>방문 날짜 *</span><input type="date" id="bfDate"></label>
+        <label class="field"><span>시간</span><input type="time" id="bfTime"></label>
+        <label class="field"><span>서비스</span><input type="text" id="bfService" maxlength="40" placeholder="예) 베란다 곰팡이 시공"></label>
+        <label class="field"><span>메모</span><input type="text" id="bfMemo" maxlength="60" placeholder="예) 오전 방문 희망"></label>
+      </div>
+      <div class="form-actions">
+        <button type="button" id="btnAddBooking" class="btn btn-primary">＋ 예약 추가</button>
+      </div>
+    </article>
+
+    <div id="bookingSummary" class="booking-summary"></div>
+    <div id="bookingList" class="booking-list"></div>
+
+    <div class="sec-head">
+      <h2>요금제 안내</h2>
+      <span class="pill pill-soft">지금은 무료로 모두 사용 가능</span>
+    </div>
+    <div id="pricingGrid" class="pricing-grid"></div>
+    <p class="muted small pricing-note">유료 요금제 결제는 <strong>출시 준비 중</strong>입니다. 버튼을 눌러도 결제가 진행되지 않습니다.</p>
+
+    <div class="sec-head">
+      <h2>매장 전환 · 초기화</h2>
+    </div>
+    <article class="card" id="storeSettings"></article>
+  </section>
+</main>
+
+<footer class="app-footer">
+  <div class="footer-inner">
+    <span>사장님 매출파트너 · 동네 사장님을 위한 무료 매출 도구</span>
+    <span class="muted">데이터는 이 기기(브라우저)에만 저장됩니다 · 서버비 0원</span>
+  </div>
+</footer>
+
+<!-- Modal -->
+<div id="modal" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h3 id="modalTitle">제목</h3>
+      <button type="button" id="modalClose" class="modal-close" aria-label="닫기">✕</button>
+    </div>
+    <div id="modalBody" class="modal-body"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="qr.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
