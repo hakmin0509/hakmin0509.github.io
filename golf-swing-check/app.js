@@ -1,8 +1,9 @@
-/* 스윙체크 (SwingCheck) — 온디바이스 2D 골프 스윙 체크
+/* 스윙체크 (SwingCheck) v2.0 — 온디바이스 2D 골프 스윙 체크 · 실시간 카메라 코칭
    - 모든 영상 처리·저장은 브라우저 안에서만 (서버 전송 0)
    - 포즈: MediaPipe Tasks Vision PoseLandmarker(CDN) → 실패 시 수동 3점(머리·어깨·골반)
    - 지표: 헤드업 / 스웨이 / 척추 각도 / 스윙 템포 (+ 어깨선 회전 근사, 판정 제외)
-*/
+   - 실시간 카메라: 라이브 골격선·기준선, 기준점 고정, 실시간 HUD, 카운트다운 녹화, 음성 코칭
+   - 리포트: 종합 점수, 맞춤 교정 드릴, 회차별 성장 추이 */
 (function () {
   'use strict';
 
@@ -22,9 +23,11 @@
   const pad2 = (n) => String(n).padStart(2, '0');
   const escapeHtml = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+  const APP_VERSION = '2.0';
   const STORE_RECORDS = 'swingcheck.records.v1';
   const STORE_SETTINGS = 'swingcheck.settings.v1';
   const MAX_RECORDS = 20;
+  const SETTINGS_DEFAULTS = { skeleton: true, baseline: true, watermark: true, liveGuide: true, liveOrient: 'front', liveVoice: false, liveCountdown: 0 };
   const MP_VERSION = '0.10.14';
   const MP_BUNDLE = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}/vision_bundle.mjs`;
   const MP_WASM = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VERSION}/wasm`;
@@ -198,6 +201,13 @@
   // 3. MediaPipe Tasks Vision 로더
   // =====================================================================
   let mpPromise = null;
+  let mpClock = 0;
+  // VIDEO 모드 PoseLandmarker는 타임스탬프가 단조 증가해야 한다(실시간 카메라 ↔ 영상 분석 공유).
+  function nextPoseTs() {
+    const now = Math.round(performance.now());
+    mpClock = Math.max(mpClock + 1, now);
+    return mpClock;
+  }
   function withTimeout(promise, ms, label) {
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error((label || 'timeout') + ' 시간 초과')), ms);
@@ -322,7 +332,19 @@
     records: [],
     settings: { skeleton: true, baseline: true, watermark: true },
     compare: { aId: 'demo:before', bId: 'demo:after', progress: 62, playing: false, raf: null, last: 0, views: { a: null, b: null } },
-    share: { layout: 'story', open: false, card: null }
+    share: { layout: 'story', open: false, card: null },
+    live: {
+      active: false, starting: false, stream: null, videoEl: null,
+      facing: 'user', mirrored: true, W: 0, H: 0,
+      landmarker: null, mpLoading: false, mpReady: false, mpFailed: false,
+      raf: null, lastVideoTime: -1, lastDetectAt: 0,
+      pose: null, poseAt: 0, poseSource: null, holdPose: false,
+      ref: null, metrics: null, status: '', error: null,
+      alertCount: 0, lastPhrase: '', lastAlertAt: 0, alertLabelUntil: 0, beepCount: 0,
+      countdownSel: 0, countdownLeft: 0, countdownTimer: null,
+      recording: false, rec: null, recTimer: null, recStartedAt: 0, exitRequested: false,
+      prevSwing: null, guide: true, orient: 'front', voice: false, audioCtx: null
+    }
   };
 
   function loadRecords() {
@@ -343,8 +365,8 @@
   function loadSettings() {
     try {
       const s = JSON.parse(localStorage.getItem(STORE_SETTINGS) || '{}');
-      return Object.assign({ skeleton: true, baseline: true, watermark: true }, s || {});
-    } catch (e) { return { skeleton: true, baseline: true, watermark: true }; }
+      return Object.assign({}, SETTINGS_DEFAULTS, s || {});
+    } catch (e) { return Object.assign({}, SETTINGS_DEFAULTS); }
   }
   function persistSettings() {
     try { localStorage.setItem(STORE_SETTINGS, JSON.stringify(state.settings)); } catch (e) { /* 무시 */ }
@@ -718,11 +740,24 @@
       header: $('.app-header'),
       tabs: $$('.tab'),
       navBtns: $$('.nav-btn'),
-      btnDemo: $('#btn-demo'), btnUpload: $('#btn-upload'), fileInput: $('#file-input'), demoPick: $('#demo-pick'),
+      btnDemo: $('#btn-demo'), btnUpload: $('#btn-upload'), btnLiveCam: $('#btn-live-cam'), fileInput: $('#file-input'), demoPick: $('#demo-pick'),
       demoPickBtns: $$('#demo-pick .seg-btn'), sourceHint: $('#source-hint'),
       stageWrap: $('#stage-wrap'), stageCanvas: $('#stage-canvas'), stageEmpty: $('#stage-empty'),
       stageLoading: $('#stage-loading'), loadingText: $('#loading-text'),
       badgeMode: $('#badge-mode'), badgePhase: $('#badge-phase'),
+      liveCard: $('#live-card'), liveStatus: $('#live-status'), liveAlert: $('#live-alert'),
+      lhSpine: $('#lh-spine'), lhHeadup: $('#lh-headup'), lhSway: $('#lh-sway'),
+      liveGuideToggle: $('#live-guide-toggle'), liveOrientBtns: $$('.live-orient .seg-btn'),
+      liveTimerBtns: $$('.live-timer .seg-btn'), liveVoiceToggle: $('#live-voice-toggle'),
+      btnLiveRef: $('#btn-live-ref'), btnLiveRec: $('#btn-live-rec'), btnLiveFlip: $('#btn-live-flip'), btnLiveExit: $('#btn-live-exit'),
+      liveMsg: $('#live-msg'), liveMsgTitle: $('#live-msg-title'), liveMsgDesc: $('#live-msg-desc'), liveMsgActions: $('#live-msg-actions'),
+      liveRetry: $('#live-retry'), liveFallbackDemo: $('#live-fallback-demo'), liveFallbackUpload: $('#live-fallback-upload'),
+      liveHint: $('#live-hint'), liveCountdown: $('#live-countdown'), countdownNum: $('#countdown-num'),
+      scoreCard: $('#score-card'), scoreNum: $('#score-num'), scoreGrade: $('#score-grade'), scoreBars: $('#score-bars'),
+      drillCard: $('#drill-card'), drillSub: $('#drill-sub'), drillList: $('#drill-list'),
+      growthCard: $('#growth-card'), growthSub: $('#growth-sub'), growthLatest: $('#growth-latest'), growthDelta: $('#growth-delta'),
+      growthChart: $('#growth-chart'), growthMetrics: $('#growth-metrics'),
+      shareDrill: $('#share-drill'),
       tgSkeleton: $('#tg-skeleton'), tgBaseline: $('#tg-baseline'), tgManual: $('#tg-manual'), legend: $('#legend'),
       frameReadout: $('#frame-readout'), engineStatus: $('#engine-status'), frameSlider: $('#frame-slider'),
       phaseGrid: $('#phase-grid'), phaseChips: $$('#phase-grid .phase-chip'),
@@ -758,6 +793,7 @@
   // =====================================================================
   function activateTab(tab) {
     if (!tab) return;
+    if (tab !== 'analyze' && liveSessionOpen()) closeLiveCamera({ restore: true });
     state.tab = tab;
     el.tabs.forEach((s) => { const on = s.dataset.tab === tab; s.classList.toggle('active', on); s.hidden = !on; });
     el.navBtns.forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
@@ -786,9 +822,12 @@
 
   function fitStageCanvas() {
     const c = el.stageCanvas;
-    if (!state.swing) { c.style.display = 'none'; el.stageWrap.style.width = ''; return; }
+    const L = state.live;
+    const liveOn = !!(L && L.active && L.W && L.H);
+    const dims = liveOn ? { W: L.W, H: L.H } : (state.swing ? { W: state.swing.W, H: state.swing.H } : null);
+    if (!dims) { c.style.display = 'none'; el.stageWrap.style.width = ''; return; }
     c.style.display = 'block';
-    const W = state.swing.W, H = state.swing.H, ar = W / H;
+    const W = dims.W, H = dims.H, ar = W / H;
     // 부모 카드의 안쪽 폭 기준 (stage가 캔버스에 맞게 줄어도 재계산이 흔들리지 않도록)
     const parentW = el.stageWrap.parentElement ? el.stageWrap.parentElement.clientWidth - 18 : el.stageWrap.clientWidth;
     const availW = Math.max(120, Math.min(parentW, 560));
@@ -800,6 +839,7 @@
     c.style.width = Math.round(w) + 'px';
     c.style.height = Math.round(h) + 'px';
     el.stageWrap.style.width = Math.round(w) + 'px';
+    if (liveOn) { drawLiveStage(); return; }
     drawStage();
   }
 
@@ -882,7 +922,7 @@
       el.stageEmpty.hidden = false;
       el.badgeMode.hidden = true; el.badgePhase.hidden = true;
       renderMetricsUI();
-      setEngineStatus('대기');
+      setEngineStatus(state.live.active ? '실시간 카메라 코칭' : '대기');
       return;
     }
 
@@ -954,6 +994,8 @@
       setMetricCard('#m-spine', 'na', '—', '어드레스 → 임팩트 기울기 변화');
       setMetricCard('#m-tempo', 'na', '—', '백스윙 : 다운스윙 시간 비');
       el.proxyLine.hidden = true;
+      renderScoreUI(null);
+      renderDrills(null);
       return;
     }
     const h = m.headUp;
@@ -976,6 +1018,120 @@
     } else {
       el.proxyLine.hidden = true;
     }
+    renderScoreUI(m);
+    renderDrills(m);
+  }
+
+  // =====================================================================
+  // 10.5 종합 점수 · 맞춤 교정 드릴
+  // =====================================================================
+  function scoreFromValue(v, good, warn) {
+    if (v == null || !isFinite(v)) return null;
+    if (v <= good) return 100;
+    if (v <= warn) return 100 - (v - good) / Math.max(0.0001, warn - good) * 40;
+    return Math.max(0, 60 - (v - warn) / Math.max(0.0001, warn) * 60);
+  }
+  function metricScores(m) {
+    if (!m) return null;
+    const hs = scoreFromValue(m.headUp ? m.headUp.abs : null, THRESH.headUp.good, THRESH.headUp.warn);
+    const ss = scoreFromValue(m.sway ? m.sway.topAbs : null, THRESH.sway.good, THRESH.sway.warn);
+    const ps = scoreFromValue(m.spine ? m.spine.abs : null, THRESH.spine.good, THRESH.spine.warn);
+    let ts = null;
+    if (m.tempo && m.tempo.valid) {
+      const dev = Math.abs(m.tempo.ratio - 3.0);
+      ts = dev <= 0.5 ? 100 : dev <= 1.5 ? 100 - (dev - 0.5) / 1.0 * 40 : Math.max(0, 60 - (dev - 1.5) / 1.5 * 60);
+    }
+    const arr = [hs, ss, ps, ts].filter((v) => v != null);
+    const total = arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length) : null;
+    return { headup: hs, sway: ss, spine: ps, tempo: ts, total };
+  }
+  function computeScore(m) { const sc = metricScores(m); return sc ? sc.total : null; }
+  function scoreGrade(score) {
+    if (score == null) return '—';
+    if (score >= 85) return '훌륭';
+    if (score >= 70) return '좋음';
+    if (score >= 55) return '보통';
+    return '개선 필요';
+  }
+
+  const DRILL_INFO = {
+    headup: {
+      label: '헤드업',
+      title: '벽 보고 머리 고정 드릴',
+      how: '벽에서 5cm 떨어진 곳에 이마를 대고 어드레스 자세를 잡습니다. 머리가 벽에서 떨어지지 않게 하프 스윙 10회 × 3세트. 한 번이라도 떨어지면 그 스윙은 세지 않습니다.',
+      cue: '임팩트 후 1초 동안 공 있던 자리를 계속 응시'
+    },
+    sway: {
+      label: '스웨이',
+      title: '오른발 체중 고정 · 힙 터치 드릴',
+      how: '정면 촬영. 뒤꿈치 쪽(오른발) 바깥에 물병을 세우고, 백스윙 때 골반이 바깥으로 밀려 물병을 건드리지 않게 하프 스윙 10회 × 3세트. 골반은 뒤쪽 허벅지 위에서 회전만 합니다.',
+      cue: '백스윙 탑에서 “오른쪽 엉덩이에 체중” 한 번 더 확인'
+    },
+    spine: {
+      label: '척추 각도',
+      title: '클럽 등 대고 힙 힌지 드릴',
+      how: '클럽 샤프트를 등 뒤 척추에 대고 어드레스 각도를 만든 뒤, 팔만 들어 하프 스윙 10회 × 3세트. 임팩트까지 클럽이 등에서 떨어지지 않게 유지합니다.',
+      cue: '임팩트에서 엉덩이를 뒤로 살짝 밀며 키를 유지'
+    },
+    tempo: {
+      label: '템포',
+      title: '3:1 리듬 카운트 드릴',
+      how: '메트로놈 60bpm에 맞춰 “하나-둘-셋” 하고 백스윙, “치” 하고 다운스윙. 백스윙 3초 : 다운스윙 1초 리듬으로 하프 스윙 10회 × 3세트.',
+      cue: '“백스윙은 천천히, 다운은 그냥 떨어뜨린다”고 말하며'
+    }
+  };
+
+  function drillsFor(m) {
+    if (!m) return { items: [], allGood: false };
+    const cand = [];
+    const push = (key, level, valueText) => {
+      if (level !== 'warn' && level !== 'bad') return;
+      const info = DRILL_INFO[key];
+      cand.push({ key, level, bad: level === 'bad', label: info.label, valueText, title: info.title, how: info.how, cue: info.cue });
+    };
+    push('headup', m.headUp.level, fmtSigned(m.headUp.signed, 1) + '%');
+    push('sway', m.sway.level, m.sway.topAbs.toFixed(1) + '%');
+    push('spine', m.spine.level, m.spine.abs.toFixed(1) + '°');
+    push('tempo', m.tempo.level, m.tempo.valid ? m.tempo.ratio.toFixed(1) + ' : 1' : '—');
+    cand.sort((a, b) => Number(b.bad) - Number(a.bad));
+    return { items: cand, allGood: cand.length === 0 };
+  }
+
+  function renderScoreUI(m) {
+    if (!el.scoreCard) return;
+    if (!m) { el.scoreCard.hidden = true; return; }
+    el.scoreCard.hidden = false;
+    const sc = metricScores(m);
+    const total = sc && sc.total != null ? sc.total : null;
+    el.scoreNum.textContent = total == null ? '—' : String(total);
+    el.scoreGrade.textContent = scoreGrade(total);
+    el.scoreGrade.className = 'score-grade' + (total == null ? ' na' : total >= 85 ? ' great' : total >= 70 ? ' good' : total >= 55 ? ' mid' : ' low');
+    const bars = [['headup', '헤드업', sc && sc.headup], ['sway', '스웨이', sc && sc.sway], ['spine', '척추각', sc && sc.spine], ['tempo', '템포', sc && sc.tempo]];
+    el.scoreBars.innerHTML = bars.map(([key, name, val]) => {
+      const v = val == null ? null : Math.round(val);
+      const cl = v == null ? 'na' : v >= 85 ? 'good' : v >= 60 ? 'warn' : 'bad';
+      return `<div class="sb-row ${cl}" data-score="${key}"><span class="sb-name">${name}</span><span class="sb-track"><i data-bar style="width:${v == null ? 0 : v}%"></i></span><b data-score-val>${v == null ? '—' : v}</b></div>`;
+    }).join('');
+  }
+
+  function renderDrills(m) {
+    if (!el.drillCard) return;
+    if (!m) { el.drillCard.hidden = true; el.drillList.innerHTML = ''; return; }
+    const res = drillsFor(m);
+    el.drillCard.hidden = false;
+    if (res.allGood) {
+      el.drillSub.textContent = '4개 지표 모두 양호';
+      el.drillList.innerHTML = '<div class="drill-good"><b>4개 지표 모두 양호 구간이에요.</b><span>오늘은 유지 드릴 — 3:1 리듬 카운트 드릴(백스윙 “하나-둘-셋” · 다운 “치”) 10회 × 3세트로 템포를 다져 보세요.</span></div>';
+      return;
+    }
+    el.drillSub.textContent = `${res.items.length}개 항목 맞춤 처방 · 나쁜 항목부터`;
+    el.drillList.innerHTML = res.items.map((it) =>
+      `<article class="drill-item ${it.level}" data-drill="${it.key}">
+        <div class="drill-head"><span class="badge ${it.level}">${LEVEL_KO[it.level]}</span><b>${escapeHtml(it.label)} ${escapeHtml(it.valueText)}</b><span class="drill-dose">10회 × 3세트</span></div>
+        <div class="drill-title">${escapeHtml(it.title)}</div>
+        <p class="drill-how">${escapeHtml(it.how)}</p>
+        <div class="drill-cue">💡 ${escapeHtml(it.cue)}</div>
+      </article>`).join('');
   }
 
   // =====================================================================
@@ -1094,7 +1250,6 @@
     }
 
     let okCount = 0;
-    let tsLast = 0;
     try {
       for (let i = 0; i < N; i++) {
         if (state.swing !== swing) return; // 그 사이 다른 동작으로 바뀜
@@ -1102,8 +1257,7 @@
         setEngineStatus(`포즈 분석 중 ${i + 1}/${N}`);
         // 시크 후 프레임 준비 대기
         await seekVideo(video, frameTimes[i]);
-        let ts = Math.max(tsLast + 1, Math.round(frameTimes[i] * 1000) + 1);
-        tsLast = ts;
+        const ts = nextPoseTs();
         let res = null;
         try { res = landmarker.detectForVideo(video, ts); } catch (e) { res = null; }
         if (res && res.landmarks && res.landmarks[0]) {
@@ -1766,6 +1920,13 @@
       drawCardTile(ctx, 64 + tw + gap, ty, tw, th, '스웨이', m.sway.topAbs.toFixed(1) + '%', swaySub, m.sway.level);
       drawCardTile(ctx, 64 + (tw + gap) * 2, ty, tw, th, '척추 각도', m.spine.abs.toFixed(1) + '°', spineSub, m.spine.level);
 
+      // 맞춤 교정 드릴 한 줄
+      const dr = drillsFor(m);
+      const drillLine = dr.allGood ? '맞춤 드릴 · 3:1 리듬 카운트 드릴 10회 × 3세트 (유지)' : ('맞춤 드릴 · ' + dr.items[0].label + ' — ' + dr.items[0].title + ' 10회 × 3세트');
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.font = `800 28px ${FONT}`;
+      ctx.fillText(drillLine, 64, 1792);
+
       // 푸터
       ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
       if (state.settings.watermark) {
@@ -1828,6 +1989,13 @@
     const layout = state.share.layout;
     const full = buildShareCard(s, state.currentFrame, layout);
     state.share.card = full;
+    if (el.shareDrill) {
+      const dr = drillsFor(s.metrics);
+      el.shareDrill.hidden = false;
+      el.shareDrill.innerHTML = dr.allGood
+        ? '<b>맞춤 교정 드릴</b> · 4개 지표 모두 양호 — 오늘의 유지 드릴은 <b>3:1 리듬 카운트 드릴</b> 10회 × 3세트예요.'
+        : '<b>맞춤 교정 드릴</b> · ' + dr.items.map((it) => `<span class="sd-item ${it.level}">${escapeHtml(it.label)} ${escapeHtml(it.valueText)} → ${escapeHtml(it.title)}</span>`).join(' ');
+    }
     const pv = el.sharePreview;
     const ratio = layout === 'square' ? 1 : 16 / 9;
     if (layout === 'square') { pv.width = 560; pv.height = 560; } else { pv.width = 540; pv.height = 960; }
@@ -1878,6 +2046,7 @@
     if (el.setRecCount) el.setRecCount.textContent = String(list.length);
     el.recEmpty.hidden = list.length > 0;
     el.btnClearAll.disabled = list.length === 0;
+    renderGrowth();
     if (!list.length) { el.recList.innerHTML = ''; return; }
 
     el.recList.innerHTML = list.map((r) => {
@@ -1903,6 +2072,113 @@
           <button class="btn-sm danger" type="button" data-act="del">삭제</button>
         </div>
       </article>`;
+    }).join('');
+  }
+
+  // ---------- 회차별 성장 추이 (종합 점수 + 4대 지표 SVG 미니 차트) ----------
+  function renderGrowth() {
+    if (!el.growthCard) return;
+    const recs = state.records || [];
+    if (!recs.length) { el.growthCard.hidden = true; return; }
+    const series = recs.slice(0, 12).reverse().map((r) => ({ rec: r, sc: metricScores(r.metrics), date: new Date(r.createdAt) }));
+    const n = series.length;
+    el.growthCard.hidden = false;
+    el.growthSub.textContent = `최근 ${n}회 · 오래된 순 → 최신`;
+    const latest = series[n - 1], prev = n > 1 ? series[n - 2] : null;
+    const latestTotal = latest.sc && latest.sc.total != null ? latest.sc.total : null;
+    el.growthLatest.textContent = latestTotal == null ? '—' : String(latestTotal);
+    if (latestTotal != null && prev && prev.sc && prev.sc.total != null) {
+      const d = latestTotal - prev.sc.total;
+      el.growthDelta.textContent = d === 0 ? '이전과 같음' : (d > 0 ? '▲ ' + d + '점 상승' : '▼ ' + Math.abs(d) + '점 하락');
+      el.growthDelta.className = 'growth-delta ' + (d > 0 ? 'good' : d < 0 ? 'bad' : 'na');
+    } else {
+      el.growthDelta.textContent = n === 1 ? '첫 기록 — 2번째 스윙을 저장해 보세요' : '';
+      el.growthDelta.className = 'growth-delta na';
+    }
+
+    // 종합 점수 라인 차트
+    const W = 360, H = 150, padL = 30, padR = 14, padT = 22, padB = 24;
+    const xOf = (i) => n === 1 ? (padL + (W - padL - padR) / 2) : padL + i * (W - padL - padR) / (n - 1);
+    const yOf = (v) => padT + (1 - clamp(v, 0, 100) / 100) * (H - padT - padB);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="종합 점수 추이">`;
+    svg += '<defs><linearGradient id="grArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16A34A" stop-opacity=".28"/><stop offset="1" stop-color="#16A34A" stop-opacity="0"/></linearGradient></defs>';
+    for (const gv of [0, 50, 100]) {
+      const gy = yOf(gv);
+      svg += `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#E5E7EB" stroke-width="1"${gv === 0 ? '' : ' stroke-dasharray="3 4"'}/>`;
+      svg += `<text x="${padL - 6}" y="${gy + 3.5}" text-anchor="end" font-size="10" fill="#6B7280">${gv}</text>`;
+    }
+    const validPts = series.map((e, i) => (e.sc && e.sc.total != null) ? { x: xOf(i), y: yOf(e.sc.total), v: e.sc.total, i } : null).filter(Boolean);
+    if (validPts.length >= 2) {
+      const linePts = validPts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      const area = `M ${validPts[0].x.toFixed(1)} ${yOf(0)} L ` + validPts.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' L ') + ` L ${validPts[validPts.length - 1].x.toFixed(1)} ${yOf(0)} Z`;
+      svg += `<path d="${area}" fill="url(#grArea)"/>`;
+      svg += `<polyline class="gr-line" points="${linePts}" fill="none" stroke="#16A34A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+    for (const p of validPts) {
+      const isLast = p === validPts[validPts.length - 1];
+      const d = series[p.i].date;
+      svg += `<g><title>${escapeHtml(series[p.i].rec.name)} · ${d.getMonth() + 1}.${d.getDate()} · ${p.v}점</title>`;
+      svg += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isLast ? 5.6 : 4}" fill="${isLast ? '#14532D' : '#FFFFFF'}" stroke="#16A34A" stroke-width="2.4"/>`;
+      svg += `<text x="${p.x.toFixed(1)}" y="${(p.y - 9.5).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${isLast ? '#14532D' : '#374151'}">${p.v}</text></g>`;
+    }
+    const fmtD = (d) => (d.getMonth() + 1) + '.' + d.getDate();
+    svg += `<text x="${padL}" y="${H - 7}" font-size="10" fill="#6B7280">${fmtD(series[0].date)}</text>`;
+    if (n > 1) svg += `<text x="${W - padR}" y="${H - 7}" text-anchor="end" font-size="10" fill="#6B7280">${fmtD(latest.date)}</text>`;
+    svg += '</svg>';
+    el.growthChart.innerHTML = svg;
+
+    // 4대 지표 미니 스파크라인
+    const META = [
+      { key: 'headup', label: '헤드업', good: THRESH.headUp.good, warn: THRESH.headUp.warn, unit: '%', get: (m) => m && m.headUp ? m.headUp.abs : null, fmt: (m) => m && m.headUp ? fmtSigned(m.headUp.signed, 1) + '%' : '—', lv: (m) => m && m.headUp ? m.headUp.level : 'na' },
+      { key: 'sway', label: '스웨이', good: THRESH.sway.good, warn: THRESH.sway.warn, unit: '%', get: (m) => m && m.sway ? m.sway.topAbs : null, fmt: (m) => m && m.sway ? m.sway.topAbs.toFixed(1) + '%' : '—', lv: (m) => m && m.sway ? m.sway.level : 'na' },
+      { key: 'spine', label: '척추각', good: THRESH.spine.good, warn: THRESH.spine.warn, unit: '°', get: (m) => m && m.spine ? m.spine.abs : null, fmt: (m) => m && m.spine ? m.spine.abs.toFixed(1) + '°' : '—', lv: (m) => m && m.spine ? m.spine.level : 'na' },
+      { key: 'tempo', label: '템포', good: null, warn: null, unit: ':1', get: (m) => m && m.tempo && m.tempo.valid ? m.tempo.ratio : null, fmt: (m) => m && m.tempo && m.tempo.valid ? m.tempo.ratio.toFixed(1) + ' : 1' : '—', lv: (m) => m && m.tempo ? m.tempo.level : 'na' }
+    ];
+    el.growthMetrics.innerHTML = META.map((meta) => {
+      const vals = series.map((e) => meta.get(e.rec.metrics));
+      const lastV = vals[n - 1], prevV = n > 1 ? vals[n - 2] : null;
+      const lastM = latest.rec.metrics;
+      const lv = meta.lv(lastM);
+      let deltaText = '—', deltaCls = 'na';
+      if (lastV != null && prevV != null) {
+        if (meta.key === 'tempo') {
+          const d0 = Math.abs(lastV - 3.0) - Math.abs(prevV - 3.0);
+          if (d0 < -0.03) { deltaText = '▲ 개선'; deltaCls = 'good'; }
+          else if (d0 > 0.03) { deltaText = '▼ 악화'; deltaCls = 'bad'; }
+          else { deltaText = '유지'; deltaCls = 'na'; }
+        } else {
+          const d = lastV - prevV;
+          deltaText = fmtSigned(d, 1) + (meta.key === 'spine' ? '°' : '%p');
+          deltaCls = d < -0.05 ? 'good' : d > 0.05 ? 'bad' : 'na';
+        }
+      }
+      const sw = 156, sh = 48, pL = 6, pR = 6, pT = 8, pB = 8;
+      const valid = vals.map((v, i) => v == null ? null : { v, i }).filter(Boolean);
+      let minV, maxV;
+      if (meta.key === 'tempo') { minV = 1; maxV = 5; }
+      else { maxV = Math.max(meta.warn * 1.5, 1, ...valid.map((p) => p.v)); minV = 0; }
+      const sx = (i) => n === 1 ? sw / 2 : pL + i * (sw - pL - pR) / (n - 1);
+      const sy = (v) => pT + (1 - (clamp(v, minV, maxV) - minV) / (maxV - minV)) * (sh - pT - pB);
+      let ss = `<svg viewBox="0 0 ${sw} ${sh}" aria-hidden="true">`;
+      if (meta.key === 'tempo') {
+        ss += `<rect x="${pL}" y="${sy(3.5).toFixed(1)}" width="${sw - pL - pR}" height="${(sy(2.5) - sy(3.5)).toFixed(1)}" fill="#DCFCE7" opacity=".85"/>`;
+        ss += `<line x1="${pL}" y1="${sy(3.0).toFixed(1)}" x2="${sw - pR}" y2="${sy(3.0).toFixed(1)}" stroke="#16A34A" stroke-width="1" stroke-dasharray="3 3" opacity=".55"/>`;
+      } else {
+        ss += `<line x1="${pL}" y1="${sy(meta.good).toFixed(1)}" x2="${sw - pR}" y2="${sy(meta.good).toFixed(1)}" stroke="#16A34A" stroke-width="1" stroke-dasharray="3 3" opacity=".55"/>`;
+      }
+      if (valid.length >= 2) {
+        ss += `<polyline points="${valid.map((p) => sx(p.i).toFixed(1) + ',' + sy(p.v).toFixed(1)).join(' ')}" fill="none" stroke="#16A34A" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
+      for (const p of valid) {
+        const isLast = p === valid[valid.length - 1];
+        ss += `<circle cx="${sx(p.i).toFixed(1)}" cy="${sy(p.v).toFixed(1)}" r="${isLast ? 3.4 : 2.2}" fill="${isLast ? '#14532D' : '#FFFFFF'}" stroke="#16A34A" stroke-width="1.7"/>`;
+      }
+      ss += '</svg>';
+      return `<div class="gm-card ${lv}" data-gm="${meta.key}">
+        <div class="gm-top"><span class="gm-label">${meta.label}</span><span class="gm-delta ${deltaCls}">${deltaText}</span></div>
+        <div class="gm-val-row"><b class="gm-val">${meta.fmt(lastM)}</b><span class="gm-lv">${LEVEL_KO[lv] || '—'}</span></div>
+        <div class="gm-spark">${ss}</div>
+      </div>`;
     }).join('');
   }
 
@@ -1962,6 +2238,7 @@
     renderAnalyzeUI();
     drawStage();
     if (state.tab === 'compare') setCompareProgress(state.compare.progress);
+    if (state.live.active) drawLiveStage();
   }
   function setBaseline(on) {
     state.showBaselines = !!on;
@@ -1971,12 +2248,905 @@
     renderAnalyzeUI();
     drawStage();
     if (state.tab === 'compare') setCompareProgress(state.compare.progress);
+    if (state.live.active) drawLiveStage();
   }
   function setWatermark(on) {
     state.settings.watermark = !!on;
     persistSettings();
     syncSettingsUI();
     if (state.share.open) refreshSharePreview();
+  }
+
+  // =====================================================================
+  // 16.5 실시간 카메라 코칭 (라이브 포즈 · HUD · 카운트다운 녹화 · 음성 코칭)
+  // =====================================================================
+  const LIVE_HINT_DEFAULT = '전신과 클럽이 화면에 들어오게 폰을 고정하세요. 어드레스 자세에서 [기준점 고정]을 누른 뒤 [● 녹화 시작]으로 스윙을 찍으면 3초 자동 진단으로 이어집니다.';
+  const LIVE_ALERTS = { headup: '머리 고정', sway: '체중 안정', spine: '척추 유지' };
+  const LIVE_COOLDOWN_MS = 3200;
+  const LIVE_MAX_REC_MS = 8000;
+  const LIVE_MIN_REC_MS = 350;
+  let lastHudKey = '';
+
+  function liveCorePose(pose) {
+    if (!pose || !pose.head || !pose.lShoulder || !pose.rShoulder || !pose.lHip || !pose.rHip) return null;
+    const shoulderCenter = mid(pose.lShoulder, pose.rShoulder);
+    const hipCenter = mid(pose.lHip, pose.rHip);
+    return { head: pose.head, shoulderCenter, hipCenter, tilt: tiltDeg({ shoulderCenter, hipCenter }) };
+  }
+
+  function computeLiveMetrics(pose, ref) {
+    const core = liveCorePose(pose);
+    if (!core) return null;
+    if (!ref) return { refFixed: false, tilt: core.tilt };
+    const B = dist(ref.shoulderCenter, ref.hipCenter) || 1;
+    const headUpSigned = (ref.head.y - core.head.y) / B * 100;
+    const swaySigned = (core.hipCenter.x - ref.hipCenter.x) / B * 100;
+    const spineDelta = core.tilt - ref.tilt;
+    return {
+      refFixed: true, tilt: core.tilt, bodyLen: B,
+      headUpSigned, headUpAbs: Math.abs(headUpSigned), headLevel: levelHead(Math.abs(headUpSigned)),
+      swaySigned, swayAbs: Math.abs(swaySigned), swayLevel: levelSway(Math.abs(swaySigned)),
+      spineDelta, spineAbs: Math.abs(spineDelta), spineLevel: levelSpine(Math.abs(spineDelta)),
+      core
+    };
+  }
+
+  function liveRefFromPose(pose) {
+    const core = liveCorePose(pose);
+    if (!core) return null;
+    return { head: { x: core.head.x, y: core.head.y }, shoulderCenter: { x: core.shoulderCenter.x, y: core.shoulderCenter.y }, hipCenter: { x: core.hipCenter.x, y: core.hipCenter.y }, tilt: core.tilt, at: performance.now() };
+  }
+
+  function mirrorLivePose(pose, W) {
+    const out = {};
+    for (const k of Object.keys(pose)) {
+      const p = pose[k];
+      if (p && typeof p.x === 'number' && typeof p.y === 'number') out[k] = { x: W - p.x, y: p.y };
+    }
+    return out;
+  }
+
+  // ---------- 가이드 실루엣 (정면/측면 · 눈높이 · 골반 박스) ----------
+  function canvasTag(ctx, text, x, y, bg, fg, fontPx, align) {
+    ctx.save();
+    ctx.font = '800 ' + Math.round(fontPx) + 'px ' + FONT;
+    const tw = ctx.measureText(text).width;
+    const h = Math.round(fontPx * 1.75);
+    const w = tw + Math.round(fontPx * 1.2);
+    let bx = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
+    bx = clamp(bx, 4, Math.max(4, ctx.canvas.width - w - 4));
+    const by = clamp(y, 4, Math.max(4, ctx.canvas.height - h - 4));
+    rrect(ctx, bx, by, w, h, h / 2); ctx.fillStyle = bg; ctx.fill();
+    ctx.fillStyle = fg; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    ctx.fillText(text, bx + fontPx * 0.6, by + h / 2 + 1);
+    ctx.restore();
+  }
+
+  function drawGuideMarks(ctx, W, H, m) {
+    const fs = clamp(Math.round(H * 0.032), 10, 15);
+    ctx.save();
+    // 눈높이 선
+    ctx.setLineDash([Math.max(7, H * 0.018), Math.max(5, H * 0.012)]);
+    ctx.strokeStyle = 'rgba(251, 191, 36, .95)'; ctx.lineWidth = Math.max(1.6, H * 0.0045);
+    line(ctx, { x: W * 0.05, y: m.eyeY }, { x: W * 0.95, y: m.eyeY });
+    ctx.setLineDash([]);
+    canvasTag(ctx, '눈높이', W * 0.05, m.eyeY - fs * 2.1, 'rgba(8,20,13,.72)', '#FDE68A', fs, 'left');
+    // 골반 박스
+    const bx = m.hip.x - m.hipW / 2, by = m.hip.y - m.hipH / 2;
+    ctx.setLineDash([6, 5]);
+    ctx.strokeStyle = 'rgba(96, 165, 250, .95)'; ctx.lineWidth = Math.max(1.6, H * 0.0045);
+    rrect(ctx, bx, by, m.hipW, m.hipH, Math.max(6, H * 0.015)); ctx.stroke();
+    ctx.setLineDash([]);
+    canvasTag(ctx, '골반 박스', m.hip.x + m.hipW / 2 + fs * 0.5, m.hip.y - fs * 1.4, 'rgba(8,20,13,.72)', '#BFDBFE', fs, 'left');
+    // 발 위치
+    ctx.setLineDash([3, 6]);
+    ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = Math.max(1.2, H * 0.003);
+    line(ctx, { x: W * 0.05, y: m.footY }, { x: W * 0.95, y: m.footY });
+    ctx.setLineDash([]);
+    canvasTag(ctx, '발 위치', W * 0.05, m.footY - fs * 1.8, 'rgba(8,20,13,.6)', 'rgba(255,255,255,.82)', fs, 'left');
+    // 방향 태그
+    canvasTag(ctx, (m.side ? '측면' : '정면') + ' 어드레스 가이드', W / 2, H * 0.025, 'rgba(8,20,13,.62)', '#A7F3D0', fs, 'center');
+    ctx.restore();
+  }
+
+  function drawAddressGuide(ctx, W, H, orient) {
+    const side = orient === 'side';
+    const cx = W * 0.5, s = H;
+    const fill = 'rgba(134, 239, 172, .14)';
+    const stroke = 'rgba(167, 243, 208, .66)';
+    const limb = (a, b, w) => {
+      ctx.strokeStyle = fill; ctx.lineWidth = w; line(ctx, a, b);
+      ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(1.2, s * 0.004); line(ctx, a, b);
+    };
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (!side) {
+      const head = { x: cx, y: s * 0.20 }, r = s * 0.056;
+      const shL = { x: cx - s * 0.095, y: s * 0.335 }, shR = { x: cx + s * 0.095, y: s * 0.335 };
+      const hpL = { x: cx - s * 0.075, y: s * 0.565 }, hpR = { x: cx + s * 0.075, y: s * 0.565 };
+      const knL = { x: cx - s * 0.083, y: s * 0.765 }, knR = { x: cx + s * 0.083, y: s * 0.765 };
+      const ftL = { x: cx - s * 0.086, y: s * 0.935 }, ftR = { x: cx + s * 0.086, y: s * 0.935 };
+      // 몸통
+      ctx.beginPath();
+      ctx.moveTo(shL.x, shL.y); ctx.lineTo(shR.x, shR.y); ctx.lineTo(hpR.x, hpR.y); ctx.lineTo(hpL.x, hpL.y); ctx.closePath();
+      ctx.fillStyle = fill; ctx.fill();
+      ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(1.4, s * 0.005); ctx.stroke();
+      // 머리 · 목
+      ctx.beginPath(); ctx.arc(head.x, head.y, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(1.4, s * 0.005); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(head.x, head.y + r); ctx.lineTo(cx, shL.y); ctx.stroke();
+      // 옆선 · 다리 · 발
+      limb(shL, hpL, s * 0.04); limb(shR, hpR, s * 0.04);
+      limb(hpL, knL, s * 0.06); limb(knL, ftL, s * 0.052);
+      limb(hpR, knR, s * 0.06); limb(knR, ftR, s * 0.052);
+      limb({ x: ftL.x - s * 0.03, y: ftL.y }, { x: ftL.x + s * 0.035, y: ftL.y }, s * 0.035);
+      limb({ x: ftR.x - s * 0.035, y: ftR.y }, { x: ftR.x + s * 0.03, y: ftR.y }, s * 0.035);
+      // 팔 → 그립(가운데)
+      const grip = { x: cx, y: s * 0.515 };
+      limb({ x: shL.x + s * 0.012, y: s * 0.35 }, { x: cx - s * 0.052, y: s * 0.50 }, s * 0.038);
+      limb({ x: cx - s * 0.052, y: s * 0.50 }, grip, s * 0.036);
+      limb({ x: shR.x - s * 0.012, y: s * 0.35 }, { x: cx + s * 0.052, y: s * 0.50 }, s * 0.038);
+      limb({ x: cx + s * 0.052, y: s * 0.50 }, grip, s * 0.036);
+      // 클럽 → 공
+      ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(1.6, s * 0.008); ctx.setLineDash([s * 0.03, s * 0.025]);
+      line(ctx, grip, { x: cx + s * 0.06, y: s * 0.925 }); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(cx + s * 0.06, s * 0.93, Math.max(3, s * 0.014), 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill();
+      drawGuideMarks(ctx, W, H, { eyeY: head.y, hip: { x: cx, y: s * 0.565 }, hipW: s * 0.19, hipH: s * 0.095, footY: s * 0.935, side: false });
+    } else {
+      const head = { x: cx + s * 0.17, y: s * 0.215 }, r = s * 0.056;
+      const sh = { x: cx + s * 0.10, y: s * 0.335 };
+      const hp = { x: cx - s * 0.005, y: s * 0.565 };
+      const kn = { x: cx + s * 0.02, y: s * 0.765 };
+      const ft = { x: cx + s * 0.006, y: s * 0.935 };
+      const hand = { x: cx + s * 0.175, y: s * 0.505 };
+      limb(sh, hp, s * 0.11);                 // 앞으로 숙인 몸통
+      ctx.beginPath(); ctx.arc(head.x, head.y, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(1.4, s * 0.005); ctx.stroke();
+      limb(head, sh, s * 0.04);                // 목
+      limb(hp, kn, s * 0.075); limb(kn, ft, s * 0.06);
+      limb({ x: ft.x - s * 0.04, y: ft.y }, { x: ft.x + s * 0.035, y: ft.y }, s * 0.035);
+      limb(sh, hand, s * 0.045);               // 팔
+      ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(1.6, s * 0.008); ctx.setLineDash([s * 0.03, s * 0.025]);
+      line(ctx, hand, { x: cx + s * 0.2, y: s * 0.925 }); ctx.setLineDash([]);
+      ctx.beginPath(); ctx.arc(cx + s * 0.2, s * 0.93, Math.max(3, s * 0.014), 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill();
+      drawGuideMarks(ctx, W, H, { eyeY: head.y, hip: hp, hipW: s * 0.17, hipH: s * 0.095, footY: s * 0.935, side: true });
+    }
+    ctx.restore();
+  }
+
+  // ---------- 어드레스 기준선 (수직 가이드 · 머리 박스 · 척추 기준선) ----------
+  function drawLiveRef(ctx, ref, W, H, lm) {
+    if (!ref) return;
+    const B = dist(ref.shoulderCenter, ref.hipCenter) || H * 0.2;
+    const fs = clamp(Math.round(H * 0.03), 10, 14);
+    const headBad = !!(lm && lm.refFixed && lm.headLevel === 'bad');
+    const headWarn = !!(lm && lm.refFixed && lm.headLevel === 'warn');
+    const headCol = headBad ? '#F87171' : headWarn ? '#FBBF24' : '#FBBF24';
+    const swayBad = !!(lm && lm.refFixed && lm.swayLevel === 'bad');
+    const swayWarn = !!(lm && lm.refFixed && lm.swayLevel === 'warn');
+    const swayCol = swayBad ? '#F87171' : swayWarn ? '#FBBF24' : '#4ADE80';
+    ctx.save();
+    ctx.lineCap = 'round';
+    // 1) 수직 가이드 — 어드레스 골반 x
+    ctx.setLineDash([Math.max(10, H * 0.02), Math.max(6, H * 0.012)]);
+    ctx.strokeStyle = 'rgba(4,18,11,.5)'; ctx.lineWidth = Math.max(4, H * 0.012);
+    line(ctx, { x: ref.hipCenter.x, y: 0 }, { x: ref.hipCenter.x, y: H });
+    ctx.strokeStyle = swayCol; ctx.lineWidth = Math.max(2.2, H * 0.006);
+    line(ctx, { x: ref.hipCenter.x, y: 0 }, { x: ref.hipCenter.x, y: H });
+    // 2) 머리 박스 + 머리 높이선
+    const hw = B * 0.34, hh = B * 0.24;
+    const bx = ref.head.x - hw, by = ref.head.y - hh;
+    ctx.setLineDash([7, 5]);
+    ctx.strokeStyle = 'rgba(4,18,11,.5)'; ctx.lineWidth = Math.max(4, H * 0.011);
+    rrect(ctx, bx, by, hw * 2, hh * 2, 14); ctx.stroke();
+    ctx.strokeStyle = headCol; ctx.lineWidth = Math.max(2.2, H * 0.0055);
+    rrect(ctx, bx, by, hw * 2, hh * 2, 14); ctx.stroke();
+    ctx.setLineDash([3, 8]);
+    ctx.strokeStyle = 'rgba(4,18,11,.45)'; ctx.lineWidth = Math.max(4, H * 0.011); line(ctx, { x: 0, y: ref.head.y }, { x: W, y: ref.head.y });
+    ctx.strokeStyle = headCol; ctx.lineWidth = Math.max(2, H * 0.005); line(ctx, { x: 0, y: ref.head.y }, { x: W, y: ref.head.y });
+    // 3) 척추 각도 기준선
+    const dx = ref.shoulderCenter.x - ref.hipCenter.x, dy = ref.shoulderCenter.y - ref.hipCenter.y;
+    const len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+    ctx.setLineDash([14, 8]);
+    ctx.strokeStyle = 'rgba(4,18,11,.45)'; ctx.lineWidth = Math.max(4, H * 0.011);
+    line(ctx, { x: ref.hipCenter.x - ux * B * 0.55, y: ref.hipCenter.y - uy * B * 0.55 }, { x: ref.shoulderCenter.x + ux * H * 0.36, y: ref.shoulderCenter.y + uy * H * 0.36 });
+    ctx.strokeStyle = '#60A5FA'; ctx.lineWidth = Math.max(2, H * 0.005);
+    line(ctx, { x: ref.hipCenter.x - ux * B * 0.55, y: ref.hipCenter.y - uy * B * 0.55 }, { x: ref.shoulderCenter.x + ux * H * 0.36, y: ref.shoulderCenter.y + uy * H * 0.36 });
+    ctx.setLineDash([]);
+    // 기준점 마커
+    ctx.beginPath(); ctx.arc(ref.hipCenter.x, ref.hipCenter.y, 5.5, 0, Math.PI * 2); ctx.fillStyle = swayCol; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.beginPath(); ctx.arc(ref.head.x, ref.head.y, 5.5, 0, Math.PI * 2); ctx.fillStyle = headCol; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(ref.shoulderCenter.x, ref.shoulderCenter.y, 5.5, 0, Math.PI * 2); ctx.fillStyle = '#60A5FA'; ctx.fill(); ctx.stroke();
+    // 태그
+    canvasTag(ctx, '머리 박스', bx, by - fs * 1.9, 'rgba(8,20,13,.72)', headCol, fs, 'left');
+    canvasTag(ctx, '스웨이 기준', ref.hipCenter.x + fs * 0.5, H - fs * 2.3, 'rgba(8,20,13,.72)', swayCol, fs, 'left');
+    ctx.restore();
+  }
+
+  function drawLiveRecBadge(ctx, W, H) {
+    const L = state.live;
+    const ms = performance.now() - L.recStartedAt;
+    const sec = Math.max(0, Math.floor(ms / 1000));
+    const text = '● REC ' + Math.floor(sec / 60) + ':' + pad2(sec % 60);
+    const fs = clamp(Math.round(H * 0.045), 12, 20);
+    ctx.save();
+    ctx.font = '800 ' + fs + 'px ' + FONT;
+    const tw = ctx.measureText(text).width + fs * 1.3;
+    const h = Math.round(fs * 1.8);
+    const bx = W - tw - 14, by = 12;
+    rrect(ctx, bx, by, tw, h, h / 2); ctx.fillStyle = 'rgba(220,38,38,.94)'; ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    ctx.fillText(text, bx + fs * 0.65, by + h / 2 + 1);
+    ctx.restore();
+  }
+
+  function drawLiveStage() {
+    const L = state.live;
+    if (!L.active || !L.W || !L.H) return;
+    const c = el.stageCanvas;
+    if (c.width !== L.W || c.height !== L.H) { c.width = L.W; c.height = L.H; }
+    const ctx = c.getContext('2d');
+    ctx.save();
+    ctx.clearRect(0, 0, L.W, L.H);
+    const v = L.videoEl;
+    if (v && v.readyState >= 2 && v.videoWidth) {
+      if (L.mirrored) { ctx.save(); ctx.translate(L.W, 0); ctx.scale(-1, 1); ctx.drawImage(v, 0, 0, L.W, L.H); ctx.restore(); }
+      else ctx.drawImage(v, 0, 0, L.W, L.H);
+    } else { ctx.fillStyle = '#0C1F15'; ctx.fillRect(0, 0, L.W, L.H); }
+    if (L.guide) drawAddressGuide(ctx, L.W, L.H, L.orient);
+    if (L.pose && state.showSkeleton) drawSkeleton(ctx, L.pose);
+    if (L.ref && state.showBaselines) drawLiveRef(ctx, L.ref, L.W, L.H, L.metrics);
+    if (L.recording) drawLiveRecBadge(ctx, L.W, L.H);
+    ctx.restore();
+  }
+
+  // ---------- HUD · 알림 · 음성 ----------
+  function setLiveTile(id, level, valText, subText) {
+    const tile = $(id);
+    if (!tile) return;
+    tile.classList.remove('good', 'warn', 'bad', 'na');
+    tile.classList.add(level || 'na');
+    tile.dataset.level = level || 'na';
+    const v = $('[data-lh-val]', tile); if (v) v.textContent = valText;
+    const s = $('[data-lh-sub]', tile); if (s) s.textContent = subText;
+  }
+
+  function updateLiveHud(force) {
+    const L = state.live;
+    if (!L.active && el.liveCard && el.liveCard.hidden) return;
+    const lm = L.metrics;
+    if (!lm) {
+      if (force || lastHudKey !== 'none') {
+        lastHudKey = 'none';
+        setLiveTile('#lh-spine', 'na', '—', '사람이 화면에 보이면 실시간 표시');
+        setLiveTile('#lh-headup', 'na', '—', '어드레스에서 기준점 고정 후 표시');
+        setLiveTile('#lh-sway', 'na', '—', '어드레스에서 기준점 고정 후 표시');
+      }
+      return;
+    }
+    const key = lm.tilt.toFixed(1) + '|' + (lm.refFixed ? [lm.headUpSigned.toFixed(1), lm.swaySigned.toFixed(1), lm.spineDelta.toFixed(1)].join(',') : 'noref');
+    if (!force && key === lastHudKey) return;
+    lastHudKey = key;
+    if (!lm.refFixed) {
+      setLiveTile('#lh-spine', 'na', lm.tilt.toFixed(1) + '°', '기준점 고정 후 이탈 추적');
+      setLiveTile('#lh-headup', 'na', '—', '기준점 고정 후 표시');
+      setLiveTile('#lh-sway', 'na', '—', '기준점 고정 후 표시');
+    } else {
+      setLiveTile('#lh-spine', lm.spineLevel, lm.tilt.toFixed(1) + '°', '기준 대비 ' + fmtSigned(lm.spineDelta, 1) + '°');
+      setLiveTile('#lh-headup', lm.headLevel, fmtSigned(lm.headUpSigned, 1) + '%', (lm.headUpSigned >= 0 ? '머리 상승' : '머리 하강') + ' · 몸통 길이 대비');
+      setLiveTile('#lh-sway', lm.swayLevel, fmtSigned(lm.swaySigned, 1) + '%', (lm.swaySigned >= 0 ? '오른쪽' : '왼쪽') + ' 이동 · 몸통 길이 대비');
+    }
+  }
+
+  function ensureAudio() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!state.live.audioCtx) state.live.audioCtx = new AC();
+      const ac = state.live.audioCtx;
+      if (ac.state === 'suspended') ac.resume().catch(() => {});
+      return ac;
+    } catch (e) { return null; }
+  }
+  function beepTone(freq, dur, vol) {
+    const ac = ensureAudio();
+    if (!ac) return;
+    try {
+      const t0 = ac.currentTime;
+      const osc = ac.createOscillator(); const g = ac.createGain();
+      osc.type = 'sine'; osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol || 0.08, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g); g.connect(ac.destination);
+      osc.start(t0); osc.stop(t0 + dur + 0.02);
+      state.live.beepCount = (state.live.beepCount || 0) + 1;
+    } catch (e) { /* ignore */ }
+  }
+
+  function playCoachAlert(phrase) {
+    beepTone(880, 0.14); beepTone(660, 0.12);
+    try {
+      if ('speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
+        const ss = window.speechSynthesis;
+        const u = new SpeechSynthesisUtterance(phrase);
+        u.lang = 'ko-KR'; u.rate = 1.05; u.pitch = 1; u.volume = 1;
+        const voices = ss.getVoices ? ss.getVoices() : [];
+        const ko = voices.find((v) => /^ko/i.test(v.lang));
+        if (ko) u.voice = ko;
+        try { ss.cancel(); } catch (e) { /* ignore */ }
+        ss.speak(u);
+        state.live.spokeCount = (state.live.spokeCount || 0) + 1;
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  function maybeLiveAlert(lm, now) {
+    const L = state.live;
+    if (!L.voice || !lm || !lm.refFixed) return;
+    let phrase = '';
+    if (lm.headLevel === 'bad') phrase = LIVE_ALERTS.headup;
+    else if (lm.swayLevel === 'bad') phrase = LIVE_ALERTS.sway;
+    else if (lm.spineLevel === 'bad') phrase = LIVE_ALERTS.spine;
+    if (!phrase) return;
+    if (now - L.lastAlertAt < LIVE_COOLDOWN_MS) return;
+    L.lastAlertAt = now;
+    L.alertCount++;
+    L.lastPhrase = phrase;
+    L.alertLabelUntil = now + 2400;
+    if (el.liveAlert) { el.liveAlert.textContent = '🔊 ' + phrase; el.liveAlert.hidden = false; }
+    playCoachAlert(phrase);
+  }
+
+  // ---------- 상태 · UI 동기화 ----------
+  function setLiveStatus(text) {
+    state.live.status = text;
+    if (el.liveStatus) el.liveStatus.textContent = text;
+  }
+
+  function showLiveMsg(kind, title, desc, opts) {
+    if (!el.liveMsg) return;
+    el.liveMsg.hidden = false;
+    el.liveMsg.className = 'live-msg ' + (kind || 'info');
+    if (el.liveMsgTitle) el.liveMsgTitle.textContent = title;
+    if (el.liveMsgDesc) el.liveMsgDesc.textContent = desc;
+    if (el.liveRetry) el.liveRetry.hidden = !(opts && opts.retry);
+    if (el.liveMsgActions) el.liveMsgActions.hidden = !(opts && opts.actions !== false);
+  }
+  function hideLiveMsg() { if (el.liveMsg) el.liveMsg.hidden = true; }
+
+  function liveErrMessage(err) {
+    const name = err && err.name ? err.name : '';
+    if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError') {
+      return { title: '카메라 권한이 필요해요', desc: '브라우저 주소창 왼쪽의 카메라 아이콘(또는 사이트 설정)에서 카메라를 “허용”으로 바꾼 뒤 다시 시도해 주세요. 권한 없이도 데모와 영상 불러오기로 모든 기능을 써 볼 수 있어요.' };
+    }
+    if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+      return { title: '카메라 장치를 찾지 못했어요', desc: '이 기기에 연결된 카메라가 없는 것 같아요. 데모 스윙이나 내 영상 불러오기로 계속 체험할 수 있어요.' };
+    }
+    if (name === 'NotReadableError' || name === 'TrackStartError') {
+      return { title: '카메라를 사용할 수 없어요', desc: '다른 앱(줌·카메라 등)이 카메라를 쓰고 있는지 확인하고 그 앱을 닫은 뒤 다시 시도해 주세요. 데모·영상 불러오기로도 계속할 수 있어요.' };
+    }
+    if (name === 'OverconstrainedError') {
+      return { title: '카메라 설정을 맞추지 못했어요', desc: '전면/후면 전환을 눌러 다시 시도해 보세요. 안 되면 데모·영상 불러오기로 계속할 수 있어요.' };
+    }
+    return { title: '카메라를 열지 못했어요', desc: '이 브라우저 또는 주소에서는 카메라를 열 수 없어요. Chrome·Safari·Edge의 https 주소에서 열어 주세요. 대신 데모·영상 불러오기로 모든 기능을 그대로 써 볼 수 있어요.' };
+  }
+
+  function syncLiveControls() {
+    const L = state.live;
+    if (!el.liveCard) return;
+    if (el.liveGuideToggle) {
+      el.liveGuideToggle.classList.toggle('on', !!L.guide);
+      el.liveGuideToggle.setAttribute('aria-pressed', String(!!L.guide));
+      el.liveGuideToggle.textContent = L.guide ? '가이드 ON' : '가이드 OFF';
+    }
+    el.liveOrientBtns.forEach((b) => {
+      const on = b.dataset.orient === L.orient;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    });
+    el.liveTimerBtns.forEach((b) => {
+      const on = Number(b.dataset.countdown) === L.countdownSel;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    });
+    if (el.liveVoiceToggle) {
+      el.liveVoiceToggle.classList.toggle('on', !!L.voice);
+      el.liveVoiceToggle.setAttribute('aria-pressed', String(!!L.voice));
+      el.liveVoiceToggle.textContent = L.voice ? '🔊 음성 코칭 ON' : '🔊 음성 코칭';
+    }
+    if (el.btnLiveRef) {
+      el.btnLiveRef.textContent = L.ref ? '기준점 다시 고정' : '기준점 고정';
+      el.btnLiveRef.classList.toggle('fixed', !!L.ref);
+    }
+    if (el.btnLiveRec) {
+      el.btnLiveRec.classList.toggle('recording', !!L.recording);
+      el.btnLiveRec.classList.toggle('counting', L.countdownLeft > 0);
+      el.btnLiveRec.textContent = L.countdownLeft > 0 ? '■ 카운트다운 취소' : (L.recording ? '■ 녹화 종료 및 분석' : '● 녹화 시작');
+    }
+    if (el.btnLiveFlip) el.btnLiveFlip.disabled = !!(L.recording || L.countdownLeft > 0);
+    if (el.btnLiveCam) {
+      el.btnLiveCam.classList.toggle('on', !!(L.active || L.starting));
+      el.btnLiveCam.setAttribute('aria-pressed', String(!!(L.active || L.starting)));
+    }
+  }
+
+  function liveSessionOpen() {
+    return !!(state.live.active || state.live.starting || (el.liveCard && !el.liveCard.hidden));
+  }
+
+  // ---------- 카메라 열기/닫기/전환 ----------
+  async function openLiveCamera() {
+    const L = state.live;
+    if (L.active || L.starting) return;
+    L.starting = true;
+    L.error = null;
+    if (!L.prevSwing) L.prevSwing = state.swing;
+    if (state.swing && state.swing.videoEl) { try { state.swing.videoEl.pause(); } catch (e) { /* ignore */ } }
+    state.swing = null;
+    state.currentFrame = 0; state.manualMode = false; state.manualPhase = 'address';
+    seeking = false; pendingSeekFrame = null;
+    L.active = true;
+    document.body.classList.add('live-mode');
+    L.pose = null; L.poseAt = 0; L.holdPose = false; L.poseSource = null; L.ref = null; L.metrics = null; lastHudKey = '';
+    L.recording = false; L.rec = null; L.exitRequested = false; L.alertLabelUntil = 0;
+    L.guide = state.settings.liveGuide !== false;
+    L.orient = state.settings.liveOrient === 'side' ? 'side' : 'front';
+    L.voice = !!state.settings.liveVoice;
+    L.countdownSel = [0, 3, 5].indexOf(Number(state.settings.liveCountdown)) >= 0 ? Number(state.settings.liveCountdown) : 0;
+    el.liveCard.hidden = false;
+    hideLiveMsg();
+    el.liveAlert.hidden = true;
+    el.liveCountdown.hidden = true;
+    el.liveHint.textContent = LIVE_HINT_DEFAULT;
+    el.sourceHint.hidden = false;
+    el.sourceHint.textContent = '실시간 카메라 코칭 중 · 카메라 영상은 기기 안에서만 처리돼요. [카메라 종료]를 누르면 카메라가 즉시 꺼집니다.';
+    syncLiveControls();
+    el.stageEmpty.hidden = true; el.stageLoading.hidden = true;
+    el.stageWrap.classList.remove('manual');
+    el.stageCanvas.style.display = 'none'; el.stageWrap.style.width = '';
+    renderAnalyzeUI();
+    el.stageEmpty.hidden = true; el.stageLoading.hidden = true;
+    el.sourceHint.hidden = false;
+    el.sourceHint.textContent = '실시간 카메라 코칭 중 · 카메라 영상은 기기 안에서만 처리돼요. [카메라 종료]를 누르면 카메라가 즉시 꺼집니다.';
+    el.badgeMode.hidden = false; el.badgeMode.textContent = '● LIVE · 실시간'; el.badgeMode.className = 'sbadge sbadge-live';
+    el.badgePhase.hidden = true;
+    setEngineStatus('실시간 카메라 코칭');
+    updateLiveHud(true);
+    setLiveStatus('카메라 권한 요청 중…');
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showLiveError(Object.assign(new Error('no mediaDevices'), { name: 'UnsupportedError' }));
+      return;
+    }
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: { ideal: L.facing }, width: { ideal: 1280 }, height: { ideal: 720 } }
+      });
+    } catch (err) {
+      if (state.live === L) showLiveError(err);
+      return;
+    }
+    if (state.live !== L || !L.active) { try { stream.getTracks().forEach((t) => t.stop()); } catch (e) { /* ignore */ } return; }
+    const setup = await attachLiveStream(stream);
+    if (!setup) return;
+    L.starting = false;
+    if (L.landmarker) { L.mpReady = true; setLiveStatus('실시간 포즈 감지 중 · 사람을 찾는 중'); el.liveHint.textContent = LIVE_HINT_DEFAULT; }
+    else { setLiveStatus('카메라 연결됨 · 포즈 모델 준비 중…'); loadLiveLandmarker(); }
+    syncLiveControls();
+  }
+
+  async function attachLiveStream(stream) {
+    const L = state.live;
+    L.stream = stream;
+    const track = stream.getVideoTracks()[0];
+    try {
+      const st = track && track.getSettings ? track.getSettings() : {};
+      if (st.facingMode === 'environment' || st.facingMode === 'user') L.facing = st.facingMode;
+    } catch (e) { /* ignore */ }
+    L.mirrored = L.facing === 'user';
+    const video = document.createElement('video');
+    video.muted = true; video.playsInline = true; video.autoplay = true;
+    video.setAttribute('playsinline', ''); video.setAttribute('muted', '');
+    video.srcObject = stream;
+    el.videoHost.appendChild(video);
+    L.videoEl = video;
+    try { await video.play(); } catch (e) { /* ignore */ }
+    const gotMeta = await new Promise((resolve) => {
+      if (video.videoWidth > 0) { resolve(true); return; }
+      const to = setTimeout(() => resolve(false), 5000);
+      video.addEventListener('loadedmetadata', () => { clearTimeout(to); resolve(true); }, { once: true });
+    });
+    if (!L.active) return false;
+    if (!gotMeta || !video.videoWidth) {
+      showLiveError(Object.assign(new Error('no video size'), { name: 'NotReadableError' }));
+      return false;
+    }
+    const vw = video.videoWidth, vh = video.videoHeight;
+    if (vw >= vh) { L.W = 720; L.H = Math.max(2, Math.round(720 * vh / vw)); }
+    else { L.H = 720; L.W = Math.max(2, Math.round(720 * vw / vh)); }
+    L.lastVideoTime = -1; L.lastDetectAt = 0;
+    fitStageCanvas();
+    if (L.raf) cancelAnimationFrame(L.raf);
+    L.raf = requestAnimationFrame(liveLoop);
+    return true;
+  }
+
+  function loadLiveLandmarker() {
+    const L = state.live;
+    if (L.mpLoading) return;
+    L.mpLoading = true; L.mpFailed = false;
+    const slowTimer = setTimeout(() => {
+      if (state.live === L && L.active && !L.mpReady && !L.mpFailed) {
+        setLiveStatus('포즈 모델을 불러오는 중이에요…');
+        el.liveHint.textContent = '포즈 모델을 불러오는 중이에요. 카메라 영상은 바로 보이고, 준비되면 골격선이 자동으로 나타나요.';
+      }
+    }, 5000);
+    withTimeout(loadPoseLandmarker(), 25000, 'MediaPipe 로드').then((lm) => {
+      clearTimeout(slowTimer);
+      L.mpLoading = false;
+      if (state.live !== L) return;
+      L.landmarker = lm; L.mpReady = true; L.mpFailed = false;
+      if (L.active) {
+        hideLiveMsg();
+        setLiveStatus('실시간 포즈 감지 중 · 사람을 찾는 중');
+        el.liveHint.textContent = LIVE_HINT_DEFAULT;
+      }
+    }).catch(() => {
+      clearTimeout(slowTimer);
+      L.mpLoading = false; L.mpFailed = true;
+      if (state.live !== L) return;
+      if (L.active) {
+        setLiveStatus('포즈 감지 없이 카메라만 표시 중');
+        el.liveHint.textContent = '포즈 모델을 불러오지 못했어요(오프라인·CDN 차단 등). 지금은 카메라 영상만 보이고, 녹화한 영상은 분석 화면에서 수동 기준점으로 계속 진단할 수 있어요.';
+        showLiveMsg('info', '포즈 모델을 불러오지 못했어요', '카메라 영상과 녹화는 그대로 사용할 수 있어요. 모델이 준비되면 골격선·실시간 수치가 다시 표시되고, 녹화 영상은 수동 기준점 모드로 진단할 수 있어요.', { actions: true, retry: true });
+      }
+    });
+  }
+
+  function showLiveError(err) {
+    const L = state.live;
+    L.starting = false;
+    const m = liveErrMessage(err);
+    L.error = m.title;
+    if (L.raf) cancelAnimationFrame(L.raf); L.raf = null;
+    stopLiveStream();
+    L.active = false;
+    el.stageCanvas.style.display = 'none';
+    el.stageWrap.style.width = '';
+    el.badgeMode.hidden = true; el.badgePhase.hidden = true;
+    el.liveCard.hidden = false;
+    setLiveStatus('카메라를 열 수 없어요');
+    showLiveMsg('error', m.title, m.desc, { retry: true, actions: true });
+    el.liveHint.textContent = '아래 [데모로 체험] 또는 [영상 불러오기]로 모든 기능을 그대로 써 볼 수 있어요.';
+    el.liveAlert.hidden = true;
+    L.metrics = null;
+    updateLiveHud(true);
+    syncLiveControls();
+  }
+
+  function stopLiveStream() {
+    const L = state.live;
+    if (L.stream) { try { L.stream.getTracks().forEach((t) => { try { t.stop(); } catch (e) { /* ignore */ } }); } catch (e) { /* ignore */ } }
+    L.stream = null;
+    if (L.videoEl) {
+      try { L.videoEl.pause(); } catch (e) { /* ignore */ }
+      try { L.videoEl.srcObject = null; } catch (e) { /* ignore */ }
+      try { L.videoEl.remove(); } catch (e) { /* ignore */ }
+    }
+    L.videoEl = null;
+  }
+
+  function closeLiveCamera(opts) {
+    opts = opts || {};
+    const L = state.live;
+    if (L.raf) cancelAnimationFrame(L.raf);
+    L.raf = null;
+    clearLiveCountdown();
+    if (L.recTimer) { clearInterval(L.recTimer); L.recTimer = null; }
+    if (L.rec && L.rec.rec && L.rec.rec.state && L.rec.rec.state !== 'inactive') {
+      L.rec.rec.onstop = null;
+      try { L.rec.rec.stop(); } catch (e) { /* ignore */ }
+    }
+    L.rec = null; L.recording = false; L.exitRequested = false;
+    stopLiveStream();
+    L.active = false; L.starting = false; L.pose = null; L.holdPose = false; L.ref = null; L.metrics = null; L.lastVideoTime = -1;
+    document.body.classList.remove('live-mode');
+    el.liveCard.hidden = true;
+    el.liveCountdown.hidden = true;
+    el.liveMsg.hidden = true;
+    el.liveAlert.hidden = true;
+    el.stageCanvas.style.display = 'none';
+    el.stageWrap.style.width = '';
+    el.badgeMode.hidden = true; el.badgePhase.hidden = true;
+    setLiveStatus('');
+    lastHudKey = '';
+    const prev = L.prevSwing;
+    L.prevSwing = null;
+    if (opts.restore && prev && !state.swing) {
+      state.swing = prev;
+      if (prev.mode === 'demo') { el.sourceHint.hidden = true; }
+      else if (prev.fileName) { el.sourceHint.hidden = false; el.sourceHint.textContent = prev.fileName + ' · 이전 분석 화면으로 돌아왔어요.'; }
+      fitStageCanvas();
+      renderAnalyzeUI();
+      if (prev.mode === 'demo') el.sourceHint.hidden = true;
+      drawStage();
+    } else {
+      renderAnalyzeUI();
+      if (state.swing) fitStageCanvas();
+    }
+    syncLiveControls();
+  }
+
+  async function flipLiveCamera() {
+    const L = state.live;
+    if (!L.active) return;
+    if (L.recording || L.countdownLeft > 0) { toast('녹화 중에는 전면/후면을 바꿀 수 없어요.'); return; }
+    const prevFacing = L.facing;
+    const next = prevFacing === 'user' ? 'environment' : 'user';
+    setLiveStatus('카메라 전환 중…');
+    stopLiveStream();
+    L.pose = null; L.ref = null; L.metrics = null; updateLiveHud(true);
+    L.facing = next;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: next }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+      if (!L.active) { try { stream.getTracks().forEach((t) => t.stop()); } catch (e) { /* ignore */ } return; }
+      L.facing = next; // attachLiveStream이 기기 보고값으로 덮어쓸 수 있으니 전환 의도를 우선
+      const ok = await attachLiveStream(stream);
+      if (!ok) return;
+      L.facing = next;
+      L.mirrored = next === 'user';
+      setLiveStatus(L.mpReady ? '실시간 포즈 감지 중 · 사람을 찾는 중' : '카메라 연결됨 · 포즈 모델 준비 중…');
+      el.liveHint.textContent = LIVE_HINT_DEFAULT;
+      syncLiveControls();
+      toast(next === 'user' ? '전면 카메라로 전환했어요 (거울 모드).' : '후면 카메라로 전환했어요.', 1800);
+    } catch (err) {
+      if (!L.active) return;
+      L.facing = prevFacing;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: prevFacing } } });
+        if (!L.active) { try { stream.getTracks().forEach((t) => t.stop()); } catch (e) { /* ignore */ } return; }
+        await attachLiveStream(stream);
+        L.facing = prevFacing; L.mirrored = prevFacing === 'user';
+        setLiveStatus(L.mpReady ? '실시간 포즈 감지 중 · 사람을 찾는 중' : '카메라 연결됨 · 포즈 모델 준비 중…');
+      } catch (e2) {
+        showLiveError(err);
+        return;
+      }
+      toast('카메라를 전환하지 못해 원래 카메라로 돌아왔어요.', 2400);
+    }
+  }
+
+  // ---------- 라이브 루프 ----------
+  function liveLoop() {
+    const L = state.live;
+    if (!L.active) return;
+    const now = performance.now();
+    const v = L.videoEl;
+    if (v && v.readyState >= 2 && v.videoWidth) {
+      const detectGap = Math.max(60, Math.min(500, (L.detectMs || 30) * 2));
+      if (L.landmarker && !L.holdPose && v.currentTime !== L.lastVideoTime && now - L.lastDetectAt >= detectGap) {
+        L.lastVideoTime = v.currentTime; L.lastDetectAt = now;
+        let res = null;
+        const t0 = performance.now();
+        try { res = L.landmarker.detectForVideo(v, nextPoseTs()); } catch (err) { res = null; }
+        L.detectMs = performance.now() - t0;
+        if (res && res.landmarks && res.landmarks[0]) {
+          let pose = jointsFromLandmarks(res.landmarks[0], L.W, L.H);
+          if (pose) {
+            if (L.mirrored) pose = mirrorLivePose(pose, L.W);
+            L.pose = pose; L.poseAt = now; L.poseSource = 'mediapipe';
+          }
+        } else if (L.pose && L.poseSource === 'mediapipe' && now - L.poseAt > 900) {
+          L.pose = null;
+        }
+      }
+    }
+    const lm = computeLiveMetrics(L.pose, L.ref);
+    L.metrics = lm;
+    updateLiveHud(false);
+    maybeLiveAlert(lm, now);
+    if (L.alertLabelUntil && now > L.alertLabelUntil) { L.alertLabelUntil = 0; if (el.liveAlert) el.liveAlert.hidden = true; }
+    if (L.mpReady && !L.recording && !L.countdownLeft) {
+      const want = L.pose ? '실시간 포즈 감지 중 · 자세 인식됨' : '실시간 포즈 감지 중 · 사람을 찾는 중';
+      if (L.status !== want) setLiveStatus(want);
+    }
+    drawLiveStage();
+    L.raf = requestAnimationFrame(liveLoop);
+  }
+
+  // ---------- 기준점 고정 · 음성 토글 · 가이드 ----------
+  function fixLiveRef() {
+    const L = state.live;
+    if (!L.active) return;
+    const ref = liveRefFromPose(L.pose);
+    if (!ref) { toast('어드레스 자세가 화면에 보이면 기준점을 고정할 수 있어요. 전신이 나오게 서 주세요.', 2600); return; }
+    L.ref = ref;
+    L.lastAlertAt = 0;
+    L.metrics = computeLiveMetrics(L.pose, L.ref);
+    updateLiveHud(true);
+    syncLiveControls();
+    drawLiveStage();
+    toast('어드레스 기준점을 고정했어요. 이제 머리 이탈·스웨이·척추각 이탈을 실시간으로 보여 드려요.', 2800);
+  }
+
+  function toggleLiveVoice() {
+    const L = state.live;
+    L.voice = !L.voice;
+    state.settings.liveVoice = L.voice;
+    persistSettings();
+    syncLiveControls();
+    if (L.voice) {
+      ensureAudio();
+      try { if ('speechSynthesis' in window && window.speechSynthesis.getVoices) window.speechSynthesis.getVoices(); } catch (e) { /* ignore */ }
+      toast('음성 코칭을 켰어요 — 기준을 크게 벗어나면 3초에 한 번 알림음과 짧은 안내로 알려드려요.', 2600);
+    } else {
+      toast('음성 코칭을 껐어요.');
+    }
+  }
+
+  // ---------- 카운트다운 · 녹화 ----------
+  function clearLiveCountdown() {
+    const L = state.live;
+    if (L.countdownTimer) { clearInterval(L.countdownTimer); L.countdownTimer = null; }
+    L.countdownLeft = 0;
+    if (el.liveCountdown) el.liveCountdown.hidden = true;
+    if (el.countdownNum) el.countdownNum.textContent = '3';
+  }
+
+  function startCountdown(sec) {
+    const L = state.live;
+    if (L.recording || L.countdownLeft > 0) return;
+    if (!L.active || !L.stream) { toast('카메라가 켜져 있을 때 녹화할 수 있어요.'); return; }
+    if (sec <= 0) { beginRecording(); return; }
+    L.countdownLeft = sec;
+    el.liveCountdown.hidden = false;
+    if (el.countdownNum) el.countdownNum.textContent = String(sec);
+    setLiveStatus(sec + '초 뒤 녹화 시작…');
+    el.liveHint.textContent = '카운트다운이 끝나면 자동으로 녹화가 시작돼요. 매트로 걸어가 어드레스 자세를 잡으세요.';
+    syncLiveControls();
+    beepTone(640, 0.09);
+    L.countdownTimer = setInterval(() => {
+      L.countdownLeft -= 1;
+      if (L.countdownLeft > 0) {
+        if (el.countdownNum) el.countdownNum.textContent = String(L.countdownLeft);
+        setLiveStatus(L.countdownLeft + '초 뒤 녹화 시작…');
+        beepTone(640, 0.09);
+      } else {
+        clearInterval(L.countdownTimer); L.countdownTimer = null;
+        el.liveCountdown.hidden = true;
+        beepTone(980, 0.16);
+        beginRecording();
+      }
+    }, 1000);
+  }
+
+  function cancelCountdown() {
+    const L = state.live;
+    if (!L.countdownTimer) return;
+    clearLiveCountdown();
+    el.liveHint.textContent = LIVE_HINT_DEFAULT;
+    setLiveStatus(L.mpReady ? '실시간 포즈 감지 중 · 사람을 찾는 중' : '카메라 연결됨');
+    syncLiveControls();
+    toast('카운트다운을 취소했어요.');
+  }
+
+  function pickRecorderMime() {
+    const list = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+    if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return '';
+    for (const t of list) { try { if (MediaRecorder.isTypeSupported(t)) return t; } catch (e) { /* ignore */ } }
+    return '';
+  }
+
+  function beginRecording() {
+    const L = state.live;
+    if (!L.active || !L.stream) return;
+    if (typeof MediaRecorder === 'undefined') {
+      showLiveMsg('error', '이 브라우저는 녹화를 지원하지 않아요', 'Chrome·Edge·Safari 최신 버전에서 다시 시도해 주세요. 지금도 데모·영상 불러오기로 분석할 수 있어요.', { actions: true, retry: false });
+      return;
+    }
+    let rec;
+    try {
+      const mime = pickRecorderMime();
+      rec = mime ? new MediaRecorder(L.stream, { mimeType: mime, videoBitsPerSecond: 4500000 }) : new MediaRecorder(L.stream);
+    } catch (err) {
+      showLiveMsg('error', '녹화를 시작하지 못했어요', '다른 앱이 카메라를 쓰고 있는지 확인한 뒤 다시 시도해 주세요. 데모·영상 불러오기로도 진단할 수 있어요.', { actions: true, retry: false });
+      return;
+    }
+    const chunks = [];
+    const startedAt = performance.now();
+    L.rec = { rec, chunks, mime: rec.mimeType || 'video/webm', startedAt };
+    L.recording = true;
+    L.exitRequested = false;
+    L.recStartedAt = startedAt;
+    L.lastVideoTime = -1;
+    if (L.recTimer) clearInterval(L.recTimer);
+    L.recTimer = setInterval(() => {
+      if (!L.recording) return;
+      const el2 = performance.now() - L.recStartedAt;
+      const sec = Math.floor(el2 / 1000);
+      setLiveStatus('● 녹화 중 ' + Math.floor(sec / 60) + ':' + pad2(sec % 60) + ' · 최대 8초');
+      if (el2 >= LIVE_MAX_REC_MS) { toast('8초가 지나 자동으로 녹화를 멈췄어요.', 2200); stopRecorderNow(); }
+    }, 200);
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onerror = () => {
+      if (L.recTimer) { clearInterval(L.recTimer); L.recTimer = null; }
+      L.recording = false; L.rec = null;
+      syncLiveControls();
+      setLiveStatus('녹화 오류 — 다시 시도해 주세요');
+      toast('녹화 중 문제가 생겼어요. 다시 시도해 주세요.', 2600);
+    };
+    rec.onstop = () => { finishRecording(); };
+    try { rec.start(); } catch (err) {
+      if (L.recTimer) { clearInterval(L.recTimer); L.recTimer = null; }
+      L.recording = false; L.rec = null;
+      syncLiveControls();
+      showLiveMsg('error', '녹화를 시작하지 못했어요', '다시 시도해 주세요. 데모·영상 불러오기로도 진단할 수 있어요.', { actions: true, retry: false });
+      return;
+    }
+    if (!L.ref) toast('팁: 어드레스 자세에서 [기준점 고정]을 먼저 누르면 녹화 중에도 이탈을 알려드려요.', 2600);
+    setLiveStatus('● 녹화 중 0:00 · 최대 8초');
+    el.liveHint.textContent = '녹화 중… 스윙 1회가 끝나면 [■ 녹화 종료 및 분석]을 누르세요. 8초가 지나면 자동으로 멈춰 분석합니다.';
+    syncLiveControls();
+  }
+
+  function stopRecorderNow() {
+    const L = state.live;
+    if (!L.recording || !L.rec) return;
+    const elapsed = performance.now() - L.recStartedAt;
+    if (elapsed < LIVE_MIN_REC_MS && !L.exitRequested) { toast('조금만 더 녹화해 주세요 — 스윙 1회(0.4초 이상)가 필요해요.', 2000); return; }
+    L.recording = false;
+    if (L.recTimer) { clearInterval(L.recTimer); L.recTimer = null; }
+    setLiveStatus('녹화 마무리 중…');
+    syncLiveControls();
+    try { L.rec.rec.stop(); } catch (e) { finishRecording(); }
+  }
+
+  function finishRecording() {
+    const L = state.live;
+    const session = L.rec;
+    L.rec = null; L.recording = false;
+    if (L.recTimer) { clearInterval(L.recTimer); L.recTimer = null; }
+    if (!session) return;
+    const elapsed = performance.now() - session.startedAt;
+    const exitRequested = L.exitRequested;
+    const mime = session.mime || 'video/webm';
+    const blob = new Blob(session.chunks, { type: mime.split(';')[0] || 'video/webm' });
+    if (exitRequested) {
+      L.exitRequested = false;
+      closeLiveCamera({ restore: true });
+      toast('녹화를 취소하고 카메라를 종료했어요.');
+      return;
+    }
+    if (!blob.size || elapsed < LIVE_MIN_REC_MS) {
+      toast('녹화가 너무 짧아 분석할 수 없어요. 다시 녹화해 주세요.', 2600);
+      setLiveStatus(L.mpReady ? '실시간 포즈 감지 중 · 사람을 찾는 중' : '카메라 연결됨');
+      syncLiveControls();
+      return;
+    }
+    const ext = /mp4/.test(mime) ? 'mp4' : 'webm';
+    const fname = '실시간 카메라 녹화.' + ext;
+    let file;
+    try { file = new File([blob], fname, { type: blob.type || 'video/' + ext }); }
+    catch (e) { file = blob; try { Object.defineProperty(file, 'name', { value: fname }); } catch (e2) { /* ignore */ } }
+    closeLiveCamera({ restore: false });
+    toast('녹화 완료 — 3초 자동 진단을 시작합니다.', 2400);
+    handleFile(file);
+  }
+
+  function exitLiveCamera() {
+    const L = state.live;
+    if (!L.active && !L.recording) { closeLiveCamera({ restore: true }); return; }
+    if (L.countdownTimer) cancelCountdown();
+    if (L.recording && L.rec) { L.exitRequested = true; stopRecorderNow(); return; }
+    closeLiveCamera({ restore: true });
+    toast('카메라를 종료했어요.');
+  }
+
+  function onLiveRecClick() {
+    const L = state.live;
+    if (L.countdownLeft > 0) { cancelCountdown(); return; }
+    if (L.recording) { stopRecorderNow(); return; }
+    if (!L.active || !L.stream) { openLiveCamera(); return; }
+    startCountdown(L.countdownSel);
   }
 
   // =====================================================================
@@ -1988,14 +3158,70 @@
     $$('[data-goto-tab]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); activateTab(a.dataset.gotoTab); }));
 
     // 소스
-    el.btnDemo.addEventListener('click', () => loadDemo(state.swing && state.swing.mode === 'demo' ? state.swing.demoKey : 'after'));
-    el.btnUpload.addEventListener('click', () => el.fileInput.click());
+    el.btnDemo.addEventListener('click', () => {
+      if (liveSessionOpen()) closeLiveCamera({ restore: false });
+      loadDemo(state.swing && state.swing.mode === 'demo' ? state.swing.demoKey : 'after');
+    });
+    el.btnUpload.addEventListener('click', () => {
+      if (liveSessionOpen()) closeLiveCamera({ restore: false });
+      el.fileInput.click();
+    });
+    el.btnLiveCam.addEventListener('click', () => {
+      if (state.live.active || state.live.starting) {
+        if (el.liveCard && el.liveCard.scrollIntoView) el.liveCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        return;
+      }
+      openLiveCamera();
+    });
     el.fileInput.addEventListener('change', () => {
       const f = el.fileInput.files && el.fileInput.files[0];
       el.fileInput.value = '';
       if (f) handleFile(f);
     });
     el.demoPickBtns.forEach((b) => b.addEventListener('click', () => loadDemo(b.dataset.demo)));
+
+    // 실시간 카메라 코칭
+    el.liveGuideToggle.addEventListener('click', () => {
+      state.live.guide = !state.live.guide;
+      state.settings.liveGuide = state.live.guide;
+      persistSettings();
+      syncLiveControls();
+      drawLiveStage();
+    });
+    el.liveOrientBtns.forEach((b) => b.addEventListener('click', () => {
+      if (state.live.recording) { toast('녹화 중에는 촬영 방향을 바꿀 수 없어요.'); return; }
+      state.live.orient = b.dataset.orient === 'side' ? 'side' : 'front';
+      state.settings.liveOrient = state.live.orient;
+      persistSettings();
+      syncLiveControls();
+      drawLiveStage();
+    }));
+    el.liveTimerBtns.forEach((b) => b.addEventListener('click', () => {
+      if (state.live.recording || state.live.countdownLeft > 0) { toast('녹화 중에는 타이머를 바꿀 수 없어요.'); return; }
+      state.live.countdownSel = Number(b.dataset.countdown) || 0;
+      state.settings.liveCountdown = state.live.countdownSel;
+      persistSettings();
+      syncLiveControls();
+    }));
+    el.liveVoiceToggle.addEventListener('click', toggleLiveVoice);
+    el.btnLiveRef.addEventListener('click', fixLiveRef);
+    el.btnLiveRec.addEventListener('click', onLiveRecClick);
+    el.btnLiveFlip.addEventListener('click', flipLiveCamera);
+    el.btnLiveExit.addEventListener('click', exitLiveCamera);
+    el.liveRetry.addEventListener('click', () => {
+      hideLiveMsg();
+      if (state.live.active) loadLiveLandmarker();
+      else openLiveCamera();
+    });
+    el.liveFallbackDemo.addEventListener('click', () => {
+      if (liveSessionOpen()) closeLiveCamera({ restore: false });
+      activateTab('analyze');
+      loadDemo('after');
+    });
+    el.liveFallbackUpload.addEventListener('click', () => {
+      if (liveSessionOpen()) closeLiveCamera({ restore: false });
+      el.fileInput.click();
+    });
 
     // 토글
     el.tgSkeleton.addEventListener('click', () => setSkeleton(!state.showSkeleton));
@@ -2102,6 +3328,10 @@
     state.settings = loadSettings();
     state.showSkeleton = !!state.settings.skeleton;
     state.showBaselines = !!state.settings.baseline;
+    state.live.guide = state.settings.liveGuide !== false;
+    state.live.orient = state.settings.liveOrient === 'side' ? 'side' : 'front';
+    state.live.voice = !!state.settings.liveVoice;
+    state.live.countdownSel = [0, 3, 5].indexOf(Number(state.settings.liveCountdown)) >= 0 ? Number(state.settings.liveCountdown) : 0;
 
     if (window.renderSwingRefs) window.renderSwingRefs({ github: 'refs-github', intl: 'refs-intl', kr: 'refs-kr' });
 
@@ -2120,8 +3350,34 @@
     if (tabParam && ['analyze', 'compare', 'records', 'settings'].indexOf(tabParam) >= 0) activateTab(tabParam);
     else if (demoParam) activateTab('analyze');
 
-    // 테스트/디버그용 (읽기 전용 상태 노출)
-    window.__swingcheck = { state, loadDemo, computeMetrics, THRESH };
+    // 테스트/디버그용 상태 노출 (읽기 전용 + 실시간 카메라 테스트 훅)
+    window.__swingcheck = {
+      state, loadDemo, computeMetrics, THRESH, computeScore, metricScores, drillsFor, version: APP_VERSION,
+      liveTest: {
+        injectPose(joints, hold) {
+          const L = state.live;
+          if (!L.active) return false;
+          const clean = {};
+          const keys = ['head', 'lShoulder', 'rShoulder', 'lElbow', 'rElbow', 'lWrist', 'rWrist', 'lHip', 'rHip', 'lKnee', 'rKnee', 'lAnkle', 'rAnkle'];
+          for (const k of keys) if (joints && joints[k] && typeof joints[k].x === 'number') clean[k] = { x: joints[k].x, y: joints[k].y };
+          if (!liveCorePose(clean)) return false;
+          L.pose = clean; L.poseAt = performance.now(); L.poseSource = 'test'; L.holdPose = hold !== false;
+          L.metrics = computeLiveMetrics(L.pose, L.ref);
+          updateLiveHud(true);
+          drawLiveStage();
+          return true;
+        },
+        clearPose() {
+          const L = state.live;
+          L.pose = null; L.poseSource = null; L.holdPose = false;
+          L.metrics = computeLiveMetrics(null, L.ref);
+          updateLiveHud(true);
+          drawLiveStage();
+        },
+        fixRef: fixLiveRef,
+        metrics: () => state.live.metrics
+      }
+    };
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
