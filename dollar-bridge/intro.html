@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B6B4A">
+<meta name="color-scheme" content="light">
+<meta name="description" content="달러 파이프라인 (Dollar Bridge) 소개 — 한국에서 첫 달러를 버는 4주 런처. 6대 달러 플랫폼(Gumroad·itch.io·eBay·Etsy·Upwork·Patreon) 자산 진단, 수수료·PayPal 출금을 뺀 실수령 달러·원화 계산기, 영문 상품 등록 빌더, PayPal·W-8BEN 체크리스트.">
+<meta name="app-version" content="v1.0">
+<title>달러 파이프라인 (Dollar Bridge) 소개 — 한국에서 첫 달러까지 4주 런처</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="달러 파이프라인">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231B6B4A'/%3E%3Cpath d='M10 42c6-12 14-18 22-18s16 6 22 18' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='26' r='11' fill='%23fff'/%3E%3Ctext x='32' y='31' text-anchor='middle' font-family='Arial' font-weight='700' font-size='16' fill='%231B6B4A'%3E%24%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+<style>
+/* ── 소개 페이지 전용 ── */
+.i-top { position: sticky; top: 0; z-index: 50; background: rgba(255,255,255,.95); border-bottom: 1px solid var(--line); }
+.i-top-in { max-width: 1120px; margin: 0 auto; padding: 0 22px; height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.i-top-cta { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 16px; border-radius: 11px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 800; text-decoration: none; white-space: nowrap; transition: background var(--dur) var(--ease); }
+.i-top-cta:hover { background: var(--accent-dark); }
+.i-wrap { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+
+.i-hero { padding: 54px 0 52px; border-bottom: 1px solid var(--line); }
+.i-hero-grid { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 36px; align-items: center; }
+.i-hero h1 { font-size: clamp(32px, 4.6vw, 52px); font-weight: 800; letter-spacing: -.035em; line-height: 1.14; text-wrap: balance; }
+.i-hero h1 em { font-style: normal; color: var(--accent); }
+.i-hero .lead { margin-top: 16px; max-width: 50ch; font-size: clamp(16px, 1.6vw, 18.5px); line-height: 1.64; color: var(--ink-2); text-wrap: pretty; }
+.i-cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.i-cta-row .btn { min-height: 52px; padding: 0 22px; font-size: 16px; border-radius: 13px; }
+.i-facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.i-fact { font-size: 12.5px; font-weight: 700; color: var(--ink-2); background: #fff; border: 1px solid var(--line); padding: 5px 11px; border-radius: 999px; }
+.i-shot-frame { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 8px; box-shadow: var(--shadow-lg); }
+.i-shot-frame img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
+.i-shot-frame figcaption { padding: 8px 6px 2px; font-size: 13px; font-weight: 700; color: var(--muted); text-align: center; }
+@media (max-width: 880px) {
+  .i-hero-grid { grid-template-columns: 1fr; gap: 26px; }
+  .i-hero { padding: 34px 0 36px; }
+  .i-hero h1 { font-size: clamp(29px, 8vw, 40px); }
+}
+
+.i-sec { padding: 70px 0; border-bottom: 1px solid var(--line); }
+.i-sec.tint { background: #e9efe9; }
+.i-sec h2 { font-size: clamp(24px, 3.2vw, 38px); font-weight: 800; letter-spacing: -.032em; line-height: 1.2; text-wrap: balance; }
+.i-sec .sub { margin-top: 12px; max-width: 64ch; color: var(--ink-2); font-size: 16.5px; line-height: 1.66; text-wrap: pretty; }
+@media (max-width: 640px) { .i-sec { padding: 46px 0; } }
+
+/* 벤토 그리드 */
+.i-bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin-top: 34px; }
+.i-bento-item { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 20px; box-shadow: var(--shadow); min-width: 0; }
+.i-bento-item.wide { grid-column: span 3; }
+.i-bento-item.third { grid-column: span 2; }
+.i-bento-item figcaption, .i-bento-item .cap { margin-top: 12px; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
+.i-bento-item img { display: block; width: 100%; height: auto; border-radius: 11px; border: 1px solid var(--line); }
+.i-bento-item h3 { font-size: 19px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3; }
+.i-bento-item p { margin-top: 8px; font-size: 15px; line-height: 1.62; color: var(--ink-2); }
+.i-bento-item p b { color: var(--ink); }
+.i-bento-list { margin-top: 10px; display: grid; gap: 7px; }
+.i-bento-list li { position: relative; padding-left: 16px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
+.i-bento-list li::before { content: ""; position: absolute; left: 3px; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.i-bento-item.phone { display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--surface-2); }
+.i-bento-item.phone figure { margin: 0; display: flex; flex-direction: column; align-items: center; }
+.i-bento-item.phone img { width: auto; max-width: 236px; height: auto; box-shadow: var(--shadow-lg); }
+@media (max-width: 920px) {
+  .i-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .i-bento-item.wide, .i-bento-item.third { grid-column: span 1; }
+}
+@media (max-width: 600px) { .i-bento { grid-template-columns: 1fr; } }
+
+/* 표 */
+.i-table-wrap { margin-top: 30px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.i-table { width: 100%; min-width: 660px; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; font-size: 14.5px; box-shadow: var(--shadow); }
+.i-table th { text-align: left; font-size: 12.5px; font-weight: 800; color: var(--muted); padding: 12px 14px; background: var(--surface-2); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.i-table td { padding: 13px 14px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.55; }
+.i-table tbody tr:last-child td { border-bottom: 0; }
+.i-table td:first-child { font-weight: 800; white-space: nowrap; }
+.i-table td.num { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 700; }
+.i-table tr.is-best td { background: var(--accent-tint); }
+.i-table .note { margin-top: 12px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.i-scroll-hint { display: none; margin-top: 8px; font-size: 13px; color: var(--muted); }
+@media (max-width: 700px) { .i-scroll-hint { display: block; } }
+
+/* 실수령 예시 밴드 */
+.i-band { background: var(--accent-dark); color: #fff; border-bottom: 0; }
+.i-band h2 { color: #fff; }
+.i-band .sub { color: #d7ece0; }
+.i-band .i-table { background: #12412d; border-color: rgba(255,255,255,.18); box-shadow: none; color: #fff; }
+.i-band .i-table th { background: #0f3a28; color: #bfe3d1; border-color: rgba(255,255,255,.16); }
+.i-band .i-table td { border-color: rgba(255,255,255,.14); }
+.i-band .i-table tr.is-best td { background: rgba(255,255,255,.1); }
+.i-band .i-table td.num { color: #eaf7ef; }
+.i-band .i-table .rate { color: #cfe8da; font-weight: 600; }
+.i-band .i-table-wrap .note { color: #cfe8da; }
+
+/* PayPal · W-8BEN */
+.i-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 30px; }
+.i-info { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 22px; box-shadow: var(--shadow); }
+.i-info h3 { font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+.i-info .k { display: inline-block; margin-bottom: 8px; font-size: 13px; font-weight: 800; color: var(--accent-dark); background: var(--accent-tint); padding: 3px 10px; border-radius: 999px; }
+.i-info p { margin-top: 8px; font-size: 15px; line-height: 1.65; color: var(--ink-2); }
+.i-info ul { margin-top: 12px; display: grid; gap: 7px; }
+.i-info li { position: relative; padding-left: 16px; font-size: 14.5px; line-height: 1.55; color: var(--ink-2); }
+.i-info li::before { content: ""; position: absolute; left: 3px; top: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+@media (max-width: 760px) { .i-split { grid-template-columns: 1fr; } }
+
+/* 프리셋 목록 */
+.i-presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 30px; }
+.i-preset { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px; box-shadow: var(--shadow); }
+.i-preset .p-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.i-preset b { font-size: 13px; font-weight: 800; color: var(--accent-dark); }
+.i-preset .price { font-size: 13px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.i-preset h3 { margin-top: 6px; font-size: 16.5px; font-weight: 800; letter-spacing: -.015em; line-height: 1.4; }
+.i-preset p { margin-top: 6px; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+@media (max-width: 720px) { .i-presets { grid-template-columns: 1fr; } }
+
+/* 4주 타임라인 */
+.i-weeks { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 30px; }
+.i-week { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; box-shadow: var(--shadow); }
+.i-week .wk { font-size: 13px; font-weight: 800; color: var(--accent-dark); }
+.i-week h3 { margin-top: 4px; font-size: 16px; font-weight: 800; letter-spacing: -.015em; line-height: 1.35; }
+.i-week ul { margin-top: 8px; display: grid; gap: 5px; }
+.i-week li { position: relative; padding-left: 13px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.i-week li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+@media (max-width: 980px) { .i-weeks { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .i-weeks { grid-template-columns: 1fr; } }
+
+/* FAQ */
+.i-faq { margin-top: 28px; display: grid; gap: 10px; max-width: 860px; }
+.i-faq details { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 0 18px; box-shadow: var(--shadow); }
+.i-faq summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 58px; padding: 12px 0; font-size: 16px; font-weight: 800; letter-spacing: -.01em; }
+.i-faq summary::-webkit-details-marker { display: none; }
+.i-faq summary::after { content: "+"; flex: none; font-size: 20px; font-weight: 700; color: var(--accent); line-height: 1; }
+.i-faq details[open] summary::after { content: "−"; }
+.i-faq details p { padding: 0 0 16px; font-size: 15px; line-height: 1.68; color: var(--ink-2); border-top: 1px solid var(--line); padding-top: 12px; }
+
+/* 마무리 */
+.i-end { padding: 64px 0; }
+.i-end-box { background: var(--accent-dark); color: #fff; border-radius: 22px; padding: 44px 30px; text-align: center; }
+.i-end-box h2 { font-size: clamp(24px, 3.2vw, 36px); font-weight: 800; letter-spacing: -.03em; line-height: 1.25; text-wrap: balance; }
+.i-end-box p { margin: 12px auto 0; max-width: 56ch; font-size: 16px; line-height: 1.62; color: #d7ece0; }
+.i-end-box .i-cta-row { justify-content: center; }
+.i-end-box .btn-accent { background: #fff; color: var(--accent-dark); }
+.i-end-box .btn-accent:hover { background: #e9f5ee; }
+.i-end-box .btn-ghost { background: transparent; border-color: rgba(255,255,255,.45); color: #fff; }
+.i-end-box .btn-ghost:hover { border-color: #fff; color: #fff; }
+.i-foot { border-top: 1px solid var(--line); padding: 22px 0 40px; }
+.i-foot p { font-size: 13px; line-height: 1.6; color: var(--muted); }
+.i-foot a { color: var(--ink-2); font-weight: 700; }
+@media (max-width: 640px) {
+  .i-top-in { padding: 0 16px; }
+  .i-wrap { padding: 0 16px; }
+  .i-end-box { padding: 32px 20px; border-radius: 18px; }
+}
+</style>
+</head>
+<body>
+<header class="i-top">
+  <div class="i-top-in">
+    <a class="brand" href="./" aria-label="달러 파이프라인 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#1B6B4A"/><path d="M6.5 26.5c3.8-7.6 9-11.4 13.5-11.4s9.7 3.8 13.5 11.4" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/><circle cx="20" cy="16.5" r="7" fill="#fff"/><text x="20" y="20.4" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="10.5" fill="#1B6B4A">$</text></svg>
+      </span>
+      <span class="brand-text"><b>Dollar Bridge</b><span>달러 파이프라인</span></span>
+    </a>
+    <a class="i-top-cta" href="./">앱 열기</a>
+  </div>
+</header>
+
+<main>
+  <!-- 히어로 -->
+  <section class="i-hero">
+    <div class="i-wrap i-hero-grid">
+      <div>
+        <h1>한국에서 첫 달러, <em>4주 안에</em> 받는 순서</h1>
+        <p class="lead">가진 것 중 어디에 팔지 고르고, 수수료를 뺀 실수령액을 확인하고, 영문 등록문을 복사해 올리면 됩니다. Gumroad · itch.io · eBay · Etsy · Upwork · Patreon 6개 플랫폼을 한 화면에서 비교합니다.</p>
+        <div class="i-cta-row">
+          <a class="btn btn-accent" href="./">달러 파이프라인 열기</a>
+          <a class="btn btn-ghost" href="./#calc">수익 계산기 바로 보기</a>
+        </div>
+        <div class="i-facts">
+          <span class="i-fact">무료 · 가입 없음</span>
+          <span class="i-fact">PWA 오프라인</span>
+          <span class="i-fact">PC 단독 HTML</span>
+          <span class="i-fact">입력값은 이 기기에만</span>
+        </div>
+      </div>
+      <figure class="i-shot-frame">
+        <img src="./assets/app-diag.png" width="1440" height="900" alt="달러 파이프라인 자산 진단 화면: 보유 자산을 고르면 6개 플랫폼 적합도와 1순위·2순위를 보여 준다">
+        <figcaption>자산 진단: 고른 자산으로 6개 플랫폼 적합도와 1순위·2순위를 계산</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 무엇을 하나요 -->
+  <section class="i-sec" id="what">
+    <div class="i-wrap">
+      <h2>도구 네 가지가 한 파이프라인으로 이어집니다</h2>
+      <p class="sub">진단에서 끝나지 않고, 계산 → 등록문 → 체크리스트까지 같은 화면 안에서 이어집니다. 각 탭은 따로 써도 됩니다.</p>
+      <div class="i-bento">
+        <div class="i-bento-item wide">
+          <h3>자산 → 6대 플랫폼 매칭 진단</h3>
+          <p>AI 웹게임, 전자책·PDF·프롬프트, 한국 K-상품, 3D·디자인·AI 개발, 아트워크·굿즈, SNS 채널 중 가진 것을 고르면 플랫폼마다 적합도 점수와 <b>지금 바로 시작할 1순위·2순위</b>, 그리고 첫 행동 한 줄을 보여 줍니다.</p>
+          <ul class="i-bento-list">
+            <li>자산을 여러 개 고를수록 점수가 정교해집니다.</li>
+            <li>1순위 카드에는 “어디에 어떤 순서로 눌러야 하는지” 첫 행동이 붙습니다.</li>
+            <li>“예시로 채우기”로 예시 자산 3개를 바로 넣어 볼 수 있습니다.</li>
+          </ul>
+        </div>
+        <div class="i-bento-item wide phone">
+          <figure>
+            <img src="./assets/app-mobile.png" width="390" height="844" alt="휴대폰 화면의 자산 진단 결과: 1순위·2순위 카드와 적합도 막대" loading="lazy">
+            <figcaption>휴대폰 390px 화면 · 1순위 카드와 적합도 막대</figcaption>
+          </figure>
+        </div>
+        <figure class="i-bento-item third">
+          <img src="./assets/app-calc.png" width="1440" height="900" alt="수익 계산기 화면: 플랫폼별 월 실수령 달러와 원화 비교" loading="lazy">
+          <figcaption>수익 계산기: 수수료와 PayPal 출금을 뺀 건당·월 실수령 달러와 원화</figcaption>
+        </figure>
+        <figure class="i-bento-item third">
+          <img src="./assets/app-build.png" width="1440" height="900" alt="영문 등록 빌더 화면: 상품명·설명·가격·태그와 복사 버튼" loading="lazy">
+          <figcaption>등록 빌더: 상품명·설명·추천 가격·태그를 영문으로 만들고 원클릭 복사·A4 인쇄</figcaption>
+        </figure>
+        <figure class="i-bento-item third">
+          <img src="./assets/app-check.png" width="1440" height="900" alt="4주 체크리스트 화면: PayPal·W-8BEN 등 23개 항목과 진행률" loading="lazy">
+          <figcaption>4주 체크리스트: PayPal·W-8BEN 등 23개 항목, 체크 상태는 자동 저장</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6개 플랫폼 한눈에 -->
+  <section class="i-sec tint" id="platforms">
+    <div class="i-wrap">
+      <h2>6개 플랫폼은 파는 것이 다릅니다</h2>
+      <p class="sub">같은 물건을 올려도 플랫폼마다 잘 맞는 품목과 수수료가 다릅니다. 계산기에 넣은 기본값과 첫 행동을 함께 정리했습니다.</p>
+      <div class="i-table-wrap">
+        <table class="i-table">
+          <thead>
+            <tr><th scope="col">플랫폼</th><th scope="col">잘 맞는 것</th><th scope="col">수수료 기본값</th><th scope="col">첫 행동</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Gumroad</td><td>전자책·PDF·AI 프롬프트 팩·템플릿</td><td class="num">10% + $0.50</td><td>New product → Digital product에 파일 업로드 → 링크 공유</td></tr>
+            <tr><td>itch.io</td><td>브라우저·HTML5 AI 웹게임, 게임 에셋</td><td class="num">기본 10% (자율 배분)</td><td>Upload new project → 웹 빌드·ZIP 업로드 → 가격 $2~$7</td></tr>
+            <tr><td>eBay</td><td>K-티·생활용품 등 한국 K-상품 역직구</td><td class="num">약 13.25% + $0.30</td><td>List an item → 사진 5장·상태 → Korea Post EMS 배송비</td></tr>
+            <tr><td>Etsy</td><td>동양화·포스터·프린터블 PDF, 디지털 아트</td><td class="num">6.5% + $0.20 + 결제수수료</td><td>Add listing → 디지털 파일 → 태그 13개·목업 이미지</td></tr>
+            <tr><td>Upwork</td><td>3D·디자인·AI 개발·웹게임 프로젝트 수주</td><td class="num">10%</td><td>프로필 → 타이틀 → 포트폴리오 3개 → Proposal 제출</td></tr>
+            <tr><td>Patreon</td><td>SNS 채널·아트워크·프롬프트 정기 구독</td><td class="num">8~12%</td><td>페이지 만들기 → 티어 1개($3~$10) → 첫 콘텐츠 예고</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="i-scroll-hint">표는 옆으로 밀어서 볼 수 있습니다.</p>
+      <p class="note">괄호 안 수수료는 계산기에 넣은 기본값입니다. PayPal 출금 수수료(기본 2.5%)와 Etsy 결제수수료(3% + $0.25 가정)는 화면에서 직접 바꿀 수 있습니다. 실제 요금은 각 플랫폼 공식 요금표를 확인하세요.</p>
+    </div>
+  </section>
+
+  <!-- 실수령 예시 밴드 -->
+  <section class="i-sec i-band" id="example">
+    <div class="i-wrap">
+      <h2>같은 $12라도, 남는 돈은 다릅니다</h2>
+      <p class="sub">판매가 $12 · 월 20건 · 환율 1,450원 · PayPal 출금 2.5% · itch.io 10% · Patreon 8%를 계산기에 그대로 넣었을 때입니다.</p>
+      <div class="i-table-wrap">
+        <table class="i-table">
+          <thead>
+            <tr><th scope="col">플랫폼</th><th scope="col">건당 실수령</th><th scope="col">월 실수령 (USD)</th><th scope="col">월 실수령 (원화)</th><th scope="col">총 차감률</th></tr>
+          </thead>
+          <tbody>
+            <tr class="is-best"><td>Patreon (8%)</td><td class="num">$11.04</td><td class="num">$215.28</td><td class="num">₩312,156</td><td class="rate">10.3%</td></tr>
+            <tr><td>itch.io (10%)</td><td class="num">$10.80</td><td class="num">$210.60</td><td class="num">₩305,370</td><td class="rate">12.3%</td></tr>
+            <tr><td>Upwork (10%)</td><td class="num">$10.80</td><td class="num">$210.60</td><td class="num">₩305,370</td><td class="rate">12.3%</td></tr>
+            <tr><td>Etsy</td><td class="num">$10.41</td><td class="num">$202.99</td><td class="num">₩294,343</td><td class="rate">15.4%</td></tr>
+            <tr><td>Gumroad</td><td class="num">$10.30</td><td class="num">$200.85</td><td class="num">₩291,233</td><td class="rate">16.3%</td></tr>
+            <tr><td>eBay</td><td class="num">$10.11</td><td class="num">$197.14</td><td class="num">₩285,860</td><td class="rate">17.9%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">이 표는 계산기 기본값 그대로의 결과입니다. 판매가·건수·환율·수수료를 바꾸면 앱에서 바로 다시 계산됩니다. 세금은 포함하지 않았습니다.</p>
+    </div>
+  </section>
+
+  <!-- PayPal · W-8BEN -->
+  <section class="i-sec" id="paypal">
+    <div class="i-wrap">
+      <h2>한국에서 달러를 받을 때 먼저 막히는 두 곳</h2>
+      <p class="sub">상품이 올라가도 정산 경로와 세금 서류가 비어 있으면 첫 달러가 출금되지 않습니다. 체크리스트가 이 두 가지를 맨 앞에 둡니다.</p>
+      <div class="i-split">
+        <div class="i-info">
+          <span class="k">PayPal</span>
+          <h3>출금 계좌를 먼저 연결합니다</h3>
+          <p>해외 플랫폼 대부분이 PayPal 정산을 지원합니다. 계정을 만들고 한국 은행 계좌를 연결해 두면 첫 판매 뒤 바로 출금 테스트를 할 수 있습니다.</p>
+          <ul>
+            <li>계정 이메일과 플랫폼 이메일을 같게 맞추면 정산 확인이 쉽습니다.</li>
+            <li>출금 수수료는 계산기에서 기본 2.5%로 가정해 두었고 직접 고칠 수 있습니다.</li>
+            <li>4주 체크리스트의 3주차에 “PayPal → 한국 계좌 첫 출금 테스트”가 들어 있습니다.</li>
+          </ul>
+        </div>
+        <div class="i-info">
+          <span class="k">W-8BEN</span>
+          <h3>미국 원천징수 30%를 줄이는 서류입니다</h3>
+          <p>미국 기반 플랫폼은 세금 서류를 내지 않으면 판매 대금에서 미국 원천징수 30%를 떼 갈 수 있습니다. W-8BEN을 제출하면 미국과의 조세조약 감면에 따라 0~10%로 줄어듭니다.</p>
+          <ul>
+            <li>플랫폼 설정의 Tax / Taxpayer info 화면에서 온라인으로 작성합니다.</li>
+            <li>여권 영문 이름과 주소를 미리 확인해 두면 한 번에 끝납니다.</li>
+            <li>세금 신고 자체는 계산에 넣지 않았으니 실제 신고는 세무사·국세청 안내를 확인하세요.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 등록 빌더 프리셋 -->
+  <section class="i-sec tint" id="builder">
+    <div class="i-wrap">
+      <h2>영문 등록문, 프리셋 4종을 그대로 복사</h2>
+      <p class="sub">상품명·한 줄 소개·특징·가격만 다듬으면 플랫폼 형식에 맞는 영문 상품명, 설명, 추천 가격, 태그, 해외 결제 팁을 만들고 각각 복사하거나 A4로 인쇄할 수 있습니다.</p>
+      <div class="i-presets">
+        <div class="i-preset">
+          <div class="p-top"><b>itch.io · AI 웹게임</b><span class="price">추천 $4.99</span></div>
+          <h3>Neon Tactics — AI Strategy Board Game</h3>
+          <p>보드·전략 게임을 브라우저에서 혼자 AI와 두는 형태. FEATURES·HOW TO PLAY 구성과 게임 태그 10개, itch.io 정산 팁이 함께 나옵니다.</p>
+        </div>
+        <div class="i-preset">
+          <div class="p-top"><b>Gumroad · 디지털 팩</b><span class="price">추천 $12</span></div>
+          <h3>AI Prompt Vault — 50 Prompts for Study &amp; Side Income</h3>
+          <p>AI 프롬프트·플래너 팩. WHAT'S INSIDE·WHO IT'S FOR 구성과 태그 8개, W-8BEN·결제 링크 팁이 붙습니다.</p>
+        </div>
+        <div class="i-preset">
+          <div class="p-top"><b>eBay · K-상품 역직구</b><span class="price">추천 $24.99</span></div>
+          <h3>Korean Premium Tea Gift Set — 3 Loose Leaf Teas from Korea</h3>
+          <p>K-티·생활용품 실물 상품. WHAT YOU GET·SHIPPING &amp; PAYMENT 구성과 Korea Post EMS·관세 안내 팁이 들어갑니다.</p>
+        </div>
+        <div class="i-preset">
+          <div class="p-top"><b>Etsy · 디지털 아트</b><span class="price">추천 $5.99</span></div>
+          <h3>East Asian Ink Landscape Printable Set — 3 Oriental Wall Art PDFs</h3>
+          <p>동양화·포스터 PDF. 즉시 다운로드 안내 문구와 Etsy 태그 13개, 목업 사진 팁까지 채워집니다.</p>
+        </div>
+      </div>
+      <p class="note">직접 입력한 상품도 같은 형식으로 만들어집니다. 한글 상품명을 넣으면 내장 단어 사전으로 영문 상품명 제안을 만들고, 결과는 직접 다듬을 수 있습니다.</p>
+    </div>
+  </section>
+
+  <!-- 4주 순서 -->
+  <section class="i-sec" id="weeks">
+    <div class="i-wrap">
+      <h2>4주 동안 이 순서로 움직입니다</h2>
+      <p class="sub">체크리스트 23개 항목이 같은 순서를 안내합니다. 체크한 상태는 이 기기에 저장되어 다음에 열어도 그대로입니다.</p>
+      <div class="i-weeks">
+        <div class="i-week">
+          <span class="wk">시작 전</span>
+          <h3>계정과 서류</h3>
+          <ul>
+            <li>PayPal 계정·한국 계좌 연결</li>
+            <li>W-8BEN 제출</li>
+            <li>상품 1개·영문 등록문 완성</li>
+          </ul>
+        </div>
+        <div class="i-week">
+          <span class="wk">1주차</span>
+          <h3>첫 등록</h3>
+          <ul>
+            <li>1순위 플랫폼 가입</li>
+            <li>상품 등록·가격 게시</li>
+            <li>정산 계좌·환불 안내</li>
+          </ul>
+        </div>
+        <div class="i-week">
+          <span class="wk">2주차</span>
+          <h3>첫 노출</h3>
+          <ul>
+            <li>SNS·커뮤니티 3회 공유</li>
+            <li>첫 이미지·제목 다듬기</li>
+            <li>문의·리뷰 24시간 내 답장</li>
+          </ul>
+        </div>
+        <div class="i-week">
+          <span class="wk">3주차</span>
+          <h3>첫 주문 처리</h3>
+          <ul>
+            <li>운송장 입력·배송 추적</li>
+            <li>PayPal 첫 출금 테스트</li>
+            <li>계산기로 실수령 검산</li>
+          </ul>
+        </div>
+        <div class="i-week">
+          <span class="wk">4주차</span>
+          <h3>반복과 확장</h3>
+          <ul>
+            <li>상품 2번째 등록</li>
+            <li>정산 내역·세금 자료 정리</li>
+            <li>다음 달 목표 정하기</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="i-sec tint" id="faq">
+    <div class="i-wrap">
+      <h2>자주 묻는 것</h2>
+      <div class="i-faq">
+        <details open>
+          <summary>가입이나 결제가 필요한가요?</summary>
+          <p>아니요. 계정·서버 없이 브라우저에서만 동작하고, 입력한 값은 이 기기에만 저장됩니다. PC에서는 단독 HTML 파일로도 열 수 있습니다.</p>
+        </details>
+        <details>
+          <summary>수수료 숫자가 실제와 다를 수 있나요?</summary>
+          <p>Gumroad 10% + $0.50, itch.io 자율 배분(기본 10%), Etsy 6.5% + $0.20 + 결제수수료, eBay 약 13.25% + $0.30, Upwork 10%, Patreon 8~12%를 기본값으로 두었습니다. PayPal 출금 2.5%와 Etsy 결제 3% + $0.25는 가정치라서 계산기 화면에서 직접 바꿀 수 있습니다. 최종 판단은 각 플랫폼 공식 요금표로 확인하세요.</p>
+        </details>
+        <details>
+          <summary>세금도 계산해 주나요?</summary>
+          <p>계산기에는 세금이 들어가지 않았습니다. W-8BEN이 미국 원천징수(30% → 조세조약 감면 0~10%)를 줄이는 서류라는 안내와, 4주차에 소득·비용 자료를 모으는 체크 항목만 담았습니다. 실제 신고는 세무사·국세청 안내를 확인하세요.</p>
+        </details>
+        <details>
+          <summary>어떤 플랫폼부터 시작해야 하나요?</summary>
+          <p>자산 진단 탭에서 가진 것을 하나 이상 고르면 6개 플랫폼 적합도와 1순위·2순위, 첫 행동을 보여 줍니다. 1순위 한 곳에 먼저 등록하고 4주 체크리스트를 따라가는 순서를 권합니다.</p>
+        </details>
+        <details>
+          <summary>오프라인에서도 되고, 홈 화면에 설치할 수 있나요?</summary>
+          <p>PWA라서 한 번 열면 오프라인에서도 앱이 열립니다. 브라우저 메뉴의 “홈 화면에 추가” 또는 “앱 설치”로 설치할 수 있습니다.</p>
+        </details>
+        <details>
+          <summary>입력한 내용은 어디로 보내지나요?</summary>
+          <p>이 기기의 브라우저 저장소(localStorage)에만 남습니다. 진단·계산기·빌더·체크리스트 어느 것도 서버로 보내지 않습니다.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- 마무리 -->
+  <section class="i-end">
+    <div class="i-wrap">
+      <div class="i-end-box">
+        <h2>가진 것 하나로, 이번 주에 첫 상품을 올려 보세요</h2>
+        <p>진단은 10초면 끝납니다. 1순위 플랫폼이 정해지면 등록문은 복사해서 그대로 붙여넣으면 됩니다.</p>
+        <div class="i-cta-row">
+          <a class="btn btn-accent" href="./">달러 파이프라인 열기</a>
+          <a class="btn btn-ghost" href="./#check">4주 체크리스트 보기</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="i-foot">
+  <div class="i-wrap">
+    <p><b>Dollar Bridge · 달러 파이프라인</b> · 가입·서버 없이 브라우저에서만 동작하며 입력값과 체크 상태는 이 기기에만 저장됩니다. 수수료·세금은 참고용 추정치이니 실제 플랫폼 요금표를 확인하세요. <a href="./">앱으로 돌아가기</a></p>
+  </div>
+</footer>
+</body>
+</html>
