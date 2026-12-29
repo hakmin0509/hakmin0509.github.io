@@ -158,7 +158,7 @@
       rep_cond: '오늘 컨디션', rep_items: '전달 품목', rep_items_ph: '예: 제철 과일 세트 ×1, 1++ 한우 선물세트 ×1', rep_items_auto: '지금 신청 내역에서 자동으로 채워요.',
       rep_note: '안부 한마디', rep_note_ph: '비워 두면 컨디션에 맞는 문장을 자동으로 만들어 드려요.',
       rep_extra: '특이사항', rep_extra_ph: '예: 감기약 복용 중, 다음 주 화요일 병원 예약',
-      rep_next: '다음 방문', rep_photos: '사진 수', rep_photos_unit: '장',
+      rep_next: '다음 방문', rep_photos: '사진 수 (장)', rep_photos_unit: '장',
       report_preview_title: '미리보기',
       report_copy_ko: '💬 카톡·문자용 복사', report_copy_en: '📱 WhatsApp용 복사', report_sample: '예시로 채우기',
       report_card_brand: 'HyoCare 안부 리포트', report_card_delivered: '전달 품목', report_card_note: '안부 한마디', report_card_extra: '특이사항', report_card_next: '다음 방문',
@@ -772,7 +772,7 @@
             '<label class="field"><span>' + esc(t('rep_next')) + '</span>' +
               '<input class="input" type="date" data-model="repNext" value="' + esc(r.next) + '"></label>' +
             '<label class="field"><span>' + esc(t('rep_photos')) + '</span>' +
-              '<div style="display:flex;align-items:center;gap:8px"><input class="input" style="flex:1;width:auto" type="number" min="0" max="20" inputmode="numeric" data-model="repPhotos" value="' + esc(r.photos) + '"><span style="font-size:13px;color:var(--ink-3);white-space:nowrap">' + esc(t('rep_photos_unit')) + '</span></div></label>' +
+              '<input class="input" type="number" min="0" max="20" inputmode="numeric" data-model="repPhotos" value="' + esc(r.photos) + '"></label>' +
           '</div>' +
           '<div class="report-actions">' +
             '<button type="button" class="btn btn-primary btn-sm" data-action="copy-ko">' + esc(t('report_copy_ko')) + '</button>' +
