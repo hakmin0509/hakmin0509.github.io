@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스컬타 3D 스튜디오 소개 — 코드·슬라이더로 만드는 3D 모델링</title>
+<meta name="description" content="틱톡에서 화제가 된 오픈소스 엔진 Sculta(MIT)를 웹으로 옮긴 3D 모델링 스튜디오. 머그컵·플랜지·거치대·클립·명패·육각 꽂이 6종 프리셋을 mm 슬라이더나 코드로 고치고 STL·GLB·OBJ·SVG로 내려받습니다. 설치·업로드 없이 브라우저 안에서만 실행.">
+<meta name="theme-color" content="#f6f4ef">
+<meta name="robots" content="index, follow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="스컬타 3D 스튜디오 — 코드·슬라이더로 만드는 3D 모델링">
+<meta property="og:description" content="6종 실용 프리셋 + mm 슬라이더 + Sculta-Pipe 코드 에디터. Watertight 자동 검사 후 STL·GLB·OBJ·SVG로 원클릭 내보내기.">
+<meta property="og:locale" content="ko_KR">
+<link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<style>
+:root{
+  --paper:#f6f4ef; --paper-2:#efebe3; --card:#fffdf9; --ink:#151a20; --ink-2:#485360; --ink-3:#7b8693;
+  --line:#ddd6ca; --line-2:#eae5dc; --accent:#e0650c; --accent-2:#ff9a3d; --accent-soft:#fdebd9;
+  --dark:#12161c; --dark-2:#1c232d; --good:#0b9d6b; --mono:"JetBrains Mono","SFMono-Regular",ui-monospace,"Cascadia Code",Consolas,monospace;
+  --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.65;-webkit-font-smoothing:antialiased;font-size:16px}
+a{color:inherit}
+img{max-width:100%;display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--mono)}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:50;background:rgba(246,244,239,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line-2)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;min-width:0}
+.brand .mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(150deg,var(--accent-2),var(--accent));display:grid;place-items:center;color:#1d0e03;flex:none;box-shadow:0 6px 16px rgba(224,101,12,.25)}
+.brand .mark svg{width:21px;height:21px}
+.brand b{font-size:15.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.brand small{display:block;font-size:10px;letter-spacing:.1em;color:var(--ink-3);font-weight:700;line-height:1.1}
+.nav-links{display:flex;align-items:center;gap:4px}
+.nav-links a{text-decoration:none;font-size:13.5px;font-weight:600;color:var(--ink-2);padding:8px 12px;border-radius:9px}
+.nav-links a:hover{color:var(--ink);background:var(--paper-2)}
+.nav-cta{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 16px;border-radius:11px;background:var(--ink);color:#fff;text-decoration:none;font-size:13.5px;font-weight:700;white-space:nowrap;transition:transform .15s,background .15s}
+.nav-cta:hover{background:var(--accent);transform:translateY(-1px)}
+
+/* hero */
+.hero{padding:56px 0 50px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(21,26,32,.075) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),transparent 82%);-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.9),transparent 82%);pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.03fr) minmax(0,.97fr);gap:56px;align-items:center;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.02em;border:1px solid rgba(224,101,12,.18)}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--accent);display:block}
+h1{font-size:clamp(34px,4vw,56px);line-height:1.14;letter-spacing:-.035em;font-weight:850;margin:20px 0 0;word-break:keep-all}
+h1 em{font-style:normal;color:var(--accent);position:relative;white-space:nowrap}
+.lead{margin:22px 0 0;font-size:17px;line-height:1.75;color:var(--ink-2);max-width:560px;word-break:keep-all}
+.lead b{color:var(--ink);font-weight:700}
+.hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.btn-primary,.btn-ghost{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:52px;padding:0 24px;border-radius:14px;text-decoration:none;font-size:15.5px;font-weight:800;letter-spacing:-.01em;transition:transform .15s,box-shadow .15s,background .15s}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 10px 24px rgba(224,101,12,.28)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(224,101,12,.34)}
+.btn-ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.hero-facts{list-style:none;padding:0;margin:34px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:540px}
+.hero-facts li{background:var(--card);border:1px solid var(--line-2);border-radius:13px;padding:10px 12px;font-size:11.5px;font-weight:600;color:var(--ink-3);line-height:1.35}
+.hero-facts b{display:block;font-size:19px;font-weight:850;color:var(--ink);letter-spacing:-.02em;line-height:1.25}
+.hero-visual{position:relative}
+.browser{background:var(--dark);border-radius:18px;padding:10px;box-shadow:0 30px 70px -20px rgba(20,26,32,.45),0 0 0 1px rgba(20,26,32,.06);transform:rotate(.6deg)}
+.browser-bar{display:flex;align-items:center;gap:6px;padding:4px 8px 12px}
+.browser-bar i{width:9px;height:9px;border-radius:50%;background:#3a4553;display:block}
+.browser-bar i:first-child{background:var(--accent-2)}
+.browser-bar span{margin-left:8px;font-size:11px;color:#8b97a6;font-weight:600;letter-spacing:.02em}
+.browser img{border-radius:10px;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top left}
+.float-chip{position:absolute;display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:0 14px 34px rgba(20,26,32,.16);font-size:12.5px;font-weight:800;white-space:nowrap}
+.float-chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--good)}
+.float-chip.c1{right:-10px;top:26px;transform:rotate(-2deg)}
+.float-chip.c2{left:-14px;bottom:34px;transform:rotate(1.5deg)}
+.float-chip.c2::before{background:var(--accent)}
+
+/* section base */
+section.block{padding:78px 0}
+.sec-kicker{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h2{font-size:clamp(28px,3.1vw,42px);line-height:1.2;letter-spacing:-.03em;font-weight:850;margin:12px 0 0;word-break:keep-all}
+.sec-lead{margin:14px 0 0;color:var(--ink-2);font-size:16.5px;max-width:660px;word-break:keep-all}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:36px;flex-wrap:wrap}
+
+/* features */
+.features{background:var(--paper-2);border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
+.feat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.feat{background:var(--card);border:1px solid var(--line-2);border-radius:18px;padding:24px 22px 22px;transition:transform .18s,border-color .18s,box-shadow .18s}
+.feat:hover{transform:translateY(-3px);border-color:var(--line);box-shadow:0 18px 40px -22px rgba(20,26,32,.3)}
+.feat .ico{width:42px;height:42px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;margin-bottom:16px}
+.feat .ico svg{width:22px;height:22px}
+.feat h3{margin:0 0 8px;font-size:17.5px;font-weight:800;letter-spacing:-.02em}
+.feat p{margin:0;font-size:14px;color:var(--ink-2);line-height:1.7;word-break:keep-all}
+.feat code{font-family:var(--mono);font-size:12px;background:var(--paper-2);border:1px solid var(--line-2);border-radius:5px;padding:1px 5px}
+
+/* presets */
+.preset-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.pcard{background:var(--card);border:1px solid var(--line-2);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s,border-color .18s}
+.pcard:hover{transform:translateY(-3px);box-shadow:0 22px 46px -24px rgba(20,26,32,.34);border-color:var(--line)}
+.pcard .thumb{position:relative;background:#0e131a;aspect-ratio:16/10;overflow:hidden}
+.pcard .thumb img{width:100%;height:100%;object-fit:cover}
+.pcard .num{position:absolute;left:12px;top:12px;font-family:var(--mono);font-size:11px;font-weight:700;color:#fff;background:rgba(10,13,18,.62);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);padding:3px 8px;border-radius:999px;letter-spacing:.06em}
+.pcard .body{padding:18px 19px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
+.pcard h3{margin:0;font-size:18px;font-weight:850;letter-spacing:-.02em;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pcard h3 span{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--ink-3);letter-spacing:0;white-space:nowrap}
+.pcard .sig{font-family:var(--mono);font-size:11.5px;color:var(--accent);background:var(--accent-soft);border-radius:7px;padding:4px 8px;align-self:flex-start;font-weight:600}
+.pcard p{margin:0;font-size:13.5px;color:var(--ink-2);line-height:1.65;word-break:keep-all}
+.pcard .meta{margin-top:auto;padding-top:10px;border-top:1px dashed var(--line-2);font-size:11.5px;color:var(--ink-3);line-height:1.6}
+.pcard .meta b{color:var(--ink-2);font-weight:700}
+
+/* steps */
+.steps{background:var(--dark);color:#eef1f5;position:relative;overflow:hidden}
+.steps::before{content:"";position:absolute;inset:0;background:radial-gradient(700px 380px at 12% 0%,rgba(255,138,61,.16),transparent 70%),radial-gradient(600px 400px at 92% 100%,rgba(90,140,220,.12),transparent 70%)}
+.steps .wrap{position:relative}
+.steps .sec-kicker{color:var(--accent-2)}
+.steps h2{color:#fff}
+.steps .sec-lead{color:#9fabb9}
+.step-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:40px}
+.step{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:22px 20px 22px;display:flex;flex-direction:column;gap:10px}
+.step .n{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--accent-2);letter-spacing:.1em}
+.step h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em;color:#fff}
+.step p{margin:0;font-size:13.5px;color:#a9b4c2;line-height:1.7;word-break:keep-all}
+.step code{font-family:var(--mono);font-size:11.5px;color:#ffc79b;background:rgba(255,138,61,.12);padding:1px 5px;border-radius:5px}
+
+/* tech */
+.tech-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px;align-items:start}
+.spec-list{display:flex;flex-direction:column;gap:0;margin-top:26px;border-top:1px solid var(--line)}
+.spec{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px;padding:15px 2px;border-bottom:1px solid var(--line-2);font-size:14px}
+.spec dt{font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.spec dd{margin:0;color:var(--ink-2);line-height:1.65;word-break:keep-all}
+.spec dd code{font-family:var(--mono);font-size:12px;background:var(--paper-2);border:1px solid var(--line-2);border-radius:5px;padding:1px 5px}
+.spec dd,.spec dt,.spec dd code{overflow-wrap:anywhere;word-break:break-word}
+.stat-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stat{background:var(--card);border:1px solid var(--line-2);border-radius:18px;padding:22px 20px}
+.stat b{display:block;font-size:34px;font-weight:850;letter-spacing:-.03em;line-height:1.1;color:var(--ink)}
+.stat b i{font-style:normal;font-size:16px;color:var(--accent);margin-left:2px;font-weight:800}
+.stat span{display:block;margin-top:6px;font-size:12.5px;color:var(--ink-3);font-weight:600;line-height:1.5}
+.stat.wide{grid-column:1/-1;display:flex;align-items:center;gap:16px;background:var(--dark);border-color:var(--dark);color:#fff}
+.stat.wide b{color:#fff;font-size:19px;letter-spacing:-.01em}
+.stat.wide span{color:#9fabb9;margin:0}
+.stat.wide .badge{width:46px;height:46px;border-radius:13px;background:linear-gradient(150deg,var(--accent-2),var(--accent));display:grid;place-items:center;color:#1d0e03;flex:none}
+.stat.wide .badge svg{width:24px;height:24px}
+.note{margin-top:16px;font-size:12px;color:var(--ink-3);line-height:1.65}
+
+/* faq */
+.faq{background:var(--paper-2);border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}
+.faq-list{display:flex;flex-direction:column;gap:10px;max-width:860px;margin-top:28px}
+details{background:var(--card);border:1px solid var(--line-2);border-radius:14px;padding:0 20px;transition:border-color .15s}
+details[open]{border-color:var(--line)}
+summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 0;font-size:15.5px;font-weight:800;letter-spacing:-.015em}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:20px;font-weight:500;color:var(--accent);flex:none;line-height:1;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{margin:0 0 18px;font-size:14px;color:var(--ink-2);line-height:1.75;word-break:keep-all;max-width:760px}
+details code{font-family:var(--mono);font-size:12px;background:var(--paper-2);border:1px solid var(--line-2);border-radius:5px;padding:1px 5px}
+
+/* cta */
+.cta{padding:20px 0 86px}
+.cta-box{position:relative;overflow:hidden;border-radius:28px;background:linear-gradient(140deg,#ff9f4a 0%,#e0650c 52%,#b84a06 100%);color:#fff;padding:58px 54px;display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap;box-shadow:0 30px 70px -30px rgba(224,101,12,.6)}
+.cta-box::before{content:"";position:absolute;right:-80px;top:-120px;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 65%);pointer-events:none}
+.cta-box::after{content:"";position:absolute;left:-60px;bottom:-160px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle,rgba(20,26,32,.22),transparent 65%);pointer-events:none}
+.cta-box h2{color:#fff;max-width:560px;position:relative;z-index:1}
+.cta-box p{margin:12px 0 0;color:rgba(255,255,255,.9);font-size:15.5px;position:relative;z-index:1;max-width:520px;word-break:keep-all}
+.cta-box .btn-white{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;height:56px;padding:0 28px;border-radius:15px;background:#fff;color:#a33f04;text-decoration:none;font-size:16px;font-weight:850;box-shadow:0 16px 34px rgba(60,20,0,.25);transition:transform .15s;white-space:nowrap}
+.cta-box .btn-white:hover{transform:translateY(-2px)}
+
+/* footer */
+footer{background:var(--dark);color:#9fabb9;padding:44px 0 40px}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
+footer .brand b{color:#fff}
+footer .brand small{color:#788595}
+footer p{margin:10px 0 0;font-size:12.5px;line-height:1.7;max-width:520px}
+.foot-links{display:flex;gap:8px;flex-wrap:wrap}
+.foot-links a{display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:11px;border:1px solid rgba(255,255,255,.12);color:#e6ebf1;text-decoration:none;font-size:13px;font-weight:700}
+.foot-links a:hover{border-color:var(--accent-2);color:var(--accent-2)}
+.foot-credit{margin-top:26px;padding-top:18px;border-top:1px solid rgba(255,255,255,.08);font-size:11.5px;color:#778393;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (max-width:1020px){
+  .hero .wrap{grid-template-columns:1fr;gap:44px}
+  .hero{padding:48px 0 44px}
+  .feat-grid,.preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .step-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tech-grid{grid-template-columns:1fr;gap:30px}
+  .nav-links{display:none}
+}
+@media (max-width:680px){
+  body{font-size:15px}
+  .wrap{padding:0 18px}
+  section.block{padding:54px 0}
+  .hero-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .feat-grid,.preset-grid,.step-grid{grid-template-columns:1fr}
+  .float-chip.c1{right:4px;top:12px}
+  .float-chip.c2{left:4px;bottom:14px}
+  .spec{grid-template-columns:96px minmax(0,1fr);gap:10px;font-size:13.5px}
+  .stat-cards{grid-template-columns:1fr 1fr}
+  .stat{padding:18px 16px}
+  .stat b{font-size:28px}
+  .cta-box{padding:36px 24px 34px;border-radius:22px}
+  .cta-box .btn-white{width:100%;justify-content:center}
+  .btn-primary,.btn-ghost{flex:1 1 auto}
+  .nav .wrap{height:58px}
+  .nav-cta{height:36px;padding:0 13px;font-size:13px}
+  footer .wrap{flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="./index.html" aria-label="스컬타 3D 스튜디오">
+      <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.6 20.2 7v10L12 21.4 3.8 17V7L12 2.6Z"/><path d="M3.8 7 12 11.5 20.2 7"/><path d="M12 11.5v9.9"/></svg></span>
+      <span><b>스컬타 3D 스튜디오</b><small>SCULTA 3D LAB</small></span>
+    </a>
+    <nav class="nav-links" aria-label="페이지 안내">
+      <a href="#features">기능</a>
+      <a href="#presets">프리셋 6종</a>
+      <a href="#how">사용법</a>
+      <a href="#faq">자주 묻는 질문</a>
+    </nav>
+    <a class="nav-cta" href="./index.html">스튜디오 열기 →</a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div class="hero-copy">
+      <span class="eyebrow"><i></i>WASM 3D CAD · 브라우저에서 바로</span>
+      <h1>슬라이더와 코드로<br><em>3D 부품</em>을 뽑습니다</h1>
+      <p class="lead">틱톡에서 화제가 된 오픈소스 3D 모델링 엔진 <b>Sculta</b>(MIT)를 웹으로 옮겼습니다. 머그컵·플랜지·거치대 같은 실용 부품을 프리셋으로 고르고, <b>mm 슬라이더</b>나 <b>코드</b>로 고친 뒤, Watertight 검사를 통과한 모델을 <b>STL·GLB·OBJ·SVG</b>로 내려받으세요. 설치도, 회원가입도, 서버 업로드도 없습니다.</p>
+      <div class="hero-cta">
+        <a class="btn-primary" href="./index.html">스튜디오 열기 →</a>
+        <a class="btn-ghost" href="#presets">프리셋 6종 보기</a>
+      </div>
+      <ul class="hero-facts">
+        <li><b>6종</b>실용 프리셋</li>
+        <li><b>4종</b>STL·GLB·OBJ·SVG</li>
+        <li><b>3.1MB</b>WASM 엔진 내장</li>
+        <li><b>0%</b>서버 업로드</li>
+      </ul>
+    </div>
+    <div class="hero-visual">
+      <div class="browser">
+        <div class="browser-bar"><i></i><i></i><i></i><span>스컬타 3D 스튜디오 — 손잡이 머그컵</span></div>
+        <img src="./assets/intro/hero-studio.png" width="1440" height="900" alt="스컬타 3D 스튜디오 화면: 손잡이 머그컵이 3D 뷰포트에 보이고 왼쪽에 프리셋과 mm 슬라이더, 오른쪽에 Sculta-Pipe 코드와 검사 결과가 있다.">
+      </div>
+      <span class="float-chip c1">Watertight 통과 · 13.0 ms</span>
+      <span class="float-chip c2">360° 회전 · 재질 3모드</span>
+    </div>
+  </div>
+</section>
+
+<section class="block features" id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="sec-kicker">Features</span>
+        <h2>슬라이더로 시작해서, 코드로 끝까지</h2>
+        <p class="sec-lead">3D 툴을 처음 켜는 사람도 슬라이더만으로 쓸 수 있고, 코드를 아는 사람은 한 줄씩 직접 고쳐 볼 수 있습니다. 모델이 바뀌면 검사 결과와 미리보기가 같은 순간에 갱신됩니다.</p>
+      </div>
+    </div>
+    <div class="feat-grid">
+      <article class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 20 7.4v9.2L12 21.2 4 16.6V7.4L12 2.8Z"/><path d="M4 7.4 12 12l8-4.6"/><path d="M12 12v9.2"/></svg></div>
+        <h3>360° 실시간 3D 뷰포트</h3>
+        <p>Three.js 뷰어에서 드래그로 회전, 휠·핀치로 확대합니다. 재질·클레이·와이어프레임 3가지 모드와 등각·앞·측면·위 시점 버튼, 천천히 도는 자동 회전을 갖췄습니다.</p>
+      </article>
+      <article class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg></div>
+        <h3>6종 실용 프리셋 + mm 슬라이더</h3>
+        <p>손잡이 머그컵부터 하우스온 스타일 미니 명패까지. 슬라이더를 움직이면 코드가 다시 쓰이고 모델·치수·부피가 그 자리에서 다시 계산됩니다. 모든 값은 mm 단위입니다.</p>
+      </article>
+      <article class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></svg></div>
+        <h3>Sculta-Pipe 코드 에디터</h3>
+        <p>한 줄만 고쳐도 0.4초 뒤 자동 실행되고 실행 시간(ms)이 표시됩니다. 문법 오류가 나면 엔진이 원인과 함께 <code>; fix:</code> 고칠 줄을 알려줍니다.</p>
+      </article>
+      <article class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v6c0 4.4 3.2 7.6 7.5 9 4.3-1.4 7.5-4.6 7.5-9V6L12 3Z"/><path d="m8.8 12 2.2 2.2 4.3-4.4"/></svg></div>
+        <h3>Watertight 자동 검사</h3>
+        <p>실행 시간, 크기·부피·표면적, 비다양체 모서리·열린 경계·종수·컴포넌트 수를 바로 보여 줍니다. 3D 프린터에 넣기 전에 구멍이나 뒤집힌 면이 없는지 확인하세요.</p>
+      </article>
+      <article class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m7.5 9.5 4.5 4.5 4.5-4.5"/><path d="M4.5 19.5h15"/></svg></div>
+        <h3>원클릭 4종 내보내기</h3>
+        <p>3D 프린터용 <code>.stl</code>, 웹·AR용 <code>.glb</code>, 범용 <code>.obj</code>, 치수가 적힌 2D 도면 <code>.svg</code>. 버튼 한 번이면 파일 이름에 크기까지 붙여 다운로드됩니다.</p>
+      </article>
+      <article class="feat">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2.5v3M15 2.5v3M9 18.5v3M15 18.5v3M2.5 9h3M2.5 15h3M18.5 9h3M18.5 15h3"/></svg></div>
+        <h3>100% 내 브라우저 안에서</h3>
+        <p>Rust로 만든 Sculta 엔진(3.1MB WASM)과 Three.js 뷰어를 사이트에 함께 담아 CDN 없이도 동작합니다. 모델 파일은 어디에도 전송되지 않습니다.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="presets">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="sec-kicker">Presets</span>
+        <h2>바로 뽑아 쓰는 프리셋 6종</h2>
+        <p class="sec-lead">각 프리셋은 짧은 Sculta-Pipe 코드 한 묶음입니다. 카드를 고르고 슬라이더를 움직여 내 치수로 바꾼 뒤, 그대로 출력하거나 코드를 뜯어고쳐 새 부품을 만드세요.</p>
+      </div>
+      <a class="btn-ghost" href="./index.html" style="height:46px;padding:0 20px">스튜디오에서 열어 보기 →</a>
+    </div>
+    <div class="preset-grid">
+      <article class="pcard">
+        <div class="thumb"><img src="./assets/intro/preset-mug.png" width="960" height="600" loading="lazy" alt="손잡이 머그컵 3D 미리보기" decoding="async"><span class="num">01</span></div>
+        <div class="body">
+          <h3>손잡이 머그컵 <span>80 × 80 × 95 mm</span></h3>
+          <span class="sig">cyl | shell | add(arc_tube)</span>
+          <p>틱톡 영상 속 그 코드입니다. 원기둥을 <code>shell</code>로 비우고 <code>arc_tube</code> 손잡이를 붙입니다. 손잡이 끝이 벽 두께 안에 파고들어 하나의 물체로 합쳐집니다.</p>
+          <div class="meta"><b>슬라이더</b> · 컵 지름 60~100 · 높이 70~120 · 벽 두께 2.5~5 · 손잡이 굵기 5~8</div>
+        </div>
+      </article>
+      <article class="pcard">
+        <div class="thumb"><img src="./assets/intro/preset-flange.png" width="960" height="600" loading="lazy" alt="볼트 구멍 플랜지 3D 미리보기" decoding="async"><span class="num">02</span></div>
+        <div class="body">
+          <h3>볼트 플랜지 <span>90 × 50 × 10 mm</span></h3>
+          <span class="sig">box | cut(cyl) | bevel</span>
+          <p>인테리어·설비 고정용 플레이트. 가운데 보어와 모서리 볼트 구멍 4개를 뚫고 수직 모서리를 둥글게 다듬었습니다. 구멍 위치는 판 크기를 따라 자동으로 움직입니다.</p>
+          <div class="meta"><b>슬라이더</b> · 가로 60~140 · 세로 40~90 · 두께 6~20</div>
+        </div>
+      </article>
+      <article class="pcard">
+        <div class="thumb"><img src="./assets/intro/preset-stand.png" width="960" height="600" loading="lazy" alt="폰·명함 거치대 3D 미리보기" decoding="async"><span class="num">03</span></div>
+        <div class="body">
+          <h3>폰·명함 거치대 <span>90 × 95 × 78 mm</span></h3>
+          <span class="sig">extrude2d | bevel</span>
+          <p>옆단면을 점 목록으로 그려 <code>extrude2d</code>로 세우고 <code>bevel</code>로 모서리를 다듬습니다. 등받이가 뒤로 17°쯤 기울어져 폰도 명함도 기대어 섭니다.</p>
+          <div class="meta"><b>슬라이더</b> · 폭 60~120 · 받침 깊이 85~120 · 등받이 높이 55~100 · 앞턱 높이 12~30</div>
+        </div>
+      </article>
+      <article class="pcard">
+        <div class="thumb"><img src="./assets/intro/preset-clip.png" width="960" height="600" loading="lazy" alt="케이블 정리 클립 3D 미리보기" decoding="async"><span class="num">04</span></div>
+        <div class="body">
+          <h3>케이블 클립 <span>3구 · 92.8 × 30 × 22.9 mm</span></h3>
+          <span class="sig">circle2d → extrude2d | add</span>
+          <p>원에서 원과 홈을 빼 C자 링을 만들고 두께를 주어 세운 다음 받침판에 결합합니다. 홈 간격이 케이블 지름보다 좁아 케이블이 한 번 끼우면 빠지지 않습니다.</p>
+          <div class="meta"><b>슬라이더</b> · 케이블 지름 6~16 · 클립 벽 두께 2.5~5 · 클립 개수 2~4</div>
+        </div>
+      </article>
+      <article class="pcard">
+        <div class="thumb"><img src="./assets/intro/preset-sign.png" width="960" height="600" loading="lazy" alt="미니 명패 3D 미리보기" decoding="async"><span class="num">05</span></div>
+        <div class="body">
+          <h3>하우스온 스타일 미니 명패 <span>146 × 52 × 10 mm</span></h3>
+          <span class="sig">text3d 엠보싱 | add</span>
+          <p>판 위에 <code>text3d</code> 글자를 2mm 파묻어 엠보싱합니다. 문구를 바꾸면 글자 수에 맞춰 판 길이가 따라 늘어납니다. 책상 위 이름판이나 사무실 문패로 좋습니다.</p>
+          <div class="meta"><b>슬라이더</b> · 글자 높이 10~24 · 판 두께 4~10 · 글자 돌출 2~6 · 판 여백 12~30 · 문구 입력</div>
+        </div>
+      </article>
+      <article class="pcard">
+        <div class="thumb"><img src="./assets/intro/preset-hex.png" width="960" height="600" loading="lazy" alt="육각 펜 꽂이 3D 미리보기" decoding="async"><span class="num">06</span></div>
+        <div class="body">
+          <h3>육각 펜 꽂이 <span>84 × 97 × 100 mm</span></h3>
+          <span class="sig">extrude2d | cut | bevel</span>
+          <p>육각 기둥 둘을 겹쳐 <code>cut</code>으로 속을 비우고 윗면 테두리를 다듬었습니다. 바닥을 두껍게 남겨 무게감 있게 서고, 펜·공구·가위를 꽂아 두기 좋습니다.</p>
+          <div class="meta"><b>슬라이더</b> · 육각 외경 60~100 · 높이 70~130 · 벽 두께 2.5~5 · 바닥 두께 3~10</div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="block steps" id="how">
+  <div class="wrap">
+    <span class="sec-kicker">How it works</span>
+    <h2>프리셋 고르고, 밀고, 고치고, 내려받기</h2>
+    <p class="sec-lead">화면은 왼쪽부터 프리셋·치수, 가운데 3D 뷰포트, 오른쪽 코드·검사 결과·내보내기 순서입니다. 휴대폰에서는 세로로 차례로 쌓입니다.</p>
+    <div class="step-grid">
+      <article class="step">
+        <span class="n">STEP 01</span>
+        <h3>프리셋 고르기</h3>
+        <p>6가지 카드 중 하나를 누르면 WASM 엔진이 그 자리에서 모델을 만듭니다. 첫 실행은 0.1초 안팎, 이후 슬라이더 조정은 몇 ms면 끝납니다.</p>
+      </article>
+      <article class="step">
+        <span class="n">STEP 02</span>
+        <h3>mm 슬라이더로 조절</h3>
+        <p>컵 지름, 벽 두께, 판 두께 같은 값을 밀면 코드가 다시 쓰이고 3D 모델·치수·부피·검사 칩이 동시에 바뀝니다. <code>초기값으로</code> 버튼으로 언제든 되돌립니다.</p>
+      </article>
+      <article class="step">
+        <span class="n">STEP 03</span>
+        <h3>코드 직접 수정</h3>
+        <p>오른쪽 에디터에서 <code>cyl(40, 95)</code> 같은 숫자나 연산을 고치면 0.4초 뒤 자동으로 다시 실행됩니다. 오류가 나면 뷰포트에 마지막 성공 모델을 남겨 두고 원인을 보여 줍니다.</p>
+      </article>
+      <article class="step">
+        <span class="n">STEP 04</span>
+        <h3>내보내기</h3>
+        <p>STL·GLB·OBJ·SVG 중 필요한 버튼을 누르면 파일이 바로 다운로드됩니다. 파일 이름에는 모델 이름과 크기가 들어가고, 전 과정이 브라우저 안에서 끝납니다.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="tech">
+  <div class="wrap tech-grid">
+    <div>
+      <span class="sec-kicker">Under the hood</span>
+      <h2>작게, 정확하게,<br>밖으로 나가지 않게</h2>
+      <p class="sec-lead">모델링 엔진은 Rust로 만든 Sculta를 WebAssembly로 가져왔고, 3D 뷰어는 Three.js를 사이트 안에 직접 담았습니다. CDN이나 백엔드 서버에 기대지 않아 인터넷이 느려도 똑같이 동작합니다.</p>
+      <dl class="spec-list">
+        <div class="spec"><dt>모델링 엔진</dt><dd>Sculta 3D 0.6.0 — Rust B-rep 엔진을 WebAssembly(3.1MB)로. MIT 라이선스. <code>eval</code>·<code>exportBytes</code>를 브라우저에서 직접 호출합니다.</dd></div>
+        <div class="spec"><dt>3D 뷰어</dt><dd>Three.js r170 — <code>GLTFLoader</code>·<code>OrbitControls</code>·<code>RoomEnvironment</code>. GLB를 그대로 읽어 PBR 재질·그림자와 함께 그립니다.</dd></div>
+        <div class="spec"><dt>내보내기</dt><dd>STL(3D 프린터)·GLB(웹·AR)·OBJ(범용)·SVG(1200×900 치수 도면). 모두 엔진이 만든 바이트를 그대로 내려받습니다.</dd></div>
+        <div class="spec"><dt>동작 환경</dt><dd>최신 Chrome·Edge·Safari·Firefox, 안드로이드·iOS 브라우저. 홈 화면에 설치하면 오프라인(PWA)으로도 열립니다.</dd></div>
+        <div class="spec"><dt>PC 단독 파일</dt><dd>WASM과 뷰어를 통째로 품은 단일 HTML(약 5MB)로도 받을 수 있습니다. 파일 하나만 PC에 두고 더블클릭하면 오프라인에서 열립니다.</dd></div>
+      </dl>
+      <p class="note">Sculta는 wrong-nebula의 오픈소스 프로젝트(MIT)이며, 이 앱은 그 WASM 엔진과 Sculta-Pipe 문법을 브라우저에서 바로 쓸 수 있게 감싼 독립 웹 도구입니다.</p>
+    </div>
+    <div class="stat-cards" aria-label="주요 수치">
+      <div class="stat"><b>3.1<i>MB</i></b><span>WASM 모델링 엔진 용량. 사이트에 함께 담아 CDN 없이 로드</span></div>
+      <div class="stat"><b>13<i>ms</i></b><span>머그컵 프리셋 실행 시간 (검사·GLB 생성 포함, 일반 노트북 기준)</span></div>
+      <div class="stat"><b>6<i>종</i></b><span>프리셋과 20여 개 mm 슬라이더 — 최소~최대 조합 모두 Watertight 검증</span></div>
+      <div class="stat"><b>4<i>종</i></b><span>STL · GLB · OBJ · SVG 내보내기. 파일은 내 기기에서만 생성</span></div>
+      <div class="stat wide"><span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m7.5 9.5 4.5 4.5 4.5-4.5"/><path d="M4.5 19.5h15"/></svg></span><div><b>PC 단독 실행 파일 — 약 5MB, 오프라인 OK</b><span>WASM·뷰어·앱이 한 HTML 안에 들어 있어 파일 하나만 있으면 됩니다.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="block faq" id="faq">
+  <div class="wrap">
+    <span class="sec-kicker">FAQ</span>
+    <h2>자주 묻는 질문</h2>
+    <div class="faq-list">
+      <details open>
+        <summary>무료인가요? 가입해야 하나요?</summary>
+        <p>무료이고 회원가입도 없습니다. 페이지를 열면 바로 엔진이 로드되고 머그컵 프리셋이 실행됩니다. 광고나 워터마크도 없습니다.</p>
+      </details>
+      <details>
+        <summary>3D 프린터로 실제로 출력할 수 있나요?</summary>
+        <p>네. 내보내기에서 STL을 받아 슬라이서(PrusaSlicer, OrcaSlicer, Cura 등)에 넣으면 됩니다. 프리셋은 모두 mm 단위이고 Watertight 검사를 통과한 결과만 내보냅니다. 얇은 벽 두께(2.5mm 이상)와 서포트가 필요한 부분은 슬라이서 미리보기에서 한 번 확인하세요.</p>
+      </details>
+      <details>
+        <summary>모델이나 파일이 서버로 전송되나요?</summary>
+        <p>아니요. 모델 생성·검사·파일 변환·다운로드까지 모두 이 브라우저 안(WASM)에서 실행됩니다. 업로드하는 곳도, 계정도, 분석 스크립트도 없습니다. 한 번 열어 두면 오프라인에서도 동작합니다.</p>
+      </details>
+      <details>
+        <summary>코드는 어떤 문법인가요? 배워야 하나요?</summary>
+        <p>Sculta-Pipe 문법입니다. <code>이름 = 도형 | 연산 | 연산</code> 형태로, <code>box</code>·<code>cyl</code>·<code>extrude2d</code>·<code>text3d</code> 같은 도형에 <code>cut</code>·<code>add</code>·<code>bevel</code>·<code>shell</code>·<code>mat</code>를 파이프(<code>|</code>)로 이어 붙입니다. 슬라이더를 쓰면 코드를 몰라도 되고, 코드 에디터에서 숫자만 바꿔 봐도 금방 감이 옵니다. 첫 줄의 <code>units("mm")</code>는 단위를 밀리미터로 정하는 선언입니다.</p>
+      </details>
+      <details>
+        <summary>휴대폰에서도 쓸 수 있나요?</summary>
+        <p>네. 390px 폭부터 화면을 맞췄습니다. 3D 뷰포트를 손가락으로 돌리고 확대할 수 있고, 슬라이더·코드 에디터·내보내기 버튼도 모두 동작합니다. 글자를 고치기 편한 작업은 PC나 태블릿을 권합니다.</p>
+      </details>
+      <details>
+        <summary>잘못된 코드를 넣으면 어떻게 되나요?</summary>
+        <p>엔진이 구멍 난 면·겹친 면·뒤집힌 면 같은 문제를 감지하면 결과를 되돌리고 이유를 알려 줍니다. 예를 들어 <code>shell()</code> 두께가 벽보다 두꺼우면 <code>shell(): shell thickness exceeds wall…</code>처럼 원인이 나오고, 고칠 수 있는 줄은 <code>; fix:</code> 뒤에 붙습니다. 뷰포트에는 마지막으로 성공한 모델이 그대로 남습니다.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <div class="cta-box">
+      <div>
+        <h2>머그컵 하나, 지금 뽑아보세요</h2>
+        <p>프리셋 6종이 열려 있습니다. 슬라이더를 한 번 밀어 보면 감이 옵니다.</p>
+      </div>
+      <a class="btn-white" href="./index.html">스튜디오 열기 →</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="./index.html" style="text-decoration:none">
+        <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.6 20.2 7v10L12 21.4 3.8 17V7L12 2.6Z"/><path d="M3.8 7 12 11.5 20.2 7"/><path d="M12 11.5v9.9"/></svg></span>
+        <span><b>스컬타 3D 스튜디오</b><small>SCULTA 3D LAB</small></span>
+      </a>
+      <p>코드와 슬라이더로 실용적인 3D 부품을 만들고 STL·GLB·OBJ·SVG로 내려받는 브라우저 스튜디오. 모델은 서버로 보내지 않습니다.</p>
+    </div>
+    <div class="foot-links">
+      <a href="./index.html">스튜디오 열기</a>
+      <a href="#presets">프리셋 6종</a>
+      <a href="#faq">자주 묻는 질문</a>
+    </div>
+  </div>
+  <div class="wrap foot-credit">
+    <span>엔진 Sculta 3D 0.6.0 (MIT) · 뷰어 Three.js r170 (MIT) · 모든 계산은 브라우저 안에서</span>
+    <span>© 스컬타 3D 스튜디오</span>
+  </div>
+</footer>
+</body>
+</html>
