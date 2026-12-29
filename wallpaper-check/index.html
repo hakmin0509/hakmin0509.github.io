@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>종합 벽지 검사기 — 사진 한 장으로 곰팡이·누수·들뜸 1차 점검 + 도배비 계산</title>
+<meta name="description" content="벽지 사진 한 장으로 곰팡이·누수 얼룩·들뜸 의심 부위를 기기 안에서 분석하고, 증상 체크와 결합해 조치 순서를 안내합니다. 도배·보수 예상 비용 범위와 전월세 원상복구 참고 기준까지. 사진은 기기 밖으로 나가지 않습니다. 무료, 서버 없음.">
+<meta name="theme-color" content="#1E3A5F">
+<meta name="app-version" content="1.0">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <a class="brand" href="./index.html" aria-label="종합 벽지 검사기 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="8" height="7" rx="1.2" stroke="#fff" stroke-width="1.7"/><rect x="13" y="4" width="8" height="7" rx="1.2" stroke="#fff" stroke-width="1.7"/><rect x="3" y="13" width="8" height="7" rx="1.2" stroke="#fff" stroke-width="1.7"/><path d="M14.5 16.5l2 2 4-4.5" stroke="#F4B79C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="brand-name">벽지 검사기</span>
+    </a>
+    <span class="priv-chip" title="사진과 분석 결과는 이 브라우저 안에서만 처리·저장됩니다.">🔒 사진은 기기 안에서만</span>
+    <a class="intro-link" href="intro.html">소개</a>
+  </div>
+</header>
+
+<main class="app">
+
+  <!-- ═══════════ ① 사진 검사 ═══════════ -->
+  <section class="tab active" id="tab-scan" data-tab="scan" aria-label="사진 검사">
+    <div class="scan-grid">
+      <div class="col">
+        <div class="card source-card">
+          <h2 class="card-title">사진으로 벽지 상태 1차 점검</h2>
+          <p class="card-sub">벽지 사진을 찍거나 올리면 기기 안에서 색상·패턴을 분석해 의심 부위를 표시하고 1~5단계로 보여 드립니다.</p>
+          <div class="source-actions">
+            <button class="btn btn-primary" id="btn-camera" type="button">📷 사진 촬영</button>
+            <button class="btn btn-ghost" id="btn-upload" type="button">사진 선택</button>
+            <input type="file" id="file-input" accept="image/*" hidden>
+            <input type="file" id="file-camera" accept="image/*" capture="environment" hidden>
+          </div>
+          <div class="sample-row">
+            <span class="sample-label">사진이 없어도 샘플로 바로 체험</span>
+            <div class="chips" id="sample-chips">
+              <button class="chip" data-sample="mold" type="button">곰팡이 샘플</button>
+              <button class="chip" data-sample="water" type="button">누수 샘플</button>
+              <button class="chip" data-sample="peel" type="button">들뜸 샘플</button>
+              <button class="chip" data-sample="clean" type="button">정상 벽지</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card stage-card">
+          <div class="stage" id="stage-wrap">
+            <canvas id="stage-canvas" width="640" height="480" aria-label="검사한 사진과 의심 영역 오버레이"></canvas>
+            <div class="stage-empty" id="stage-empty">
+              <div class="stage-empty-icon" aria-hidden="true">▦</div>
+              <p>사진을 찍거나 위에서 샘플을 골라 주세요</p>
+            </div>
+            <span class="stage-badge" id="stage-badge" hidden>샘플</span>
+          </div>
+          <div class="legend" id="legend" hidden>
+            <span class="lg lg-mold"><i></i>곰팡이 의심</span>
+            <span class="lg lg-water"><i></i>누수·물얼룩 의심</span>
+            <span class="lg lg-peel"><i></i>들뜸·찢어짐 의심</span>
+            <span class="lg lg-yellow"><i></i>변색</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card result-card" id="result-card" hidden>
+          <div class="result-head">
+            <div>
+              <span class="eyebrow">사진 분석 결과</span>
+              <h2 class="result-type" id="result-type">—</h2>
+            </div>
+            <div class="sev sev-1" id="result-sev" aria-label="심각도"><span class="sev-num" id="result-sev-num">1</span><span>/5</span></div>
+          </div>
+          <p class="result-summary" id="result-summary"></p>
+          <div class="metric-list" id="metric-list"></div>
+          <p class="disclaimer">기기 안에서 색상·패턴으로 계산한 <b>보조 진단</b>이며, 정확한 원인·누수 여부·법적 감정은 현장 점검이 필요합니다.</p>
+        </div>
+
+        <div class="card symptom-card">
+          <h2 class="card-title">증상 3단계 보완 체크</h2>
+          <p class="card-sub">사진만으로 알기 어려운 현장 상태를 더하면 최종 유형과 조치 순서를 정리해 드립니다.</p>
+
+          <div class="field">
+            <span class="field-label">1. 위치</span>
+            <div class="opts" data-group="place">
+              <button class="opt" data-val="window" type="button">창가·외벽</button>
+              <button class="opt" data-val="ceiling" type="button">천장</button>
+              <button class="opt" data-val="room" type="button">안방·거실</button>
+              <button class="opt" data-val="balcony" type="button">베란다 인접</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">2. 촉감·상태</span>
+            <div class="opts" data-group="touch">
+              <button class="opt" data-val="damp" type="button">눅눅·결로</button>
+              <button class="opt" data-val="lift" type="button">바스락·들뜸</button>
+              <button class="opt" data-val="stain" type="button">얼룩만</button>
+              <button class="opt" data-val="tear" type="button">찢어짐·낙서</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">3. 주거 형태</span>
+            <div class="opts cols-3" data-group="tenure">
+              <button class="opt" data-val="own" type="button">자가</button>
+              <button class="opt" data-val="movein" type="button">전월세 입주 전</button>
+              <button class="opt" data-val="moveout" type="button">전월세 퇴실 전</button>
+            </div>
+          </div>
+
+          <div class="final-box" id="final-box" hidden>
+            <span class="eyebrow">종합 판단</span>
+            <h3 id="final-title">—</h3>
+            <p class="final-desc" id="final-desc"></p>
+            <ol class="prio-list" id="prio-list"></ol>
+            <p class="restore-line" id="restore-line"></p>
+            <p class="final-hint" id="final-hint"></p>
+            <a class="houseon-link" id="houseon-link" href="https://hakmin0509.github.io/houseon/" target="_blank" rel="noopener" hidden>
+              <span>베란다 곰팡이·결로 상담·시공 안내</span>
+              <small>하우스온 공식 페이지 ↗</small>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ ② 도배비 계산 ═══════════ -->
+  <section class="tab" id="tab-cost" data-tab="cost" aria-label="도배비 계산">
+    <div class="card">
+      <h2 class="card-title">예상 도배·보수 비용 계산</h2>
+      <p class="card-sub">2025년 공개 시세 자료를 바탕으로 한 <b>참고 범위</b>입니다. 실제 견적은 현장 실측·자재·지역에 따라 달라집니다.</p>
+
+      <div class="field">
+        <span class="field-label">면적</span>
+        <div class="opts" data-group="carea">
+          <button class="opt active" data-val="part" type="button">부분 1면<small>벽 1면 · 약 2~3평</small></button>
+          <button class="opt" data-val="room" type="button">방 1칸<small>천장 포함 · 약 5~6평</small></button>
+          <button class="opt" data-val="living" type="button">거실·투룸<small>약 10~15평 기준</small></button>
+          <button class="opt" data-val="whole" type="button">아파트 전체<small>24~30평대 기준</small></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">벽지</span>
+        <div class="opts" data-group="cpaper">
+          <button class="opt active" data-val="hapji" type="button">합지<small>종이 재질 · 가성비</small></button>
+          <button class="opt" data-val="silk" type="button">실크<small>PVC 코팅 · 내구성</small></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="field-label">상태</span>
+        <div class="opts cols-3" data-group="cstate">
+          <button class="opt active" data-val="simple" type="button">단순 도배</button>
+          <button class="opt" data-val="mold" type="button">곰팡이 제거+방지 코팅</button>
+          <button class="opt" data-val="board" type="button">석고보드 점검 필요</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card cost-result-card">
+      <span class="eyebrow">예상 비용 범위 (VAT·철거 별도 참고)</span>
+      <div class="cost-range" aria-live="polite">
+        <span id="cost-min">—</span><span class="dash">~</span><span id="cost-max">—</span>
+      </div>
+      <p class="cost-basis" id="cost-basis"></p>
+      <ul class="cost-breakdown" id="cost-breakdown"></ul>
+      <ul class="cost-basis-list" id="cost-basis-list"></ul>
+      <p class="cost-note">기존 벽지 철거(평당 2~3만 원)·몰딩/걸레받이·가구 이동·출장비·부가세는 포함하지 않은 참고 범위입니다. 천장 포함 여부와 벽면 상태에 따라 달라질 수 있어요.</p>
+    </div>
+
+    <div class="card restore-card">
+      <h2 class="card-title">전월세 원상복구 책임 참고 가이드</h2>
+      <p class="card-sub">아래는 판례·조정사례로 정리된 <b>일반 원칙</b>이며, 계약 특약과 입증 자료에 따라 달라집니다. 확정적인 법적 판단이 아닙니다.</p>
+      <div class="restore-grid">
+        <div class="restore-item owner">
+          <h3><i></i>임대인과 협의·임대인 부담이 원칙인 경우</h3>
+          <ul>
+            <li>세월에 따른 노후화·통상의 손모(감가상각)</li>
+            <li>결로·단열 부족 등 건물 구조에서 비롯된 곰팡이</li>
+            <li>윗집·배관·외벽 누수 등 임대인 지배 영역의 하자</li>
+          </ul>
+        </div>
+        <div class="restore-item tenant">
+          <h3><i></i>임차인 부담이 될 수 있는 경우</h3>
+          <ul>
+            <li>낙서·못 구멍·찢어짐 등 고의·과실 훼손</li>
+            <li>반려동물·흡연으로 인한 손상</li>
+            <li>환기·관리 소홀로 통상 손모를 넘은 곰팡이</li>
+          </ul>
+        </div>
+      </div>
+      <ul class="rule-list">
+        <li><b>기본 원칙:</b> 임차인은 통상적인 사용으로 생긴 노후·손모까지 원상복구할 의무는 없고, 감가상각을 넘는 훼손만 원상복구 대상입니다.</li>
+        <li><b>입증 책임:</b> 훼손의 내용·범위와 임대차 종료 시 상태를 임대인이 특정·입증해야 합니다. 입주·퇴실 사진과 날짜가 큰 힘이 됩니다.</li>
+        <li><b>특약 주의:</b> "원상복구"라는 포괄 문구만으로는 통상 손모까지 임차인에게 부담시키기 어렵다는 판례가 있습니다. 다만 구체적 특약이 있으면 달라질 수 있습니다.</li>
+      </ul>
+      <p class="legal-note">근거: 대법원 2017. 5. 18. 선고 2012다86895 판결, 서울중앙지법 2007. 5. 31. 선고 2005가합100279 판결, 대전고등법원 2024나16064 판결(2025. 7. 법원 주요판결), 대한법률구조공단 주택임대차분쟁조정 사례(2024. 6. 20.). 분쟁 시 전문가 상담을 권합니다.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════ ③ 기록·리포트 ═══════════ -->
+  <section class="tab" id="tab-report" data-tab="report" aria-label="기록·리포트">
+    <div class="card">
+      <div class="section-head">
+        <h2>현재 검사 요약</h2>
+        <button class="btn btn-primary btn-sm" id="btn-save" type="button" disabled>기록에 저장</button>
+      </div>
+      <p class="empty-note" id="report-empty">사진 검사를 마치면 결과가 여기에 표시되고, 저장하면 전후 비교와 공유 카드로 쓸 수 있어요.</p>
+      <div class="summary-box" id="current-summary" hidden>
+        <img class="summary-thumb" id="summary-thumb" alt="검사 사진 썸네일">
+        <div class="summary-meta">
+          <strong id="summary-type">—</strong>
+          <span id="summary-sub">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <h2>전후 비교</h2>
+        <span class="hint">기록 2개를 골라 변화 확인</span>
+      </div>
+      <div class="compare-pickers">
+        <label>이전<select id="cmp-a" aria-label="이전 기록"></select></label>
+        <label>이후<select id="cmp-b" aria-label="이후 기록"></select></label>
+      </div>
+      <div class="compare-box" id="compare-box" hidden></div>
+      <p class="empty-note" id="compare-empty" style="margin-top:10px">기록이 2개 이상 쌓이면 전후 심각도·항목별 점수 변화를 비교해 드립니다.</p>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <h2>공유 카드 PNG</h2>
+      </div>
+      <p class="card-sub">마지막 검사 결과를 이미지 카드로 저장해 가족·업체·집주인에게 보낼 수 있어요. 한글 폰트 그대로 캔버스에 그립니다.</p>
+      <div class="share-actions">
+        <button class="btn btn-primary" id="btn-share-story" type="button" disabled>9:16 세로 카드</button>
+        <button class="btn btn-ghost" id="btn-share-square" type="button" disabled>1:1 정사각 카드</button>
+      </div>
+      <canvas class="share-preview" id="share-preview" width="1080" height="1920" hidden aria-label="공유 카드 미리보기"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <h2>저장된 검사 기록 <span class="count-pill" id="rec-count">0</span></h2>
+        <button class="btn-text" id="btn-clear-all" type="button">전체 삭제</button>
+      </div>
+      <div class="record-list" id="record-list"></div>
+      <p class="empty-note" id="record-empty" style="margin-top:8px">저장된 기록이 없습니다. 기기 브라우저(localStorage)에만 저장됩니다.</p>
+    </div>
+  </section>
+
+  <!-- ═══════════ ④ 기준·안내 ═══════════ -->
+  <section class="tab" id="tab-basis" data-tab="basis" aria-label="기준·안내">
+    <div class="card basis-sec">
+      <h2 class="card-title">이 앱의 기준과 한계</h2>
+      <h3>사진 분석은 어떻게 계산하나요</h3>
+      <p>사진을 최대 360px 폭으로 줄여 픽셀별 밝기·채도·색상을 계산합니다. <b>어두운 점/군집 비율(곰팡이 의심)</b>, <b>황갈색·갈색 얼룩 비율(누수·물얼룩 의심)</b>, <b>고대비 선형 그림자·균열 패턴(들뜸·찢어짐 의심)</b>, <b>전체 황변 편차(생활 변색)</b>를 산출해 1~5단계로 보여 줍니다. 조명·카메라 화이트밸런스·그림자에 따라 결과가 달라질 수 있는 <b>보조 진단</b>입니다.</p>
+      <h3>정확히 확인이 필요한 것</h3>
+      <p>곰팡이인지 오염·그림자인지, 누수인지 결로인지는 사진만으로 확정할 수 없습니다. <b>현장 점검·수분 측정·열화상</b> 등 전문 진단을 권합니다. 이 앱은 법적 감정이나 견적서를 대신하지 않습니다.</p>
+      <h3>사진·기록은 어디에 저장되나요</h3>
+      <p>사진은 서버로 전송되지 않고 기기 안에서만 분석됩니다. 저장한 기록·썸네일은 이 브라우저의 <b>localStorage</b>에만 남고, 기록 탭에서 언제든 삭제할 수 있습니다. 외부 유료 API를 쓰지 않습니다.</p>
+    </div>
+
+    <div class="card basis-sec">
+      <h2 class="card-title">도배·보수 시세 근거 (2025년 공개 자료)</h2>
+      <p class="card-sub">아래 자료를 교차 확인해 면적×벽지×상태별 범위를 구성했습니다. 업체·지역·자재에 따라 편차가 큽니다.</p>
+      <div class="chip-table" aria-label="기본 도배 참고 시세">
+        <div class="chip-row head"><span>구분</span><span>합지</span><span>실크</span></div>
+        <div class="chip-row"><b>부분 1면</b><span>12~25만</span><span>18~32만</span></div>
+        <div class="chip-row"><b>방 1칸</b><span>35~60만</span><span>50~80만</span></div>
+        <div class="chip-row"><b>거실·투룸</b><span>60~120만</span><span>100~200만</span></div>
+        <div class="chip-row"><b>아파트 전체(24~30평)</b><span>40~160만</span><span>60~250만</span></div>
+      </div>
+      <ul class="src-list">
+        <li>
+          <div class="src-title">진(도배) 블로그 — 방한칸·벽한면·부분도배 비용</div>
+          <div class="src-meta">2025. 1. 10 · blog.naver 이전 티스토리</div>
+          <div class="src-quote">방 한 칸 합지 40~60만 원·실크 50~80만 원(천장 포함), 벽 한 면 합지 25만 원 이상·실크 30만 원 이상, 기존 벽지 제거 평당 2~3만 원.</div>
+          <a href="https://jonghyukdl.tistory.com/1" target="_blank" rel="noopener">jonghyukdl.tistory.com/1</a>
+        </li>
+        <li>
+          <div class="src-title">오늘의집 — 도배 시공 전격 비교 (평수별 견적)</div>
+          <div class="src-meta">2025. 4. 11</div>
+          <div class="src-quote">소폭합지 53cm 1롤 약 2평, 광폭합지 93cm 1롤 약 5평. 실크는 합지보다 약 2배 비싸고 시공 시간도 더 든다. 하루 시공량 합지 약 30평 / 실크 약 15평.</div>
+          <a href="https://ohou.se/advices/2310" target="_blank" rel="noopener">ohou.se/advices/2310</a>
+        </li>
+        <li>
+          <div class="src-title">올디 블로그 — 도배 비용 비교, 벽지 종류별 평당 단가</div>
+          <div class="src-meta">2025. 8. 5</div>
+          <div class="src-quote">합지 평당 자재비 3,000~4,000원, 실크 6,000~8,000원, 인건비 1인 20~25만 원, 1인 작업량 합지 30평·실크 15~20평/일, 부자재 평당 합지 1,500원·실크 2,500원.</div>
+          <a href="https://www.oldee.kr/%EB%8F%84%EB%B0%B0-%EB%B9%84%EC%9A%A9-%EB%B9%84%EA%B5%90-%EB%B2%BD%EC%A7%80-%EC%A2%85%EB%A5%98%EB%B3%84-%EA%B0%80%EA%B2%A9-%ED%8F%89%EB%8B%B9-%EB%8B%A8%EA%B0%80/" target="_blank" rel="noopener">oldee.kr</a>
+        </li>
+        <li>
+          <div class="src-title">로가블로그 — 천장·벽지 부분 도배비용의 모든 것</div>
+          <div class="src-meta">2025. 5. 7</div>
+          <div class="src-quote">방 하나(5평 이하) 15~30만 원, 거실 한쪽 벽면 실크 18~25만 원, 아이방 한 면 합지 10~13만 원(곰팡이 제거 포함 +2만 원). 최소 시공 단가가 있어 작은 면적도 기본 인건비가 붙는다.</div>
+          <a href="https://rogablog.co.kr/%ec%b2%9c%ec%9e%a5-%eb%b2%bd%ec%a7%80-%eb%b6%80%eb%b6%84-%eb%8f%84%eb%b0%b0%eb%b9%84%ec%9a%a9%ec%9d%98-%eb%aa%a8%eb%93%a0-%ea%b2%83/" target="_blank" rel="noopener">rogablog.co.kr</a>
+        </li>
+        <li>
+          <div class="src-title">SMG 블로그 — 부분 도배 시공, 평당·방별 실제 비용 총정리</div>
+          <div class="src-meta">2025. 5. 3</div>
+          <div class="src-quote">방 1칸(8~12㎡) 합지 40~60만 원·실크 50~80만 원, 천장 포함 시 10~20만 원 추가. 20평대 아파트 부분 도배 합지 60~120만 원·실크 150~250만 원, 30평 실크 전체 175만 원(2025년 기준) 사례.</div>
+          <a href="https://www.semogle.com/2025/05/blog-post_3.html" target="_blank" rel="noopener">semogle.com</a>
+        </li>
+        <li>
+          <div class="src-title">홈체크 — 벽지 부분 교체 비용과 순서</div>
+          <div class="src-meta">기준일 미표기 · 수도권 서부 사례</div>
+          <div class="src-quote">포인트 보수 1㎡ 이하 3~10만 원, 면갈이 합지 15~25만 원, 방 한 칸 합지 37~40만 원·실크 51~56만 원(28㎡ 기준), 곰팡이 제거 부위당 약 5만 원, 항균 초배 부위당 약 5만 원, 기존 벽지 철거(방 한 칸) 1.5만 원.</div>
+          <a href="https://repairhomecheck.com/repair/wallpaper-partial-replace" target="_blank" rel="noopener">repairhomecheck.com</a>
+        </li>
+        <li>
+          <div class="src-title">오름세 — 24평 아파트 도배 비용 총정리(2025년 최신 시세)</div>
+          <div class="src-meta">2025. 7. 14</div>
+          <div class="src-quote">24평 아파트 시공 기준 약 30평: 합지 평당 15,000~18,000원(총 36~43만 원), 실크 평당 25,000~35,000원(총 60~84만 원).</div>
+          <a href="https://www.oreumse.com/2025/07/24-2025.html" target="_blank" rel="noopener">oreumse.com</a>
+        </li>
+        <li>
+          <div class="src-title">한님 인테리어 — 도배 견적 구성(업체 공개 자료)</div>
+          <div class="src-meta">기준일 미표기 · 서울 강동 업체</div>
+          <div class="src-quote">인건비 1일 18~20만 원(식대 포함), 합지 약 30평/일·실크 약 15평/일. 광폭합지 1롤(5평) 15,000~25,000원, 실크 1롤(5평) 30,000~50,000원, 부자재 합지 평당 1,000~1,500원·실크 2,000~2,500원.</div>
+          <a href="http://www.hannim.co.kr/han-jangsik.htm" target="_blank" rel="noopener">hannim.co.kr</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card basis-sec">
+      <h2 class="card-title">곰팡이·결로 추가 공사 근거</h2>
+      <p class="card-sub">상태 선택지의 추가 비용 범위는 아래 자료를 바탕으로 넓게 잡았습니다.</p>
+      <ul class="src-list">
+        <li>
+          <div class="src-title">홈체크 — 벽지 곰팡이 제거 업체와 비용</div>
+          <div class="src-meta">기준일 미표기</div>
+          <div class="src-quote">벽지 곰팡이 제거 8만 원부터(가로세로 2m), 곰팡이 제거+도배 벽 한 면 22만 원부터, 곰팡이 제거+단열벽 한 면(이보드 13T+도배) 72만 원부터, 베란다 곰팡이 제거+도색 20만 원부터, 베란다 탄성코트 45만 원부터.</div>
+          <a href="https://repairhomecheck.com/repair/condensation-mold" target="_blank" rel="noopener">repairhomecheck.com/repair/condensation-mold</a>
+        </li>
+        <li>
+          <div class="src-title">도구스 — 결로·곰팡이 방지 시공 비용 계산기 (숨고 거래 데이터 참고)</div>
+          <div class="src-meta">2026. 11. 1. 최종 검증 표기</div>
+          <div class="src-quote">단열보드 덧붙임 10㎡ 35~65만 원, 내단열 보강 60~110만 원(VAT 별도, 도배 마감 포함). 곰팡이 제거 비용은 평균 20만 원, 범위 8~65만 원.</div>
+          <a href="https://dogus.co.kr/home/condensation-repair-cost" target="_blank" rel="noopener">dogus.co.kr</a>
+        </li>
+        <li>
+          <div class="src-title">곰팡이닥터 — 단열벽지 시공 비용·공정 안내</div>
+          <div class="src-meta">기준일 미표기 · 업체 안내</div>
+          <div class="src-quote">부분 1면 단열벽지 30만 원대부터, 거실·침실 50만 원대부터, 철거+곰팡이 제거+단열벽지 70만 원대부터, 세대 전체 120만 원대 이상.</div>
+          <a href="https://www.xn--jb0b06id7t3fj6mc.com/insulation-wallpaper" target="_blank" rel="noopener">곰팡이닥터</a>
+        </li>
+        <li>
+          <div class="src-title">곰팡이제거하는 목수 — 실제 견적 사례</div>
+          <div class="src-meta">기준일 미표기 · 수도권 사례</div>
+          <div class="src-quote">세탁실·베란다·실외기실 제거+결로방지 페인트 52만 원, 세탁실 한 면 단열 추가 38만 원, 2평 방 벽지 철거+곰팡이 제거+단열보드+퍼티+도배 220만 원(부가세 별도).</div>
+          <a href="https://gompangi.com/mold-removal-cost/" target="_blank" rel="noopener">gompangi.com</a>
+        </li>
+        <li>
+          <div class="src-title">밀크포스트 — 곰팡이 제거 비용 5가지 비교</div>
+          <div class="src-meta">2026. 10. 4</div>
+          <div class="src-quote">숨고 공개 안내 평균 20만 원·8~65만 원. 제거제 처리 15~40만 원, 곰팡이방지 페인트 30~80만 원, 단열벽지·접착식 시트 40~100만 원, 제거·항균·부분 도배 패키지 70~150만 원.</div>
+          <a href="https://seouna.com/%ea%b3%b0%ed%8c%a1%ec%9d%b4-%ec%a0%9c%ea%b1%b0-%eb%b9%84%ec%9a%a9/" target="_blank" rel="noopener">seouna.com</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card basis-sec">
+      <h2 class="card-title">전월세 원상복구 판례·기준</h2>
+      <ul class="src-list">
+        <li>
+          <div class="src-title">대법원 2017. 5. 18. 선고 2012다86895, 86901 판결</div>
+          <div class="src-quote">임대인이 지배·관리하는 영역의 하자(누수 등)로 훼손이 발생하면 임대인이 보수 의무를 지고, 임차인에게 원상회복의무를 물을 수 없다.</div>
+        </li>
+        <li>
+          <div class="src-title">서울중앙지법 2007. 5. 31. 선고 2005가합100279 판결</div>
+          <div class="src-quote">통상적인 사용으로 생기는 손모(損耗)는 특약이 없는 한 임대인이 부담. 통상 손모에 대한 보수 특약은 계약서에 구체적 명시·설명·합의가 있어야 인정.</div>
+        </li>
+        <li>
+          <div class="src-title">대전고등법원 2024나16064 (대법원 전국법원 주요판결, 2025. 7. 14.)</div>
+          <div class="src-quote">통상적 사용에 따른 감가를 넘어서는 훼손에 관한 원상회복비용만 보증금에서 공제 가능, 훼손 내용·범위 특정 책임은 임대인에게 있다.</div>
+          <a href="https://www.scourt.go.kr/portal/dcboard/DcNewsViewAction.work?gubun=44&amp;seqnum=26979" target="_blank" rel="noopener">scourt.go.kr</a>
+        </li>
+        <li>
+          <div class="src-title">대한법률구조공단 주택임대차분쟁조정 사례 (2024. 6. 20.)</div>
+          <div class="src-quote">6년 거주 아파트에서 통상의 손모·감가상각을 고려해 418만 원 청구 중 원상복구비용 60만 원만 인정.</div>
+          <a href="https://www.hldcc.or.kr/hp/li/arrCaseDetail.do?bbsSn=1258" target="_blank" rel="noopener">hldcc.or.kr</a>
+        </li>
+      </ul>
+      <p class="legal-note">모든 내용은 일반적인 참고 정보이며 법률 자문이 아닙니다. 실제 분쟁은 계약서 특약, 입주·퇴실 사진, 관리 이력에 따라 달라지므로 변호사·주택임대차분쟁조정위원회 상담을 권합니다.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav" aria-label="주요 메뉴">
+  <div class="nav-inner">
+    <button class="nav-btn active" data-tab="scan" type="button" aria-current="page">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 15.5l-4.6-4.3L7 20"/></svg>
+      <span>사진 검사</span>
+    </button>
+    <button class="nav-btn" data-tab="cost" type="button">
+      <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h2M13.5 12h2M8.5 16h2M13.5 16h2"/></svg>
+      <span>도배비 계산</span>
+    </button>
+    <button class="nav-btn" data-tab="report" type="button">
+      <svg viewBox="0 0 24 24"><path d="M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5z"/><path d="M9 3.5v3h6v-3M8.5 11h7M8.5 14.5h4.5"/></svg>
+      <span>기록·리포트</span>
+    </button>
+    <button class="nav-btn" data-tab="basis" type="button">
+      <svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v14M8 7.5h7M8 11h5"/></svg>
+      <span>기준·안내</span>
+    </button>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js?v=1" defer></script>
+</body>
+</html>
