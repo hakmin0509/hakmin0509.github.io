@@ -22,6 +22,7 @@
   let photoData = '';
   let camStream = null;
   let radarTimer = null;
+  let lockCount = 0;
 
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
@@ -98,6 +99,75 @@
     document.getElementById('toggleCamBtn').textContent = '카메라 켜기';
   }
 
+  function trackBagAndAnalyze(canvasEl) {
+    const w = 64, h = 64;
+    const ctx = canvasEl.getContext('2d');
+    const data = ctx.getImageData(0, 0, w, h).data;
+    // Estimate center/background brightness and find salient object region (bag)
+    let sumL = 0;
+    const lum = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) {
+      const l = (data[i * 4] + data[i * 4 + 1] + data[i * 4 + 2]) / 3;
+      lum[i] = l;
+      sumL += l;
+    }
+    const meanL = sumL / (w * h);
+    let minX = w, maxX = 0, minY = h, maxY = 0, hits = 0;
+    let yellowScore = 0, bright = 0;
+    for (let y = 4; y < h - 4; y++) {
+      for (let x = 4; x < w - 4; x++) {
+        const idx = y * w + x;
+        const r = data[idx * 4], g = data[idx * 4 + 1], b = data[idx * 4 + 2];
+        const diff = Math.abs(lum[idx] - meanL);
+        const isYellow = r > 145 && g > 125 && b < 115;
+        if (diff > 22 || isYellow) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+          hits++;
+          bright += lum[idx];
+          if (isYellow) yellowScore++;
+        }
+      }
+    }
+    const tb = document.getElementById('trackBox');
+    const tt = document.getElementById('trackTag');
+    if (hits > 60 && maxX > minX + 8 && maxY > minY + 8) {
+      const lp = Math.max(4, Math.round((minX / w) * 100));
+      const tp = Math.max(8, Math.round((minY / h) * 100));
+      const wp = Math.min(92 - lp, Math.max(24, Math.round(((maxX - minX) / w) * 100)));
+      const hp = Math.min(84 - tp, Math.max(24, Math.round(((maxY - minY) / h) * 100)));
+      if (tb) {
+        tb.style.left = lp + '%';
+        tb.style.top = tp + '%';
+        tb.style.width = wp + '%';
+        tb.style.height = hp + '%';
+      }
+      const areaRatio = (wp * hp) / 10000;
+      const avgB = bright / hits;
+      const recSize = yellowScore > 80 ? '음식물' : (areaRatio > 0.48 ? '50L' : areaRatio > 0.30 ? '20L' : '10L');
+      const recFill = avgB < 120 ? '꽉 참' : '70~80%';
+      selectSize(recSize);
+      selectFill(recFill);
+      lockCount = Math.min(5, lockCount + 1);
+      if (tb) tb.classList.toggle('is-locked', lockCount >= 3);
+      if (tt) tt.textContent = lockCount >= 3 ? `✓ ${recSize} · ${recFill} 인식 완료` : `추적 중: ${recSize}`;
+      document.getElementById('radarHud').textContent = lockCount >= 3
+        ? `✓ ${recSize} · ${recFill} 고정됨 (자동 촬영 ${lockCount}/5)`
+        : `🔍 ${recSize} · ${recFill} 추적 중`;
+      if (lockCount >= 5) {
+        lockCount = 0;
+        document.getElementById('snapScanBtn').click();
+      }
+    } else {
+      lockCount = 0;
+      if (tb) tb.classList.remove('is-locked');
+      if (tt) tt.textContent = '봉투를 비춰주세요';
+      document.getElementById('radarHud').textContent = '봉투를 찾는 중...';
+    }
+  }
+
   async function startRadarCam() {
     if (camStream) { stopRadarCam(); return; }
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -105,11 +175,11 @@
       return;
     }
     try {
+      lockCount = 0;
       camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
       const video = document.getElementById('radarVideo');
       video.srcObject = camStream;
       document.getElementById('radarStage').classList.remove('is-hidden');
-      document.getElementById('snapScanBtn').classList.remove('is-hidden');
       document.getElementById('toggleCamBtn').textContent = '카메라 끄기';
 
       const probe = document.createElement('canvas');
@@ -118,9 +188,8 @@
       radarTimer = setInterval(() => {
         if (video.readyState < 2) return;
         pctx.drawImage(video, 0, 0, 64, 64);
-        const { recSize, recFill } = analyzeBagImage(probe);
-        document.getElementById('radarHud').textContent = `🔍 ${recSize} · ${recFill}`;
-      }, 600);
+        trackBagAndAnalyze(probe);
+      }, 350);
     } catch {
       showToast('카메라 권한이 거부되었습니다. 아래 파일 업로드로 찍어주세요.');
     }
