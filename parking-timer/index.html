@@ -160,6 +160,9 @@ fieldset.field > legend{ padding:0; margin-bottom:6px; }
 .photo-ctl .btn-rm{ color:var(--danger); }
 .photo-ctl .btn-ocr{ background:var(--accent-tint); color:var(--accent-strong); }
 .photo-ctl .btn-ocr:disabled:hover{ background:var(--accent-tint); }
+.ocr-cands{ margin-top:8px; }
+.ocr-cands .chip{ min-height:40px; padding:0 14px; background:var(--accent-tint); color:var(--accent-strong); font-weight:800; }
+.ocr-cands .chip::before{ content:'후보'; margin-right:6px; font-size:11px; font-weight:700; opacity:.75; }
 .check-inline{ display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 4px; font-size:13px; font-weight:600; color:var(--ink-2); cursor:pointer; white-space:nowrap; }
 .pillar-row{ display:flex; gap:8px; }
 .pillar-row input{ flex:1; min-width:0; min-height:58px; padding:6px 16px; border:1.5px solid transparent; border-radius:16px; background:var(--bg); font-size:26px; font-weight:800; letter-spacing:-.01em; text-transform:uppercase; }
@@ -450,6 +453,7 @@ dialog.photo-view::backdrop{ background:rgba(25,31,40,.72); }
             <label class="check-inline" for="wmInline"><input type="checkbox" id="wmInline" checked><span>입차 시각 워터마크</span></label>
           </div>
           <p class="hint" id="ocrHint" role="status" aria-live="polite">사진을 넣으면 층·기둥 번호를 사진에서 자동으로 읽어요. 사진은 긴 변 1280px 이하로 줄여 이 기기에만 저장합니다.</p>
+          <div class="chips ocr-cands" id="ocrCands" role="group" aria-label="사진에서 읽은 번호 후보" hidden></div>
         </div>
 
         <fieldset class="field">
@@ -933,6 +937,7 @@ function resetForm(){
   $('#wmInline').checked = state.prefs.watermark !== false;
   $('#sttHint').textContent = SR ? '마이크 버튼을 누르고 “지하 2층 C14번 기둥”처럼 말하세요.' : '이 브라우저는 음성 입력을 지원하지 않아요. 기둥 번호를 직접 입력해 주세요.';
   updateMicUi();
+  clearOcrCandidates();
   setOcrHint(OCR_HINT_DEFAULT);
 }
 function loadFormFrom(rec){
@@ -947,6 +952,7 @@ function loadFormFrom(rec){
   $('#entryInput').value = toLocalInput(rec.entryAt);
   $('#freeCustom').value = formFreeCustom ? String(rec.freeMin) : '';
   hideErr('#pillarErr'); hideErr('#entryErr'); hideErr('#freeErr');
+  clearOcrCandidates();
   setPhotoUi(); updateFloorChips(); updateFormFreeUi();
   $('#wmInline').checked = state.prefs.watermark !== false;
 }
@@ -1148,14 +1154,23 @@ function setupSpeech(){
   recog.onend = function(){ listening = false; updateMicUi(); };
 }
 
-/* ── 기둥 사진 번호 OCR (층 · 기둥 번호 자동 인식) ── */
+/* ── 기둥 사진 번호 OCR (층 · 기둥 번호 자동 인식) ──
+   1단계 개선(2026-12-30): 새 라이브러리 0 · 용량 증가 0
+   - 파서: 'B2-14'·'B2 14'·'지하2층 14번'·'N 12'·'1A-12'·'2층' 등 확장
+   - Tesseract: 영문 화이트리스트, 단어 신뢰도·bbox 활용 투표, 낮은 신뢰도는 자동 입력 대신 후보 버튼
+   - 전처리: Otsu 이진화 · 반전 · 1.5× 업스케일 · 대비(회색) · 글자 영역 확대(줌)
+   - 패스 상한 6회, 층·기둥을 둘 다 확실히 읽으면 조기 종료 */
 var OCR_TESS_VERSION = '5.1.1';
 var OCR_TESS_JS = 'https://cdn.jsdelivr.net/npm/tesseract.js@' + OCR_TESS_VERSION + '/dist/tesseract.min.js';
 var OCR_TESS_WORKER = 'https://cdn.jsdelivr.net/npm/tesseract.js@' + OCR_TESS_VERSION + '/dist/worker.min.js';
 var OCR_TESS_CORE = 'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1';
 var OCR_LANG_PATH = 'https://tessdata.projectnaptha.com/4.0.0';
+var OCR_WL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789- ';   // 영문·숫자·하이픈·공백만 읽게 해 오인식 줄임
+var OCR_MAX_PASSES = 6;        // 최악 패스 상한(모바일 대기 시간 단축)
+var OCR_CONF_STRONG = 70;      // 이 이상이면 자동 입력(아니면 후보로 제시)
+var OCR_MIN_HREL = 0.012;      // 글자 높이가 사진 높이의 1.2% 이상이어야 신뢰
 var ocrScriptPromise = null, ocrWorkerPromise = null, ocrWorker = null;
-var ocrBusy = false, ocrSeq = 0, ocrProgress = 0;
+var ocrBusy = false, ocrSeq = 0, ocrProgress = 0, ocrProgressBase = 0, ocrPlanCount = OCR_MAX_PASSES;
 
 function setOcrHint(text){ var el = $('#ocrHint'); if(el) el.textContent = text; }
 function ocrSetBusy(busy){
@@ -1168,6 +1183,38 @@ function cancelOcr(){
   ocrSeq++;
   if(ocrBusy){ ocrProgress = 0; ocrSetBusy(false); }
 }
+
+/* 낮은 신뢰도로 자동 입력하지 않은 번호 후보 버튼 */
+function clearOcrCandidates(){
+  var el = $('#ocrCands');
+  if(!el) return;
+  el.innerHTML = '';
+  el.hidden = true;
+}
+function renderOcrCandidates(floors, pillars){
+  clearOcrCandidates();
+  var el = $('#ocrCands');
+  if(!el) return 0;
+  var count = 0;
+  (floors || []).slice(0, 3).forEach(function(c, i){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.setAttribute('data-ocr-floor', c.value);
+    b.setAttribute('aria-label', '사진에서 읽은 후보 층 ' + (FLOORS[c.value] || c.value) + (i === 0 ? ', 가장 가능성 높음' : ''));
+    b.textContent = c.value;
+    el.appendChild(b); count++;
+  });
+  (pillars || []).slice(0, 3).forEach(function(c, i){
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.setAttribute('data-ocr-pillar', c.value);
+    b.setAttribute('aria-label', '사진에서 읽은 후보 기둥 번호 ' + c.value + (i === 0 ? ', 가장 가능성 높음' : ''));
+    b.textContent = c.value;
+    el.appendChild(b); count++;
+  });
+  el.hidden = count === 0;
+  return count;
+}
+
+/* ── 파서 ── */
 function fixOcrNumber(s){ return String(s || '').replace(/O/g, '0').replace(/[IL]/g, '1'); }
 function normalizePillarToken(tok){
   var t = String(tok || '').toUpperCase();
@@ -1180,6 +1227,7 @@ function normalizePillarToken(tok){
     var a = parts[0], b = parts[1];
     if(/^[0-9OIL]+$/.test(a) && /^[A-Z]+$/.test(b)) out = fixOcrNumber(a) + '-' + b;
     else if(/^[A-Z]+$/.test(a) && /^[0-9OIL]+$/.test(b)) out = a + '-' + fixOcrNumber(b);
+    else if(/^[0-9]{1,2}[A-Z]{1,2}$/.test(a) && /^[0-9OIL]{1,3}$/.test(b)) out = a + '-' + fixOcrNumber(b); // '1A-12' 앞 숫자 보존
     else return '';
   } else {
     var m = t.match(/^([A-Z]+)([0-9OIL]+)$/);
@@ -1194,7 +1242,7 @@ function normalizePillarToken(tok){
       out = fixOcrNumber(m2[1]) + '-' + m2[2];
     }
   }
-  if(!/^([A-Z]{1,2}-?[0-9]{1,3}|[0-9]{1,3}-[A-Z]{1,2})$/.test(out)) return '';
+  if(!/^([A-Z]{1,2}-?[0-9]{1,3}|[0-9]{1,3}-[A-Z]{1,2}|[0-9]{1,2}[A-Z]{1,2}-[0-9]{1,3})$/.test(out)) return '';
   return out.length <= 12 ? out : '';
 }
 function parseOcrText(raw){
@@ -1204,8 +1252,8 @@ function parseOcrText(raw){
     .replace(/\r/g, '\n')
     .replace(/[ \t]+/g, ' ');
   var up = src.toUpperCase();
-  // 'B2C14' 처럼 붙어 읽힌 경우 'B2 C14' 로 나눈다
-  up = up.replace(/(\d)([A-Z]\s*-?\s*\d)/g, '$1 $2');
+  // 'B2C14' 처럼 층+기둥이 붙어 읽힌 경우만 'B2 C14' 로 나눈다 ('1A-12' 의 앞 숫자는 그대로 둔다)
+  up = up.replace(/([A-Z])(\d)([A-Z]\s*-?\s*\d)/g, '$1$2 $3');
   up = up.replace(/([A-Z0-9])\s*-\s*([A-Z0-9])/g, '$1-$2');
 
   var floor = '', m;
@@ -1216,29 +1264,352 @@ function parseOcrText(raw){
   if(!floor && (m = up.match(/(^|[^A-Z0-9])B\s*-?\s*([1-5])(?![0-9])/))) floor = 'B' + m[2];
   if(!floor && (m = up.match(/(^|[^A-Z0-9])([1-5])\s*F(?![A-Z])/))) floor = m[2] + 'F';
   if(!floor && (m = up.match(/(^|[^A-Z0-9])F\s*-?\s*([1-5])(?![0-9])/))) floor = m[2] + 'F';
+  // '2층' · '2 층' 처럼 지하/지상 표기 없이 숫자+층만 있는 표기 → 지상 2층(2F)
+  if(!floor && (m = src.match(/(^|[^가-힣A-Za-z0-9])([1-5])\s*층/))) floor = m[2] + 'F';
 
-  // 층으로 읽은 토큰과 다른 층 표기는 기둥 번호 후보에서 지운다
+  // 층으로 읽은 표기는 기둥 번호 후보에서 지운다
   var rest = up;
   rest = rest.replace(/옥\s*상/g, ' ').replace(/ROOF/g, ' ')
     .replace(/지\s*하\s*[1-5]\s*층?/g, ' ').replace(/지\s*상\s*[1-5]\s*층?/g, ' ')
     .replace(/(^|[^A-Z0-9])B\s*-?\s*[1-5](?![0-9])/g, '$1 ')
     .replace(/(^|[^A-Z0-9])F\s*-?\s*[1-5](?![0-9])/g, '$1 ')
-    .replace(/(^|[^A-Z0-9])[1-5]\s*F(?![A-Z])/g, '$1 ');
+    .replace(/(^|[^A-Z0-9])[1-5]\s*F(?![A-Z])/g, '$1 ')
+    .replace(/(^|[^가-힣A-Za-z0-9])[1-5]\s*층/g, '$1 ');
 
-  var pillar = '';
   var tokens = rest.match(/[A-Z0-9]+(?:-[A-Z0-9]+)?/g) || [];
-  for(var i = 0; i < tokens.length; i++){
-    var p = normalizePillarToken(tokens[i]);
-    if(p){ pillar = p; break; }
+  var pillar = '', i, t;
+  // 1) 글자+숫자가 한 토큰 (C14, N-12, 12-A, 1A-12 …)
+  for(i = 0; i < tokens.length; i++){
+    t = normalizePillarToken(tokens[i]);
+    if(t){ pillar = t; break; }
+  }
+  // 2) 띄어 읽힌 'N 12' · '12 A' 결합 → 'N-12' · '12-A'
+  if(!pillar){
+    for(i = 0; i < tokens.length - 1; i++){
+      var ta = tokens[i], tb = tokens[i + 1];
+      if(/^[A-Z]{1,2}$/.test(ta) && /^[0-9OIL]{1,3}$/.test(tb)){ pillar = ta + '-' + fixOcrNumber(tb); break; }
+      if(/^[0-9OIL]{1,3}$/.test(ta) && /^[A-Z]{1,2}$/.test(tb)){ pillar = fixOcrNumber(ta) + '-' + tb; break; }
+    }
+  }
+  // 3) 숫자만 남은 기둥 번호('B2-14', 'B2 14', '지하2층 14번') — 층이 함께 읽혔거나 '번/기둥' 문맥이 있을 때만
+  if(!pillar){
+    var numCtx = !!floor || /(^|[^0-9A-Z])[0-9]{1,3}\s*(번|기둥)/.test(rest) || /(번|기둥)\s*[0-9]{1,3}/.test(rest);
+    if(numCtx){
+      for(i = 0; i < tokens.length; i++){
+        if(/^[0-9OIL]{1,3}$/.test(tokens[i])){
+          var num = fixOcrNumber(tokens[i]);
+          if(num.length && parseInt(num, 10) > 0){ pillar = num; break; }
+        }
+      }
+    }
   }
   return { floor: floor, pillar: pillar, raw: src };
 }
-function ocrMerge(acc, text){
-  var p = parseOcrText(text);
-  if(p.floor && !acc.floor) acc.floor = p.floor;
-  if(p.pillar && !acc.pillar) acc.pillar = p.pillar;
-  return acc;
+
+/* ── 캔버스 전처리 (전부 브라우저 안에서) ── */
+function ocrMakeCanvas(w, h){ var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function ocrBaseFromImage(img){
+  var w = img.naturalWidth || img.width || 1, h = img.naturalHeight || img.height || 1;
+  var c = ocrMakeCanvas(w, h);
+  c.getContext('2d').drawImage(img, 0, 0, w, h);
+  return c;
 }
+function ocrStats(base){
+  var w = base.width, h = base.height;
+  var d = base.getContext('2d').getImageData(0, 0, w, h).data;
+  var total = w * h, stepPx = Math.max(1, Math.floor(total / 60000));
+  var sum = 0, n = 0;
+  for(var i = 0; i < total; i += stepPx){
+    var j = i * 4;
+    sum += 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2]; n++;
+  }
+  var mean = n ? sum / n : 128;
+  return { mean: Math.round(mean), dark: mean < 92 };
+}
+/* 톤 변형: color(원본) · otsu(Otsu 이진화, 밝은 바탕+검은 글자) · invert(반전, 어두운 바탕+밝은 글자) · gray(대비 1.8× 회색) */
+function ocrToneCanvas(base, tone){
+  if(tone === 'color') return base;
+  var w = base.width, h = base.height;
+  var px = base.getContext('2d').getImageData(0, 0, w, h).data;
+  var out = ocrMakeCanvas(w, h), octx = out.getContext('2d');
+  var img = octx.createImageData(w, h), od = img.data;
+  var i, g;
+  if(tone === 'otsu'){
+    var hist = new Uint32Array(256);
+    for(i = 0; i < px.length; i += 4){
+      g = Math.round(0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]);
+      hist[g]++;
+    }
+    var total = w * h, sum = 0;
+    for(i = 0; i < 256; i++) sum += i * hist[i];
+    var sumB = 0, wB = 0, maxVar = -1, thr = 127;
+    for(i = 0; i < 256; i++){
+      wB += hist[i]; if(!wB) continue;
+      var wF = total - wB; if(!wF) break;
+      sumB += i * hist[i];
+      var mB = sumB / wB, mF = (sum - sumB) / wF;
+      var between = wB * wF * (mB - mF) * (mB - mF);
+      if(between > maxVar){ maxVar = between; thr = i; }
+    }
+    for(i = 0; i < px.length; i += 4){
+      g = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+      var v = g > thr ? 255 : 0;
+      od[i] = od[i + 1] = od[i + 2] = v; od[i + 3] = 255;
+    }
+  } else if(tone === 'invert'){
+    for(i = 0; i < px.length; i += 4){
+      g = 255 - (0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]);
+      g = clamp(Math.round((g - 128) * 1.4 + 128), 0, 255);
+      od[i] = od[i + 1] = od[i + 2] = g; od[i + 3] = 255;
+    }
+  } else { // gray: 기존 대비 1.8× 회색
+    for(i = 0; i < px.length; i += 4){
+      g = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+      g = clamp(Math.round((g - 128) * 1.8 + 128), 0, 255);
+      od[i] = od[i + 1] = od[i + 2] = g; od[i + 3] = 255;
+    }
+  }
+  octx.putImageData(img, 0, 0);
+  return out;
+}
+function ocrScaleCanvas(src, scale){
+  var c = ocrMakeCanvas(Math.round(src.width * scale), Math.round(src.height * scale));
+  var x = c.getContext('2d');
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+function ocrCropCanvas(src, roi, outLong){
+  var sw = Math.max(8, roi.x1 - roi.x0), sh = Math.max(8, roi.y1 - roi.y0);
+  var scale = clamp(outLong / Math.max(sw, sh), 1.0, 3.5);
+  var c = ocrMakeCanvas(Math.max(1, Math.round(sw * scale)), Math.max(1, Math.round(sh * scale)));
+  var x = c.getContext('2d');
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.drawImage(src, roi.x0, roi.y0, sw, sh, 0, 0, c.width, c.height);
+  return c;
+}
+
+/* ── Tesseract 결과(단어 신뢰도·bbox) → 후보 ── */
+function ocrLinesFromData(data){
+  var out = [];
+  if(!data) return out;
+  var blocks = data.blocks;
+  if(blocks && blocks.length){
+    for(var b = 0; b < blocks.length; b++){
+      var paras = (blocks[b] && blocks[b].paragraphs) || [];
+      for(var p = 0; p < paras.length; p++){
+        var lines = (paras[p] && paras[p].lines) || [];
+        for(var l = 0; l < lines.length; l++){
+          var ln = lines[l], ws = [];
+          ((ln && ln.words) || []).forEach(function(wd){
+            var txt = String(wd && wd.text || '').replace(/\s+/g, ' ').trim();
+            if(!txt) return;
+            ws.push({ text: txt, conf: typeof wd.confidence === 'number' ? wd.confidence : 0, bbox: wd.bbox || null });
+          });
+          if(!ws.length) continue;
+          var mx = 0; ws.forEach(function(wd){ if(wd.conf > mx) mx = wd.conf; });
+          out.push({ text: ws.map(function(wd){ return wd.text; }).join(' '), words: ws, conf: mx });
+        }
+      }
+    }
+  }
+  if(!out.length){
+    var raw = String(data.text || '').replace(/\s+/g, ' ').trim();
+    if(raw){
+      var dc = typeof data.confidence === 'number' ? data.confidence : 0;
+      out.push({ text: raw, words: [{ text: raw, conf: dc, bbox: null }], conf: dc });
+    }
+  }
+  return out;
+}
+function ocrBboxUnion(list){
+  var u = null;
+  list.forEach(function(w){
+    var b = w.bbox; if(!b) return;
+    if(!u) u = { x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1 };
+    else { u.x0 = Math.min(u.x0, b.x0); u.y0 = Math.min(u.y0, b.y0); u.x1 = Math.max(u.x1, b.x1); u.y1 = Math.max(u.y1, b.y1); }
+  });
+  return u;
+}
+function ocrNormWord(s){ return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+function ocrAnalyzeLine(line){
+  var p = parseOcrText(line.text);
+  if(!p.floor && !p.pillar) return null;
+  var res = { floor: '', pillar: '', floorConf: 0, pillarConf: 0, floorH: 0, pillarH: 0, floorBbox: null, pillarBbox: null, lineText: line.text };
+  var maxW = line.words[0];
+  line.words.forEach(function(w){ if(w.conf > maxW.conf) maxW = w; });
+  function pick(target){
+    var targetN = ocrNormWord(target);
+    var hits = line.words.filter(function(w){ return ocrNormWord(w.text) === targetN; });
+    if(hits.length){
+      var c = 0; hits.forEach(function(w){ if(w.conf > c) c = w.conf; });
+      var bb = ocrBboxUnion(hits);
+      return { conf: c, bbox: bb, h: bb ? (bb.y1 - bb.y0) : 0 };
+    }
+    var partial = targetN.length >= 2 ? line.words.filter(function(w){
+      var wn = ocrNormWord(w.text);
+      return wn && (wn.indexOf(targetN) >= 0 || targetN.indexOf(wn) >= 0);
+    }) : [];
+    if(partial.length){
+      var c2 = 0; partial.forEach(function(w){ if(w.conf > c2) c2 = w.conf; });
+      var bb2 = ocrBboxUnion(partial);
+      return { conf: c2 * 0.92, bbox: bb2, h: bb2 ? (bb2.y1 - bb2.y0) : 0 };
+    }
+    return { conf: (maxW ? maxW.conf : line.conf) * 0.8, bbox: maxW ? maxW.bbox : null, h: maxW && maxW.bbox ? (maxW.bbox.y1 - maxW.bbox.y0) : 0 };
+  }
+  if(p.pillar){ var a = pick(p.pillar); res.pillar = p.pillar; res.pillarConf = a.conf; res.pillarBbox = a.bbox; res.pillarH = a.h; }
+  if(p.floor){ var b = pick(p.floor); res.floor = p.floor; res.floorConf = b.conf; res.floorBbox = b.bbox; res.floorH = b.h; }
+  return res;
+}
+
+/* ── 패스별 ROI(읽은 글자 주변 / 글자 획 밀집 영역) ── */
+function ocrContentRoi(passes, W, H){
+  var base = null;
+  for(var i = 0; i < passes.length; i++){
+    if(passes[i].baseCoords){ base = passes[i].srcCanvas; break; }
+  }
+  if(!base) return null;
+  var cell = Math.max(16, Math.round(Math.min(W, H) / 24));
+  var gw = Math.floor(W / cell), gh = Math.floor(H / cell);
+  if(gw < 4 || gh < 4) return null;
+  var data = base.getContext('2d').getImageData(0, 0, W, H).data;
+  function lum(xx, yy){ var j = (yy * W + xx) * 4; return 0.299 * data[j] + 0.587 * data[j + 1] + 0.114 * data[j + 2]; }
+  var edge = new Uint8Array(W * H);
+  for(var yy = 1; yy < H; yy += 2){
+    for(var xx = 1; xx < W; xx += 2){
+      var dx = Math.abs(lum(xx, yy) - lum(xx - 2 < 0 ? 0 : xx - 2, yy));
+      var dy = Math.abs(lum(xx, yy) - lum(xx, yy - 2 < 0 ? 0 : yy - 2));
+      if(dx > 40 || dy > 40) edge[yy * W + xx] = 1;
+    }
+  }
+  var mask = new Uint8Array(gw * gh);
+  for(var gy = 0; gy < gh; gy++){
+    for(var gx = 0; gx < gw; gx++){
+      var cnt = 0, e = 0;
+      for(var y2 = gy * cell + 1; y2 < (gy + 1) * cell; y2 += 2){
+        for(var x2 = gx * cell + 1; x2 < (gx + 1) * cell; x2 += 2){ cnt++; if(edge[y2 * W + x2]) e++; }
+      }
+      if(cnt && e / cnt >= 0.06) mask[gy * gw + gx] = 1;
+    }
+  }
+  var seen = new Uint8Array(gw * gh), keep = new Uint8Array(gw * gh), total = 0;
+  for(var s = 0; s < gw * gh; s++){
+    if(!mask[s] || seen[s]) continue;
+    var stack = [s], cells = []; seen[s] = 1;
+    while(stack.length){
+      var cur = stack.pop(); cells.push(cur);
+      var cy = Math.floor(cur / gw), cx = cur % gw;
+      var nb = [[cy - 1, cx], [cy + 1, cx], [cy, cx - 1], [cy, cx + 1]];
+      for(var k = 0; k < nb.length; k++){
+        var ny = nb[k][0], nx = nb[k][1];
+        if(ny < 0 || nx < 0 || ny >= gh || nx >= gw) continue;
+        var ni = ny * gw + nx;
+        if(mask[ni] && !seen[ni]){ seen[ni] = 1; stack.push(ni); }
+      }
+    }
+    if(cells.length >= 2){ cells.forEach(function(c){ keep[c] = 1; }); total += cells.length; }
+  }
+  if(!total) return null;
+  var minX = gw, minY = gh, maxX = -1, maxY = -1;
+  for(var i2 = 0; i2 < gw * gh; i2++){
+    if(!keep[i2]) continue;
+    var y3 = Math.floor(i2 / gw), x3 = i2 % gw;
+    if(x3 < minX) minX = x3; if(x3 > maxX) maxX = x3;
+    if(y3 < minY) minY = y3; if(y3 > maxY) maxY = y3;
+  }
+  var pad = Math.round(cell * 1.2);
+  var rx0 = Math.max(0, Math.floor(minX * cell - pad)), ry0 = Math.max(0, Math.floor(minY * cell - pad));
+  var rx1 = Math.min(W, Math.ceil((maxX + 1) * cell + pad)), ry1 = Math.min(H, Math.ceil((maxY + 1) * cell + pad));
+  var minW = W * 0.2, minH = H * 0.12;
+  if(rx1 - rx0 < minW){ var cx2 = (rx0 + rx1) / 2; rx0 = Math.max(0, Math.round(cx2 - minW / 2)); rx1 = Math.min(W, Math.round(cx2 + minW / 2)); }
+  if(ry1 - ry0 < minH){ var cy2 = (ry0 + ry1) / 2; ry0 = Math.max(0, Math.round(cy2 - minH / 2)); ry1 = Math.min(H, Math.round(cy2 + minH / 2)); }
+  return { x0: rx0, y0: ry0, x1: rx1, y1: ry1 };
+}
+function ocrPickRoi(passes, W, H){
+  var cands = [];
+  passes.forEach(function(pr){
+    if(!pr.baseCoords) return;
+    (pr.words || []).forEach(function(w){
+      if(!w.bbox) return;
+      var txt = String(w.text || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if(txt.length < 2) return;
+      var h = w.bbox.y1 - w.bbox.y0;
+      var like = (/[A-Z]/.test(txt) && /[0-9]/.test(txt)) || /^[A-Z]{1,2}$/.test(txt) || /^[0-9]{1,3}$/.test(txt);
+      cands.push({ pr: pr, w: w, score: (w.conf || 0) + (like ? 20 : 0) + Math.min(20, h / 4) });
+    });
+  });
+  if(cands.length){
+    cands.sort(function(a, b){ return b.score - a.score; });
+    var anchor = cands[0], b = anchor.w.bbox, h = Math.max(8, b.y1 - b.y0);
+    var union = { x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1 };
+    (anchor.pr.words || []).forEach(function(w){
+      if(!w.bbox) return;
+      var wc = (w.bbox.y0 + w.bbox.y1) / 2;
+      if(wc > b.y0 - h * 1.3 && wc < b.y1 + h * 1.3){
+        union.x0 = Math.min(union.x0, w.bbox.x0); union.y0 = Math.min(union.y0, w.bbox.y0);
+        union.x1 = Math.max(union.x1, w.bbox.x1); union.y1 = Math.max(union.y1, w.bbox.y1);
+      }
+    });
+    var padX = Math.max(h * 1.5, (union.x1 - union.x0) * 0.5), padY = Math.max(h * 1.5, (union.y1 - union.y0) * 0.8);
+    var rect = { x0: union.x0 - padX, y0: union.y0 - padY, x1: union.x1 + padX, y1: union.y1 + padY };
+    var minW = W * 0.3, minH = H * 0.22;
+    if(rect.x1 - rect.x0 < minW){ var cx = (rect.x0 + rect.x1) / 2; rect.x0 = cx - minW / 2; rect.x1 = cx + minW / 2; }
+    if(rect.y1 - rect.y0 < minH){ var cy = (rect.y0 + rect.y1) / 2; rect.y0 = cy - minH / 2; rect.y1 = cy + minH / 2; }
+    rect.x0 = Math.max(0, Math.floor(rect.x0)); rect.y0 = Math.max(0, Math.floor(rect.y0));
+    rect.x1 = Math.min(W, Math.ceil(rect.x1)); rect.y1 = Math.min(H, Math.ceil(rect.y1));
+    return { rect: rect, lineLike: (union.y1 - union.y0) <= h * 1.8, anchor: true };
+  }
+  // 글자를 하나도 못 찾았으면 글자 획이 촘촘한 영역을 잘라 다시 본다
+  var cr = ocrContentRoi(passes, W, H);
+  if(cr) return { rect: cr, lineLike: false, anchor: false };
+  // 그것도 없으면 가운데 영역 (기둥 번호는 보통 사진 가운데)
+  return { rect: { x0: Math.round(W * 0.2), y0: Math.round(H * 0.18), x1: Math.round(W * 0.8), y1: Math.round(H * 0.82) }, lineLike: false, anchor: false };
+}
+
+/* ── 패스별 결과 투표(신뢰도 × 글자 크기) ── */
+function ocrAggregate(passes){
+  var pmap = {}, fmap = {};
+  passes.forEach(function(pr){
+    pr.items.forEach(function(it){
+      if(it.pillar){
+        var e = pmap[it.pillar] || (pmap[it.pillar] = { value: it.pillar, votes: 0, bestConf: 0, bestHRel: 0, count: 0, confs: [], passes: [] });
+        var s = clamp((it.pillarHRel || 0) / 0.055, 0.7, 1.4);
+        e.votes += Math.max(0.05, it.pillarConf / 100) * s; e.bestConf = Math.max(e.bestConf, it.pillarConf);
+        e.bestHRel = Math.max(e.bestHRel, it.pillarHRel || 0); e.count++; e.confs.push(Math.round(it.pillarConf)); e.passes.push(pr.label + '/p' + pr.psm);
+      }
+      if(it.floor){
+        var f = fmap[it.floor] || (fmap[it.floor] = { value: it.floor, votes: 0, bestConf: 0, bestHRel: 0, count: 0, confs: [], passes: [] });
+        var s2 = clamp((it.floorHRel || 0) / 0.04, 0.7, 1.4);
+        f.votes += Math.max(0.05, it.floorConf / 100) * s2; f.bestConf = Math.max(f.bestConf, it.floorConf);
+        f.bestHRel = Math.max(f.bestHRel, it.floorHRel || 0); f.count++; f.confs.push(Math.round(it.floorConf)); f.passes.push(pr.label + '/p' + pr.psm);
+      }
+    });
+  });
+  function rank(map){
+    var arr = Object.keys(map).map(function(k){ return map[k]; });
+    arr.sort(function(a, b){ return (b.votes * (0.5 + b.bestConf / 100)) - (a.votes * (0.5 + a.bestConf / 100)); });
+    return arr;
+  }
+  function strong(e){
+    if(!e) return false;
+    if(e.bestConf >= OCR_CONF_STRONG && (e.bestHRel >= OCR_MIN_HREL || e.count >= 2)) return true;
+    if(e.count >= 3 && e.bestConf >= 20) return true;   // 여러 패스(전처리·PSM)가 같은 값을 읽음
+    if(e.count >= 2 && e.bestConf >= 45) return true;
+    return false;
+  }
+  function keep(e){
+    if(!e) return false;
+    if(e.bestConf >= 15 || e.count >= 2) return true;
+    return (e.passes || []).some(function(p){ return p.indexOf('zoom') === 0; });
+  }
+  var pillars = rank(pmap).filter(keep), floors = rank(fmap).filter(keep);
+  pillars.forEach(function(e){ e.strong = strong(e); });
+  floors.forEach(function(e){ e.strong = strong(e); });
+  return { pillars: pillars, floors: floors, pillar: pillars[0] || null, floor: floors[0] || null,
+           pillarStrong: pillars.length ? pillars[0].strong : false, floorStrong: floors.length ? floors[0].strong : false };
+}
+
+/* ── Tesseract 워커 ── */
 function loadTesseractScript(){
   if(window.Tesseract) return Promise.resolve(window.Tesseract);
   if(ocrScriptPromise) return ocrScriptPromise;
@@ -1262,7 +1633,7 @@ function getOcrWorker(){
       langPath: OCR_LANG_PATH,
       logger: function(m){
         if(m && m.status === 'recognizing text' && typeof m.progress === 'number'){
-          ocrProgress = m.progress;
+          ocrProgress = Math.min(0.99, (ocrProgressBase + m.progress) / Math.max(1, ocrPlanCount));
           if(ocrBusy) ocrSetBusy(true);
         }
       }
@@ -1270,74 +1641,119 @@ function getOcrWorker(){
   }).then(function(w){ ocrWorker = w; return w; }).catch(function(err){ ocrWorkerPromise = null; throw err; });
   return ocrWorkerPromise;
 }
-function ocrCanvasFromImage(img, mode){
-  var w = img.naturalWidth || img.width || 1, h = img.naturalHeight || img.height || 1;
-  var c = document.createElement('canvas'); c.width = w; c.height = h;
-  var x = c.getContext('2d');
-  x.drawImage(img, 0, 0, w, h);
-  if(mode === 'gray'){
-    var d = x.getImageData(0, 0, w, h), px = d.data;
-    for(var i = 0; i < px.length; i += 4){
-      var g = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-      g = clamp(Math.round((g - 128) * 1.8 + 128), 0, 255);
-      px[i] = px[i + 1] = px[i + 2] = g;
-    }
-    x.putImageData(d, 0, 0);
-  }
-  return c;
+function ocrRecognizePass(w, canvas, psm){
+  return Promise.resolve(w.setParameters({
+    tessedit_pageseg_mode: String(psm),
+    tessedit_char_whitelist: OCR_WL,
+    preserve_interword_spaces: '1'
+  })).then(function(){ return w.recognize(canvas, {}, { blocks: true, text: true }); });
 }
-function ocrTileCanvas(base, sx, sy, sw, sh, outW){
-  var scale = outW / Math.max(sw, sh);
-  var c = document.createElement('canvas');
-  c.width = Math.max(1, Math.round(sw * scale)); c.height = Math.max(1, Math.round(sh * scale));
-  var x = c.getContext('2d');
-  x.drawImage(base, sx, sy, sw, sh, 0, 0, c.width, c.height);
-  return c;
-}
-function recognizeText(w, canvas, psm){
-  return Promise.resolve(w.setParameters({ tessedit_pageseg_mode: String(psm) })).then(function(){
-    return w.recognize(canvas);
-  }).then(function(r){ return (r && r.data && r.data.text) ? String(r.data.text) : ''; });
-}
-function ocrWithTesseract(source){
-  return Promise.all([getOcrWorker(), loadImage(source)]).then(function(arr){
-    var w = arr[0], img = arr[1];
-    var base = ocrCanvasFromImage(img, 'color');
-    var acc = { floor: '', pillar: '' }, texts = [];
-    function merge(t){ if(t){ texts.push(t); ocrMerge(acc, t); } }
-    function done(){ return !!(acc.floor && acc.pillar); }
-    return recognizeText(w, base, 11).then(merge).then(function(){
-      if(done()) return;
-      return recognizeText(w, ocrCanvasFromImage(img, 'gray'), 6).then(merge);
-    }).then(function(){
-      if(done()) return;
-      // 작은 표지판은 겹치는 2×2 타일로 나눠 글자를 크게 만들어 읽는다
-      var W = base.width, H = base.height;
-      var tw = Math.max(1, Math.round(W * 0.5)), th = Math.max(1, Math.round(H * 0.5));
-      var xs = [0, Math.max(0, W - tw)];
-      var ys = [0, Math.max(0, H - th)];
-      var tiles = [];
-      ys.forEach(function(y0){ xs.forEach(function(x0){ tiles.push([x0, y0]); }); });
-      var chain = Promise.resolve();
-      tiles.forEach(function(xy){
-        chain = chain.then(function(){
-          if(done()) return;
-          var tile = ocrTileCanvas(base, xy[0], xy[1], tw, th, 1280);
-          return recognizeText(w, tile, 11).then(merge).then(function(){
-            if(done()) return;
-            return recognizeText(w, tile, 6).then(merge);
-          });
-        });
-      });
-      return chain;
-    }).then(function(){
-      return { floor: acc.floor, pillar: acc.pillar, raw: texts.join('\n'), engine: 'tesseract' };
+
+/* ── OCR 파이프라인(패스 상한 6회) ── */
+function runOcrPasses(w, img, isCancelled){
+  var base = ocrBaseFromImage(img);
+  var W = base.width, H = base.height;
+  var stats = ocrStats(base);
+  var dark = stats.dark;
+  var toneCache = {};
+  function tone(name){ if(!toneCache[name]) toneCache[name] = ocrToneCanvas(base, name); return toneCache[name]; }
+  var passes = [];
+  var t0 = performance.now();
+  // 어두운 사진은 Otsu·반전을 먼저, 밝은 사진은 원본을 먼저 본다
+  var plan = dark
+    ? [ {tone:'otsu', psm:11, label:'otsu'}, {tone:'invert', psm:11, label:'invert'}, {tone:'color', psm:11, label:'color'} ]
+    : [ {tone:'color', psm:11, label:'color'}, {tone:'otsu', psm:11, label:'otsu'}, {tone:'invert', psm:11, label:'invert'} ];
+  plan.push({tone:'gray', psm:6, label:'gray'});
+  plan.push({tone:'best', scale:1.5, psm:11, label:'upscale'});
+  plan.push({tone:'best', zoom:true, psm:0, label:'zoom'});
+  plan = plan.slice(0, OCR_MAX_PASSES);
+  ocrPlanCount = plan.length;
+  ocrProgressBase = 0;
+
+  function bestToneSoFar(){
+    var best = null, bestScore = -1;
+    passes.forEach(function(pr){
+      var sc = 0;
+      pr.items.forEach(function(it){ sc = Math.max(sc, (it.pillarConf || 0), (it.floorConf || 0)); });
+      if(sc > bestScore){ bestScore = sc; best = pr.tone; }
     });
+    if(best && best !== 'color') return best;
+    return dark ? 'otsu' : 'color';
+  }
+
+  var stopped = false;
+  function runStep(idx){
+    if(idx >= plan.length || stopped) return Promise.resolve();
+    if(isCancelled && isCancelled()) return Promise.resolve();
+    var step = plan[idx];
+    ocrProgressBase = idx / plan.length;
+    var tn = step.tone === 'best' ? bestToneSoFar() : step.tone;
+    var zoomInfo = null;
+    if(step.zoom){
+      zoomInfo = ocrPickRoi(passes, W, H);
+      // 글자를 못 찾아 대비 영역으로 자르는 경우엔 원본 색 그대로(이진화는 넓은 빈 여백에서 약함)
+      if(!zoomInfo.anchor) tn = 'color';
+    }
+    var srcCanvas = tone(tn);
+    var input, psm = step.psm, baseCoords = false;
+    if(step.scale){ input = ocrScaleCanvas(srcCanvas, step.scale); }
+    else if(step.zoom){
+      input = ocrCropCanvas(srcCanvas, zoomInfo.rect, 1280);
+      psm = zoomInfo.lineLike ? 7 : 11;
+    } else { input = srcCanvas; baseCoords = true; }
+    var inH = input.height;
+    var p0 = performance.now();
+    return ocrRecognizePass(w, input, psm).then(function(r){
+      var data = r && r.data;
+      var lines = ocrLinesFromData(data);
+      var pr = { index: idx + 1, label: step.label, tone: tn, psm: psm, ms: Math.round(performance.now() - p0),
+                 raw: data && data.text ? String(data.text) : '',
+                 floor: '', floorConf: 0, floorHRel: 0, pillar: '', pillarConf: 0, pillarHRel: 0,
+                 items: [], words: [], baseCoords: baseCoords, srcCanvas: srcCanvas };
+      var words = [];
+      lines.forEach(function(ln){
+        ln.words.forEach(function(wd){ if(wd.bbox) words.push({ text: wd.text, conf: wd.conf, bbox: wd.bbox }); });
+        var a = ocrAnalyzeLine(ln);
+        if(!a) return;
+        a.pillarHRel = a.pillarH ? a.pillarH / inH : 0;
+        a.floorHRel = a.floorH ? a.floorH / inH : 0;
+        pr.items.push(a);
+        if(a.pillar && a.pillarConf > pr.pillarConf){ pr.pillar = a.pillar; pr.pillarConf = a.pillarConf; pr.pillarHRel = a.pillarHRel; }
+        if(a.floor && a.floorConf > pr.floorConf){ pr.floor = a.floor; pr.floorConf = a.floorConf; pr.floorHRel = a.floorHRel; }
+      });
+      pr.words = words;
+      passes.push(pr);
+      var agg = ocrAggregate(passes);
+      // 층·기둥을 둘 다 확실히 읽었을 때만 조기 종료 (한쪽만 읽혔으면 더 읽어 표를 모은다)
+      if(agg.pillarStrong && agg.floorStrong) stopped = true;
+      return runStep(idx + 1);
+    });
+  }
+
+  return runStep(0).then(function(){
+    var agg = ocrAggregate(passes);
+    return {
+      floor: agg.floorStrong ? agg.floor.value : '',
+      pillar: agg.pillarStrong ? agg.pillar.value : '',
+      floorCandidates: agg.floors, pillarCandidates: agg.pillars,
+      raw: passes.map(function(p){ return p.raw; }).join('\n'),
+      engine: 'tesseract', passCount: passes.length, elapsedMs: Math.round(performance.now() - t0),
+      stats: stats,
+      passes: passes.map(function(p){
+        return { index: p.index, label: p.label, tone: p.tone, psm: p.psm, ms: p.ms, raw: p.raw,
+                 floor: p.floor, floorConf: Math.round(p.floorConf), pillar: p.pillar, pillarConf: Math.round(p.pillarConf) };
+      })
+    };
+  });
+}
+function ocrWithTesseract(source, isCancelled){
+  return Promise.all([getOcrWorker(), loadImage(source)]).then(function(arr){
+    return runOcrPasses(arr[0], arr[1], isCancelled);
   });
 }
 function ocrWithTextDetector(source){
   return loadImage(source).then(function(img){
-    var canvas = ocrCanvasFromImage(img, 'color');
+    var canvas = ocrBaseFromImage(img);
     return new Promise(function(res, rej){
       var td;
       try { td = new window.TextDetector(); } catch(e){ rej(e); return; }
@@ -1352,23 +1768,55 @@ function ocrWithTextDetector(source){
     return r;
   });
 }
+function ocrCandInfo(c){
+  return { value: c.value, conf: Math.round(c.bestConf || 0), votes: Math.round((c.votes || 0) * 100) / 100,
+           count: c.count || 0, strong: !!c.strong, passes: c.passes || [] };
+}
 function applyOcrResult(r){
   var gotFloor = false, gotPillar = false;
   if(r.floor && FLOORS[r.floor]){ draftFloor = r.floor; updateFloorChips(); gotFloor = true; }
   if(r.pillar && r.pillar.length <= 12){ $('#pillarInput').value = r.pillar; hideErr('#pillarErr'); gotPillar = true; }
+  // 신뢰도가 낮아 자동으로 채우지 않은 번호는 누를 수 있는 후보 버튼으로 보여 준다
+  var fc = gotFloor ? [] : (r.floorCandidates || []).filter(function(c){ return c && c.value && !c.strong && FLOORS[c.value]; });
+  var pc = gotPillar ? [] : (r.pillarCandidates || []).filter(function(c){ return c && c.value && !c.strong; });
+  var nCand = renderOcrCandidates(fc, pc);
+  ocrProgress = 0; ocrSetBusy(false);
   var parts = [];
   if(gotFloor) parts.push(r.floor);
   if(gotPillar) parts.push(r.pillar);
-  ocrProgress = 0; ocrSetBusy(false);
-  if(gotFloor || gotPillar){
-    var msg = '사진에서 ' + parts.join(' · ') + ' 번호를 읽었습니다';
-    setOcrHint(msg + (!(gotFloor && gotPillar) ? (gotFloor ? ' · 기둥 번호는 직접 입력해 주세요.' : ' · 층은 직접 골라 주세요.') : ''));
-    toast(msg);
+  var msg = '', tmsg = '';
+  if(gotFloor && gotPillar){
+    msg = '사진에서 ' + parts.join(' · ') + ' 번호를 읽었습니다';
+    tmsg = msg;
+  } else if(gotFloor || gotPillar){
+    var restHint = gotPillar
+      ? (nCand ? ' · 층은 아래 후보를 누르거나 직접 골라 주세요.' : ' · 층은 직접 골라 주세요.')
+      : (nCand ? ' · 기둥 번호는 아래 후보를 누르거나 직접 입력해 주세요.' : ' · 기둥 번호는 직접 입력해 주세요.');
+    msg = '사진에서 ' + parts.join(' · ') + ' 번호를 읽었습니다' + restHint;
+    tmsg = '사진에서 ' + parts.join(' · ') + ' 번호를 읽었습니다';
+  } else if(nCand){
+    msg = '사진에서 번호를 확실히 읽지 못했어요. 맞는 번호를 아래에서 눌러 주세요.';
+    tmsg = '사진이 저장됐습니다. 읽은 후보를 눌러 주세요';
   } else {
-    setOcrHint('사진에서 번호를 찾지 못했어요. 번호가 안 보이면 직접 입력해 주세요.');
-    toast('사진이 저장됐습니다. 번호가 안 보이면 직접 입력해 주세요');
+    msg = '사진에서 번호를 찾지 못했어요. 번호가 안 보이면 직접 입력해 주세요.';
+    tmsg = '사진이 저장됐습니다. 번호가 안 보이면 직접 입력해 주세요';
   }
-  window.__lastOcr = { floor: gotFloor ? r.floor : '', pillar: gotPillar ? r.pillar : '', parts: parts, engine: r.engine || '', raw: r.raw || '', at: Date.now() };
+  setOcrHint(msg);
+  toast(tmsg);
+  window.__lastOcr = {
+    floor: gotFloor ? r.floor : '', pillar: gotPillar ? r.pillar : '', parts: parts, engine: r.engine || '',
+    raw: r.raw || '', at: Date.now(),
+    strong: { floor: gotFloor, pillar: gotPillar },
+    candidates: { floor: fc.map(function(c){ return c.value; }), pillar: pc.map(function(c){ return c.value; }) },
+    floorCandidates: (r.floorCandidates || []).map(ocrCandInfo),
+    pillarCandidates: (r.pillarCandidates || []).map(ocrCandInfo),
+    passCount: r.passCount || 0, elapsedMs: r.elapsedMs || 0,
+    passes: (r.passes || []).map(function(p){
+      return { index: p.index, label: p.label, tone: p.tone, psm: p.psm, ms: p.ms,
+               floor: p.floor, floorConf: p.floorConf, pillar: p.pillar, pillarConf: p.pillarConf,
+               text: String(p.raw || '').replace(/\s+/g, ' ').trim().slice(0, 80) };
+    })
+  };
   return window.__lastOcr;
 }
 function runPhotoOcr(source){
@@ -1377,18 +1825,23 @@ function runPhotoOcr(source){
   var engine = ('TextDetector' in window) ? 'textdetector' : 'tesseract';
   ocrProgress = 0;
   ocrSetBusy(true);
+  clearOcrCandidates();
   setOcrHint('사진에서 층·기둥 번호를 읽는 중…');
+  var isCancelled = function(){ return seq !== ocrSeq; };
   var work;
   if(engine === 'textdetector'){
     work = ocrWithTextDetector(source).then(function(r){
       if(r.floor && r.pillar) return r;
       // TextDetector 가 일부만 읽었거나 비어 있으면 Tesseract 로 이어서 읽는다
-      return ocrWithTesseract(source).then(function(r2){
-        return { floor: r.floor || r2.floor, pillar: r.pillar || r2.pillar, raw: (r.raw ? r.raw + '\n' : '') + r2.raw, engine: 'textdetector+tesseract' };
+      return ocrWithTesseract(source, isCancelled).then(function(r2){
+        return { floor: r.floor || r2.floor, pillar: r.pillar || r2.pillar,
+                 floorCandidates: r2.floorCandidates || [], pillarCandidates: r2.pillarCandidates || [],
+                 raw: (r.raw ? r.raw + '\n' : '') + (r2.raw || ''), engine: 'textdetector+tesseract',
+                 passCount: r2.passCount || 0, elapsedMs: r2.elapsedMs || 0, passes: r2.passes || [] };
       }).catch(function(){ return r; });
-    }).catch(function(){ return ocrWithTesseract(source); });
+    }).catch(function(){ return ocrWithTesseract(source, isCancelled); });
   } else {
-    work = ocrWithTesseract(source);
+    work = ocrWithTesseract(source, isCancelled);
   }
   return work.then(function(r){
     if(seq !== ocrSeq) return null;
@@ -1402,7 +1855,6 @@ function runPhotoOcr(source){
     return { floor: '', pillar: '', raw: '', engine: engine, error: true };
   });
 }
-
 /* ── 저장(기록) ───────────────────────── */
 function onSaveRecord(e){
   if(e) e.preventDefault();
@@ -2064,8 +2516,16 @@ function bindEvents(){
 
   // 사진
   $('#photoInput').addEventListener('change', function(){ var f = this.files && this.files[0]; if(f) processPhotoFile(f); this.value = ''; });
-  $('#btnPhotoRemove').addEventListener('click', function(){ draftPhoto = null; draftOcrSrc = null; cancelOcr(); setPhotoUi(); setOcrHint(OCR_HINT_DEFAULT); toast('사진을 뺐어요.'); });
+  $('#btnPhotoRemove').addEventListener('click', function(){ draftPhoto = null; draftOcrSrc = null; cancelOcr(); clearOcrCandidates(); setPhotoUi(); setOcrHint(OCR_HINT_DEFAULT); toast('사진을 뺐어요.'); });
   $('#btnPhotoOcr').addEventListener('click', function(){ if(draftPhoto && !ocrBusy) runPhotoOcr(draftOcrSrc || draftPhoto); });
+  $('#ocrCands').addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('button[data-ocr-floor],button[data-ocr-pillar]') : null;
+    if(!b) return;
+    var f = b.getAttribute('data-ocr-floor'), p = b.getAttribute('data-ocr-pillar');
+    if(f && FLOORS[f]){ draftFloor = f; updateFloorChips(); b.parentNode.removeChild(b); toast((FLOORS[f] || f) + ' 층을 넣었어요.'); }
+    else if(p){ $('#pillarInput').value = p; hideErr('#pillarErr'); b.parentNode.removeChild(b); toast('기둥 번호 ' + p + ' 을(를) 넣었어요.'); }
+    if(!this.querySelector('button')) this.hidden = true;
+  });
   $('#btnPhotoView').addEventListener('click', function(){ if(draftPhoto) openPhoto(draftPhoto, watermarkText(fromLocalInput($('#entryInput').value) || Date.now(), draftFloor, $('#pillarInput').value.trim().toUpperCase())); });
   $('#wmInline').addEventListener('change', function(){ state.prefs.watermark = !!this.checked; persist(); });
   $('#photoPreview').addEventListener('click', function(){ if(draftPhoto) openPhoto(draftPhoto, watermarkText(fromLocalInput($('#entryInput').value) || Date.now(), draftFloor, $('#pillarInput').value.trim().toUpperCase())); });
