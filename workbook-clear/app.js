@@ -1188,6 +1188,16 @@
       wz.step = 2;
       renderWizard();
     });
+    $('wizard-body').addEventListener('change', function (e) {
+      var t = e.target;
+      if (!t || t.type !== 'radio' || !t.name) return;
+      if (t.name === 'wz-reads') wz.reads = t.value;
+      else if (t.name === 'wz-blank') wz.blank = t.value;
+      else if (t.name === 'wz-c1') wz.c1 = t.value;
+      else if (t.name === 'wz-c2') wz.c2 = t.value;
+      else if (t.name === 'wz-c3') wz.c3 = t.value;
+      else if (t.name === 'wz-c4') wz.c4 = t.value;
+    });
     $('wz2-back').addEventListener('click', function () { wz.step = 1; renderWizard(); });
     $('wz2-next').addEventListener('click', function () {
       wz.c1 = getRadio('wz-c1') || 'yes';
