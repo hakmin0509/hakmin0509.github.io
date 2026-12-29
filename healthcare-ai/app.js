@@ -673,6 +673,7 @@
       t.setAttribute('tabindex', on ? '0' : '-1');
     });
     $$('.tab-panel').forEach(function (p) { p.hidden = p.id !== 'panel-' + name; });
+    try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
     try {
       if (window.history && history.replaceState) {
         var url = name === 'today' ? location.pathname + location.search : '#' + name;
