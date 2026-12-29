@@ -343,7 +343,8 @@
       alertCount: 0, lastPhrase: '', lastAlertAt: 0, alertLabelUntil: 0, beepCount: 0,
       countdownSel: 0, countdownLeft: 0, countdownTimer: null,
       recording: false, rec: null, recTimer: null, recStartedAt: 0, exitRequested: false,
-      prevSwing: null, guide: true, orient: 'front', voice: false, audioCtx: null
+      prevSwing: null, guide: true, orient: 'front', voice: false, audioCtx: null,
+      renderScale: 1 // 풀스크린 라이브 캔버스 내부 렌더 배율(논리 좌표 W×H 유지)
     }
   };
 
@@ -824,10 +825,26 @@
     const c = el.stageCanvas;
     const L = state.live;
     const liveOn = !!(L && L.active && L.W && L.H);
+    const fullLive = liveOn && document.body.classList.contains('camera-fullscreen');
     const dims = liveOn ? { W: L.W, H: L.H } : (state.swing ? { W: state.swing.W, H: state.swing.H } : null);
     if (!dims) { c.style.display = 'none'; el.stageWrap.style.width = ''; return; }
     c.style.display = 'block';
     const W = dims.W, H = dims.H, ar = W / H;
+    if (fullLive) {
+      // 풀스크린 실시간 카메라: 뷰포트를 가득 채우는 cover 스케일(비율 유지, 남는 쪽은 잘라냄)
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const s = Math.max(vw / W, vh / H);
+      const dw = Math.max(2, Math.round(W * s)), dh = Math.max(2, Math.round(H * s));
+      L.renderScale = Math.min(2.5, Math.max(1, dw / W));
+      c.width = Math.max(2, Math.round(W * L.renderScale));
+      c.height = Math.max(2, Math.round(H * L.renderScale));
+      c.style.width = dw + 'px';
+      c.style.height = dh + 'px';
+      el.stageWrap.style.width = '';
+      drawLiveStage();
+      return;
+    }
+    L.renderScale = 1;
     // 부모 카드의 안쪽 폭 기준 (stage가 캔버스에 맞게 줄어도 재계산이 흔들리지 않도록)
     const parentW = el.stageWrap.parentElement ? el.stageWrap.parentElement.clientWidth - 18 : el.stageWrap.clientWidth;
     const availW = Math.max(120, Math.min(parentW, 560));
@@ -2313,9 +2330,12 @@
     const tw = ctx.measureText(text).width;
     const h = Math.round(fontPx * 1.75);
     const w = tw + Math.round(fontPx * 1.2);
+    const tr = ctx.getTransform ? ctx.getTransform() : null;
+    const scX = tr && tr.a ? tr.a : 1, scY = tr && tr.d ? tr.d : 1;
+    const lw = ctx.canvas.width / scX, lh = ctx.canvas.height / scY;
     let bx = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
-    bx = clamp(bx, 4, Math.max(4, ctx.canvas.width - w - 4));
-    const by = clamp(y, 4, Math.max(4, ctx.canvas.height - h - 4));
+    bx = clamp(bx, 4, Math.max(4, lw - w - 4));
+    const by = clamp(y, 4, Math.max(4, lh - h - 4));
     rrect(ctx, bx, by, w, h, h / 2); ctx.fillStyle = bg; ctx.fill();
     ctx.fillStyle = fg; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
     ctx.fillText(text, bx + fontPx * 0.6, by + h / 2 + 1);
@@ -2344,12 +2364,12 @@
     line(ctx, { x: W * 0.05, y: m.footY }, { x: W * 0.95, y: m.footY });
     ctx.setLineDash([]);
     canvasTag(ctx, '발 위치', W * 0.05, m.footY - fs * 1.8, 'rgba(8,20,13,.6)', 'rgba(255,255,255,.82)', fs, 'left');
-    // 방향 태그
-    canvasTag(ctx, (m.side ? '측면' : '정면') + ' 어드레스 가이드', W / 2, H * 0.025, 'rgba(8,20,13,.62)', '#A7F3D0', fs, 'center');
+    // 방향 태그 (풀스크린에서는 상단 HUD에 가리므로 생략 — 하단 칩이 정면/측면을 표시)
+    if (!m.hideOrientTag) canvasTag(ctx, (m.side ? '측면' : '정면') + ' 어드레스 가이드', W / 2, H * 0.025, 'rgba(8,20,13,.62)', '#A7F3D0', fs, 'center');
     ctx.restore();
   }
 
-  function drawAddressGuide(ctx, W, H, orient) {
+  function drawAddressGuide(ctx, W, H, orient, hideOrientTag) {
     const side = orient === 'side';
     const cx = W * 0.5, s = H;
     const fill = 'rgba(134, 239, 172, .14)';
@@ -2390,7 +2410,7 @@
       ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(1.6, s * 0.008); ctx.setLineDash([s * 0.03, s * 0.025]);
       line(ctx, grip, { x: cx + s * 0.06, y: s * 0.925 }); ctx.setLineDash([]);
       ctx.beginPath(); ctx.arc(cx + s * 0.06, s * 0.93, Math.max(3, s * 0.014), 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill();
-      drawGuideMarks(ctx, W, H, { eyeY: head.y, hip: { x: cx, y: s * 0.565 }, hipW: s * 0.19, hipH: s * 0.095, footY: s * 0.935, side: false });
+      drawGuideMarks(ctx, W, H, { eyeY: head.y, hip: { x: cx, y: s * 0.565 }, hipW: s * 0.19, hipH: s * 0.095, footY: s * 0.935, side: false, hideOrientTag: !!hideOrientTag });
     } else {
       const head = { x: cx + s * 0.17, y: s * 0.215 }, r = s * 0.056;
       const sh = { x: cx + s * 0.10, y: s * 0.335 };
@@ -2407,7 +2427,7 @@
       ctx.strokeStyle = stroke; ctx.lineWidth = Math.max(1.6, s * 0.008); ctx.setLineDash([s * 0.03, s * 0.025]);
       line(ctx, hand, { x: cx + s * 0.2, y: s * 0.925 }); ctx.setLineDash([]);
       ctx.beginPath(); ctx.arc(cx + s * 0.2, s * 0.93, Math.max(3, s * 0.014), 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill();
-      drawGuideMarks(ctx, W, H, { eyeY: head.y, hip: hp, hipW: s * 0.17, hipH: s * 0.095, footY: s * 0.935, side: true });
+      drawGuideMarks(ctx, W, H, { eyeY: head.y, hip: hp, hipW: s * 0.17, hipH: s * 0.095, footY: s * 0.935, side: true, hideOrientTag: !!hideOrientTag });
     }
     ctx.restore();
   }
@@ -2482,16 +2502,19 @@
     const L = state.live;
     if (!L.active || !L.W || !L.H) return;
     const c = el.stageCanvas;
-    if (c.width !== L.W || c.height !== L.H) { c.width = L.W; c.height = L.H; }
+    const S = L.renderScale || 1;
+    const bw = Math.max(2, Math.round(L.W * S)), bh = Math.max(2, Math.round(L.H * S));
+    if (c.width !== bw || c.height !== bh) { c.width = bw; c.height = bh; }
     const ctx = c.getContext('2d');
     ctx.save();
+    ctx.setTransform(S, 0, 0, S, 0, 0); // 논리 좌표(W×H)로 그대로 그리면 buffer가 S배로 렌더
     ctx.clearRect(0, 0, L.W, L.H);
     const v = L.videoEl;
     if (v && v.readyState >= 2 && v.videoWidth) {
       if (L.mirrored) { ctx.save(); ctx.translate(L.W, 0); ctx.scale(-1, 1); ctx.drawImage(v, 0, 0, L.W, L.H); ctx.restore(); }
       else ctx.drawImage(v, 0, 0, L.W, L.H);
     } else { ctx.fillStyle = '#0C1F15'; ctx.fillRect(0, 0, L.W, L.H); }
-    if (L.guide) drawAddressGuide(ctx, L.W, L.H, L.orient);
+    if (L.guide) drawAddressGuide(ctx, L.W, L.H, L.orient, document.body.classList.contains('camera-fullscreen'));
     if (L.pose && state.showSkeleton) drawSkeleton(ctx, L.pose);
     if (L.ref && state.showBaselines) drawLiveRef(ctx, L.ref, L.W, L.H, L.metrics);
     if (L.recording) drawLiveRecBadge(ctx, L.W, L.H);
@@ -2649,7 +2672,7 @@
     if (el.liveVoiceToggle) {
       el.liveVoiceToggle.classList.toggle('on', !!L.voice);
       el.liveVoiceToggle.setAttribute('aria-pressed', String(!!L.voice));
-      el.liveVoiceToggle.textContent = L.voice ? '🔊 음성 코칭 ON' : '🔊 음성 코칭';
+      el.liveVoiceToggle.textContent = L.voice ? '🔊 음성 ON' : '🔊 음성';
     }
     if (el.btnLiveRef) {
       el.btnLiveRef.textContent = L.ref ? '기준점 다시 고정' : '기준점 고정';
@@ -2684,6 +2707,7 @@
     seeking = false; pendingSeekFrame = null;
     L.active = true;
     document.body.classList.add('live-mode');
+    document.body.classList.add('camera-fullscreen'); // 카메라 화면 우선 풀스크린 오버레이 모드
     L.pose = null; L.poseAt = 0; L.holdPose = false; L.poseSource = null; L.ref = null; L.metrics = null; lastHudKey = '';
     L.recording = false; L.rec = null; L.exitRequested = false; L.alertLabelUntil = 0;
     L.guide = state.settings.liveGuide !== false;
@@ -2849,12 +2873,15 @@
     L.rec = null; L.recording = false; L.exitRequested = false;
     stopLiveStream();
     L.active = false; L.starting = false; L.pose = null; L.holdPose = false; L.ref = null; L.metrics = null; L.lastVideoTime = -1;
+    L.renderScale = 1;
     document.body.classList.remove('live-mode');
+    document.body.classList.remove('camera-fullscreen');
     el.liveCard.hidden = true;
     el.liveCountdown.hidden = true;
     el.liveMsg.hidden = true;
     el.liveAlert.hidden = true;
     el.stageCanvas.style.display = 'none';
+    el.stageCanvas.style.width = ''; el.stageCanvas.style.height = '';
     el.stageWrap.style.width = '';
     el.badgeMode.hidden = true; el.badgePhase.hidden = true;
     setLiveStatus('');
@@ -3298,7 +3325,9 @@
     el.shareDownload.addEventListener('click', downloadShareCard);
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && state.share.open) closeShareSheet();
+      if (e.key !== 'Escape') return;
+      if (state.share.open) { closeShareSheet(); return; }
+      if (liveSessionOpen()) exitLiveCamera();
     });
 
     // 리사이즈
