@@ -1,10 +1,11 @@
-/* 전통 윷놀이 한판 · YutNori — app.js v1
+/* 전통 윷놀이 한판 · YutNori — app.js v2
    정통 29칸 윷판 · 도·개·걸·윷·모·백도 · 잡기·업기·지름길 · 1인 AI 대전 · 2~4인 로컬 대전
+   v2: 첫 화면 즉시 플레이 · 큰 이동 버튼 바 · 윷판 말풍선·점선 원 전체 클릭 가능
    외부 라이브러리·CDN 없이 브라우저에서만 동작합니다. */
 (function () {
   'use strict';
 
-  var VERSION = '1.0';
+  var VERSION = '2.0';
   var STORE_RECORD = 'yutnori-record-v1';
   var STORE_SETTINGS = 'yutnori-settings-v1';
   var STORE_MUTED = 'yutnori-muted';
@@ -88,7 +89,7 @@
   var record = loadRecord();
   var muted = false;
   try { muted = localStorage.getItem(STORE_MUTED) === '1'; } catch (e) {}
-  var ui = { fast: false, rollSeq: 0, throwSeq: 0 };
+  var ui = { fast: false, rollSeq: 0, throwSeq: 0, lastOpts: [] };
   var forcedRoll = null;
   var aiTimer = null;
   var winTimer = null;
@@ -103,6 +104,7 @@
   var turnBadge, turnBadgeText, bonusBadge;
   var rollName, rollDetail, throwHint;
   var chipsEl, resultsEmpty, resultsHint;
+  var actionBar;
   var playersEl, moveLogEl, logEmpty, srStatus;
 
   /* ── 유틸 ───────────────────────────────── */
@@ -340,7 +342,7 @@
     if (pl.isAI) {
       state.phase = 'ai';
       renderAll();
-      scheduleAI(ui.fast ? 25 : 700);
+      scheduleAI(ui.fast ? 25 : 520);
     } else {
       state.phase = 'idle';
       renderAll();
@@ -676,7 +678,7 @@
     if (!isAiTurn()) return;
     state.phase = 'ai';
     renderAll();
-    aiTimer = setTimeout(aiStep, delay == null ? (ui.fast ? 25 : 620) : delay);
+    aiTimer = setTimeout(aiStep, delay == null ? (ui.fast ? 25 : 480) : delay);
   }
   function aiStep() {
     aiTimer = null;
@@ -863,58 +865,72 @@
     return g;
   }
 
-  function renderBoardHighlights() {
+  function renderBoardHighlights(opts) {
     layerDest.textContent = '';
-    var opts = currentHighlightOptions();
+    opts = opts || [];
     if (!opts.length) return;
     var res = selectedResult();
-    var hasDock = opts.some(function (o) { return o.kind === 'start'; });
+    var resultLabel = res ? OUTCOMES[res.key].label : '';
+    var hasDock = false, dockOpt = -1, di;
+    for (di = 0; di < opts.length; di++) if (opts[di].kind === 'start') { hasDock = true; dockOpt = di; break; }
     var seen = {};
-    opts.forEach(function (opt) {
+    opts.forEach(function (opt, oi) {
       var key = String(opt.dest);
-      if (seen[key]) return;
-      seen[key] = true;
+      if (seen[key] !== undefined) return;
+      seen[key] = oi;
+      var moveText = optionMoveText(opt);
       if (opt.dest === 'FINISH' || opt.dest === 'WAIT') {
         var p0 = NODE_POS[0];
-        var mg = svgEl('g', { class: 'dest-marker', 'data-dest': opt.dest });
+        var isFinish = opt.dest === 'FINISH';
+        var mg = svgEl('g', {
+          class: 'dest-marker dest-marker--end', 'data-dest': opt.dest, 'data-opt': oi,
+          tabindex: 0, role: 'button', 'aria-label': moveText
+        });
+        mg.appendChild(svgEl('circle', { cx: p0.x, cy: p0.y, r: 38, class: 'dest-hit' }));
         mg.appendChild(svgEl('circle', { cx: p0.x, cy: p0.y, r: 36, class: 'dest-ring dest-ring--finish' }));
-        mg.appendChild(pillFor(hasDock && opt.dest === 'FINISH' ? 152 : 112, p0.y - 34, opt.dest === 'FINISH' ? '완주!' : '출발 전으로'));
+        mg.appendChild(pillFor(hasDock && isFinish ? 152 : 112, p0.y - 34, isFinish ? '완주!' : '출발 전으로'));
         layerDest.appendChild(mg);
         return;
       }
       var pos = NODE_POS[opt.dest];
       var rr = ringRadiusFor(opt.dest);
-      var g = svgEl('g', { class: 'dest-marker', 'data-dest': opt.dest });
+      var g = svgEl('g', {
+        class: 'dest-marker', 'data-dest': opt.dest, 'data-opt': oi,
+        tabindex: 0, role: 'button', 'aria-label': (resultLabel ? resultLabel + ' — ' : '') + moveText
+      });
+      g.appendChild(svgEl('circle', { cx: pos.x, cy: pos.y, r: Math.max(rr + 13, 32), class: 'dest-hit' }));
       g.appendChild(svgEl('circle', { cx: pos.x, cy: pos.y, r: rr, class: 'dest-ring' }));
-      var label = res ? OUTCOMES[res.key].label : '';
       var pillY = pos.y - rr - 30;
       var pillX = pos.x;
       if (pillY - 22 < 26) pillY = pos.y + rr + 32;   // 윷판 위쪽 가장자리면 아래로
       if (opt.dest === 15) pillY = pos.y + rr + 32;      // 찌모는 아래로
       if (opt.dest === 5) pillX = pos.x - 8;
-      g.appendChild(pillFor(pillX, pillY, label));
+      g.appendChild(pillFor(pillX, pillY, resultLabel));
       layerDest.appendChild(g);
     });
-    // 새 말 출발(대기 말) 안내 + 누를 수 있는 출발 자리
+    // 새 말 출발(대기 말) 안내 + 누를 수 있는 출발 자리 — 점선 원·말풍선 어디를 눌러도 출발
     if (hasDock) {
       var s0 = NODE_POS[0];
-      layerDest.appendChild(svgEl('circle', { cx: s0.x, cy: s0.y, r: 40, class: 'dock-ring' }));
+      var dg = svgEl('g', { class: 'dock-click', 'data-opt': dockOpt, tabindex: 0, role: 'button', 'aria-label': optionMoveText(opts[dockOpt]) });
+      dg.appendChild(svgEl('circle', { cx: s0.x, cy: s0.y, r: 40, class: 'dock-ring' }));
+      dg.appendChild(svgEl('circle', { cx: s0.x, cy: s0.y, r: 38, class: 'dest-hit' }));
       var lg = svgEl('g', { class: 'dock-label' });
       lg.appendChild(svgEl('rect', { x: 18, y: 468, width: 104, height: 26, rx: 9, class: 'dock-label-bg' }));
       var t = svgEl('text', { x: 70, y: 486.5, class: 'dock-label-text', 'text-anchor': 'middle' });
       t.textContent = '새 말 출발';
       lg.appendChild(t);
-      layerDest.appendChild(lg);
-      layerDest.appendChild(svgEl('circle', { cx: s0.x, cy: s0.y, r: 42, class: 'start-hit', tabindex: 0, role: 'button', 'aria-label': '대기 중인 새 말 출발시키기' }));
+      dg.appendChild(lg);
+      layerDest.appendChild(dg);
+      layerDest.appendChild(svgEl('circle', { cx: s0.x, cy: s0.y, r: 42, class: 'start-hit', tabindex: 0, role: 'button', 'aria-label': '대기 중인 새 말 출발시키기', 'data-opt': dockOpt }));
     }
   }
 
-  function renderPieces() {
+  function renderPieces(opts) {
     layerPieces.textContent = '';
     if (!state) return;
-    var opts = currentHighlightOptions();
-    var movableNodes = {};
-    opts.forEach(function (o) { if (o.kind === 'stack' && o.owner === state.current) movableNodes[o.fromNode] = true; });
+    opts = opts || [];
+    var movableOpt = {};
+    opts.forEach(function (o, oi) { if (o.kind === 'stack' && o.owner === state.current) movableOpt[o.fromNode] = oi; });
 
     var byNode = {}; // node -> { owner -> [pieces] }
     var i, j, pl, p, n;
@@ -938,16 +954,18 @@
         var pl = state.players[owner];
         var n2 = pieces.length;
         var offs = (CLUSTER_OFFSETS[n2] || CLUSTER_OFFSETS[4]).slice(0, n2);
-        var movable = !!movableNodes[node] && owner === state.current && state.phase === 'select';
+        var optIdx = movableOpt[node];
+        var movable = optIdx !== undefined && owner === state.current && state.phase === 'select';
         var g = svgEl('g', {
           class: 'piece-cluster' + (movable ? ' movable' : '') + (state.lastMoved && state.lastMoved.pieceIds.indexOf(pieces[0].id) >= 0 ? ' pop' : ''),
           'data-node': node, 'data-owner': owner, 'data-count': n2,
           'data-piece-ids': pieces.map(function (x) { return x.id; }).join(',')
         });
         if (movable) {
+          g.setAttribute('data-opt', optIdx);
           g.setAttribute('tabindex', '0');
           g.setAttribute('role', 'button');
-          g.setAttribute('aria-label', pl.name + ' 말 ' + n2 + '개 (' + destName(node) + '), 누르면 이동');
+          g.setAttribute('aria-label', pl.name + ' 말 ' + n2 + '개 (' + destShort(node) + '), ' + optionMoveText(opts[optIdx]));
         } else {
           g.setAttribute('aria-hidden', 'true');
         }
@@ -975,11 +993,14 @@
 
   /* ── 화면 갱신 ──────────────────────────── */
   function renderAll() {
+    var opts = currentHighlightOptions();
+    ui.lastOpts = opts;
     renderTurnBadge();
-    renderBoardHighlights();
-    renderPieces();
+    renderBoardHighlights(opts);
+    renderPieces(opts);
     renderSticks();
     renderRollLine();
+    renderActionBar(opts);
     renderThrowButton();
     renderChips();
     renderPlayers();
@@ -1068,8 +1089,8 @@
     var hint;
     if (state.phase === 'rolling') hint = '윷가락이 떨어지기를 기다리는 중…';
     else if (pl.isAI) hint = state.credits > 0 ? 'AI가 보너스 던지기를 이어갑니다…' : 'AI가 생각하는 중…';
-    else if (state.pending.length > 0 && state.credits > 0) hint = '결과를 쓰거나, 한 번 더 던질 수 있습니다.';
-    else if (state.pending.length > 0) hint = '남은 결과를 고르고 움직일 말을 누르세요.';
+    else if (state.pending.length > 0 && state.credits > 0) hint = '아래 버튼으로 이동하거나, 한 번 더 던질 수 있습니다.';
+    else if (state.pending.length > 0) hint = '아래 큰 버튼을 누르거나 윷판의 말·도착 칸을 누르세요.';
     else if (state.credits > 0) hint = '보너스! 윷·모 또는 잡기로 한 번 더 던지세요.';
     else hint = '윷을 던져 결과만큼 말을 옮기세요.';
     throwHint.textContent = hint;
@@ -1080,12 +1101,12 @@
     if (!state || state.pending.length === 0) {
       chipsEl.hidden = true;
       resultsEmpty.hidden = false;
-      resultsHint.textContent = state && state.credits > 0 ? '한 번 더 던질 수 있습니다' : '결과를 고르고 움직일 말을 누르세요';
+      resultsHint.textContent = state && state.credits > 0 ? '한 번 더 던질 수 있습니다' : '윷을 던지면 결과가 여기에 쌓입니다';
       return;
     }
     chipsEl.hidden = false;
     resultsEmpty.hidden = true;
-    resultsHint.textContent = state.credits > 0 ? '결과를 쓰거나 한 번 더 던지세요' : '결과를 고르고 움직일 말을 누르세요';
+    resultsHint.textContent = state.credits > 0 ? '결과를 쓰거나 한 번 더 던지세요' : '결과를 고르고 아래 버튼으로 이동';
     var selected = selectedResult();
     state.pending.forEach(function (res) {
       var out = OUTCOMES[res.key];
@@ -1110,6 +1131,85 @@
       }
       b.setAttribute('aria-label', out.label + ' ' + st.textContent + (res.extra ? ', 한 번 더' : '') + ' 결과 선택');
       chipsEl.appendChild(b);
+    });
+  }
+
+  /* ── 큰 이동 버튼 바 (v2) ─────────────────── */
+  function destShort(node) {
+    if (node === 5) return '5번 모서리';
+    if (node === 10) return '10번 모서리';
+    if (node === 15) return '15번 모서리';
+    if (node === 28) return '중앙 방';
+    if (node <= 19) return node + '번 칸';
+    if (node === 20 || node === 21) return '5번 지름길';
+    if (node === 22 || node === 23) return '15번 쪽 지름길';
+    if (node === 24 || node === 25) return '10번 지름길';
+    return '도착 쪽 지름길';
+  }
+
+  function optionDestText(opt) {
+    if (opt.dest === 'FINISH') return '완주!';
+    if (opt.dest === 'WAIT') return '출발 전으로';
+    return destShort(opt.dest);
+  }
+
+  function optionMoveText(opt) {
+    var arrow = opt.isBack && opt.dest !== 'WAIT' ? ' ← ' : ' → ';
+    if (opt.kind === 'start') return '새 말 출발' + arrow + optionDestText(opt);
+    var who = (opt.owner + 1) + '번 말' + (opt.count > 1 ? ' ' + opt.count + '개' : '');
+    return who + ' (' + destShort(opt.fromNode) + ')' + arrow + optionDestText(opt);
+  }
+
+  function renderActionBar(opts) {
+    if (!actionBar) return;
+    actionBar.textContent = '';
+    opts = opts || [];
+    if (!opts.length || !state) { actionBar.hidden = true; return; }
+    var pl = state.players[state.current];
+    actionBar.hidden = false;
+    var head = document.createElement('p');
+    head.className = 'action-head';
+    head.textContent = opts.length > 1 ? '눌러서 바로 이동 — 움직일 말을 고르세요' : '눌러서 바로 이동';
+    actionBar.appendChild(head);
+
+    opts.forEach(function (opt, oi) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'move-btn' + (opt.kind === 'start' ? ' move-btn--start' : '') + (opt.captured.length ? ' move-btn--capture' : '') + (opt.dest === 'FINISH' ? ' move-btn--finish' : '');
+      b.dataset.opt = String(oi);
+      b.style.setProperty('--pc', pl.color);
+
+      var dot = document.createElement('span');
+      dot.className = 'm-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      b.appendChild(dot);
+
+      var txt = document.createElement('span');
+      txt.className = 'm-text';
+      txt.textContent = optionMoveText(opt);
+      b.appendChild(txt);
+
+      var badges = [];
+      if (opt.captured.length) badges.push('잡기!');
+      if (opt.mergedOwn > 0) badges.push('업기');
+      if (opt.dest === 'FINISH') badges.push('완주');
+      if (badges.length) {
+        var bwrap = document.createElement('span');
+        bwrap.className = 'm-badges';
+        badges.forEach(function (t) {
+          var bd = document.createElement('span');
+          bd.className = 'm-badge' + (t === '잡기!' ? ' m-badge--cap' : '');
+          bd.textContent = t;
+          bwrap.appendChild(bd);
+        });
+        b.appendChild(bwrap);
+      }
+
+      var aria = optionMoveText(opt);
+      if (opt.captured.length) aria += ', 상대 말 ' + opt.captured.length + '개 잡기';
+      if (opt.mergedOwn > 0) aria += ', 같은 편 말과 업기';
+      b.setAttribute('aria-label', aria);
+      actionBar.appendChild(b);
     });
   }
 
@@ -1296,44 +1396,32 @@
   }
 
   /* ── 입력 처리 ──────────────────────────── */
-  function handleClusterClick(cluster) {
-    if (!isHumanSelect()) return;
-    var owner = +cluster.dataset.owner;
-    var node = +cluster.dataset.node;
-    if (owner !== state.current) return;
-    var res = selectedResult();
-    if (!res) return;
-    var opts = buildOptions(owner, res);
-    for (var i = 0; i < opts.length; i++) {
-      if (opts[i].kind === 'stack' && opts[i].fromNode === node) { applyOption(opts[i]); return; }
-    }
+  function optionFromEl(el) {
+    if (!el || !el.getAttribute) return null;
+    var idx = el.getAttribute('data-opt');
+    if (idx === null || idx === '') return null;
+    return (ui.lastOpts || [])[+idx] || null;
   }
-  function handleStartClick() {
+  function applyFromTarget(t) {
     if (!isHumanSelect()) return;
-    var res = selectedResult();
-    if (!res) return;
-    var opts = buildOptions(state.current, res);
-    for (var i = 0; i < opts.length; i++) {
-      if (opts[i].kind === 'start') { applyOption(opts[i]); return; }
-    }
+    if (!t || !t.closest) return;
+    var el = t.closest('[data-opt]');
+    if (!el) return;
+    var opt = optionFromEl(el);
+    if (opt) applyOption(opt);
   }
   function wireBoard() {
     board.addEventListener('click', function (e) {
-      var t = e.target;
-      if (!t || !t.closest) return;
-      if (t.closest('.start-hit')) { handleStartClick(); return; }
-      var cluster = t.closest('.piece-cluster.movable');
-      if (cluster) handleClusterClick(cluster);
+      applyFromTarget(e.target);
     });
     board.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' && e.key !== ' ') return;
       var t = e.target;
       if (!t || !t.closest) return;
-      var hit = t.closest('.piece-cluster.movable, .start-hit');
+      var hit = t.closest('.piece-cluster.movable, .start-hit, .dest-marker, .dock-click');
       if (!hit) return;
       e.preventDefault();
-      if (hit.classList.contains('start-hit')) handleStartClick();
-      else handleClusterClick(hit);
+      applyFromTarget(hit);
     });
   }
 
@@ -1358,6 +1446,14 @@
       state.selectedResultId = b.dataset.resultId;
       renderAll();
     });
+
+    if (actionBar) {
+      actionBar.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('.move-btn') : null;
+        if (!b) return;
+        applyFromTarget(b);
+      });
+    }
 
     btnSound.addEventListener('click', function () {
       muted = !muted;
@@ -1516,6 +1612,7 @@
     rollDetail = $('roll-detail');
     throwHint = $('throw-hint');
     chipsEl = $('result-chips');
+    actionBar = $('action-bar');
     resultsEmpty = $('results-empty');
     resultsHint = $('results-hint');
     playersEl = $('players-list');
@@ -1527,7 +1624,8 @@
     updateSoundBtn();
     wireEvents();
     renderAll();
-    openSetup(false);
+    // v2: 첫 화면에서 모달 없이 바로 기본 설정으로 시작 (설정 변경은 상단 '새 게임' 버튼)
+    newGame(loadSettings());
 
     if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
       window.addEventListener('load', function () {
