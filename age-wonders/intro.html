@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213d">
+<meta name="color-scheme" content="light">
+<meta name="description" content="고대 7대 불가사의 도시를 이끄는 3~7인 카드 드래프팅 보드게임. 카드 80종, 불가사의 7종×A/B 14보드, 3개 시대×6턴 동시 드래프팅, 자원 7종·이웃 교역·무료 연쇄·군사 충돌·길드 10종, AI 3단계(쉬움·보통·전략). 자동 저장, PWA 오프라인.">
+<title>에이지 원더스 소개 — 고대 문명 카드 드래프팅 보드게임 (3~7인, AI 3단계)</title>
+<style>
+:root{
+  --sans: Pretendard, "Pretendard Variable", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --accent: #2B59C3; --accent-dark: #1E3F91; --accent-tint: #E4ECFB; --on-accent: #ffffff;
+  --bg: #F3F5FA; --card: #ffffff; --alt: rgba(15,23,42,.035); --ink: #141C2E; --ink2: #45516B; --muted: #667289; --line: rgba(20,28,46,.12);
+  --hero-a: #E6ECF8; --hero-b: #F3F5FA; --top-bg: rgba(247,249,253,.94);
+  --shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 24px -16px rgba(16,24,40,.18);
+  --shadow-lg: 0 30px 60px -28px rgba(16,24,40,.38);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.6;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:12px;top:12px;z-index:100;background:var(--card);color:var(--ink);padding:8px 12px;border-radius:8px;box-shadow:var(--shadow)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 20px}
+
+/* 상단바 */
+.top{position:sticky;top:0;z-index:50;background:var(--top-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1080px;margin:0 auto;padding:0 20px;height:62px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);min-width:0}
+.brand-icon{width:36px;height:36px;border-radius:10px;flex:none}
+.brand-emoji{width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--on-accent);display:inline-flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.brand-text{display:flex;flex-direction:column;line-height:1.22;min-width:0}
+.brand-text b{font-size:15px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-text span{font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-cta{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 15px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-size:13.5px;font-weight:800;text-decoration:none;white-space:nowrap;flex:none}
+.top-cta:hover{background:var(--accent-dark);color:var(--on-accent)}
+@media(max-width:420px){.brand-text span{display:none}}
+
+/* 히어로 */
+.hero{padding:46px 0 58px;background:linear-gradient(180deg,var(--hero-a) 0%,var(--hero-b) 100%);border-bottom:1px solid var(--line)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:36px;align-items:center}
+.eyebrow{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:.06em;color:var(--accent);background:var(--accent-tint);padding:5px 11px;border-radius:999px;margin-bottom:14px}
+h1{margin:0;font-size:clamp(30px,4.3vw,50px);font-weight:800;letter-spacing:-.036em;line-height:1.16;text-wrap:balance}
+h1 em{font-style:normal;color:var(--accent)}
+.lead{margin:16px 0 0;max-width:56ch;font-size:clamp(15.5px,1.55vw,18px);line-height:1.68;color:var(--ink2);text-wrap:pretty}
+.cta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 20px;border-radius:12px;font-size:15.5px;font-weight:800;letter-spacing:-.01em;text-decoration:none;border:1px solid transparent;transition:background .15s ease,border-color .15s ease,transform .15s ease}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);color:var(--on-accent);box-shadow:0 12px 24px -14px var(--accent)}
+.btn.primary:hover{background:var(--accent-dark)}
+.btn.ghost{background:var(--card);border-color:var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--accent)}
+.facts{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:20px 0 0}
+.facts li{font-size:12.5px;font-weight:700;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.shot{margin:0}
+.shot:nth-child(2){margin-top:26px}
+.shot img{width:100%;border-radius:20px;border:1px solid var(--line);box-shadow:var(--shadow-lg);background:var(--card)}
+.shot figcaption{margin-top:8px;font-size:11.5px;font-weight:700;color:var(--muted);text-align:center;line-height:1.45}
+@media(max-width:780px){
+  .hero{padding:32px 0 38px}
+  .hero-grid{grid-template-columns:1fr;gap:26px}
+  h1{font-size:clamp(28px,8vw,40px)}
+  .shot:nth-child(2){margin-top:0}
+  .shots{gap:10px}
+}
+
+/* 섹션 */
+.sec{padding:54px 0;border-bottom:1px solid var(--line)}
+.sec.alt{background:var(--alt)}
+.sec h2{margin:0;font-size:clamp(23px,3vw,34px);font-weight:800;letter-spacing:-.03em;line-height:1.22;text-wrap:balance}
+.sec .sub{margin:12px 0 0;max-width:64ch;font-size:16px;line-height:1.68;color:var(--ink2)}
+.sec .eyebrow{margin-bottom:10px}
+@media(max-width:640px){.sec{padding:38px 0}}
+
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px 18px;box-shadow:var(--shadow)}
+.step .n{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:14px;margin-bottom:12px}
+.step h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.38}
+.step p{margin:8px 0 0;font-size:14.5px;line-height:1.68;color:var(--ink2)}
+@media(max-width:860px){.steps{grid-template-columns:1fr}}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 17px 16px;box-shadow:var(--shadow)}
+.card .ico{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--accent-tint);font-size:18px;margin-bottom:10px}
+.card h3{margin:0;font-size:16px;font-weight:800;letter-spacing:-.015em;line-height:1.42}
+.card p{margin:6px 0 0;font-size:14px;line-height:1.68;color:var(--ink2)}
+
+.tbl-wrap{margin-top:26px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow);overflow:hidden}
+table.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.tbl th{text-align:left;font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.02em;padding:12px 16px;background:var(--alt);border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.62;color:var(--ink2)}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl td b{color:var(--ink);font-weight:800}
+@media(max-width:720px){
+  .tbl thead{display:none}
+  .tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
+  .tbl tr{border-bottom:1px solid var(--line);padding:8px 0}
+  .tbl tr:last-child{border-bottom:0}
+  .tbl td{border:0;padding:5px 16px}
+  .tbl td::before{content:attr(data-label);display:block;font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.02em;margin-bottom:2px}
+  .tbl td:first-child{padding-top:8px}
+}
+
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:26px}
+.duo .card h3{font-size:17px}
+.duo ul{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.72;color:var(--ink2)}
+.duo li{margin-bottom:4px}
+.duo li::marker{color:var(--accent)}
+@media(max-width:760px){.duo{grid-template-columns:1fr}}
+
+.checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}
+.check{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px 14px;box-shadow:var(--shadow)}
+.check b{display:block;font-size:15px;font-weight:800;letter-spacing:-.01em}
+.check b span{color:var(--accent)}
+.check p{margin:5px 0 0;font-size:12.5px;line-height:1.55;color:var(--muted)}
+@media(max-width:860px){.checks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.checks{grid-template-columns:1fr}}
+
+.note{margin-top:24px;padding:16px 18px;border-radius:14px;background:var(--accent-tint);border:1px solid var(--line);font-size:14.5px;line-height:1.72;color:var(--ink2)}
+.note b{color:var(--ink)}
+.note a{color:var(--accent-dark);font-weight:800;text-decoration:none;border-bottom:1px solid currentColor}
+.note.warn{background:var(--card);border-left:3px solid var(--accent)}
+
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:26px;align-items:start}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:800;letter-spacing:-.01em;line-height:1.48}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--accent);font-weight:800;font-size:18px;line-height:1.2;flex:none}
+.faq details[open] summary::after{content:"−"}
+.faq p{margin:9px 0 0;font-size:14px;line-height:1.72;color:var(--ink2)}
+@media(max-width:760px){.faq{grid-template-columns:1fr}}
+
+.end{padding:58px 0 62px;text-align:center}
+.end h2{margin:0;font-size:clamp(25px,3.5vw,38px);font-weight:800;letter-spacing:-.034em;line-height:1.22;text-wrap:balance}
+.end p{margin:12px auto 0;max-width:52ch;font-size:16px;line-height:1.66;color:var(--ink2)}
+.end .cta-row{justify-content:center}
+.foot{border-top:1px solid var(--line);padding:20px 20px 34px;text-align:center;font-size:12.5px;line-height:1.8;color:var(--muted)}
+.foot a{color:var(--ink2);font-weight:700;text-decoration:none;border-bottom:1px solid var(--line)}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="./" aria-label="에이지 원더스 홈">
+      <img class="brand-icon" src="./icons/icon-192.png" width="36" height="36" alt="">
+      <span class="brand-text"><b>에이지 원더스</b><span>고대 문명 카드 드래프팅 보드게임</span></span>
+    </a>
+    <a class="top-cta" href="./">앱 열기 →</a>
+  </div>
+</header>
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">고대 문명 카드 드래프팅 · 3~7인</span>
+        <h1>카드를 동시에 고르고, 교역하고, <em>7대 불가사의</em>를 세우세요</h1>
+        <p class="lead">3개 시대를 지나며 카드 80종을 동시에 드래프트하는 고대 문명 보드게임입니다. 자원 7종을 모아 건물을 짓고, 이웃과 교역하고, 7대 불가사의를 3단계까지 올리며, 3시대의 군사 충돌과 최종 점수로 승부합니다. 나 1명 + AI를 3~7인으로, 난이도 3단계로 즐깁니다.</p>
+        <div class="cta-row">
+          <a class="btn primary" href="./">앱 바로 열기 →</a>
+          <a class="btn ghost" href="#how">3단계 사용법 보기</a>
+        </div>
+        <ul class="facts"><li>3~7인 AI 대전</li><li>3개 시대 × 6턴</li><li>카드 80종</li><li>불가사의 14보드</li><li>자동 저장 · PWA 오프라인</li></ul>
+      </div>
+      <div class="shots" aria-label="앱 화면 미리보기"><figure class="shot"><img src="./assets/intro-1.jpg" width="390" height="844" alt="에이지 원더스 설정 화면. 플레이 인원, AI 난이도, 내 불가사의 선택 카드가 보인다."><figcaption>설정 — 인원·AI 난이도·내 불가사의</figcaption></figure><figure class="shot"><img src="./assets/intro-2.jpg" width="390" height="844" alt="에이지 원더스 시대 I 화면. 내 불가사의와 손패 카드 7장, 상단 이웃 요약이 보인다." loading="lazy"><figcaption>시대 I 진행 — 손패 7장과 카드 고르기</figcaption></figure></div>
+    </div>
+  </section>
+  <section class="sec" id="how"><div class="wrap"><span class="eyebrow">3단계 사용법</span><h2>설정 → 매 턴 카드 1장 선택 → 시대 말 충돌과 최종 점수</h2><p class="sub">모든 플레이어가 동시에 카드를 고르고, 남은 손패를 이웃에게 넘깁니다.</p><div class="steps"><div class="step"><span class="n">1</span><h3>인원·AI 난이도·내 불가사의 고르기</h3><p>3~7인(나 1명 + AI)과 AI 난이도(쉬움·보통·전략)를 고르고, 7종×A/B면 = 14개 보드 중 내 불가사의를 선택합니다(가로로 넘겨 고르기).</p></div><div class="step"><span class="n">2</span><h3>매 턴 카드 1장을 골라 세 가지 행동 중 하나</h3><p>모든 플레이어가 동시에 손패에서 카드 1장을 고릅니다. <b>건설</b>(비용을 내고 내 도시에, 비어 있으면 무료) · <b>불가사의 단계</b>(카드 1장을 뒷면으로 써서 1→2→3단계) · <b>폐기</b>(버리고 국고에서 +3코인). 남은 손패는 시대 I 왼쪽 → II 오른쪽 → III 왼쪽으로 넘깁니다.</p></div><div class="step"><span class="n">3</span><h3>시대가 끝나면 군사 충돌, 마지막엔 최종 점수</h3><p>각 시대가 끝나면 양옆 이웃과 방패 수를 비교합니다(승리 시대 I +1 / II +3 / III +5, 패배 −1, 무승부 0). 최종 점수 = 군사 + 국고(코인 3개당 1점) + 불가사의 + 시민 + 과학 + 상업 + 길드. 동점이면 코인이 많은 쪽이 우승!</p></div></div><div class="grid"><article class="card"><span class="ico" aria-hidden="true">🃏</span><h3>카드 80종 · 3개 시대</h3><p>갈색 기본 자원, 회색 가공 자원, 파란 시민(승점), 노란 상업(코인·할인·선택 자원·종료 승점), 빨간 군사(방패), 초록 과학(나침반·석판·톱니), 보라 길드.</p></article><article class="card"><span class="ico" aria-hidden="true">🏛️</span><h3>7대 불가사의 × A/B면 14보드</h3><p>알렉산드리아 등대, 바빌론 공중정원 등 7종. A/B면마다 시작 자원과 3단계 비용·효과가 다릅니다.</p></article><article class="card"><span class="ico" aria-hidden="true">🔄</span><h3>이웃 교역 자동 계산</h3><p>기본 자원 4종(목재·석재·광석·벽돌), 가공 자원 3종(유리·양피지·직물). 부족한 자원 1개당 왼쪽 또는 오른쪽 이웃에게 2코인으로 삽니다. 교역 할인 카드가 있으면 1코인. 엔진이 가장 싼 조합을 자동 계산합니다.</p></article><article class="card"><span class="ico" aria-hidden="true">⛓</span><h3>무료 연쇄 건설</h3><p>1·2시대 카드의 연결 표시가 있는 상위 건물은 자원 없이 무료로 건설합니다. 같은 이름의 건물은 한 도시에 1장만.</p></article><article class="card"><span class="ico" aria-hidden="true">⚔️</span><h3>군사 충돌</h3><p>시대 I +1 / II +3 / III +5점. 양옆 이웃과 방패 수를 비교합니다.</p></article><article class="card"><span class="ico" aria-hidden="true">🤖</span><h3>AI 3단계</h3><p>쉬움·보통·전략. 쉬움은 실수도 합니다. 자동 저장과 PWA 오프라인을 지원합니다.</p></article></div></div></section><section class="sec alt"><div class="wrap"><span class="eyebrow">카드 색과 역할</span><h2>7가지 색이 각각 다른 점수와 자원을 만듭니다</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th>색</th><th>이름</th><th>하는 일</th></tr></thead><tbody><tr><td data-label="색"><b>갈색</b></td><td data-label="이름">기본 자원</td><td data-label="하는 일">목재·석재·광석·벽돌 생산 (생산은 매 턴 초기화되지 않음)</td></tr><tr><td data-label="색"><b>회색</b></td><td data-label="이름">가공 자원</td><td data-label="하는 일">유리·양피지·직물 생산</td></tr><tr><td data-label="색"><b>파란색</b></td><td data-label="이름">시민 건물</td><td data-label="하는 일">승점</td></tr><tr><td data-label="색"><b>노란색</b></td><td data-label="이름">상업 건물</td><td data-label="하는 일">코인·교역 할인·선택 자원·종료 승점</td></tr><tr><td data-label="색"><b>빨간색</b></td><td data-label="이름">군사 건물</td><td data-label="하는 일">방패 (시대 말 군사 충돌)</td></tr><tr><td data-label="색"><b>초록색</b></td><td data-label="이름">과학 건물</td><td data-label="하는 일">나침반·석판·톱니 (기호별 개수² + 3종 세트당 7점, 와일드 기호는 최적 배분)</td></tr><tr><td data-label="색"><b>보라색</b></td><td data-label="이름">길드</td><td data-label="하는 일">3시대에 인원+2장 투입, 이웃·내 도시 조건으로 점수 (길드 10종)</td></tr></tbody></table></div><div class="note"><b>3D 버전도 있습니다</b> — <a href="../age-wonders-3d/">에이지 원더스 3D →</a>는 같은 규칙 엔진 그대로 Three.js 원탁과 7대 불가사의 3D 미니어처로 즐깁니다.</div></div></section><section class="sec"><div class="wrap"><span class="eyebrow">자주 묻는 것</span><h2>자주 묻는 것 — 7원더스와 어떤 관계인가요?</h2><div class="faq"><details open><summary>7원더스와 어떤 관계인가요?</summary><p>7원더스 기본판 규칙(3개 시대·동시 드래프팅·7대 불가사의·군사 충돌·과학 점수·길드)을 충실히 구현하되, 명칭·설명·아이콘·디자인은 자체 제작한 무료 웹 게임입니다.</p></details><details><summary>한 판에 얼마나 걸리나요?</summary><p>3개 시대 × 각 시대 6턴입니다. 인원과 AI 연출 속도(1×/2×)에 따라 달라집니다.</p></details><details><summary>AI 난이도는요?</summary><p>쉬움·보통·전략 3단계입니다. 쉬움은 실수도 합니다.</p></details><details><summary>진행 중인 게임을 이어서 할 수 있나요?</summary><p>모든 진행은 자동 저장되고 설정 화면의 ‘이어하기’로 이어서 합니다. 새 게임을 시작하면 이어하기 내용은 사라집니다.</p></details><details><summary>과학 점수는 어떻게 계산되나요?</summary><p>기호별 개수의 제곱 합 + 3종 세트당 7점, 와일드 기호는 최적 배분으로 엔진이 계산합니다.</p></details><details><summary>무료인가요?</summary><p>무료, 설치·회원가입 없음. PWA로 홈 화면에 설치하면 오프라인에서도 열립니다.</p></details></div></div></section>
+  <section class="end">
+    <div class="wrap">
+      <h2>세 시대를 지나며, 나만의 불가사의 도시를 세워 보세요</h2>
+      <p>카드 80종과 14보드, AI 3단계와 함께하는 3~7인 카드 드래프팅. 무료로 바로 시작합니다.</p>
+      <div class="cta-row"><a class="btn primary" href="./">앱 바로 열기 →</a></div>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <p><b>에이지 원더스</b> · 고대 문명 카드 드래프팅 보드게임 · <a href="./">앱으로 돌아가기</a> · <a href="../apps/">앱 모음 허브</a></p>
+</footer>
+</body>
+</html>

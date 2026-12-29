@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123a2c">
+<meta name="color-scheme" content="light">
+<meta name="description" content="주사위 두 개로 40칸 세계일주 보드를 도는 클래식 보드게임. 도시 22곳·관광지 5곳·황금열쇠 22종, 별장→빌딩→호텔 건설, 무인도·우주여행·사회복지기금. 클래식·빠른 대전·끝장전 3가지 모드, AI 대전(쉬움·보통), 자동 저장, PWA 오프라인.">
+<title>월드마블 소개 — 40칸 세계일주 보드게임, 도시를 사고 건물을 지어 최후의 1인</title>
+<style>
+:root{
+  --sans: Pretendard, "Pretendard Variable", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --accent: #1E7A54; --accent-dark: #155C3E; --accent-tint: #E1F0E8; --on-accent: #ffffff;
+  --bg: #F4F7F4; --card: #ffffff; --alt: rgba(15,23,42,.035); --ink: #12231C; --ink2: #41544C; --muted: #64776F; --line: rgba(18,35,28,.12);
+  --hero-a: #E4F0E9; --hero-b: #F4F7F4; --top-bg: rgba(248,250,248,.94);
+  --shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 24px -16px rgba(16,24,40,.18);
+  --shadow-lg: 0 30px 60px -28px rgba(16,24,40,.38);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.6;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:12px;top:12px;z-index:100;background:var(--card);color:var(--ink);padding:8px 12px;border-radius:8px;box-shadow:var(--shadow)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 20px}
+
+/* 상단바 */
+.top{position:sticky;top:0;z-index:50;background:var(--top-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1080px;margin:0 auto;padding:0 20px;height:62px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);min-width:0}
+.brand-icon{width:36px;height:36px;border-radius:10px;flex:none}
+.brand-emoji{width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--on-accent);display:inline-flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.brand-text{display:flex;flex-direction:column;line-height:1.22;min-width:0}
+.brand-text b{font-size:15px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-text span{font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-cta{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 15px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-size:13.5px;font-weight:800;text-decoration:none;white-space:nowrap;flex:none}
+.top-cta:hover{background:var(--accent-dark);color:var(--on-accent)}
+@media(max-width:420px){.brand-text span{display:none}}
+
+/* 히어로 */
+.hero{padding:46px 0 58px;background:linear-gradient(180deg,var(--hero-a) 0%,var(--hero-b) 100%);border-bottom:1px solid var(--line)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:36px;align-items:center}
+.eyebrow{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:.06em;color:var(--accent);background:var(--accent-tint);padding:5px 11px;border-radius:999px;margin-bottom:14px}
+h1{margin:0;font-size:clamp(30px,4.3vw,50px);font-weight:800;letter-spacing:-.036em;line-height:1.16;text-wrap:balance}
+h1 em{font-style:normal;color:var(--accent)}
+.lead{margin:16px 0 0;max-width:56ch;font-size:clamp(15.5px,1.55vw,18px);line-height:1.68;color:var(--ink2);text-wrap:pretty}
+.cta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 20px;border-radius:12px;font-size:15.5px;font-weight:800;letter-spacing:-.01em;text-decoration:none;border:1px solid transparent;transition:background .15s ease,border-color .15s ease,transform .15s ease}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);color:var(--on-accent);box-shadow:0 12px 24px -14px var(--accent)}
+.btn.primary:hover{background:var(--accent-dark)}
+.btn.ghost{background:var(--card);border-color:var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--accent)}
+.facts{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:20px 0 0}
+.facts li{font-size:12.5px;font-weight:700;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.shot{margin:0}
+.shot:nth-child(2){margin-top:26px}
+.shot img{width:100%;border-radius:20px;border:1px solid var(--line);box-shadow:var(--shadow-lg);background:var(--card)}
+.shot figcaption{margin-top:8px;font-size:11.5px;font-weight:700;color:var(--muted);text-align:center;line-height:1.45}
+@media(max-width:780px){
+  .hero{padding:32px 0 38px}
+  .hero-grid{grid-template-columns:1fr;gap:26px}
+  h1{font-size:clamp(28px,8vw,40px)}
+  .shot:nth-child(2){margin-top:0}
+  .shots{gap:10px}
+}
+
+/* 섹션 */
+.sec{padding:54px 0;border-bottom:1px solid var(--line)}
+.sec.alt{background:var(--alt)}
+.sec h2{margin:0;font-size:clamp(23px,3vw,34px);font-weight:800;letter-spacing:-.03em;line-height:1.22;text-wrap:balance}
+.sec .sub{margin:12px 0 0;max-width:64ch;font-size:16px;line-height:1.68;color:var(--ink2)}
+.sec .eyebrow{margin-bottom:10px}
+@media(max-width:640px){.sec{padding:38px 0}}
+
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px 18px;box-shadow:var(--shadow)}
+.step .n{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:14px;margin-bottom:12px}
+.step h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.38}
+.step p{margin:8px 0 0;font-size:14.5px;line-height:1.68;color:var(--ink2)}
+@media(max-width:860px){.steps{grid-template-columns:1fr}}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 17px 16px;box-shadow:var(--shadow)}
+.card .ico{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--accent-tint);font-size:18px;margin-bottom:10px}
+.card h3{margin:0;font-size:16px;font-weight:800;letter-spacing:-.015em;line-height:1.42}
+.card p{margin:6px 0 0;font-size:14px;line-height:1.68;color:var(--ink2)}
+
+.tbl-wrap{margin-top:26px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow);overflow:hidden}
+table.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.tbl th{text-align:left;font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.02em;padding:12px 16px;background:var(--alt);border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.62;color:var(--ink2)}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl td b{color:var(--ink);font-weight:800}
+@media(max-width:720px){
+  .tbl thead{display:none}
+  .tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
+  .tbl tr{border-bottom:1px solid var(--line);padding:8px 0}
+  .tbl tr:last-child{border-bottom:0}
+  .tbl td{border:0;padding:5px 16px}
+  .tbl td::before{content:attr(data-label);display:block;font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.02em;margin-bottom:2px}
+  .tbl td:first-child{padding-top:8px}
+}
+
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:26px}
+.duo .card h3{font-size:17px}
+.duo ul{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.72;color:var(--ink2)}
+.duo li{margin-bottom:4px}
+.duo li::marker{color:var(--accent)}
+@media(max-width:760px){.duo{grid-template-columns:1fr}}
+
+.checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}
+.check{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px 14px;box-shadow:var(--shadow)}
+.check b{display:block;font-size:15px;font-weight:800;letter-spacing:-.01em}
+.check b span{color:var(--accent)}
+.check p{margin:5px 0 0;font-size:12.5px;line-height:1.55;color:var(--muted)}
+@media(max-width:860px){.checks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.checks{grid-template-columns:1fr}}
+
+.note{margin-top:24px;padding:16px 18px;border-radius:14px;background:var(--accent-tint);border:1px solid var(--line);font-size:14.5px;line-height:1.72;color:var(--ink2)}
+.note b{color:var(--ink)}
+.note a{color:var(--accent-dark);font-weight:800;text-decoration:none;border-bottom:1px solid currentColor}
+.note.warn{background:var(--card);border-left:3px solid var(--accent)}
+
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:26px;align-items:start}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:800;letter-spacing:-.01em;line-height:1.48}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--accent);font-weight:800;font-size:18px;line-height:1.2;flex:none}
+.faq details[open] summary::after{content:"−"}
+.faq p{margin:9px 0 0;font-size:14px;line-height:1.72;color:var(--ink2)}
+@media(max-width:760px){.faq{grid-template-columns:1fr}}
+
+.end{padding:58px 0 62px;text-align:center}
+.end h2{margin:0;font-size:clamp(25px,3.5vw,38px);font-weight:800;letter-spacing:-.034em;line-height:1.22;text-wrap:balance}
+.end p{margin:12px auto 0;max-width:52ch;font-size:16px;line-height:1.66;color:var(--ink2)}
+.end .cta-row{justify-content:center}
+.foot{border-top:1px solid var(--line);padding:20px 20px 34px;text-align:center;font-size:12.5px;line-height:1.8;color:var(--muted)}
+.foot a{color:var(--ink2);font-weight:700;text-decoration:none;border-bottom:1px solid var(--line)}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="./" aria-label="월드마블 홈">
+      <img class="brand-icon" src="./icons/icon-192.png" width="36" height="36" alt="">
+      <span class="brand-text"><b>월드마블</b><span>40칸 세계일주 보드게임</span></span>
+    </a>
+    <a class="top-cta" href="./">앱 열기 →</a>
+  </div>
+</header>
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">세계일주 보드게임 · 40칸</span>
+        <h1>주사위 두 개로 세계 한 바퀴, <em>도시를 사고 건물을 지어</em> 최후의 1인</h1>
+        <p class="lead">방콕에서 뉴욕까지 40칸 세계일주 보드. 도시 22곳과 관광지 5곳, 황금열쇠 22종이 반깁니다. 같은 색 도시를 독점하면 별장 1~3 → 빌딩 → 호텔로 건물을 올려 통행료를 모으고, 다른 플레이어를 모두 파산시키면 승리합니다.</p>
+        <div class="cta-row">
+          <a class="btn primary" href="./">앱 바로 열기 →</a>
+          <a class="btn ghost" href="#how">3단계 사용법 보기</a>
+        </div>
+        <ul class="facts"><li>2~4인 · 사람+AI</li><li>3가지 모드</li><li>자동 저장</li><li>PWA 오프라인</li><li>서버 없음</li></ul>
+      </div>
+      <div class="shots" aria-label="앱 화면 미리보기"><figure class="shot"><img src="./assets/intro-1.jpg" width="390" height="844" alt="월드마블 설정 화면. 클래식·빠른 대전·끝장전 모드와 인원 선택, 사람/AI 전환이 보인다."><figcaption>설정 — 게임 모드·인원·사람/AI</figcaption></figure><figure class="shot"><img src="./assets/intro-2.jpg" width="390" height="844" alt="월드마블 클래식 게임 화면. 40칸 세계일주 보드와 주사위 굴리기 버튼, 플레이어 현황이 보인다." loading="lazy"><figcaption>클래식 진행 화면 — 40칸 보드와 주사위 굴리기</figcaption></figure></div>
+    </div>
+  </section>
+  <section class="sec" id="how"><div class="wrap"><span class="eyebrow">3단계 사용법</span><h2>모드·플레이어 정하기 → 굴려서 이동·구입 → 독점해 건설</h2><p class="sub">사람과 AI를 자유롭게 섞을 수 있고, 진행 상황은 자동 저장됩니다.</p><div class="steps"><div class="step"><span class="n">1</span><h3>모드와 플레이어 정하기</h3><p>클래식·빠른 대전·끝장전 중 하나를 고르고 2·3·4인 인원과 이름을 정합니다. 각 자리를 사람 또는 AI(쉬움·보통)로 자유롭게 섞을 수 있습니다.</p></div><div class="step"><span class="n">2</span><h3>주사위를 굴려 이동·구입</h3><p>두 주사위 합만큼 시계 방향으로 이동합니다. 더블이 나오면 한 번 더, 3연속 더블이면 무인도로 갑니다. 주인이 없는 도시에 멈추면 구입하고, 남의 도시는 건설 단계별 통행료를 냅니다. 출발을 지날 때마다 월급 20만 원.</p></div><div class="step"><span class="n">3</span><h3>독점해 건설하고 최후의 1인이 되기</h3><p>같은 색 도시를 모두 모으면 별장 1~3 → 빌딩 → 호텔로 단계를 올립니다(같은 색 도시 단계 차이는 1 이하). 관광지는 건설 없이 고정 통행료를 받습니다. 최후의 1인이 남거나 20턴이 끝나면 총자산 1위가 우승!</p></div></div><div class="grid"><article class="card"><span class="ico" aria-hidden="true">🌍</span><h3>40칸 세계일주 보드</h3><p>도시 22곳(8색 그룹) · 관광지 5곳(제주도·하와이·스위스 알프스·산토리니·보라보라) · 황금열쇠 6칸 · 복지 접수처 3곳 · 무인도 · 우주여행.</p></article><article class="card"><span class="ico" aria-hidden="true">🏗️</span><h3>6단계 건설</h3><p>토지 → 별장 1 → 별장 2 → 별장 3 → 빌딩 → 호텔. 독점한 색 그룹에서만, 단계 차이 1 이하로 균등하게 올립니다. 매각은 반값, 높은 단계부터 철거.</p></article><article class="card"><span class="ico" aria-hidden="true">🔑</span><h3>황금열쇠 22종</h3><p>월급날·복권 당첨·세금 환급부터 병원비·교통법규 위반·건물 수리비까지 22장의 이벤트 카드.</p></article><article class="card"><span class="ico" aria-hidden="true">🏝️</span><h3>무인도 · 우주여행 · 복지기금</h3><p>무인도는 3턴 대기(더블·탈출권·보석금 20만 원), 우주여행은 원하는 칸으로 즉시 이동, 사회복지기금은 접수처에 10만 원씩 모여 수령처에서 전액 획득.</p></article><article class="card"><span class="ico" aria-hidden="true">🤖</span><h3>AI 대전</h3><p>쉬움·보통 2단계 AI. AI끼리, 사람과 AI를 섞어서 2~4인으로 즐깁니다.</p></article><article class="card"><span class="ico" aria-hidden="true">💾</span><h3>자동 저장 · 오프라인</h3><p>진행 상황은 자동 저장되고 설정 화면의 ‘이어하기’로 이어 갑니다. PWA라 홈 화면 설치 후 오프라인에서도 열립니다.</p></article></div></div></section><section class="sec alt"><div class="wrap"><span class="eyebrow">3가지 게임 모드</span><h2>클래식 · 빠른 대전 · 끝장전 — 판 길이를 골라서</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th>모드</th><th>시작 자금</th><th>승리 조건</th></tr></thead><tbody><tr><td data-label="모드"><b>🏆 클래식</b></td><td data-label="시작 자금">300만 원</td><td data-label="승리 조건">최후의 1인 승리</td></tr><tr><td data-label="모드"><b>⚡ 빠른 대전</b></td><td data-label="시작 자금">200만 원</td><td data-label="승리 조건">20턴 후 총자산 1위</td></tr><tr><td data-label="모드"><b>🔥 끝장전</b></td><td data-label="시작 자금">300만 원</td><td data-label="승리 조건">턴 제한 없음 · 최후의 1인</td></tr></tbody></table></div><div class="note"><b>3D 버전도 있습니다</b> — 입체 테이블탑에서 주사위가 굴러가고 별장·빌딩·호텔이 솟아오르는 <a href="../world-marble-3d/">월드마블 3D →</a>. 규칙과 40칸 보드는 같고 화면 연출이 다릅니다.</div></div></section><section class="sec"><div class="wrap"><span class="eyebrow">자주 묻는 것</span><h2>자주 묻는 것 — 규칙을 모르면요?</h2><div class="faq"><details open><summary>규칙을 모르면요?</summary><p>메뉴(☰) → 게임 규칙에 목표·주사위·도시·건설·무인도·우주여행·복지기금·파산·황금열쇠 22종 설명이 한 장에 정리되어 있습니다.</p></details><details><summary>AI 난이도는 어떻게 골라요?</summary><p>설정 화면에서 각 플레이어를 사람/AI로 바꾸고, AI는 쉬움·보통을 고릅니다.</p></details><details><summary>돈이 부족하면요?</summary><p>보유 도시·건물을 반값에 매각해 현금을 마련합니다. 모두 팔아도 부족하면 파산하고 남은 자산은 채권자에게 넘어갑니다.</p></details><details><summary>진행 중인 게임이 사라지나요?</summary><p>아니요. 진행 상황은 자동 저장되고 설정 화면의 ‘이어하기’로 이어서 합니다. 새 게임을 시작하면 이어하기 내용은 사라집니다.</p></details><details><summary>3D 버전과 다른 점은요?</summary><p>규칙 엔진과 보드는 같고, 3D는 Three.js 입체 테이블탑 연출(주사위·건물·시점 조작)이 더해집니다. 저사양 기기는 2D 버전을 권합니다.</p></details><details><summary>무료인가요?</summary><p>무료입니다. 서버 없이 브라우저에서 실행되고, 폰 홈 화면에 설치하면 오프라인에서도 열립니다.</p></details></div></div></section>
+  <section class="end">
+    <div class="wrap">
+      <h2>주사위 두 개를 들고, 세계일주 한 바퀴 떠나 보세요</h2>
+      <p>도시를 사고, 건물을 올리고, 마지막 한 명이 남을 때까지 — 무료로 바로 시작합니다.</p>
+      <div class="cta-row"><a class="btn primary" href="./">앱 바로 열기 →</a></div>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <p><b>월드마블</b> · 40칸 세계일주 보드게임 · <a href="./">앱으로 돌아가기</a> · <a href="../apps/">앱 모음 허브</a></p>
+</footer>
+</body>
+</html>
