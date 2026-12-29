@@ -119,7 +119,7 @@
         if (video.readyState < 2) return;
         pctx.drawImage(video, 0, 0, 64, 64);
         const { recSize, recFill } = analyzeBagImage(probe);
-        document.getElementById('radarHud').textContent = `📡 레이더 실시간 판별: ${recSize} · 채움 ${recFill}`;
+        document.getElementById('radarHud').textContent = `🔍 ${recSize} · ${recFill}`;
       }, 600);
     } catch {
       showToast('카메라 권한이 거부되었습니다. 아래 파일 업로드로 찍어주세요.');
