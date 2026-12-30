@@ -1660,7 +1660,19 @@
       render: function () {
         return { calls: renderer.info.render.calls, points: renderer.info.render.points, triangles: renderer.info.render.triangles };
       },
-      cameraPosition: function () { return camera.position.toArray(); }
+      cameraPosition: function () { return camera.position.toArray(); },
+      visibleOnScreen: function () {
+        var out = [], w = window.innerWidth, h = window.innerHeight;
+        for (var i = 0; i < state.view.length; i++) {
+          var sat = state.view[i];
+          if (!sat.ok) continue;
+          if (isOccluded(camera.position, sat.vec)) continue;
+          _v2.copy(sat.vec).project(camera);
+          if (_v2.z > 1 || _v2.z < -1 || Math.abs(_v2.x) > 0.92 || Math.abs(_v2.y) > 0.92) continue;
+          out.push({ norad: sat.norad, name: sat.name, x: Math.round((_v2.x * 0.5 + 0.5) * w), y: Math.round((-_v2.y * 0.5 + 0.5) * h) });
+        }
+        return out;
+      }
     };
   }
 
