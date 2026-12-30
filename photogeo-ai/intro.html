@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<meta name="color-scheme" content="light">
+<meta name="description" content="포토지오 (PhotoGeo AI) — 사진 한 장으로 촬영 위치를 판독하는 무료 웹앱. JPG EXIF(GPS·고도·방위각·촬영일시·카메라)를 브라우저에서 바로 읽어 지도에 핀을 꽂고 OpenStreetMap 주소와 구글·네이버·카카오맵 링크를 보여 줍니다. EXIF가 없으면 시각 단서 분석과 선택형 Gemini AI 비전 추정, 논문·깃허브 14선까지.">
+<title>포토지오 (PhotoGeo AI) 소개 — 사진 한 장 위치·지역 판독기</title>
+<style>
+:root{
+  --sans: Pretendard, "Pretendard Variable", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --accent: #2563eb; --accent-dark: #1d4ed8; --accent-tint: #e3edff; --on-accent: #ffffff;
+  --pin: #e8590c; --violet: #6d28d9; --violet-tint: #f1ebff;
+  --bg: #f4f7fb; --card: #ffffff; --alt: rgba(18,32,47,.035); --ink: #12202f; --ink2: #3c4d5f; --muted: #67798b; --line: rgba(18,32,47,.12);
+  --hero-a: #dfeaff; --hero-b: #f4f7fb; --top-bg: rgba(250,252,255,.94);
+  --shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 24px -16px rgba(16,24,40,.18);
+  --shadow-lg: 0 30px 60px -28px rgba(16,24,40,.38);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.6;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:12px;top:12px;z-index:100;background:var(--card);color:var(--ink);padding:8px 12px;border-radius:8px;box-shadow:var(--shadow)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 20px}
+
+/* 상단바 */
+.top{position:sticky;top:0;z-index:50;background:var(--top-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1080px;margin:0 auto;padding:0 20px;height:62px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);min-width:0}
+.brand-icon{width:36px;height:36px;border-radius:10px;flex:none}
+.brand-text{display:flex;flex-direction:column;line-height:1.22;min-width:0}
+.brand-text b{font-size:15px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-text span{font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-cta{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 15px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-size:13.5px;font-weight:800;text-decoration:none;white-space:nowrap;flex:none}
+.top-cta:hover{background:var(--accent-dark);color:var(--on-accent)}
+@media(max-width:420px){.brand-text span{display:none}}
+
+/* 히어로 */
+.hero{padding:46px 0 58px;background:linear-gradient(180deg,var(--hero-a) 0%,var(--hero-b) 100%);border-bottom:1px solid var(--line)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:36px;align-items:center}
+.eyebrow{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:.06em;color:var(--accent);background:var(--accent-tint);padding:5px 11px;border-radius:999px;margin-bottom:14px}
+h1{margin:0;font-size:clamp(30px,4.3vw,50px);font-weight:800;letter-spacing:-.036em;line-height:1.16;text-wrap:balance}
+h1 em{font-style:normal;color:var(--accent)}
+.lead{margin:16px 0 0;max-width:56ch;font-size:clamp(15.5px,1.55vw,18px);line-height:1.68;color:var(--ink2);text-wrap:pretty}
+.cta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 20px;border-radius:12px;font-size:15.5px;font-weight:800;letter-spacing:-.01em;text-decoration:none;border:1px solid transparent;transition:background .15s ease,border-color .15s ease,transform .15s ease}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);color:var(--on-accent);box-shadow:0 12px 24px -14px var(--accent)}
+.btn.primary:hover{background:var(--accent-dark)}
+.btn.ghost{background:var(--card);border-color:var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--accent)}
+.facts{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:20px 0 0}
+.facts li{font-size:12.5px;font-weight:700;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+.shot{margin:0}
+.shot:nth-child(2){margin-top:22px}
+.shot img{width:100%;border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow-lg);background:var(--card)}
+.shot figcaption{margin-top:7px;font-size:11px;font-weight:700;color:var(--muted);text-align:center;line-height:1.4}
+@media(max-width:780px){
+  .hero{padding:32px 0 38px}
+  .hero-grid{grid-template-columns:1fr;gap:26px}
+  h1{font-size:clamp(28px,8vw,40px)}
+  .shot:nth-child(2){margin-top:0}
+  .shots{gap:8px}
+  .shot img{border-radius:12px}
+  .shot figcaption{font-size:10px}
+}
+
+/* 섹션 */
+.sec{padding:54px 0;border-bottom:1px solid var(--line)}
+.sec.alt{background:var(--alt)}
+.sec h2{margin:0;font-size:clamp(23px,3vw,34px);font-weight:800;letter-spacing:-.03em;line-height:1.22;text-wrap:balance}
+.sec .sub{margin:12px 0 0;max-width:64ch;font-size:16px;line-height:1.68;color:var(--ink2)}
+.sec .eyebrow{margin-bottom:10px}
+@media(max-width:640px){.sec{padding:38px 0}}
+
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px 18px;box-shadow:var(--shadow)}
+.step .n{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:14px;margin-bottom:12px}
+.step h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.38}
+.step p{margin:8px 0 0;font-size:14.5px;line-height:1.68;color:var(--ink2)}
+@media(max-width:860px){.steps{grid-template-columns:1fr}}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 17px 16px;box-shadow:var(--shadow)}
+.card .ico{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--accent-tint);font-size:18px;margin-bottom:10px}
+.card h3{margin:0;font-size:16px;font-weight:800;letter-spacing:-.015em;line-height:1.42}
+.card p{margin:6px 0 0;font-size:14px;line-height:1.68;color:var(--ink2)}
+
+.tbl-wrap{margin-top:26px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow);overflow:hidden}
+table.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.tbl th{text-align:left;font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.02em;padding:12px 16px;background:var(--alt);border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.62;color:var(--ink2)}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl td b{color:var(--ink);font-weight:800}
+.tbl code{font-family:var(--mono);font-size:12.5px;background:var(--accent-tint);color:var(--accent-dark);padding:2px 6px;border-radius:6px;white-space:nowrap}
+@media(max-width:720px){
+  .tbl thead{display:none}
+  .tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
+  .tbl tr{border-bottom:1px solid var(--line);padding:8px 0}
+  .tbl tr:last-child{border-bottom:0}
+  .tbl td{border:0;padding:5px 16px}
+  .tbl td::before{content:attr(data-label);display:block;font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.02em;margin-bottom:2px}
+  .tbl td:first-child{padding-top:8px}
+}
+
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:26px}
+.duo .card h3{font-size:17px}
+.duo ul{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.72;color:var(--ink2)}
+.duo li{margin-bottom:4px}
+.duo li::marker{color:var(--accent)}
+@media(max-width:760px){.duo{grid-template-columns:1fr}}
+
+.checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}
+.check{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px 14px;box-shadow:var(--shadow)}
+.check b{display:block;font-size:15px;font-weight:800;letter-spacing:-.01em}
+.check b span{color:var(--accent)}
+.check p{margin:5px 0 0;font-size:12.5px;line-height:1.55;color:var(--muted)}
+@media(max-width:860px){.checks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.checks{grid-template-columns:1fr}}
+
+.note{margin-top:24px;padding:16px 18px;border-radius:14px;background:var(--accent-tint);border:1px solid var(--line);font-size:14.5px;line-height:1.72;color:var(--ink2)}
+.note b{color:var(--ink)}
+.note a{color:var(--accent-dark);font-weight:800;text-decoration:none;border-bottom:1px solid currentColor}
+.note.warn{background:var(--card);border-left:3px solid var(--accent)}
+
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:26px;align-items:start}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:800;letter-spacing:-.01em;line-height:1.48}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--accent);font-weight:800;font-size:18px;line-height:1.2;flex:none}
+.faq details[open] summary::after{content:"−"}
+.faq p{margin:9px 0 0;font-size:14px;line-height:1.72;color:var(--ink2)}
+.faq code{font-family:var(--mono);font-size:12.5px;background:var(--accent-tint);color:var(--accent-dark);padding:1px 5px;border-radius:5px}
+@media(max-width:760px){.faq{grid-template-columns:1fr}}
+
+.end{padding:58px 0 62px;text-align:center}
+.end h2{margin:0;font-size:clamp(25px,3.5vw,38px);font-weight:800;letter-spacing:-.034em;line-height:1.22;text-wrap:balance}
+.end p{margin:12px auto 0;max-width:52ch;font-size:16px;line-height:1.66;color:var(--ink2)}
+.end .cta-row{justify-content:center}
+.foot{border-top:1px solid var(--line);padding:20px 20px 34px;text-align:center;font-size:12.5px;line-height:1.8;color:var(--muted)}
+.foot a{color:var(--ink2);font-weight:700;text-decoration:none;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="./" aria-label="포토지오 홈">
+      <img class="brand-icon" src="./icons/icon-192.png" width="36" height="36" alt="">
+      <span class="brand-text"><b>포토지오 (PhotoGeo AI)</b><span>사진 한 장 위치·지역 판독기</span></span>
+    </a>
+    <a class="top-cta" href="./">앱 열기 →</a>
+  </div>
+</header>
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">사진 위치 판독기 · EXIF + 시각 단서 + AI</span>
+        <h1>사진 한 장 들고 오면,<br><em>어디서 찍었는지</em> 읽어 냅니다</h1>
+        <p class="lead">JPG 속 EXIF(GPS 좌표·고도·방위각·촬영일시·카메라)를 브라우저 안에서 바로 읽어 지도에 핀을 꽂고, 국가·시/도·시/군/구·읍/면/동·도로명 주소와 구글·네이버·카카오맵 링크를 한 번에 보여 줍니다. EXIF가 지워진 사진은 시각 단서 점수기와 선택형 AI 비전 추정으로 좁혀 갑니다.</p>
+        <div class="cta-row">
+          <a class="btn primary" href="./">앱 바로 열기 →</a>
+          <a class="btn ghost" href="#how">3단계 사용법 보기</a>
+        </div>
+        <ul class="facts"><li>순수 JS EXIF 파서</li><li>OpenStreetMap 역지오코딩</li><li>Leaflet 지도 핀</li><li>시각 단서 6종 50개</li><li>Gemini 2.5 Flash (선택)</li><li>PWA 오프라인</li></ul>
+      </div>
+      <div class="shots" aria-label="앱 화면 미리보기">
+        <figure class="shot"><img src="./assets/intro-1.jpg" width="390" height="844" alt="포토지오 위치 판독 탭. GPS가 담긴 샘플 사진을 올리자 EXIF에서 위도·경도·고도·방위각·촬영일시·카메라를 읽고, 지도에 핀을 꽂고 군포시 당동 군포역1길 96 주소를 표시한다."><figcaption>위치 판독 — GPS 핀과 주소</figcaption></figure>
+        <figure class="shot"><img src="./assets/intro-2.jpg" width="390" height="844" alt="포토지오 단서 분석 탭. 한글 간판, 노란 이중 중앙선, 흰 번호판, ㅅ자 가로등, 소나무 가로수를 고르자 후보 지역 일치도에서 대한민국이 1순위 100퍼센트로 나온다." loading="lazy"><figcaption>단서 분석 — 대한민국 1순위</figcaption></figure>
+        <figure class="shot"><img src="./assets/intro-3.jpg" width="390" height="844" alt="포토지오 논문·깃허브 탭. PIGEON, GeoCLIP, PlaNet, CPlaNet, ReGeo 등 해외 논문 5편과 국내 논문 5편, GitHub 오픈소스 4종의 카드가 보인다." loading="lazy"><figcaption>논문·깃허브 — 해외 5 · 국내 5 · GitHub 4</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="how">
+    <div class="wrap">
+      <span class="eyebrow">3단계 사용법</span>
+      <h2>사진을 올리고 → 핀과 주소를 확인하고 → 단서로 교차 검증</h2>
+      <p class="sub">가입도 로그인도 없습니다. 사진과 EXIF는 브라우저 안에서만 다뤄지고, 앱 서버로는 아무것도 보내지 않습니다.</p>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><h3>사진을 끌어다 놓거나 샘플 버튼으로 시작</h3><p><b>[📌 샘플 ① GPS 포함]</b>을 누르면 GPS EXIF가 심긴 군포2동 샘플 사진이, <b>[🖼 샘플 ② EXIF 없는 사진]</b>은 메타데이터가 없는 샘플이 바로 만들어집니다. 내 사진(JPG·PNG·HEIC·WebP)을 올리면 브라우저가 EXIF에서 위도·경도·고도·방위각·촬영일시·카메라를 읽습니다.</p></div>
+        <div class="step"><span class="n">2</span><h3>지도 핀 · 역지오코딩 주소 · 지도 앱 링크</h3><p>GPS가 있으면 Leaflet 지도에 핀을 꽂고 OpenStreetMap Nominatim으로 <b>국가·시/도·시/군/구·읍/면/동·도로명 주소</b>를 찾아 보여 줍니다. <b>[구글 지도]·[네이버 지도]·[카카오맵]</b> 버튼으로 같은 위치를 지도 앱에서 바로 엽니다.</p></div>
+        <div class="step"><span class="n">3</span><h3>EXIF가 없으면 AI 추정·단서 분석으로</h3><p>EXIF가 지워진 사진은 <b>[🤖 AI로 위치 추정]</b>(선택형 Gemini API 키)으로 국가·좌표·신뢰도·반경을 받아 지도에 점선 반경 원으로 표시합니다. 키가 없으면 <b>[📋 프롬프트 복사]</b>로 쓰던 AI 채팅에 붙여넣거나, <b>[🔍 단서 분석]</b> 탭에서 간판·도로·번호판 단서를 골라 후보 지역을 좁힙니다.</p></div>
+      </div>
+      <div class="checks">
+        <div class="check"><b><span>7종</span> EXIF 항목</b><p>위도·경도·고도·방위각·촬영일시·카메라·정확도 — 외부 라이브러리 없이 DataView로 직접 파싱</p></div>
+        <div class="check"><b><span>5단계</span> 주소</b><p>국가 → 시/도 → 시/군/구 → 읍/면/동 → 도로명 주소 + 구글·네이버·카카오맵 링크</p></div>
+        <div class="check"><b><span>6종 50개</span> 시각 단서</b><p>간판 문자·도로 중앙선·번호판·건축·해/그림자·식생 — API 키 없이 100% 오프라인 점수 계산</p></div>
+        <div class="check"><b><span>14선</span> 논문·오픈소스</b><p>해외 논문 5편 · 국내 논문 5편 · GitHub 오픈소스 4종, 원문으로 바로 이동</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec alt">
+    <div class="wrap">
+      <span class="eyebrow">무엇이 들어 있나</span>
+      <h2>EXIF 한 줄로 끝나는 사진도, 지워진 사진도 끝까지 따라갑니다</h2>
+      <div class="grid">
+        <article class="card"><span class="ico" aria-hidden="true">🧭</span><h3>순수 JS EXIF 파서</h3><p>JPEG의 APP1 EXIF 세그먼트를 DataView로 직접 읽어 IFD0·Exif IFD·GPS IFD에서 위도·경도(도분초 → 십진수)·고도·방위각(GPSImgDirection)·촬영일시·제조사·모델·위치 정확도를 뽑아냅니다. 외부 라이브러리를 쓰지 않습니다.</p></article>
+        <article class="card"><span class="ico" aria-hidden="true">🗺️</span><h3>역지오코딩 + 지도 핀</h3><p>좌표를 OpenStreetMap Nominatim에 보내 국가·시/도·시/군/구·읍/면/동·도로명 주소로 바꾸고, Leaflet 지도에 핀과 마커 팝업을 띄웁니다. 결과는 브라우저에 캐시해 같은 위치를 다시 조회하지 않습니다.</p></article>
+        <article class="card"><span class="ico" aria-hidden="true">🤖</span><h3>AI 비전 지오로컬라이제이션</h3><p>선택형 Gemini API 키(<code>gemini-2.5-flash</code>)를 넣으면 사진을 구조화 JSON(국가·지역·도시·추정 좌표·신뢰도·반경·단서·근거)으로 받아 지도에 <b>점선 반경 원</b>과 함께 표시합니다. 키는 이 브라우저 localStorage에만 저장됩니다.</p></article>
+        <article class="card"><span class="ico" aria-hidden="true">📋</span><h3>프롬프트 한 번에 복사</h3><p>API 키가 없어도 괜찮습니다. <b>[📋 프롬프트 복사]</b>를 누르면 같은 JSON 형식을 요구하는 지오로컬라이제이션 프롬프트가 클립보드에 담겨, 쓰던 AI 채팅에 사진과 함께 붙여넣기만 하면 됩니다.</p></article>
+        <article class="card"><span class="ico" aria-hidden="true">🔍</span><h3>시각 단서 점수기 (오프라인)</h3><p>간판 문자(한글·일본어·간체/번체·태국어·베트남어·키릴 등 12가지), 도로 중앙선 색, 번호판 형식, 건축·거리 시설, 해·그림자, 식생·지형 — 6묶음 50개 단서를 고르면 15개 후보 지역의 일치도 막대와 확인 팁을 즉시 계산합니다.</p></article>
+        <article class="card"><span class="ico" aria-hidden="true">🧩</span><h3>오프라인 폴백 지도</h3><p>Leaflet CDN이나 OSM 타일을 불러오지 못하는 환경에서도 간이 SVG 좌표판에 핀과 반경을 그리고, 좌표·주소·지도 링크는 그대로 제공합니다. 첫 방문 뒤에는 서비스워커가 앱을 캐시합니다.</p></article>
+        <article class="card"><span class="ico" aria-hidden="true">🔒</span><h3>개인정보 보호 설계</h3><p>사진과 EXIF는 기기 밖으로 나가지 않습니다. 좌표만 Nominatim으로, 사진만 (키를 저장하고 버튼을 누른 경우에만) Gemini로 전송됩니다. API 키는 서버로 보내지 않고 localStorage에만 둡니다.</p></article>
+        <article class="card"><span class="ico" aria-hidden="true">📚</span><h3>논문·깃허브 아카이브</h3><p>PIGEON(CVPR 2024)·GeoCLIP(NeurIPS 2023)·PlaNet·CPlaNet(ECCV)·ReGeo(IEEE SDS 2025) 해외 5편, 국내 논문 5편, GitHub 오픈소스 4종(pigeon·geo-clip·View-Finder·geosint)을 한 탭에 정리했습니다.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <span class="eyebrow">단서 분석 한눈에</span>
+      <h2>사진에서 무엇을 보면 나라가 좁혀지나</h2>
+      <p class="sub">[🔍 단서 분석] 탭은 아래 여섯 묶음의 단서를 고르게 하고, 나라별 규칙 점수로 후보 지역을 정렬합니다.</p>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>단서 묶음</th><th>무엇을 보나</th><th>강한 신호 예시</th></tr></thead>
+          <tbody>
+            <tr><td data-label="단서 묶음"><b>🈁 간판 문자</b></td><td data-label="무엇을 보나">상점 간판·표지판·광고의 문자와 언어</td><td data-label="강한 신호 예시">한글 → 대한민국 · 히라가나 → 일본 · 간체/번체 → 중국/대만 · 성조 부호 → 베트남</td></tr>
+            <tr><td data-label="단서 묶음"><b>🛣️ 도로 중앙선 색</b></td><td data-label="무엇을 보나">중앙선의 색과 실선·점선 규격</td><td data-label="강한 신호 예시">노란 이중 실선 → 대한민국·북미 · 흰색 중앙선 → 일본·중국·유럽·호주</td></tr>
+            <tr><td data-label="단서 묶음"><b>🚗 차량 번호판</b></td><td data-label="무엇을 보나">번호판 바탕색·문자 형식·국가 띠</td><td data-label="강한 신호 예시">「12가 3456」 흰 판 → 대한민국 · EU 별 띠 → 유럽 · 초록 8자리 → 중국 신에너지차</td></tr>
+            <tr><td data-label="단서 묶음"><b>🏙️ 건축·거리 시설</b></td><td data-label="무엇을 보나">전봇대·가로등·아파트·주택·간판 배치</td><td data-label="강한 신호 예시">나무 전봇대 → 북미·호주 · 판상형 아파트 → 대한민국 · 붉은 벽돌 → 영국</td></tr>
+            <tr><td data-label="단서 묶음"><b>☀️ 해·그림자 방향</b></td><td data-label="무엇을 보나">그림자가 향한 쪽과 해의 높이</td><td data-label="강한 신호 예시">그림자가 남쪽 → 남반구(호주) · 그림자 짧음 → 저위도·열대</td></tr>
+            <tr><td data-label="단서 묶음"><b>🌿 지형·식생</b></td><td data-label="무엇을 보나">가로수·식물·흙·지형</td><td data-label="강한 신호 예시">소나무·은행나무 → 대한민국 · 야자수 → 열대 · 붉은 흙 → 호주·중남미</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note warn"><b>이렇게 쓸 수 있습니다.</b> 오래된 여행 사진이 어디서 찍혔는지 확인하기, 메신저로 받아 EXIF가 지워진 사진의 촬영지 좁히기, 매장·현장 사진의 위치 기록 남기기, 지오로컬라이제이션(GeoGuessr·OSINT) 연습, 그리고 관련 논문·오픈소스를 처음 찾는 사람의 입구로 쓰세요. AI 추정과 단서 점수는 참고용이며 100% 정확하지 않습니다.</div>
+      <div class="duo">
+        <article class="card"><h3>🖥 PC 데스크톱</h3><ul><li>왼쪽 사진·EXIF, 오른쪽 지도·주소 2단 배치로 한눈에</li><li>큰 지도에서 핀·반경 원을 크게 확인, 휠 확대는 지도 클릭 후 사용</li><li>단서 분석은 체크리스트와 일치도 막대를 나란히 고정 표시</li><li>단독 실행 HTML 파일로도 제공되어 인터넷 없이 PC에서 열림</li></ul></article>
+        <article class="card"><h3>📱 휴대폰</h3><ul><li>사진을 누르거나 드래그해 올리고, 샘플 버튼 두 개로 바로 체험</li><li>위치 판독 → 지도 → 주소가 위에서 아래로 차례로 쌓이는 1열 화면</li><li>단서 분석은 결과 카드가 먼저 보이고 아래에서 단서를 고릅니다</li><li>홈 화면에 설치하면 앱처럼 실행(PWA 오프라인)</li></ul></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec alt">
+    <div class="wrap">
+      <span class="eyebrow">자주 묻는 것</span>
+      <h2>자주 묻는 것 — 무료인가요, 사진은 어디로 가나요?</h2>
+      <div class="faq">
+        <details open><summary>정말 무료인가요?</summary><p>네. 가입·결제·광고 없이 무료입니다. EXIF 판독·역지오코딩·지도·시각 단서 점수기·논문 아카이브는 모두 무료이고, AI 비전 추정만 선택적으로 본인의 Gemini API 키를 씁니다(무료 한도 있음).</p></details>
+        <details><summary>내 사진이 서버로 올라가나요?</summary><p>아니요. 이 앱에는 자체 서버가 없습니다. 사진과 EXIF는 브라우저 안에서만 읽습니다. 좌표를 주소로 바꿀 때 좌표만 OpenStreetMap Nominatim으로, [🤖 AI로 위치 추정]을 누른 경우에만 사진이 Google Gemini API로 전송됩니다.</p></details>
+        <details><summary>EXIF가 없는 사진도 되나요?</summary><p>됩니다. EXIF가 없으면 [🤖 AI로 위치 추정] 또는 [📋 프롬프트 복사]로 AI 추정을 받고, [🔍 단서 분석] 탭에서 간판·도로·번호판 같은 단서를 골라 후보 지역을 좁힌 뒤, 나온 키워드로 지도를 검색해 확인합니다.</p></details>
+        <details><summary>Gemini API 키는 어디에 저장되나요?</summary><p>이 브라우저의 localStorage에만 저장되며, 앱 서버나 다른 곳으로 보내지 않습니다. Google Gemini API 호출 헤더(<code>x-goog-api-key</code>)에만 쓰입니다. [⚙️ Gemini API 키 설정]의 [삭제] 버튼으로 언제든 지울 수 있습니다.</p></details>
+        <details><summary>역지오코딩은 어떤 서비스를 쓰나요?</summary><p>OpenStreetMap 재단의 Nominatim 공개 API(<code>nominatim.openstreetmap.org/reverse</code>)를 사용합니다. 예의를 지키기 위해 요청을 1초 이상 간격으로 보내고, 결과를 브라우저에 캐시해 같은 위치를 반복 조회하지 않습니다.</p></details>
+        <details><summary>샘플 사진 두 개는 무엇인가요?</summary><p>①은 브라우저에서 즉석으로 그린 군포2동 거리 그림에 GPS EXIF(위도 37.35, 경도 126.948, 고도 42 m, 방위각 135°, 촬영일시)를 심은 JPEG로, EXIF 파서와 지도·주소 표시를 바로 확인할 수 있습니다. ②는 같은 방식으로 그렸지만 EXIF가 전혀 없는 JPEG로, AI 추정과 단서 분석을 연습하는 용도입니다.</p></details>
+        <details><summary>인터넷이 없어도 되나요?</summary><p>EXIF 판독과 [🔍 단서 분석]은 인터넷 없이 100% 동작합니다. 역지오코딩·OSM 지도 타일·AI 추정은 인터넷이 필요하며, 지도를 불러오지 못하면 간이 SVG 좌표판으로 대체합니다. 첫 방문 뒤에는 서비스워커가 앱을 캐시해 오프라인에서도 화면이 열립니다.</p></details>
+        <details><summary>위치 추정 결과를 실제 주소라고 믿어도 되나요?</summary><p>EXIF GPS는 촬영 기기가 기록한 좌표라서 대체로 정확하지만, 전송 과정에서 남의 위치가 섞이거나 편집될 수 있습니다. AI 추정과 단서 점수는 참고용 추정이며 오차가 큽니다. 지도 링크에서 실제 도로·건물 모습과 대조해 확인하세요.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="end">
+    <div class="wrap">
+      <h2>가장 최근에 찍은 사진 한 장, 어디서 찍혔는지 열어 보세요</h2>
+      <p>샘플 ① 버튼 한 번이면 EXIF 판독부터 지도 핀·주소까지 바로 보입니다.</p>
+      <div class="cta-row"><a class="btn primary" href="./">앱 바로 열기 →</a></div>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <p><b>포토지오 (PhotoGeo AI)</b> · 사진 한 장 위치·지역 판독기 · <a href="./">앱으로 돌아가기</a> · <a href="../apps/">앱 모음 허브</a></p>
+</footer>
+</body>
+</html>

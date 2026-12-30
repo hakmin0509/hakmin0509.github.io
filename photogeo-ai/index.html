@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<meta name="color-scheme" content="light">
+<meta name="description" content="포토지오 (PhotoGeo AI) — 사진 한 장으로 촬영 위치를 판독하는 무료 웹앱. JPG EXIF(GPS·고도·방위각·촬영일시·카메라)를 브라우저에서 바로 읽어 지도에 핀을 꽂고 OpenStreetMap 주소와 구글·네이버·카카오맵 링크를 보여 줍니다. EXIF가 없으면 시각 단서 분석과 선택형 Gemini AI 비전 추정, 논문·깃허브 14선까지.">
+<title>포토지오 (PhotoGeo AI) — 사진 한 장 위치·지역 판독기</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <img class="brand-icon" src="./icons/icon-192.png" width="34" height="34" alt="">
+        <div class="brand-txt">
+          <b>포토지오</b>
+          <span class="brand-sub">PhotoGeo AI</span>
+        </div>
+        <a class="brand-link" href="./intro.html">소개</a>
+      </div>
+      <nav class="tabs" id="tablist" role="tablist" aria-label="포토지오 기능">
+        <button type="button" class="tab" role="tab" id="tab-locate" data-tab="locate" aria-selected="true" aria-controls="panel-locate" tabindex="0"><span aria-hidden="true">📍</span> 위치 판독</button>
+        <button type="button" class="tab" role="tab" id="tab-clues" data-tab="clues" aria-selected="false" aria-controls="panel-clues" tabindex="-1"><span aria-hidden="true">🔍</span> 단서 분석</button>
+        <button type="button" class="tab" role="tab" id="tab-papers" data-tab="papers" aria-selected="false" aria-controls="panel-papers" tabindex="-1"><span aria-hidden="true">📚</span> 논문·깃허브</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============================ TAB 1: 위치 판독 ============================ -->
+    <section id="panel-locate" class="panel" role="tabpanel" aria-labelledby="tab-locate">
+      <div class="locate-grid">
+        <div class="col-left">
+
+          <section class="card" id="uploadCard">
+            <div class="step-label"><span class="step-n">1</span> 사진 올리기</div>
+            <p class="card-sub">JPG의 <b>EXIF</b>(GPS·고도·방위각·촬영일시·카메라)를 브라우저 안에서 바로 읽습니다. 사진 파일은 서버로 보내지 않습니다.</p>
+            <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="사진 선택 — 누르거나 파일을 끌어다 놓으세요">
+              <div class="dz-icon" aria-hidden="true">
+                <svg width="46" height="46" viewBox="0 0 48 48" fill="none"><rect x="5" y="10" width="38" height="28" rx="6" stroke="currentColor" stroke-width="2.6"/><circle cx="24" cy="24" r="6.5" stroke="currentColor" stroke-width="2.6"/><path d="M16 10l2.4-3.2h11.2L32 10" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="dz-title">사진을 끌어다 놓거나 <u>눌러서 선택</u></div>
+              <div class="dz-sub">JPG · PNG · HEIC · WebP — 위치 정보는 기기 안에서만 판독</div>
+              <input type="file" id="fileInput" accept="image/*" hidden>
+            </div>
+            <div class="sample-row">
+              <button type="button" class="btn ghost sm" id="btnSampleGps"><span aria-hidden="true">📌</span> 샘플 ① GPS 포함 (군포2동)</button>
+              <button type="button" class="btn ghost sm" id="btnSampleNoExif"><span aria-hidden="true">🖼</span> 샘플 ② EXIF 없는 사진</button>
+            </div>
+            <figure id="previewWrap" class="preview" hidden>
+              <img id="previewImg" alt="선택한 사진 미리보기">
+              <figcaption id="fileMeta" class="mini"></figcaption>
+            </figure>
+          </section>
+
+          <section class="card" id="exifCard">
+            <div class="card-head">
+              <div class="step-label"><span class="step-n">2</span> EXIF 판독 결과</div>
+              <span class="badge" id="exifBadge">대기</span>
+            </div>
+            <p class="empty" id="exifEmpty">아직 사진이 없습니다. 위에서 사진을 고르거나 샘플 버튼을 눌러 보세요.</p>
+            <dl class="kv" id="exifGrid" hidden></dl>
+            <p class="note" id="exifNote" hidden></p>
+
+            <div class="action-row">
+              <button type="button" class="btn primary" id="btnAi"><span aria-hidden="true">🤖</span> AI로 위치 추정</button>
+              <button type="button" class="btn ghost" id="btnCopyPrompt"><span aria-hidden="true">📋</span> 프롬프트 복사</button>
+            </div>
+            <p class="mini ai-need" id="aiNeed">AI 추정은 선택형 Gemini API 키가 필요합니다. 키 없이도 EXIF 판독과 <a href="#" data-goto="clues">단서 분석</a>은 무료로 쓸 수 있고, <b>프롬프트 복사</b>로 쓰던 AI 채팅에 사진과 함께 붙여넣어도 됩니다.</p>
+
+            <details class="key-box" id="keyBox">
+              <summary><span aria-hidden="true">⚙️</span> Gemini API 키 설정 (선택)</summary>
+              <label class="key-label" for="geminiKey">Gemini API 키</label>
+              <div class="key-row">
+                <input type="password" id="geminiKey" placeholder="AIza…" autocomplete="off" spellcheck="false" autocapitalize="off">
+                <button type="button" class="btn primary sm" id="btnSaveKey">저장</button>
+                <button type="button" class="btn ghost sm" id="btnClearKey">삭제</button>
+              </div>
+              <p class="mini">키는 <b>이 브라우저의 localStorage</b>에만 저장되고, AI 추정을 누를 때 사진과 함께 Google Gemini API(<code>gemini-2.5-flash</code>)를 호출하는 데만 쓰입니다. 앱 서버는 없습니다. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">무료 키 발급 ↗</a></p>
+              <p class="key-status" id="keyStatus" role="status">저장된 키 없음</p>
+            </details>
+
+            <details class="prompt-box" id="promptBox">
+              <summary><span aria-hidden="true">📋</span> 복사용 지오로컬라이제이션 프롬프트 보기</summary>
+              <p class="mini">아래 글을 복사해 사진과 함께 ChatGPT·Gemini·Claude 등 어떤 AI 채팅에 붙여넣어도 같은 형식의 답을 받을 수 있습니다.</p>
+              <textarea id="promptFallback" rows="7" readonly aria-label="지오로컬라이제이션 프롬프트"></textarea>
+            </details>
+
+            <div class="ai-status" id="aiStatus" role="status" aria-live="polite" hidden></div>
+            <div class="ai-result" id="aiResult" hidden></div>
+          </section>
+
+        </div>
+
+        <div class="col-right">
+
+          <section class="card" id="mapCard">
+            <div class="card-head">
+              <div class="step-label"><span class="step-n">3</span> 위치 지도</div>
+              <span class="badge" id="mapBadge">위치 대기</span>
+            </div>
+            <div id="map" class="map" aria-label="판독한 위치 지도"></div>
+            <div id="mapFallback" class="map-fallback" hidden>
+              <svg id="fallbackSvg" viewBox="0 0 320 200" role="img" aria-label="간이 좌표판">
+                <defs>
+                  <pattern id="gridPat" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="rgba(37,99,235,.14)" stroke-width="1"/></pattern>
+                </defs>
+                <rect width="320" height="200" fill="#eef4ff"/>
+                <rect width="320" height="200" fill="url(#gridPat)"/>
+                <circle id="fallbackRing" cx="160" cy="96" r="26" fill="rgba(37,99,235,.10)" stroke="#2563eb" stroke-width="1.6" stroke-dasharray="5 4"/>
+                <path d="M160 66c-13 0-23 10-23 23 0 17 23 39 23 39s23-22 23-39c0-13-10-23-23-23z" fill="#e8590c"/>
+                <circle cx="160" cy="89" r="8" fill="#fff"/>
+                <text x="160" y="186" text-anchor="middle" font-size="11" fill="#3d4d5e" id="fallbackLabel">오프라인 간이 좌표판</text>
+              </svg>
+              <p class="mini">지도 라이브러리를 불러오지 못해 간이 좌표판으로 표시합니다. 좌표와 주소는 아래에 그대로 표시됩니다.</p>
+            </div>
+            <div class="coords-row">
+              <span class="coords" id="coordsText">위치 없음</span>
+              <span class="mini" id="radiusText"></span>
+            </div>
+            <div class="open-row" id="openRow">
+              <a class="btn ghost sm disabled" id="linkGoogle" aria-disabled="true">구글 지도 ↗</a>
+              <a class="btn ghost sm disabled" id="linkNaver" aria-disabled="true">네이버 지도 ↗</a>
+              <a class="btn ghost sm disabled" id="linkKakao" aria-disabled="true">카카오맵 ↗</a>
+            </div>
+          </section>
+
+          <section class="card" id="addrCard">
+            <div class="card-head">
+              <div class="step-label"><span class="step-n">4</span> 역지오코딩 주소</div>
+              <span class="badge subtle">OpenStreetMap</span>
+            </div>
+            <p class="mini" id="addrStatus">위치가 확인되면 좌표를 주소로 바꿔 국가·시/도·시/군/구·읍/면/동·도로명까지 보여 줍니다.</p>
+            <div class="addr-grid" id="addrGrid" hidden>
+              <div class="addr-item"><span class="addr-k">국가</span><b class="addr-v" id="addrCountry">—</b></div>
+              <div class="addr-item"><span class="addr-k">시/도</span><b class="addr-v" id="addrSido">—</b></div>
+              <div class="addr-item"><span class="addr-k">시/군/구</span><b class="addr-v" id="addrSigungu">—</b></div>
+              <div class="addr-item"><span class="addr-k">읍/면/동</span><b class="addr-v" id="addrDong">—</b></div>
+              <div class="addr-item wide"><span class="addr-k">도로명 주소</span><b class="addr-v" id="addrRoad">—</b></div>
+            </div>
+            <p class="mini addr-full" id="addrFull" hidden></p>
+          </section>
+
+          <p class="privacy-note"><span aria-hidden="true">🔒</span> 사진과 EXIF는 이 브라우저 밖으로 나가지 않습니다. 역지오코딩은 좌표만 OpenStreetMap Nominatim으로, AI 추정은 사진만 Google Gemini로(키를 저장하고 버튼을 누른 경우에만) 전송됩니다.</p>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ TAB 2: 단서 분석 ============================ -->
+    <section id="panel-clues" class="panel" role="tabpanel" aria-labelledby="tab-clues" hidden>
+      <div class="page-head">
+        <h1 class="page-title">🔍 시각 단서 분석 <span>Visual Clue Scorer</span></h1>
+        <p class="page-sub">사진에서 눈으로 확인한 단서(간판 문자·도로 중앙선·번호판·건축·그림자·식생)를 고르면 나라·지역 후보와 일치도가 바로 계산됩니다. API 키도 인터넷도 필요 없이 100% 오프라인으로 동작합니다.</p>
+      </div>
+      <div class="clue-layout">
+        <div class="clue-left" id="clueForm" aria-label="시각 단서 체크리스트"></div>
+        <div class="clue-right">
+          <section class="card score-card" id="scoreCard">
+            <div class="card-head">
+              <h2 class="card-title">후보 지역 일치도</h2>
+              <button type="button" class="btn ghost xs" id="btnResetClues">초기화</button>
+            </div>
+            <p class="empty" id="scoreEmpty">단서를 하나 이상 고르면 여기에 후보 지역과 일치도 막대가 나타납니다.</p>
+            <ol class="score-list" id="scoreList" hidden></ol>
+            <p class="mini" id="clueCount"></p>
+            <div class="tip-box" id="tipBox" hidden>
+              <h3>현장·지도에서 이렇게 확인하세요</h3>
+              <ul id="tipList"></ul>
+            </div>
+            <p class="mini disclaimer">※ 일치도는 교과서적 단서 규칙에 따른 휴리스틱 점수이며 실제 촬영지를 보장하지 않습니다. 여러 단서가 같은 나라를 가리킬수록 확신이 커집니다.</p>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================ TAB 3: 논문·깃허브 ============================ -->
+    <section id="panel-papers" class="panel" role="tabpanel" aria-labelledby="tab-papers" hidden>
+      <div class="page-head">
+        <h1 class="page-title">📚 논문·깃허브 <span>Research &amp; Open Source</span></h1>
+        <p class="page-sub">포토지오의 판독 흐름은 <b>EXIF 파싱 → 역지오코딩 → 시각 단서 → 비전 모델 추정</b>입니다. 그 바탕이 되는 검증된 해외·국내 논문과 공개 오픈소스를 모았습니다. 모든 링크는 원문으로 바로 이동합니다.</p>
+      </div>
+
+      <div class="method-strip" aria-label="판독 4단계">
+        <div class="method"><span>1</span><b>EXIF</b><small>GPS·방위각 순수 JS 파싱</small></div>
+        <div class="method"><span>2</span><b>역지오코딩</b><small>Nominatim 좌표 → 주소</small></div>
+        <div class="method"><span>3</span><b>시각 단서</b><small>간판·도로·번호판 규칙 점수</small></div>
+        <div class="method"><span>4</span><b>AI 비전</b><small>Gemini 2.5 Flash 추정</small></div>
+      </div>
+
+      <section class="paper-sec">
+        <h2><span aria-hidden="true">🌍</span> 해외 논문 <small>5편</small></h2>
+        <div class="paper-grid">
+          <article class="paper">
+            <div class="paper-num">01</div>
+            <h3>PIGEON: Predicting Image Geolocations</h3>
+            <p class="paper-meta">Haas et al. (2024) · CVPR 2024</p>
+            <p class="paper-sum">Street View·GeoGuessr 스타일의 이미지 지오로컬라이제이션. 위치 정보를 지도 타일 분류가 아닌 CLIP식 임베딩 공간에서 학습해 국가·좌표를 예측합니다.</p>
+            <a class="paper-link" href="https://doi.org/10.1109/cvpr52733.2024.01225" target="_blank" rel="noopener noreferrer">논문 보기 (DOI) ↗</a>
+          </article>
+          <article class="paper">
+            <div class="paper-num">02</div>
+            <h3>GeoCLIP: Clip-Inspired Alignment between Locations and Images for Effective Worldwide Geo-localization</h3>
+            <p class="paper-meta">Cepeda et al. (2023) · NeurIPS 2023</p>
+            <p class="paper-sum">이미지 인코더와 GPS 좌표 인코더를 CLIP처럼 대조 학습으로 정렬해 전 세계 어디든 후보 위치를 찾는 이미지 지오로컬라이제이션 방법을 제안합니다.</p>
+            <a class="paper-link" href="https://papers.neurips.cc/paper_files/paper/2023/file/1b57aaddf85ab01a2445a79c9edc1f4b-Paper-Conference.pdf" target="_blank" rel="noopener noreferrer">논문 PDF ↗</a>
+          </article>
+          <article class="paper">
+            <div class="paper-num">03</div>
+            <h3>PlaNet — Photo Geolocation with Convolutional Neural Networks</h3>
+            <p class="paper-meta">Weyand et al. (2016) · ECCV 2016</p>
+            <p class="paper-sum">지구를 지리적 셀로 나눠 CNN이 어느 셀에서 찍힌 사진인지 분류하는 고전적 접근. 이미지 지오로컬라이제이션의 대표적 기초 연구입니다.</p>
+            <a class="paper-link" href="https://doi.org/10.1007/978-3-319-46484-8_3" target="_blank" rel="noopener noreferrer">논문 보기 (DOI) ↗</a>
+          </article>
+          <article class="paper">
+            <div class="paper-num">04</div>
+            <h3>CPlaNet: Enhancing Image Geolocalization by Combinatorial Partitioning of Maps</h3>
+            <p class="paper-meta">Seo et al. (2018) · ECCV 2018</p>
+            <p class="paper-sum">PlaNet식 격자 분할을 여러 방식으로 조합(조합 분할)해 셀 경계 문제를 줄이고 위치 판별 정확도를 높이는 방법입니다.</p>
+            <a class="paper-link" href="https://doi.org/10.1007/978-3-030-01249-6_33" target="_blank" rel="noopener noreferrer">논문 보기 (DOI) ↗</a>
+          </article>
+          <article class="paper">
+            <div class="paper-num">05</div>
+            <h3>ReGeo: A Direct Regression Approach for Global Image Geo-Localization</h3>
+            <p class="paper-meta">Rothlin &amp; Purandare (2025) · IEEE SDS 2025</p>
+            <p class="paper-sum">분류(셀 중 하나 고르기) 대신 위도·경도를 직접 회귀하는 전 지구 이미지 지오로컬라이제이션 접근입니다.</p>
+            <a class="paper-link" href="https://doi.org/10.1109/sds66131.2025.00035" target="_blank" rel="noopener noreferrer">논문 보기 (DOI) ↗</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="paper-sec">
+        <h2><span aria-hidden="true">🇰🇷</span> 국내 논문 <small>5편</small></h2>
+        <div class="paper-grid">
+          <article class="paper">
+            <div class="paper-num">01</div>
+            <h3>단일 카메라를 이용한 이미지 유사도 비교 기반의 사용자 위치추정</h3>
+            <p class="paper-meta">송진선·허수정·박용완·최정희 (2015) · 한국통신학회논문지 (JKICS)</p>
+            <p class="paper-sum">한 대의 카메라로 찍은 이미지의 유사도를 비교해 사용자의 위치를 추정하는 방법을 다룹니다.</p>
+            <a class="paper-link" href="https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART002024402" target="_blank" rel="noopener noreferrer">KCI 원문 보기 ↗</a>
+          </article>
+          <article class="paper">
+            <div class="paper-num">02</div>
+            <h3>모바일 비전 및 위치 데이터 학습에 의한 장소 인식</h3>
+            <p class="paper-meta">이충연·이범진·하정우·장병탁 (2013) · 정보과학회논문지</p>
+            <p class="paper-sum">모바일 기기의 비전 정보와 위치 데이터를 함께 학습해 장소를 인식하는 접근을 제안합니다.</p>
+            <a class="paper-link" href="https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE02160828" target="_blank" rel="noopener noreferrer">DBpia 원문 보기 ↗</a>
+          </article>
+          <article class="paper">
+            <div class="paper-num">03</div>
+            <h3>Image Processing과 GPS정보를 결합한 위치파악 및 Hot Spot추천 알고리즘에 관한 연구</h3>
+            <p class="paper-meta">장진혁 외 (2018) · 한국정보과학회</p>
+            <p class="paper-sum">이미지 처리 결과와 GPS 정보를 결합해 위치를 파악하고 핫스팟을 추천하는 알고리즘 연구입니다.</p>
+            <a class="paper-link" href="https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE07614018" target="_blank" rel="noopener noreferrer">DBpia 원문 보기 ↗</a>
+          </article>
+          <article class="paper">
+            <div class="paper-num">04</div>
+            <h3>이미지를 활용한 시설물 위치추정 및 정합성 평가에 관한 연구</h3>
+            <p class="paper-meta">소현수·장민우·이상근·유승민 (2023) · 한국철도학회</p>
+            <p class="paper-sum">촬영 이미지를 활용해 시설물의 위치를 추정하고 위치 정보의 정합성을 평가하는 연구입니다.</p>
+            <a class="paper-link" href="https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11442327" target="_blank" rel="noopener noreferrer">DBpia 원문 보기 ↗</a>
+          </article>
+          <article class="paper">
+            <div class="paper-num">05</div>
+            <h3>저조도 환경에서의 이미지 기반 위치추정을 위한 특징점 매칭 알고리즘 성능 비교</h3>
+            <p class="paper-meta">권용진·최강혁 (2023) · 대한토목학회</p>
+            <p class="paper-sum">빛이 부족한 환경에서 이미지 기반 위치추정에 쓰이는 특징점 매칭 알고리즘들의 성능을 비교합니다.</p>
+            <a class="paper-link" href="https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE11628242" target="_blank" rel="noopener noreferrer">DBpia 원문 보기 ↗</a>
+          </article>
+        </div>
+      </section>
+
+      <section class="paper-sec">
+        <h2><span aria-hidden="true">🐙</span> GitHub 오픈소스 <small>4종</small></h2>
+        <div class="paper-grid repo-grid">
+          <article class="paper repo">
+            <div class="paper-num">01</div>
+            <h3 class="mono">lukashaas/pigeon</h3>
+            <p class="paper-meta">PIGEON (CVPR 2024) 공식 구현</p>
+            <p class="paper-sum">PIGEON 논문의 학습·추론 코드. 이미지 지오로컬라이제이션 모델과 GeoGuessr 스타일 평가를 공개합니다.</p>
+            <a class="paper-link" href="https://github.com/lukashaas/pigeon" target="_blank" rel="noopener noreferrer">GitHub 저장소 ↗</a>
+          </article>
+          <article class="paper repo">
+            <div class="paper-num">02</div>
+            <h3 class="mono">VicenteVivan/geo-clip</h3>
+            <p class="paper-meta">GeoCLIP (NeurIPS 2023) 공식 구현</p>
+            <p class="paper-sum">GeoCLIP 논문의 코드. 이미지와 GPS 좌표 정렬을 이용한 전 세계 지오로컬라이제이션을 구현합니다.</p>
+            <a class="paper-link" href="https://github.com/VicenteVivan/geo-clip" target="_blank" rel="noopener noreferrer">GitHub 저장소 ↗</a>
+          </article>
+          <article class="paper repo">
+            <div class="paper-num">03</div>
+            <h3 class="mono">its-arnavtech/View-Finder</h3>
+            <p class="paper-meta">이미지 지오로컬라이제이션 도구</p>
+            <p class="paper-sum">사진 속 단서를 분석해 촬영 위치를 추정하는 오픈소스 지오로컬라이제이션 프로젝트. 포토지오의 [단서 분석] 탭 설계에 참고했습니다.</p>
+            <a class="paper-link" href="https://github.com/its-arnavtech/View-Finder" target="_blank" rel="noopener noreferrer">GitHub 저장소 ↗</a>
+          </article>
+          <article class="paper repo">
+            <div class="paper-num">04</div>
+            <h3 class="mono">ferlosec/geosint</h3>
+            <p class="paper-meta">GEOINT · OSINT 지오로컬라이제이션</p>
+            <p class="paper-sum">공개 정보(OSINT)와 이미지 단서로 위치를 좁혀 가는 지오로컬라이제이션 도구. 포토지오의 [단서 분석] 체크리스트 설계에 참고했습니다.</p>
+            <a class="paper-link" href="https://github.com/ferlosec/geosint" target="_blank" rel="noopener noreferrer">GitHub 저장소 ↗</a>
+          </article>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p><b>포토지오 (PhotoGeo AI)</b> · 사진 한 장 위치·지역 판독기 · <a href="./intro.html">소개 페이지</a> · <a href="../apps/">앱 모음 허브</a></p>
+  </footer>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" onerror="window.__leafletFailed=true"></script>
+<script src="./app.js"></script>
+</body>
+</html>
