@@ -865,7 +865,7 @@
   }
 
   function updateMap(lat, lon, radiusKm, source) {
-    if (!ensureMap()) {
+    if (navigator.onLine === false || !ensureMap()) {
       if (mapEl) mapEl.hidden = true;
       mapFallback.hidden = false;
       fallbackLabel.textContent = lat.toFixed(3) + ', ' + lon.toFixed(3) + ' · ' + (source === 'ai' ? 'AI 추정' : 'GPS');
@@ -1539,6 +1539,12 @@
         navigator.serviceWorker.register('./sw.js').catch(function () {});
       });
     }
+    /* 오프라인 → 온라인으로 돌아오면 지도를 다시 시도 */
+    window.addEventListener('online', function () {
+      if (state.location) {
+        updateMap(state.location.lat, state.location.lon, state.location.radiusKm || 0, state.location.source);
+      }
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
