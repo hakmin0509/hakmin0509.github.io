@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070f">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="오르빗코리아 3D (OrbitKR 3D) — ISS·스타링크·한국 위성(아리랑·천리안·무궁화)·GPS를 3D 지구본에서 실시간으로 추적하는 무료 위성 지도. CelesTrak TLE·SGP4 궤도 계산, 한반도 상공 표시, 내 위치 24시간 통과 예보, 시간 배속, 논문·깃허브 아카이브.">
+<title>오르빗코리아 3D (OrbitKR 3D) — 실시간 3D 인공위성 추적</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body data-sheet="">
+<canvas id="gl" aria-label="3D 지구본과 위성 궤도" tabindex="-1"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="webgl-fallback" hidden style="position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#04060f;color:#e9efff;padding:24px;text-align:center;font-size:14px;line-height:1.6">
+  이 브라우저에서는 WebGL 3D 지구본을 그릴 수 없어요. 최신 Chrome·Edge·Safari·Firefox에서 열어 주세요.
+</div>
+
+<!-- 상단바 -->
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-logo" aria-hidden="true">🛰️</span>
+    <div class="brand-txt">
+      <b>오르빗코리아 3D</b>
+      <small>OrbitKR · 실시간 위성 추적</small>
+    </div>
+  </div>
+  <span id="data-badge" class="badge" data-state="loading" title="궤도 데이터 상태"><i></i>궤도 데이터 불러오는 중…</span>
+  <div class="clock" aria-live="off">
+    <span id="kst-clock">KST --:--:--</span>
+    <span id="utc-clock">UTC --:--:--</span>
+  </div>
+  <button id="btn-archive" class="btn ghost-arc" type="button" aria-haspopup="dialog">📚 논문·깃허브</button>
+</header>
+
+<!-- 왼쪽: 검색 · 필터 · 위성 목록 -->
+<aside id="side-left" class="panel side-left" aria-label="위성 목록">
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="이름 · NORAD ID 검색 (ISS, 25544, 천리안…)" autocomplete="off" enterkeyhint="search" aria-label="위성 검색">
+  </div>
+  <div class="chips" id="cat-chips" role="tablist" aria-label="위성 분류 필터">
+    <button type="button" class="chip active" data-cat="all" role="tab" aria-selected="true">전체</button>
+    <button type="button" class="chip" data-cat="korea" role="tab" aria-selected="false"><span class="cd" style="--c:#ff4d6d"></span>한국 위성</button>
+    <button type="button" class="chip" data-cat="station" role="tab" aria-selected="false"><span class="cd" style="--c:#ffd166"></span>우주정거장</button>
+    <button type="button" class="chip" data-cat="starlink" role="tab" aria-selected="false"><span class="cd" style="--c:#5aa9ff"></span>스타링크</button>
+    <button type="button" class="chip" data-cat="weather" role="tab" aria-selected="false"><span class="cd" style="--c:#4be0a8"></span>기상·관측</button>
+    <button type="button" class="chip" data-cat="gps" role="tab" aria-selected="false"><span class="cd" style="--c:#c08cff"></span>GPS</button>
+  </div>
+  <div class="list-head">
+    <span id="cat-count">…</span>
+    <span class="toggles">
+      <label class="tg" title="선택한 위성의 궤도 고리·지표 투영점 표시"><input type="checkbox" id="toggle-orbits" checked><span>궤도선</span></label>
+      <label class="tg" title="위성 이름 라벨 표시"><input type="checkbox" id="toggle-labels"><span>라벨</span></label>
+    </span>
+  </div>
+  <ul id="sat-list" class="sat-list"></ul>
+</aside>
+
+<!-- 오른쪽: 텔레메트리 · 통과 예보 -->
+<aside id="side-right" class="panel side-right" aria-label="위성 상세와 통과 예보">
+  <div class="ptabs" role="tablist" aria-label="상세 탭">
+    <button type="button" class="ptab active" data-ptab="telemetry" role="tab" aria-selected="true">📡 텔레메트리</button>
+    <button type="button" class="ptab" data-ptab="pass" role="tab" aria-selected="false">🛰️ 통과 예보</button>
+  </div>
+
+  <section id="tab-telemetry" class="ptab-body" role="tabpanel" aria-label="위성 텔레메트리">
+    <div id="t-empty" class="empty">위성을 선택하면 실시간 텔레메트리가 표시됩니다.<br>지구본의 점을 탭하거나 목록에서 고르세요.</div>
+    <div id="t-card" hidden>
+      <div class="t-head">
+        <span id="t-dot" class="dot"></span>
+        <div>
+          <h2 id="t-name">—</h2>
+          <p id="t-en">—</p>
+        </div>
+      </div>
+      <div class="t-tags">
+        <span id="t-cat" class="tag cat">—</span>
+        <span id="t-norad" class="tag id">NORAD —</span>
+        <span id="t-korea" class="tag korea-off">—</span>
+      </div>
+      <div class="grid">
+        <div class="metric"><span>고도</span><b id="t-alt">—</b></div>
+        <div class="metric"><span>속도</span><b id="t-speed">—</b></div>
+        <div class="metric"><span>위도</span><b id="t-lat">—</b></div>
+        <div class="metric"><span>경도</span><b id="t-lon">—</b></div>
+        <div class="metric"><span>경사각</span><b id="t-inc">—</b></div>
+        <div class="metric"><span>궤도 주기</span><b id="t-period">—</b></div>
+      </div>
+      <div class="t-actions">
+        <button id="t-follow" class="btn primary" type="button" aria-pressed="false">🎯 따라가기</button>
+        <button id="t-pass" class="btn" type="button">🛰️ 통과 예보</button>
+      </div>
+      <p id="t-note" class="note"></p>
+    </div>
+  </section>
+
+  <section id="tab-pass" class="ptab-body" role="tabpanel" aria-label="내 위 통과 예보" hidden>
+    <div class="ph">
+      <h3>내 위 통과 예보</h3>
+      <small>향후 24시간 · <span id="pass-base">—</span></small>
+    </div>
+    <div class="obs-row">
+      <select id="obs-select" aria-label="관측 지점">
+        <option value="gunpo">군포·서울 (기본)</option>
+        <option value="seoul">서울</option>
+        <option value="busan">부산</option>
+        <option value="jeju">제주</option>
+        <option value="tokyo">도쿄</option>
+        <option value="newyork">뉴욕</option>
+      </select>
+      <button id="btn-geo" class="btn" type="button">📍 내 위치</button>
+    </div>
+    <p id="obs-coord" class="obs-coord"></p>
+    <p id="obs-note" class="note" hidden></p>
+    <p class="pass-target">대상 위성: <b id="pass-target">—</b></p>
+    <p id="pass-loading" class="note" hidden>통과 시각을 계산하는 중…</p>
+    <div id="pass-geo" class="pass-geo" hidden></div>
+    <ol id="pass-list" class="pass-list"></ol>
+    <p id="pass-empty" class="note" hidden></p>
+    <p id="pass-note" class="note" hidden></p>
+  </section>
+</aside>
+
+<!-- 보기 버튼 -->
+<div class="viewbar" role="group" aria-label="지구본 보기">
+  <button id="btn-korea" class="vbtn" type="button">🇰🇷 한반도 보기</button>
+  <button id="btn-global" class="vbtn" type="button">🌐 전체 보기</button>
+  <button id="btn-follow" class="vbtn" type="button" aria-pressed="false">🎯 따라가기</button>
+</div>
+
+<!-- 하단 시간 제어 + 모바일 탭 -->
+<footer class="footer">
+  <div class="timebar" role="group" aria-label="시간 제어">
+    <button id="btn-pause" class="tb-btn" type="button" aria-pressed="false">⏸ 일시정지</button>
+    <div class="speeds" role="group" aria-label="시간 배속">
+      <button class="speed active" data-speed="1" type="button">1×</button>
+      <button class="speed" data-speed="10" type="button">10×</button>
+      <button class="speed" data-speed="60" type="button">60×</button>
+      <button class="speed" data-speed="300" type="button">300×</button>
+    </div>
+    <button id="btn-now" class="tb-btn" type="button">⏱ 지금으로</button>
+    <span id="sim-time" class="sim-time" aria-live="off"></span>
+  </div>
+  <nav class="mobtabs" aria-label="모바일 패널 열기">
+    <button type="button" class="mtab" data-sheet="list">📋 위성 목록</button>
+    <button type="button" class="mtab" data-sheet="detail">📡 상세</button>
+    <button type="button" class="mtab" data-sheet="pass">🛰️ 통과</button>
+    <button type="button" class="mtab" data-sheet="archive">📚 논문</button>
+  </nav>
+</footer>
+
+<!-- 📚 논문·깃허브 아카이브 모달 -->
+<div id="archive-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="archive-title">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel">
+    <div class="modal-head">
+      <h2 id="archive-title">📚 논문·깃허브 아카이브</h2>
+      <button type="button" class="modal-x" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-lead">오르빗코리아 3D가 참고한 궤도 계산 엔진·오픈소스 4종과 SGP4/TLE 정밀도 연구 논문 10편(해외 5 · 국내 5)입니다. 카드를 누르면 새 창에서 원문이 열립니다.</p>
+
+      <section class="arc-sec">
+        <h3>🧩 GitHub 오픈소스 4종 <span class="cnt">4건</span></h3>
+        <ul class="arc-list">
+          <li>
+            <a class="arc-link" href="https://github.com/shashwatak/satellite-js" target="_blank" rel="noopener noreferrer">
+              <span class="arc-title">shashwatak/satellite-js <span class="stars">★ 1,104</span><span class="lic">MIT</span></span>
+              <span class="arc-sub">웹 브라우저 SGP4/SDP4 TLE·OMM 궤도 계산 표준 엔진 — 이 앱의 궤도·통과 계산에 사용</span>
+              <span class="arc-url">https://github.com/shashwatak/satellite-js</span>
+            </a>
+          </li>
+          <li>
+            <a class="arc-link" href="https://github.com/Flowm/satvis" target="_blank" rel="noopener noreferrer">
+              <span class="arc-title">Flowm/satvis <span class="stars">★ 413</span><span class="lic">MIT</span></span>
+              <span class="arc-sub">CelesTrak 실시간 데이터 16,000+ 위성 3D 지구본·통과 예보</span>
+              <span class="arc-url">https://github.com/Flowm/satvis</span>
+            </a>
+          </li>
+          <li>
+            <a class="arc-link" href="https://github.com/vcruz305/orbital" target="_blank" rel="noopener noreferrer">
+              <span class="arc-title">vcruz305/orbital</span>
+              <span class="arc-sub">실시간 위성·항공·로켓 발사 통합 3D 지구 대시보드</span>
+              <span class="arc-url">https://github.com/vcruz305/orbital</span>
+            </a>
+          </li>
+          <li>
+            <a class="arc-link" href="https://github.com/davidumoru/orbit-explorer" target="_blank" rel="noopener noreferrer">
+              <span class="arc-title">davidumoru/orbit-explorer <span class="lic">MIT</span></span>
+              <span class="arc-sub">ISS·GPS 등 200+ 위성 실시간 텔레메트리·24시간 통과 예보</span>
+              <span class="arc-url">https://github.com/davidumoru/orbit-explorer</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="arc-sec">
+        <h3>🌍 해외 논문 5편 <span class="cnt">5건</span></h3>
+        <ul class="arc-list">
+          <li>
+            <a class="arc-link" href="https://doi.org/10.2514/6.2006-6753" target="_blank" rel="noopener noreferrer">
+              <span class="arc-title">Vallado 외 (2006) · Revisiting Spacetrack Report #3</span>
+              <span class="arc-sub">SGP4/SDP4 표준 공식 정리, satellite.js 원전 (778회 인용)</span>
+              <span class="arc-url">https://doi.org/10.2514/6.2006-6753</span>
+            </a>
+          </li>
+          <li>
+            <a class="arc-link" href="https://doi.org/10.34133/space.0592" target="_blank" rel="noopener noreferrer">
+              <span class="arc-title">Lin 외 (2026) · BiLSTM-Driven Error Compensation for High-Precision Orbit Prediction with TLE</span>
+              <span class="arc-sub">LEO 340기 대상 TLE/SGP4 오차 평균 82% 개선</span>
+              <span class="arc-url">https://doi.org/10.34133/space.0592</span>
+            </a>
+          </li>
+          <li>
+            <a class="arc-link" href="https://doi.org/10.1109/maes.2024.3432105" target="_blank" rel="noopener noreferrer">
+              <span class="arc-title">Kassas 외 (2024) · LEO Satellite Orbit Prediction via Closed-Loop Machine Learning</span>
+              <span class="arc-sub">폐루프 신경망 예측으로 3D 위치 오차 175.5m → 18.3m 단축</span>
+              <span class="arc-url">https://doi.org/10.1109/maes.2024.3432105</span>
+            </a>
+          </li>
+          <li>
+            <a class="arc-link" href="https://link.springer.com/article/10.1007/s12567-021-00375-3" target="_blank" rel="noopener noreferrer">
+              <span class="arc-title">Curzi 외 (2021) · Two-line-element propagation improvement using RNN</span>
+              <span class="arc-sub">16일 전파 오차 평균 45% 감소 및 불확실성 추정</span>
+              <span class="arc-url">https://link.springer.com/article/10.1007/s12567-021-00375-3</span>
+            </a>
+          </li>
+          <li>
+            <a class="arc-link" href="https://doi.org/10.26077/aspb-yk57" target="_blank" rel="noopener noreferrer">
+              <span class="arc-title">Liu 외 (2025) · Improved Orbital Propagator Integrated with SGP4 and ML</span>
+              <span class="arc-sub">30일 예측 오차 20~30% 개선</span>
+              <span class="arc-url">https://doi.org/10.26077/aspb-yk57</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="arc-sec">
+        <h3>🇰🇷 국내 논문 5편 <span class="cnt">5건</span></h3>
+        <ul class="arc-list">
+          <li>
+            <a class="arc-link" href="https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART001855528" target="_blank" rel="noopener noreferrer">
+              <span class="arc-title">임현정·정옥철·정대원 (2014) · TLE를 이용한 우주물체 궤도예측 정밀도 향상 연구</span>
+              <span class="arc-sub">아리랑 2·3호 검증, 7일 전파 정밀도 약 90% 향상</span>
+              <span class="arc-url">https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART001855528</span>
+            </a>
+          </li>
+          <li>
+            <a class="arc-link" href="https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART002270055" target="_blank" rel="noopener noreferrer">
+              <span class="arc-title">조동현·한상혁·김해동 (2017) · 과거 TLE정보를 활용한 새로운 TLE정보 생성기법</span>
+              <span class="arc-sub">7일 SGP4 오차 4km → 2km 단축</span>
+              <span class="arc-url">https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART002270055</span>
+            </a>
+          </li>
+          <li>
+            <a class="arc-link" href="https://doi.org/10.5139/jksas.2011.39.7.674" target="_blank" rel="noopener noreferrer">
+              <span class="arc-title">성재동·이대우·조겸래 외 (2011) · 지구정지궤도위성 충돌확률 및 임무궤도 환경 분석</span>
+              <span class="arc-sub">천리안 위성 TLE·SGP4 근접 거리 분석</span>
+              <span class="arc-url">https://doi.org/10.5139/jksas.2011.39.7.674</span>
+            </a>
+          </li>
+          <li>
+            <a class="arc-link" href="https://doi.org/10.5139/jksas.2013.41.2.164" target="_blank" rel="noopener noreferrer">
+              <span class="arc-title">최수진·김해동·정옥철 (2013) · 우주파편 충돌분석을 위한 CSM 궤도데이터 분석</span>
+              <span class="arc-sub">아리랑 2호 정밀궤도(POE) vs TLE 비교</span>
+              <span class="arc-url">https://doi.org/10.5139/jksas.2013.41.2.164</span>
+            </a>
+          </li>
+          <li>
+            <a class="arc-link" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6022017/" target="_blank" rel="noopener noreferrer">
+              <span class="arc-title">Choi 외 (2018) · OWL-Net Optical Tracking Data Validation &amp; Orbit Estimation</span>
+              <span class="arc-sub">한국 천문연구원 광학 추적망으로 아리랑 5호 등 저궤도 검증</span>
+              <span class="arc-url">https://pmc.ncbi.nlm.nih.gov/articles/PMC6022017/</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <p class="modal-foot">데이터 출처: CelesTrak 공개 GP/TLE(celestrak.org) · 지도 윤곽: Natural Earth(퍼블릭 도메인) · 엔진: Three.js · satellite.js(MIT).<br>
+      학술·취미용 추정 궤도이며 실제 관측 조건과 다를 수 있습니다. <a href="./intro.html">소개·사용법 보기 →</a></p>
+    </div>
+  </div>
+</div>
+
+<noscript>
+  <div style="position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:#04060f;color:#e9efff;padding:24px;text-align:center">오르빗코리아 3D는 JavaScript로 3D 지구본을 그립니다. 브라우저에서 JavaScript를 켜 주세요.</div>
+</noscript>
+
+<script src="./vendor/three.min.js"></script>
+<script src="./vendor/satellite.min.js"></script>
+<script src="./data/world.js"></script>
+<script src="./data/snapshot.js"></script>
+<script src="./app.js"></script>
+<script>
+(function () {
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    try { navigator.serviceWorker.register('./sw.js').catch(function () {}); } catch (e) {}
+  }
+})();
+</script>
+</body>
+</html>

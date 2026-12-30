@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070f">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="오르빗코리아 3D (OrbitKR 3D) 소개 — ISS·스타링크·한국 위성(아리랑·천리안·무궁화)·GPS를 3D 지구본에서 실시간 추적. CelesTrak TLE + SGP4 궤도 계산, 한반도 상공 표시, 24시간 통과 예보, 시간 배속, 논문·깃허브 14선.">
+<title>오르빗코리아 3D (OrbitKR 3D) 소개 — 실시간 3D 인공위성 추적</title>
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<style>
+:root{
+  --sans: Pretendard, "Pretendard Variable", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --bg: #04060f; --bg2: #070c1e; --card: rgba(14, 21, 46, .78); --line: rgba(130, 170, 255, .18);
+  --ink: #e9efff; --ink2: #b9c6e4; --muted: #8494bb; --accent: #5ab0ff; --accent-2: #7cd4ff;
+  --good: #4be0a8; --warn: #ffd166; --rose: #ff4d6d; --violet: #c08cff;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--sans);background:radial-gradient(1200px 700px at 70% -10%, #10204e 0%, #04060f 55%, #03040c 100%);color:var(--ink);line-height:1.62;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--accent-2)}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:12px;top:12px;z-index:100;background:#0b1330;color:#fff;padding:8px 12px;border-radius:8px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 20px}
+
+/* 상단바 */
+.top{position:sticky;top:0;z-index:50;background:rgba(4,7,18,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1080px;margin:0 auto;padding:0 20px;height:62px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);min-width:0}
+.brand-icon{width:36px;height:36px;border-radius:10px;flex:none}
+.brand-text{display:flex;flex-direction:column;line-height:1.22;min-width:0}
+.brand-text b{font-size:15px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-text span{font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-cta{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 15px;border-radius:10px;background:linear-gradient(180deg,#3d95ff,#256fe0);color:#fff;font-size:13.5px;font-weight:800;text-decoration:none;white-space:nowrap;flex:none;border:1px solid rgba(124,212,255,.55)}
+.top-cta:hover{filter:brightness(1.08)}
+@media(max-width:420px){.brand-text span{display:none}}
+
+/* 히어로 */
+.hero{padding:48px 0 54px;border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.4px 1.4px at 8% 18%, rgba(255,255,255,.8) 50%, transparent 51%),radial-gradient(1.2px 1.2px at 22% 62%, rgba(255,255,255,.55) 50%, transparent 51%),radial-gradient(1.6px 1.6px at 38% 28%, rgba(255,255,255,.7) 50%, transparent 51%),radial-gradient(1.2px 1.2px at 55% 12%, rgba(255,255,255,.6) 50%, transparent 51%),radial-gradient(1.5px 1.5px at 72% 44%, rgba(255,255,255,.65) 50%, transparent 51%),radial-gradient(1.2px 1.2px at 86% 22%, rgba(255,255,255,.6) 50%, transparent 51%),radial-gradient(1.3px 1.3px at 92% 74%, rgba(255,255,255,.5) 50%, transparent 51%),radial-gradient(1.2px 1.2px at 14% 86%, rgba(255,255,255,.45) 50%, transparent 51%),radial-gradient(1.4px 1.4px at 64% 82%, rgba(255,255,255,.5) 50%, transparent 51%);pointer-events:none;opacity:.8}
+.hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:36px;align-items:center}
+.eyebrow{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:.05em;color:#bfe1ff;background:rgba(90,176,255,.14);border:1px solid rgba(124,212,255,.35);padding:5px 12px;border-radius:999px;margin-bottom:14px}
+h1{margin:0;font-size:clamp(30px,4.4vw,52px);font-weight:800;letter-spacing:-.036em;line-height:1.14;text-wrap:balance}
+h1 em{font-style:normal;color:var(--accent-2)}
+.lead{margin:16px 0 0;max-width:56ch;font-size:clamp(15.5px,1.55vw,18px);line-height:1.7;color:var(--ink2);text-wrap:pretty}
+.cta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 20px;border-radius:12px;font-size:15.5px;font-weight:800;letter-spacing:-.01em;text-decoration:none;border:1px solid transparent;transition:background .15s ease,border-color .15s ease,transform .15s ease}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,#3d95ff,#256fe0);color:#fff;box-shadow:0 14px 30px -16px #3d95ff}
+.btn.ghost{background:rgba(120,160,255,.08);border-color:var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--accent)}
+.facts{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:20px 0 0}
+.facts li{font-size:12.5px;font-weight:700;color:var(--ink2);background:rgba(120,160,255,.08);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+.shot{margin:0}
+.shot img{border-radius:14px;border:1px solid var(--line);box-shadow:0 26px 60px -30px rgba(0,0,0,.95)}
+.shot figcaption{font-size:11px;color:var(--muted);margin-top:6px;text-align:center}
+@media(max-width:820px){.hero-grid{grid-template-columns:1fr;gap:26px}.shots{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.shots{grid-template-columns:1fr 1fr}.shots .shot:first-child{grid-column:1 / -1}}
+@media(max-width:360px){.shots{grid-template-columns:1fr}.shots .shot:first-child{grid-column:auto}}
+
+/* 섹션 */
+main{padding:8px 0 20px}
+section{padding:46px 0;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+h2{margin:0 0 8px;font-size:clamp(22px,2.6vw,30px);font-weight:800;letter-spacing:-.03em;line-height:1.25}
+.sub{margin:0 0 22px;color:var(--ink2);font-size:15px;max-width:64ch}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 16px 15px;min-width:0}
+.card .ico{font-size:22px;line-height:1;display:block;margin-bottom:8px}
+.card h3{margin:0 0 6px;font-size:15.5px;font-weight:800;letter-spacing:-.02em}
+.card p{margin:0;font-size:13px;color:var(--ink2);line-height:1.62}
+.card .k{display:inline-block;margin-top:9px;font-family:var(--mono);font-size:11px;color:#9bd4ff;background:rgba(90,176,255,.1);border:1px solid rgba(124,212,255,.28);border-radius:7px;padding:2px 7px}
+@media(max-width:860px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.cards{grid-template-columns:1fr}}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:820px){.split{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.box h3{margin:0 0 10px;font-size:15.5px;font-weight:800}
+
+/* 사용법 */
+.steps{counter-reset:s;list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.steps li{position:relative;padding:11px 14px 11px 50px;background:var(--card);border:1px solid var(--line);border-radius:13px;font-size:13.5px;color:var(--ink2)}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:13px;top:11px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(90,176,255,.2);border:1px solid rgba(124,212,255,.45);color:#fff;font-size:12px;font-weight:800}
+.steps li b{color:#fff}
+.steps li code{font-family:var(--mono);font-size:12px;background:rgba(3,6,16,.6);border:1px solid var(--line);border-radius:6px;padding:1px 5px;color:#cfe4ff}
+
+/* 데이터 표 */
+.tbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.tbl th,.tbl td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.tbl td:first-child{white-space:nowrap;font-weight:700;color:#fff}
+.tbl a{color:var(--accent-2)}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 6px}
+@media(max-width:620px){.tbl th:nth-child(3),.tbl td:nth-child(3){display:none}}
+
+/* 참고문헌 */
+.refs{display:grid;gap:8px;list-style:none;margin:0;padding:0}
+.ref{display:block;text-decoration:none;color:inherit;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:rgba(90,140,255,.06);transition:border-color .15s ease,background .15s ease}
+.ref:hover{border-color:rgba(124,212,255,.7);background:rgba(90,176,255,.13)}
+.ref .t{font-size:13.5px;font-weight:700;color:#f0f5ff;line-height:1.45}
+.ref .t .stars{font-size:10.5px;color:#ffd98a;font-weight:700;border:1px solid rgba(255,209,102,.4);border-radius:999px;padding:1px 7px;white-space:nowrap;margin-left:4px}
+.ref .t .lic{font-size:10px;color:#9bf3d2;border:1px solid rgba(75,224,168,.4);border-radius:999px;padding:1px 6px;margin-left:4px}
+.ref .d{font-size:12px;color:var(--ink2);margin-top:3px;line-height:1.55}
+.ref .u{font:10.5px var(--mono);color:#6fb3ff;margin-top:4px;word-break:break-all}
+h3.grp{font-size:15px;font-weight:800;margin:22px 0 9px;letter-spacing:-.02em;color:#dfe8ff}
+h3.grp .cnt{font-size:11px;color:var(--muted);font-weight:600;margin-left:6px}
+
+.disclaimer{background:rgba(255,209,102,.08);border:1px solid rgba(255,209,102,.4);border-radius:14px;padding:14px 16px;font-size:13px;color:#ffe9bb;line-height:1.65}
+.disclaimer b{color:#fff}
+
+footer{padding:30px 0 48px;color:var(--muted);font-size:12.5px}
+.foot-links{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.foot-links a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:rgba(120,160,255,.07);color:var(--ink);font-weight:700;font-size:13px;text-decoration:none}
+.foot-links a:hover{border-color:var(--accent)}
+.foot-links a.p{background:linear-gradient(180deg,#3d95ff,#256fe0);border-color:rgba(124,212,255,.55);color:#fff}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="./">
+      <img class="brand-icon" src="./icons/icon-192.png" width="36" height="36" alt="">
+      <span class="brand-text"><b>오르빗코리아 3D</b><span>OrbitKR 3D · 실시간 3D 인공위성 추적</span></span>
+    </a>
+    <a class="top-cta" href="./">🛰️ 앱 열기</a>
+  </div>
+</header>
+
+<main id="main">
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">무료 · 가입 없음 · 설치(PWA) 지원</span>
+        <h1>하늘의 위성을 <em>3D 지구본</em>에서 실시간으로</h1>
+        <p class="lead">오르빗코리아 3D는 ISS 국제우주정거장, 중국 톈궁, 스타링크, 한국 위성(아리랑·천리안·무궁화), 기상·관측 위성, GPS를 하나의 3D 지구본에 띄우고 지금 어디를 지나는지, 언제 우리 동네 하늘을 지나는지 알려 주는 무료 위성 추적 웹앱입니다.</p>
+        <div class="cta-row">
+          <a class="btn primary" href="./">🛰️ 오르빗코리아 3D 열기</a>
+          <a class="btn ghost" href="#refs">📚 논문·깃허브 14선 보기</a>
+        </div>
+        <ul class="facts">
+          <li>실시간 CelesTrak TLE</li>
+          <li>내장 궤도 스냅샷 폴백</li>
+          <li>한반도 상공 배지</li>
+          <li>24시간 통과 예보</li>
+          <li>시간 배속 1×~300×</li>
+          <li>PWA 오프라인</li>
+        </ul>
+      </div>
+      <div class="shots">
+        <figure class="shot"><img src="./assets/intro-1.png" width="780" height="1688" alt="오르빗코리아 3D 모바일 화면 — 3D 지구본과 텔레메트리" loading="eager"><figcaption>모바일 390px</figcaption></figure>
+        <figure class="shot"><img src="./assets/intro-2.png" width="780" height="488" alt="오르빗코리아 3D 데스크톱 화면 — 위성 목록과 텔레메트리" loading="lazy"><figcaption>데스크톱 1440px</figcaption></figure>
+        <figure class="shot"><img src="./assets/intro-3.png" width="780" height="1688" alt="오르빗코리아 3D 통과 예보 화면 — ISS 24시간 통과 시각" loading="lazy"><figcaption>통과 예보</figcaption></figure>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section id="features">
+      <h2>한 화면에 다 들어가는 위성 추적 HUD</h2>
+      <p class="sub">드래그로 돌리고, 휠·핀치로 확대하고, 점을 탭해 위성을 고르면 실시간 텔레메트리와 궤도 고리가 나타납니다.</p>
+      <div class="cards">
+        <div class="card"><span class="ico">🌍</span><h3>3D 지구본 뷰어</h3><p>Three.js로 그리는 지구본. 해안선·위선·위경선·한반도 강조를 담은 절차적 텍스처, 태양 방향에 따른 낮·밤 명암(터미네이터), 대기 글로우, 별빛 배경. 드래그 회전 · 휠/핀치 줌 · 원터치 <b>한반도 보기</b> / <b>전체 보기</b> / <b>따라가기</b>.</p><span class="k">Three.js · CanvasTexture</span></div>
+        <div class="card"><span class="ico">📡</span><h3>실시간 CelesTrak + 내장 스냅샷</h3><p>온라인이면 CelesTrak 공개 GP/TLE를 2시간 캐시로 불러오고(우주정거장·기상·GPS·관측·한국 위성), 오프라인·차단 시에도 실제 TLE를 담은 내장 스냅샷으로 즉시 3D 궤도를 보여 줍니다. 상단 배지가 지금 어느 데이터인지 정직하게 표시합니다.</p><span class="k">CelesTrak → localStorage 2h</span></div>
+        <div class="card"><span class="ico">🛰️</span><h3>분류 필터 · 검색 · 라벨</h3><p>탭 한 번으로 <b>전체 / 한국 위성 / 우주정거장 / 스타링크 / 기상·관측 / GPS</b>만 골라 봅니다. 이름·NORAD ID·한글 별칭(천리안, 아리랑, ISS…)으로 검색하고, 분류별 색 점·궤도선·이름 라벨을 켜고 끕니다.</p><span class="k">6분류 · 색상 점 · 라벨 토글</span></div>
+        <div class="card"><span class="ico">📊</span><h3>위성 상세 텔레메트리</h3><p>위성을 고르면 한글·영문 이름, NORAD ID, 분류, <b>한반도 상공 여부 배지</b>, 현재 고도(km), 속도(km/s), 위도·경도, 경사각(°), 궤도 주기(분)가 실시간으로 갱신됩니다. 전체 궤도 고리와 지표 투영점, 수직선을 함께 강조합니다.</p><span class="k">SGP4 실시간 전파</span></div>
+        <div class="card"><span class="ico">🔭</span><h3>내 위 통과 예보 (24시간)</h3><p>관측 지점을 <b>군포·서울(기본)</b>, 서울, 부산, 제주, 도쿄, 뉴욕 또는 <b>내 위치(GPS)</b>로 정하면 선택한 위성이 앞으로 24시간 동안 뜨는 시각·최고 고도 시각·지는 시각, 최대 고도각, 방위각, 맨눈 관측 가능성을 계산합니다. 천리안 2A/2B 같은 정지궤도 위성은 “상시 정지궤도 관측” 안내와 현재 고도각을 보여 줍니다.</p><span class="k">satellite.js · 20초 간격 스캔</span></div>
+        <div class="card"><span class="ico">⏱️</span><h3>시간 제어 · PWA · 단독 HTML</h3><p>일시정지 / 재생, 배속 1×·10×·60×·300×, <b>지금으로 복귀</b>, KST·UTC 시계. PWA 오프라인 캐시(<span class="k">orbit-kr-v1</span>)로 설치할 수 있고, PC에서는 웹 없이 여는 <b>단독 HTML</b> 파일로도 같은 3D 지구본이 움직입니다.</p><span class="k">manifest · service worker</span></div>
+      </div>
+    </section>
+
+    <section id="howto">
+      <h2>사용법</h2>
+      <p class="sub">처음 열면 ISS가 자동으로 선택됩니다. 왼쪽 목록이나 지구본의 점을 눌러 다른 위성으로 바꿔 보세요.</p>
+      <ol class="steps">
+        <li><b>지구본 돌리기</b> — 마우스로 드래그하거나 손가락 한 개로 문지릅니다. 휠·핀치로 확대·축소합니다.</li>
+        <li><b>위성 고르기</b> — 왼쪽 <b>위성 목록</b>을 누르거나, 지구본 위의 색 점을 탭합니다. 선택한 위성에는 궤도 고리와 지표 투영점이 표시됩니다.</li>
+        <li><b>분류·검색</b> — 칩 <code>한국 위성</code>을 누르면 아리랑·천리안·무궁화 위성만, 검색창에 <code>ISS</code>·<code>25544</code>·<code>천리안</code>을 넣으면 바로 찾아 줍니다.</li>
+        <li><b>따라가기</b> — <code>🎯 따라가기</code>를 켜면 카메라가 선택한 위성을 계속 비춥니다. 다시 누르면 해제됩니다.</li>
+        <li><b>통과 예보</b> — 오른쪽 <code>🛰️ 통과 예보</code> 탭에서 관측 지점을 고르고, 뜨는 시각·최고 고도·지는 시각·최대 고도각을 확인합니다. <code>📍 내 위치</code>는 브라우저 위치 권한을 허용한 경우에만 동작합니다.</li>
+        <li><b>시간 여행</b> — 아래 시간 바에서 <code>⏸ 일시정지</code>, <code>10×</code>·<code>60×</code>·<code>300×</code> 배속, <code>⏱ 지금으로</code>를 씁니다. KST와 UTC 시각이 함께 표시됩니다.</li>
+        <li><b>📚 논문·깃허브</b> — 상단 버튼(모바일은 <code>📚 논문</code> 탭)을 누르면 이 앱이 참고한 오픈소스 4종과 논문 10편이 열립니다.</li>
+      </ol>
+    </section>
+
+    <section id="data">
+      <h2>데이터·기술 출처</h2>
+      <p class="sub">모두 무료 공개 자료만 사용하며, API 키도 가입도 필요 없습니다. 브라우저 밖으로 보내는 개인 정보는 없습니다.</p>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>항목</th><th>무엇을 하나</th><th>링크</th></tr></thead>
+          <tbody>
+            <tr><td>CelesTrak GP/TLE</td><td>실시간 위성 궤도 요소(TLE) — 우주정거장·기상·GPS·관측(visual)·한국 위성(KOMPSAT·KOREASAT) 그룹을 각각 받아 2시간 localStorage 캐시</td><td><a href="https://celestrak.org/" target="_blank" rel="noopener noreferrer">celestrak.org</a></td></tr>
+            <tr><td>내장 궤도 스냅샷</td><td>2026-12-30 수집한 실제 CelesTrak TLE 87기(한국 16 · 우주정거장 10 · 기상·관측 25 · GPS 12 · 스타링크 대표 24)를 앱에 내장 — 오프라인·CORS 실패 시 폴백</td><td><a href="https://celestrak.org/NORAD/elements/" target="_blank" rel="noopener noreferrer">CelesTrak GP elements</a></td></tr>
+            <tr><td>satellite.js (MIT)</td><td>SGP4/SDP4 전파, 좌표 변환(ECI↔ECF·측지), 지평 좌표(고도각·방위각)</td><td><a href="https://github.com/shashwatak/satellite-js" target="_blank" rel="noopener noreferrer">github.com/shashwatak/satellite-js</a></td></tr>
+            <tr><td>Three.js</td><td>WebGL 3D 지구본·궤도 고리·별빛 배경 렌더링</td><td><a href="https://threejs.org/" target="_blank" rel="noopener noreferrer">threejs.org</a></td></tr>
+            <tr><td>Natural Earth</td><td>지구 텍스처용 육지 해안선(1:110m) · 한반도 윤곽(1:50m) — 퍼블릭 도메인</td><td><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener noreferrer">naturalearthdata.com</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="disclaimer" style="margin-top:14px">
+        <b>면책.</b> 이 앱의 궤도·통과 시각은 공개 TLE로 SGP4를 계산한 <b>학술·취미용 추정 궤도</b>이며 실제 관측 조건(날씨·지형·시야·TLE 노후화)과 다를 수 있습니다. 위성 추적·충돌 회피·항법 등 정밀도가 필요한 판단에는 쓰지 마세요. 스타링크는 대표 24기만 표시하며 실시간 스타링크 그룹(1만기 이상)은 받지 않습니다.
+      </div>
+    </section>
+
+    <section id="refs">
+      <h2>📚 논문·깃허브 아카이브 <span style="font-size:14px;color:var(--muted);font-weight:600">14건</span></h2>
+      <p class="sub">이 앱의 궤도 계산과 화면이 참고한 오픈소스 4종, 그리고 SGP4/TLE·궤도예측 정밀도를 다룬 해외·국내 논문 10편입니다. 모두 새 창에서 열립니다.</p>
+
+      <h3 class="grp">🧩 GitHub 오픈소스 4종<span class="cnt">4건</span></h3>
+      <ul class="refs">
+        <li><a class="ref" href="https://github.com/shashwatak/satellite-js" target="_blank" rel="noopener noreferrer"><span class="t">shashwatak/satellite-js<span class="stars">★ 1,104</span><span class="lic">MIT</span></span><span class="d">웹 브라우저 SGP4/SDP4 TLE·OMM 궤도 계산 표준 엔진 — 이 앱의 궤도·통과 계산에 사용</span><span class="u">https://github.com/shashwatak/satellite-js</span></a></li>
+        <li><a class="ref" href="https://github.com/Flowm/satvis" target="_blank" rel="noopener noreferrer"><span class="t">Flowm/satvis<span class="stars">★ 413</span><span class="lic">MIT</span></span><span class="d">CelesTrak 실시간 데이터 16,000+ 위성 3D 지구본·통과 예보</span><span class="u">https://github.com/Flowm/satvis</span></a></li>
+        <li><a class="ref" href="https://github.com/vcruz305/orbital" target="_blank" rel="noopener noreferrer"><span class="t">vcruz305/orbital</span><span class="d">실시간 위성·항공·로켓 발사 통합 3D 지구 대시보드</span><span class="u">https://github.com/vcruz305/orbital</span></a></li>
+        <li><a class="ref" href="https://github.com/davidumoru/orbit-explorer" target="_blank" rel="noopener noreferrer"><span class="t">davidumoru/orbit-explorer<span class="lic">MIT</span></span><span class="d">ISS·GPS 등 200+ 위성 실시간 텔레메트리·24시간 통과 예보</span><span class="u">https://github.com/davidumoru/orbit-explorer</span></a></li>
+      </ul>
+
+      <h3 class="grp">🌍 해외 논문 5편<span class="cnt">5건</span></h3>
+      <ul class="refs">
+        <li><a class="ref" href="https://doi.org/10.2514/6.2006-6753" target="_blank" rel="noopener noreferrer"><span class="t">Vallado 외 (2006) · Revisiting Spacetrack Report #3</span><span class="d">SGP4/SDP4 표준 공식 정리, satellite.js 원전 (778회 인용)</span><span class="u">https://doi.org/10.2514/6.2006-6753</span></a></li>
+        <li><a class="ref" href="https://doi.org/10.34133/space.0592" target="_blank" rel="noopener noreferrer"><span class="t">Lin 외 (2026) · BiLSTM-Driven Error Compensation for High-Precision Orbit Prediction with TLE</span><span class="d">LEO 340기 대상 TLE/SGP4 오차 평균 82% 개선</span><span class="u">https://doi.org/10.34133/space.0592</span></a></li>
+        <li><a class="ref" href="https://doi.org/10.1109/maes.2024.3432105" target="_blank" rel="noopener noreferrer"><span class="t">Kassas 외 (2024) · LEO Satellite Orbit Prediction via Closed-Loop Machine Learning</span><span class="d">폐루프 신경망 예측으로 3D 위치 오차 175.5m → 18.3m 단축</span><span class="u">https://doi.org/10.1109/maes.2024.3432105</span></a></li>
+        <li><a class="ref" href="https://link.springer.com/article/10.1007/s12567-021-00375-3" target="_blank" rel="noopener noreferrer"><span class="t">Curzi 외 (2021) · Two-line-element propagation improvement using RNN</span><span class="d">16일 전파 오차 평균 45% 감소 및 불확실성 추정</span><span class="u">https://link.springer.com/article/10.1007/s12567-021-00375-3</span></a></li>
+        <li><a class="ref" href="https://doi.org/10.26077/aspb-yk57" target="_blank" rel="noopener noreferrer"><span class="t">Liu 외 (2025) · Improved Orbital Propagator Integrated with SGP4 and ML</span><span class="d">30일 예측 오차 20~30% 개선</span><span class="u">https://doi.org/10.26077/aspb-yk57</span></a></li>
+      </ul>
+
+      <h3 class="grp">🇰🇷 국내 논문 5편<span class="cnt">5건</span></h3>
+      <ul class="refs">
+        <li><a class="ref" href="https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART001855528" target="_blank" rel="noopener noreferrer"><span class="t">임현정·정옥철·정대원 (2014) · TLE를 이용한 우주물체 궤도예측 정밀도 향상 연구</span><span class="d">아리랑 2·3호 검증, 7일 전파 정밀도 약 90% 향상</span><span class="u">https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART001855528</span></a></li>
+        <li><a class="ref" href="https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART002270055" target="_blank" rel="noopener noreferrer"><span class="t">조동현·한상혁·김해동 (2017) · 과거 TLE정보를 활용한 새로운 TLE정보 생성기법</span><span class="d">7일 SGP4 오차 4km → 2km 단축</span><span class="u">https://www.kci.go.kr/kciportal/ci/sereArticleSearch/ciSereArtiView.kci?sereArticleSearchBean.artiId=ART002270055</span></a></li>
+        <li><a class="ref" href="https://doi.org/10.5139/jksas.2011.39.7.674" target="_blank" rel="noopener noreferrer"><span class="t">성재동·이대우·조겸래 외 (2011) · 지구정지궤도위성 충돌확률 및 임무궤도 환경 분석</span><span class="d">천리안 위성 TLE·SGP4 근접 거리 분석</span><span class="u">https://doi.org/10.5139/jksas.2011.39.7.674</span></a></li>
+        <li><a class="ref" href="https://doi.org/10.5139/jksas.2013.41.2.164" target="_blank" rel="noopener noreferrer"><span class="t">최수진·김해동·정옥철 (2013) · 우주파편 충돌분석을 위한 CSM 궤도데이터 분석</span><span class="d">아리랑 2호 정밀궤도(POE) vs TLE 비교</span><span class="u">https://doi.org/10.5139/jksas.2013.41.2.164</span></a></li>
+        <li><a class="ref" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6022017/" target="_blank" rel="noopener noreferrer"><span class="t">Choi 외 (2018) · OWL-Net Optical Tracking Data Validation &amp; Orbit Estimation</span><span class="d">한국 천문연구원 광학 추적망으로 아리랑 5호 등 저궤도 검증</span><span class="u">https://pmc.ncbi.nlm.nih.gov/articles/PMC6022017/</span></a></li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-links">
+      <a class="p" href="./">🛰️ 앱 열기</a>
+      <a href="https://hakmin0509.github.io/apps/">🗂️ 앱 모음 허브</a>
+      <a href="#refs">📚 논문·깃허브 14선</a>
+    </div>
+    <p>오르빗코리아 3D (OrbitKR 3D) · 무료 · 가입 없음 · 개인 정보를 수집하지 않습니다. 데이터: CelesTrak GP/TLE · Natural Earth · Three.js · satellite.js(MIT).</p>
+  </div>
+</footer>
+</body>
+</html>
