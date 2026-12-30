@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4d33">
+<meta name="description" content="3D 정원·조경 스튜디오 (TreeGarden 3D) — 나이·키·가지 밀도·잎 풍성함·바람·계절을 슬라이더로 바꾸면 Three.js 절차적 나무가 실시간으로 자라납니다. 참나무·소나무·벚나무·단풍나무·버드나무·야자수·관목·바위·꽃밭 9종, 땅을 탭해 정원을 꾸미고 GLB 3D 모델과 고화질 PNG로 내보내는 무료 조경 스튜디오.">
+<title>3D 정원·조경 스튜디오 (TreeGarden 3D)</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app" data-mode="studio">
+  <header class="topbar">
+    <div class="brand">
+      <img src="./icons/icon-192.png" width="32" height="32" alt="">
+      <div class="brand-txt">
+        <b>3D 정원·조경<span class="brand-full"> 스튜디오</span></b>
+        <span class="brand-sub">TreeGarden 3D</span>
+      </div>
+      <a class="brand-link" href="./intro.html">소개</a>
+    </div>
+    <div class="mode-tabs" id="modeTabs" role="tablist" aria-label="작업 모드">
+      <button type="button" role="tab" data-mode="studio" id="tabStudio" aria-selected="true" aria-controls="panel">
+        <span aria-hidden="true">🌳</span> 나무<span class="tab-lg"> 스튜디오</span>
+      </button>
+      <button type="button" role="tab" data-mode="garden" id="tabGarden" aria-selected="false" aria-controls="panel">
+        <span aria-hidden="true">🏡</span> 정원<span class="tab-lg"> 꾸미기</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="stage">
+    <canvas id="gl" aria-label="3D 정원 화면. 드래그로 회전, 스크롤·핀치로 확대·축소"></canvas>
+
+    <div id="loading" class="loading"><span class="spin" aria-hidden="true"></span>3D 정원을 준비하는 중…</div>
+
+    <div id="fallback" class="fallback" hidden>
+      <div class="fallback-card">
+        <h1>3D 그래픽을 켤 수 없어요</h1>
+        <p>이 브라우저에서는 WebGL을 사용할 수 없습니다. Chrome·Edge·Safari 최신 버전에서 다시 열어 주세요.</p>
+      </div>
+    </div>
+
+    <div id="hint" class="hint" aria-live="polite">드래그 회전 · 휠/핀치 확대</div>
+
+    <div id="gardenBar" class="garden-bar" role="toolbar" aria-label="정원 편집 도구" hidden>
+      <button type="button" id="btnUndo" aria-label="실행취소" title="실행취소">↶<span>취소</span></button>
+      <button type="button" id="btnMove" aria-label="선택한 나무 옮기기" title="선택한 나무 옮기기" aria-pressed="false">✥<span>이동</span></button>
+      <button type="button" id="btnRotL" aria-label="왼쪽으로 15도 회전" title="왼쪽으로 15° 회전">⟲<span>회전</span></button>
+      <button type="button" id="btnRotR" aria-label="오른쪽으로 15도 회전" title="오른쪽으로 15° 회전">⟳<span>회전</span></button>
+      <button type="button" id="btnDup" aria-label="선택한 나무 복제" title="선택한 나무 복제">⧉<span>복제</span></button>
+      <button type="button" id="btnDel" aria-label="선택한 나무 삭제" title="선택한 나무 삭제">🗑<span>삭제</span></button>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <aside id="panel" aria-label="조경 설정">
+    <button type="button" id="sheetToggle" class="sheet-toggle" aria-expanded="true" aria-controls="panelBody">
+      <span class="grip" aria-hidden="true"></span>
+      <span class="sheet-label">설정 접기</span>
+    </button>
+
+    <div class="panel-body" id="panelBody">
+      <section class="grp">
+        <div class="grp-head">
+          <h2 id="speciesTitle">나무·식물 종류</h2>
+          <span class="mini" id="paletteHint">탭하면 바로 바뀝니다</span>
+        </div>
+        <div class="species-grid" id="speciesGrid" role="group" aria-labelledby="speciesTitle">
+          <button type="button" class="sp-chip" data-species="oak"><span class="sp-emo" aria-hidden="true">🌳</span><span>참나무</span></button>
+          <button type="button" class="sp-chip" data-species="pine"><span class="sp-emo" aria-hidden="true">🌲</span><span>소나무</span></button>
+          <button type="button" class="sp-chip" data-species="cherry"><span class="sp-emo" aria-hidden="true">🌸</span><span>벚나무</span></button>
+          <button type="button" class="sp-chip" data-species="maple"><span class="sp-emo" aria-hidden="true">🍁</span><span>단풍나무</span></button>
+          <button type="button" class="sp-chip" data-species="willow"><span class="sp-emo" aria-hidden="true">🌿</span><span>버드나무</span></button>
+          <button type="button" class="sp-chip" data-species="palm"><span class="sp-emo" aria-hidden="true">🌴</span><span>야자수</span></button>
+          <button type="button" class="sp-chip" data-species="shrub"><span class="sp-emo" aria-hidden="true">🪴</span><span>관목</span></button>
+          <button type="button" class="sp-chip" data-species="rock"><span class="sp-emo" aria-hidden="true">🪨</span><span>바위</span></button>
+          <button type="button" class="sp-chip" data-species="flower"><span class="sp-emo" aria-hidden="true">🌷</span><span>꽃밭</span></button>
+        </div>
+      </section>
+
+      <section class="grp">
+        <div class="grp-head">
+          <h2><label for="kwInput">말로 만들기</label></h2>
+          <span class="mini">한국어 · English</span>
+        </div>
+        <form id="kwForm" class="kw-row" autocomplete="off">
+          <input id="kwInput" type="text" maxlength="60" placeholder="예: 100년 된 벚나무, windy pine" enterkeyhint="go" aria-label="키워드로 나무 만들기">
+          <button type="submit">적용</button>
+        </form>
+        <div class="kw-presets" id="kwPresets">
+          <button type="button" data-kw="100년 된 벚나무">100년 된 벚나무</button>
+          <button type="button" data-kw="바람 부는 소나무">바람 부는 소나무</button>
+          <button type="button" data-kw="가을 단풍나무">가을 단풍나무</button>
+          <button type="button" data-kw="노을 진 야자수">노을 진 야자수</button>
+        </div>
+      </section>
+
+      <section class="grp">
+        <div class="grp-head">
+          <h2>성장 · 형태</h2>
+          <span class="mini stat" id="statLine">—</span>
+        </div>
+        <label class="sl">
+          <span class="sl-top">나이 <b id="vAge">55년</b></span>
+          <input id="sAge" type="range" min="1" max="150" step="1" value="55">
+        </label>
+        <label class="sl">
+          <span class="sl-top">나무 키 <b id="vHeight">100%</b></span>
+          <input id="sHeight" type="range" min="50" max="160" step="1" value="100">
+        </label>
+        <label class="sl">
+          <span class="sl-top">가지 밀도 <b id="vDensity">62%</b></span>
+          <input id="sDensity" type="range" min="10" max="100" step="1" value="62">
+        </label>
+        <label class="sl">
+          <span class="sl-top">잎 풍성함 <b id="vLush">72%</b></span>
+          <input id="sLush" type="range" min="0" max="100" step="1" value="72">
+        </label>
+        <label class="sl">
+          <span class="sl-top">바람 세기 <b id="vWind">35%</b></span>
+          <input id="sWind" type="range" min="0" max="100" step="1" value="35">
+        </label>
+        <div class="btn-row studio-only">
+          <button type="button" class="btn-soft" id="btnGrow">🌱 성장 애니메이션</button>
+          <button type="button" class="btn-soft" id="btnPlant">🌿 정원에 심기</button>
+        </div>
+      </section>
+
+      <section class="grp">
+        <div class="grp-head">
+          <h2>계절 · 조명</h2>
+          <span class="mini" id="seasonHint">봄</span>
+        </div>
+        <div class="season-row" id="seasonRow" role="group" aria-label="계절 선택">
+          <button type="button" data-season="spring">🌸 봄</button>
+          <button type="button" data-season="summer">☀️ 여름</button>
+          <button type="button" data-season="autumn">🍁 가을</button>
+          <button type="button" data-season="sunset">🌅 노을</button>
+        </div>
+      </section>
+
+      <section class="grp garden-only" id="gardenInfo">
+        <div class="grp-head">
+          <h2>정원 꾸미기</h2>
+          <span class="mini" id="gardenStat">0그루</span>
+        </div>
+        <p class="tip">빈 땅을 <b>탭</b>하면 위에서 고른 종류가 심어집니다. 나무를 <b>탭</b>해 선택한 뒤 <b>회전·이동·복제·삭제</b>하세요. 슬라이더를 바꾸면 새로 심을 나무와 선택한 나무에 적용됩니다.</p>
+        <div class="btn-row">
+          <button type="button" class="btn-soft danger" id="btnClear">🧹 정원 전체 비우기</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="panel-foot">
+      <button type="button" id="btnGlb" class="btn-export glb" title="GLB 3D 모델로 내보내기 (Blender·Unity·Unreal·Godot용)">
+        <span aria-hidden="true">📦</span> GLB 3D 모델
+      </button>
+      <button type="button" id="btnPng" class="btn-export png" title="지금 화면을 고화질 PNG로 저장">
+        <span aria-hidden="true">📸</span> PNG 고화질 저장
+      </button>
+    </div>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>window.THREE || document.write('<script src="./vendor/three.min.js"><\/script>');</script>
+<script src="./vendor/OrbitControls.js"></script>
+<script src="./vendor/GLTFExporter.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

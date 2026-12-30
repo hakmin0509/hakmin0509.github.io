@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15301f">
+<meta name="color-scheme" content="light">
+<meta name="description" content="3D 정원·조경 스튜디오 (TreeGarden 3D) — 나이·키·가지 밀도·잎 풍성함·바람·계절을 슬라이더로 바꾸면 Three.js 절차적 나무가 실시간으로 자라납니다. 참나무·소나무·벚나무·단풍나무·버드나무·야자수·관목·바위·꽃밭 9종, 땅을 탭해 정원 꾸미기, GLB 3D 모델·고화질 PNG 내보내기, PWA 오프라인.">
+<title>3D 정원·조경 스튜디오 소개 — 절차적 3D 나무·정원 생성기 (TreeGarden 3D)</title>
+<style>
+:root{
+  --sans: Pretendard, "Pretendard Variable", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --accent: #2c7a4b; --accent-dark: #1f5d38; --accent-tint: #e1f0e6; --on-accent: #ffffff;
+  --bg: #f5f3ec; --card: #ffffff; --alt: rgba(15,23,42,.035); --ink: #14231b; --ink2: #425648; --muted: #687a6e; --line: rgba(20,35,27,.12);
+  --hero-a: #e2f0e6; --hero-b: #f5f3ec; --top-bg: rgba(250,249,245,.94);
+  --shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 24px -16px rgba(16,24,40,.18);
+  --shadow-lg: 0 30px 60px -28px rgba(16,24,40,.38);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.6;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+.skip{position:absolute;left:-9999px}
+.skip:focus{left:12px;top:12px;z-index:100;background:var(--card);color:var(--ink);padding:8px 12px;border-radius:8px;box-shadow:var(--shadow)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 20px}
+
+/* 상단바 */
+.top{position:sticky;top:0;z-index:50;background:var(--top-bg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1080px;margin:0 auto;padding:0 20px;height:62px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);min-width:0}
+.brand-icon{width:36px;height:36px;border-radius:10px;flex:none}
+.brand-text{display:flex;flex-direction:column;line-height:1.22;min-width:0}
+.brand-text b{font-size:15px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-text span{font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-cta{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 15px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-size:13.5px;font-weight:800;text-decoration:none;white-space:nowrap;flex:none}
+.top-cta:hover{background:var(--accent-dark);color:var(--on-accent)}
+@media(max-width:420px){.brand-text span{display:none}}
+
+/* 히어로 */
+.hero{padding:46px 0 58px;background:linear-gradient(180deg,var(--hero-a) 0%,var(--hero-b) 100%);border-bottom:1px solid var(--line)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:36px;align-items:center}
+.eyebrow{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:.06em;color:var(--accent);background:var(--accent-tint);padding:5px 11px;border-radius:999px;margin-bottom:14px}
+h1{margin:0;font-size:clamp(30px,4.3vw,50px);font-weight:800;letter-spacing:-.036em;line-height:1.16;text-wrap:balance}
+h1 em{font-style:normal;color:var(--accent)}
+.lead{margin:16px 0 0;max-width:56ch;font-size:clamp(15.5px,1.55vw,18px);line-height:1.68;color:var(--ink2);text-wrap:pretty}
+.cta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 20px;border-radius:12px;font-size:15.5px;font-weight:800;letter-spacing:-.01em;text-decoration:none;border:1px solid transparent;transition:background .15s ease,border-color .15s ease,transform .15s ease}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);color:var(--on-accent);box-shadow:0 12px 24px -14px var(--accent)}
+.btn.primary:hover{background:var(--accent-dark)}
+.btn.ghost{background:var(--card);border-color:var(--line);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--accent)}
+.facts{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:20px 0 0}
+.facts li{font-size:12.5px;font-weight:700;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+.shot{margin:0}
+.shot:nth-child(2){margin-top:22px}
+.shot img{width:100%;border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow-lg);background:var(--card)}
+.shot figcaption{margin-top:7px;font-size:11px;font-weight:700;color:var(--muted);text-align:center;line-height:1.4}
+@media(max-width:780px){
+  .hero{padding:32px 0 38px}
+  .hero-grid{grid-template-columns:1fr;gap:26px}
+  h1{font-size:clamp(28px,8vw,40px)}
+  .shot:nth-child(2){margin-top:0}
+  .shots{gap:8px}
+  .shot img{border-radius:12px}
+  .shot figcaption{font-size:10px}
+}
+
+/* 섹션 */
+.sec{padding:54px 0;border-bottom:1px solid var(--line)}
+.sec.alt{background:var(--alt)}
+.sec h2{margin:0;font-size:clamp(23px,3vw,34px);font-weight:800;letter-spacing:-.03em;line-height:1.22;text-wrap:balance}
+.sec .sub{margin:12px 0 0;max-width:64ch;font-size:16px;line-height:1.68;color:var(--ink2)}
+.sec .eyebrow{margin-bottom:10px}
+@media(max-width:640px){.sec{padding:38px 0}}
+
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 18px 18px;box-shadow:var(--shadow)}
+.step .n{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;background:var(--accent);color:var(--on-accent);font-weight:800;font-size:14px;margin-bottom:12px}
+.step h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.38}
+.step p{margin:8px 0 0;font-size:14.5px;line-height:1.68;color:var(--ink2)}
+@media(max-width:860px){.steps{grid-template-columns:1fr}}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 17px 16px;box-shadow:var(--shadow)}
+.card .ico{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--accent-tint);font-size:18px;margin-bottom:10px}
+.card h3{margin:0;font-size:16px;font-weight:800;letter-spacing:-.015em;line-height:1.42}
+.card p{margin:6px 0 0;font-size:14px;line-height:1.68;color:var(--ink2)}
+
+.tbl-wrap{margin-top:26px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow);overflow:hidden}
+table.tbl{width:100%;border-collapse:collapse;font-size:14.5px}
+.tbl th{text-align:left;font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.02em;padding:12px 16px;background:var(--alt);border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.62;color:var(--ink2)}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl td b{color:var(--ink);font-weight:800}
+.tbl code{font-family:var(--mono);font-size:12.5px;background:var(--accent-tint);color:var(--accent-dark);padding:2px 6px;border-radius:6px;white-space:nowrap}
+@media(max-width:720px){
+  .tbl thead{display:none}
+  .tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
+  .tbl tr{border-bottom:1px solid var(--line);padding:8px 0}
+  .tbl tr:last-child{border-bottom:0}
+  .tbl td{border:0;padding:5px 16px}
+  .tbl td::before{content:attr(data-label);display:block;font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.02em;margin-bottom:2px}
+  .tbl td:first-child{padding-top:8px}
+}
+
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:26px}
+.duo .card h3{font-size:17px}
+.duo ul{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.72;color:var(--ink2)}
+.duo li{margin-bottom:4px}
+.duo li::marker{color:var(--accent)}
+@media(max-width:760px){.duo{grid-template-columns:1fr}}
+
+.checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px}
+.check{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px 14px;box-shadow:var(--shadow)}
+.check b{display:block;font-size:15px;font-weight:800;letter-spacing:-.01em}
+.check b span{color:var(--accent)}
+.check p{margin:5px 0 0;font-size:12.5px;line-height:1.55;color:var(--muted)}
+@media(max-width:860px){.checks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.checks{grid-template-columns:1fr}}
+
+.note{margin-top:24px;padding:16px 18px;border-radius:14px;background:var(--accent-tint);border:1px solid var(--line);font-size:14.5px;line-height:1.72;color:var(--ink2)}
+.note b{color:var(--ink)}
+.note a{color:var(--accent-dark);font-weight:800;text-decoration:none;border-bottom:1px solid currentColor}
+.note.warn{background:var(--card);border-left:3px solid var(--accent)}
+
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:26px;align-items:start}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow)}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:800;letter-spacing:-.01em;line-height:1.48}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--accent);font-weight:800;font-size:18px;line-height:1.2;flex:none}
+.faq details[open] summary::after{content:"−"}
+.faq p{margin:9px 0 0;font-size:14px;line-height:1.72;color:var(--ink2)}
+@media(max-width:760px){.faq{grid-template-columns:1fr}}
+
+.end{padding:58px 0 62px;text-align:center}
+.end h2{margin:0;font-size:clamp(25px,3.5vw,38px);font-weight:800;letter-spacing:-.034em;line-height:1.22;text-wrap:balance}
+.end p{margin:12px auto 0;max-width:52ch;font-size:16px;line-height:1.66;color:var(--ink2)}
+.end .cta-row{justify-content:center}
+.foot{border-top:1px solid var(--line);padding:20px 20px 34px;text-align:center;font-size:12.5px;line-height:1.8;color:var(--muted)}
+.foot a{color:var(--ink2);font-weight:700;text-decoration:none;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="./" aria-label="3D 정원·조경 스튜디오 홈">
+      <img class="brand-icon" src="./icons/icon-192.png" width="36" height="36" alt="">
+      <span class="brand-text"><b>3D 정원·조경 스튜디오</b><span>TreeGarden 3D — 절차적 3D 나무·정원 생성기</span></span>
+    </a>
+    <a class="top-cta" href="./">앱 열기 →</a>
+  </div>
+</header>
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">3D 조경 스튜디오 · 절차적 나무 생성기</span>
+        <h1>나이를 올리면 <em>나무가 자라난다</em>,<br>땅을 탭하면 정원이 된다</h1>
+        <p class="lead">참나무·소나무·벚나무·단풍나무·버드나무·야자수·관목·바위·꽃밭 9종을 슬라이더로 키우고, 땅을 탭해 정원에 심습니다. 마음에 들면 GLB 3D 모델로 뽑아 Blender·Unity·Unreal·Godot에 넣거나, 고화질 PNG로 저장해 제안서에 바로 씁니다.</p>
+        <div class="cta-row">
+          <a class="btn primary" href="./">앱 바로 열기 →</a>
+          <a class="btn ghost" href="#how">3단계 사용법 보기</a>
+        </div>
+        <ul class="facts"><li>Three.js r160</li><li>식물 9종</li><li>나이 1~150년</li><li>봄·여름·가을·노을</li><li>GLB · PNG 내보내기</li><li>PWA 오프라인</li></ul>
+      </div>
+      <div class="shots" aria-label="앱 화면 미리보기">
+        <figure class="shot"><img src="./assets/intro-1.jpg" width="390" height="844" alt="3D 정원·조경 스튜디오 나무 스튜디오 화면. 봄 벚나무가 돌 받침 위에 서 있고 꽃잎이 떨어진다."><figcaption>나무 스튜디오 — 봄 벚나무</figcaption></figure>
+        <figure class="shot"><img src="./assets/intro-2.jpg" width="390" height="844" alt="정원 꾸미기 화면. 격자 땅 위에 벚나무·소나무·단풍나무·버드나무·참나무·관목·바위·꽃밭과 돌길이 놓여 있다." loading="lazy"><figcaption>정원 꾸미기 — 탭해서 심고 회전·이동</figcaption></figure>
+        <figure class="shot"><img src="./assets/intro-3.jpg" width="390" height="844" alt="80년 된 가을 단풍나무가 빨간 잎으로 물들고, 아래 설정 패널에 종류와 말로 만들기 입력란이 보인다." loading="lazy"><figcaption>말로 만들기 — “80년 된 가을 단풍나무”</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="how">
+    <div class="wrap">
+      <span class="eyebrow">3단계 사용법</span>
+      <h2>종류를 고르고 → 슬라이더로 기르고 → 정원에 심어 내보내기</h2>
+      <p class="sub">가입도 로그인도 없습니다. 모든 계산과 3D 생성은 브라우저 안에서만 일어납니다.</p>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><h3>종류를 고르고 나이·키·가지·잎·바람을 움직이기</h3><p>아래(<span lang="en">PC</span>는 오른쪽) 패널에서 나무·식물 9종 중 하나를 탭합니다. <b>나이(1~150년)</b>를 올리면 나무가 실시간으로 자라고, 키·가지 밀도·잎 풍성함·바람 세기를 움직이면 모양이 바로 바뀝니다. 계절 버튼으로 봄·여름·가을·노을 분위기를 바꿉니다.</p></div>
+        <div class="step"><span class="n">2</span><h3>정원 꾸미기 — 땅을 탭해 심고, 나무를 탭해 편집</h3><p>상단 <b>[🏡 정원 꾸미기]</b>로 바꾸면 16×16 격자 땅이 나옵니다. 빈 땅을 탭하면 고른 종류가 심어지고, 나무를 탭해 선택한 뒤 <b>이동·회전·복제·삭제</b>합니다. 실수는 <b>실행취소</b>로 최대 50번까지 되돌립니다. 빈 곳을 드래그하면 회전, 휠·핀치로 확대·축소.</p></div>
+        <div class="step"><span class="n">3</span><h3>GLB 3D 모델 · 고화질 PNG로 내보내기</h3><p><b>[📦 GLB 3D 모델]</b>은 지금 화면의 나무(또는 정원 전체)를 glTF 바이너리로 저장해 Blender·Unity·Unreal·Godot·Three.js에 그대로 넣을 수 있습니다. <b>[📸 PNG 고화질 저장]</b>은 현재 시점을 최대 2배 해상도로 찍어 저장합니다.</p></div>
+      </div>
+      <div class="checks">
+        <div class="check"><b><span>9종</span> 나무·식물</b><p>참나무·소나무·벚나무·단풍나무·버드나무·야자수·관목·바위·꽃밭</p></div>
+        <div class="check"><b><span>1~150년</span> 수령</b><p>나이를 따라 줄기 두께·가지 수·잎 크기가 함께 자랍니다</p></div>
+        <div class="check"><b><span>4가지</span> 계절·조명</b><p>봄·여름·가을·노을 — 하늘·햇빛·땅·잎 색이 함께 바뀝니다</p></div>
+        <div class="check"><b><span>2가지</span> 내보내기</b><p>GLB 3D 모델(바이너리 glTF) · 최대 2배 고화질 PNG</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec alt">
+    <div class="wrap">
+      <span class="eyebrow">무엇이 들어 있나</span>
+      <h2>슬라이더 하나로 자라나는 절차적 나무, 탭 한 번으로 꾸미는 정원</h2>
+      <div class="grid">
+        <article class="card"><span class="ico" aria-hidden="true">🌱</span><h3>절차적 성장 엔진</h3><p>나이 슬라이더를 움직이면 새 나무가 자라나듯 살짝 작게 시작해 자라납니다. [🌱 성장 애니메이션] 버튼으로 씨앗에서 자라는 과정을 다시 볼 수 있습니다.</p></article>
+        <article class="card"><span class="ico" aria-hidden="true">🌳</span><h3>식물 9종</h3><p>참나무·소나무(층층 소나무)·벚나무·단풍나무·버드나무(늘어진 가지)·야자수(깃털 잎)·관목·바위·꽃밭. 각각 고유한 가지치기 규칙과 잎 모양을 가집니다.</p></article>
+        <article class="card"><span class="ico" aria-hidden="true">🍃</span><h3>실시간 바람</h3><p>바람 세기를 올리면 잎 다발이 솔솔 흔들리고 나무 전체가 살짝 기웁니다. 종류마다 바람에 흔들리는 정도가 다릅니다.</p></article>
+        <article class="card"><span class="ico" aria-hidden="true">🍁</span><h3>계절·노을 4가지</h3><p>봄은 분홍 꽃잎과 맑은 하늘, 여름은 짙은 초록, 가을은 붉고 노란 단풍, 노을은 보랏빛 하늘과 주황 햇빛. 잎·하늘·땅·조명이 한 번에 바뀝니다.</p></article>
+        <article class="card"><span class="ico" aria-hidden="true">💬</span><h3>말로 만들기</h3><p>“100년 된 벚나무”, “windy pine”, “가을 단풍나무”, “노을 진 야자수”처럼 한국어·영어로 적으면 종류·나이·계절·바람·키·밀도를 읽어 바로 적용합니다.</p></article>
+        <article class="card"><span class="ico" aria-hidden="true">🏡</span><h3>정원 꾸미기</h3><p>16×16 격자 땅에 탭해서 심고, 탭해서 선택한 뒤 이동·15° 회전·복제·삭제. 최대 40개, 실행취소 50단계. 정원은 브라우저에 자동 저장됩니다.</p></article>
+        <article class="card"><span class="ico" aria-hidden="true">📦</span><h3>GLB 3D 모델 내보내기</h3><p>Three.js GLTFExporter로 나무 또는 정원 전체를 바이너리 glTF(.glb)로 저장합니다. 나무 모양과 변형을 유지한 채 다른 3D 프로그램으로 가져갑니다.</p></article>
+        <article class="card"><span class="ico" aria-hidden="true">📸</span><h3>고화질 PNG 저장</h3><p>지금 보고 있는 시점과 구도 그대로, 화면픽셀의 최대 2배 해상도로 렌더링해 PNG로 저장합니다. 인테리어·조경 제안서 목업에 바로 붙입니다.</p></article>
+      </div>
+
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>종류</th><th>실루엣</th><th>어울리는 곳</th></tr></thead>
+          <tbody>
+            <tr><td data-label="종류"><b>🌳 참나무</b></td><td data-label="실루엣">두꺼운 줄기에서 넓게 퍼지는 둥근 수관, 잎 다발이 촘촘</td><td data-label="어울리는 곳">마당의 중심나무, 정원 가운데 큰 그늘</td></tr>
+            <tr><td data-label="종류"><b>🌲 소나무</b></td><td data-label="실루엣">붉은 줄기, 아래에서 위로 층층이 얹히는 납작한 잎 판</td><td data-label="어울리는 곳">동양풍 정원, 바위 옆 소나무 한 그루</td></tr>
+            <tr><td data-label="종류"><b>🌸 벚나무</b></td><td data-label="실루엣">짧은 줄기에서 옆으로 넓게 뻗는 우산형, 봄엔 분홍 꽃잎</td><td data-label="어울리는 곳">봄 정원, 카페·상가 앞 포토 스팟</td></tr>
+            <tr><td data-label="종류"><b>🍁 단풍나무</b></td><td data-label="실루엣">위로 곧게 뻗는 가지, 가을이면 빨강·주황으로 물듦</td><td data-label="어울리는 곳">가을 정원, 현관 옆 작은 나무</td></tr>
+            <tr><td data-label="종류"><b>🌿 버드나무</b></td><td data-label="실루엣">짧은 줄기에서 아치형 가지와 길게 늘어진 잎 가닥</td><td data-label="어울리는 곳">연못·물가, 바람이 부는 자리</td></tr>
+            <tr><td data-label="종류"><b>🌴 야자수</b></td><td data-label="실루엣">한쪽으로 굽은 줄기와 부챗살처럼 휘어지는 깃털 잎</td><td data-label="어울리는 곳">리조트·해변 분위기, 베란다 열대 정원</td></tr>
+            <tr><td data-label="종류"><b>🪴 관목</b></td><td data-label="실루엣">땅에서 여러 줄기가 올라오는 낮은 둥근 덤불</td><td data-label="어울리는 곳">큰 나무 아래 채우기, 길가 경계 식재</td></tr>
+            <tr><td data-label="종류"><b>🪨 바위</b></td><td data-label="실루엣">모서리가 깎인 저폴리 조약돌 1~4개 무리</td><td data-label="어울리는 곳">소나무·관목 옆 포인트, 돌길 가장자리</td></tr>
+            <tr><td data-label="종류"><b>🌷 꽃밭</b></td><td data-label="실루엣">가는 줄기 위 작은 꽃송이와 잎이 옹기종기 모인 패치</td><td data-label="어울리는 곳">돌길 양옆, 현관 앞 화단</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <span class="eyebrow">말로 만들기</span>
+      <h2>한 줄만 적으면 나무가 바뀝니다</h2>
+      <p class="sub">종류·나이·계절·바람·키·가지 밀도·잎 풍성함을 한국어와 영어 키워드에서 읽습니다. 아래처럼 적어 보세요.</p>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>입력</th><th>적용 결과</th></tr></thead>
+          <tbody>
+            <tr><td data-label="입력"><code>100년 된 벚나무</code></td><td data-label="적용 결과">벚나무 · 나이 100년 · 봄 꽃잎</td></tr>
+            <tr><td data-label="입력"><code>바람 부는 소나무</code></td><td data-label="적용 결과">소나무 · 바람 70%</td></tr>
+            <tr><td data-label="입력"><code>가을 단풍나무</code></td><td data-label="적용 결과">단풍나무 · 가을 단풍 색</td></tr>
+            <tr><td data-label="입력"><code>노을 진 야자수</code></td><td data-label="적용 결과">야자수 · 노을 하늘과 햇빛</td></tr>
+            <tr><td data-label="입력"><code>windy tall pine</code></td><td data-label="적용 결과">소나무 · 바람 70% · 키 130%</td></tr>
+            <tr><td data-label="입력"><code>dense lush ancient oak</code></td><td data-label="적용 결과">참나무 · 나이 120년 · 가지 95% · 잎 95%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note warn"><b>이렇게 쓸 수 있습니다.</b> 인테리어·조경 시공 전 제안서에 정원 배치 시안을 PNG로 얹거나, 베란다·마당 녹지 계획의 분위기 목업, itch.io·Gumroad에 올릴 3D 에셋 미리보기 이미지, Blender·Unity·Unreal·Godot에 넣을 GLB 나무 에셋을 만들 때 그대로 씁니다. 결과물은 상업적으로 자유롭게 사용할 수 있습니다.</div>
+      <div class="duo">
+        <article class="card"><h3>🖥 PC 데스크톱</h3><ul><li>오른쪽 고정 패널에서 종류·슬라이더·계절을 한눈에</li><li>넓은 3D 무대 — 드래그 회전, 휠 확대·축소, 우클릭 드래그 이동</li><li>단독 실행 HTML 파일로도 제공되어 인터넷 없이 PC에서 열림</li></ul></article>
+        <article class="card"><h3>📱 휴대폰</h3><ul><li>설정 패널은 아래에서 열리고 접히는 시트 — 접으면 3D가 크게 보임</li><li>땅을 탭해 심고, 나무를 탭해 선택, 두 손가락으로 확대·이동</li><li>홈 화면에 설치하면 앱처럼 실행(PWA 오프라인)</li></ul></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec alt">
+    <div class="wrap">
+      <span class="eyebrow">자주 묻는 것</span>
+      <h2>자주 묻는 것 — 무료인가요, 어디에 쓰나요?</h2>
+      <div class="faq">
+        <details open><summary>정말 무료인가요?</summary><p>네. 가입·결제·광고 없이 무료입니다. 나무와 정원은 사용자의 브라우저 안에서 만들어지고 저장됩니다.</p></details>
+        <details><summary>휴대폰에서도 잘 돌아가나요?</summary><p>Three.js r160으로 만들었고 화면 해상도를 기기 성능에 맞게 최대 2배로 제한합니다. 오래된 기기에서 느리면 [바람 세기]를 0으로 줄이거나 잎 풍성함을 낮춰 보세요.</p></details>
+        <details><summary>GLB 파일은 어디에 쓸 수 있나요?</summary><p>GLB는 바이너리 glTF 3D 모델 파일입니다. Blender·Unity·Unreal Engine·Godot·Three.js 뷰어, 각종 3D 프린터 뷰어에 바로 불러올 수 있습니다. 나무 그룹 이름은 <code>TreeGarden3D_종류</code>로 저장됩니다.</p></details>
+        <details><summary>인터넷 없이도 되나요?</summary><p>첫 방문 뒤에는 서비스워커가 앱을 캐시해 오프라인에서도 열립니다. 배포된 단독 실행 HTML 파일도 같은 기능을 인터넷 없이 제공합니다.</p></details>
+        <details><summary>내 정원과 설정은 어디에 저장되나요?</summary><p>서버가 없습니다. 정원 배치와 슬라이더 설정은 이 브라우저의 로컬 저장소에만 남으며, 다른 기기로 자동 전송되지 않습니다.</p></details>
+        <details><summary>나무가 한쪽으로 치우치면요?</summary><p>빈 곳을 드래그해 시점을 돌리거나, 종류를 다시 탭해 새 나무를 만들면 랜덤한 가지 배치로 새로 자랍니다. 나이를 바꾸면 성장 애니메이션과 함께 형태가 다시 만들어집니다.</p></details>
+        <details><summary>정원에는 몇 개까지 심을 수 있나요?</summary><p>한 정원에 최대 40개까지 심을 수 있습니다. 실행취소는 최근 50단계까지 되돌립니다.</p></details>
+        <details><summary>키워드는 어떤 걸 알아듣나요?</summary><p>종류(참나무·소나무·벚나무·단풍나무·버드나무·야자수·관목·바위·꽃밭, 영어 oak·pine·cherry·maple·willow·palm·shrub·rock·flower), 나이(100년·살·years, old·ancient·young), 계절(봄·여름·가을·노을, spring·summer·autumn·sunset), 바람(windy·강풍·산들바람·calm), 키(tall·giant·small), 밀도(dense·sparse), 잎(lush·bare)을 읽습니다.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="end">
+    <div class="wrap">
+      <h2>오늘 밤, 마당에 나무 한 그루 심어 보세요</h2>
+      <p>나이를 100년으로 올리면 벚나무가 몇 초 만에 자라납니다.</p>
+      <div class="cta-row"><a class="btn primary" href="./">앱 바로 열기 →</a></div>
+    </div>
+  </section>
+</main>
+<footer class="foot">
+  <p><b>3D 정원·조경 스튜디오 (TreeGarden 3D)</b> · 절차적 3D 나무·정원 생성기 · <a href="./">앱으로 돌아가기</a> · <a href="../apps/">앱 모음 허브</a></p>
+</footer>
+</body>
+</html>
