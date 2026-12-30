@@ -1,8 +1,10 @@
 /* 포토지오 (PhotoGeo AI) — app.js
    사진 한 장 위치·지역 판독기
    ① 순수 JS EXIF(GPS·고도·방위각·촬영일시·카메라) 파서  ② Nominatim 역지오코딩 + Leaflet 지도
-   ③ 시각 단서 규칙 점수(오프라인)  ④ 선택형 Gemini 2.5 Flash 비전 추정
-   외부 라이브러리: Leaflet 1.9.4(지도) 외 없음. 서버 없음. */
+   ③ 시각 단서 규칙 점수(오프라인)  ④ 선택형 Gemini 비전 추정(2.5 Flash → 2.0 Flash 폴백)
+   ⑤ 키 불필요 무료 간판 OCR — Tesseract.js v5(CDN, 필요할 때만 로드)로 글자를 읽어
+      OpenStreetMap Nominatim 장소 검색으로 지도에 핀을 꽂는다.
+   외부 라이브러리: Leaflet 1.9.4(지도), Tesseract.js v5(무료 OCR, 버튼을 누를 때만). 서버 없음. */
 (function () {
   'use strict';
 
@@ -44,6 +46,9 @@
     location: null,
     geoToken: 0,
     aiBusy: false,
+    ocrBusy: false,
+    ocrToken: 0,
+    ocrMatches: null,
     clues: {}
   };
 
@@ -52,6 +57,7 @@
   var addrStatus, addrGrid, addrFull, addrCountry, addrSido, addrSigungu, addrDong, addrRoad;
   var linkGoogle, linkNaver, linkKakao;
   var aiStatus, aiResult, btnAi;
+  var ocrStatus, ocrResult, btnOcr, btnOcrOffer, ocrOffer;
   var keyBox, geminiKeyInput, keyStatus;
 
   /* ═════════════════════════ 탭 전환 ═════════════════════════ */
@@ -524,56 +530,44 @@
   }
 
   function drawNoExifScene(ctx, W, H) {
-    var sky = ctx.createLinearGradient(0, 0, 0, 560);
+    /* 하늘 */
+    var sky = ctx.createLinearGradient(0, 0, 0, 150);
     sky.addColorStop(0, '#ffd7ad'); sky.addColorStop(1, '#fdf3e3');
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, 580);
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, 150);
     ctx.fillStyle = '#fff0c9';
-    ctx.beginPath(); ctx.arc(210, 150, 50, 0, Math.PI * 2); ctx.fill();
-    /* 왼쪽 상가 */
-    ctx.fillStyle = '#eadfce'; ctx.fillRect(20, 170, 380, 420);
-    paintSign(ctx, 44, 200, 332, 66, '#d62828', '#ffffff', '김밥 분식', 38);
-    paintSign(ctx, 44, 282, 158, 54, '#ffffff', '#1d4ed8', '세탁', 30);
-    paintSign(ctx, 216, 282, 162, 54, '#1f2937', '#fde68a', '미용실', 30);
-    ctx.fillStyle = '#9fb3c8'; ctx.fillRect(44, 356, 332, 190);
-    ctx.fillStyle = '#6d8299';
-    for (var i = 0; i < 4; i++) ctx.fillRect(44 + i * 86, 356, 4, 190);
-    /* 오른쪽 상가 */
-    ctx.fillStyle = '#dfe8dd'; ctx.fillRect(800, 190, 380, 400);
-    paintSign(ctx, 826, 218, 330, 64, '#0f766e', '#ffffff', '편의점 24', 36);
-    paintSign(ctx, 826, 296, 158, 52, '#f59e0b', '#3b2b10', 'CAFE', 30);
-    paintSign(ctx, 998, 296, 158, 52, '#ffffff', '#be123c', '약국', 30);
-    ctx.fillStyle = '#a8c3d8'; ctx.fillRect(826, 366, 330, 196);
-    ctx.fillStyle = '#7896ad';
-    for (var j = 0; j < 4; j++) ctx.fillRect(826 + j * 84, 366, 4, 196);
-    /* 에어컨 실외기 */
-    ctx.fillStyle = '#e5e9ee'; rr(ctx, 760, 300, 58, 46, 6); ctx.fill();
-    ctx.fillStyle = '#aab4bf'; ctx.beginPath(); ctx.arc(789, 323, 17, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(1060, 76, 40, 0, Math.PI * 2); ctx.fill();
+
+    /* 상가 건물 정면 — 간판이 크게 보이도록 가까이서 찍은 구도 (무료 OCR이 읽기 좋게) */
+    ctx.fillStyle = '#eadfce'; ctx.fillRect(0, 140, W, 480);
+    ctx.fillStyle = '#dccdb6'; ctx.fillRect(0, 140, W, 10);
+
+    /* 간판 1 — 군포2동 주민센터 */
+    paintSign(ctx, 50, 160, 1100, 136, '#1f6f4a', '#ffffff', '군포2동 주민센터', 78);
+    /* 간판 2 — 군포역 */
+    paintSign(ctx, 50, 310, 1100, 128, '#1d4ed8', '#ffffff', '군포역', 84);
+    /* 간판 3 — 당동초등학교 */
+    paintSign(ctx, 50, 452, 1100, 128, '#1d4ed8', '#ffffff', '당동초등학교', 60);
+    /* 작은 간판 — 김밥 분식 / 당동 표찰 */
+    paintSign(ctx, 880, 590, 270, 30, '#ffffff', '#b91c1c', '김밥 분식', 18);
+
+    /* 인도 */
+    ctx.fillStyle = '#d8d1c2'; ctx.fillRect(0, 620, W, 50);
     /* 도로 */
-    ctx.fillStyle = '#cfc8b8'; ctx.fillRect(0, 580, 400, 320);
-    ctx.fillRect(800, 580, 400, 320);
-    ctx.fillStyle = '#6e7783';
-    ctx.beginPath(); ctx.moveTo(300, 580); ctx.lineTo(900, 580); ctx.lineTo(1200, 900); ctx.lineTo(0, 900); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#6e7783'; ctx.fillRect(0, 670, W, 230);
     /* 노란 중앙선 */
-    ctx.strokeStyle = '#f6c21c'; ctx.lineWidth = 14;
-    ctx.beginPath(); ctx.moveTo(600, 580); ctx.lineTo(600, 700); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(600, 730); ctx.lineTo(600, 900); ctx.stroke();
-    /* 전신주 + 전선 */
-    ctx.strokeStyle = '#6f7b88'; ctx.lineWidth = 12; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(700, 640); ctx.lineTo(700, 150); ctx.lineTo(620, 128); ctx.stroke();
-    ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(620, 128); ctx.quadraticCurveTo(400, 190, 170, 150); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(620, 128); ctx.quadraticCurveTo(880, 180, 1120, 128); ctx.stroke();
-    /* 승용차 */
-    paintCar(ctx, 300, 700, 250, 160, '#e2e8f0', '34나 5678');
-    /* 오토바이 */
-    ctx.fillStyle = '#1f2937';
-    ctx.beginPath(); ctx.arc(850, 852, 26, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(948, 852, 26, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ef4444'; rr(ctx, 862, 786, 70, 40, 10); ctx.fill();
-    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(932, 792); ctx.lineTo(952, 740); ctx.stroke();
+    ctx.strokeStyle = '#f6c21c'; ctx.lineWidth = 16; ctx.lineCap = 'butt';
+    ctx.beginPath(); ctx.moveTo(70, 900); ctx.lineTo(330, 682); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(1130, 900); ctx.lineTo(870, 682); ctx.stroke();
+    /* 흰 차선 점선 */
+    ctx.fillStyle = '#f3f5f7';
+    for (var d = 0; d < 3; d++) ctx.fillRect(560, 698 + d * 62, 22, 34);
+
+    /* 승용차 + 번호판 */
+    paintCar(ctx, 760, 700, 300, 190, '#e2e8f0', '34나 5678');
     /* 가로수 */
-    paintTree(ctx, 92, 600, 90);
-    paintTree(ctx, 1120, 600, 92);
+    paintTree(ctx, 54, 672, 100);
+    paintTree(ctx, 1154, 672, 104);
+    /* 워터마크 */
     paintWatermark(ctx, W, H, '포토지오 샘플 ② · EXIF 없음');
   }
 
@@ -620,6 +614,13 @@
     state.aiResult = null;
   }
 
+  function resetOcrOutput() {
+    state.ocrToken += 1;
+    if (ocrResult) { ocrResult.hidden = true; ocrResult.innerHTML = ''; ocrResult.removeAttribute('data-ocr-done'); ocrResult.removeAttribute('data-ocr-matches'); }
+    if (ocrStatus) { ocrStatus.hidden = true; ocrStatus.textContent = ''; ocrStatus.className = 'ai-status'; }
+    state.ocrMatches = null;
+  }
+
   function loadFile(file) {
     if (!file) return;
     if (!/^image\//.test(file.type || '') && !/\.(jpe?g|png|webp|heic|heif|gif|bmp)$/i.test(file.name || '')) {
@@ -629,6 +630,7 @@
     state.file = file;
     state.dims = null;
     resetAiOutput();
+    resetOcrOutput();
     if (state.fileUrl) { try { URL.revokeObjectURL(state.fileUrl); } catch (e) {} }
     state.fileUrl = URL.createObjectURL(file);
     var img = $('#previewImg');
@@ -686,12 +688,13 @@
     exifGrid.innerHTML = '';
     if (!exif) {
       exifEmpty.hidden = false;
-      exifEmpty.textContent = '이 사진에는 EXIF 메타데이터가 없습니다(메신저·SNS 전송 시 제거되거나 캡처 이미지). 아래 [🤖 AI로 위치 추정]이나 [🔍 단서 분석] 탭으로 추정해 보세요.';
+      exifEmpty.textContent = '이 사진에는 EXIF 메타데이터가 없습니다(메신저·SNS 전송 시 제거되거나 캡처 이미지). 아래 [🔤 간판·글자 자동 판독 (키 불필요)]이나 [🤖 AI로 위치 추정], [🔍 단서 분석] 탭으로 추정해 보세요.';
       exifGrid.hidden = true;
       exifNote.hidden = false;
       exifNote.className = 'note';
       exifNote.textContent = 'EXIF 없음 — GPS 좌표도 없습니다.';
       exifBadge.textContent = 'EXIF 없음'; exifBadge.className = 'badge warn';
+      showOcrOffer(true);
       updateAiNeed();
       return;
     }
@@ -720,9 +723,15 @@
     if (!g) {
       exifNote.hidden = false;
       exifNote.className = 'note';
-      exifNote.textContent = 'EXIF는 있지만 GPS 정보가 없습니다(위치 기록 꺼짐 또는 전송 과정에서 제거). [🤖 AI로 위치 추정]이나 [🔍 단서 분석] 탭을 이용해 보세요.';
+      exifNote.textContent = 'EXIF는 있지만 GPS 정보가 없습니다(위치 기록 꺼짐 또는 전송 과정에서 제거). [🔤 간판·글자 자동 판독]이나 [🤖 AI로 위치 추정], [🔍 단서 분석] 탭을 이용해 보세요.';
     }
+    showOcrOffer(!g);
     updateAiNeed();
+  }
+
+  function showOcrOffer(show) {
+    if (!ocrOffer) return;
+    ocrOffer.hidden = !show;
   }
 
   function updateAiNeed() {
@@ -745,6 +754,22 @@
     lsSet(LS_KEYS.geo, JSON.stringify(cache));
   }
 
+  /* Nominatim 공개 API 예절: 역지오코딩·장소 검색 모두 한 줄로 세워 1.15초 이상 간격으로 보낸다 */
+  function nominatimFetch(url) {
+    var task = geoChain.then(function () {
+      var wait = Math.max(0, 1150 - (Date.now() - lastGeoCall));
+      if (wait) return new Promise(function (r) { setTimeout(r, wait); });
+    }).then(function () {
+      lastGeoCall = Date.now();
+      return fetch(url, { headers: { 'Accept': 'application/json' } });
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    });
+    geoChain = task.catch(function () {});
+    return task;
+  }
+
   function reverseGeocode(lat, lon, source) {
     var cacheKey = lat.toFixed(5) + ',' + lon.toFixed(5);
     state.geoToken += 1;
@@ -757,19 +782,9 @@
     }
     addrStatus.hidden = false;
     addrStatus.textContent = '주소를 찾는 중…';
-    var task = geoChain.then(function () {
-      var wait = Math.max(0, 1150 - (Date.now() - lastGeoCall));
-      if (wait) return new Promise(function (r) { setTimeout(r, wait); });
-    }).then(function () {
-      lastGeoCall = Date.now();
-      var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + lat.toFixed(6) +
-        '&lon=' + lon.toFixed(6) + '&accept-language=ko&zoom=18&addressdetails=1';
-      return fetch(url, { headers: { 'Accept': 'application/json' } });
-    }).then(function (res) {
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      return res.json();
-    });
-    geoChain = task.catch(function () {});
+    var url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + lat.toFixed(6) +
+      '&lon=' + lon.toFixed(6) + '&accept-language=ko&zoom=18&addressdetails=1';
+    var task = nominatimFetch(url);
     task.then(function (data) {
       var c = readGeoCache();
       c[cacheKey] = data;
@@ -864,11 +879,27 @@
     return 3;
   }
 
+  function sourceLabel(source) {
+    if (source === 'ai') return 'AI 추정 위치';
+    if (source === 'ocr') return '간판 판독 위치';
+    return 'EXIF GPS 위치';
+  }
+  function sourceShort(source) {
+    if (source === 'ai') return 'AI 추정';
+    if (source === 'ocr') return '간판 판독';
+    return 'GPS';
+  }
+  function sourceColor(source) {
+    if (source === 'ai') return '#6d28d9';
+    if (source === 'ocr') return '#0f766e';
+    return '#2563eb';
+  }
+
   function updateMap(lat, lon, radiusKm, source) {
     if (navigator.onLine === false || !ensureMap()) {
       if (mapEl) mapEl.hidden = true;
       mapFallback.hidden = false;
-      fallbackLabel.textContent = lat.toFixed(3) + ', ' + lon.toFixed(3) + ' · ' + (source === 'ai' ? 'AI 추정' : 'GPS');
+      fallbackLabel.textContent = lat.toFixed(3) + ', ' + lon.toFixed(3) + ' · ' + sourceShort(source);
       var r = radiusKm > 0 ? Math.min(78, Math.max(14, 12 + Math.log10(radiusKm * 1000 + 1) * 24)) : 13;
       fallbackRing.setAttribute('r', String(Math.round(r)));
       return;
@@ -882,16 +913,17 @@
     } else {
       marker.setLatLng(center);
     }
-    marker.bindPopup('<b>' + (source === 'ai' ? 'AI 추정 위치' : 'EXIF GPS 위치') + '</b><br>' + lat.toFixed(5) + ', ' + lon.toFixed(5));
+    marker.bindPopup('<b>' + sourceLabel(source) + '</b><br>' + lat.toFixed(5) + ', ' + lon.toFixed(5));
     if (circle) { map.removeLayer(circle); circle = null; }
     if (radiusKm > 0) {
+      var col = sourceColor(source);
       circle = window.L.circle(center, {
         radius: Math.min(radiusKm * 1000, 20000000),
-        color: source === 'ai' ? '#6d28d9' : '#2563eb',
+        color: col,
         weight: 1.5,
-        fillColor: source === 'ai' ? '#6d28d9' : '#2563eb',
+        fillColor: col,
         fillOpacity: 0.10,
-        dashArray: source === 'ai' ? '5 5' : null
+        dashArray: source === 'exif' ? null : '5 5'
       }).addTo(map);
     }
     requestAnimationFrame(function () { try { map.invalidateSize(); } catch (e) {} });
@@ -899,7 +931,7 @@
 
   function updateMapPopup(lat, lon, text) {
     if (marker && text) {
-      var src = state.location && state.location.source === 'ai' ? 'AI 추정 위치' : 'EXIF GPS 위치';
+      var src = sourceLabel(state.location && state.location.source);
       marker.bindPopup('<b>' + src + '</b><br>' + lat.toFixed(5) + ', ' + lon.toFixed(5) + '<br>' + String(text).slice(0, 120));
     }
   }
@@ -947,6 +979,9 @@
     if (loc.source === 'ai') {
       radiusText.textContent = '추정 반경 ±' + (r < 1 ? Math.round(r * 1000) + ' m' : r + ' km') + ' (AI)';
       mapBadge.textContent = 'AI 추정'; mapBadge.className = 'badge ai';
+    } else if (loc.source === 'ocr') {
+      radiusText.textContent = '간판 글자로 찾은 장소' + (r > 0 ? ' · ±' + (r < 1 ? Math.round(r * 1000) + ' m' : r + ' km') : '');
+      mapBadge.textContent = '간판 판독'; mapBadge.className = 'badge ocr';
     } else {
       radiusText.textContent = 'GPS 좌표';
       mapBadge.textContent = 'EXIF GPS'; mapBadge.className = 'badge ok';
@@ -958,7 +993,14 @@
   }
 
   /* ═════════════════════════ AI 비전 추정 (Gemini, 선택) ═════════════════════════ */
-  var AI_MODEL = 'gemini-2.5-flash';
+  /* 모델이 종료(404)되거나 바쁠 때를 대비해 순서대로 자동 재시도한다. */
+  var AI_MODELS = [
+    { id: 'gemini-3.5-flash-lite', label: 'GEMINI 3.5 FLASH-LITE' },
+    { id: 'gemini-3.5-flash', label: 'GEMINI 3.5 FLASH' },
+    { id: 'gemini-2.5-flash', label: 'GEMINI 2.5 FLASH' },
+    { id: 'gemini-2.0-flash', label: 'GEMINI 2.0 FLASH' }
+  ];
+  var AI_MODEL = AI_MODELS[0].id;
   var AI_PROMPT = [
     '당신은 사진 한 장만으로 촬영 위치를 추정하는 비주얼 지오로컬라이제이션(GEOINT) 전문가입니다.',
     '사진에서 눈으로 확인할 수 있는 단서만 근거로 촬영지를 추정하세요:',
@@ -1050,13 +1092,13 @@
       btnAi.setAttribute('aria-busy', 'true');
       aiStatus.hidden = false;
       aiStatus.className = 'ai-status busy';
-      aiStatus.textContent = '🤖 Gemini가 사진 속 단서를 읽는 중… (보통 3~8초)';
+      aiStatus.textContent = '🤖 ' + AI_MODELS[0].label + '가 사진 속 단서를 읽는 중… (보통 3~8초)';
     } else {
       btnAi.removeAttribute('aria-busy');
     }
   }
 
-  function renderAiResult(j) {
+  function renderAiResult(j, modelLabel) {
     aiResult.innerHTML = '';
     aiResult.hidden = false;
     aiResult.setAttribute('data-ai-done', '1');
@@ -1067,7 +1109,7 @@
     var lat = Number(j.estimated_lat), lon = Number(j.estimated_lon);
     var hasCoord = isFinite(lat) && isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && !(lat === 0 && lon === 0);
 
-    aiResult.appendChild(el('div', 'ai-kicker', '🤖 GEMINI 2.5 FLASH · 시각 추정'));
+    aiResult.appendChild(el('div', 'ai-kicker', '🤖 ' + (modelLabel || AI_MODELS[0].label) + ' · 시각 추정'));
     aiResult.appendChild(el('p', 'ai-country', country));
     if (region) aiResult.appendChild(el('p', 'ai-region', region));
 
@@ -1103,6 +1145,36 @@
     aiResult.appendChild(el('p', 'mini ai-disclaim', '※ AI 시각 추정은 참고용이며 100% 정확하지 않습니다. 신뢰도가 낮거나 반경이 넓다면 [🔍 단서 분석] 탭으로 교차 확인하세요.'));
   }
 
+  function aiErrorFor(status, data) {
+    var serverMsg = (data && data.error && data.error.message) || '';
+    var e;
+    if (status === 400 || status === 401 || status === 403) {
+      e = new Error('API 키가 올바르지 않거나 이 키로는 Gemini API를 쓸 수 없습니다. [⚙️ Gemini API 키 설정]에서 키를 확인해 주세요.');
+    } else if (status === 429) {
+      e = new Error('요청 한도를 넘었습니다(무료 할당량 초과). 잠시 후 다시 시도하거나, 키 없이 되는 [🔤 간판·글자 자동 판독]을 이용해 주세요.');
+    } else if (status === 503) {
+      e = new Error('Gemini 서버가 일시적으로 혼잡합니다(503). 잠시 후 다시 시도해 주세요.');
+    } else if (status === 404) {
+      e = new Error('사용할 수 있는 Gemini 모델을 찾지 못했습니다(404). 잠시 후 다시 시도하거나, 키 없이 되는 [🔤 간판·글자 자동 판독]을 이용해 주세요.');
+    } else {
+      e = new Error('AI 호출 실패 (' + status + '): ' + String(serverMsg || ('HTTP ' + status)).slice(0, 140));
+    }
+    e.status = status;
+    e.serverMsg = serverMsg;
+    e.userFacing = true;
+    return e;
+  }
+
+  /* 이 모델을 더 쓸 수 없거나(404·모델 종료 400) 서버가 바쁘면(429·503) 다음 모델로 넘어간다 */
+  function aiShouldTryNext(status, data) {
+    if (status === 404 || status === 429 || status === 503) return true;
+    if (status === 400) {
+      var m = String((data && data.error && data.error.message) || '').toLowerCase();
+      return /(no longer available|not found|does not exist|not supported|unsupported|deprecated|not available|invalid model)/.test(m);
+    }
+    return false;
+  }
+
   function runAI() {
     if (!state.file) { toast('먼저 사진을 올려 주세요.'); return; }
     if (state.aiBusy) return;
@@ -1127,39 +1199,59 @@
           responseSchema: AI_SCHEMA
         }
       };
-      return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + AI_MODEL + ':generateContent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify(body)
-      });
-    }).then(function (res) {
-      return res.json().catch(function () { return {}; }).then(function (data) {
-        if (!res.ok) {
-          var msg = (data && data.error && data.error.message) || ('HTTP ' + res.status);
-          var err;
-          if (res.status === 400 || res.status === 401 || res.status === 403) err = new Error('API 키가 올바르지 않거나 권한이 없습니다. [⚙️ Gemini API 키 설정]에서 확인해 주세요.');
-          else if (res.status === 429) err = new Error('요청 한도를 넘었습니다. 잠시 후 다시 시도해 주세요.');
-          else err = new Error('AI 호출 실패 (' + res.status + '): ' + String(msg).slice(0, 140));
-          throw err;
+      var errors = [];
+      var idx = 0;
+      function attempt() {
+        var model = AI_MODELS[idx];
+        if (aiStatus) {
+          aiStatus.hidden = false;
+          aiStatus.className = 'ai-status busy';
+          aiStatus.textContent = '🤖 ' + model.label + '가 사진 속 단서를 읽는 중… (보통 3~8초)';
         }
-        var text = '';
-        try {
-          text = data.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('');
-        } catch (e) { text = ''; }
-        return text;
+        return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model.id + ':generateContent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+          body: JSON.stringify(body)
+        }).then(function (res) {
+          return res.json().catch(function () { return {}; }).then(function (data) {
+            if (res.ok) {
+              var text = '';
+              try {
+                text = data.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('');
+              } catch (e) { text = ''; }
+              return { text: text, model: model };
+            }
+            var err = aiErrorFor(res.status, data);
+            errors.push(err);
+            if (idx < AI_MODELS.length - 1 && aiShouldTryNext(res.status, data)) {
+              idx += 1;
+              return attempt();
+            }
+            throw err;
+          });
+        });
+      }
+      return attempt().catch(function (err) {
+        /* 모든 모델에서 실패 → 키 오류·한도 초과처럼 사용자가 바로 알 수 있는 안내를 우선한다 */
+        var keyErr = errors.filter(function (e) { return e.status === 401 || e.status === 403 || (e.status === 400 && !aiShouldTryNext(e.status, { error: { message: e.serverMsg } })); })[0];
+        var quotaErr = errors.filter(function (e) { return e.status === 429; })[0];
+        if (keyErr) throw keyErr;
+        if (quotaErr) throw quotaErr;
+        throw err;
       });
-    }).then(function (text) {
-      var json = extractJson(text);
+    }).then(function (r) {
+      var json = extractJson(r.text);
       if (!json) throw new Error('AI 응답에서 JSON을 읽지 못했습니다. 다시 시도해 주세요.');
       state.aiResult = json;
+      state.aiModel = r.model;
       setAiBusy(false);
       aiStatus.hidden = true;
-      renderAiResult(json);
+      renderAiResult(json, r.model.label);
       var lat = Number(json.estimated_lat), lon = Number(json.estimated_lon);
       if (isFinite(lat) && isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && !(lat === 0 && lon === 0)) {
-        var r = Math.max(0.01, Number(json.radius_km) || 1);
-        applyLocation({ lat: lat, lon: lon, radiusKm: r, source: 'ai' });
-        toast('AI 추정 위치를 지도에 표시했습니다.');
+        var rr = Math.max(0.01, Number(json.radius_km) || 1);
+        applyLocation({ lat: lat, lon: lon, radiusKm: rr, source: 'ai' });
+        toast('AI 추정 위치를 지도에 표시했습니다. (' + r.model.label + ')');
       } else {
         toast('AI가 좌표를 제시하지 않았습니다.');
       }
@@ -1167,7 +1259,10 @@
       setAiBusy(false);
       aiStatus.hidden = false;
       aiStatus.className = 'ai-status err';
-      aiStatus.textContent = '⚠️ ' + (err && err.message ? err.message : 'AI 호출 중 문제가 생겼습니다.');
+      if (err && err.userFacing) aiStatus.textContent = '⚠️ ' + err.message;
+      else if (navigator.onLine === false) aiStatus.textContent = '⚠️ 인터넷에 연결되어 있지 않습니다. 연결 후 다시 시도해 주세요.';
+      else if (err && /fetch|network/i.test(String(err.message || ''))) aiStatus.textContent = '⚠️ Gemini에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.';
+      else aiStatus.textContent = '⚠️ ' + (err && err.message ? err.message : 'AI 호출 중 문제가 생겼습니다.');
     });
   }
 
@@ -1189,6 +1284,430 @@
     } else {
       manual();
     }
+  }
+
+  /* ═════════════════════════ 무료 간판·글자 OCR (Tesseract.js v5) + OSM 장소 검색 ═════════════════════════
+     API 키 없이 브라우저 안에서 사진 속 글자를 읽고(kor+eng), 읽은 장소 이름을
+     OpenStreetMap Nominatim 장소 검색으로 찾아 지도에 핀을 꽂는다.
+     Tesseract.js 스크립트·판독 모델은 버튼을 누를 때만 CDN에서 내려받는다. 사진은 밖으로 나가지 않는다. */
+  var OCR_SCRIPT_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+  var SEARCH_LS = 'photogeo.searchcache.v1';
+  var ocrScriptPromise = null, ocrWorker = null, ocrWorkerPromise = null;
+
+  var OCR_LANDMARK_RE = /(주민센터|행정복지센터|시청|구청|군청|도청|경찰서|소방서|우체국|도서관|박물관|미술관|병원|의료원|보건소|복지관|대학교|초등학교|중학교|고등학교|학교|시장|공원|터미널|공항|해수욕장|체육관|문화회관|예술회관|법원|세무서|등기소|백화점|아울렛|리조트|호텔|주차장|성당|교회|사찰|광장|정류장|기차역|지하철역|전시관|체험관|과학관|수목원|동물원|유원지|계곡|폭포|해변|등산로)/;
+  var OCR_SUFFIX_RE = /(역|몰|타워|빌딩|플라자|교회|성당|약국|마트|은행|학교|병원|시장|공원|호텔|리조트|박물관|미술관)$/;
+  var OCR_ADMIN_DONG_RE = /^[가-힣]{2,5}\d?(?:동|읍|면|리|가)$/;
+  var OCR_ADMIN_CITY_RE = /^[가-힣]{2,5}(?:시|군|구)$/;
+  var OCR_GENERIC_WORDS = ['약국', '세탁', '세탁소', '미용실', '이용원', '편의점', '마트', '슈퍼', '카페', '커피', '식당', '분식', '치킨', '병원', '은행', '학교', '주차장', '화장실', '농협', '우체국', '국밥', '김밥', '빵집', '제과', '정육', '철물', '문구', '부동산', '학원', '교회'];
+  var OCR_LATIN_LANDMARK_RE = /\b(station|museum|tower|hotel|hospital|school|university|college|market|airport|terminal|church|cathedral|castle|palace|plaza|square|bridge|gardens?|mall|center|centre|hall|park|beach|temple|shrine)\b/i;
+
+  function loadOcrScript() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (ocrScriptPromise) return ocrScriptPromise;
+    ocrScriptPromise = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = OCR_SCRIPT_URL;
+      s.async = true;
+      s.onload = function () {
+        if (window.Tesseract) resolve(window.Tesseract);
+        else { ocrScriptPromise = null; reject(new Error('무료 OCR 라이브러리를 초기화하지 못했습니다.')); }
+      };
+      s.onerror = function () {
+        ocrScriptPromise = null;
+        reject(new Error('무료 OCR 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'));
+      };
+      document.head.appendChild(s);
+    });
+    return ocrScriptPromise;
+  }
+
+  function handleOcrLog(m) {
+    if (!state.ocrBusy || !m) return;
+    var st = String(m.status || '');
+    var pct = Math.round((Number(m.progress) || 0) * 100);
+    if (st === 'loading tesseract core') ocrSetStatus('🔤 OCR 엔진을 준비하는 중… ' + pct + '%', 'busy');
+    else if (st === 'loading language traineddata') ocrSetStatus('🔤 한국어·영어 글자 판독 모델을 내려받는 중… ' + pct + '% (처음 한 번만)', 'busy');
+    else if (st === 'initializing api') ocrSetStatus('🔤 판독 엔진을 초기화하는 중…', 'busy');
+    else if (st === 'recognizing text') ocrSetStatus('🔤 사진에서 글자를 읽는 중… ' + pct + '%', 'busy');
+  }
+
+  function getOcrWorker() {
+    if (ocrWorker) return Promise.resolve(ocrWorker);
+    if (ocrWorkerPromise) return ocrWorkerPromise;
+    ocrWorkerPromise = loadOcrScript().then(function (Tess) {
+      return Tess.createWorker('kor+eng', 1, {
+        logger: handleOcrLog,
+        errorHandler: function () {}
+      });
+    }).then(function (w) {
+      ocrWorker = w;
+      return w;
+    }).catch(function (err) {
+      ocrWorkerPromise = null;
+      throw err;
+    });
+    return ocrWorkerPromise;
+  }
+
+  function ocrSetStatus(text, kind) {
+    if (!ocrStatus) return;
+    ocrStatus.hidden = false;
+    ocrStatus.className = 'ai-status' + (kind ? ' ' + kind : '');
+    ocrStatus.textContent = text;
+  }
+
+  function setOcrBusy(busy) {
+    state.ocrBusy = busy;
+    if (btnOcr) {
+      btnOcr.disabled = busy;
+      if (busy) btnOcr.setAttribute('aria-busy', 'true'); else btnOcr.removeAttribute('aria-busy');
+    }
+    if (btnOcrOffer) btnOcrOffer.disabled = busy;
+  }
+
+  /* OCR용 캔버스: 긴 변을 1280px 이하로 줄이고(사진은 밖으로 보내지 않음) 흰 바탕에 그린다 */
+  function fileToOcrCanvas(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || 1280, h = img.naturalHeight || 960;
+          var maxSide = 1280;
+          var scale = Math.min(1, maxSide / Math.max(w, h));
+          if (Math.max(w, h) < 480) scale = Math.min(2, maxSide / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+          var c = document.createElement('canvas'); c.width = cw; c.height = ch;
+          var ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          URL.revokeObjectURL(url);
+          resolve(c);
+        } catch (e) {
+          URL.revokeObjectURL(url);
+          reject(new Error('사진을 변환하지 못했습니다.'));
+        }
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error('사진을 읽지 못했습니다. 다른 이미지 파일로 시도해 주세요.'));
+      };
+      img.src = url;
+    });
+  }
+
+  function normalizeOcrLine(line) {
+    var s = String(line || '').replace(/[\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim();
+    return s.replace(/^[\s·•.,:;|~"'`^_=+*<>\-—]+/, '').replace(/[\s·•.,:;|~"'`^_=+*<>\-—]+$/, '').trim();
+  }
+
+  /* 한국어 OCR이 자주 헷갈리는 행정지명 글자 보정 (예: 군포2돔 → 군포2동, 담돔 → 당동) */
+  function fixOcrKorean(s) {
+    return String(s || '')
+      .replace(/([가-힣0-9])돔/g, '$1동')
+      .replace(/([가-힣0-9])둥(?=\s|$)/g, '$1동')
+      .replace(/([가-힣])놈(?=\s|$|센터|학교|도서관|주민|읍|면|구|시)/g, '$1동')
+      .replace(/담동/g, '당동')
+      .replace(/탐동/g, '당동')
+      .replace(/주빈센터/g, '주민센터')
+      .replace(/센6/g, '센터')
+      .replace(/초듬(?=학교)/g, '초등')
+      .replace(/학괴/g, '학교');
+  }
+
+  /* OCR 원문 → 장소 후보. 우선순위: ① 시설·역 이름 ② 동·읍·면·시 같은 행정지명 ③ 지역 힌트가 있을 때만 일반 상호 */
+  function extractPlaceCandidates(rawText) {
+    var lines = String(rawText || '').split(/\r?\n/).map(normalizeOcrLine).map(fixOcrKorean).filter(Boolean);
+    var seen = {}, uniq = [];
+    lines.forEach(function (s) {
+      if (s.length < 2 || s.length > 40) return;
+      if (/(포토지오|PHOTOGEO|EXIF|샘플\s*[①②]|sample)/i.test(s)) return;
+      var hangul = (s.match(/[가-힣]/g) || []).length;
+      var latin = (s.match(/[A-Za-z]/g) || []).length;
+      var digit = (s.match(/\d/g) || []).length;
+      if (hangul < 2 && latin < 3) return;
+      if (digit >= 2) return; /* 번호판·전화번호·24 같은 숫자 나열 */
+      if (/[=\[\]{}|<>_~^\\\/]/.test(s)) return; /* OCR이 도로·창문 무늬를 잘못 읽은 줄 */
+      var weird = (s.match(/[^가-힣A-Za-z0-9\s]/g) || []).length;
+      if (weird > s.length * 0.2) return;
+      var key = s.replace(/\s+/g, '');
+      if (seen[key]) return;
+      seen[key] = true;
+      uniq.push(s);
+    });
+
+    /* 지역 힌트: '군포2동 주민센터'·'군포역'·'군포시' 같은 이름에서 시·군 이름을 뽑는다 */
+    var ctx = [];
+    function addCtx(t) { if (t && t.length >= 2 && ctx.indexOf(t) < 0) ctx.push(t); }
+    uniq.forEach(function (s) {
+      var m1 = s.match(/^([가-힣]{2,4})\d?(?:동|읍|면|리)(?:\s|$)/);
+      if (m1) addCtx(m1[1]);
+      var m2 = s.match(/^([가-힣]{2,4})(?:역|시청|구청|군청|주민센터|행정복지센터|병원|학교|대학교|시장|공원|터미널|박물관|미술관|도서관|우체국|경찰서|소방서)(?:\s|$)/);
+      if (m2) addCtx(m2[1]);
+      if (OCR_ADMIN_CITY_RE.test(s)) addCtx(s);
+    });
+
+    var out = [];
+    uniq.forEach(function (s) {
+      var compact = s.replace(/\s+/g, '');
+      var item = { text: s, tier: 0, score: 0, query: s, skip: false };
+      if (OCR_GENERIC_WORDS.indexOf(compact) >= 0) {
+        item.skip = true; /* '약국'·'미용실' 같은 단독 업종 단어는 전국 어디든 찍힐 수 있어 검색하지 않는다 */
+      } else if (OCR_LANDMARK_RE.test(s)) {
+        item.tier = 1; item.score = 100 + Math.min(compact.length, 12) * 2;
+      } else if (OCR_SUFFIX_RE.test(s) && compact.length >= 2) {
+        item.tier = 1; item.score = 84 + Math.min(compact.length, 12);
+      } else if (OCR_ADMIN_DONG_RE.test(s) || OCR_ADMIN_CITY_RE.test(s)) {
+        item.tier = 2; item.score = 70 + compact.length;
+      } else if (/[가-힣]/.test(s) && compact.length >= 3) {
+        item.tier = 3; item.score = 40 + compact.length;
+      } else if (OCR_LATIN_LANDMARK_RE.test(s)) {
+        item.tier = 2; item.score = 60 + compact.length;
+      } else {
+        item.skip = true;
+      }
+      if (item.skip) return;
+      var hasOwnCtx = ctx.some(function (t) { return s.indexOf(t) >= 0; });
+      if (item.tier === 2 && OCR_ADMIN_DONG_RE.test(s) && ctx.length && !hasOwnCtx) {
+        item.query = ctx[0] + ' ' + s; /* '당동' → '군포 당동'처럼 지역을 붙여 엉뚱한 동네를 막는다 */
+      } else if (item.tier === 3) {
+        if (!ctx.length) return; /* 지역 힌트 없는 일반 상호는 검색하지 않는다 */
+        if (!hasOwnCtx) item.query = ctx[0] + ' ' + s;
+      }
+      out.push(item);
+    });
+    out.sort(function (a, b) {
+      return (b.score - a.score) || (b.text.replace(/\s+/g, '').length - a.text.replace(/\s+/g, '').length);
+    });
+    return { candidates: out.slice(0, 4), context: ctx, lines: uniq };
+  }
+
+  function readSearchCache() { try { return JSON.parse(lsGet(SEARCH_LS) || '{}') || {}; } catch (e) { return {}; } }
+  function writeSearchCache(c) {
+    var keys = Object.keys(c);
+    if (keys.length > 40) delete c[keys[0]];
+    lsSet(SEARCH_LS, JSON.stringify(c));
+  }
+
+  function searchNominatim(query) {
+    var cache = readSearchCache();
+    var ck = 'q:' + query;
+    if (cache[ck]) return Promise.resolve(cache[ck]);
+    var url = 'https://nominatim.openstreetmap.org/search?format=jsonv2&q=' + encodeURIComponent(query) +
+      '&accept-language=ko&limit=3';
+    return nominatimFetch(url).then(function (data) {
+      var list = Array.isArray(data) ? data.slice(0, 3).map(function (x) {
+        return {
+          lat: Number(x.lat), lon: Number(x.lon), name: x.name || '',
+          display_name: x.display_name || '', category: x.category || x.class || '', type: x.type || ''
+        };
+      }) : [];
+      writeSearchCache(Object.assign(readSearchCache(), (function () { var o = {}; o[ck] = list; return o; })()));
+      return list;
+    });
+  }
+
+  function ocrResultAcceptable(cand, r) {
+    if (!r || !isFinite(r.lat) || !isFinite(r.lon)) return false;
+    var disp = (String(r.name || '') + ' ' + String(r.display_name || '')).replace(/\s+/g, '');
+    var core = cand.text.replace(/\s+/g, '');
+    if (disp.indexOf(core) < 0) {
+      if (core.length < 4 || disp.indexOf(core.slice(0, 4)) < 0) return false;
+    }
+    if (cand.query !== cand.text) {
+      var ctxTok = cand.query.slice(0, cand.query.length - cand.text.length).trim();
+      if (ctxTok && String(r.display_name || '').replace(/\s+/g, '').indexOf(ctxTok.replace(/\s+/g, '')) < 0) return false;
+    }
+    return true;
+  }
+
+  function findOcrMatches(cands) {
+    var tasks = cands.map(function (c) {
+      return searchNominatim(c.query).then(function (list) {
+        for (var i = 0; i < list.length; i++) {
+          if (ocrResultAcceptable(c, list[i])) return { cand: c, result: list[i] };
+        }
+        return null;
+      }).catch(function () { return { cand: c, error: true }; });
+    });
+    return Promise.all(tasks).then(function (arr) {
+      var matches = [], errors = 0;
+      arr.forEach(function (x) {
+        if (x && x.result) matches.push(x);
+        else if (x && x.error) errors += 1;
+      });
+      matches.sort(function (a, b) { return b.cand.score - a.cand.score; });
+      return { matches: matches, errors: errors };
+    });
+  }
+
+  function applyOcrMatch(m, silent) {
+    if (!m || !m.result) return;
+    applyLocation({ lat: m.result.lat, lon: m.result.lon, radiusKm: 0.3, source: 'ocr' });
+    if (!silent) toast('지도에 표시했습니다: ' + (m.result.name || m.cand.text));
+  }
+
+  function renderOcrResult(info) {
+    ocrResult.innerHTML = '';
+    ocrResult.hidden = false;
+    ocrResult.setAttribute('data-ocr-done', '1');
+    ocrResult.setAttribute('data-ocr-matches', String(info.matches.length));
+
+    ocrResult.appendChild(el('div', 'ai-kicker', '🔤 TESSERACT OCR · 간판 글자 자동 판독 (API 키 불필요)'));
+
+    var chipsWrap = el('div', 'ai-clue-wrap');
+    chipsWrap.appendChild(el('span', 'ai-kicker', '사진에서 읽은 글자'));
+    var chips = el('div', 'ai-clues');
+    var shown = info.candidates.length ? info.candidates.map(function (c) { return c.text; }) : info.lines;
+    if (!shown.length) chips.appendChild(el('span', 'ocr-chip muted', '읽을 수 있는 글자가 없었습니다'));
+    shown.slice(0, 10).forEach(function (t) { chips.appendChild(el('span', 'ocr-chip', t)); });
+    chipsWrap.appendChild(chips);
+    ocrResult.appendChild(chipsWrap);
+
+    if (info.matches.length) {
+      var top = info.matches[0];
+      var box = el('div', 'ocr-match');
+      box.appendChild(el('span', 'ai-kicker', '지도에서 찾은 장소'));
+      box.appendChild(el('p', 'ocr-place', top.result.name || top.cand.text));
+      box.appendChild(el('p', 'ocr-addr', top.result.display_name || ''));
+      var meta = el('div', 'ai-metrics');
+      function metric(k, v) {
+        var m = el('div', 'ai-metric');
+        m.appendChild(el('span', null, k));
+        m.appendChild(el('b', null, v));
+        meta.appendChild(m);
+      }
+      metric('검색한 글자', top.cand.text);
+      metric('좌표', top.result.lat.toFixed(4) + ', ' + top.result.lon.toFixed(4));
+      metric('매칭 장소', info.matches.length + '곳');
+      box.appendChild(meta);
+      ocrResult.appendChild(box);
+
+      var acts = el('div', 'ocr-actions');
+      info.matches.forEach(function (m, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn ghost xs ocr-pick' + (i === 0 ? ' on' : '');
+        b.setAttribute('data-idx', String(i));
+        b.textContent = (i === 0 ? '📍 지도에 표시: ' : '') + (m.result.name || m.cand.text) + (i === 0 ? '' : ' ↗');
+        b.addEventListener('click', function () { applyOcrMatch(m); });
+        acts.appendChild(b);
+      });
+      ocrResult.appendChild(acts);
+      if (info.exifApplied) {
+        ocrResult.appendChild(el('p', 'mini ai-disclaim', '이 사진에는 EXIF GPS가 이미 있어 지도에는 EXIF 위치를 그대로 두었습니다. 간판 판독 위치로 바꾸려면 위 버튼을 누르세요.'));
+      }
+    } else {
+      ocrResult.appendChild(el('p', 'ai-reason', '간판 글자는 읽었지만 OpenStreetMap에서 일치하는 장소를 찾지 못했습니다. 위에 읽힌 글자를 복사해 지도·검색에 붙여 보거나, [🤖 AI로 위치 추정]·[🔍 단서 분석]을 함께 이용해 보세요.'));
+    }
+    if (info.errors) {
+      ocrResult.appendChild(el('p', 'mini ai-disclaim', '장소 검색 ' + info.errors + '건이 네트워크 문제로 실패했습니다.'));
+    }
+
+    if (info.rawText) {
+      var det = document.createElement('details');
+      det.className = 'ocr-raw';
+      var sum = document.createElement('summary');
+      sum.textContent = 'OCR로 읽은 전체 글자 보기';
+      det.appendChild(sum);
+      var pre = document.createElement('pre');
+      pre.textContent = info.rawText.trim();
+      det.appendChild(pre);
+      ocrResult.appendChild(det);
+    }
+    ocrResult.appendChild(el('p', 'mini ai-disclaim', '※ 간판에 적힌 장소의 위치를 찾은 것이라 사진을 찍은 지점과 다를 수 있습니다. EXIF GPS가 있으면 그 좌표가 더 정확합니다.'));
+  }
+
+  function makeBandCanvas(canvas, y0, y1) {
+    var c = document.createElement('canvas');
+    c.width = canvas.width; c.height = Math.max(1, y1 - y0);
+    var x = c.getContext('2d');
+    x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(canvas, 0, y0, canvas.width, y1 - y0, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  /* 1차: 사진 전체를 읽는다. 후보가 2곳 미만이면 위·아래 띠로 나눠 간판 글자를 한 번 더 읽는다. */
+  function recognizeMultiPass(worker, canvas, token) {
+    var texts = [];
+    return worker.recognize(canvas).then(function (res) {
+      if (token !== state.ocrToken) return null;
+      texts.push((res && res.data && res.data.text) || '');
+      var strongCount = extractPlaceCandidates(texts.join('\n')).candidates.filter(function (c) { return c.tier <= 2; }).length;
+      if (strongCount >= 2) return texts.join('\n');
+      var H = canvas.height, bands = [];
+      if (H >= 300) {
+        bands.push([Math.round(H * 0.28), Math.round(H * 0.62)]);
+        bands.push([Math.round(H * 0.48), Math.round(H * 0.82)]);
+      }
+      var chain = Promise.resolve();
+      bands.forEach(function (band, i) {
+        chain = chain.then(function () {
+          if (token !== state.ocrToken) return null;
+          ocrSetStatus('🔤 간판 글자를 더 찾는 중… (' + (i + 1) + '/' + bands.length + ' 영역)', 'busy');
+          return worker.recognize(makeBandCanvas(canvas, band[0], band[1])).then(function (r2) {
+            texts.push((r2 && r2.data && r2.data.text) || '');
+          }).catch(function () {});
+        });
+      });
+      return chain.then(function () { return texts.join('\n'); });
+    });
+  }
+
+  function runOcr() {
+    if (!state.file) { toast('먼저 사진을 올려 주세요.'); return; }
+    if (state.ocrBusy) return;
+    if (navigator.onLine === false) {
+      ocrSetStatus('⚠️ 인터넷에 연결되어 있지 않아 무료 OCR을 내려받을 수 없습니다. 연결 후 다시 시도해 주세요.', 'err');
+      return;
+    }
+    resetOcrOutput();
+    var token = state.ocrToken;
+    setOcrBusy(true);
+    ocrSetStatus('🔤 무료 OCR 준비 중… (Tesseract.js를 CDN에서 내려받습니다)', 'busy');
+    fileToOcrCanvas(state.file).then(function (canvas) {
+      if (token !== state.ocrToken) return null;
+      ocrSetStatus('🔤 OCR 엔진 준비 중…', 'busy');
+      return getOcrWorker().then(function (w) {
+        if (token !== state.ocrToken) return null;
+        ocrSetStatus('🔤 사진에서 글자를 읽는 중…', 'busy');
+        return recognizeMultiPass(w, canvas, token);
+      });
+    }).then(function (rawText) {
+      if (rawText == null || token !== state.ocrToken) return null;
+      var parsed = extractPlaceCandidates(rawText);
+      state.ocrLines = parsed.lines;
+      if (!parsed.candidates.length) {
+        setOcrBusy(false);
+        ocrStatus.hidden = true;
+        renderOcrResult({ matches: [], errors: 0, candidates: [], lines: parsed.lines, rawText: rawText, exifApplied: false });
+        return null;
+      }
+      ocrSetStatus('🔍 간판에서 읽은 장소를 OpenStreetMap에서 찾는 중… (' + parsed.candidates.length + '곳)', 'busy');
+      return findOcrMatches(parsed.candidates).then(function (found) {
+        if (token !== state.ocrToken) return null;
+        setOcrBusy(false);
+        ocrStatus.hidden = true;
+        var hasExifGps = !!(state.exif && state.exif.gps);
+        state.ocrMatches = found.matches;
+        if (found.matches.length && !hasExifGps) applyOcrMatch(found.matches[0], true);
+        renderOcrResult({
+          matches: found.matches, errors: found.errors, candidates: parsed.candidates,
+          lines: parsed.lines, rawText: rawText, exifApplied: hasExifGps && found.matches.length > 0
+        });
+        if (found.matches.length) {
+          toast(hasExifGps ? '간판에서 장소 ' + found.matches.length + '곳을 찾았습니다. 아래 버튼으로 지도에 표시하세요.'
+            : '간판 글자로 장소를 찾아 지도에 표시했습니다: ' + (found.matches[0].result.name || found.matches[0].cand.text));
+        } else {
+          toast('글자는 읽었지만 지도에서 일치하는 장소를 찾지 못했습니다.');
+        }
+        return null;
+      });
+    }).catch(function (err) {
+      if (token !== state.ocrToken) return;
+      setOcrBusy(false);
+      ocrSetStatus('⚠️ ' + (err && err.message ? err.message : '무료 글자 판독 중 문제가 생겼습니다.'), 'err');
+    });
   }
 
   /* ═════════════════════════ 탭 2: 시각 단서 점수기 (오프라인) ═════════════════════════ */
@@ -1500,6 +2019,8 @@
       toast('저장된 API 키를 삭제했습니다.');
     });
     btnAi.addEventListener('click', runAI);
+    if (btnOcr) btnOcr.addEventListener('click', runOcr);
+    if (btnOcrOffer) btnOcrOffer.addEventListener('click', runOcr);
     $('#btnCopyPrompt').addEventListener('click', copyPrompt);
     var pf = $('#promptFallback');
     if (pf) pf.value = AI_PROMPT;
@@ -1524,6 +2045,8 @@
     addrDong = $('#addrDong'); addrRoad = $('#addrRoad');
     linkGoogle = $('#linkGoogle'); linkNaver = $('#linkNaver'); linkKakao = $('#linkKakao');
     aiStatus = $('#aiStatus'); aiResult = $('#aiResult'); btnAi = $('#btnAi');
+    ocrStatus = $('#ocrStatus'); ocrResult = $('#ocrResult'); btnOcr = $('#btnOcr');
+    btnOcrOffer = $('#btnOcrOffer'); ocrOffer = $('#ocrOffer');
     keyBox = $('#keyBox'); geminiKeyInput = $('#geminiKey'); keyStatus = $('#keyStatus');
 
     initTabs();
@@ -1554,6 +2077,8 @@
   window.PhotoGeoAI = {
     parseExifFromBuffer: parseExifFromBuffer,
     buildSampleTiff: buildSampleTiff,
-    version: '1.0.0'
+    extractPlaceCandidates: extractPlaceCandidates,
+    aiModels: AI_MODELS,
+    version: '1.2.0'
   };
 })();

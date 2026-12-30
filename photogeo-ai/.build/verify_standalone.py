@@ -56,6 +56,35 @@ with sync_playwright() as p:
     check("standalone Leaflet map from CDN", info["markers"] >= 1 and info["tiles"] >= 1, (info["markers"], info["tiles"]))
     check("standalone reverse geocoding", info["addr"] == ["대한민국 (KR)", "경기도", "군포시", "당동", "군포역1길 96"], info["addr"])
 
+    # ── 샘플 ② + 무료 간판 OCR (file://에서도 Tesseract.js CDN 동작) ──
+    pg.click("#btnSampleNoExif")
+    pg.wait_for_function("document.querySelector('#exifBadge').textContent === 'EXIF 없음'", timeout=10000)
+    pg.wait_for_timeout(300)
+    check("standalone OCR offer shown on EXIF-less sample", pg.is_visible("#ocrOffer") and "키 불필요" in pg.inner_text("#btnOcr"))
+    pg.click("#btnOcr")
+    pg.wait_for_function("document.querySelector('#ocrResult').getAttribute('data-ocr-done') === '1'", timeout=120000)
+    pg.wait_for_function("document.querySelector('#coordsText').textContent === '37.34634, 126.94309'", timeout=10000)
+    pg.wait_for_function("document.querySelector('#addrRoad').textContent.indexOf('고산로') >= 0", timeout=30000)
+    pg.wait_for_timeout(400)
+    ocr = pg.evaluate("""() => ({
+        text: document.querySelector('#ocrResult').innerText,
+        chips: [...document.querySelectorAll('#ocrResult .ocr-chip')].map(x => x.textContent),
+        matches: document.querySelector('#ocrResult').getAttribute('data-ocr-matches'),
+        coords: document.querySelector('#coordsText').textContent,
+        badge: document.querySelector('#mapBadge').textContent,
+        addr: [...document.querySelectorAll('.addr-v')].map(x => x.textContent),
+        markers: document.querySelectorAll('.leaflet-marker-icon').length,
+        overflow: document.documentElement.scrollWidth - window.innerWidth
+    })""")
+    check("standalone OCR reads signs", all(any(k in c for c in ocr["chips"]) for k in ["군포2동 주민센터", "당동초등학교", "군포역"]), ocr["chips"])
+    check("standalone OCR 3 OSM matches + pin", ocr["matches"] == "3" and ocr["coords"] == "37.34634, 126.94309" and ocr["badge"] == "간판 판독" and ocr["markers"] >= 1, (ocr["matches"], ocr["coords"], ocr["badge"]))
+    check("standalone OCR matched address + reverse geocode", "고산로" in ocr["text"] and ocr["addr"] == ["대한민국 (KR)", "경기도", "군포시", "당동", "고산로 263"], ocr["addr"])
+    check("standalone OCR overflow", ocr["overflow"] <= 0, ocr["overflow"])
+    pg.click("#ocrResult .ocr-pick[data-idx='2']")
+    pg.wait_for_function("document.querySelector('#coordsText').textContent === '37.35374, 126.94846'", timeout=10000)
+    check("standalone OCR alternative pick 군포역", "군포역" in pg.inner_text("#ocrResult .ocr-pick[data-idx='2']"), pg.inner_text("#ocrResult .ocr-pick[data-idx='2']"))
+    pg.screenshot(path=str(SAVE / "standalone-1440-ocr.png"), full_page=True)
+
     pg.click("#tab-clues")
     for sel in ["[data-group='script'] [data-opt='ko']", "[data-group='line'] [data-opt='ld']", "[data-group='plate'] [data-opt='krw']", "[data-group='build'] [data-opt='lamps']"]:
         pg.locator(sel).scroll_into_view_if_needed()

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="color-scheme" content="light">
-<meta name="description" content="포토지오 (PhotoGeo AI) — 사진 한 장으로 촬영 위치를 판독하는 무료 웹앱. JPG EXIF(GPS·고도·방위각·촬영일시·카메라)를 브라우저에서 바로 읽어 지도에 핀을 꽂고 OpenStreetMap 주소와 구글·네이버·카카오맵 링크를 보여 줍니다. EXIF가 없으면 시각 단서 분석과 선택형 Gemini AI 비전 추정, 논문·깃허브 14선까지.">
+<meta name="description" content="포토지오 (PhotoGeo AI) — 사진 한 장으로 촬영 위치를 판독하는 무료 웹앱. JPG EXIF(GPS·고도·방위각·촬영일시·카메라)를 브라우저에서 바로 읽어 지도에 핀을 꽂고 OpenStreetMap 주소와 구글·네이버·카카오맵 링크를 보여 줍니다. EXIF가 없으면 API 키 없이 되는 무료 간판 글자 판독(OCR → OpenStreetMap 장소 검색), 시각 단서 분석, 선택형 Gemini AI 비전 추정(3.5 Flash-Lite), 논문·깃허브 14선까지.">
 <title>포토지오 (PhotoGeo AI) — 사진 한 장 위치·지역 판독기</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/icon-192.png">
@@ -68,12 +68,17 @@
             <p class="empty" id="exifEmpty">아직 사진이 없습니다. 위에서 사진을 고르거나 샘플 버튼을 눌러 보세요.</p>
             <dl class="kv" id="exifGrid" hidden></dl>
             <p class="note" id="exifNote" hidden></p>
+            <div class="ocr-offer" id="ocrOffer" hidden>
+              <p>🔤 EXIF·GPS가 없는 사진입니다. <b>간판·글자 자동 판독</b>을 누르면 사진 속 글자를 읽어 지도에서 장소를 찾아 드립니다. (무료 · API 키 불필요)</p>
+              <button type="button" class="btn primary sm" id="btnOcrOffer"><span aria-hidden="true">🔤</span> 간판 글자로 위치 찾기</button>
+            </div>
 
             <div class="action-row">
               <button type="button" class="btn primary" id="btnAi"><span aria-hidden="true">🤖</span> AI로 위치 추정</button>
+              <button type="button" class="btn ocr" id="btnOcr"><span aria-hidden="true">🔤</span> 간판·글자 자동 판독 (키 불필요)</button>
               <button type="button" class="btn ghost" id="btnCopyPrompt"><span aria-hidden="true">📋</span> 프롬프트 복사</button>
             </div>
-            <p class="mini ai-need" id="aiNeed">AI 추정은 선택형 Gemini API 키가 필요합니다. 키 없이도 EXIF 판독과 <a href="#" data-goto="clues">단서 분석</a>은 무료로 쓸 수 있고, <b>프롬프트 복사</b>로 쓰던 AI 채팅에 사진과 함께 붙여넣어도 됩니다.</p>
+            <p class="mini ai-need" id="aiNeed">AI 추정은 선택형 Gemini API 키가 필요합니다. 키 없이도 <b>🔤 간판·글자 자동 판독</b>·EXIF 판독·<a href="#" data-goto="clues">단서 분석</a>은 무료로 쓸 수 있고, <b>프롬프트 복사</b>로 쓰던 AI 채팅에 사진과 함께 붙여넣어도 됩니다.</p>
 
             <details class="key-box" id="keyBox">
               <summary><span aria-hidden="true">⚙️</span> Gemini API 키 설정 (선택)</summary>
@@ -83,7 +88,7 @@
                 <button type="button" class="btn primary sm" id="btnSaveKey">저장</button>
                 <button type="button" class="btn ghost sm" id="btnClearKey">삭제</button>
               </div>
-              <p class="mini">키는 <b>이 브라우저의 localStorage</b>에만 저장되고, AI 추정을 누를 때 사진과 함께 Google Gemini API(<code>gemini-2.5-flash</code>)를 호출하는 데만 쓰입니다. 앱 서버는 없습니다. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">무료 키 발급 ↗</a></p>
+              <p class="mini">키는 <b>이 브라우저의 localStorage</b>에만 저장되고, AI 추정을 누를 때 사진과 함께 Google Gemini API를 호출하는 데만 쓰입니다. 모델은 <code>gemini-3.5-flash-lite</code> → <code>gemini-3.5-flash</code> → <code>gemini-2.5-flash</code> → <code>gemini-2.0-flash</code> 순서로, 앞 모델이 404·429·503을 내면 다음 모델로 자동 재시도합니다. 앱 서버는 없습니다. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">무료 키 발급 ↗</a></p>
               <p class="key-status" id="keyStatus" role="status">저장된 키 없음</p>
             </details>
 
@@ -95,6 +100,9 @@
 
             <div class="ai-status" id="aiStatus" role="status" aria-live="polite" hidden></div>
             <div class="ai-result" id="aiResult" hidden></div>
+
+            <div class="ai-status" id="ocrStatus" role="status" aria-live="polite" hidden></div>
+            <div class="ocr-result" id="ocrResult" hidden></div>
           </section>
 
         </div>
@@ -148,7 +156,7 @@
             <p class="mini addr-full" id="addrFull" hidden></p>
           </section>
 
-          <p class="privacy-note"><span aria-hidden="true">🔒</span> 사진과 EXIF는 이 브라우저 밖으로 나가지 않습니다. 역지오코딩은 좌표만 OpenStreetMap Nominatim으로, AI 추정은 사진만 Google Gemini로(키를 저장하고 버튼을 누른 경우에만) 전송됩니다.</p>
+          <p class="privacy-note"><span aria-hidden="true">🔒</span> 사진과 EXIF는 이 브라우저 밖으로 나가지 않습니다. 무료 간판 판독(OCR)은 Tesseract.js와 판독 모델을 CDN에서 받아 <b>브라우저 안에서만</b> 사진을 읽고, 인식된 <b>글자(검색어)만</b> OpenStreetMap Nominatim 장소 검색으로 보냅니다. 역지오코딩은 좌표만, AI 추정은 사진만 Google Gemini로(키를 저장하고 버튼을 누른 경우에만) 전송됩니다.</p>
 
         </div>
       </div>
@@ -192,7 +200,7 @@
         <div class="method"><span>1</span><b>EXIF</b><small>GPS·방위각 순수 JS 파싱</small></div>
         <div class="method"><span>2</span><b>역지오코딩</b><small>Nominatim 좌표 → 주소</small></div>
         <div class="method"><span>3</span><b>시각 단서</b><small>간판·도로·번호판 규칙 점수</small></div>
-        <div class="method"><span>4</span><b>AI 비전</b><small>Gemini 2.5 Flash 추정</small></div>
+        <div class="method"><span>4</span><b>AI 비전</b><small>간판 OCR · Gemini 3.5 Flash-Lite</small></div>
       </div>
 
       <section class="paper-sec">

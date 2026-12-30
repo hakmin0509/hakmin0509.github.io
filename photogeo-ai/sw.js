@@ -1,10 +1,10 @@
-/* 포토지오 (PhotoGeo AI) 서비스워커 — photogeo-ai-v1
+/* 포토지오 (PhotoGeo AI) 서비스워커 — photogeo-ai-v2
    같은 출처(GET)만 네트워크 우선으로 받아 캐시에 저장하고, 오프라인이면 캐시로 응답합니다.
    중요: 캐시 키는 언제나 실제 요청 URL 그대로입니다.
    intro.html 을 방문해도 './index.html' 캐시를 덮어쓰지 않으며,
    내비게이션 실패 시에만 해당 페이지(intro.html 또는 index.html) 폴백을 고릅니다.
    외부 출처(Leaflet CDN·OSM 타일·Nominatim·Gemini)는 가로채지 않습니다. */
-const CACHE = 'photogeo-ai-v1';
+const CACHE = 'photogeo-ai-v2';
 const CACHE_PREFIX = 'photogeo-ai-';
 const PRECACHE = [
   './',

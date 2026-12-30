@@ -4,14 +4,17 @@
 EXIF 샘플 판독·역지오코딩·지도 핀, AI 비전 파이프라인(모의 응답), 단서 점수기, 논문 링크 14,
 소개 페이지(780×1688 캡처 3장), 앱 허브(102), PWA 서비스워커·오프라인."""
 import json
+import os
 import re
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-BASE = "https://hakmin0509.github.io/photogeo-ai/"
+# 기본은 라이브(GitHub Pages). 로컬 점검은 PHOTOGEO_BASE=http://127.0.0.1:8123/photogeo-ai/ 로 
+BASE = os.environ.get("PHOTOGEO_BASE", "https://hakmin0509.github.io/photogeo-ai/")
 INTRO = BASE + "intro.html"
-HUB = "https://hakmin0509.github.io/apps/"
+HUB = BASE.replace("/photogeo-ai/", "/apps/")
+ONLY = os.environ.get("PHOTOGEO_ONLY", "")
 SAVE = Path("/workspace/projects/photogeo-ai/live")
 SAVE.mkdir(parents=True, exist_ok=True)
 
@@ -106,6 +109,8 @@ def run_app(b, vw, vh, tag):
         return reg.active ? [reg.active.scriptURL, reg.scope] : 'no-active';
     }""")
     check(f"{tag} SW active", isinstance(sw, list) and sw[0].endswith("/photogeo-ai/sw.js") and sw[1].endswith("/photogeo-ai/"), sw)
+    swtxt = pg.evaluate("fetch('./sw.js').then(r => r.text())")
+    check(f"{tag} SW cache photogeo-ai-v2", "'photogeo-ai-v2'" in swtxt, swtxt[:70].replace("\n", " "))
 
     # 개인 식별 정보 없음
     html = pg.content()
@@ -161,6 +166,63 @@ def run_app(b, vw, vh, tag):
     check(f"{tag} EXIF-less clears location", noexif["coords"] == "위치 없음" and noexif["badge"] == "위치 대기"
           and noexif["disabled"] == ["true", "true", "true"] and noexif["markers"] == 0, noexif)
 
+    # ── 무료 간판 OCR (Tesseract.js kor+eng → Nominatim /search) — 샘플 ② ──
+    check(f"{tag} OCR button next to AI (키 불필요)", "간판·글자 자동 판독" in pg.inner_text("#btnOcr") and "키 불필요" in pg.inner_text("#btnOcr"), pg.inner_text("#btnOcr"))
+    check(f"{tag} OCR offer shown when EXIF missing", pg.is_visible("#ocrOffer") and pg.is_visible("#btnOcrOffer"), pg.is_visible("#ocrOffer"))
+    ocr_reqs = []
+    pg.on("request", lambda r: ocr_reqs.append(r.url) if ("nominatim.openstreetmap.org/search" in r.url or "tesseract" in r.url) else None)
+    pg.click("#btnOcr")
+    pg.wait_for_function("document.querySelector('#ocrResult').getAttribute('data-ocr-done') === '1'", timeout=120000)
+    pg.wait_for_function("document.querySelector('#addrRoad').textContent.indexOf('고산로') >= 0", timeout=30000)
+    pg.wait_for_function("document.querySelectorAll('.leaflet-tile-loaded').length >= 1", timeout=20000)
+    pg.wait_for_timeout(600)
+    ocr = pg.evaluate("""() => ({
+        text: document.querySelector('#ocrResult').innerText,
+        chips: [...document.querySelectorAll('#ocrResult .ocr-chip')].map(x => x.textContent),
+        matches: document.querySelector('#ocrResult').getAttribute('data-ocr-matches'),
+        picks: [...document.querySelectorAll('#ocrResult .ocr-pick')].map(x => x.textContent),
+        coords: document.querySelector('#coordsText').textContent,
+        badge: document.querySelector('#mapBadge').textContent,
+        radius: document.querySelector('#radiusText').textContent,
+        addr: [...document.querySelectorAll('.addr-v')].map(x => x.textContent),
+        markers: document.querySelectorAll('.leaflet-marker-icon').length,
+        circles: [...document.querySelectorAll('#map path.leaflet-interactive')].map(p => p.getAttribute('stroke')),
+        overflow: document.documentElement.scrollWidth - window.innerWidth
+    })""")
+    check(f"{tag} OCR reads sign text (군포2동 주민센터·당동초등학교·군포역)",
+          all(any(k in c for c in ocr["chips"]) for k in ["군포2동 주민센터", "당동초등학교", "군포역"]), ocr["chips"])
+    check(f"{tag} OCR 3 OSM matches", ocr["matches"] == "3" and len(ocr["picks"]) == 3, (ocr["matches"], ocr["picks"]))
+    check(f"{tag} OCR top match pin 군포2동 주민센터", ocr["coords"] == "37.34634, 126.94309" and ocr["badge"] == "간판 판독"
+          and "간판 글자로 찾은 장소" in ocr["radius"] and ocr["markers"] >= 1, (ocr["coords"], ocr["badge"], ocr["radius"]))
+    check(f"{tag} OCR matched address shown", "군포2동 주민센터" in ocr["text"] and "고산로" in ocr["text"] and "대한민국" in ocr["text"], ocr["text"][:90].replace("\n", " / "))
+    check(f"{tag} OCR reverse geocoding 군포2동 주민센터", ocr["addr"] == ["대한민국 (KR)", "경기도", "군포시", "당동", "고산로 263"], ocr["addr"])
+    check(f"{tag} OCR teal radius circle", len(ocr["circles"]) >= 1 and any(c and c.lower() == "#0f766e" for c in ocr["circles"]), ocr["circles"][:3])
+    check(f"{tag} OCR used Nominatim /search limit=3", any("nominatim.openstreetmap.org/search" in u and "limit=3" in u and "format=jsonv2" in u and "accept-language=ko" in u for u in ocr_reqs), ocr_reqs[:4])
+    check(f"{tag} OCR used Tesseract.js v5 CDN", any("cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" in u for u in ocr_reqs), [u for u in ocr_reqs if "tesseract" in u][:3])
+    check(f"{tag} overflow after OCR result", ocr["overflow"] <= 0, ocr["overflow"])
+    pg.screenshot(path=str(SAVE / f"{tag}-5-ocr.png"), full_page=True)
+
+    # OCR 대안 후보 클릭 → 군포역(37.35374, 126.94846)으로 핀 이동 후 첫 후보로 되돌리기
+    pg.click("#ocrResult .ocr-pick[data-idx='2']")
+    pg.wait_for_function("document.querySelector('#coordsText').textContent === '37.35374, 126.94846'", timeout=10000)
+    pg.wait_for_function("document.querySelector('#addrDong').textContent.indexOf('군포1동') >= 0", timeout=30000)
+    alt = pg.evaluate("() => [document.querySelector('#coordsText').textContent, document.querySelector('#mapBadge').textContent, document.querySelector('#addrDong').textContent]")
+    check(f"{tag} OCR alternative pick 군포역 moves pin", alt[0] == "37.35374, 126.94846" and alt[1] == "간판 판독" and "군포1동" in alt[2], alt)
+    pg.click("#ocrResult .ocr-pick[data-idx='0']")
+    pg.wait_for_function("document.querySelector('#coordsText').textContent === '37.34634, 126.94309'", timeout=10000)
+    pg.wait_for_function("document.querySelector('#addrRoad').textContent.indexOf('고산로') >= 0", timeout=30000)
+    pg.wait_for_timeout(300)
+
+    # EXIF GPS가 있는 사진(샘플 ①)에서는 OCR이 EXIF 핀을 덮어쓰지 않고 안내만 한다
+    pg.click("#btnSampleGps")
+    pg.wait_for_function("document.querySelector('#exifBadge').textContent === 'GPS 발견'", timeout=10000)
+    pg.wait_for_function("document.querySelector('#coordsText').textContent === '37.35000, 126.94800'", timeout=8000)
+    pg.wait_for_timeout(300)
+    check(f"{tag} OCR offer hidden when GPS present", not pg.is_visible("#ocrOffer"))
+    pg.click("#btnSampleNoExif")
+    pg.wait_for_function("document.querySelector('#exifBadge').textContent === 'EXIF 없음'", timeout=10000)
+    pg.wait_for_timeout(300)
+
     # ── AI 비전 추정 (Gemini 응답을 모의로 가로채 파이프라인 검증) ──
     def ai_route(route):
         req = route.request
@@ -205,7 +267,8 @@ def run_app(b, vw, vh, tag):
     check(f"{tag} AI reverse geocoding Seoul", ai["addr"][0] == "대한민국 (KR)" and ai["addr"][1] == "서울특별시" and ai["addr"][2] == "중구" and ("명동" in ai["addr"][3]) and "세종대로" in ai["addr"][4], ai["addr"])
     req = ai_reqs[0] if ai_reqs else {"url": "", "headers": {}, "post": ""}
     check(f"{tag} Gemini request one-shot", len(ai_reqs) == 1, len(ai_reqs))
-    check(f"{tag} Gemini URL model + key NOT in URL", req["url"].endswith("/models/gemini-2.5-flash:generateContent") and "TEST_KEY" not in req["url"], req["url"])
+    check(f"{tag} Gemini URL model gemini-3.5-flash-lite + key NOT in URL", req["url"].endswith("/models/gemini-3.5-flash-lite:generateContent") and "TEST_KEY" not in req["url"], req["url"])
+    check(f"{tag} Gemini result kicker GEMINI 3.5 FLASH-LITE", "GEMINI 3.5 FLASH-LITE" in ai["text"], ai["text"][:40].replace("\n", " / "))
     check(f"{tag} Gemini key sent in x-goog-api-key header", req["headers"].get("x-goog-api-key") == "TEST_KEY_1234", list(req["headers"].keys()))
     post = req["post"] or ""
     check(f"{tag} Gemini body has image + schema + prompt", '"inline_data"' in post and '"responseSchema"' in post and '"estimated_lat"' in post and "GEOINT" in post and len(post) > 20000, len(post))
@@ -223,6 +286,56 @@ def run_app(b, vw, vh, tag):
     pg.unroute(re.compile(r"generateContent"))
     # 위 400은 우리가 모의로 주입한 응답 → 이 항목만 오류 예산에서 제외
     errs[:] = [e for e in errs if "400" not in e]
+    failed[:] = [f for f in failed if "generateContent" not in f]
+
+    # ── Gemini 모델 폴백: 첫 모델이 404(종료) → 다음 모델(gemini-3.5-flash)로 자동 재시도 ──
+    fb_reqs = []
+    mock_busan = {
+        "country": "대한민국", "region": "부산광역시", "city_district": "해운대구",
+        "estimated_lat": 35.1587, "estimated_lon": 129.1604, "confidence_pct": 64, "radius_km": 2.0,
+        "visual_clues": ["한글 간판", "해안 도로"],
+        "reasoning": "한글 간판과 해안 도로 표지가 부산 해운대 일대와 일치합니다."
+    }
+
+    def fb_route(route):
+        url = route.request.url
+        fb_reqs.append(url)
+        if "gemini-3.5-flash-lite" in url:
+            route.fulfill(status=404, content_type="application/json", body=json.dumps({
+                "error": {"code": 404, "message": "This model models/gemini-3.5-flash-lite is no longer available to new users. Please update your code to use models/gemini-3.5-flash for the...", "status": "NOT_FOUND"}}))
+        else:
+            route.fulfill(status=200, content_type="application/json", body=json.dumps({
+                "candidates": [{"content": {"parts": [{"text": json.dumps(mock_busan, ensure_ascii=False)}]}}]}))
+
+    pg.route(re.compile(r"generateContent"), fb_route)
+    pg.click("#btnAi")
+    pg.wait_for_function("document.querySelector('#aiResult') && document.querySelector('#aiResult').getAttribute('data-ai-done') === '1'", timeout=20000)
+    pg.wait_for_function("document.querySelector('#coordsText').textContent === '35.15870, 129.16040'", timeout=10000)
+    pg.wait_for_timeout(300)
+    fb = pg.evaluate("""() => ({
+        text: document.querySelector('#aiResult').innerText,
+        badge: document.querySelector('#mapBadge').textContent,
+        coords: document.querySelector('#coordsText').textContent
+    })""")
+    check(f"{tag} Gemini 404 fallback tried models in order", len(fb_reqs) == 2 and fb_reqs[0].endswith("/models/gemini-3.5-flash-lite:generateContent") and fb_reqs[1].endswith("/models/gemini-3.5-flash:generateContent"), [u.rsplit("/", 1)[-1] for u in fb_reqs])
+    check(f"{tag} Gemini 404 fallback result from 3.5-flash", "GEMINI 3.5 FLASH ·" in fb["text"] and "부산광역시" in fb["text"] and fb["badge"] == "AI 추정" and fb["coords"] == "35.15870, 129.16040", fb["text"][:50].replace("\n", " / "))
+    pg.unroute(re.compile(r"generateContent"))
+    pg.wait_for_function("document.querySelector('#addrSido').textContent === '부산광역시'", timeout=30000)
+
+    # ── 모든 모델 429(무료 한도 초과) → 명확한 한국어 안내 + 무료 OCR 대안 언급 ──
+    quota_reqs = []
+    def quota_route(route):
+        quota_reqs.append(route.request.url)
+        route.fulfill(status=429, content_type="application/json", body=json.dumps({
+            "error": {"code": 429, "message": "Resource has been exhausted (e.g. check quota).", "status": "RESOURCE_EXHAUSTED"}}))
+    pg.route(re.compile(r"generateContent"), quota_route)
+    pg.click("#btnAi")
+    pg.wait_for_function("document.querySelector('#aiStatus').textContent.includes('요청 한도')", timeout=20000)
+    quota_text = pg.inner_text("#aiStatus")
+    check(f"{tag} Gemini 429 all-models message + OCR hint", "요청 한도" in quota_text and "간판·글자 자동 판독" in quota_text, quota_text[:80])
+    check(f"{tag} Gemini 429 tried all 4 models in order", len(quota_reqs) == 4 and [u.split("/models/")[1].split(":")[0] for u in quota_reqs] == ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.0-flash"], [u.split("/models/")[1].split(":")[0] for u in quota_reqs])
+    pg.unroute(re.compile(r"generateContent"))
+    errs[:] = [e for e in errs if "status of 404" not in e and "status of 429" not in e]
     failed[:] = [f for f in failed if "generateContent" not in f]
 
     # 키 삭제
@@ -364,7 +477,7 @@ def run_hub(b, vw, vh, tag):
     check(f"{tag} hub chip counts match cards", hub["chips"].get("all") == "102" and hub["chips"].get("util") == str(hub["utilCount"]), hub["chips"])
     check(f"{tag} hub overflow", hub["oh"] <= 0, hub["oh"])
     swtxt = pg.evaluate("fetch('./sw.js').then(r => r.text())")
-    check(f"{tag} hub SW cache apps-hub-v16", "apps-hub-v16" in swtxt)
+    check(f"{tag} hub SW cache apps-hub-v17", "apps-hub-v17" in swtxt)
     pg.screenshot(path=str(SAVE / f"{tag}-hub.png"), full_page=False)
     check(f"{tag} hub 0 console errors (ads ignored)", len(errs) == 0, errs[:4])
     check(f"{tag} hub 0 failed requests (ads ignored)", len(failed) == 0, failed[:4])
@@ -409,15 +522,76 @@ def run_offline(b):
         ctx.close()
 
 
+def run_ai_saved_key(b):
+    """localStorage에 키가 이미 저장된 상태로 페이지를 열면 AI로 위치 추정이 곧바로 동작해야 한다."""
+    print("\n===== AI SAVED KEY (m 390x844) =====", flush=True)
+    ctx = b.new_context(viewport={"width": 390, "height": 844}, locale="ko-KR")
+    ctx.add_init_script("try { localStorage.setItem('photogeo.geminiKey.v1', 'SAVED_KEY_999'); } catch (e) {}")
+    pg = ctx.new_page()
+    pg.set_default_timeout(25000)
+    errs, failed = [], []
+    attach(pg, errs, failed)
+    ai_reqs = []
+    mock = {
+        "country": "대한민국", "region": "경기도", "city_district": "군포시",
+        "estimated_lat": 37.36, "estimated_lon": 126.94, "confidence_pct": 80, "radius_km": 1.0,
+        "visual_clues": ["한글 간판"], "reasoning": "한글 간판이 확인됩니다."
+    }
+
+    def route_ok(route):
+        ai_reqs.append({"url": route.request.url, "key": route.request.headers.get("x-goog-api-key")})
+        route.fulfill(status=200, content_type="application/json", body=json.dumps({
+            "candidates": [{"content": {"parts": [{"text": json.dumps(mock, ensure_ascii=False)}]}}]}))
+
+    pg.route(re.compile(r"generateContent"), route_ok)
+    pg.goto(BASE, wait_until="networkidle")
+    pg.wait_for_timeout(500)
+    key_state = pg.evaluate("() => [document.querySelector('#keyStatus').textContent, document.querySelector('#geminiKey').value, document.querySelector('#keyBox').open]")
+    check("saved key recognized on load (box stays closed)", "키 저장됨" in key_state[0] and key_state[1] == "" and key_state[2] is False, key_state)
+    pg.click("#btnSampleNoExif")
+    pg.wait_for_function("document.querySelector('#exifBadge').textContent === 'EXIF 없음'", timeout=10000)
+    pg.wait_for_timeout(300)
+    need_hidden = pg.evaluate("() => document.querySelector('#aiNeed').hidden")
+    check("saved key hides aiNeed hint right away", need_hidden is True, need_hidden)
+    pg.click("#btnAi")
+    pg.wait_for_function("document.querySelector('#aiResult') && document.querySelector('#aiResult').getAttribute('data-ai-done') === '1'", timeout=20000)
+    pg.wait_for_function("document.querySelector('#coordsText').textContent === '37.36000, 126.94000'", timeout=10000)
+    st = pg.evaluate("() => ({ text: document.querySelector('#aiResult').innerText, status: document.querySelector('#aiStatus').hidden, box: document.querySelector('#keyBox').open })")
+    check("saved key -> AI works immediately without opening key box", len(ai_reqs) == 1 and ai_reqs[0]["key"] == "SAVED_KEY_999"
+          and ai_reqs[0]["url"].endswith("/models/gemini-3.5-flash-lite:generateContent") and "GEMINI 3.5 FLASH-LITE" in st["text"] and st["box"] is False, (len(ai_reqs), ai_reqs[0]["url"][-50:] if ai_reqs else None))
+    pg.wait_for_function("document.querySelector('#addrSido').textContent !== '—'", timeout=30000)
+    check("saved key AI result reverse geocoded", "경기도" in pg.inner_text("#addrSido"), pg.inner_text("#addrSido"))
+    check("saved key 0 console/page errors", len(errs) == 0, errs[:4])
+    check("saved key 0 failed requests", len(failed) == 0, failed[:4])
+    pg.screenshot(path=str(SAVE / "m-6-ai-saved-key.png"), full_page=True)
+    ctx.close()
+
+
+PARTS = [p.strip() for p in ONLY.split(",") if p.strip()]
+
+
+def want(name):
+    return not PARTS or name in PARTS
+
+
 with sync_playwright() as p:
     b = p.chromium.launch()
-    run_app(b, 1440, 900, "d")
-    run_app(b, 390, 844, "m")
-    run_intro(b, 1440, 900, "d")
-    run_intro(b, 390, 844, "m")
-    run_hub(b, 1440, 900, "d")
-    run_hub(b, 390, 844, "m")
-    run_offline(b)
+    if want("app-d"):
+        run_app(b, 1440, 900, "d")
+    if want("app-m"):
+        run_app(b, 390, 844, "m")
+    if want("saved"):
+        run_ai_saved_key(b)
+    if want("intro-d"):
+        run_intro(b, 1440, 900, "d")
+    if want("intro-m"):
+        run_intro(b, 390, 844, "m")
+    if want("hub-d"):
+        run_hub(b, 1440, 900, "d")
+    if want("hub-m"):
+        run_hub(b, 390, 844, "m")
+    if want("offline"):
+        run_offline(b)
     b.close()
 
 fails = [r for r in results if not r[1]]
