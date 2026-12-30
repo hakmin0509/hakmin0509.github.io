@@ -36,6 +36,7 @@ orbit-kr/
 ├─ manifest.webmanifest    PWA 매니페스트
 ├─ sw.js                   서비스워커 (orbit-kr-v1)
 ├─ icons/icon-192.png, icon-512.png
+├─ assets/intro-1.png, intro-2.png, intro-3.png   소개 페이지 화면 (모바일·데스크톱·통과 예보)
 ├─ vendor/three.min.js     Three.js (전역 THREE 빌드)
 ├─ vendor/satellite.min.js satellite.js v5.0.0 (MIT, 전역 satellite)
 ├─ data/snapshot.js        내장 궤도 스냅샷 (실제 CelesTrak TLE 87기)

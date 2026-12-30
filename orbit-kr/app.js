@@ -1023,6 +1023,7 @@
       d.className = 'lbl' + (sat === sel ? ' sel' : '');
       d.textContent = displayName(sat);
       box.appendChild(d);
+      d._hw = 0;
       labelEls.set(sat, d);
     }
   }
@@ -1036,7 +1037,10 @@
       _v2.copy(sat.vec).project(camera);
       if (_v2.z > 1 || _v2.z < -1 || Math.abs(_v2.x) > 1.02 || Math.abs(_v2.y) > 1.02) { d.style.display = 'none'; return; }
       d.style.display = '';
+      if (!d._hw) d._hw = Math.max(34, (d.offsetWidth || 90) / 2 + 4);
       var x = (_v2.x * 0.5 + 0.5) * w, y = (-_v2.y * 0.5 + 0.5) * h;
+      x = Math.max(d._hw, Math.min(w - d._hw, x));
+      y = Math.max(40, Math.min(h - 24, y));
       d.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) translate(-50%,-165%)';
     });
   }
@@ -1234,7 +1238,7 @@
     geoEl.hidden = true; emptyEl.hidden = true; noteEl.hidden = true;
     listEl.innerHTML = '';
     if (!info) { return; }
-    if (baseEl) baseEl.textContent = '기준 ' + fmtKSTShort(info.baseMs) + ' KST';
+    if (baseEl) baseEl.textContent = '기준 ' + fmtDateOnly(info.baseMs) + ' ' + fmtHMS(info.baseMs) + ' KST';
     if (info.error) { emptyEl.hidden = false; emptyEl.textContent = '궤도 계산 중 문제가 생겼어요. 다른 위성을 골라 다시 시도해 주세요.'; return; }
 
     if (info.geo) {

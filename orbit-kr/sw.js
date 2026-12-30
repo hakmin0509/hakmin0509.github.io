@@ -16,7 +16,10 @@ const PRECACHE = [
   './data/world.js',
   './data/snapshot.js',
   './icons/icon-192.png',
-  './icons/icon-512.png'
+  './icons/icon-512.png',
+  './assets/intro-1.png',
+  './assets/intro-2.png',
+  './assets/intro-3.png'
 ];
 
 self.addEventListener('install', (event) => {
