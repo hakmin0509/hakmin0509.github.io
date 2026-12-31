@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f46e5">
+<title>카드뉴스 스튜디오 — 주제 한 줄로 카드뉴스 5~7장 자동 제작</title>
+<meta name="description" content="주제 한 줄만 넣으면 카드뉴스 5~7장이 완성되는 무료 웹앱. 비율 3종(1:1·4:5·9:16), 테마 6종, 한국어 어절 줄바꿈·자동 글자 맞춤, 역할 배지, PNG·ZIP 내보내기, 본문·해시태그 자동 생성. API 키 없이 바로, 선택으로 Gemini AI 카피.">
+<meta property="og:title" content="카드뉴스 스튜디오 — 주제 한 줄로 카드뉴스 5~7장 자동 제작">
+<meta property="og:description" content="주제 한 줄 → 카드뉴스 5~7장. PNG·ZIP으로 바로 저장, 본문·해시태그까지 자동.">
+<meta property="og:type" content="website">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<a class="skip" href="#panel-input">본문으로 건너뛰기</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="./index.html" aria-label="카드뉴스 스튜디오 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 512 512" fill="none"><rect x="150" y="70" width="260" height="250" rx="34" fill="#C7D2FE" transform="rotate(8 280 195)"/><rect x="92" y="102" width="286" height="348" rx="34" fill="#fff"/><rect x="126" y="146" width="94" height="36" rx="18" fill="#FF5A3C"/><rect x="126" y="210" width="220" height="44" rx="12" fill="#1E1B4B"/><rect x="126" y="268" width="170" height="34" rx="12" fill="#1E1B4B"/><rect x="126" y="330" width="220" height="20" rx="10" fill="#C7CBDB"/><rect x="126" y="366" width="190" height="20" rx="10" fill="#C7CBDB"/><circle cx="322" cy="408" r="14" fill="#4F46E5"/></svg>
+      </span>
+      <span class="brand-txt">
+        <b>카드뉴스 스튜디오</b>
+        <small>CardNews Studio</small>
+      </span>
+    </a>
+    <nav class="top-actions" aria-label="도움말">
+      <a class="btn ghost" href="./intro.html">소개</a>
+      <button id="btn-ref" class="btn ghost" type="button" aria-haspopup="dialog">📚 논문·깃허브</button>
+    </nav>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- ───── 1. 주제 · 형식 ───── -->
+  <aside id="panel-input" class="panel panel-input" aria-label="주제와 형식">
+    <section class="block">
+      <h2 class="sec-title"><span class="num">1</span> 주제 한 줄</h2>
+      <label class="field">
+        <span>무엇에 대한 카드뉴스인가요?</span>
+        <textarea id="topic" rows="2" maxlength="80" placeholder="예) 겨울 베란다 결로·곰팡이 예방법" autocomplete="off"></textarea>
+      </label>
+      <label class="field">
+        <span>채널 · 브랜드명 <em>(선택)</em></span>
+        <input id="channel" type="text" maxlength="24" placeholder="예) 하우스온" autocomplete="off">
+      </label>
+
+      <p class="sub-label">원클릭 프리셋</p>
+      <div id="presets" class="presets">
+        <button type="button" class="preset" data-preset="0"><span class="pe" aria-hidden="true">🏠</span><span>하우스온 겨울<br>결로·곰팡이 예방법</span></button>
+        <button type="button" class="preset" data-preset="1"><span class="pe" aria-hidden="true">📱</span><span>AI 앱<br>무료로 쓰는 법</span></button>
+        <button type="button" class="preset" data-preset="2"><span class="pe" aria-hidden="true">📚</span><span>겨울방학<br>공부 습관 5가지</span></button>
+        <button type="button" class="preset" data-preset="3"><span class="pe" aria-hidden="true">💰</span><span>자영업자 1월<br>고정비 줄이기</span></button>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 class="sec-title"><span class="num">2</span> 형식</h2>
+
+      <p class="sub-label">카드 수</p>
+      <div class="seg" id="count-seg" role="group" aria-label="카드 수">
+        <button type="button" data-count="5">5장</button>
+        <button type="button" data-count="6">6장</button>
+        <button type="button" data-count="7">7장</button>
+      </div>
+
+      <p class="sub-label">플랫폼 비율</p>
+      <div class="seg vertical" id="ratio-seg" role="group" aria-label="플랫폼 비율">
+        <button type="button" data-ratio="1:1"><b>1:1</b><small>1080×1080 · 유튜브 커뮤니티·인스타</small></button>
+        <button type="button" data-ratio="4:5"><b>4:5</b><small>1080×1350 · 인스타·스레드</small></button>
+        <button type="button" data-ratio="9:16"><b>9:16</b><small>1080×1920 · 쇼츠·릴스·스토리</small></button>
+      </div>
+
+      <p class="sub-label">타깃 톤</p>
+      <div class="seg" id="tone-seg" role="group" aria-label="타깃 톤">
+        <button type="button" data-tone="info">정보형</button>
+        <button type="button" data-tone="tip">꿀팁형</button>
+        <button type="button" data-tone="list">리스트형</button>
+        <button type="button" data-tone="warn">경고·체크형</button>
+      </div>
+
+      <button id="btn-generate" class="btn primary big" type="button">✨ 카드뉴스 만들기</button>
+      <p id="gen-note" class="hint">API 키 없이 바로 만들 수 있어요. 주제를 고치고 다시 누르면 새로 씁니다.</p>
+    </section>
+
+    <section class="block ai-box">
+      <details id="ai-details">
+        <summary>선택 · Gemini AI로 카피 다듬기</summary>
+        <div class="ai-body">
+          <label class="field">
+            <span>내 Gemini API 키 <em>(이 브라우저에만 저장)</em></span>
+            <div class="key-row">
+              <input id="gemini-key" type="password" placeholder="AIza..." autocomplete="off" spellcheck="false" aria-label="Gemini API 키">
+              <button id="btn-key-toggle" class="btn small" type="button" aria-label="키 보이기/숨기기">보기</button>
+            </div>
+          </label>
+          <div class="row gap">
+            <button id="btn-key-save" class="btn small" type="button">키 저장</button>
+            <button id="btn-key-clear" class="btn small ghost" type="button">키 지우기</button>
+            <span id="key-status" class="key-status">저장된 키 없음</span>
+          </div>
+          <button id="btn-ai-generate" class="btn ai" type="button">🤖 AI로 카피 생성</button>
+          <p class="hint">키는 이 기기의 localStorage에만 저장되고 백업·내보내기 파일에는 들어가지 않아요. 무료 한도가 모자라거나 모델이 바뀌면 3.5 Flash-Lite → 3.5 Flash → 2.5 Flash → 2.0 Flash 순서로 자동 재시도합니다.</p>
+          <p id="ai-note" class="hint ai-note" role="status" aria-live="polite"></p>
+        </div>
+      </details>
+    </section>
+  </aside>
+
+  <!-- ───── 2. 미리보기 ───── -->
+  <section class="panel panel-stage" aria-label="슬라이드 미리보기">
+    <div class="stage-head">
+      <span id="stage-pos" class="stage-pos">1 / 6</span>
+      <span id="fit-badge" class="fit-badge" hidden>글자 자동 축소</span>
+      <span id="overflow-warn" class="overflow-warn" role="status" hidden>⚠ 내용이 카드 밖으로 넘쳐 글자를 줄였어요</span>
+      <div class="stage-nav">
+        <button id="btn-prev" class="btn nav" type="button" aria-label="이전 장">‹</button>
+        <button id="btn-next" class="btn nav" type="button" aria-label="다음 장">›</button>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="preview" width="1080" height="1350" aria-label="선택한 카드뉴스 슬라이드 미리보기"></canvas>
+    </div>
+
+    <div class="stage-actions">
+      <button id="btn-png" class="btn ghost-strong" type="button">⬇ 현재 장 PNG 저장</button>
+      <button id="btn-zip" class="btn primary-outline" type="button">🗂 전체 슬라이드 ZIP</button>
+    </div>
+
+    <div id="slide-strip" class="slide-strip" aria-label="슬라이드 목록"></div>
+  </section>
+
+  <!-- ───── 3. 편집 · 디자인 ───── -->
+  <aside class="panel panel-edit" aria-label="슬라이드 편집과 디자인">
+    <section class="block">
+      <h2 class="sec-title"><span class="num">3</span> <span id="edit-pos">1번째 장</span> 편집</h2>
+
+      <div class="two-col">
+        <label class="field">
+          <span>역할 태그 <em>(논리 흐름)</em></span>
+          <select id="ed-role" aria-label="역할 태그">
+            <option value="cover">표지</option>
+            <option value="empathy">공감</option>
+            <option value="point">핵심</option>
+            <option value="evidence">근거</option>
+            <option value="check">체크</option>
+            <option value="cta">CTA</option>
+            <option value="summary">요약</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>강조 배지</span>
+          <input id="ed-badge" type="text" maxlength="24" placeholder="POINT 01" autocomplete="off">
+        </label>
+      </div>
+
+      <label class="field">
+        <span>제목</span>
+        <textarea id="ed-title" rows="2" maxlength="120"></textarea>
+      </label>
+      <label class="field">
+        <span>본문</span>
+        <textarea id="ed-body" rows="4" maxlength="320"></textarea>
+      </label>
+      <label class="field">
+        <span>하단 팁 <em>(선택)</em></span>
+        <input id="ed-tip" type="text" maxlength="110" autocomplete="off">
+      </label>
+
+      <div class="field">
+        <span>배경 사진 <em>(선택 · 내 파일)</em></span>
+        <div class="row gap">
+          <label class="btn small file-btn" for="ed-bg">🖼 사진 넣기</label>
+          <input id="ed-bg" type="file" accept="image/*" hidden>
+          <button id="ed-bg-clear" class="btn small ghost" type="button">사진 빼기</button>
+        </div>
+      </div>
+
+      <label class="field range-field">
+        <span>어두운 오버레이 <b id="ed-overlay-val">45%</b></span>
+        <input id="ed-overlay" type="range" min="0" max="85" step="5" value="45">
+      </label>
+
+      <div class="edit-actions">
+        <button id="ed-up" class="btn small" type="button">↑ 위로</button>
+        <button id="ed-down" class="btn small" type="button">↓ 아래로</button>
+        <button id="ed-add" class="btn small" type="button">＋ 장 추가</button>
+        <button id="ed-del" class="btn small danger" type="button">삭제</button>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 class="sec-title"><span class="num">4</span> 디자인</h2>
+
+      <p class="sub-label">테마 6종</p>
+      <div id="themes" class="themes" role="group" aria-label="디자인 테마"></div>
+
+      <label class="field range-field">
+        <span>글자 크기 <b id="fontsize-val">100%</b></span>
+        <input id="fontsize" type="range" min="80" max="130" step="5" value="100">
+      </label>
+
+      <p class="sub-label">정렬</p>
+      <div class="seg" id="align-seg" role="group" aria-label="글자 정렬">
+        <button type="button" data-align="left">좌측</button>
+        <button type="button" data-align="center">중앙</button>
+      </div>
+
+      <label class="field">
+        <span>상단 배지 텍스트</span>
+        <input id="kicker" type="text" maxlength="20" placeholder="카드뉴스" autocomplete="off">
+      </label>
+
+      <div class="toggles">
+        <label class="chk"><input type="checkbox" id="show-page" checked><span>페이지 번호 <code>1/6</code></span></label>
+        <label class="chk"><input type="checkbox" id="show-brand" checked><span>하단 계정·브랜드 표기</span></label>
+      </div>
+    </section>
+  </aside>
+
+  <!-- ───── 4. 본문 · 해시태그 ───── -->
+  <section class="panel panel-caption" aria-label="본문과 해시태그">
+    <div class="cap-head">
+      <h2 class="sec-title"><span class="num">5</span> 유튜브·인스타·스레드 본문 &amp; 해시태그</h2>
+      <div class="row gap">
+        <button id="btn-recap" class="btn small ghost" type="button">다시 만들기</button>
+        <button id="btn-copy" class="btn small primary" type="button">📋 복사</button>
+      </div>
+    </div>
+    <textarea id="caption" rows="8" aria-label="게시용 본문과 해시태그" spellcheck="false"></textarea>
+    <p class="hint">위 본문을 그대로 복사해 유튜브 커뮤니티·인스타·스레드에 사진(ZIP에서 꺼낸 PNG)과 함께 붙여 넣으면 됩니다.</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>카드뉴스 스튜디오 · CardNews Studio — 내 브라우저에서만 동작하고 편집 내용은 이 기기에만 저장됩니다.</p>
+</footer>
+
+<!-- 📚 논문·깃허브 모달 -->
+<div id="ref-modal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="ref-title">
+  <div class="modal-card" role="document">
+    <div class="modal-head">
+      <h2 id="ref-title">📚 논문 · 깃허브 12선</h2>
+      <button id="ref-close" class="btn small ghost" type="button" aria-label="닫기">✕ 닫기</button>
+    </div>
+    <div class="modal-body" id="ref-body"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="./app.js"></script>
+</body>
+</html>
