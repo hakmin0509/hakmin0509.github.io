@@ -1,12 +1,12 @@
 /* 종합 벽지 검사기 서비스워커 — Network-First (온라인 땐 항상 최신, 오프라인일 때만 캐시)
    앱 셸(정적 파일)만 캐시합니다. 사진·분석 결과·기록은 브라우저 밖으로 나가지 않으며 캐시에도 넣지 않습니다. */
-const CACHE = 'wallpaper-check-v2';
+const CACHE = 'wallpaper-check-v3';
 const ASSETS = [
   './',
   './index.html',
   './intro.html',
-  './app.css?v=2',
-  './app.js?v=2',
+  './app.css?v=3',
+  './app.js?v=3',
   './manifest.json',
   './icon.svg',
   './icon-192.png',

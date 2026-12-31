@@ -1,5 +1,6 @@
-/* 종합 벽지 검사기 (Wallpaper Check) — 온디바이스 사진 분석 · 도배비 계산 · 기록/공유 카드
-   외부 전송 0 · 유료 API 0 · 모든 계산은 브라우저 안에서만. */
+/* 종합 벽지 검사기 (Wallpaper Check) v3.0 — 온디바이스 사진 분석 · 도배비 계산 · 기록/공유 카드
+   · 선택 기능 Gemini 비전 AI 정밀 판독(본인 API 키, localStorage 전용, Google Gemini API 직접 호출)
+   · 키를 넣지 않으면 외부 전송 0 — 모든 계산은 브라우저 안에서만. */
 (function () {
   'use strict';
 
@@ -7,6 +8,9 @@
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const STORE_KEY = 'wallpaper-check:records:v1';
+  const GEMINI_KEY_STORE = 'wallpaper-check:gemini-key:v1';
+  const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+  const AI_TYPES = ['곰팡이', '결로', '누수', '들뜸·찢어짐', '생활 변색', '그림자·정상'];
   const HOUSEON_PHONE = '01030014507';
   const PLACE_TXT = { window: '창가·외벽', ceiling: '천장', room: '안방·거실', balcony: '베란다 인접' };
   const TOUCH_TXT = { damp: '눅눅·결로', lift: '바스락·들뜸', stain: '얼룩만', tear: '찢어짐·낙서' };
@@ -24,7 +28,14 @@
     currentRecord: null,
     compareA: null,
     compareB: null,
-    cost: { area: 'part', paper: 'hapji', state: 'simple' }
+    cost: { area: 'part', paper: 'hapji', state: 'simple' },
+    aiResult: null,        // Gemini AI 정밀 판독 결과(정규화) — 없으면 null
+    aiDemo: false,         // 예시 결과 여부(실제 API 호출 아님)
+    aiModel: '',
+    aiTrace: [],           // 모델별 시도 기록
+    aiError: null,         // { message, trace }
+    aiLoading: false,
+    aiIncludeInLandlord: true
   };
 
   /* ═══════════════ 유틸 ═══════════════ */
@@ -647,6 +658,7 @@
     $('#stage-badge').textContent = state.isSample ? '샘플 이미지' : '업로드 사진';
     state.analysis = analyzeCanvas(state.srcCanvas);
     state.currentRecord = null;
+    resetAiForNewPhoto();
     drawStage(true);
     renderPhotoResult();
     updateFinal();
@@ -799,13 +811,18 @@
     const touch = TOUCH_TXT[sym.touch] || '상태 미선택';
     const { c } = refCostForDiagnosis(f);
     const costTxt = `${fmtWon(c.min)}~${fmtWon(c.max)} (${c.area.label}·${c.paperLabel}·${c.stateDef.label} 포함, 공개 시세 참고)`;
-    return [
+    const lines = [
       `안녕하세요, 집주인님. 임차인입니다. 오늘(${todayDot()}) 벽지 상태를 확인하다 아래 하자를 발견해 연락드립니다.`,
       `· 위치·증상: ${place} / ${touch}`,
-      `· 소견: ${findingLine(f)}`,
-      `· 참고 시세: ${costTxt}`,
-      `현장 확인 후 보수 일정을 함께 정하고 싶습니다. 편하실 때 연락 주세요. 감사합니다.`
-    ].join('\n');
+      `· 소견: ${findingLine(f)}`
+    ];
+    // Gemini AI 정밀 판독 결과가 있고 반영 토글이 켜져 있으면 AI 소견 줄을 추가
+    if (state.aiResult && state.aiIncludeInLandlord) {
+      lines.push(`· AI 정밀 소견: ${buildAiLandlordLine()}`);
+    }
+    lines.push(`· 참고 시세: ${costTxt}`);
+    lines.push(`현장 확인 후 보수 일정을 함께 정하고 싶습니다. 편하실 때 연락 주세요. 감사합니다.`);
+    return lines.join('\n');
   }
 
   function buildHouseonSms() {
@@ -828,7 +845,8 @@
     const a = state.analysis, f = state.final;
     if (!a || !f) return false;
     return f.type === 'mold' || f.type === 'leak' || f.houseon || state.symptoms.touch === 'damp' ||
-      a.levels.mold >= 2 || a.levels.water >= 2;
+      a.levels.mold >= 2 || a.levels.water >= 2 ||
+      !!(state.aiResult && state.aiResult.houseOnRecommended);
   }
 
   function updateHouseonCta() {
@@ -874,6 +892,437 @@
     return false;
   }
 
+  /* ═══════════════ ✨ Gemini 비전 AI 정밀 판독 (선택 · 본인 API 키) ═══════════════ */
+  const AI_ERR_LABEL = {
+    key: '키 오류(API 키가 올바르지 않음)',
+    rate: '무료 사용 한도 초과(429)',
+    notfound: '모델 없음(404)',
+    server: 'Gemini 서버 오류',
+    network: '네트워크 오류',
+    parse: '응답 JSON 해석 실패',
+    blocked: '안전 정책으로 응답 차단',
+    unknown: '알 수 없는 오류'
+  };
+
+  const AI_DEMO_CASES = {
+    mold: {
+      primaryType: '곰팡이', isShadowOrLightingArtifact: false, severity: 4, confidence: 86,
+      summary: '창틀·모서리 주변에 검은 회녹색 점들이 불규칙하게 모여 있는 것이 뚜렷해 곰팡이 흔적으로 보입니다. 표면이 습기에 오래 노출된 흔적이 함께 보여 결로·누수 점검이 필요합니다.',
+      differentiationReason: '어두운 부분이 선이나 사물 윤곽이 아닌 불규칙한 점·군집 형태이고 벽지 이음매를 따라 퍼져 있어, 단순 그림자나 벽지 무늬와 구분됩니다.',
+      recommendedActions: ['환기를 늘리고 제습으로 표면 습기를 줄이세요.', '전용 제거제로 닦은 뒤 충분히 건조(1~2주)하세요.', '재발 방지를 위해 항균 초배·단열 보강을 검토하세요.'],
+      houseOnRecommended: true
+    },
+    shadow: {
+      primaryType: '그림자·정상', isShadowOrLightingArtifact: true, severity: 1, confidence: 88,
+      summary: '사진에서 어둡게 보이는 부분은 가구·조명 방향에 따른 그림자로 판단됩니다. 벽면 자체의 곰팡이·누수 흔적은 뚜렷하지 않습니다.',
+      differentiationReason: '어두운 영역의 경계가 부드럽고 조명 방향과 일치하며, 점·군집 모양이나 황갈색 테두리가 보이지 않아 실제 하자로 보기 어렵습니다.',
+      recommendedActions: ['같은 위치를 밝은 조명에서 정면으로 다시 촬영해 비교하세요.', '그림자를 만드는 물체를 치우고 한 번 더 확인하세요.'],
+      houseOnRecommended: false
+    },
+    water: {
+      primaryType: '누수', isShadowOrLightingArtifact: false, severity: 4, confidence: 82,
+      summary: '황갈색 얼룩에 짙은 테두리와 아래로 흐른 자국이 보여 물에 의한 얼룩(누수·배관 누설) 가능성이 높습니다. 천장·윗벽 쪽 원인 점검이 필요합니다.',
+      differentiationReason: '반복 무늬가 아닌 불규칙한 황갈색 번짐과 짙은 경계선, 아래로 번진 흔적이 있어 생활 변색·무늬와 구분됩니다.',
+      recommendedActions: ['비·물 사용 후 얼룩이 번지는지 확인하세요.', '천장·윗벽이면 관리사무소나 누수 탐지 전문가에게 점검을 의뢰하세요.', '원인을 해결하기 전에는 도배를 미루세요.'],
+      houseOnRecommended: true
+    },
+    peel: {
+      primaryType: '들뜸·찢어짐', isShadowOrLightingArtifact: false, severity: 3, confidence: 79,
+      summary: '벽지가 대각선으로 들려 밝은 뒷면과 접힘선이 보이고 균열이 함께 있습니다. 바탕이 젖었거나 접착이 떨어진 들뜸·찢어짐으로 보입니다.',
+      differentiationReason: '부드러운 그림자와 달리 들린 밝은 뒷면과 어두운 그림자가 나란히 있고, 선 모양이 불규칙하게 끊겨 실제 벽지 들뜸으로 구분됩니다.',
+      recommendedActions: ['원인(습기·누수)을 먼저 확인하세요.', '해당 면 전체 재시공이 깔끔하며, 동일 벽지 여분이 있으면 포인트 보수를 검토하세요.'],
+      houseOnRecommended: true
+    }
+  };
+
+  function getStoredAiKey() {
+    try { return (localStorage.getItem(GEMINI_KEY_STORE) || '').trim(); } catch (e) { return ''; }
+  }
+  function getAiKey() {
+    const el = $('#ai-key-input');
+    const v = el ? el.value.trim() : '';
+    return v || getStoredAiKey();
+  }
+  function maskKey(k) {
+    if (!k) return '';
+    if (k.length <= 8) return '•'.repeat(k.length);
+    return k.slice(0, 4) + '…' + k.slice(-4);
+  }
+  function refreshAiKeyStatus() {
+    const st = $('#ai-key-status');
+    const saved = getStoredAiKey();
+    if (st) {
+      st.textContent = saved ? '저장됨 · ' + maskKey(saved) : '저장된 키 없음';
+      st.classList.toggle('is-saved', !!saved);
+    }
+    const inp = $('#ai-key-input');
+    if (inp && saved && document.activeElement !== inp) inp.value = saved;
+  }
+  function saveAiKey() {
+    const inp = $('#ai-key-input');
+    const v = inp ? inp.value.trim() : '';
+    if (!v) { toast('저장할 API 키를 입력해 주세요.'); return false; }
+    try { localStorage.setItem(GEMINI_KEY_STORE, v); } catch (e) { toast('이 브라우저에 키를 저장하지 못했습니다.'); return false; }
+    refreshAiKeyStatus();
+    setAiStatus('API 키를 이 브라우저에 저장했습니다. 이제 「✨ Gemini AI 정밀 판독」을 누를 수 있어요.');
+    toast('Gemini API 키를 이 브라우저에 저장했습니다.');
+    return true;
+  }
+  function clearAiKey() {
+    try { localStorage.removeItem(GEMINI_KEY_STORE); } catch (e) {}
+    const inp = $('#ai-key-input'); if (inp) inp.value = '';
+    refreshAiKeyStatus();
+    setAiStatus('저장된 API 키를 삭제했습니다.');
+    toast('저장된 Gemini API 키를 삭제했습니다.');
+  }
+  function setAiStatus(msg) { const el = $('#ai-status'); if (el) el.textContent = msg || ''; }
+
+  // 사진을 최대 1024px JPEG(quality 0.82)로 축소해 dataURL(base64) 반환 — 샘플 캔버스도 동일하게 변환됩니다.
+  function aiImagePayload() {
+    const src = state.srcCanvas;
+    if (!src) return null;
+    const maxSide = 1024;
+    const scale = Math.min(1, maxSide / Math.max(src.width, src.height));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(src.width * scale));
+    c.height = Math.max(1, Math.round(src.height * scale));
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(src, 0, 0, c.width, c.height);
+    const dataUrl = c.toDataURL('image/jpeg', 0.82);
+    return { mimeType: 'image/jpeg', data: dataUrl.split(',')[1] || '', dataUrl: dataUrl, width: c.width, height: c.height };
+  }
+
+  function buildAiPrompt() {
+    const a = state.analysis;
+    const sym = state.symptoms;
+    let ctxLine = '기기 안 1차 분석(색상·패턴 휴리스틱, 참고용): 없음';
+    if (a) {
+      ctxLine = '기기 안 1차 분석(색상·패턴 휴리스틱, 참고용 · 오류 가능): 대표 유형 "' + a.typeTitle + '", 종합 심각도 ' + a.overall + '/5 · 곰팡이 Lv.' + a.levels.mold + ', 누수·물얼룩 Lv.' + a.levels.water + ', 들뜸·찢어짐 Lv.' + a.levels.peel + ', 생활 변색 Lv.' + a.levels.yellow;
+    }
+    const symLine = [
+      PLACE_TXT[sym.place] ? '위치 ' + PLACE_TXT[sym.place] : '',
+      TOUCH_TXT[sym.touch] ? '촉감·상태 ' + TOUCH_TXT[sym.touch] : ''
+    ].filter(Boolean).join(' / ') || '없음';
+    return [
+      '너는 한국 벽지·주거 하자 사진을 판독하는 비전 분석가다. 첨부한 벽지 사진을 자세히 보고 아래 JSON 스키마로만 답하라.',
+      '가장 중요한 구분: 사진의 어둡거나 변색된 부분이 (a) 그림자·어두운 조명·벽지 무늬·단순 오염·가구나 사물 그림자 같은 정상 요인인지, (b) 실제 곰팡이·결로·누수 물얼룩·들뜸/찢어짐 같은 하자인지 구분하라.',
+      '판단 시 주의:',
+      '- 그림자는 물체·조명 방향과 일치하는 부드러운 경계, 반복되는 무늬(패턴·도트), 선명한 사물 윤곽이면 하자로 단정하지 마라.',
+      '- 곰팡이는 불규칙한 점·군집, 검은/녹회색 번짐, 벽지 이음매·창틀·모서리 주변에 생기는 경향을 근거로 판단하라.',
+      '- 누수·물얼룩은 황갈색 번짐과 짙은 테두리, 아래로 흐른 자국, 천장·배관 주변 위치를 근거로 판단하라.',
+      '- 결로는 창가·외벽·베란다 인접 부위의 습기·물방울·검은 곰팡이 동반 여부로 판단하라.',
+      '- 들뜸·찢어짐은 접힘·들린 밝은 뒷면, 균열·찢김 선이 실제로 보일 때만 판단하라.',
+      '- 확실하지 않으면 confidence를 낮추고 summary에 불확실성을 밝혀라. 과장하지 마라.',
+      ctxLine,
+      '현장 입력(사용자 선택, 없을 수 있음): ' + symLine,
+      '반드시 아래 키를 가진 JSON 객체 하나만 출력하라(설명·마크다운·코드블록 금지):',
+      '{',
+      '  "primaryType": "곰팡이" | "결로" | "누수" | "들뜸·찢어짐" | "생활 변색" | "그림자·정상" 중 하나,',
+      '  "isShadowOrLightingArtifact": true 또는 false (그림자·조명 때문에 하자로 오진했을 가능성이 높으면 true),',
+      '  "severity": 1~5 정수 (1=특이 없음, 5=심각),',
+      '  "confidence": 0~100 정수 (판독 신뢰도),',
+      '  "summary": "한국어 2~3문장 핵심 소견",',
+      '  "differentiationReason": "그림자·얼룩·무늬와 구분한 근거 1~2문장",',
+      '  "recommendedActions": ["권장 조치 2~4개, 각 1문장"],',
+      '  "houseOnRecommended": true 또는 false (곰팡이·결로·누수·들뜸으로 전문 제거·시공 점검이 권장되면 true)',
+      '}'
+    ].join('\n');
+  }
+
+  function parseAiJson(text) {
+    if (!text) return null;
+    let t = String(text).trim();
+    t = t.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+    try { return JSON.parse(t); } catch (e) { /* 아래에서 중괄호 구간 추출 */ }
+    const a = t.indexOf('{'), b = t.lastIndexOf('}');
+    if (a >= 0 && b > a) {
+      try { return JSON.parse(t.slice(a, b + 1)); } catch (e2) { /* 해석 실패 */ }
+    }
+    return null;
+  }
+
+  function normalizeAiResult(obj) {
+    if (!obj || typeof obj !== 'object') return null;
+    const rawType = String(obj.primaryType == null ? '' : obj.primaryType).trim();
+    let primaryType = AI_TYPES.find((t) => t === rawType) || '';
+    if (!primaryType) {
+      if (/그림자|정상|조명/.test(rawType)) primaryType = '그림자·정상';
+      else if (/곰팡이/.test(rawType)) primaryType = '곰팡이';
+      else if (/결로/.test(rawType)) primaryType = '결로';
+      else if (/누수|물얼룩/.test(rawType)) primaryType = '누수';
+      else if (/들뜸|찢/.test(rawType)) primaryType = '들뜸·찢어짐';
+      else if (/변색/.test(rawType)) primaryType = '생활 변색';
+      else return null;
+    }
+    const toBool = (v) => v === true || v === 'true' || v === 1 || v === '1' || v === 'yes';
+    const sevNum = Number(obj.severity), confNum = Number(obj.confidence);
+    const severity = Number.isFinite(sevNum) ? clamp(Math.round(sevNum), 1, 5) : 1;
+    const confidence = Number.isFinite(confNum) ? clamp(Math.round(confNum), 0, 100) : 50;
+    let actions = Array.isArray(obj.recommendedActions) ? obj.recommendedActions : (obj.recommendedActions ? [obj.recommendedActions] : []);
+    actions = actions.map((s) => String(s == null ? '' : s).trim()).filter(Boolean).slice(0, 4);
+    const isShadow = toBool(obj.isShadowOrLightingArtifact) || primaryType === '그림자·정상';
+    if (actions.length < 2) {
+      const extra = isShadow
+        ? ['같은 위치를 밝은 조명에서 정면으로 다시 촬영해 비교해 보세요.', '시간이 지나며 색·번짐이 변하는지 주기적으로 확인하세요.']
+        : ['현장에서 촉감·냄새·물자국 번짐을 직접 확인해 보세요.', '원인(누수·결로)이 의심되면 전문가 현장 점검을 받아 보세요.'];
+      actions = actions.concat(extra).slice(0, 4);
+    }
+    return {
+      primaryType,
+      isShadowOrLightingArtifact: isShadow,
+      severity,
+      confidence,
+      summary: String(obj.summary == null ? '' : obj.summary).trim().slice(0, 600) || '소견 요약이 비어 있습니다.',
+      differentiationReason: String(obj.differentiationReason == null ? '' : obj.differentiationReason).trim().slice(0, 400) || '구분 근거가 비어 있습니다.',
+      recommendedActions: actions,
+      houseOnRecommended: primaryType === '그림자·정상' ? false : toBool(obj.houseOnRecommended)
+    };
+  }
+
+  function classifyGeminiError(status, msg) {
+    const m = String(msg || '');
+    if (status === 401 || status === 403 || /API_KEY_INVALID|API key not valid|API key expired|invalid.*api key/i.test(m)) return 'key';
+    if (status === 429 || /quota|rate limit|RESOURCE_EXHAUSTED/i.test(m)) return 'rate';
+    if (status === 404 || /not found|is not supported|no longer|deprecated/i.test(m)) return 'notfound';
+    if (status >= 500) return 'server';
+    if (status === 400 && /model/i.test(m)) return 'notfound';
+    return 'unknown';
+  }
+
+  function aiFailReason(trace) {
+    if (!trace || !trace.length) return '사용할 수 있는 Gemini 모델이 없습니다.';
+    const kinds = [];
+    trace.forEach((t) => { if (kinds.indexOf(t.kind) < 0) kinds.push(t.kind); });
+    const labels = kinds.map((k) => AI_ERR_LABEL[k] || k);
+    let hint = '';
+    if (kinds.indexOf('key') >= 0) hint = ' 설정에서 API 키를 확인해 주세요.';
+    else if (kinds.indexOf('rate') >= 0) hint = ' 잠시 후(또는 내일) 다시 시도해 주세요.';
+    else if (kinds.indexOf('network') >= 0) hint = ' 인터넷 연결을 확인해 주세요.';
+    else if (kinds.indexOf('notfound') >= 0) hint = ' 잠시 후 다시 시도해 주세요.';
+    return '모든 모델 시도 실패 — ' + labels.join(' · ') + '.' + hint;
+  }
+
+  // 모델 체인을 순서대로 시도: 429/404/네트워크/JSON 해석 실패면 다음 모델로 자동 폴백
+  async function geminiVisionJudge(apiKey, payload, onStep) {
+    const prompt = buildAiPrompt();
+    const trace = [];
+    for (let i = 0; i < GEMINI_MODELS.length; i++) {
+      const model = GEMINI_MODELS[i];
+      if (onStep) onStep(model, i, trace.slice());
+      const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(apiKey);
+      let res;
+      try {
+        res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [
+              { text: prompt },
+              { inlineData: { mimeType: payload.mimeType, data: payload.data } }
+            ] }],
+            generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
+          })
+        });
+      } catch (netErr) {
+        trace.push({ model, kind: 'network', status: 0, detail: '네트워크 오류' });
+        continue;
+      }
+      if (!res.ok) {
+        let emsg = '';
+        try { const ej = await res.json(); emsg = (ej && ej.error && ej.error.message) || ''; } catch (e) { /* 본문 없음 */ }
+        const kind = classifyGeminiError(res.status, emsg);
+        trace.push({ model, kind, status: res.status, detail: emsg || ('HTTP ' + res.status) });
+        if (kind === 'key' || kind === 'unknown') break;
+        continue;
+      }
+      let data = null;
+      try { data = await res.json(); } catch (e) { trace.push({ model, kind: 'parse', status: res.status, detail: '응답 본문 해석 실패' }); continue; }
+      const cand = data && data.candidates && data.candidates[0];
+      const parts = (cand && cand.content && cand.content.parts) || [];
+      const text = parts.map((p) => (p && p.text) || '').join('');
+      const parsed = parseAiJson(text);
+      const norm = parsed ? normalizeAiResult(parsed) : null;
+      if (!norm) {
+        const blocked = !!(data && data.promptFeedback && data.promptFeedback.blockReason);
+        trace.push({ model, kind: blocked ? 'blocked' : 'parse', status: res.status, detail: blocked ? String(data.promptFeedback.blockReason) : 'JSON 형식이 아님' });
+        continue;
+      }
+      trace.push({ model, kind: 'ok', status: res.status });
+      return { result: norm, model, trace };
+    }
+    const err = new Error(aiFailReason(trace));
+    err.trace = trace;
+    throw err;
+  }
+
+  function resetAiForNewPhoto() {
+    state.aiResult = null; state.aiDemo = false; state.aiError = null; state.aiTrace = []; state.aiModel = '';
+    const box = $('#ai-result'); if (box) box.hidden = true;
+    const err = $('#ai-error'); if (err) err.hidden = true;
+    const sc = $('#ai-demo-scenarios'); if (sc) sc.hidden = true;
+    setAiStatus('새 사진이 준비되었습니다. 「✨ Gemini AI 정밀 판독」으로 그림자·곰팡이·누수를 구분한 소견을 받아 보세요. (키가 없으면 예시 결과 보기)');
+    updateLandlordAiToggle();
+  }
+
+  function updateLandlordAiToggle() {
+    const wrap = $('#landlord-ai-toggle-wrap');
+    const r = state.aiResult;
+    if (!wrap) return;
+    wrap.hidden = !r || !state.analysis;
+    const cb = $('#landlord-ai-toggle');
+    if (cb) cb.checked = !!state.aiIncludeInLandlord;
+    const lb = $('#landlord-ai-label');
+    if (lb && r) {
+      lb.textContent = (r.demo ? '예시 · ' : r.model + ' · ') + r.primaryType + (r.isShadowOrLightingArtifact ? ' (그림자 오진 주의)' : ' · 심각도 ' + r.severity + '/5');
+    }
+  }
+
+  function buildAiLandlordLine() {
+    const r = state.aiResult;
+    if (!r) return '';
+    const tag = r.demo ? '예시(Gemini 모의)' : 'Gemini ' + r.model;
+    const shadowNote = r.isShadowOrLightingArtifact ? ' · 그림자 오진 주의' : '';
+    const summary = String(r.summary || '').replace(/\s+/g, ' ').trim();
+    return r.primaryType + '(심각도 ' + r.severity + '/5, 신뢰도 ' + r.confidence + '%' + shadowNote + ') — ' + summary + ' [' + tag + ']';
+  }
+
+  function renderAiError() {
+    const box = $('#ai-error'); if (!box) return;
+    if (!state.aiError) { box.hidden = true; return; }
+    const trace = state.aiError.trace || [];
+    const parts = trace.map((t) => t.model.replace('gemini-', '') + ': ' + (AI_ERR_LABEL[t.kind] || t.kind));
+    $('#ai-error-msg').textContent = state.aiError.message + (parts.length ? ' [' + parts.join(' / ') + ']' : '');
+    box.hidden = false;
+  }
+
+  function renderAiResult() {
+    const r = state.aiResult;
+    const box = $('#ai-result');
+    if (!box) return;
+    if (!r) { box.hidden = true; updateLandlordAiToggle(); return; }
+    box.hidden = false;
+    const modelBadge = $('#ai-model-badge');
+    modelBadge.textContent = r.demo ? '예시 · ' + r.model + ' 모의' : r.model;
+    modelBadge.className = 'ai-badge ai-model' + (!r.demo && r.model !== GEMINI_MODELS[0] ? ' is-fallback' : '');
+    $('#ai-example-badge').hidden = !r.demo;
+    const isShadow = !!r.isShadowOrLightingArtifact;
+    $('#ai-shadow-badge').hidden = !isShadow;
+    $('#ai-real-badge').hidden = isShadow;
+    const typeEl = $('#ai-type');
+    typeEl.textContent = r.primaryType;
+    typeEl.className = 'ai-type' + (isShadow ? ' is-ok' : ' is-warn');
+    $('#ai-severity').textContent = String(r.severity);
+    $('#ai-confidence').textContent = String(r.confidence);
+    $('#ai-summary').textContent = r.summary;
+    $('#ai-reason').textContent = r.differentiationReason;
+    const list = $('#ai-action-list');
+    list.innerHTML = '';
+    r.recommendedActions.forEach((t) => { const li = document.createElement('li'); li.textContent = t; list.appendChild(li); });
+    $('#ai-houseon-note').hidden = !r.houseOnRecommended;
+    $('#ai-example-note').hidden = !r.demo;
+
+    // 기기 안 1차 분석 vs Gemini AI 정밀 소견 비교 줄
+    const a = state.analysis;
+    $('#ai-cmp-device').textContent = a ? (a.typeTitle + ' · Lv.' + a.overall + '/5') : '기기 안 분석 없음';
+    $('#ai-cmp-ai').textContent = r.primaryType + ' · 심각도 ' + r.severity + '/5' + (isShadow ? ' · 그림자 오진 주의' : '');
+    let note = '';
+    if (!a) {
+      note = '사진을 먼저 선택하면 기기 안 1차 분석과 나란히 비교해 드립니다.';
+    } else {
+      const deviceFlag = a.dominant !== 'clean' && a.overall >= 2;
+      const aiFlag = !isShadow && r.severity >= 2;
+      if (isShadow && deviceFlag) note = '기기 안 분석은 그림자·어두운 무늬를 하자로 오인할 수 있습니다. AI는 그림자·조명으로 판단했습니다.';
+      else if (deviceFlag && aiFlag) note = '기기 안 1차 분석과 Gemini AI 소견 방향이 일치합니다.';
+      else if (!deviceFlag && !aiFlag) note = '두 결과 모두 뚜렷한 하자 신호가 적다는 방향으로 일치합니다.';
+      else note = '기기 안 1차 분석과 AI 소견이 다릅니다. 그림자·조명 조건을 바꿔 다시 촬영하거나 현장 확인을 권합니다.';
+    }
+    $('#ai-cmp-note').textContent = note;
+
+    updateLandlordAiToggle();
+    updateHouseonCta();
+    updateReportSummary();
+  }
+
+  function defaultDemoCase() {
+    if (state.isSample && state.sampleKey) {
+      const m = { mold: 'mold', water: 'water', peel: 'peel', clean: 'shadow' };
+      if (m[state.sampleKey]) return m[state.sampleKey];
+    }
+    const d = state.analysis && state.analysis.dominant;
+    const m2 = { mold: 'mold', water: 'water', peel: 'peel', yellow: 'shadow', clean: 'shadow' };
+    return (d && m2[d]) || 'shadow';
+  }
+
+  function runAiDemo(key) {
+    const k = AI_DEMO_CASES[key] ? key : defaultDemoCase();
+    const c = AI_DEMO_CASES[k];
+    if (!c) return;
+    state.aiDemo = true;
+    state.aiError = null;
+    state.aiTrace = [];
+    state.aiModel = GEMINI_MODELS[0];
+    state.aiResult = Object.assign({}, c, { model: GEMINI_MODELS[0], demo: true, trace: [], at: new Date().toISOString(), demoCase: k });
+    const err = $('#ai-error'); if (err) err.hidden = true;
+    renderAiResult();
+    const sc = $('#ai-demo-scenarios'); if (sc) sc.hidden = false;
+    $$('#ai-demo-scenarios .chip').forEach((b) => b.classList.toggle('active', b.dataset.demo === k));
+    setAiStatus('예시 결과입니다 — 실제 Gemini API 호출이 아닙니다. 키를 넣고 「✨ Gemini AI 정밀 판독」을 누르면 실제 판독을 받습니다.');
+    toast('AI 판독 결과 예시를 표시했습니다. (실제 호출 아님)');
+  }
+
+  async function runAiJudgment() {
+    if (state.aiLoading) return;
+    if (!state.srcCanvas) {
+      toast('먼저 사진을 찍거나 샘플을 골라 주세요.');
+      setAiStatus('사진을 먼저 찍거나 샘플을 선택해 주세요. 기기 안 1차 분석은 사진 없이도 동작합니다.');
+      return;
+    }
+    const key = getAiKey();
+    if (!key) {
+      const d = $('#ai-settings'); if (d) d.open = true;
+      const inp = $('#ai-key-input'); if (inp) inp.focus();
+      setAiStatus('Gemini API 키가 없습니다. 「AI 정밀 판독 설정」에 키를 넣고 저장해 주세요. 키 없이 보려면 「AI 판독 결과 예시 보기」를 누르세요.');
+      toast('Gemini API 키를 먼저 넣어 주세요. (키 없이도 기본 분석·예시 결과 가능)');
+      return;
+    }
+    // 입력창에 새로 넣은 키는 이 브라우저(localStorage)에만 저장
+    if (key !== getStoredAiKey()) {
+      try { localStorage.setItem(GEMINI_KEY_STORE, key); refreshAiKeyStatus(); } catch (e) { /* 저장 실패해도 이번 호출은 진행 */ }
+    }
+    state.aiLoading = true;
+    state.aiError = null;
+    state.aiDemo = false;
+    const errBox = $('#ai-error'); if (errBox) errBox.hidden = true;
+    const sc = $('#ai-demo-scenarios'); if (sc) sc.hidden = true;
+    const btn = $('#btn-ai-run');
+    if (btn) { btn.disabled = true; btn.textContent = '✨ Gemini AI 판독 중…'; }
+    const payload = aiImagePayload();
+    setAiStatus(GEMINI_MODELS[0] + '에 요청 중… (전송 이미지 ' + payload.width + '×' + payload.height + ' JPEG)');
+    try {
+      const out = await geminiVisionJudge(key, payload, (model, idx) => {
+        if (idx > 0) setAiStatus('앞 모델 실패 → ' + model + '로 자동 폴백 시도 중…');
+      });
+      state.aiResult = Object.assign({}, out.result, { model: out.model, demo: false, trace: out.trace, at: new Date().toISOString() });
+      state.aiModel = out.model;
+      state.aiTrace = out.trace;
+      renderAiResult();
+      setAiStatus('✓ ' + out.model + ' 판독 완료' + (out.trace.length > 1 ? ' · 앞 모델 실패로 ' + (out.trace.length - 1) + '번 자동 폴백' : '') + '. 소견은 참고용이며 확정 진단은 현장 점검이 필요합니다.');
+      toast('Gemini AI 정밀 판독을 마쳤습니다.');
+    } catch (err) {
+      state.aiResult = null;
+      state.aiError = { message: (err && err.message) || '정밀 판독에 실패했습니다.', trace: (err && err.trace) || [] };
+      const box = $('#ai-result'); if (box) box.hidden = true;
+      renderAiError();
+      setAiStatus('정밀 판독 실패 — 아래 사유를 확인하고 「다시 시도」를 눌러 주세요.');
+      toast('Gemini 정밀 판독에 실패했습니다.');
+      updateLandlordAiToggle(); updateHouseonCta(); updateReportSummary();
+    } finally {
+      state.aiLoading = false;
+      if (btn) { btn.disabled = false; btn.textContent = '✨ Gemini AI 정밀 판독'; }
+    }
+  }
+
   /* ═══════════════ 사진 결과 → 기록/리포트 요약 ═══════════════ */
   function makeThumb(src, w) {
     const c = document.createElement('canvas');
@@ -896,6 +1345,14 @@
       $('#summary-type').textContent = state.final ? state.final.title : a.typeTitle;
       $('#summary-sub').textContent = `사진 분석: ${a.typeTitle} · 종합 심각도 ${state.final ? state.final.level : a.overall}/5 · ${state.isSample ? '샘플' : '업로드 사진'}`;
       $('#btn-save').disabled = false;
+    }
+    const aiEl = $('#summary-ai');
+    if (aiEl) {
+      const r = state.aiResult;
+      if (a && r) {
+        aiEl.hidden = false;
+        aiEl.textContent = `🤖 AI 정밀(${r.demo ? '예시' : r.model}): ${r.primaryType}${r.isShadowOrLightingArtifact ? ' · 그림자 오진 주의' : ' · 심각도 ' + r.severity + '/5'} · 신뢰도 ${r.confidence}%`;
+      } else { aiEl.hidden = true; aiEl.textContent = ''; }
     }
     $('#btn-share-story').disabled = !(a || state.records.length);
     $('#btn-share-square').disabled = !(a || state.records.length);
@@ -1004,7 +1461,19 @@
       scores: Object.assign({}, a.scores),
       symptoms: Object.assign({}, state.symptoms),
       source: state.isSample ? 'sample:' + state.sampleKey : (state.sourceName || 'upload'),
-      thumb: makeThumb(state.srcCanvas, 200)
+      thumb: makeThumb(state.srcCanvas, 200),
+      ai: state.aiResult ? {
+        primaryType: state.aiResult.primaryType,
+        isShadowOrLightingArtifact: !!state.aiResult.isShadowOrLightingArtifact,
+        severity: state.aiResult.severity,
+        confidence: state.aiResult.confidence,
+        summary: state.aiResult.summary,
+        differentiationReason: state.aiResult.differentiationReason,
+        recommendedActions: (state.aiResult.recommendedActions || []).slice(),
+        houseOnRecommended: !!state.aiResult.houseOnRecommended,
+        model: state.aiResult.model,
+        demo: !!state.aiResult.demo
+      } : null
     };
   }
 
@@ -1050,7 +1519,7 @@
         <img src="${r.thumb}" alt="검사 썸네일">
         <div class="record-info">
           <strong>${escapeHtml(r.title)}</strong>
-          <span>${escapeHtml(r.dateLabel)} · ${r.source.startsWith('sample') ? '샘플' : '사진'}</span>
+          <span>${escapeHtml(r.dateLabel)} · ${r.source.startsWith('sample') ? '샘플' : '사진'}${r.ai ? ' · 🤖 AI ' + escapeHtml(r.ai.primaryType) + (r.ai.isShadowOrLightingArtifact ? '(그림자 오진 주의)' : ' Lv.' + r.ai.severity) + (r.ai.demo ? ' 예시' : '') : ''}</span>
         </div>
         <span class="record-sev">Lv.${r.level}</span>
         <button class="record-del" type="button" aria-label="기록 삭제" data-del="${r.id}">✕</button>`;
@@ -1393,6 +1862,35 @@
     $$('.hc-copy').forEach((b) => b.addEventListener('click', () => {
       copyText(buildHouseonSms(), '하우스온 문의 문자를 복사했습니다. 문자에 붙여 넣으세요.');
     }));
+
+    // ✨ Gemini AI 정밀 판독
+    $('#btn-ai-run').addEventListener('click', runAiJudgment);
+    $('#btn-ai-demo').addEventListener('click', () => runAiDemo());
+    $('#btn-ai-retry').addEventListener('click', runAiJudgment);
+    $('#btn-ai-key-save').addEventListener('click', saveAiKey);
+    $('#btn-ai-key-clear').addEventListener('click', clearAiKey);
+    $('#btn-ai-key-toggle').addEventListener('click', () => {
+      const inp = $('#ai-key-input'), b = $('#btn-ai-key-toggle');
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      b.textContent = show ? '숨기기' : '보기';
+      b.setAttribute('aria-pressed', show ? 'true' : 'false');
+    });
+    $('#ai-key-input').addEventListener('input', () => {
+      const saved = getStoredAiKey();
+      const st = $('#ai-key-status');
+      const v = $('#ai-key-input').value.trim();
+      if (!st) return;
+      if (v && v !== saved) { st.textContent = '아직 저장되지 않음 (키 저장을 누르거나 정밀 판독을 누르면 저장)'; st.classList.remove('is-saved'); }
+      else refreshAiKeyStatus();
+    });
+    $('#ai-key-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); saveAiKey(); } });
+    $('#ai-demo-scenarios').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-demo]'); if (!b) return;
+      runAiDemo(b.dataset.demo);
+    });
+    const lt = $('#landlord-ai-toggle');
+    if (lt) lt.addEventListener('change', () => { state.aiIncludeInLandlord = lt.checked; updateHouseonCta(); });
   }
 
   /* ═══════════════ 초기화 ═══════════════ */
@@ -1401,7 +1899,8 @@
     bindEvents();
     renderCost();
     renderReportTab();
-    // 서비스워커 (오프라인 캐시 wallpaper-check-v2)
+    refreshAiKeyStatus();
+    // 서비스워커 (오프라인 캐시 wallpaper-check-v3)
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       navigator.serviceWorker.register('sw.js').catch(() => {});
     }
@@ -1417,7 +1916,12 @@
     buildSample, setSymptoms: (s) => { Object.assign(state.symptoms, s); updateFinal(); },
     getFinal: () => state.final,
     buildLandlordMessage, buildHouseonSms, updateHouseonCta, copyText, todayDot,
-    records: () => state.records
+    records: () => state.records,
+    GEMINI_MODELS, AI_TYPES, AI_DEMO_CASES,
+    getAiKey, saveAiKey, clearAiKey, aiImagePayload, buildAiPrompt, parseAiJson, normalizeAiResult,
+    runAiJudgment, runAiDemo, getAiResult: () => state.aiResult, getAiError: () => state.aiError,
+    setAiIncludeInLandlord: (v) => { state.aiIncludeInLandlord = !!v; updateLandlordAiToggle(); updateHouseonCta(); },
+    updateLandlordAiToggle, updateReportSummary
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
