@@ -2,7 +2,7 @@
    /apps/ 안의 요청만 가로채 네트워크 우선으로 처리합니다.
    성공한 응답은 캐시에 저장해 오프라인일 때 마지막으로 받은 허브 화면·아이콘을 보여 줍니다.
    다른 출처(광고 등)와 /apps/ 밖 경로는 가로채지 않습니다. */
-const CACHE = 'apps-hub-v24';
+const CACHE = 'apps-hub-v25';
 const CACHE_PREFIX = 'apps-hub-';
 const PRECACHE = [
   './',
