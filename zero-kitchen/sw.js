@@ -1,5 +1,9 @@
-/* 제로키친 오프라인 캐시 서비스워커 */
-const CACHE = 'zero-kitchen-v1';
+/* 제로키친 오프라인 캐시 서비스워커 — zero-kitchen-v2
+   같은 출처(GET)만 네트워크 우선으로 받아 캐시에 저장하고, 오프라인이면 캐시로 응답합니다.
+   내비게이션 실패 시에는 요청한 페이지(intro.html 또는 index.html) 폴백을 고릅니다.
+   외부 출처(Google Gemini API 등)는 가로채지 않습니다. */
+const CACHE = 'zero-kitchen-v2';
+const CACHE_PREFIX = 'zero-kitchen-';
 const ASSETS = [
   './',
   './index.html',
@@ -14,34 +18,53 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE)
+      .then((cache) => cache.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' }))))
+      .then(() => self.skipWaiting())
+      .catch(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.indexOf(CACHE_PREFIX) === 0 && k !== CACHE).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
 
+function pageFallbackKey(url) {
+  if (/\/intro\.html$/i.test(url.pathname)) return './intro.html';
+  return './index.html';
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
-  const url = new URL(req.url);
+  let url;
+  try { url = new URL(req.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return;
+  const scopePath = new URL('./', self.location.href).pathname;
+  if (url.pathname.indexOf(scopePath) !== 0) return;
 
+  const isNav = req.mode === 'navigate';
   event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((res) => {
-        if (res && res.ok) {
+    fetch(req, isNav ? { cache: 'no-cache' } : undefined)
+      .then((res) => {
+        if (res && res.status === 200) {
           const copy = res.clone();
-          caches.open(CACHE).then((cache) => cache.put(req, copy));
+          caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
         }
         return res;
-      }).catch(() => caches.match('./index.html'));
-    })
+      })
+      .catch(() =>
+        caches.match(req, { ignoreSearch: true }).then((hit) => {
+          if (hit) return hit;
+          if (isNav) {
+            return caches.match(pageFallbackKey(url), { ignoreSearch: true }).then((fb) => fb || caches.match('./index.html'));
+          }
+          return caches.match('./index.html');
+        }).then((r) => r || Response.error())
+      )
   );
 });

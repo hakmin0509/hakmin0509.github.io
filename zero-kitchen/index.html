@@ -49,6 +49,17 @@
           <div class="hero-sub">목표 <b id="summary-target-pct">35%</b> 줄이면 1년 <b id="summary-target-annual">₩0</b> 절약</div>
         </div>
 
+        <div class="auto-bar" role="group" aria-label="자동 기록">
+          <button type="button" class="auto-btn cam" id="btn-camera">
+            <span class="auto-ico" aria-hidden="true">📷</span>
+            <span class="auto-txt"><b>사진으로 자동 기록</b><small>찍으면 AI가 남은 음식 인식</small></span>
+          </button>
+          <button type="button" class="auto-btn voice" id="btn-voice">
+            <span class="auto-ico" aria-hidden="true">🎙️</span>
+            <span class="auto-txt"><b>말로 자동 기록</b><small>“제육볶음 2인분 과다” 한마디</small></span>
+          </button>
+        </div>
+
         <div class="field-row">
           <span class="field-label">업종</span>
           <div class="chips" id="preset-chips" role="group" aria-label="업종 선택"></div>
@@ -85,6 +96,24 @@
   <!-- ② 분석·리포트 -->
   <section id="tab-report" class="tab-panel" aria-label="분석·리포트">
     <div class="stack">
+      <div class="card month-card" id="monthly-report">
+        <div class="card-head">
+          <h2>한 달 절약 리포트</h2>
+          <span class="sub" id="month-rep-period">이번 달</span>
+        </div>
+        <div class="month-kpis">
+          <div class="month-kpi"><span>이번 달 버린 원가</span><b id="month-rep-total">₩0</b><i id="month-rep-count">기록 0건</i></div>
+          <div class="month-kpi"><span>가장 많이 버린 메뉴</span><b id="month-rep-top">—</b><i id="month-rep-top-cost">—</i></div>
+          <div class="month-kpi"><span>요일 패턴 (14일 평균)</span><b id="month-rep-weekday">—</b><i id="month-rep-weekday-note">—</i></div>
+          <div class="month-kpi"><span>목표 줄이면</span><b id="month-rep-save">₩0 / 월</b><i id="month-rep-save-note">—</i></div>
+        </div>
+        <p class="bench-note" id="month-rep-summary"></p>
+        <div class="export-row" style="margin-top:10px">
+          <button type="button" class="btn-soft primary" id="btn-month-txt">한 달 리포트 저장 (.txt)</button>
+          <button type="button" class="btn-soft" id="btn-month-print">인쇄·PDF 미리보기</button>
+        </div>
+      </div>
+
       <div class="report-top">
         <div class="stat-row">
           <div class="stat-card">
@@ -208,6 +237,20 @@
 
       <div class="card">
         <div class="card-head">
+          <h2>카메라 AI (선택)</h2>
+          <span class="sub" id="settings-key-status">키 없음 — 선택 사항</span>
+        </div>
+        <p class="bench-note" style="margin-top:0;border-top:0;padding-top:0">
+          사진 한 장으로 남은 음식을 인식해 폐기 기록 초안을 만듭니다. <b>무료 Gemini API 키</b>를 넣어야 동작하고,
+          키는 이 브라우저에만 저장됩니다. 키가 없어도 <b>예시 사진(데모)</b>과 <b>🎙️ 말로 자동 기록</b>은 무료로 바로 쓸 수 있습니다.
+        </p>
+        <div class="form-actions">
+          <button type="button" class="btn-soft primary" id="btn-settings-key">🔑 Gemini API 키 설정</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
           <h2>내 데이터</h2>
           <span class="sub" id="data-status">예시 데이터</span>
         </div>
@@ -218,8 +261,38 @@
         <p class="bench-note" style="margin-top:12px">
           기록은 이 브라우저(localStorage)에만 저장됩니다. 서버로 보내지 않고, 앱을 지우면 함께 사라지니
           중요한 기록은 분석 탭의 <b>JSON 백업</b>을 받아 두세요. 예시 데이터는 직접 기록을 처음 남기는 순간
-          자동으로 지워지고 실측 기록으로 바뀝니다.
+          자동으로 지워지고 실측 기록으로 바뀝니다.<br>
+          저장 계층은 <code>ZeroKitchenStore</code> 어댑터로 분리해 두어, 나중에 Supabase·Firebase 같은
+          <b>클라우드 동기화</b>를 붙일 수 있게 해 두었습니다. <b>지금은 서버 없이 이 브라우저 저장소만</b> 씁니다(0원).
         </p>
+      </div>
+
+      <div class="card span-2" id="reminder-card">
+        <div class="card-head"><h2>알림 · 리마인더 (0원)</h2><span class="sub" id="notify-perm-status">알림 권한: 확인 중…</span></div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="remind-close">마감 기록 알림 시각</label>
+            <input type="time" id="remind-close" value="22:00">
+            <span class="hint">마감 후 버린 재료를 기록하도록 알려 줍니다.</span>
+          </div>
+          <div class="field">
+            <label for="remind-morning">아침 발주 확인 알림 시각</label>
+            <input type="time" id="remind-morning" value="08:00">
+            <span class="hint">내일 발주 추천을 확인하도록 알려 줍니다.</span>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-soft primary" id="btn-remind-save">알림 시각 저장</button>
+          <button type="button" class="btn-soft" id="btn-notify-perm">🔔 브라우저 알림 권한 요청</button>
+          <button type="button" class="btn-soft" id="btn-ics">📅 .ics 캘린더 반복 알림 받기</button>
+          <button type="button" class="btn-soft" id="btn-remind-test">지금 알림 미리보기</button>
+        </div>
+        <div class="note-box" style="margin-top:12px">
+          <b>솔직한 안내:</b> 브라우저 알림(Notification)은 <b>제로키친 탭·설치 앱이 열려 있을 때만</b> 울립니다.
+          앱을 닫아도 확실히 울리는 <b>진짜 백그라운드 푸시는 서버를 붙일 때</b> 지원합니다(현재 서버 없음·0원).
+          반면 <b>.ics 파일</b>은 휴대폰 캘린더에 넣으면 [마감 기록]·[아침 발주 확인]이 매일 반복되는 캘린더 알림으로 울려서,
+          지금도 0원으로 확실하게 챙길 수 있습니다.
+        </div>
       </div>
 
       <div class="card span-2">
@@ -244,8 +317,10 @@
       <div class="card span-2">
         <div class="card-head"><h2>정직하게 말씀드립니다</h2></div>
         <div class="note-box">
-          제로키친은 <b>사진 AI 인식이나 저울 연동이 없는</b> 수동 기록 도구입니다. 대표 메뉴를 크게 눌러 10초 안에 기록하고,
-          그 기록으로 버린 돈과 내일 발주량을 계산합니다. 처음 보이는 숫자는 <b>예시 데이터</b>이며, 실제 첫 기록을 남기면
+          제로키친의 <b>🎙️ 말로 자동 기록</b>은 브라우저 내장 음성 인식(Web Speech API)으로 <b>무료·키 없이</b> 동작하고,
+          <b>📷 사진으로 자동 기록</b>은 직접 넣은 <b>무료 Gemini API 키</b>로 사진 속 남은 음식을 인식합니다.
+          <b>저울 연동(Bluetooth)·POS 연동은 아직 없어서</b>, 사진 AI는 정확한 그램(g)이 아니라 인분·개 단위의 <b>대략적인 양</b>을 추정합니다.
+          인식 결과는 항상 확인·수정한 뒤에만 기록됩니다. 처음 보이는 숫자는 <b>예시 데이터</b>이며, 실제 첫 기록을 남기면
           바로 내 가게 데이터로 교체됩니다. 참고 수치(식당 평균 26% 감축, 투자 1달러에 7달러 회수 등)는 아래 출처의
           해외 연구·보고서 결과라서 동네 가게에 그대로 보장되는 값은 아닙니다.
         </div>
@@ -375,6 +450,113 @@
     <div class="modal-actions">
       <button type="button" class="btn-soft" data-close-modal>취소</button>
       <button type="button" class="btn-soft primary" id="btn-confirm-ok">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 카메라 AI 모달 -->
+<div class="modal-backdrop" id="modal-camera" role="dialog" aria-modal="true" aria-labelledby="camera-title">
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <h3 id="camera-title">📷 사진으로 자동 기록</h3>
+      <button type="button" class="modal-close" data-close-modal aria-label="닫기">✕</button>
+    </div>
+    <div class="cam-preview" id="cam-preview"></div>
+    <div class="cam-btns">
+      <label class="btn-soft primary cam-file-btn" for="cam-capture">📷 카메라로 찍기</label>
+      <input type="file" id="cam-capture" accept="image/*" capture="environment" hidden>
+      <label class="btn-soft cam-file-btn" for="cam-gallery">🖼️ 사진 선택</label>
+      <input type="file" id="cam-gallery" accept="image/*" hidden>
+    </div>
+    <div class="key-line">
+      <span id="cam-key-status">🔑 저장된 Gemini 키 없음</span>
+      <button type="button" class="btn-link" id="btn-open-key">⚙️ API 키 설정</button>
+    </div>
+    <div class="cam-actions">
+      <button type="button" class="btn-soft primary" id="btn-cam-analyze" disabled>🤖 AI로 인식하기</button>
+      <button type="button" class="btn-soft" id="btn-cam-demo">🧪 예시 사진으로 인식 체험</button>
+    </div>
+    <div class="ai-status" id="cam-status" hidden></div>
+    <div class="cross-box">
+      <div class="cross-head">🎙️ 말로 교차 확인 <span>선택 — 사진 인식과 나란히 비교해요</span></div>
+      <div class="voice-input-row">
+        <input type="text" id="cam-voice-text" maxlength="120" autocomplete="off" placeholder="예: 제육볶음 2인분 조리과다">
+        <button type="button" class="btn-soft" id="btn-cam-voice-parse">비교</button>
+        <button type="button" class="btn-soft mic-mini" id="btn-cam-voice-mic" aria-label="말하기" aria-pressed="false">🎙️</button>
+      </div>
+      <div class="ai-status" id="cam-voice-status" hidden></div>
+      <div class="chips example-chips" id="cam-voice-examples" role="group" aria-label="교차 확인 예시 문장"></div>
+    </div>
+    <div class="review-box" id="cam-review" hidden></div>
+    <div class="modal-actions" id="cam-confirm-bar" hidden>
+      <button type="button" class="btn-soft" data-close-modal>취소</button>
+      <button type="button" class="btn-soft primary" id="btn-cam-add">✅ 전체 맞음 · 한 번에 저장</button>
+    </div>
+    <p class="mini-note">
+      ※ 저울이 없어 사진 AI는 정확한 그램(g)이 아니라 인분·개 단위의 <b>대략적인 양</b>을 추정합니다. 결과는 반드시 확인·수정 후 기록하세요.
+      사진은 [🤖 AI로 인식하기]를 누를 때만 Google Gemini API로 전송되며 저장되지 않습니다.
+      키가 없으면 [🧪 예시 사진으로 인식 체험]으로 흐름을 미리 볼 수 있습니다(데모, 실제 AI 아님).
+    </p>
+  </div>
+</div>
+
+<!-- 음성 자동 기록 모달 -->
+<div class="modal-backdrop" id="modal-voice" role="dialog" aria-modal="true" aria-labelledby="voice-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="voice-title">🎙️ 말로 자동 기록</h3>
+      <button type="button" class="modal-close" data-close-modal aria-label="닫기">✕</button>
+    </div>
+    <button type="button" id="btn-voice-mic" class="mic-btn" aria-pressed="false">🎙️ 말하기 시작</button>
+    <div class="voice-live" id="voice-live" aria-live="polite">버튼을 누르고 “제육볶음 2인분 조리과다”처럼 말해 보세요.</div>
+    <div class="voice-cross-link"><button type="button" class="btn-link" id="btn-voice-to-camera">📷 사진도 함께 찍어 교차 확인하기 →</button></div>
+    <div class="ai-status" id="voice-status" hidden></div>
+    <div class="voice-typed">
+      <label for="voice-text">직접 말하거나 입력해서 테스트</label>
+      <div class="voice-input-row">
+        <input type="text" id="voice-text" maxlength="120" autocomplete="off" placeholder="예: 제육볶음 2인분 조리과다, 공기밥 하나 고객잔반">
+        <button type="button" class="btn-soft primary" id="btn-voice-parse">분석</button>
+      </div>
+    </div>
+    <div class="chips example-chips" id="voice-examples" role="group" aria-label="예시 문장"></div>
+    <div class="review-box" id="voice-review" hidden></div>
+    <div class="modal-actions" id="voice-confirm-bar" hidden>
+      <button type="button" class="btn-soft" data-close-modal>취소</button>
+      <button type="button" class="btn-soft primary" id="btn-voice-add">기록 추가</button>
+    </div>
+    <p class="mini-note">
+      ※ 음성 인식은 브라우저 내장 기능(Web Speech API)을 쓰며 <b>무료·키 없음</b>입니다. 마이크가 안 되는 환경에서는
+      위 입력칸에 직접 써도 똑같이 자동 분석됩니다. 한국어 Chrome·Android에서 가장 잘 동작합니다.
+    </p>
+  </div>
+</div>
+
+<!-- Gemini API 키 모달 -->
+<div class="modal-backdrop" id="modal-key" role="dialog" aria-modal="true" aria-labelledby="key-title">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="key-title">🔑 Gemini API 키 설정 (카메라 AI)</h3>
+      <button type="button" class="modal-close" data-close-key aria-label="닫기">✕</button>
+    </div>
+    <p class="key-status off" id="key-status">저장된 키 없음</p>
+    <div class="field full">
+      <label for="gemini-key-input">Gemini API 키</label>
+      <input type="password" id="gemini-key-input" autocomplete="off" spellcheck="false" placeholder="AIza… (무료 Gemini API 키)">
+    </div>
+    <div class="form-actions">
+      <button type="button" class="btn-soft primary" id="btn-key-save">키 저장</button>
+      <button type="button" class="btn-soft" id="btn-key-clear">키 지우기</button>
+    </div>
+    <div class="note-box" style="margin-top:12px">
+      <b>무료로 받는 법:</b> <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio ↗</a>에서
+      로그인 후 <b>Create API key</b>를 누르면 카드 등록 없이 무료 키를 받을 수 있습니다. 무료 할당량 안에서는 요금이 나오지 않습니다.<br><br>
+      <b>키 보관:</b> 키는 <b>이 브라우저의 localStorage에만</b> 저장되고, 제로키친 서버(없음)나 <b>JSON 백업 파일에는 들어가지 않습니다</b>.
+      사진을 인식할 때만 사진과 함께 Google Gemini API로 전송됩니다.<br>
+      <b>사용 모델:</b> <code>gemini-3.5-flash-lite</code> → <code>gemini-3.5-flash</code> → <code>gemini-2.5-flash</code> → <code>gemini-2.0-flash</code> 순서로,
+      앞 모델이 404·429·503을 내면 다음 모델로 자동 재시도합니다.
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-soft" data-close-key>닫기</button>
     </div>
   </div>
 </div>

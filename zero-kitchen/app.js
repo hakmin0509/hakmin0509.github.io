@@ -446,6 +446,8 @@
       monthCount: monthLogs.length,
       annual: Math.round(monthTotal) * 12,
       top3,
+      topItem: top3[0] || null,
+      topReason: reasons[0] || null,
       reasons,
       weekdays,
       monthlyFoodCost,
@@ -528,6 +530,52 @@
   // ─────────────────────────────────────────────
   // 상태
   // ─────────────────────────────────────────────
+  // ─────────────────────────────────────────────
+  // 저장 어댑터 (ZeroKitchenStore)
+  // 지금은 localStorage 한 곳에만 저장합니다. 나중에 서버(Supabase·Firebase 등)를
+  // 붙일 때는 attachCloud({ push, pull })로 동기화 어댑터를 끼우면 됩니다.
+  // ─────────────────────────────────────────────
+  function normalizeReminders(r) {
+    const out = { closeTime: '22:00', morningTime: '08:00', notify: false };
+    if (r && typeof r === 'object') {
+      if (/^\d{2}:\d{2}$/.test(String(r.closeTime || ''))) out.closeTime = String(r.closeTime);
+      if (/^\d{2}:\d{2}$/.test(String(r.morningTime || ''))) out.morningTime = String(r.morningTime);
+      out.notify = !!r.notify;
+    }
+    return out;
+  }
+
+  const ZeroKitchenStore = {
+    driver: 'localStorage',
+    key: STORAGE_KEY,
+    cloud: null,
+    available() {
+      try { const k = '__zk_probe__'; localStorage.setItem(k, '1'); localStorage.removeItem(k); return true; } catch (e) { return false; }
+    },
+    load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    },
+    save(stateObj) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stateObj)); return true; }
+      catch (e) { return false; }
+    },
+    remove() { try { localStorage.removeItem(STORAGE_KEY); return true; } catch (e) { return false; } },
+    cloudReady() { return !!(this.cloud && typeof this.cloud.push === 'function'); },
+    attachCloud(adapter) { this.cloud = adapter || null; return this.cloudReady(); },
+    /* 미래의 클라우드 동기화 자리 — 아직 연결되지 않았으면 정직하게 그렇다고 답합니다. */
+    pushCloud(payload) {
+      if (!this.cloudReady()) return Promise.resolve({ ok: false, reason: 'cloud-not-configured', message: '클라우드 동기화는 아직 연결되지 않았습니다. 지금은 이 브라우저에만 저장됩니다.' });
+      return Promise.resolve(this.cloud.push(payload));
+    },
+    pullCloud() {
+      if (!this.cloudReady()) return Promise.resolve({ ok: false, reason: 'cloud-not-configured' });
+      return Promise.resolve(this.cloud.pull());
+    }
+  };
+
   function freshState(presetKey, now) {
     const key = PRESETS[presetKey] ? presetKey : 'baekban';
     const items = clone(PRESETS[key].items);
@@ -538,15 +586,14 @@
       logs: generateDemoLogs(items, key, now || new Date()),
       isDemo: true,
       savingsTarget: 0.35,
+      reminders: normalizeReminders(null),
       createdAt: Date.now()
     };
   }
 
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return null;
-      const s = JSON.parse(raw);
+      const s = ZeroKitchenStore.load();
       if (!s || typeof s !== 'object' || !Array.isArray(s.items) || !Array.isArray(s.logs)) return null;
       if (!s.shop || typeof s.shop !== 'object') return null;
       if (typeof s.shop.costRatio !== 'number') s.shop.costRatio = 0.4;
@@ -554,6 +601,7 @@
       if (typeof s.shop.preset !== 'string' || !PRESETS[s.shop.preset]) s.shop.preset = 'baekban';
       if (typeof s.savingsTarget !== 'number') s.savingsTarget = 0.35;
       if (typeof s.isDemo !== 'boolean') s.isDemo = false;
+      s.reminders = normalizeReminders(s.reminders);
       return s;
     } catch (e) {
       return null;
@@ -569,11 +617,8 @@
   let prepEditId = null;
 
   function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {
-      showToast('저장 공간이 부족해 기록을 저장하지 못했습니다.');
-    }
+    const ok = ZeroKitchenStore.save(state);
+    if (!ok) showToast('저장 공간이 부족해 기록을 저장하지 못했습니다.');
   }
   function pushUndo() { undoSave = clone(state); }
 
@@ -738,6 +783,8 @@
       '위노우(Winnow) 공개 자료는 스마트 저울을 쓴 주방이 식재료 구매비의 <b>3~8%</b>를 아꼈다고 보고합니다. ' +
       '추정 월 식재료비 ' + won(food) + ' 기준 3~8% = ' + won(bLow) + '~' + won(bHigh) + '. ' +
       '지금 목표 ' + Math.round(target * 100) + '% 감축은 월 폐기액 기준 <b>' + won(simMonth) + '</b>(식재료비의 ' + pctOfFood + '%)입니다.';
+
+    renderMonthReport(rep);
   }
 
   // ─────────────────────────────────────────────
@@ -839,6 +886,12 @@
     if (mfc) mfc.value = state.shop.monthlyFoodCost > 0 ? String(state.shop.monthlyFoodCost) : '';
     const st = $('#data-status');
     if (st) st.textContent = state.isDemo ? '예시 데이터' : ('실측 기록 ' + state.logs.length + '건');
+    const rem = normalizeReminders(state.reminders);
+    const rc = $('#remind-close');
+    if (rc) rc.value = rem.closeTime;
+    const rm = $('#remind-morning');
+    if (rm) rm.value = rem.morningTime;
+    refreshNotifyUI();
   }
 
   function renderAll(now) {
@@ -1177,6 +1230,7 @@
           })),
           isDemo: false,
           savingsTarget: [0.2, 0.35, 0.5].indexOf(Number(s.savingsTarget)) >= 0 ? Number(s.savingsTarget) : 0.35,
+          reminders: normalizeReminders(s.reminders),
           createdAt: Date.now()
         };
         if (!state.items.length) state.items = base.items;
@@ -1229,6 +1283,1383 @@
   }
 
   // ─────────────────────────────────────────────
+  // 공통 상태줄 · 묶음 기록 추가
+  // ─────────────────────────────────────────────
+  function setStatusLine(id, kind, text) {
+    const el = $('#' + id);
+    if (!el) return;
+    if (!text) { el.hidden = true; el.textContent = ''; el.className = 'ai-status'; return; }
+    el.hidden = false;
+    el.className = 'ai-status' + (kind ? ' ' + kind : '');
+    el.textContent = text;
+  }
+  function camSetStatus(kind, text) { setStatusLine('cam-status', kind, text); }
+  function voiceSetStatus(kind, text) { setStatusLine('voice-status', kind, text); }
+
+  function addLogsBatch(entries, label) {
+    const valid = [];
+    (entries || []).forEach((en) => {
+      const it = state.items.find((i) => i.id === en.itemId);
+      const q = Number(en.qty);
+      if (!it || !(q > 0)) return;
+      const reason = REASONS.indexOf(en.reason) >= 0 ? en.reason : selectedReason;
+      valid.push({ it: it, qty: roundQty(q), reason: reason });
+    });
+    if (!valid.length) { showToast('기록할 항목이 없습니다. 메뉴를 고르고 수량을 0보다 크게 입력하세요.'); return 0; }
+    pushUndo();
+    let clearedDemo = false;
+    if (state.isDemo) { state.logs = []; state.isDemo = false; clearedDemo = true; }
+    const now = Date.now();
+    valid.forEach((v, i) => {
+      state.logs.push({
+        id: uid(),
+        ts: now + i,
+        itemId: v.it.id,
+        name: v.it.name,
+        qty: v.qty,
+        unit: v.it.unit,
+        cost: Math.max(0, Math.round(v.qty * v.it.unitCost)),
+        reason: v.reason
+      });
+    });
+    saveState();
+    renderAll();
+    showToast(valid.length + '건 기록' + (label ? ' (' + label + ')' : '') + (clearedDemo ? ' · 예시 데이터 지움' : ''), { undo: true });
+    return valid.length;
+  }
+
+  // ─────────────────────────────────────────────
+  // 자동 기록 ① 카메라 AI (Gemini Vision, 선택 키)
+  // ─────────────────────────────────────────────
+  const GEMINI_KEY_LS = 'zerokitchen_gemini_key';
+  const AI_MODELS = [
+    { id: 'gemini-3.5-flash-lite', label: 'GEMINI 3.5 FLASH-LITE' },
+    { id: 'gemini-3.5-flash', label: 'GEMINI 3.5 FLASH' },
+    { id: 'gemini-2.5-flash', label: 'GEMINI 2.5 FLASH' },
+    { id: 'gemini-2.0-flash', label: 'GEMINI 2.0 FLASH' }
+  ];
+  const AI_SCHEMA = {
+    type: 'OBJECT',
+    properties: {
+      items: {
+        type: 'ARRAY',
+        items: {
+          type: 'OBJECT',
+          properties: {
+            name: { type: 'STRING' },
+            menu_match: { type: 'STRING' },
+            qty: { type: 'NUMBER' },
+            confidence: { type: 'INTEGER' },
+            reason: { type: 'STRING', enum: REASONS.slice() },
+            note: { type: 'STRING' }
+          },
+          required: ['name', 'menu_match', 'qty', 'confidence', 'reason', 'note']
+        }
+      },
+      summary: { type: 'STRING' }
+    },
+    required: ['items', 'summary']
+  };
+
+  let camPhotoData = null;   // { mime, b64, dataUrl, name, demo }
+  let camPhotoRows = [];     // 사진 AI가 찾은 행
+  let camVoiceRows = [];     // 교차 확인용 음성·문장 행
+  let camRows = [];          // 화면에 보이는 합친(교차 비교) 확인 행
+  let camBusy = false;
+  let camResultMeta = null;  // { demo, modelLabel, modelId, summary }
+
+  function getGeminiKey() {
+    try { return (localStorage.getItem(GEMINI_KEY_LS) || '').trim(); } catch (e) { return ''; }
+  }
+  function setGeminiKey(raw) {
+    const k = String(raw || '').trim();
+    if (!k) { showToast('Gemini API 키를 입력해 주세요.'); return false; }
+    if (k.length < 20) { showToast('Gemini API 키가 너무 짧습니다. Google AI Studio에서 받은 키를 붙여넣어 주세요.'); return false; }
+    try { localStorage.setItem(GEMINI_KEY_LS, k); } catch (e) { showToast('브라우저 저장 공간이 부족해 키를 저장하지 못했습니다.'); return false; }
+    refreshKeyUI();
+    showToast('Gemini API 키를 이 브라우저에만 저장했습니다.');
+    return true;
+  }
+  function clearGeminiKey() {
+    try { localStorage.removeItem(GEMINI_KEY_LS); } catch (e) {}
+    refreshKeyUI();
+    showToast('저장된 Gemini API 키를 지웠습니다.');
+  }
+
+  function refreshKeyUI() {
+    const has = !!getGeminiKey();
+    const st = $('#key-status');
+    if (st) {
+      st.textContent = has ? '🔑 키 저장됨 — 이 브라우저에만 보관 중 (서버로 보내지 않음)' : '저장된 키 없음';
+      st.classList.toggle('off', !has);
+    }
+    const camSt = $('#cam-key-status');
+    if (camSt) {
+      camSt.textContent = has ? '🔑 Gemini 키 저장됨 (이 브라우저에만)' : '🔑 저장된 Gemini 키 없음 — 키가 없으면 예시(데모)로만 체험할 수 있어요';
+    }
+    const setSt = $('#settings-key-status');
+    if (setSt) setSt.textContent = has ? '키 저장됨 · 이 브라우저에만 보관' : '키 없음 — 선택 사항';
+    const input = $('#gemini-key-input');
+    if (input) {
+      input.value = '';
+      input.placeholder = has ? '저장됨 — 바꾸려면 새 키를 붙여넣으세요' : 'AIza… (무료 Gemini API 키)';
+    }
+    const btnAnalyze = $('#btn-cam-analyze');
+    if (btnAnalyze && !camBusy) btnAnalyze.disabled = !(has && camPhotoData && !camPhotoData.demo);
+  }
+
+  function aiErrorFor(status, data) {
+    const serverMsg = (data && data.error && data.error.message) || '';
+    let e;
+    if (status === 401 || status === 403) {
+      e = new Error('API 키가 올바르지 않거나 이 키로는 Gemini API를 쓸 수 없습니다. [⚙️ API 키 설정]에서 키를 확인해 주세요.');
+    } else if (status === 400) {
+      e = new Error('Gemini 요청이 거절되었습니다(400). ' + String(serverMsg || 'API 키와 모델 설정을 확인해 주세요.').slice(0, 110));
+    } else if (status === 429) {
+      e = new Error('요청 한도를 넘었습니다(무료 할당량 초과). 잠시 후 다시 시도하거나, 키 없이 되는 [🎙️ 말로 자동 기록]을 이용해 주세요.');
+    } else if (status === 503) {
+      e = new Error('Gemini 서버가 일시적으로 혼잡합니다(503). 잠시 후 다시 시도해 주세요.');
+    } else if (status === 404) {
+      e = new Error('사용할 수 있는 Gemini 모델을 찾지 못했습니다(404). 잠시 후 다시 시도해 주세요.');
+    } else {
+      e = new Error('AI 호출 실패 (' + status + '): ' + String(serverMsg || ('HTTP ' + status)).slice(0, 140));
+    }
+    e.status = status;
+    e.serverMsg = serverMsg;
+    e.userFacing = true;
+    return e;
+  }
+
+  /* 이 모델을 더 쓸 수 없거나(404·모델 종료 400) 서버가 바쁘면(429·503) 다음 모델로 넘어간다 */
+  function aiShouldTryNext(status, data) {
+    if (status === 404 || status === 429 || status === 503) return true;
+    if (status === 400) {
+      const m = String((data && data.error && data.error.message) || '').toLowerCase();
+      return /(no longer available|not found|does not exist|not supported|unsupported|deprecated|not available|invalid model)/.test(m);
+    }
+    return false;
+  }
+
+  function extractJson(text) {
+    if (!text) return null;
+    const t = String(text).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+    try { return JSON.parse(t); } catch (e) {}
+    const s = t.indexOf('{'), e = t.lastIndexOf('}');
+    if (s >= 0 && e > s) {
+      try { return JSON.parse(t.slice(s, e + 1)); } catch (e2) {}
+    }
+    return null;
+  }
+
+  function buildCameraPrompt() {
+    const menu = state.items.map((it) => it.name + '(' + it.unit + ')').join(', ');
+    return [
+      '당신은 음식점 주방의 음식물 쓰레기 기록을 돕는 비전 분석 도우미입니다.',
+      '사진에 보이는 음식·식재료 중 버리려는(남은) 것을 찾아 현재 가게 메뉴와 맞춰 주세요.',
+      '현재 가게 메뉴 목록(이름(단위)): ' + menu,
+      '규칙:',
+      '- 사진에서 확실히 보이는 것만 적으세요. 보이지 않으면 items를 빈 배열로 두세요.',
+      '- menu_match에는 위 메뉴 목록 중 가장 비슷한 메뉴 이름을 그대로 쓰고, 해당 메뉴가 없으면 빈 문자열("")로 두세요.',
+      '- name에는 사진 속 음식·식재료 이름을 한국어로 적으세요.',
+      '- qty는 메뉴 단위(인분·개·잔·조각·g) 기준으로 남아 있는 양을 추정하세요(예: 0.5, 1, 1.5, 2, 500). 저울이 없으니 정확한 무게보다 비율·인분 추정치로 적으세요.',
+      '- reason은 조리과다·유통기한·고객잔반·손질로스 중 가장 알맞은 하나만 고르세요.',
+      '- confidence는 0~100 정수로 인식 확신도를 적으세요.',
+      '- note에는 판단 근거를 한국어 20자 이내로 적으세요.',
+      '반드시 아래 키만 가진 JSON 객체 하나만 출력하세요(설명 문장·코드 블록 금지):',
+      '{"items":[{"name":"음식 이름","menu_match":"메뉴 목록 이름 또는 빈 문자열","qty":1,"confidence":80,"reason":"조리과다","note":"짧은 근거"}],"summary":"한 줄 요약"}'
+    ].join('\n');
+  }
+
+  function compressImageFile(file, maxSide, quality) {
+    return new Promise((resolve, reject) => {
+      let url;
+      try { url = URL.createObjectURL(file); } catch (e) { reject(e); return; }
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const w0 = img.naturalWidth || img.width || 800;
+          const h0 = img.naturalHeight || img.height || 600;
+          const scale = Math.min(1, maxSide / Math.max(w0, h0));
+          const w = Math.max(1, Math.round(w0 * scale));
+          const h = Math.max(1, Math.round(h0 * scale));
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = c.toDataURL('image/jpeg', quality || 0.82);
+          try { URL.revokeObjectURL(url); } catch (e2) {}
+          resolve({ mime: 'image/jpeg', b64: dataUrl.split(',')[1], dataUrl: dataUrl, width: w, height: h });
+        } catch (e) {
+          try { URL.revokeObjectURL(url); } catch (e2) {}
+          reject(e);
+        }
+      };
+      img.onerror = () => { try { URL.revokeObjectURL(url); } catch (e2) {} reject(new Error('decode failed')); };
+      img.src = url;
+    });
+  }
+
+  function demoPhotoDataUrl() {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">' +
+      '<rect width="640" height="420" fill="#EEF1EC"/>' +
+      '<rect x="0" y="300" width="640" height="120" fill="#D9DFD7"/>' +
+      '<ellipse cx="320" cy="250" rx="210" ry="70" fill="#FFFFFF" stroke="#C9D2C8" stroke-width="6"/>' +
+      '<ellipse cx="250" cy="232" rx="70" ry="34" fill="#C2410C" opacity="0.85"/>' +
+      '<ellipse cx="362" cy="224" rx="60" ry="30" fill="#14532D" opacity="0.8"/>' +
+      '<ellipse cx="315" cy="264" rx="46" ry="20" fill="#D97706" opacity="0.8"/>' +
+      '<text x="320" y="64" text-anchor="middle" font-family="sans-serif" font-size="30" font-weight="700" fill="#14532D">예시 사진 (데모 · 실제 AI 아님)</text>' +
+      '<text x="320" y="100" text-anchor="middle" font-family="sans-serif" font-size="19" fill="#6A756D">손으로 그린 예시 그림입니다</text>' +
+      '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  function renderCamPreview() {
+    const el = $('#cam-preview');
+    if (!el) return;
+    if (!camPhotoData) {
+      el.innerHTML = '<span class="cam-ph">📷 사진을 찍거나 골라 주세요<br><small>찍은 사진은 최대 1024px JPEG로 줄여 인식에만 씁니다</small></span>';
+      return;
+    }
+    el.innerHTML = '<img alt="선택한 사진 미리보기" src="' + esc(camPhotoData.dataUrl) + '"><span class="cam-tag">' + esc(camPhotoData.demo ? '예시 사진(데모)' : (camPhotoData.name || '사진')) + '</span>';
+  }
+
+  function handleCameraFile(file) {
+    if (!file) return;
+    if (!/^image\//.test(file.type || '') && !/\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(file.name || '')) {
+      camSetStatus('err', '이미지 파일만 올릴 수 있습니다.');
+      return;
+    }
+    camSetStatus('busy', '사진을 준비하는 중…');
+    compressImageFile(file, 1024, 0.82).then((r) => {
+      camPhotoData = { mime: r.mime, b64: r.b64, dataUrl: r.dataUrl, name: file.name || '사진', demo: false };
+      camRows = [];
+      camResultMeta = null;
+      renderCamPreview();
+      renderReview('cam-review', camRows, 'camera');
+      updateCamConfirm();
+      camSetStatus('', '');
+      refreshKeyUI();
+      if (!getGeminiKey()) {
+        camSetStatus('warn', '사진을 준비했습니다. AI로 인식하려면 무료 Gemini API 키가 필요합니다. [⚙️ API 키 설정]에서 키를 넣거나 [🧪 예시 사진으로 인식 체험]으로 흐름을 볼 수 있어요.');
+      } else {
+        camSetStatus('ok', '사진 준비 완료 (' + r.width + '×' + r.height + 'px JPEG로 축소). [🤖 AI로 인식하기]를 누르세요.');
+      }
+    }).catch(() => {
+      camSetStatus('err', '사진을 읽지 못했습니다. 다른 이미지 파일로 시도해 주세요.');
+    });
+  }
+
+  function matchMenuItem(name) {
+    const compact = (s) => String(s || '').replace(/[\s·・()（）]/g, '').toLowerCase();
+    const cn = compact(name);
+    if (!cn) return null;
+    let hit = state.items.find((it) => compact(it.name) === cn);
+    if (hit) return hit;
+    hit = state.items.find((it) => {
+      const c = compact(it.name);
+      return c && (c.indexOf(cn) >= 0 || cn.indexOf(c) >= 0);
+    });
+    if (hit) return hit;
+    if (cn.length >= 2) {
+      hit = state.items.find((it) => compact(it.name).indexOf(cn.slice(0, 2)) === 0);
+      if (hit) return hit;
+    }
+    return null;
+  }
+
+  function sanitizeCameraQty(rawQty, unit) {
+    let q = Number(rawQty);
+    if (!isFinite(q) || q <= 0) q = unit === 'g' ? 250 : 1;
+    q = clamp(q, 0.01, 9999);
+    return roundQty(q);
+  }
+
+  function applyCameraResult(json, model, isDemo) {
+    camBusy = false;
+    const demoBtn = $('#btn-cam-demo');
+    if (demoBtn) demoBtn.disabled = false;
+    const list = (json && Array.isArray(json.items) ? json.items : []).slice(0, 12);
+    const rows = [];
+    list.forEach((r) => {
+      const spoken = String((r && r.name) || '').trim().slice(0, 24);
+      const mm = String((r && r.menu_match) || '').trim();
+      const it = matchMenuItem(mm) || matchMenuItem(spoken);
+      const reason = REASONS.indexOf(String(r && r.reason)) >= 0 ? String(r.reason) : '조리과다';
+      const conf = clamp(Math.round(Number(r && r.confidence) || 0), 0, 100);
+      const note = String((r && r.note) || '').trim().slice(0, 60);
+      rows.push({
+        rid: uid(),
+        checked: true,
+        itemId: it ? it.id : '',
+        spokenName: spoken || (it ? it.name : '알 수 없음'),
+        qty: sanitizeCameraQty(r && r.qty, it ? it.unit : '인분'),
+        reason: reason,
+        confidence: conf,
+        note: note
+      });
+    });
+    camPhotoRows = rows;
+    camResultMeta = { demo: !!isDemo, modelLabel: model.label, modelId: model.id, summary: String((json && json.summary) || '').slice(0, 140) };
+    if (!rows.length) {
+      camSetStatus('warn', '🤖 ' + model.label + '가 사진에서 버릴 음식을 찾지 못했습니다. 다른 각도에서 다시 찍어 보거나 [🎙️ 말로 자동 기록]을 이용해 주세요.');
+      rebuildCamRows();
+      refreshKeyUI();
+      return;
+    }
+    camSetStatus('ok', '🤖 ' + model.label + ' 인식 결과 ' + rows.length + '건 · ' + (camVoiceRows.length ? '아래 음성과 교차 비교했습니다. ' : '아래에서 메뉴·수량·사유를 고친 뒤 ') + '한 번에 저장하세요.');
+    rebuildCamRows();
+    refreshKeyUI();
+  }
+
+  function runCameraDemo() {
+    if (camBusy) return;
+    camPhotoData = { mime: 'image/svg+xml', b64: '', dataUrl: demoPhotoDataUrl(), name: '예시 사진(데모)', demo: true };
+    renderCamPreview();
+    const its = state.items;
+    const rows = [];
+    const defQty = (u) => (u === 'g' ? 250 : 1);
+    if (its[0]) {
+      rows.push({ rid: uid(), checked: true, itemId: its[0].id, spokenName: its[0].name, qty: defQty(its[0].unit), reason: '조리과다', confidence: 86, note: '접시에 절반가량 남은 모습(예시)' });
+    }
+    const pick = its[Math.min(4, its.length - 1)];
+    if (pick && (!its[0] || pick.id !== its[0].id)) {
+      rows.push({ rid: uid(), checked: true, itemId: pick.id, spokenName: pick.name, qty: pick.unit === 'g' ? 150 : 0.5, reason: '유통기한', confidence: 71, note: '포장 상태로 남아 있음(예시)' });
+    }
+    camPhotoRows = rows;
+    camResultMeta = { demo: true, modelLabel: '데모 시뮬레이션', modelId: '', summary: '예시 사진으로 만든 데모 결과입니다.' };
+    camSetStatus('warn', '🧪 예시 사진으로 인식 체험을 실행했습니다. 아래 결과는 데모(시뮬레이션)이며 실제 AI 인식이 아닙니다.');
+    rebuildCamRows();
+    refreshKeyUI();
+  }
+
+  function runCameraAI() {
+    if (camBusy) return;
+    if (!camPhotoData || camPhotoData.demo) { camSetStatus('err', '먼저 사진을 찍거나 선택해 주세요.'); return; }
+    const key = getGeminiKey();
+    if (!key) {
+      camSetStatus('err', 'Gemini API 키가 필요합니다. [⚙️ API 키 설정]에서 무료 키를 넣어 주세요. 키 없이도 [🧪 예시 사진으로 인식 체험]은 바로 됩니다.');
+      return;
+    }
+    camBusy = true;
+    const btnAnalyze = $('#btn-cam-analyze');
+    const demoBtn = $('#btn-cam-demo');
+    if (btnAnalyze) btnAnalyze.disabled = true;
+    if (demoBtn) demoBtn.disabled = true;
+    camPhotoRows = [];
+    camResultMeta = null;
+    rebuildCamRows();
+
+    const body = {
+      contents: [{ role: 'user', parts: [
+        { text: buildCameraPrompt() },
+        { inline_data: { mime_type: camPhotoData.mime, data: camPhotoData.b64 } }
+      ] }],
+      generationConfig: {
+        temperature: 0.1,
+        responseMimeType: 'application/json',
+        responseSchema: AI_SCHEMA
+      }
+    };
+    const errors = [];
+    let idx = 0;
+    function attempt() {
+      const model = AI_MODELS[idx];
+      camSetStatus('busy', '🤖 ' + model.label + '가 사진 속 음식을 읽는 중… (보통 3~8초)');
+      return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model.id + ':generateContent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify(body)
+      }).then((res) => res.json().catch(() => ({})).then((data) => {
+        if (res.ok) {
+          let text = '';
+          try { text = data.candidates[0].content.parts.map((p) => p.text || '').join(''); } catch (e) { text = ''; }
+          return { text: text, model: model };
+        }
+        const err = aiErrorFor(res.status, data);
+        errors.push(err);
+        if (idx < AI_MODELS.length - 1 && aiShouldTryNext(res.status, data)) { idx += 1; return attempt(); }
+        throw err;
+      }));
+    }
+    attempt().then((r) => {
+      const json = extractJson(r.text);
+      if (!json || !Array.isArray(json.items)) {
+        const e = new Error('AI 응답에서 결과를 읽지 못했습니다. 다시 시도해 주세요.');
+        e.userFacing = true;
+        throw e;
+      }
+      applyCameraResult(json, r.model, false);
+    }).catch((err) => {
+      const keyErr = errors.filter((e) => e.status === 401 || e.status === 403)[0];
+      const quotaErr = errors.filter((e) => e.status === 429)[0];
+      const finalErr = keyErr || quotaErr || err;
+      camBusy = false;
+      if (demoBtn) demoBtn.disabled = false;
+      refreshKeyUI();
+      let msg;
+      if (finalErr && finalErr.userFacing) msg = finalErr.message;
+      else if (navigator.onLine === false) msg = '인터넷에 연결되어 있지 않습니다. 연결 후 다시 시도해 주세요.';
+      else if (finalErr && /fetch|network/i.test(String(finalErr.message || ''))) msg = 'Gemini에 연결하지 못했습니다. 인터넷 연결을 확인해 주세요.';
+      else msg = (finalErr && finalErr.message) ? finalErr.message : 'AI 호출 중 문제가 생겼습니다.';
+      camSetStatus('err', '⚠️ ' + msg);
+    });
+  }
+
+  function resetCameraModal() {
+    camPhotoData = null;
+    camPhotoRows = [];
+    camVoiceRows = [];
+    camRows = [];
+    camResultMeta = null;
+    camBusy = false;
+    const cap = $('#cam-capture'); if (cap) cap.value = '';
+    const gal = $('#cam-gallery'); if (gal) gal.value = '';
+    const cv = $('#cam-voice-text'); if (cv) cv.value = '';
+    setStatusLine('cam-voice-status', '', '');
+    renderCamPreview();
+    renderReview('cam-review', camRows, 'camera');
+    updateCamConfirm();
+    camSetStatus('', '');
+    refreshKeyUI();
+  }
+
+  function openCameraModal() {
+    resetCameraModal();
+    renderVoiceExamples();
+    openModal('modal-camera');
+    refreshKeyUI();
+  }
+
+  // ── 사진 AI + 음성 교차 비교 ─────────────────
+  // 같은 메뉴면 ‘일치’ / 수량·사유가 다르면 ‘사진 X vs 음성 Y’로 표시하고
+  // 기본값은 말로 말한 음성 쪽을 쓴다(저울 없는 사진 추정보다 정확).
+  function mergePhotoVoice(photoRows, voiceRows) {
+    const out = [];
+    const used = {};
+    photoRows.forEach((p) => {
+      if (p.itemId) {
+        const v = voiceRows.find((x) => x.itemId === p.itemId && !used[x.rid]);
+        if (v) {
+          used[v.rid] = true;
+          const sameQty = Math.abs(Number(p.qty) - Number(v.qty)) < 1e-9;
+          const sameReason = p.reason === v.reason;
+          const same = sameQty && sameReason;
+          out.push({
+            rid: uid(),
+            checked: p.checked !== false || v.checked !== false,
+            itemId: p.itemId,
+            spokenName: v.spokenName || p.spokenName,
+            qty: v.qty,
+            reason: v.reason,
+            confidence: p.confidence,
+            note: p.note || '',
+            source: 'both',
+            cross: same ? 'match' : 'diff',
+            photoQty: p.qty,
+            photoReason: p.reason,
+            voiceQty: v.qty,
+            voiceReason: v.reason,
+            chosen: 'voice',
+            unitWarn: v.unitWarn || p.unitWarn || '',
+            photoRid: p.rid,
+            voiceRid: v.rid
+          });
+          return;
+        }
+      }
+      out.push(Object.assign({}, p, { source: 'photo', cross: '', photoRid: p.rid, voiceRid: '' }));
+    });
+    voiceRows.forEach((v) => {
+      if (used[v.rid]) return;
+      out.push(Object.assign({}, v, { source: 'voice', cross: '', photoRid: '', voiceRid: v.rid }));
+    });
+    return out;
+  }
+
+  function rebuildCamRows() {
+    camRows = mergePhotoVoice(camPhotoRows, camVoiceRows);
+    renderReview('cam-review', camRows, 'camera');
+    updateCamConfirm();
+  }
+
+  function parseVoiceCross(text) {
+    const s = String(text || '').trim();
+    if (!s) { setStatusLine('cam-voice-status', 'warn', '문장을 입력하거나 말해 주세요. 예: “제육볶음 2인분 조리과다”'); return false; }
+    const parsed = parseVoice(s, state.items);
+    if (!parsed.length) {
+      setStatusLine('cam-voice-status', 'err', '문장에서 품목을 찾지 못했습니다. “메뉴 이름 + 수량 + 사유”로 말해 보세요.');
+      return false;
+    }
+    camVoiceRows = buildVoiceRows(parsed);
+    rebuildCamRows();
+    const miss = camVoiceRows.filter((r) => !r.itemId).length;
+    const nMatch = camRows.filter((r) => r.cross === 'match').length;
+    const nDiff = camRows.filter((r) => r.cross === 'diff').length;
+    const bits = ['🎙️ 음성 ' + camVoiceRows.length + '건 반영'];
+    if (nMatch) bits.push('일치 ' + nMatch + '건');
+    if (nDiff) bits.push('차이 ' + nDiff + '건(음성 값 기본)');
+    if (miss) bits.push('메뉴 미지정 ' + miss + '건');
+    setStatusLine('cam-voice-status', miss ? 'warn' : 'ok', bits.join(' · '));
+    return true;
+  }
+
+  // ─────────────────────────────────────────────
+  // 자동 기록 ② 음성·문장 파서 (순수 JS, 키 없음)
+  // ─────────────────────────────────────────────
+  const COUNTER_WORDS = ['인분', '그릇', '접시', '공기', '개', '잔', '조각', '팩', '봉지', '봉', '포기', '단', '줄', '컵', '덩이', '알', '모', 'kg', '킬로그램', '킬로', '그램', 'g'];
+  const COUNTER_PAT = COUNTER_WORDS.slice().sort((a, b) => b.length - a.length).join('|');
+  const NATIVE_NUM = { '하나': 1, '한': 1, '둘': 2, '두': 2, '셋': 3, '세': 3, '넷': 4, '네': 4, '다섯': 5, '여섯': 6, '일곱': 7, '여덟': 8, '아홉': 9, '열': 10 };
+  const SINO_NUM = { '일': 1, '이': 2, '삼': 3, '사': 4, '오': 5, '육': 6, '칠': 7, '팔': 8, '구': 9, '십': 10 };
+  const REASON_SYNONYMS = [
+    { reason: '조리과다', words: ['조리과다', '조리 과다', '조리과식', '과다', '과조리', '오버', '너무 많이', '많이 함', '많이함', '많이 만들', '많이만들', '많이 해', '많이해', '초과', '과하게'] },
+    { reason: '유통기한', words: ['유통기한', '유통 기한', '유통', '기한', '상함', '상했', '상해', '상한', '지남', '지났', '만료', '변질', '오래 됨', '오래됨', '오래 둠', '오래둠'] },
+    { reason: '고객잔반', words: ['고객잔반', '고객 잔반', '잔반', '손님', '남음', '남았', '남아', '남긴', '버림', '버렸', '버려', '버린', '먹다 남', '먹다남', '먹고 남', '식은', '그대로'] },
+    { reason: '손질로스', words: ['손질로스', '손질 로스', '손질', '로스', '껍질', '자투리', '뿌리', '꼭지', '다듬', '씨앗', '심지'] }
+  ];
+  const VOICE_EXAMPLES = [
+    '제육볶음 2인분 조리과다',
+    '상추 반 팩 유통기한, 공기밥 하나 고객잔반',
+    '아메리카노 두 잔 손질로스 김치찌개 1.5인분 남음'
+  ];
+  const HALF_PAT = '(\\s*(?:반|절반))?';
+  const VOICE_QTY_RE = new RegExp(
+    '(\\d+(?:\\.\\d+)?)(?:\\s*(' + COUNTER_PAT + '))?' + HALF_PAT +
+    '|(하나|둘|셋|넷|다섯|여섯|일곱|여덟|아홉|열)(?:\\s*(' + COUNTER_PAT + '))?' + HALF_PAT +
+    '|(한|두|세|네)(?:\\s*(' + COUNTER_PAT + '))' + HALF_PAT +
+    '|(일|이|삼|사|오|육|칠|팔|구|십)(?:\\s*(' + COUNTER_PAT + '))' + HALF_PAT +
+    '|(절반|반)(?:\\s*(' + COUNTER_PAT + '))?',
+    'g'
+  );
+
+  function defaultQtyForUnit(unit) { return unit === 'g' ? 250 : 1; }
+
+  function extractQty(text) {
+    const s = String(text || '');
+    const re = new RegExp(VOICE_QTY_RE.source, 'g');
+    let m;
+    while ((m = re.exec(s))) {
+      const start = m.index;
+      const end = m.index + m[0].length;
+      if (end <= start) { re.lastIndex = start + 1; continue; }
+      let value = 0, counter = '', half = false;
+      if (m[1] !== undefined) { value = parseFloat(m[1]); counter = m[2] || ''; half = !!(m[3] && m[3].trim()); }
+      else if (m[4] !== undefined) { value = NATIVE_NUM[m[4]] || 0; counter = m[5] || ''; half = !!(m[6] && m[6].trim()); }
+      else if (m[7] !== undefined) { value = NATIVE_NUM[m[7]] || 0; counter = m[8] || ''; half = !!(m[9] && m[9].trim()); }
+      else if (m[10] !== undefined) { value = SINO_NUM[m[10]] || 0; counter = m[11] || ''; half = !!(m[12] && m[12].trim()); }
+      else { value = 0.5; counter = m[14] || ''; half = false; }
+      const hasCounter = !!counter;
+      const nextCh = end < s.length ? s.charAt(end) : '';
+      if (hasCounter && counter === 'g' && /[A-Za-z]/.test(nextCh)) { re.lastIndex = start + 1; continue; }
+      if (!hasCounter && nextCh && /[A-Za-z가-힣]/.test(nextCh)) {
+        const particleOk = /[이가은는도을를만쯤]/.test(nextCh);
+        if (!particleOk) { re.lastIndex = start + 1; continue; }
+      }
+      const qty = half ? value + 0.5 : value;
+      if (!(qty > 0)) { re.lastIndex = start + 1; continue; }
+      return { qty: roundQty(qty), counter: counter, index: start, length: end - start };
+    }
+    return null;
+  }
+
+  function extractReason(text) {
+    const s = String(text || '');
+    let best = null;
+    REASON_SYNONYMS.forEach((g) => {
+      g.words.forEach((w) => {
+        const idx = s.indexOf(w);
+        if (idx < 0) return;
+        if (!best || idx < best.index || (idx === best.index && w.length > best.length)) {
+          best = { reason: g.reason, index: idx, length: w.length, word: w };
+        }
+      });
+    });
+    return best;
+  }
+
+  function maskRemove(text, spans) {
+    const chars = String(text || '').split('');
+    spans.forEach((sp) => {
+      if (!sp) return;
+      for (let i = sp.index; i < sp.index + sp.length && i < chars.length; i++) chars[i] = ' ';
+    });
+    return chars.join('').replace(/\s+/g, ' ').trim();
+  }
+
+  function stripForCompact(s) { return String(s || '').replace(/[\s·・()（）]/g, '').toLowerCase(); }
+
+  function itemAliases(it) {
+    const out = [];
+    const n = String((it && it.name) || '').trim();
+    if (!n) return out;
+    out.push(n);
+    const noParen = n.replace(/\([^)]*\)/g, '').trim();
+    if (noParen && noParen !== n) out.push(noParen);
+    return out;
+  }
+
+  function findAnchors(items, clause) {
+    const orig = String(clause || '');
+    let compact = '';
+    const map = [];
+    for (let i = 0; i < orig.length; i++) {
+      const ch = orig.charAt(i);
+      if (/[\s·・()（）]/.test(ch)) continue;
+      compact += ch.toLowerCase();
+      map.push(i);
+    }
+    const found = [];
+    items.forEach((it) => {
+      itemAliases(it).forEach((al) => {
+        const ca = stripForCompact(al);
+        if (!ca) return;
+        let from = 0, ci;
+        while ((ci = compact.indexOf(ca, from)) >= 0) {
+          const s = map[ci], e = map[ci + ca.length - 1] + 1;
+          found.push({ item: it, start: s, end: e, len: e - s });
+          from = ci + ca.length;
+        }
+      });
+    });
+    // 토큰 앞부분 일치(예: "제육" → "제육볶음") — 정확 일치로 덮이지 않은 토큰만
+    const tokRe = /[가-힣A-Za-z0-9]+/g;
+    let tm;
+    while ((tm = tokRe.exec(orig))) {
+      const tStart = tm.index, tEnd = tm.index + tm[0].length;
+      const tok = stripForCompact(tm[0]);
+      if (tok.length < 2) continue;
+      if (found.some((f) => f.start < tEnd && f.end > tStart)) continue;
+      const cands = [];
+      items.forEach((it) => {
+        itemAliases(it).forEach((al) => {
+          const ca = stripForCompact(al);
+          if (ca.length > tok.length && ca.indexOf(tok) === 0) cands.push({ item: it, aliasLen: ca.length });
+        });
+      });
+      if (cands.length) {
+        cands.sort((a, b) => a.aliasLen - b.aliasLen);
+        found.push({ item: cands[0].item, start: tStart, end: tEnd, len: tEnd - tStart });
+      }
+    }
+    found.sort((a, b) => (a.start - b.start) || (b.len - a.len));
+    const out = [];
+    found.forEach((f) => {
+      if (out.some((o) => f.start < o.end && f.end > o.start)) return;
+      out.push(f);
+    });
+    out.sort((a, b) => a.start - b.start);
+    return out;
+  }
+
+  function findItemByName(items, name) {
+    const cn = stripForCompact(name);
+    if (!cn) return null;
+    let hit = items.find((it) => stripForCompact(it.name) === cn);
+    if (hit) return hit;
+    if (cn.length >= 2) {
+      hit = items.find((it) => {
+        const c = stripForCompact(it.name);
+        return c.length >= 2 && (c.indexOf(cn) === 0 || cn.indexOf(c) === 0);
+      });
+      if (hit) return hit;
+      hit = items.find((it) => stripForCompact(it.name).indexOf(cn) >= 0);
+    }
+    return hit || null;
+  }
+
+  const VOICE_FILLERS = ['그리고', '및', '등', '좀', '그냥', '오늘', '아침', '점심', '저녁', '마감', '때', '거', '것', '정도', '쯤', '너무', '약간', '조금', '이거', '저거', '그거', '에', '에서', '있어요', '있음', '남았어요', '버렸어요', '했어요', '했음', '해', '도'];
+
+  function makeVoiceRow(it, spoken, q, rs, raw) {
+    const unit = it ? it.unit : '';
+    const qty = q ? q.qty : (it ? defaultQtyForUnit(unit) : 1);
+    return {
+      raw: raw,
+      name: it ? it.name : spoken,
+      spokenName: spoken,
+      itemId: it ? it.id : '',
+      matched: !!it,
+      qty: qty,
+      counter: q ? q.counter : '',
+      unit: unit,
+      reason: rs ? rs.reason : null,
+      qtyGuessed: !q
+    };
+  }
+
+  function parseVoiceClause(items, clause) {
+    const orig = String(clause || '').trim();
+    if (!orig) return [];
+    const anchors = findAnchors(items, orig);
+    const rows = [];
+    if (!anchors.length) {
+      const u = parseVoiceUnmatched(items, orig);
+      if (u) rows.push(u);
+      return rows;
+    }
+    const pre = orig.slice(0, anchors[0].start).trim();
+    if (pre) {
+      const u = parseVoiceUnmatched(items, pre);
+      if (u) rows.push(u);
+    }
+    anchors.forEach((a, i) => {
+      const segStart = a.end;
+      const segEnd = i + 1 < anchors.length ? anchors[i + 1].start : orig.length;
+      const seg = orig.slice(segStart, segEnd);
+      const q = extractQty(seg);
+      const rs = extractReason(seg);
+      rows.push(makeVoiceRow(a.item, a.item.name, q, rs, orig));
+      // 한 구간 안에 다른 품목의 수량·사유가 또 있으면(예: 한 문장에 메뉴 2개) 그 부분도 살린다
+      const rest = maskRemove(seg, [q, rs]);
+      if (rest && (extractQty(rest) || extractReason(rest))) {
+        const extra = parseVoiceUnmatched(items, rest);
+        if (extra) rows.push(extra);
+      }
+    });
+    return rows;
+  }
+
+  function parseVoiceUnmatched(items, clause) {
+    let s = String(clause || '').trim();
+    if (!s) return null;
+    const q = extractQty(s);
+    const rs = extractReason(s);
+    const rest = maskRemove(s, [q, rs]);
+    if (!rest) return null;
+    let toks = rest.split(/\s+/).filter(Boolean).filter((t) => VOICE_FILLERS.indexOf(t) < 0);
+    if (!toks.length) return null;
+    let name = toks.join(' ').replace(/^[\s"“”'‘’]+|[\s"“”'‘’]+$/g, '');
+    if (!name) return null;
+    let hit = findItemByName(items, name);
+    if (!hit) {
+      const last = toks[toks.length - 1];
+      const stripped = last.replace(/(에서|으로|이랑|하고|랑|이|가|은|는|을|를|도|의)$/, '');
+      if (stripped && stripped !== last && (stripped.length >= 2 || toks.length === 1)) {
+        toks[toks.length - 1] = stripped;
+        name = toks.join(' ').trim();
+        hit = findItemByName(items, name);
+      }
+    }
+    if (!hit) {
+      if (name.length > 16 || toks.length > 2) return null;
+      if (toks.length === 2 && /(다|요|음|함)$/.test(toks[1])) return null;
+      if (!/[가-힣A-Za-z]/.test(name)) return null;
+    }
+    return makeVoiceRow(hit || null, hit ? hit.name : name, q, rs, clause.trim());
+  }
+
+  function parseVoice(text, itemsOverride) {
+    const items = Array.isArray(itemsOverride) ? itemsOverride : state.items;
+    const src = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!src) return [];
+    const clauses = src.split(/[,，;；\n]+|。|\.(?=\s|$)|그리고/).map((x) => x.trim()).filter(Boolean);
+    const rows = [];
+    clauses.forEach((c) => {
+      parseVoiceClause(items, c).forEach((r) => rows.push(r));
+    });
+    return rows;
+  }
+
+  // ─────────────────────────────────────────────
+  // 인식 결과 확인·수정 UI (카메라 AI · 음성 공용)
+  // ─────────────────────────────────────────────
+  let voiceRowsUi = [];
+  let voiceFinal = '';
+  let listening = false;
+  let recognition = null;
+
+  function reviewRowsOf(containerId) { return containerId === 'cam-review' ? camRows : voiceRowsUi; }
+
+  function unitWarnFor(qty, unit) {
+    if (unit === 'g' && Number(qty) < 20) return '단위가 g입니다. 수량을 g 기준으로 확인해 주세요.';
+    return '';
+  }
+
+  function renderReview(containerId, rows, source) {
+    const box = $('#' + containerId);
+    if (!box) return;
+    if (!rows || !rows.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    const crossActive = source === 'camera' && camVoiceRows.length > 0;
+    let banner = '';
+    if (source === 'camera') {
+      const m = camResultMeta;
+      if (m) {
+        banner = '<div class="rv-banner' + (m.demo ? ' demo' : '') + '">' +
+          (m.demo ? '🧪 데모(시뮬레이션) 결과 — 실제 AI 사진 인식이 아닙니다.' : '🤖 ' + esc(m.modelLabel) + ' 인식 결과 — 신뢰도는 참고용입니다.' + (m.summary ? ' <span class="rv-sum">' + esc(m.summary) + '</span>' : '')) +
+          '</div>';
+      } else if (crossActive) {
+        banner = '<div class="rv-banner voice">🎙️ 말한 문장에서 뽑은 항목입니다. 사진과 교차 확인하거나 바로 저장하세요.</div>';
+      }
+      if (crossActive && m) {
+        banner += '<div class="rv-legend"><span class="rv-badge ok">일치</span> 둘 다 같은 결과 · <span class="rv-badge diff">차이</span> 말한 음성 값을 기본으로 씀 · <span class="rv-badge photo">사진만</span> · <span class="rv-badge voice">음성만</span></div>';
+      }
+    } else {
+      banner = '<div class="rv-banner voice">🎙️ 말한 문장에서 뽑은 항목입니다. 메뉴·수량·사유를 확인하세요.</div>';
+    }
+    const html = rows.map((r) => {
+      const it = state.items.find((i) => i.id === r.itemId) || null;
+      const unit = it ? it.unit : '';
+      const step = it ? stepForUnit(it.unit) : 0.5;
+      const opts = state.items.map((i) => '<option value="' + esc(i.id) + '"' + (i.id === r.itemId ? ' selected' : '') + '>' + esc(i.name) + '</option>').join('');
+      const missOpt = it ? '' : '<option value="" selected>메뉴에서 고르세요' + (r.spokenName ? ' (인식: ' + esc(r.spokenName) + ')' : '') + '</option>';
+      const rOpts = REASONS.map((x) => '<option value="' + esc(x) + '"' + (x === r.reason ? ' selected' : '') + '>' + esc(x) + '</option>').join('');
+      let tags = '';
+      let alt = '';
+      if (source === 'camera' && crossActive) {
+        if (r.source === 'both' && r.cross === 'match') {
+          tags = '<span class="rv-badge ok" data-cross="match">일치</span>';
+        } else if (r.source === 'both' && r.cross === 'diff') {
+          const parts = [];
+          if (Math.abs(Number(r.photoQty) - Number(r.voiceQty)) > 1e-9) parts.push('사진 ' + fmtQty(r.photoQty, unit || '') + ' vs 음성 ' + fmtQty(r.voiceQty, unit || ''));
+          if (r.photoReason !== r.voiceReason) parts.push('사유 ' + r.photoReason + ' vs ' + r.voiceReason);
+          tags = '<span class="rv-badge diff" data-cross="diff">' + esc(parts.join(' · ')) + '</span>';
+          alt = '<div class="rv-alt">' +
+            '<button type="button" class="rv-alt-btn' + (r.chosen === 'photo' ? ' active' : '') + '" data-rv-use="photo">사진 값 사용 (' + esc(fmtQty(r.photoQty, unit || '')) + ' · ' + esc(r.photoReason) + ')</button>' +
+            '<button type="button" class="rv-alt-btn' + (r.chosen !== 'photo' ? ' active' : '') + '" data-rv-use="voice">말한 값 사용 (' + esc(fmtQty(r.voiceQty, unit || '')) + ' · ' + esc(r.voiceReason) + ')</button>' +
+            '</div>';
+        } else if (r.source === 'photo') {
+          tags = '<span class="rv-badge photo" data-cross="photo">사진만</span>';
+        } else if (r.source === 'voice') {
+          tags = '<span class="rv-badge voice" data-cross="voice">음성만</span>';
+        }
+      }
+      let meta = '';
+      if (source === 'camera') {
+        if (r.source === 'voice') {
+          meta = '🎙️ 말로 말한 항목' + (r.qtyGuessed ? ' · 수량은 기본값' : '') + (r.note ? ' · ' + esc(r.note) : '');
+        } else {
+          meta = '신뢰도 ' + (r.confidence != null ? r.confidence + '%' : '—') + (r.note ? ' · ' + esc(r.note) : '');
+          if (it && r.spokenName && r.spokenName !== it.name) meta += ' · 사진 판독: ' + esc(r.spokenName);
+        }
+      } else {
+        meta = '말한 이름: ' + esc(r.spokenName || '—') + (r.qtyGuessed ? ' · 수량은 기본값' : '');
+      }
+      if (it) meta += ' · 단위 ' + esc(it.unit);
+      else meta += ' · ⚠️ 메뉴를 고르지 않으면 기록되지 않습니다';
+      const warn = r.unitWarn ? '<div class="rv-warn">⚠️ ' + esc(r.unitWarn) + '</div>' : '';
+      return '<div class="rv-row' + (r.checked ? '' : ' off') + (it ? '' : ' miss') + (r.cross === 'diff' ? ' diff' : '') + '" data-rid="' + esc(r.rid) + '"' + (r.cross ? ' data-row-cross="' + r.cross + '"' : '') + '>' +
+        '<label class="rv-check"><input type="checkbox" data-rv-check' + (r.checked ? ' checked' : '') + ' aria-label="' + esc(it ? it.name : (r.spokenName || '항목')) + ' 포함"></label>' +
+        '<div class="rv-main">' +
+          (tags ? '<div class="rv-tags">' + tags + '</div>' : '') +
+          '<select data-rv-item class="rv-item" aria-label="메뉴 선택">' + missOpt + opts + '</select>' +
+          '<div class="rv-controls">' +
+            '<span class="rv-qty-wrap"><input type="number" data-rv-qty class="rv-qty" min="0.01" step="' + step + '" inputmode="decimal" value="' + esc(r.qty) + '" aria-label="수량"><i class="rv-unit">' + esc(unit) + '</i></span>' +
+            '<select data-rv-reason class="rv-reason" aria-label="폐기 사유">' + rOpts + '</select>' +
+            '<button type="button" class="rv-del" data-rv-del aria-label="이 항목 빼기">✕</button>' +
+          '</div>' +
+          '<div class="rv-meta">' + meta + '</div>' + alt + warn +
+        '</div>' +
+      '</div>';
+    }).join('');
+    box.innerHTML = banner + html;
+  }
+
+  function confirmCount(rows) {
+    return rows.filter((r) => r.checked && r.itemId && Number(r.qty) > 0).length;
+  }
+  function updateCamConfirm() {
+    const bar = $('#cam-confirm-bar'), btn = $('#btn-cam-add');
+    if (!bar || !btn) return;
+    const n = confirmCount(camRows);
+    bar.hidden = !(camRows.length > 0);
+    btn.textContent = '✅ 전체 맞음 · 한 번에 저장 (' + n + '건)';
+    btn.disabled = n === 0;
+  }
+  function updateVoiceConfirm() {
+    const bar = $('#voice-confirm-bar'), btn = $('#btn-voice-add');
+    if (!bar || !btn) return;
+    const n = confirmCount(voiceRowsUi);
+    bar.hidden = !(voiceRowsUi.length > 0);
+    btn.textContent = '기록 추가 (' + n + '건)';
+    btn.disabled = n === 0;
+  }
+
+  function buildVoiceRows(parsed) {
+    return parsed.map((p) => {
+      const it = p.itemId ? state.items.find((i) => i.id === p.itemId) : null;
+      let qty = p.qty;
+      let warn = '';
+      if (it) {
+        if (it.unit === 'g' && p.counter && ['kg', '킬로', '킬로그램'].indexOf(p.counter) >= 0) qty = roundQty(p.qty * 1000);
+        else if (it.unit === 'g' && p.counter && ['g', '그램'].indexOf(p.counter) < 0) warn = '단위가 g입니다. “' + p.counter + '”로 말한 수량을 g 기준으로 확인해 주세요.';
+        warn = warn || unitWarnFor(qty, it.unit);
+      }
+      return {
+        rid: uid(),
+        checked: true,
+        itemId: it ? it.id : '',
+        spokenName: p.name,
+        qty: roundQty(clamp(qty, 0.01, 9999)),
+        reason: p.reason || selectedReason,
+        confidence: null,
+        note: '',
+        qtyGuessed: !!p.qtyGuessed,
+        unitWarn: warn
+      };
+    });
+  }
+
+  function parseVoiceText(text) {
+    const s = String(text || '').trim();
+    if (!s) { voiceSetStatus('warn', '문장을 입력하거나 말해 주세요. 예: “제육볶음 2인분 조리과다”'); return false; }
+    const parsed = parseVoice(s, state.items);
+    if (!parsed.length) {
+      voiceSetStatus('err', '문장에서 품목을 찾지 못했습니다. “메뉴 이름 + 수량 + 사유” 순서로 말해 보세요. 예: “제육볶음 1인분 조리과다”');
+      voiceRowsUi = [];
+      renderReview('voice-review', voiceRowsUi, 'voice');
+      updateVoiceConfirm();
+      return false;
+    }
+    voiceRowsUi = buildVoiceRows(parsed);
+    const miss = voiceRowsUi.filter((r) => !r.itemId).length;
+    if (miss) voiceSetStatus('warn', '✅ ' + (voiceRowsUi.length - miss) + '건 인식' + ' · 메뉴에 없는 ' + miss + '건은 목록에서 골라 주세요.');
+    else voiceSetStatus('ok', '✅ ' + voiceRowsUi.length + '건을 인식했습니다. 수량·사유를 확인하고 [기록 추가]를 누르세요.');
+    renderReview('voice-review', voiceRowsUi, 'voice');
+    updateVoiceConfirm();
+    return true;
+  }
+
+  function renderVoiceExamples() {
+    [$('#voice-examples'), $('#cam-voice-examples')].forEach((el) => {
+      if (!el) return;
+      el.innerHTML = VOICE_EXAMPLES.map((ex) => '<button type="button" class="chip" data-voice-example="' + esc(ex) + '">' + esc(ex) + '</button>').join('');
+    });
+  }
+
+  let voiceCtx = 'voice';
+
+  function voiceCtxEls(ctx) {
+    const cam = ctx === 'cam';
+    return {
+      cam: cam,
+      micBtn: $(cam ? '#btn-cam-voice-mic' : '#btn-voice-mic'),
+      statusId: cam ? 'cam-voice-status' : 'voice-status',
+      input: $(cam ? '#cam-voice-text' : '#voice-text'),
+      live: cam ? null : $('#voice-live')
+    };
+  }
+  function setListeningUI(on, ctx) {
+    const c = voiceCtxEls(ctx || 'voice');
+    if (!c.micBtn) return;
+    c.micBtn.classList.toggle('listening', !!on);
+    c.micBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    c.micBtn.textContent = c.cam ? (on ? '⏹' : '🎙️') : (on ? '⏹ 듣는 중… (눌러서 멈추기)' : '🎙️ 말하기 시작');
+  }
+
+  function startVoice(ctx) {
+    voiceCtx = ctx === 'cam' ? 'cam' : 'voice';
+    const c = voiceCtx;
+    const els = voiceCtxEls(c);
+    const setSt = (kind, text) => setStatusLine(els.statusId, kind, text);
+    if (listening) { try { if (recognition) recognition.stop(); } catch (e) {} return; }
+    const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Ctor) {
+      setSt('warn', '이 브라우저는 🎙️ 음성 인식을 지원하지 않습니다. “직접 말하거나 입력해서 테스트” 입력칸에 같은 문장을 써 넣으면 똑같이 자동 분석됩니다.');
+      if (els.input) { try { els.input.focus(); } catch (e) {} }
+      return;
+    }
+    try {
+      recognition = new Ctor();
+      recognition.lang = 'ko-KR';
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      recognition.maxAlternatives = 1;
+      voiceFinal = '';
+      let hadError = false;
+      let started = false;
+      const startTimer = setTimeout(() => {
+        if (started) return;
+        try { if (recognition && recognition.abort) recognition.abort(); else if (recognition) recognition.stop(); } catch (e) {}
+        listening = false;
+        setListeningUI(false, c);
+        setSt('warn', '🎙️ 마이크가 응답하지 않습니다. 브라우저 주소창의 마이크 권한을 확인하거나, 아래 입력칸에 직접 써서 기록해 보세요.');
+      }, 8000);
+      recognition.onstart = () => {
+        started = true;
+        clearTimeout(startTimer);
+        listening = true;
+        setListeningUI(true, c);
+        setSt('busy', '🎙️ 듣고 있습니다… “제육볶음 2인분 조리과다”처럼 말해 보세요.');
+        if (els.live) els.live.textContent = '듣는 중…';
+      };
+      recognition.onresult = (e) => {
+        let interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const alt = e.results[i][0] || {};
+          const t = alt.transcript || '';
+          if (e.results[i].isFinal) voiceFinal += t; else interim += t;
+        }
+        const shown = (voiceFinal + interim).trim();
+        if (els.live) els.live.textContent = shown || '듣는 중…';
+        else if (els.input) els.input.value = shown;
+      };
+      recognition.onerror = (e) => {
+        hadError = true;
+        const code = (e && e.error) || '';
+        if (code === 'aborted') return;
+        let msg;
+        if (code === 'not-allowed' || code === 'service-not-allowed') msg = '마이크 권한이 막혀 있습니다. 브라우저 주소창의 마이크 권한을 허용하거나, 아래 입력칸에 직접 써서 기록해 보세요.';
+        else if (code === 'no-speech') msg = '소리가 들리지 않았어요. 다시 말하거나 아래 입력칸에 직접 써 보세요.';
+        else if (code === 'audio-capture') msg = '마이크를 찾을 수 없습니다. 마이크를 확인하거나 아래 입력칸을 이용하세요.';
+        else if (code === 'network') msg = '음성 인식 서버에 연결하지 못했습니다. 인터넷 연결을 확인하거나 아래 입력칸을 이용하세요.';
+        else msg = '음성 인식 중 문제가 생겼습니다(' + code + '). 아래 입력칸에 직접 써서 기록해 보세요.';
+        setSt('err', '⚠️ ' + msg);
+      };
+      recognition.onend = () => {
+        clearTimeout(startTimer);
+        listening = false;
+        setListeningUI(false, c);
+        const said = voiceFinal.trim();
+        if (said) {
+          if (els.input) els.input.value = said;
+          if (els.live) els.live.textContent = said;
+          if (c === 'cam') parseVoiceCross(said);
+          else parseVoiceText(said);
+        } else if (!hadError) {
+          setSt('warn', '소리가 들리지 않았어요. 다시 마이크 버튼을 누르거나 아래 입력칸에 직접 써 보세요.');
+        }
+      };
+      recognition.start();
+      listening = true;
+      setListeningUI(true, c);
+      setSt('busy', '🎙️ 마이크를 준비하고 있습니다… (마이크 권한 창이 뜨면 허용을 눌러 주세요)');
+    } catch (err) {
+      listening = false;
+      setListeningUI(false, c);
+      setSt('err', '⚠️ 음성 인식을 시작하지 못했습니다. 아래 입력칸에 직접 써서 기록해 보세요.');
+    }
+  }
+
+  function openVoiceModal() {
+    voiceFinal = '';
+    listening = false;
+    setListeningUI(false, 'voice');
+    const ti = $('#voice-text'); if (ti) ti.value = '';
+    const live = $('#voice-live'); if (live) live.textContent = '버튼을 누르고 “제육볶음 2인분 조리과다”처럼 말해 보세요.';
+    voiceSetStatus('', '');
+    voiceRowsUi = [];
+    renderReview('voice-review', voiceRowsUi, 'voice');
+    updateVoiceConfirm();
+    renderVoiceExamples();
+    openModal('modal-voice');
+  }
+
+  function confirmCamAdd() {
+    const bad = camRows.find((r) => r.checked && !r.itemId);
+    if (bad) { camSetStatus('err', '⚠️ 메뉴를 고르지 않은 항목이 있습니다. 메뉴를 고르거나 체크를 풀어 주세요.'); return; }
+    const entries = camRows.filter((r) => r.checked && r.itemId && Number(r.qty) > 0).map((r) => ({ itemId: r.itemId, qty: Number(r.qty), reason: r.reason }));
+    if (!entries.length) { camSetStatus('err', '⚠️ 추가할 항목을 선택하고 수량을 0보다 크게 입력해 주세요.'); return; }
+    const label = camResultMeta && camResultMeta.demo ? '카메라 데모' : '카메라 AI';
+    const n = addLogsBatch(entries, label);
+    if (n > 0) { closeAllModals(); resetCameraModal(); }
+  }
+
+  function confirmVoiceAdd() {
+    const bad = voiceRowsUi.find((r) => r.checked && !r.itemId);
+    if (bad) { voiceSetStatus('err', '⚠️ 메뉴를 고르지 않은 항목이 있습니다. 메뉴를 고르거나 체크를 풀어 주세요.'); return; }
+    const entries = voiceRowsUi.filter((r) => r.checked && r.itemId && Number(r.qty) > 0).map((r) => ({ itemId: r.itemId, qty: Number(r.qty), reason: r.reason }));
+    if (!entries.length) { voiceSetStatus('err', '⚠️ 추가할 항목을 선택하고 수량을 0보다 크게 입력해 주세요.'); return; }
+    const n = addLogsBatch(entries, '음성 자동 기록');
+    if (n > 0) closeAllModals();
+  }
+
+  function bindReviewBox(containerId, source) {
+    const box = $('#' + containerId);
+    if (!box) return;
+    box.addEventListener('click', (e) => {
+      const rowEl = e.target.closest('.rv-row');
+      if (!rowEl) return;
+      const rows = reviewRowsOf(containerId);
+      const r = rows.find((x) => x.rid === rowEl.dataset.rid);
+      if (!r) return;
+      const delBtn = e.target.closest('[data-rv-del]');
+      if (delBtn) {
+        if (containerId === 'cam-review') {
+          if (r.photoRid) camPhotoRows = camPhotoRows.filter((x) => x.rid !== r.photoRid);
+          if (r.voiceRid) camVoiceRows = camVoiceRows.filter((x) => x.rid !== r.voiceRid);
+          rebuildCamRows();
+        } else {
+          voiceRowsUi = voiceRowsUi.filter((x) => x.rid !== r.rid);
+          renderReview(containerId, voiceRowsUi, source);
+          updateVoiceConfirm();
+        }
+        return;
+      }
+      const useBtn = e.target.closest('[data-rv-use]');
+      if (useBtn && containerId === 'cam-review' && r.source === 'both' && r.cross === 'diff') {
+        if (useBtn.dataset.rvUse === 'photo') {
+          r.qty = r.photoQty;
+          r.reason = r.photoReason;
+          r.chosen = 'photo';
+        } else {
+          r.qty = r.voiceQty;
+          r.reason = r.voiceReason;
+          r.chosen = 'voice';
+        }
+        renderReview(containerId, rows, source);
+        updateCamConfirm();
+      }
+    });
+    box.addEventListener('change', (e) => {
+      const rowEl = e.target.closest('.rv-row');
+      if (!rowEl) return;
+      const rows = reviewRowsOf(containerId);
+      const r = rows.find((x) => x.rid === rowEl.dataset.rid);
+      if (!r) return;
+      if (e.target.matches('[data-rv-check]')) {
+        r.checked = e.target.checked;
+      } else if (e.target.matches('[data-rv-item]')) {
+        r.itemId = e.target.value || '';
+        const it = state.items.find((i) => i.id === r.itemId);
+        r.unitWarn = it ? unitWarnFor(r.qty, it.unit) : '';
+      } else if (e.target.matches('[data-rv-reason]')) {
+        r.reason = e.target.value;
+        if (r.source === 'both' && r.cross === 'diff') r.chosen = 'manual';
+      } else if (e.target.matches('[data-rv-qty]')) {
+        r.qty = parseFloat(e.target.value);
+        if (r.source === 'both' && r.cross === 'diff') r.chosen = 'manual';
+      } else {
+        return;
+      }
+      renderReview(containerId, rows, source);
+      updateCamConfirm();
+      updateVoiceConfirm();
+    });
+    box.addEventListener('input', (e) => {
+      if (!e.target.matches('[data-rv-qty]')) return;
+      const rowEl = e.target.closest('.rv-row');
+      const rows = reviewRowsOf(containerId);
+      const r = rows.find((x) => x.rid === rowEl.dataset.rid);
+      if (!r) return;
+      r.qty = parseFloat(e.target.value);
+      updateCamConfirm();
+      updateVoiceConfirm();
+    });
+  }
+
+  // ─────────────────────────────────────────────
+  // 리마인더 (마감 기록·아침 발주 확인) + .ics 캘린더
+  // ─────────────────────────────────────────────
+  const REMIND_FIRED_LS = 'zerokitchen_remind_fired';
+  let remindTimer = null;
+  let lastMonthReportText = '';
+
+  function monthLabel(d) { return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월'; }
+  function hhmm(d) { return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function loadFiredReminders() { try { return JSON.parse(localStorage.getItem(REMIND_FIRED_LS) || '{}') || {}; } catch (e) { return {}; } }
+  function saveFiredReminders(o) { try { localStorage.setItem(REMIND_FIRED_LS, JSON.stringify(o)); } catch (e) {} }
+
+  function fireReminder(kind) {
+    const isClose = kind === 'close';
+    const title = isClose ? '제로키친 · 마감 폐기 기록 시간이에요' : '제로키친 · 내일 발주 확인 시간이에요';
+    const body = isClose
+      ? '오늘 마감하고 남은 재료를 10초 안에 기록해 보세요. 사진·말로도 자동 기록됩니다.'
+      : '내일 발주 추천 준비량과 예상 절약액을 확인해 보세요.';
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try { new Notification(title, { body: body, tag: 'zerokitchen-' + kind }); } catch (e) {}
+    }
+    showToast((isClose ? '⏰ 마감 기록' : '⏰ 아침 발주 확인') + ' 시간입니다!');
+  }
+
+  /* 앱이 열려 있는 동안 30초마다 확인해, 알림 시각이 되면 한 번만 알린다 */
+  function checkReminders(now) {
+    const kinds = [];
+    if (!state || !state.reminders) return kinds;
+    const d = now || new Date();
+    const t = hhmm(d);
+    const day = ymd(d);
+    const fired = loadFiredReminders();
+    if (t === state.reminders.closeTime && fired.close !== day) { fired.close = day; kinds.push('close'); }
+    if (t === state.reminders.morningTime && fired.morning !== day) { fired.morning = day; kinds.push('morning'); }
+    if (kinds.length) { saveFiredReminders(fired); kinds.forEach((k) => fireReminder(k)); }
+    return kinds;
+  }
+
+  function refreshNotifyUI() {
+    const el = $('#notify-perm-status');
+    if (!el) return;
+    if (!('Notification' in window)) { el.textContent = '알림 권한: 이 브라우저는 지원 안 함'; return; }
+    const p = Notification.permission;
+    el.textContent = '알림 권한: ' + (p === 'granted' ? '허용됨' : p === 'denied' ? '차단됨' : '아직 요청 안 함');
+  }
+
+  function requestNotifyPermission() {
+    if (!('Notification' in window)) { showToast('이 브라우저는 알림을 지원하지 않습니다. .ics 캘린더 알림을 대신 써 보세요.'); return; }
+    try {
+      const p = Notification.requestPermission();
+      if (p && typeof p.then === 'function') {
+        p.then((res) => {
+          refreshNotifyUI();
+          if (state) { state.reminders.notify = res === 'granted'; saveState(); }
+          if (res === 'granted') showToast('브라우저 알림이 허용되었습니다. (제로키친 탭이 열려 있을 때 울립니다)');
+          else if (res === 'denied') showToast('알림이 차단되었습니다. 브라우저 설정에서 허용하거나 .ics 캘린더 알림을 쓰세요.');
+        }).catch(() => refreshNotifyUI());
+      } else {
+        refreshNotifyUI();
+      }
+    } catch (e) { refreshNotifyUI(); }
+  }
+
+  function saveRemindersFromUI() {
+    const c = String($('#remind-close').value || '').slice(0, 5);
+    const m = String($('#remind-morning').value || '').slice(0, 5);
+    if (!/^\d{2}:\d{2}$/.test(c) || !/^\d{2}:\d{2}$/.test(m)) { showToast('알림 시각을 시:분으로 입력하세요.'); return; }
+    state.reminders = normalizeReminders({ closeTime: c, morningTime: m, notify: state.reminders ? state.reminders.notify : false });
+    saveState();
+    showToast('알림 시각을 저장했습니다. 마감 ' + c + ' · 아침 ' + m);
+  }
+
+  function icsEscape(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function icsDateTimeLocal(d) {
+    return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + 'T' + pad2(d.getHours()) + pad2(d.getMinutes()) + '00';
+  }
+  /* RFC 5545 75옥텟 줄바꿈 */
+  function icsFold(line) {
+    let out = '', cur = '', curLen = 0;
+    for (const ch of String(line)) {
+      let bytes = 1;
+      const c = ch.codePointAt(0);
+      if (c > 0x7f) bytes = c > 0x7ff ? (c > 0xffff ? 4 : 3) : 2;
+      if (curLen + bytes > 73) { out += cur + '\r\n '; cur = ch; curLen = bytes; }
+      else { cur += ch; curLen += bytes; }
+    }
+    return out + cur;
+  }
+
+  function buildReminderIcs(rem, now) {
+    const r = normalizeReminders(rem);
+    const today = now ? new Date(now) : new Date();
+    const cp = r.closeTime.split(':').map(Number);
+    const mp = r.morningTime.split(':').map(Number);
+    const dClose = new Date(today.getFullYear(), today.getMonth(), today.getDate(), cp[0] || 0, cp[1] || 0, 0, 0);
+    const dMorning = new Date(today.getFullYear(), today.getMonth(), today.getDate(), mp[0] || 0, mp[1] || 0, 0, 0);
+    const dEnd = (d) => new Date(d.getTime() + 10 * 60000);
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+    const uidBase = 'zerokitchen-' + Date.now();
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//ZeroKitchen//Reminders//KO',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'X-WR-CALNAME:제로키친 알림',
+      'BEGIN:VEVENT',
+      'UID:' + uidBase + '-close@zerokitchen',
+      'DTSTAMP:' + stamp,
+      'DTSTART:' + icsDateTimeLocal(dClose),
+      'DTEND:' + icsDateTimeLocal(dEnd(dClose)),
+      'RRULE:FREQ=DAILY',
+      'SUMMARY:' + icsEscape('제로키친 · 마감 폐기 기록'),
+      'DESCRIPTION:' + icsEscape('오늘 마감하고 남은 재료를 제로키친에 10초 안에 기록하세요. 사진 한 장, 한마디로도 자동 기록됩니다.'),
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:' + icsEscape('제로키친 마감 폐기 기록'),
+      'TRIGGER:PT0M',
+      'END:VALARM',
+      'END:VEVENT',
+      'BEGIN:VEVENT',
+      'UID:' + uidBase + '-morning@zerokitchen',
+      'DTSTAMP:' + stamp,
+      'DTSTART:' + icsDateTimeLocal(dMorning),
+      'DTEND:' + icsDateTimeLocal(dEnd(dMorning)),
+      'RRULE:FREQ=DAILY',
+      'SUMMARY:' + icsEscape('제로키친 · 아침 발주 확인'),
+      'DESCRIPTION:' + icsEscape('제로키친 [내일 발주] 탭에서 추천 준비량과 예상 절약액을 확인하세요.'),
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:' + icsEscape('제로키친 아침 발주 확인'),
+      'TRIGGER:PT0M',
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR'
+    ];
+    return lines.map(icsFold).join('\r\n') + '\r\n';
+  }
+
+  function downloadReminderIcs() {
+    const ics = buildReminderIcs(state.reminders, new Date());
+    downloadBlob(new Blob([ics], { type: 'text/calendar;charset=utf-8' }), 'zerokitchen-reminders.ics');
+    showToast('.ics 캘린더 파일을 받았습니다. 휴대폰 캘린더 앱에서 열어 “매일 반복” 일정으로 추가하세요.');
+  }
+
+  function previewReminder() {
+    const r = normalizeReminders(state.reminders);
+    showToast('🔔 미리보기: 제로키친 마감 폐기 기록 시간이에요 · 마감 ' + r.closeTime + ' / 아침 ' + r.morningTime);
+  }
+
+  // ─────────────────────────────────────────────
+  // 한 달 절약 리포트
+  // ─────────────────────────────────────────────
+  function buildMonthReportText(rep) {
+    const now = new Date();
+    const target = state.savingsTarget || 0.35;
+    const lines = [];
+    lines.push('제로키친 한 달 절약 리포트 — ' + monthLabel(now));
+    if (state.shop && state.shop.name) lines.push('상호: ' + state.shop.name);
+    lines.push('생성일: ' + now.toLocaleString('ko-KR'));
+    lines.push('');
+    lines.push('■ 이번 달 버린 식재료 원가: ' + won(rep.monthTotal) + ' (기록 ' + rep.monthCount + '건)');
+    lines.push('■ 이번 주 버린 돈: ' + won(rep.weekTotal));
+    lines.push('■ 이번 달 그대로면 1년 손실: ' + won(rep.annual));
+    lines.push('■ 가장 많이 버린 메뉴: ' + (rep.topItem ? rep.topItem.name + ' (' + won(rep.topItem.cost) + ')' : '없음'));
+    lines.push('■ 폐기 TOP 3: ' + (rep.top3.length ? rep.top3.map((t, i) => (i + 1) + '. ' + t.name + ' ' + won(t.cost)).join(' / ') : '없음'));
+    lines.push('■ 사유별 비중: ' + rep.reasons.map((r) => r.reason + ' ' + Math.round(r.pct * 100) + '%(' + won(r.cost) + ')').join(' / '));
+    lines.push('■ 요일별 평균(최근 14일): ' + rep.weekdays.map((d) => d.label + ' ' + won(d.avg)).join(' / '));
+    lines.push('■ 절감 목표 ' + Math.round(target * 100) + '%: 월 ' + won(Math.round(rep.monthTotal * target)) + ' · 연 ' + won(Math.round(rep.monthTotal * target) * 12));
+    if (state.isDemo) lines.push('※ 지금 데이터는 예시 데이터입니다. 실제 첫 기록을 남기면 내 가게 기록으로 바뀝니다.');
+    lines.push('※ 저울·POS 없이 기록한 참고값이며, 사진 AI는 인분·개 단위의 대략적 추정입니다.');
+    return lines.join('\n');
+  }
+
+  function renderMonthReport(rep) {
+    const now = new Date();
+    const setT = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    setT('month-rep-period', monthLabel(now) + (state.isDemo ? ' · 예시 데이터' : ' · 실측 기록'));
+    setT('month-rep-total', won(rep.monthTotal));
+    setT('month-rep-count', '기록 ' + rep.monthCount + '건' + (rep.monthCount ? ' · 건당 평균 ' + won(Math.round(rep.monthTotal / rep.monthCount)) : ''));
+    const top = rep.topItem;
+    setT('month-rep-top', top ? top.name : '—');
+    setT('month-rep-top-cost', top ? ('버린 원가 ' + won(top.cost) + ' · 전체의 ' + (rep.monthTotal > 0 ? Math.round((top.cost / rep.monthTotal) * 100) : 0) + '%') : '이번 달 기록이 없어요');
+    const wd = rep.weekdays || [];
+    let worst = null, best = null;
+    wd.forEach((d) => {
+      if (d.avg > 0 && (!worst || d.avg > worst.avg)) worst = d;
+      if (d.avg > 0 && (!best || d.avg < best.avg)) best = d;
+    });
+    setT('month-rep-weekday', worst ? (worst.label + '요일 ' + won(worst.avg) + ' 평균') : '—');
+    setT('month-rep-weekday-note', worst ? ('가장 높은 요일 ' + worst.label + ' ' + won(worst.avg) + (best && best !== worst ? ' · 가장 낮은 ' + best.label + ' ' + won(best.avg) : '')) : '최근 14일 기록이 없어요');
+    const target = state.savingsTarget || 0.35;
+    const simMonth = Math.round(rep.monthTotal * target);
+    setT('month-rep-save', won(simMonth) + ' / 월');
+    setT('month-rep-save-note', '연 ' + won(simMonth * 12) + ' 절약 (' + Math.round(target * 100) + '% 기준)');
+    const reason = rep.topReason;
+    let sum;
+    if (rep.monthCount === 0) {
+      sum = '이번 달 기록이 아직 없어요. 10초 기록·사진·말하기 중 편한 방법으로 남겨 보세요.';
+    } else {
+      sum = '이번 달 버린 식재료 원가는 ' + won(rep.monthTotal) + '(연 ' + won(rep.annual) + ')입니다. ';
+      if (top) sum += '가장 많이 버린 메뉴는 ' + top.name + '이고, ';
+      if (reason && reason.cost > 0) sum += '가장 큰 사유는 ' + reason.reason + '(' + Math.round(reason.pct * 100) + '%)입니다. ';
+      if (worst) sum += worst.label + '요일 폐기가 가장 많아 이날 준비량을 먼저 줄여 보세요.';
+    }
+    setT('month-rep-summary', sum);
+    lastMonthReportText = buildMonthReportText(rep);
+  }
+
+  function exportMonthReportTxt() {
+    const rep = calcReport(state, new Date());
+    const txt = buildMonthReportText(rep);
+    downloadBlob(new Blob(['\ufeff' + txt], { type: 'text/plain;charset=utf-8' }), 'zerokitchen-monthly-report-' + ymd(new Date()) + '.txt');
+    showToast('한 달 절약 리포트를 .txt 파일로 저장했습니다.');
+  }
+
+  function printMonthReport() {
+    switchTab('report');
+    setTimeout(() => { try { window.print(); } catch (e) {} }, 80);
+  }
+
+  // ─────────────────────────────────────────────
   // 이벤트
   // ─────────────────────────────────────────────
   function bindEvents() {
@@ -1268,8 +2699,21 @@
         renderMenuRows();
         return;
       }
+      if (t.closest('[data-close-key]')) { const km = $('#modal-key'); if (km) km.classList.remove('open'); return; }
       if (t.closest('[data-close-modal]')) { closeAllModals(); return; }
-      if (t.classList && t.classList.contains('modal-backdrop')) { closeAllModals(); return; }
+      if (t.classList && t.classList.contains('modal-backdrop')) {
+        if (t.id === 'modal-key') { t.classList.remove('open'); return; }
+        closeAllModals(); return;
+      }
+      const ex = t.closest('[data-voice-example]');
+      if (ex) {
+        const text = ex.getAttribute('data-voice-example') || '';
+        const inCam = !!t.closest('#modal-camera');
+        const ti = $(inCam ? '#cam-voice-text' : '#voice-text');
+        if (ti) ti.value = text;
+        if (inCam) parseVoiceCross(text); else parseVoiceText(text);
+        return;
+      }
     });
 
     $('#btn-direct').addEventListener('click', openDirectModal);
@@ -1299,6 +2743,49 @@
     $('#btn-demo-reload').addEventListener('click', reloadDemo);
     $('#btn-clear-all').addEventListener('click', clearAll);
 
+    // 자동 기록 ① 카메라 AI
+    $('#btn-camera').addEventListener('click', openCameraModal);
+    $('#cam-capture').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      handleCameraFile(f);
+      e.target.value = '';
+    });
+    $('#cam-gallery').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      handleCameraFile(f);
+      e.target.value = '';
+    });
+    $('#btn-cam-analyze').addEventListener('click', runCameraAI);
+    $('#btn-cam-demo').addEventListener('click', runCameraDemo);
+    $('#btn-cam-add').addEventListener('click', confirmCamAdd);
+    $('#btn-open-key').addEventListener('click', () => { refreshKeyUI(); openModal('modal-key'); });
+    $('#btn-settings-key').addEventListener('click', () => { refreshKeyUI(); openModal('modal-key'); });
+    $('#btn-key-save').addEventListener('click', () => { setGeminiKey($('#gemini-key-input').value); });
+    $('#btn-key-clear').addEventListener('click', clearGeminiKey);
+    $('#gemini-key-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); setGeminiKey($('#gemini-key-input').value); } });
+    // 교차 확인(사진 AI + 음성)
+    $('#btn-cam-voice-parse').addEventListener('click', () => parseVoiceCross($('#cam-voice-text').value));
+    $('#cam-voice-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); parseVoiceCross($('#cam-voice-text').value); } });
+    $('#btn-cam-voice-mic').addEventListener('click', () => startVoice('cam'));
+    bindReviewBox('cam-review', 'camera');
+
+    // 자동 기록 ② 음성
+    $('#btn-voice').addEventListener('click', openVoiceModal);
+    $('#btn-voice-mic').addEventListener('click', () => startVoice('voice'));
+    $('#btn-voice-parse').addEventListener('click', () => parseVoiceText($('#voice-text').value));
+    $('#voice-text').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); parseVoiceText($('#voice-text').value); } });
+    $('#btn-voice-add').addEventListener('click', confirmVoiceAdd);
+    $('#btn-voice-to-camera').addEventListener('click', () => { closeAllModals(); openCameraModal(); });
+    bindReviewBox('voice-review', 'voice');
+
+    // 리마인더 · 한 달 리포트
+    $('#btn-remind-save').addEventListener('click', saveRemindersFromUI);
+    $('#btn-notify-perm').addEventListener('click', requestNotifyPermission);
+    $('#btn-ics').addEventListener('click', downloadReminderIcs);
+    $('#btn-remind-test').addEventListener('click', previewReminder);
+    $('#btn-month-txt').addEventListener('click', exportMonthReportTxt);
+    $('#btn-month-print').addEventListener('click', printMonthReport);
+
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeAllModals();
     });
@@ -1316,6 +2803,10 @@
     renderStaticRefs();
     bindEvents();
     renderAll();
+    refreshKeyUI();
+    refreshNotifyUI();
+    renderCamPreview();
+    if (!remindTimer) remindTimer = setInterval(() => { try { checkReminders(); } catch (e) {} }, 30000);
   }
 
   // 서비스워커 등록 (오프라인 캐시)
@@ -1333,6 +2824,8 @@
     FORMULAS,
     REASONS,
     ALPHA,
+    AI_MODELS,
+    Store: ZeroKitchenStore,
     ses,
     invNorm,
     weekdayCoeff,
@@ -1346,6 +2839,7 @@
     roundQty,
     getState: () => state,
     addLog,
+    addLogsBatch,
     deleteLog,
     switchPreset,
     switchTab,
@@ -1353,7 +2847,29 @@
     exportCsv,
     exportBackup,
     reloadDemo,
-    renderAll
+    renderAll,
+    // 카메라 AI · 음성 자동 기록
+    getApiKey: getGeminiKey,
+    setApiKey: setGeminiKey,
+    clearApiKey: clearGeminiKey,
+    parseVoice,
+    parseVoiceText,
+    parseVoiceCross,
+    mergePhotoVoice,
+    buildVoiceRows,
+    runCameraDemo,
+    runCameraAI,
+    applyCameraResult,
+    getCamRows: () => camRows,
+    getVoiceRows: () => voiceRowsUi,
+    extractQty,
+    extractReason,
+    // 리마인더 · 리포트
+    normalizeReminders,
+    buildReminderIcs,
+    checkReminders,
+    buildMonthReportText,
+    getMonthReportText: () => lastMonthReportText
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
