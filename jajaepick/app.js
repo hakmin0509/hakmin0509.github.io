@@ -1,5 +1,7 @@
-/* 자재픽 (JajaePick) — 을지로·논현 인테리어 자재 탐색 & 샘플 수배 (무료 정적 웹앱, 서버 없음)
-   모든 자재·매장은 예시(데모) 데이터입니다. Gemini API 키는 사용자 브라우저 localStorage에만 저장됩니다. */
+/* 자재픽 (JajaePick) v1.1 — 을지로·논현 인테리어 자재 탐색 & 샘플 수배 (무료 정적 웹앱, 서버 없음)
+   자재 51종은 국내 브랜드 공식/판매처 공개 자료(2027-01-01 확인) 기준이고,
+   취급 구역·데모 매장 코드는 상권 예시 데이터입니다(실제 제휴 매장 아님).
+   Gemini API 키는 사용자 브라우저 localStorage에만 저장됩니다. */
 (function () {
   'use strict';
 
@@ -19,6 +21,31 @@
     { id: 'floor', name: '바닥재·마루' },
     { id: 'lighting', name: '조명·스위치' },
     { id: 'hardware', name: '철물·몰딩' }
+  ];
+
+  var BRANDS = [
+    { id: "lxzin", name: "LX Z:IN" },
+    { id: "shinhan", name: "KCC신한벽지" },
+    { id: "gni", name: "GNI개나리벽지" },
+    { id: "younhyun", name: "윤현상재" },
+    { id: "inus", name: "이누스" },
+    { id: "daelim", name: "대림바스" },
+    { id: "hyundai", name: "현대L&C" },
+    { id: "kccglass", name: "KCC글라스" },
+    { id: "samsung", name: "삼성 인테리어필름" },
+    { id: "dongwha", name: "동화자연마루" },
+    { id: "hansol", name: "한솔홈데코" },
+    { id: "eagon", name: "이건마루" },
+    { id: "legrand", name: "르그랑" },
+    { id: "jung", name: "융(JUNG)" },
+    { id: "panasonic", name: "파나소닉" },
+    { id: "philips", name: "필립스" },
+    { id: "ledvance", name: "LEDVANCE" },
+    { id: "yerim", name: "예림" },
+    { id: "younglim", name: "영림" },
+    { id: "hafele", name: "헤펠레" },
+    { id: "blum", name: "블룸" },
+    { id: "angel", name: "엔젤금속" }
   ];
 
   var DISTRICTS = [
@@ -41,54 +68,66 @@
   ];
 
   // 예시 자재 36종 (6개 카테고리 × 6종). 실제 판매 정보가 아닌 데모 데이터입니다.
+  // 실제 국내 인테리어 브랜드 제품 51종 (6개 카테고리). 제품 스펙·가격은 2027-01-01 공식/판매처 공개 자료 기준,
+  // 취급 구역·데모 매장 코드는 상권 예시 데이터입니다(실제 제휴 매장 아님).
   var MATERIALS = [
     // ── 벽지·도배 ──
-    { id: 'w1', cat: 'wallpaper', name: '린넨 무늬 실크 벽지', material: '실크 벽지(합지+실크)', spec: { size: '폭 106cm · 롤 15.6㎡', thick: '실크 0.14T', fire: '방염(1종)', use: '거실·객실 벽' }, price: '롤당 2.2~3.2만 원', spaces: ['주거', '카페'], zone: 'N1', store: 'N1-01', color: '#d9cfba', tip: '무늬가 작은 린넨 패턴은 이음매가 덜 보입니다. 모서리 재단 여유를 5cm 두세요.', kw: '린넨 패브릭 베이지 오트밀 거실' },
-    { id: 'w2', cat: 'wallpaper', name: '합지 무광 플레인 벽지', material: '합지', spec: { size: '폭 93cm · 롤 17.7㎡', thick: '합지 0.12T', fire: '일반(비방염)', use: '임대 상가·셀프 도배' }, price: '롤당 1.1~1.8만 원', spaces: ['주거', '셀프'], zone: 'B2', store: 'B2-01', color: '#e7e2d7', tip: '셀프 도배 입문용. 초배지 없이 기존 벽지 위에 덧바를 때는 접착제를 얇게 펴세요.', kw: '합지 셀프 도배 저가 임대 화이트 아이보리' },
-    { id: 'w3', cat: 'wallpaper', name: '방염 스크린 무늬 벽지', material: '방염 합지', spec: { size: '폭 93cm · 롤 17.7㎡', thick: '합지 0.13T', fire: '방염(1종)', use: '상가·사무실 벽' }, price: '롤당 1.8~2.6만 원', spaces: ['사무실', '카페'], zone: 'B2', store: 'B2-02', color: '#cdd2cd', tip: '소방 점검 대상 상가는 방염 성적서 사본을 매장에 요청해 두면 편합니다.', kw: '방염 상가 사무실 스크린 회색 그레이' },
-    { id: 'w4', cat: 'wallpaper', name: '데코 실크 벽지 (그레이)', material: '실크 벽지', spec: { size: '폭 106cm · 롤 15.6㎡', thick: '실크 0.14T', fire: '방염(1종)', use: '아파트 거실·침실' }, price: '롤당 2.5~3.5만 원', spaces: ['주거'], zone: 'E3', store: 'E3-01', color: '#b4b8ba', tip: '그레이는 조명 색온도에 따라 푸르게 보일 수 있어 3000K 조명과 함께 검토하세요.', kw: '실크 데코 그레이 아파트 거실 침실' },
-    { id: 'w5', cat: 'wallpaper', name: '수입 패브릭 벽지 (오트밀 위브)', material: '수입 패브릭 합지', spec: { size: '폭 53cm · 롤 15.3㎡', thick: '패브릭 0.5T', fire: '일반(비방염)', use: '호텔식 침실·카페 벽' }, price: '롤당 5.5~8만 원', spaces: ['카페', '주거'], zone: 'N1', store: 'N1-02', color: '#d6c8af', tip: '폭이 53cm로 좁아 이음매가 많습니다. 무늬 방향을 맞춰 로스를 10% 더 잡으세요.', kw: '수입 패브릭 위브 오트밀 호텔 카페' },
-    { id: 'w6', cat: 'wallpaper', name: '방염 체크 합지 (네이비 체크)', material: '방염 합지', spec: { size: '폭 93cm · 롤 17.7㎡', thick: '합지 0.13T', fire: '방염(1종)', use: '카페 포인트 벽' }, price: '롤당 2.0~2.9만 원', spaces: ['카페'], zone: 'B2', store: 'B2-03', color: '#647383', tip: '체크 무늬는 이음매마다 패턴을 맞춰야 해 로스가 15% 정도 생깁니다.', kw: '방염 체크 네이비 카페 포인트' },
-
+    {"id": "w1", "cat": "wallpaper", "brandId": "lxzin", "brand": "LX Z:IN", "name": "실크벽지 베스트(베스띠) 디아 회벽", "series": "82601-05 · 크림 화이트", "material": "실크벽지(PVC, 종이층+발포 수지층+수성 잉크 인쇄층+엠보 무늬층)", "spec": {"size": "폭 106cm × 길이 15.6m (1롤 약 16.5㎡)", "thick": "4층 구조 실크벽지", "fire": "환경표지(G·M)·저탄소제품 인증 · 방염 사양 별도", "use": "거실·침실 벽"}, "price": "공식몰 가격 비공개 · 대리점 견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["주거", "카페"], "zone": "B2", "store": "B2-01", "color": "#e9e2d2", "tip": "기존 이름 베스띠가 지금은 실크벽지 베스트로 안내됩니다. 무늬가 옅은 회벽 결은 시공 후 이음매가 덜 보입니다.", "kw": "베스띠 베스트 실크벽지 회벽 크림화이트 LX하우시스 82601", "official": {"label": "LX Z:IN 공식 제품 페이지", "url": "https://www.lxzin.com/zin/product/103055"}},
+    {"id": "w2", "cat": "wallpaper", "brandId": "lxzin", "brand": "LX Z:IN", "name": "프리미엄 벽지 디아망 (딥엠보)", "series": "디아망 · 리얼 회벽/프레스코 등", "material": "실크벽지(딥엠보 무늬층+수성잉크 인쇄층+발포 수지층+종이층 4중 구조)", "spec": {"size": "롤 단위 판매 · 규격은 대리점 확인", "thick": "일반 벽지 대비 약 30% 풍성한 두께감(LX 안내)", "fire": "방염 사양 별도 문의 · 위드펫 라인 스크래치 강화", "use": "거실 포인트·호텔식 벽"}, "price": "대리점 견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["주거", "카페"], "zone": "B2", "store": "B2-02", "color": "#cfc8b9", "tip": "위드펫 라인은 생활 스크래치와 긁힘에 강해 반려동물이 있는 집에 적합하다고 LX가 안내합니다.", "kw": "디아망 프리미엄 실크벽지 딥엠보 위드펫 회벽 프레스코", "official": {"label": "LX Z:IN 디아망 카테고리", "url": "https://www.lxzin.com/zin/category/a070000?mcate=a070100"}},
+    {"id": "w3", "cat": "wallpaper", "brandId": "lxzin", "brand": "LX Z:IN", "name": "디아망 포티스 (표면 강도 강화)", "series": "디아망 포티스 · 플레인 캔버스 등", "material": "실크벽지(위드펫 라인 기반 표면 강도 강화)", "spec": {"size": "롤 단위 판매 · 일반 실크벽지와 동일 시공법", "thick": "표면 강도 강화", "fire": "방염 사양 별도 문의", "use": "꺾인 벽면·도배 리폼"}, "price": "대리점 견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["주거", "사무실"], "zone": "E3", "store": "E3-01", "color": "#e2ddd0", "tip": "디아망의 질감은 그대로 두고 표면 강도를 높인 라인입니다. 청소기·반려동물로 인한 긁힘 걱정이 적습니다.", "kw": "디아망 포티스 표면강도 위드펫 실크벽지 리폼", "official": {"label": "LX Z:IN 디아망 카테고리", "url": "https://www.lxzin.com/zin/category/a070000?mcate=a070100"}},
+    {"id": "w4", "cat": "wallpaper", "brandId": "shinhan", "brand": "KCC신한벽지", "name": "스케치 실크벽지 — 섬세한 직물", "series": "15131-5 섬세한 직물 (예)", "material": "실크벽지(실크 PVC, 종이)", "spec": {"size": "1.06m(W) × 15.6m(L) · 1롤 약 16.54㎡", "thick": "무광", "fire": "비방염(일반) · UL그린가드골드·OEKO-TEX·환경마크·KS 인증", "use": "거실·침실 벽"}, "price": "롤당 3.4~4.4만 원 (판매처 참고가, VAT·시공 별도)", "priceType": "ref", "priceSrc": "완수디자인 34,000원(VAT 별도) · 자재로 42,900원(VAT 포함)", "spaces": ["주거", "카페"], "zone": "B2", "store": "B2-02", "color": "#dfd5b9", "tip": "스케치는 2025년 ALL NEW로 리뉴얼되며 회벽 패턴·웜톤·원색 컬러가 추가됐습니다.", "kw": "신한벽지 스케치 실크벽지 섬세한 직물 15131 1060 15600", "official": {"label": "KCC신한벽지 제품 검색", "url": "https://www.shinhanwall.co.kr/brands/products.html"}},
+    {"id": "w5", "cat": "wallpaper", "brandId": "shinhan", "brand": "KCC신한벽지", "name": "리빙 (LIVING) 실크벽지", "series": "LIVING ALL NEW · 내오염 벽지 수록", "material": "프리미엄 실크벽지", "spec": {"size": "롤 단위 판매 · 규격은 대리점 확인", "thick": "내오염 벽지 수록", "fire": "방염 사양 운영(리빙·스케치 방염벽지) · 상세는 대리점", "use": "주거·상가 벽 (오염 걱정 공간)"}, "price": "대리점 견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["주거", "사무실"], "zone": "B2", "store": "B2-03", "color": "#e6e0d2", "tip": "ALL NEW 리빙에는 생활오염을 최대 99.99% 제거하는 내오염 벽지가 포함됩니다(신한벽지 안내).", "kw": "신한벽지 리빙 내오염 실크벽지 방염", "official": {"label": "KCC신한벽지 브랜드 목록", "url": "https://www.shinhanwall.co.kr/brands/list.html"}},
+    {"id": "w6", "cat": "wallpaper", "brandId": "shinhan", "brand": "KCC신한벽지", "name": "아이리스 (IRIS) 합지벽지", "series": "IRIS · 합지벽지", "material": "합지벽지", "spec": {"size": "롤 단위 판매 · 규격은 대리점 확인", "thick": "내구성·리얼 텍스처 강화", "fire": "일반(비방염) · 방염은 방염벽지 라인 별도", "use": "임대 상가·셀프 도배"}, "price": "대리점 견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["주거", "셀프"], "zone": "B2", "store": "B2-01", "color": "#ebe5d9", "tip": "합지는 실크보다 저렴하고 시공이 빨라 넓은 벽에 쓰기 좋습니다.", "kw": "신한벽지 아이리스 합지벽지 셀프 도배", "official": {"label": "KCC신한벽지 브랜드 목록", "url": "https://www.shinhanwall.co.kr/brands/list.html"}},
+    {"id": "w7", "cat": "wallpaper", "brandId": "gni", "brand": "GNI개나리벽지", "name": "로하스+ 실크벽지", "series": "로하스+ · 회벽/패브릭/페인트", "material": "실크벽지(천연 옥수수 식물성 수지 PLA 코팅)", "spec": {"size": "1.06m(W) × 15.5m(L) · 1롤 약 16.43㎡(5평)", "thick": "깊은 엠보 입체 질감", "fire": "항곰팡이·UL그린가드골드·저탄소 인증 · 방염 사양 별도", "use": "거실·카페 벽"}, "price": "롤당 약 4.8만 원 (업체 공급가 기준)", "priceType": "ref", "priceSrc": "마코디 업체공급가 47,960원/롤", "spaces": ["주거", "카페"], "zone": "B2", "store": "B2-02", "color": "#e4dccb", "tip": "로하스+는 회벽·패브릭·페인트 질감 라인으로 나뉩니다. 샘플로 엠보 깊이를 비교하세요.", "kw": "개나리벽지 로하스+ 실크벽지 PLA 회벽 패브릭", "official": {"label": "GNI개나리벽지 공식 홈페이지", "url": "https://www.gniwallpaper.com/"}},
+    {"id": "w8", "cat": "wallpaper", "brandId": "gni", "brand": "GNI개나리벽지", "name": "아트북 실크벽지", "series": "아트북 · 플레인/네추럴/키즈", "material": "실크벽지(종이+PVC 코팅, 천연 옥수수 식물성수지)", "spec": {"size": "1.06m(W) × 15.5m(L) · 1롤 5평", "thick": "플레인·네추럴·키즈", "fire": "항곰팡이·8대 중금속 불검출·UL그린가드골드 · 방염(아트북 방염) 별도", "use": "주거·카페 벽"}, "price": "롤당 약 4.1만 원 (업체 공급가 기준)", "priceType": "ref", "priceSrc": "마코디 업체공급가 41,140원/롤", "spaces": ["주거", "카페"], "zone": "E3", "store": "E3-02", "color": "#efe9dc", "tip": "친환경 플레인 실크로 물성이 안정적이고 시공이 쉽습니다. 방염이 필요한 상가는 방염 사양을 따로 요청하세요.", "kw": "개나리벽지 아트북 친환경 실크벽지 플레인", "official": {"label": "GNI개나리벽지 공식 홈페이지", "url": "https://www.gniwallpaper.com/"}},
+    {"id": "w9", "cat": "wallpaper", "brandId": "gni", "brand": "GNI개나리벽지", "name": "에비뉴 실크벽지", "series": "에비뉴 · 플레인/네추럴/지오매트릭/키즈", "material": "프리미엄 실크벽지", "spec": {"size": "1.06m(W) × 15.5m(L) · 1롤 5평", "thick": "플레인·네추럴·지오매트릭·키즈", "fire": "항곰팡이·중금속 불검출·UL그린가드골드", "use": "포인트 벽·상업 공간"}, "price": "롤당 약 4.8만 원 (업체 공급가 기준)", "priceType": "ref", "priceSrc": "마코디 업체공급가 47,960원/롤", "spaces": ["카페", "사무실"], "zone": "E3", "store": "E3-02", "color": "#d8d2c4", "tip": "에비뉴는 컬러와 텍스처 폭이 넓은 프리미엄 라인입니다. 진한 컬러는 이음매 처리를 꼼꼼히 확인하세요.", "kw": "개나리벽지 에비뉴 프리미엄 실크벽지 지오매트릭", "official": {"label": "GNI개나리벽지 공식 홈페이지", "url": "https://www.gniwallpaper.com/"}},
     // ── 타일·석재 ──
-    { id: 't1', cat: 'tile', name: '테라코타 100각 세미매트 타일', material: '도기질 반유광 타일', spec: { size: '100×100mm', thick: '두께 9mm', fire: '불연(도기)', use: '주방·욕실 벽' }, price: '㎡당 3.5~5.5만 원', spaces: ['카페', '주거'], zone: 'B1', store: 'B1-01', color: '#b65a3f', tip: '줄눈은 밝은 시멘트 그레이 4~5mm가 테라코타 색을 살립니다. 1박스 여유분을 남기세요.', kw: '테라코타 도기 세미매트 100각 카페 주방 벽' },
-    { id: 't2', cat: 'tile', name: '연그레이 사각 타일 (200각)', material: '도기질 무광 타일', spec: { size: '200×200mm', thick: '두께 8mm', fire: '불연(도기)', use: '욕실·베란다 바닥' }, price: '㎡당 2.8~4.2만 원', spaces: ['주거'], zone: 'B1', store: 'B1-02', color: '#b7bab8', tip: '바닥용은 미끄럼 방지 등급(R10 이상)을 확인하고, 구배 배수 위치를 먼저 잡으세요.', kw: '도기 200각 무광 그레이 욕실 바닥 베란다' },
-    { id: 't3', cat: 'tile', name: '화이트 대리석 대형 타일', material: '엔지니어드 스톤(인조 대리석)', spec: { size: '600×1200mm', thick: '두께 12mm', fire: '불연(석재)', use: '주방 상판·로비 벽' }, price: '㎡당 8~14만 원', spaces: ['사무실', '카페'], zone: 'N2', store: 'N2-01', color: '#e5e2dc', tip: '대형 타일은 흡착판 2인 시공이 기본입니다. 상판은 절단·연마 비용을 따로 확인하세요.', kw: '대리석 인조 석재 대형 600x1200 화이트 로비 주방' },
-    { id: 't4', cat: 'tile', name: '차콜 헥사곤 모자이크', material: '유리 모자이크', spec: { size: '1박스 0.83㎡', thick: '두께 4mm', fire: '불연(유리)', use: '카페 주방 벽·포인트' }, price: '박스(0.83㎡)당 2.2~3.5만 원', spaces: ['카페'], zone: 'E4', store: 'E4-01', color: '#3d444a', tip: '망지 부착 모자이크는 줄눈 퍼티를 넓게 펴고 10분 뒤 스펀지로 닦아냅니다.', kw: '헥사곤 육각 모자이크 유리 차콜 카페 포인트' },
-    { id: 't5', cat: 'tile', name: '라이트 그린 세라믹 타일 (300×75)', material: '세라믹 유광(철모) 타일', spec: { size: '300×75mm', thick: '두께 8mm', fire: '불연(도기)', use: '욕실 벽·셀프 시공' }, price: '㎡당 3.8~5.8만 원', spaces: ['주거', '셀프'], zone: 'N2', store: 'N2-02', color: '#9fae9c', tip: '75mm 폭은 러닝본드(반슬래브) 배열이 무늬가 고르게 보입니다.', kw: '세라믹 75 300 그린 욕실 벽 셀프 철모' },
-    { id: 't6', cat: 'tile', name: '블루스톤 패널 (자연석)', material: '천연 석재(블루스톤)', spec: { size: '500×500mm', thick: '두께 15mm', fire: '불연(석재)', use: '현관·로비·외부 마감' }, price: '㎡당 6.5~9.5만 원', spaces: ['사무실', '주거'], zone: 'E4', store: 'E4-02', color: '#5d6b78', tip: '자연석은 로트마다 색 차이가 있습니다. 같은 로트(배치)로 한 번에 주문하세요.', kw: '블루스톤 자연석 석재 현관 로비 외부' },
-
+    {"id": "t1", "cat": "tile", "brandId": "younhyun", "brand": "윤현상재", "name": "이모션 화이트 (포세린 600각)", "series": "EMOTION WHITE", "material": "포세린 타일(자기질, 무광)", "spec": {"size": "600×600mm", "thick": "무광 포세린", "fire": "불연(자기질) · 실내용", "use": "거실·욕실 바닥·벽"}, "price": "2021년 시공 사례 ㎡당 약 2.5만 원 · 현재 가격은 견적 문의", "priceType": "ref", "priceSrc": "시공 사례 소개(2021년 기준, 현재 변동 가능)", "spaces": ["주거", "카페"], "zone": "B1", "store": "B1-01", "color": "#f0efe9", "tip": "무광 포세린은 폴리싱보다 덜 미끄럽고 거실 바닥에 많이 씁니다. 줄눈은 밝은 그레이가 무난합니다.", "kw": "윤현상재 이모션 화이트 포세린 600각 거실 타일 무광", "official": {"label": "윤현상재 타일 제품 목록", "url": "https://younhyun.com/html/sub03/sub03_0301.php"}},
+    {"id": "t2", "cat": "tile", "brandId": "younhyun", "brand": "윤현상재", "name": "튠 스노우 소프트 (600×1200)", "series": "TUNE SNOW SOFT", "material": "포세린 타일(이탈리아산, 자기질)", "spec": {"size": "600×1200mm", "thick": "소프트 매트", "fire": "불연(자기질) · 벽·바닥 겸용", "use": "주방·욕실 벽·바닥"}, "price": "대리점·온라인몰 견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["주거", "카페"], "zone": "B1", "store": "B1-02", "color": "#eceae3", "tip": "600×1200 대형 타일은 2인 시공이 기본이고, 줄눈 폭을 좁게 잡을수록 깔끔합니다.", "kw": "윤현상재 튠 스노우 소프트 600x1200 포세린 이탈리아", "official": {"label": "윤현상재 타일 제품 목록", "url": "https://younhyun.com/html/sub03/sub03_0301.php"}},
+    {"id": "t3", "cat": "tile", "brandId": "younhyun", "brand": "윤현상재", "name": "빅 슬래브 — 무스첼칼크 내추럴", "series": "BIG SLAB · ANATOLIA", "material": "대형 포세린 슬래브(BIG SLAB)", "spec": {"size": "빅 슬래브 · 규격은 제품별 상이", "thick": "대형 슬래브", "fire": "불연 · 벽·바닥 겸용", "use": "아트월·주방 상판·로비"}, "price": "대리점 견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["사무실", "주거"], "zone": "E4", "store": "E4-01", "color": "#d9d4c8", "tip": "빅 슬래브는 흡착판 2인 이상 시공이 필요하고 절단·운반비를 따로 확인하세요.", "kw": "윤현상재 빅슬래브 무스첼칼크 아나톨리아 대형 타일", "official": {"label": "윤현상재 타일 제품 목록", "url": "https://younhyun.com/html/sub03/sub03_0301.php"}},
+    {"id": "t4", "cat": "tile", "brandId": "inus", "brand": "이누스", "name": "CeraMax 600×600 도기질 타일", "series": "CeraMax", "material": "도기질 타일(국내 공장 생산)", "spec": {"size": "600×600mm", "thick": "도기질", "fire": "불연(도기질)", "use": "욕실 벽·바닥"}, "price": "대리점·욕실 패키지 견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["주거"], "zone": "B1", "store": "B1-03", "color": "#e7e3da", "tip": "국내 공장 생산 600×600 도기질 타일로, 포슬레인 600×600 대비 시공이 수월하다고 이누스가 안내합니다.", "kw": "이누스 CeraMax 600각 도기질 타일 욕실 국내생산", "official": {"label": "이누스 타일 소개", "url": "https://www.theinus.co.kr/html/02/02.php"}},
+    {"id": "t5", "cat": "tile", "brandId": "inus", "brand": "이누스", "name": "Gallery Bath 컬렉션", "series": "ART · EFFECT · CRAFT 시리즈", "material": "도자기질 타일", "spec": {"size": "시리즈별 상이", "thick": "도자기질", "fire": "불연", "use": "욕실 벽·포인트"}, "price": "대리점 견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["주거", "카페"], "zone": "B1", "store": "B1-02", "color": "#cfd6d2", "tip": "이누스는 18년 연속 한국품질만족지수 도자기질타일 부문 1위를 수상했습니다(이누스 안내).", "kw": "이누스 Gallery Bath 도자기질 타일 욕실 아트 효과 크래프트", "official": {"label": "이누스 타일 소개", "url": "https://www.theinus.co.kr/html/02/02.php"}},
+    {"id": "t6", "cat": "tile", "brandId": "inus", "brand": "이누스", "name": "포슬레인 타일 (Italian Experience)", "series": "Italian Experience", "material": "포슬레인 타일(자기질, 흡수율 1% 이하)", "spec": {"size": "규격별 상이(대형 600×1200 등)", "thick": "포슬레인", "fire": "불연 · 벽·바닥 모두 시공 가능", "use": "주방·욕실·거실 바닥"}, "price": "대리점 견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["주거", "사무실"], "zone": "E4", "store": "E4-02", "color": "#ddd8cf", "tip": "흡수율 1% 이하 자기질이라 벽과 바닥 모두 시공할 수 있습니다.", "kw": "이누스 포슬레인 이태리 타일 자기질 흡수율", "official": {"label": "이누스 타일 소개", "url": "https://www.theinus.co.kr/html/02/02.php"}},
+    {"id": "t7", "cat": "tile", "brandId": "daelim", "brand": "대림바스", "name": "포세린 타일 시리즈 A — TWS001", "series": "TWS001 300×600 · THS001 600×600 · TLS001 600×1200", "material": "포세린 타일", "spec": {"size": "TWS001 300×600mm · THS001 600×600mm · TLS001 600×1200mm (1.44㎡ 단위)", "thick": "포세린", "fire": "불연", "use": "욕실 벽·바닥"}, "price": "욕실 패키지·대리점 견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["주거"], "zone": "E4", "store": "E4-03", "color": "#e9e6df", "tip": "대림바스 욕실 리모델링 패키지에 포함되는 포세린 타일 라인입니다. 규격별로 1.44㎡ 단위입니다.", "kw": "대림바스 포세린 타일 시리즈A TWS001 THS001 TLS001 욕실", "official": {"label": "대림바스 2025 카탈로그(PDF)", "url": "https://www.daelimbath.com/upload/down/2025_bk_bath_catalog_2.pdf"}},
+    {"id": "t8", "cat": "tile", "brandId": "daelim", "brand": "대림바스", "name": "포세린 타일 시리즈 B — TLS004", "series": "TLS004 600×1200 · THS004 600×600 · TBS001N 300×300", "material": "포세린 타일", "spec": {"size": "TLS004 600×1200mm · THS004 600×600mm · TBS001N 300×300mm(바닥)", "thick": "포세린", "fire": "불연", "use": "욕실 바닥·벽"}, "price": "욕실 패키지·대리점 견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["주거"], "zone": "N2", "store": "N2-01", "color": "#d6d3cc", "tip": "바닥 타일(TBS001N)은 300×300mm로 작아 욕실 물매 잡기에 유리합니다.", "kw": "대림바스 포세린 시리즈B 바닥타일 TBS001N TLS004", "official": {"label": "대림바스 2025 카탈로그(PDF)", "url": "https://www.daelimbath.com/upload/down/2025_bk_bath_catalog_2.pdf"}},
+    {"id": "t9", "cat": "tile", "brandId": "hyundai", "brand": "현대L&C", "name": "칸스톤 루나 화이트 — 엔지니어드스톤", "series": "WI763 · 루나 화이트(무광)", "material": "엔지니어드스톤(석영 90% + 불포화 폴리에스터 수지·안료, 진공 압착)", "spec": {"size": "3,050×1,400mm · 두께 12T/20T", "thick": "12T 28.8kg/㎡ · 20T 48.9kg/㎡", "fire": "GREEN GUARD·SCS·LEED·NSF 인증 · 15년 품질보증", "use": "주방 상판·아일랜드·벽체"}, "price": "가격표 비공개 · 대리점 견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["주거", "카페"], "zone": "N2", "store": "N2-02", "color": "#e3e0d8", "tip": "판 크기가 디자인마다 달라 상판 이음 개수가 달라집니다. 3.3m 긴 판이면 일자 상판을 한 장으로 뽑습니다.", "kw": "현대L&C 칸스톤 엔지니어드스톤 루나 화이트 WI763 주방상판 인조대리석", "official": {"label": "현대L&C 칸스톤 제품사양", "url": "https://www.khanstone.co.kr/collection/spec.php"}},
+    {"id": "t10", "cat": "tile", "brandId": "kccglass", "brand": "KCC글라스", "name": "SENSTONE-QUARTZ (엔지니어드 스톤)", "series": "SENSTONE-QUARTZ", "material": "석영계 천연 강화석(엔지니어드 스톤)", "spec": {"size": "20(T) × 1,600(W) × 3,200(L)mm 外", "thick": "20mm", "fire": "흡수율 낮음·위생적(불연 표기 없음)", "use": "주방 상판·벽·가구 상판·바닥재"}, "price": "견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["주거", "사무실"], "zone": "N2", "store": "N2-03", "color": "#dad8d2", "tip": "흡수율이 매우 낮아 위생적이고 패턴 균일성이 높습니다(KCC글라스 안내).", "kw": "KCC글라스 센스톤 쿼츠 SENSTONE-QUARTZ 엔지니어드스톤 주방상판", "official": {"label": "KCC글라스 인테리어스톤", "url": "https://www.kccglass.co.kr/products/interiorStone.do"}},
     // ── 인테리어 필름 ──
-    { id: 'f1', cat: 'film', name: '매트 콘크리트 인테리어 필름', material: 'PVC 매트 필름', spec: { size: '폭 122cm · 롤 50m', thick: '0.28mm', fire: '방염(1종)', use: '문·벽 마감 리폼' }, price: '롤당 9~13만 원', spaces: ['사무실', '카페', '셀프'], zone: 'E3', store: 'E3-02', color: '#989894', tip: '헤어드라이어로 붙이고, 모서리는 5mm 남겨 감아 마무리하면 들뜸이 적습니다.', kw: '콘크리트 매트 필름 문 벽 리폼 그레이' },
-    { id: 'f2', cat: 'film', name: '월넛 우드그레인 필름', material: 'PVC 무늬 필름', spec: { size: '폭 122cm · 롤 50m', thick: '0.28mm', fire: '방염(1종)', use: '사무실 문·가구 리폼' }, price: '롤당 8~12만 원', spaces: ['사무실', '주거', '셀프'], zone: 'E3', store: 'E3-03', color: '#6a4933', tip: '문은 상·하 도어캡까지 감싸야 틈새가 안 보입니다. 경첩은 떼고 시공하세요.', kw: '월넛 우드 결 필름 문 가구 리폼' },
-    { id: 'f3', cat: 'film', name: '수입 무광 메탈 필름 (샴페인)', material: '수입 PVC 필름', spec: { size: '폭 127cm · 롤 30m', thick: '0.32mm', fire: '방염(1종)', use: '엘리베이터 도어·카운터' }, price: '롤당 22~34만 원', spaces: ['사무실', '카페'], zone: 'N1', store: 'N1-03', color: '#b1a289', tip: '엘리베이터 도어는 방염 성적서와 시공 후 양면 테이프 마감을 확인하세요.', kw: '수입 메탈 무광 샴페인 엘리베이터 카운터' },
-    { id: 'f4', cat: 'film', name: '화이트 유광 아크릴 시트 필름', material: '아크릴 사인 시트', spec: { size: '폭 122cm · 롤 20m', thick: '0.5mm', fire: '방염(1종)', use: '카운터·사인·냉장고 리폼' }, price: '롤당 14~20만 원', spaces: ['카페'], zone: 'N1', store: 'N1-01', color: '#e9ecee', tip: '유광 표면은 기포가 잘 보입니다. 시공 전 표면을 알코올로 한 번 닦아내세요.', kw: '화이트 유광 아크릴 사인 카운터 냉장고 리폼' },
-    { id: 'f5', cat: 'film', name: '스톤 패턴 방염 필름 (테라조)', material: 'PVC 방염 필름', spec: { size: '폭 122cm · 롤 50m', thick: '0.30mm', fire: '방염(1종)', use: '매장 카운터·피팅룸' }, price: '롤당 11~16만 원', spaces: ['카페', '사무실'], zone: 'B2', store: 'B2-01', color: '#c7c3b9', tip: '테라조 패턴은 패턴 반복(리핏) 간격을 맞춰 이어 붙이면 이음매가 덜 보입니다.', kw: '스톤 테라조 방염 필름 카운터 피팅룸' },
-    { id: 'f6', cat: 'film', name: '헤어라인 스테인리스 필름', material: 'PVC 메탈 필름', spec: { size: '폭 122cm · 롤 30m', thick: '0.30mm', fire: '방염(1종)', use: '주방·엘리베이터·문틀' }, price: '롤당 13~19만 원', spaces: ['사무실', '주거'], zone: 'E3', store: 'E3-01', color: '#9aa1a6', tip: '결 방향(헤어라인)을 한 방향으로 통일해야 반사가 고르게 보입니다.', kw: '헤어라인 스테인리스 메탈 필름 주방 문틀' },
-
+    {"id": "f1", "cat": "film", "brandId": "lxzin", "brand": "LX Z:IN", "name": "베니프 콘크리트/모르타르 ML93", "series": "BENIF · 콘크리트/모르타르(방염)", "material": "인테리어 필름(PVC, 방염)", "spec": {"size": "롤 단위 · ㎡당 약 2.4만 원대(업체 공급가)", "thick": "방염 사양", "fire": "방염(한국소방산업기술원 방염 승인) · 건축자재 최우수등급", "use": "카페·쇼룸 벽·기둥"}, "price": "㎡당 약 2.4만 원(업체 공급가) · 시공 별도", "priceType": "ref", "priceSrc": "마코디 업체공급가 1,441,990원/롤(㎡당 23,650원)", "spaces": ["카페", "사무실"], "zone": "E3", "store": "E3-01", "color": "#8f9190", "tip": "거친 콘크리트 질감은 카페·쇼룸 벽과 기둥에 쓰면 공간에 무게감을 줍니다.", "kw": "LX Z:IN 베니프 콘크리트 모르타르 ML93 방염 인테리어필름", "official": {"label": "LX Z:IN 인테리어필름 제품 페이지", "url": "https://www.lxzin.com/zin/category/a120000?mcate=a120700"}},
+    {"id": "f2", "cat": "film", "brandId": "lxzin", "brand": "LX Z:IN", "name": "베니프 우드 — 월넛 CW152", "series": "BENIF · 우드 월넛 CW152(방염)", "material": "인테리어 필름(PVC, 우드 패턴, 방염)", "spec": {"size": "롤 단위 · ㎡당 약 2.4만 원대(업체 공급가)", "thick": "방염 사양", "fire": "방염(한국소방산업기술원 방염 승인)", "use": "문·가구·벽 리폼"}, "price": "㎡당 약 2.4만 원(업체 공급가) · 시공 별도", "priceType": "ref", "priceSrc": "마코디 업체공급가(㎡당 23,650원)", "spaces": ["사무실", "주거", "셀프"], "zone": "E3", "store": "E3-02", "color": "#6a4933", "tip": "문은 상·하 도어캡까지 감싸야 틈새가 안 보입니다. 경첩은 떼고 시공하세요.", "kw": "베니프 우드 월넛 CW152 방염 인테리어필름 문 리폼", "official": {"label": "LX Z:IN 인테리어필름 제품 페이지", "url": "https://www.lxzin.com/zin/category/a120000?mcate=a120700"}},
+    {"id": "f3", "cat": "film", "brandId": "lxzin", "brand": "LX Z:IN", "name": "베니프 마블 ML95", "series": "BENIF · 마블(방염) ML95", "material": "인테리어 필름(PVC, 마블 패턴, 방염)", "spec": {"size": "롤 단위 · ㎡당 약 2.4만 원대(업체 공급가)", "thick": "방염 사양", "fire": "방염(한국소방산업기술원 방염 승인)", "use": "엘리베이터·카운터·벽"}, "price": "㎡당 약 2.4만 원(업체 공급가) · 시공 별도", "priceType": "ref", "priceSrc": "마코디 업체공급가(㎡당 23,650원)", "spaces": ["사무실", "카페"], "zone": "N1", "store": "N1-01", "color": "#ddd8ce", "tip": "엘리베이터 도어는 방염 성적서와 시공 후 모서리 마감을 확인하세요.", "kw": "베니프 마블 ML95 방염 대리석 필름 엘리베이터 카운터", "official": {"label": "LX Z:IN 인테리어필름 제품 페이지", "url": "https://www.lxzin.com/zin/category/a120000?mcate=a120700"}},
+    {"id": "f4", "cat": "film", "brandId": "lxzin", "brand": "LX Z:IN", "name": "베니프 메탈 PME05", "series": "BENIF · 메탈(비방염) PME05", "material": "인테리어 필름(PVC, 메탈 패턴)", "spec": {"size": "롤 단위 · ㎡당 약 2.4만 원대(업체 공급가)", "thick": "메탈 패턴", "fire": "비방염(메탈 패턴은 방염 사양 아님)", "use": "주방·욕실 포인트"}, "price": "㎡당 약 2.4만 원(업체 공급가) · 시공 별도", "priceType": "ref", "priceSrc": "마코디 업체공급가(㎡당 23,650원)", "spaces": ["주거", "카페"], "zone": "N1", "store": "N1-02", "color": "#b1a289", "tip": "메탈 특유의 질감은 물·금속이 많은 주방·욕실에 어울립니다. 다만 메탈 패턴은 비방염입니다.", "kw": "베니프 메탈 PME05 비방염 인테리어필름 주방", "official": {"label": "LX Z:IN 인테리어필름 제품 페이지", "url": "https://www.lxzin.com/zin/category/a120000?mcate=a120700"}},
+    {"id": "f5", "cat": "film", "brandId": "hyundai", "brand": "현대L&C", "name": "보닥 우드 — SPW43 Oak", "series": "Bodaq 우드 · SPW43 Oak / SPW90 African Teak", "material": "인테리어필름(PVC 점착형, 우드 패턴)", "spec": {"size": "롤 제품 · 카탈로그 400여 패턴", "thick": "우드 컬렉션(Optical/Long/Origin/Premium/Standard Wood)", "fire": "방염·친환경 인증 제품 운영(패턴별 방염 표기)", "use": "문·가구·벽면"}, "price": "유통점 견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["주거", "사무실"], "zone": "E3", "store": "E3-03", "color": "#a4794c", "tip": "보닥 2026-2027 카탈로그는 24개 컬렉션으로 나뉩니다. 같은 우드라도 결 방향을 통일하세요.", "kw": "현대L&C 보닥 BODAQ 우드 오크 SPW43 SPW90 인테리어필름", "official": {"label": "현대L&C 보닥 제품 갤러리", "url": "https://www.ebodaq.com/Gallery/Gallery/Index"}},
+    {"id": "f6", "cat": "film", "brandId": "hyundai", "brand": "현대L&C", "name": "보닥 스톤&마블 — NS202 Travertine", "series": "Bodaq · NS202 Travertine / PM019 Venato", "material": "인테리어필름(스톤·마블 패턴)", "spec": {"size": "롤 제품", "thick": "Premium Marble / Stone & Marble", "fire": "방염·친환경 인증 제품 운영", "use": "카운터·벽·엘리베이터"}, "price": "유통점 견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["사무실", "카페"], "zone": "N1", "store": "N1-01", "color": "#c7c3b9", "tip": "스톤 패턴은 패턴 반복(리핏) 간격을 맞춰 이어 붙이면 이음매가 덜 보입니다.", "kw": "보닥 스톤 마블 NS202 트라버틴 PM019 베나토 인테리어필름", "official": {"label": "현대L&C 보닥 제품 갤러리", "url": "https://www.ebodaq.com/Gallery/Gallery/Index"}},
+    {"id": "f7", "cat": "film", "brandId": "hyundai", "brand": "현대L&C", "name": "보닥 내추럴 서피스 — SF802 Chevron", "series": "Bodaq · SF802 Chevron / VM905 Champagne", "material": "인테리어필름(패브릭·메탈·레더 텍스처)", "spec": {"size": "롤 제품", "thick": "Natural Surface(Soft/Natural/Real Fabric, Velvet Metal 등)", "fire": "방염·비방염 패턴 구분 표기", "use": "피팅룸·카운터·벽 포인트"}, "price": "유통점 견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["카페", "사무실"], "zone": "N1", "store": "N1-02", "color": "#b9a88f", "tip": "패브릭·벨벳메탈은 빛 각도에 따라 색이 달라 보입니다. 큰 샘플로 확인하세요.", "kw": "보닥 내추럴 서피스 SF802 쉐브론 VM905 샴페인 벨벳메탈 패브릭", "official": {"label": "현대L&C 보닥 제품 갤러리", "url": "https://www.ebodaq.com/Gallery/Gallery/Index"}},
+    {"id": "f8", "cat": "film", "brandId": "samsung", "brand": "삼성 인테리어필름", "name": "소이프 (SOIF) 플랫 매트", "series": "SOIF · 플랫 애쉬/아이보리/베이지/그레이지/그레이/차콜", "material": "PVC 인테리어필름(특수 매트 코팅)", "spec": {"size": "롤 1BOX 1,220mm × 30m", "thick": "이형지 제거 후 0.18mm", "fire": "친환경(KCL 시험: 포름알데히드·톨루엔·VOC 적합) · 항균 시트 운영", "use": "벽·문·가구 리폼"}, "price": "롤 가격 취급점 문의 · 10cm 샘플 1,320원(오늘의집)", "priceType": "quote", "priceSrc": "오늘의집 샘플 가격 · 롤 가격 미확인", "spaces": ["주거", "사무실", "셀프"], "zone": "E3", "store": "E3-01", "color": "#cfc8bb", "tip": "포름알데히드·톨루엔·VOC 3종 배출 시험을 통과한 친환경 필름입니다(KCL 인증 안내).", "kw": "삼성 인테리어필름 소이프 SOIF 플랫 매트 1220 30m 친환경 항균", "official": {"label": "인쇼스토어 소이프 제품 페이지(취급점)", "url": "https://inshowstore.com/products/film/"}},
     // ── 바닥재·마루 ──
-    { id: 'd1', cat: 'floor', name: '월넛 강마루', material: '강마루(무늬목+합판)', spec: { size: '190×1900mm', thick: '두께 7.5mm', fire: '방염(1종)', use: '거실·사무실 바닥' }, price: '㎡당 4.5~7만 원', spaces: ['주거', '사무실'], zone: 'B3', store: 'B3-01', color: '#57381f', tip: '시공 전 바닥 수평을 2m 기준 3mm 이내로 맞춰야 소리가 안 납니다.', kw: '월넛 강마루 무늬목 거실 사무실 바닥' },
-    { id: 'd2', cat: 'floor', name: '오크 원목마루', material: '원목마루(오크)', spec: { size: '90×900mm', thick: '두께 12mm', fire: '일반(방염 시공 가능)', use: '거실·카페 바닥' }, price: '㎡당 6~9만 원', spaces: ['주거', '카페'], zone: 'B3', store: 'B3-02', color: '#ad8252', tip: '원목은 습도에 따라 1~2주 적응 기간을 두고 시공하면 변형이 줄어듭니다.', kw: '오크 원목마루 거실 카페 천연' },
-    { id: 'd3', cat: 'floor', name: 'SPC 상업용 바닥재 (체크)', material: 'SPC(석분 PVC) 타일', spec: { size: '457×914mm', thick: '두께 4.5mm', fire: '방염(1종)', use: '카페·매장 바닥' }, price: '㎡당 2.2~3.5만 원', spaces: ['카페', '사무실', '셀프'], zone: 'B3', store: 'B3-03', color: '#8d8274', tip: '상업용은 마모층(웨어레이어) 0.5mm 이상을 고르면 유지가 오래갑니다.', kw: 'SPC 상업용 체크 바닥 카페 매장' },
-    { id: 'd4', cat: 'floor', name: '테라조 세라믹 타일 (600각)', material: '세라믹 타일', spec: { size: '600×600mm', thick: '두께 10mm', fire: '불연(도기)', use: '로비·상가 바닥' }, price: '㎡당 4.0~6.5만 원', spaces: ['사무실', '카페', '셀프'], zone: 'E3', store: 'E3-02', color: '#cdc7bb', tip: '600각은 레벨링 시스템(수평 조절 스페이서)을 쓰면 단차가 줄어듭니다.', kw: '테라조 세라믹 600각 로비 상가 바닥' },
-    { id: 'd5', cat: 'floor', name: '수입 패턴 카펫타일 (50×50)', material: '사무실 카펫타일', spec: { size: '500×500mm · 5매 1.25㎡', thick: '두께 6mm', fire: '방염(1종)', use: '사무실·회의실' }, price: '박스(1.25㎡)당 3.5~5만 원', spaces: ['사무실'], zone: 'N1', store: 'N1-02', color: '#58606a', tip: '의자 바퀴 자국이 나는 곳은 여분 타일로 나중에 교체할 수 있게 5% 여유를 두세요.', kw: '카펫타일 수입 패턴 사무실 회의실 50각' },
-    { id: 'd6', cat: 'floor', name: '다크 그레이 PVC 장판 (2.0T)', material: 'PVC 장판', spec: { size: '폭 180cm · 1롤', thick: '2.0mm', fire: '방염(1종)', use: '임대 상가·창고' }, price: '㎡당 1.2~2.0만 원', spaces: ['셀프', '사무실'], zone: 'B3', store: 'B3-01', color: '#4c5053', tip: '장판은 롤 폭에 맞춰 재단 방향을 정하면 이음매를 줄일 수 있습니다.', kw: 'PVC 장판 다크 그레이 임대 상가 창고 셀프' },
-
+    {"id": "d1", "cat": "floor", "brandId": "dongwha", "brand": "동화자연마루", "name": "진 오리진 강마루 (구 나투스진)", "series": "진(구 나투스진) · 7T×98×805mm", "material": "강마루(섬유판 코어·친환경 NAF보드, 클릭형 혀·홈)", "spec": {"size": "7(T)×98(W)×805(L)mm · 1박스 39pcs 3.116㎡(0.943평)", "thick": "7mm", "fire": "친환경 NAF보드(무첨가 포름알데히드)", "use": "거실·침실 바닥"}, "price": "박스(3.116㎡)당 약 9.8만 원(판매처 참고가)", "priceType": "ref", "priceSrc": "마루올 98,000원/박스", "spaces": ["주거", "사무실"], "zone": "B3", "store": "B3-01", "color": "#8a6a4a", "tip": "2024년 2월부터 브랜드명에서 나투스가 빠져 진·듀오·강으로 안내됩니다. 매장에서 구 이름으로도 통합니다.", "kw": "동화자연마루 나투스진 진 오리진 강마루 NAF 클릭 805", "official": {"label": "동화자연마루 공식 제품", "url": "https://www.greendongwha.com/productInfo/allProduct.asp"}},
+    {"id": "d2", "cat": "floor", "brandId": "dongwha", "brand": "동화자연마루", "name": "진 그란데 (구 나투스진 그란데)", "series": "진 그란데 · 325×810×7mm 석재 패턴", "material": "강마루(NAF 코어, 광폭 석재 패턴)", "spec": {"size": "325×810×7(T)mm · 1박스 12pcs 3.159㎡(0.956평)", "thick": "7mm", "fire": "친환경 SE0/NAF 코어 · 생활방수 표면재", "use": "거실·타일 대체 바닥"}, "price": "박스(3.159㎡)당 약 7.0~7.4만 원(판매처 참고가)", "priceType": "ref", "priceSrc": "내가햇집 70,200원(정가 74,000원)", "spaces": ["주거", "카페"], "zone": "B3", "store": "B3-01", "color": "#d8d1c4", "tip": "타일 같은 석재 무늬 광폭 강마루로 12가지 패턴(마블 화이트·코지 그레이 등)이 있습니다.", "kw": "동화자연마루 나투스진 그란데 진 그란데 석재 강마루 325 810", "official": {"label": "동화자연마루 공식 제품", "url": "https://www.greendongwha.com/productInfo/allProduct.asp"}},
+    {"id": "d3", "cat": "floor", "brandId": "dongwha", "brand": "동화자연마루", "name": "진 테라 (구 나투스진 테라)", "series": "진 테라 · 161×1215×7.5T", "material": "강마루", "spec": {"size": "161×1215×7.5(T)mm · 1박스 16pcs 0.947평", "thick": "7.5mm", "fire": "친환경 자재", "use": "거실·카페 바닥"}, "price": "판매처·대리점 견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["주거", "카페"], "zone": "B3", "store": "B3-02", "color": "#b08a5d", "tip": "길이 1215mm로 긴 편이라 시공 후 이음매가 적어 보입니다. 패턴이 바닐라·월넛·티크 등 10가지입니다.", "kw": "동화자연마루 나투스진 테라 진 테라 161 1215 강마루", "official": {"label": "동화자연마루 공식 제품", "url": "https://www.greendongwha.com/productInfo/allProduct.asp"}},
+    {"id": "d4", "cat": "floor", "brandId": "lxzin", "brand": "LX Z:IN", "name": "에디톤 마루 — 새들러 오크", "series": "EDW7773 · 새들러 오크", "material": "강마루(NSC 코어: 천연석 분말 60~70% + 고분자 수지)", "spec": {"size": "5.0(T)×180(W)×1,220(L)mm", "thick": "5.0mm", "fire": "TrueMatte 무광 · 열전도율 자사 강마루 대비 약 4배(LX 테스트)", "use": "거실·아파트 바닥"}, "price": "박스당 약 5.9만 원 (업체 공급가, EDW7771 기준)", "priceType": "ref", "priceSrc": "마코디 EDW7771 59,290원/박스(㎡당 38,500원)", "spaces": ["주거", "사무실"], "zone": "B3", "store": "B3-02", "color": "#c9a97c", "tip": "무광 트루매트 표면이라 자연광에서 번들거림이 적습니다. 밀 그레이(EDW7772) 등 컬러가 다양합니다.", "kw": "LX Z:IN 에디톤 마루 새들러 오크 EDW7773 NSC 강마루", "official": {"label": "LX Z:IN 에디톤 마루 제품 페이지", "url": "https://www.lxzin.com/zin/product/101682"}},
+    {"id": "d5", "cat": "floor", "brandId": "lxzin", "brand": "LX Z:IN", "name": "에디톤 스톤 — 솔티 애쉬 스퀘어", "series": "EDT7724 · 솔티 애쉬 스퀘어 600×600", "material": "에디톤 스톤(타일형 마루)", "spec": {"size": "600×600mm (스퀘어)", "thick": "타일형 규격", "fire": "무광 표면", "use": "주방·현관·다용도실 바닥"}, "price": "LX Z:IN 대리점 견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["주거", "상가"], "zone": "B3", "store": "B3-03", "color": "#c4bfb5", "tip": "타일 대신 600각으로 깔아 줄눈 없이 이어지는 바닥을 만들 수 있습니다.", "kw": "LX Z:IN 에디톤 스톤 솔티 애쉬 스퀘어 600x600 타일형", "official": {"label": "LX Z:IN 에디톤(바닥재) 카테고리", "url": "https://www.lxzin.com/zin/category/a060000?mcate=a060100"}},
+    {"id": "d6", "cat": "floor", "brandId": "hansol", "brand": "한솔홈데코", "name": "SB마루 (SB스톤 스퀘어800)", "series": "SB마루_스톤 스퀘어800 · 무이네화이트 등", "material": "SB마루(SB 코어 — 내수성 섬유판, SB강은 HPL 표면)", "spec": {"size": "SB스톤 스퀘어 800 등 · 제품별 상이", "thick": "SB강(HPL) / SB일반(올레핀 시트)", "fire": "친환경 최고 등급 F★★★★ · HB·환경마크·KS 인증", "use": "거실·아파트 바닥"}, "price": "대리점 견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["주거"], "zone": "B3", "store": "B3-01", "color": "#a08a70", "tip": "SB마루는 습기와 충격에 강한 보드 베이스를 쓰는 한솔홈데코의 강마루 라인입니다.", "kw": "한솔홈데코 SB마루 SB스톤 스퀘어800 HPL F4 강마루", "official": {"label": "한솔홈데코 공식 제품", "url": "https://www.hansolhomedeco.co.kr/"}},
+    {"id": "d7", "cat": "floor", "brandId": "eagon", "brand": "이건마루", "name": "세라 강마루", "series": "세라 · 7.5×95×800mm", "material": "강마루(내수합판 + 고강도 HPM)", "spec": {"size": "7.5(T)×95(W)×800(L)mm · 1박스 42장 3.19㎡(1평)", "thick": "7.5mm", "fire": "친환경 강마루", "use": "거실·방 바닥"}, "price": "박스당 약 8.6만 원(판매처 참고가)", "priceType": "ref", "priceSrc": "마루올 86,000원/박스", "spaces": ["주거"], "zone": "B3", "store": "B3-02", "color": "#b7946a", "tip": "세라·세라 플렉스·세라 블렌딩 등 라인이 나뉩니다. 찍힘·눌림에 강한 제품이라는 안내입니다.", "kw": "이건마루 세라 강마루 7.5 95 800 HPM", "official": {"label": "이건마루 공식대리점", "url": "http://eagonmaru.co.kr/"}},
+    {"id": "d8", "cat": "floor", "brandId": "lxzin", "brand": "LX Z:IN", "name": "지아자연애 시트 장판 — 웜 브릭", "series": "ZJ44861-22 · 웜 브릭", "material": "PVC 시트 장판(프리미엄 2.2T)", "spec": {"size": "2.2(T)×1,830(W)×30(L)m · 1롤 54.9㎡", "thick": "2.2mm", "fire": "LX Z:IN 바닥재 시트", "use": "임대 상가·주거 바닥"}, "price": "롤당 약 77.8만 원(업체 공급가, ㎡당 약 1.4만 원)", "priceType": "ref", "priceSrc": "마코디 778,030원/롤(㎡당 14,190원)", "spaces": ["주거", "셀프"], "zone": "B3", "store": "B3-03", "color": "#a5826a", "tip": "장판은 롤 폭 1.83m에 맞춰 재단 방향을 정하면 이음매를 줄일 수 있습니다.", "kw": "LX Z:IN 지아자연애 장판 시트 웜브릭 ZJ44861 1830 30m", "official": {"label": "LX Z:IN 바닥재(시트) 카테고리", "url": "https://www.lxzin.com/zin/category/a060000?mcate=a060300"}},
     // ── 조명·스위치 ──
-    { id: 'l1', cat: 'lighting', name: '매트 블랙 레일 조명 1m + 4구', material: '알루미늄 도장', spec: { size: '레일 1m · 스팟 4구(7W LED)', thick: '레일 두께 1.2mm', fire: 'KC 인증 · 방염 전선', use: '카페·매장 트랙' }, price: '세트당 7~12만 원', spaces: ['카페', '사무실'], zone: 'E1', store: 'E1-01', color: '#24282c', tip: '스팟 각도를 벽에서 30~45cm 띄워 조준하면 상품이 자연스럽게 강조됩니다.', kw: '레일 조명 매트 블랙 스팟 카페 매장 트랙' },
-    { id: 'l2', cat: 'lighting', name: '화이트 미니 다운라이트 3인치', material: '알루미늄+PC', spec: { size: '3인치 5W 3000K', thick: '매립 깊이 60mm', fire: 'KC 인증', use: '주거·사무실 기본 조명' }, price: '개당 6,000~1.2만 원', spaces: ['주거', '사무실', '셀프'], zone: 'E1', store: 'E1-02', color: '#eceef0', tip: '천장 타공은 75mm 홀쏘가 일반적입니다. 단열 시공에 맞는 KC 등급 제품을 고르세요.', kw: '다운라이트 3인치 5W 3000K 화이트 주거 사무실' },
-    { id: 'l3', cat: 'lighting', name: '황동 펜던트 (반구형)', material: '도금 황동', spec: { size: 'Ø250mm · E26 소켓', thick: '쉐드 두께 0.8mm', fire: 'KC 인증', use: '카페 카운터·식탁' }, price: '개당 8~15만 원', spaces: ['카페', '주거'], zone: 'N3', store: 'N3-01', color: '#ad8a4c', tip: '카운터 상판에서 전구 중심이 75~85cm 높이가 가장 편한 조도가 나옵니다.', kw: '황동 펜던트 반구형 카페 카운터 식탁 브라스' },
-    { id: 'l4', cat: 'lighting', name: '초슬림 LED 직부등 30W', material: '알루미늄·PC 커버', spec: { size: '300×300mm · 30W 4000K', thick: '본체 두께 35mm', fire: 'KC 인증', use: '사무실·창고' }, price: '개당 3~5만 원', spaces: ['사무실'], zone: 'N3', store: 'N3-02', color: '#d7dadb', tip: '4000K는 사무실 기본, 카페에는 3000K가 어울립니다. 같은 색온도로 통일하세요.', kw: 'LED 직부등 30W 초슬림 사무실 창고 4000K' },
-    { id: 'l5', cat: 'lighting', name: '우드 셔드 펜던트 (원목)', material: '오크 원목+철', spec: { size: 'Ø180mm · E26', thick: '쉐드 두께 2mm', fire: 'KC 인증', use: '카페·베이커리' }, price: '개당 5~9만 원', spaces: ['카페'], zone: 'E1', store: 'E1-03', color: '#a4794c', tip: '원목 쉐드는 2700K 전구와 써야 나뭇결이 따뜻하게 살아납니다.', kw: '우드 셔드 펜던트 원목 오크 카페 베이커리' },
-    { id: 'l6', cat: 'lighting', name: '1구 스위치·콘센트 세트 (매트 화이트)', material: 'PC 소재 매트', spec: { size: '1구 6핀 · 2구 콘센트', thick: '매립형 68mm', fire: 'KC 인증', use: '주거·사무실 교체' }, price: '개당 2,500~6,000원', spaces: ['주거', '사무실', '셀프'], zone: 'E1', store: 'E1-01', color: '#efeeea', tip: '기존 매립함 호환이 먼저입니다. 교체 전 차단기 내리고 사진을 찍어 가면 편합니다.', kw: '스위치 콘센트 매트 화이트 1구 2구 교체' },
-
+    {"id": "l1", "cat": "lighting", "brandId": "legrand", "brand": "르그랑", "name": "갈리온 Up 1구 스위치 (프레임리스)", "series": "Galion Up · Matt White/Champagne 등", "material": "유리섬유 강화 폴리카보네이트(PC) · 벌집 구조", "spec": {"size": "86×87.2mm · 16AX 250V · 1~4구 1로/3로 겸용", "thick": "두께 8mm(가장자리 4.5mm)", "fire": "iF 디자인 어워드 2024 · 프레임리스", "use": "주거·상가 스위치"}, "price": "1구 23,200원~(소비자가 39,000원)", "priceType": "ref", "priceSrc": "클린(KLEAN) 판매가", "spaces": ["주거", "사무실"], "zone": "E1", "store": "E1-01", "color": "#f1f0ec", "tip": "프레임리스 모델은 갈리온 전용 매입박스가 필요합니다. 아테오·두씨 박스와 호환되지 않습니다.", "kw": "르그랑 갈리온 Up Galion 프레임리스 스위치 유럽형", "official": {"label": "르그랑코리아 갈리온 Up 제품 페이지", "url": "https://www.legrand.co.kr/ko/%EC%A0%9C%ED%92%88/galion-up"}},
+    {"id": "l2", "cat": "lighting", "brandId": "legrand", "brand": "르그랑", "name": "아테오 (Arteor) 모듈 스위치·콘센트", "series": "Arteor · Full Colour / Two Tone", "material": "모듈형 배선기구(플레이트+유닛 조합)", "spec": {"size": "국내용 1개용 92×127mm · 2개용 127×127mm · AC250V 16A", "thick": "2M·3M·4M·6M 모듈", "fire": "9가지 색상 조합(화이트·마그네슘·소프트알루·샴페인·다크브론즈·그라파이트)", "use": "하이엔드 주택·호텔"}, "price": "대리점 견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["주거", "사무실", "카페"], "zone": "N3", "store": "N3-01", "color": "#cfd2d4", "tip": "국내용 아테오는 KS 규격으로 국내 표준 매입박스에 설치합니다. 유럽형과 서로 바꿔 쓸 수 없습니다.", "kw": "르그랑 아테오 Arteor 모듈 스위치 콘센트 유럽형 하이엔드", "official": {"label": "르그랑코리아 아테오 컬렉션", "url": "https://www.legrand.co.kr/en/products/switches-and-sockets/arteor/arteor-collection"}},
+    {"id": "l3", "cat": "lighting", "brandId": "jung", "brand": "융(JUNG)", "name": "LS990 스위치 (메탈/듀로플라스틱)", "series": "LS 990 · 1구/3회로/USB 콘센트", "material": "독일 JUNG LS990 모듈형 배선기구", "spec": {"size": "유럽형 1구·3회로 등 · 220V · KC SW04010-6002", "thick": "모듈형", "fire": "독일 프리미엄 배선기구(제조국 GERMANY)", "use": "주택·카페 포인트"}, "price": "1구 메탈 91,300원~ · 3회로 듀로플라스틱 103,400원 · 메탈 3회로 152,900원(29CM)", "priceType": "ref", "priceSrc": "29CM 판매가", "spaces": ["주거", "카페"], "zone": "N3", "store": "N3-02", "color": "#c9b285", "tip": "LS990은 모듈 조합형이라 필요한 유닛을 골라 플레이트에 조립합니다. 유럽형 박스 규격을 먼저 확인하세요.", "kw": "융 JUNG LS990 유럽형 스위치 메탈 듀로플라스틱 독일", "official": {"label": "융코리아 LS 라인", "url": "https://www.jung-korea.com/lookbook/list.html?cate_no=106"}},
+    {"id": "l4", "cat": "lighting", "brandId": "panasonic", "brand": "파나소닉", "name": "플래티마 (FLATIMA) 스위치·콘센트", "series": "Flatima Silver / Gold · 39종 규격", "material": "알루미늄 헤어라인 플레이트 + 스위치 몸체 파나소닉(일본 생산)", "spec": {"size": "1개용 80×125mm · 2개용 126×125mm · 16A 250V", "thick": "실버·골드(샴페인 골드)", "fire": "2009 iF 디자인 어워드 · 4점 잠금식 안전콘센트", "use": "호텔·고급 주택"}, "price": "1구 스위치 19,300원 · 2구 콘센트 14,000원(판매처 참고가)", "priceType": "ref", "priceSrc": "라이트피아·클린 판매가", "spaces": ["주거", "사무실"], "zone": "E1", "store": "E1-02", "color": "#b7b3a5", "tip": "푸시 ON/OFF 방식이고, 누전·방우 제품은 알루미늄이 아닌 화이트 플라스틱입니다.", "kw": "파나소닉 신동아 플래티마 알루미늄 스위치 콘센트 호텔", "official": {"label": "라이트피아 제품 페이지(취급점)", "url": "https://www.lightingpia.com/goods/goods_view.php?goodsNo=1000003663"}},
+    {"id": "l5", "cat": "lighting", "brandId": "philips", "brand": "필립스", "name": "메이슨 다운라이트 (Philips Meson)", "series": "Meson Downlight · 7W", "material": "PC(폴리카보네이트) 하우징 · 일체형 LED", "spec": {"size": "7W · 500/550lm · 3000/4000/6500K · 타공 7종(3~8인치)", "thick": "매입형 IP20 · IK03", "fire": "3000K·4000K·6500K 3가지 색온도", "use": "주거·사무실·매장 다운라이트"}, "price": "3인치 4,800원~(소노조명, 모델·와트별 상이)", "priceType": "ref", "priceSrc": "소노조명 판매가", "spaces": ["주거", "사무실", "카페"], "zone": "E1", "store": "E1-03", "color": "#eef0f1", "tip": "타공 지름이 80mm(3인치)부터 200mm(8인치)까지 7종입니다. 기존 타공 크기부터 확인하세요.", "kw": "필립스 메이슨 다운라이트 Meson LED 3인치 6인치 3000K 4000K", "official": {"label": "Signify(필립스) 제품 페이지", "url": "https://www.signify.com/ko-kr/prof/indoor-luminaires/downlights/philips-meson-downlight/LP_CF_8773921_EU/family"}},
+    {"id": "l6", "cat": "lighting", "brandId": "philips", "brand": "필립스", "name": "DLS020B 다운라이트 15W/20W (6인치)", "series": "DLS020B · 고효율 매입등", "material": "일체형 LED 매입등", "spec": {"size": "타공 150mm(6인치) · 15W 1680lm / 20W 2100lm", "thick": "매입등", "fire": "전구색·주백색·주광색 선택", "use": "거실·상가 기본 조명"}, "price": "15,000원~(소노조명)", "priceType": "ref", "priceSrc": "소노조명 판매가", "spaces": ["주거", "사무실"], "zone": "N3", "store": "N3-03", "color": "#e6e8e9", "tip": "6인치 고효율 모델이라 넓은 거실·매장의 기본등으로 밝기가 넉넉합니다.", "kw": "필립스 DLS020B 다운라이트 6인치 15W 20W 고효율 매입등", "official": {"label": "소노조명 제품 페이지(취급점)", "url": "https://sonolighting.com/product/detail.html?cate_no=293&display_group=1&product_no=7341"}},
+    {"id": "l7", "cat": "lighting", "brandId": "ledvance", "brand": "LEDVANCE", "name": "SMART+ WiFi 원형 방등 60W", "series": "오스람 LEDVANCE SMART+ WiFi 60W(G3)", "material": "LED 일체형 방등(리모컨·WiFi)", "spec": {"size": "원형 60W · 색온도 2700~6500K", "thick": "밝기·색상 조절", "fire": "스마트폰 앱·리모컨·음성제어", "use": "거실·방·카페"}, "price": "최저가 약 4.9만 원(에누리, 2027-01-01 기준)", "priceType": "ref", "priceSrc": "에누리 가격비교 최저가 48,640원", "spaces": ["주거", "카페"], "zone": "E1", "store": "E1-03", "color": "#dfe3e6", "tip": "같은 LEDVANCE 안에서도 구형과 신형(G3) 앱이 다릅니다. 박스의 G3 표기를 확인하세요.", "kw": "오스람 레드밴스 LEDVANCE 스마트 방등 60W WIFI 리모컨 색변환", "official": {"label": "LEDVANCE 코리아", "url": "https://www.ledvance.com/ko-kr/"}},
     // ── 철물·몰딩 ──
-    { id: 'h1', cat: 'hardware', name: '스테인리스 소방문 손잡이', material: 'STS304 스테인리스', spec: { size: '120×600mm', thick: '두께 0.8mm', fire: '방염문 부속', use: '사무실·상가 방화문' }, price: '개당 1.8~3.2만 원', spaces: ['사무실', '카페'], zone: 'E2', store: 'E2-01', color: '#a8acb0', tip: '방화문 손잡이는 문 너비와 미는 방향을 적어 가야 반품 없이 맞습니다.', kw: '소방문 방화문 손잡이 스테인리스 STS304 상가' },
-    { id: 'h2', cat: 'hardware', name: '알루미늄 T 바 (천장 마감재)', material: '알루미늄 압출', spec: { size: '30×30mm · 3m', thick: '두께 1.0mm', fire: '불연(금속)', use: '사무실·상가 천장' }, price: '개당 6,000~1.1만 원', spaces: ['사무실', '셀프'], zone: 'E2', store: 'E2-02', color: '#c0c4c7', tip: 'T 바 격자 간격은 600mm가 기본입니다. 천장 평수로 자투리 10%를 더 계산하세요.', kw: '알루미늄 T바 천장 마감재 텍스 사무실' },
-    { id: 'h3', cat: 'hardware', name: '원목 걸레받이 몰딩 (9×50mm)', material: 'MDF+무늬목', spec: { size: '2400mm · 9×50mm', thick: '두께 9mm', fire: '방염(1종)', use: '주거·카페 벽 하단' }, price: '개당 4,500~9,000원', spaces: ['주거', '카페'], zone: 'B3', store: 'B3-02', color: '#99693f', tip: '모서리 45도 재단은 마이라는 각도기로 한 번 재 보정하세요. 벽 길이에서 문폭을 빼고 계산합니다.', kw: '걸레받이 몰딩 원목 MDF 50mm 벽 하단' },
-    { id: 'h4', cat: 'hardware', name: '화이트 평몰딩 (문선 40mm)', material: '압출 PVC', spec: { size: '2400mm · 40mm', thick: '두께 8mm', fire: '방염(1종)', use: '문틀·천장 몰딩' }, price: '개당 3,500~7,000원', spaces: ['주거', '셀프'], zone: 'B3', store: 'B3-03', color: '#eceae6', tip: 'PVC 몰딩은 접착용 실리콘으로 붙이고 24시간 고정해 두면 들뜸이 적습니다.', kw: '평몰딩 화이트 문선 40mm PVC 셀프' },
-    { id: 'h5', cat: 'hardware', name: '카페 가벽용 스틸 스터드', material: '아연도금 경량철골', spec: { size: '65×45mm · 3m', thick: '두께 0.8mm', fire: '준불연(석고 결합)', use: '카페 가벽·사무실 칸막이' }, price: '개당 5,000~8,000원', spaces: ['카페', '사무실'], zone: 'E2', store: 'E2-03', color: '#8a9196', tip: '스터드 간격 400mm, 문틀 주위는 보강재를 넣어야 문이 처지지 않습니다.', kw: '스틸 스터드 경량철골 가벽 칸막이 카페 사무실' },
-    { id: 'h6', cat: 'hardware', name: '글라스 파티션용 U채널', material: '알루미늄', spec: { size: '12mm 홀더 · 3m', thick: '두께 1.4mm', fire: '불연(금속)', use: '사무실 유리 칸막이' }, price: '개당 1.2~2.0만 원', spaces: ['사무실'], zone: 'E2', store: 'E2-01', color: '#7b848a', tip: '유리 두께(10·12mm)와 채널 홀더 규격이 맞아야 합니다. 강화유리 여부를 먼저 확인하세요.', kw: '글라스 파티션 U채널 알루미늄 유리 칸막이 사무실' }
+    {"id": "h1", "cat": "hardware", "brandId": "yerim", "brand": "예림", "name": "40 걸레받이몰딩 (9T×40×2,440mm)", "series": "예림 몰딩 · 40 걸레받이몰딩", "material": "MDF 몰딩(E0 등급 자재)", "spec": {"size": "9T×40×2,440mm · 1개", "thick": "9mm", "fire": "E0 등급 자재", "use": "벽·바닥 경계 마감"}, "price": "개당 3,630원(VAT 포함)", "priceType": "ref", "priceSrc": "자재로 판매가", "spaces": ["주거", "셀프"], "zone": "B3", "store": "B3-03", "color": "#e8e4dc", "tip": "30·40·60·70·80·90mm 폭이 있고 10m 시공에 약 5개가 필요합니다. 코너 재단 몫을 더 잡으세요.", "kw": "예림 몰딩 40 걸레받이몰딩 2440 E0", "official": {"label": "자재로 예림 제품 페이지", "url": "https://zzro.io/materials/SMMB-2611-0023/%EC%98%88%EB%A6%BC-40%EA%B1%B8%EB%A0%88%EB%B0%9B%EC%9D%B4%EB%AA%B0%EB%94%A9"}},
+    {"id": "h2", "cat": "hardware", "brandId": "yerim", "brand": "예림", "name": "40 평문선 몰딩 (12T×40×2,440mm)", "series": "예림 몰딩 · 40 평문선", "material": "MDF 몰딩(E0 등급 자재)", "spec": {"size": "12T×40×2,440mm · 1개", "thick": "12mm", "fire": "E0 등급 자재", "use": "문·창 둘레 마감"}, "price": "개당 3,960원(VAT 포함)", "priceType": "ref", "priceSrc": "자재로 판매가", "spaces": ["주거", "사무실"], "zone": "E2", "store": "E2-01", "color": "#e6e1d8", "tip": "문틀 주변은 평문선, 천장은 평몰딩, 바닥은 걸레받이로 자리가 다릅니다. 같은 색으로 맞추세요.", "kw": "예림 40 평문선 몰딩 2440 12T 문선", "official": {"label": "자재로 예림 제품 페이지", "url": "https://zzro.io/materials/SMMB-2611-0028/%EC%98%88%EB%A6%BC-40%ED%8F%89%EB%AC%B8%EC%84%A0"}},
+    {"id": "h3", "cat": "hardware", "brandId": "younglim", "brand": "영림", "name": "걸레받이 몰딩 90×9 · 6전 60×9", "series": "영림 몰딩 · 10색 · 1본 2.4m", "material": "영림 몰딩(색상 10색)", "spec": {"size": "1본 2.4m · 90×9mm / 60×9mm · 강화걸레받이 80×15mm", "thick": "9mm", "fire": "영림 몰딩 색상 10색", "use": "벽·바닥 마감(강화마루용 별도)"}, "price": "90×9 4,700원 · 60×9 3,900원 · 강화걸레받이 80×15 6,400원 (1본, VAT 별도)", "priceType": "ref", "priceSrc": "영림우드 단가표(2026-12-29)", "spaces": ["주거", "셀프"], "zone": "E2", "store": "E2-02", "color": "#ece7df", "tip": "강화마루를 깐 바닥은 아래가 두꺼운 강화걸레받이(80×15)를 씁니다. 욕실·베란다는 PVC걸레받이를 쓰세요.", "kw": "영림 몰딩 걸레받이 90 60 강화걸레받이 2.4m 10색", "official": {"label": "영림우드(공식 유통사) 걸레받이 단가표", "url": "https://infill-wood.kr/groups/molding-baseboard.html"}},
+    {"id": "h4", "cat": "hardware", "brandId": "hafele", "brand": "헤펠레", "name": "메탈라 105° 매립형 힌지 (소프트 클로징)", "series": "Metalla 105° · 3D 조절", "material": "가구용 매립형 힌지(3D 조절)", "spec": {"size": "메탈라 105° · 소프트 클로징 · 3D 조절", "thick": "매립형", "fire": "가구 도어용 경첩", "use": "주방·수납장 도어"}, "price": "대리점·온라인몰 견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["주거", "사무실"], "zone": "E2", "store": "E2-03", "color": "#b9bcc0", "tip": "소프트 클로징과 3D 조절이 기본이라 도어 틈새를 현장에서 맞추기 쉽습니다.", "kw": "헤펠레 Häfele 메탈라 105 힌지 소프트클로징 3D 경첩", "official": {"label": "헤펠레코리아 가구 힌지", "url": "https://www.hafele.co.kr/ko/products/%ea%b0%80%ea%b5%ac%2c-%ed%82%a4%ec%b9%9c-%26-%ea%b1%b0%ec%8b%a4-%ec%86%94%eb%a3%a8%ec%85%98/%ea%b0%80%ea%b5%ac-%ed%9e%8c%ec%a7%80/46/"}},
+    {"id": "h5", "cat": "hardware", "brandId": "hafele", "brand": "헤펠레", "name": "볼 베어링 런너 30kg 전체 인출형", "series": "가구 피팅 · 서랍 런너", "material": "서랍 런너(볼 베어링, 전체 인출)", "spec": {"size": "최대 하중 30kg · 풀 익스텐션", "thick": "서랍용", "fire": "가구용 피팅", "use": "주방·수납 서랍"}, "price": "대리점·온라인몰 견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["주거", "사무실"], "zone": "E2", "store": "E2-03", "color": "#a9adb2", "tip": "서랍 하중에 맞춰 25·30·40kg 런너 중 고르세요. 헤펠레는 매트릭스 UM A 30 같은 매립형 런너도 있습니다.", "kw": "헤펠레 볼베어링 런너 30kg 전체인출 서랍 런너", "official": {"label": "헤펠레코리아 서랍·런너", "url": "https://www.hafele.co.kr/ko/products/%ea%b0%80%ea%b5%ac%2c-%ed%82%a4%ec%b9%9c-%26-%ea%b1%b0%ec%8b%a4-%ec%86%94%eb%a3%a8%ec%85%98/%ec%84%9c%eb%9e%8d%2c-%ec%84%9c%eb%9e%8d-%ec%8b%9c%ec%8a%a4%ed%85%9c-%26-%eb%9f%b0%eb%84%88/42/"}},
+    {"id": "h6", "cat": "hardware", "brandId": "blum", "brand": "블룸", "name": "CLIP top BLUMOTION 107° 힌지", "series": "CLIP top BLUMOTION · 107°/110°", "material": "가구용 힌지(BLUMOTION 댐핑 일체형)", "spec": {"size": "107° · 보스컵 깊이 11.5mm · 두께 15mm 이상 도어용", "thick": "매립형", "fire": "BLUMOTION 댐핑 내장", "use": "주방·수납장 도어"}, "price": "대리점 견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["주거", "사무실"], "zone": "E2", "store": "E2-01", "color": "#cfd3d6", "tip": "보스컵이 얕아 두께 15mm 이상 얇은 도어에도 쓸 수 있습니다. 오닉스 블랙 색상도 있습니다.", "kw": "블룸 Blum CLIP top BLUMOTION 107 힌지 댐핑 오닉스블랙", "official": {"label": "Blum CLIP top BLUMOTION", "url": "https://www.blum.com/kr/ko/products/hingesystems/clip-top-blumotion/overview/"}},
+    {"id": "h7", "cat": "hardware", "brandId": "blum", "brand": "블룸", "name": "LEGRABOX (레그라박스) 박스 시스템", "series": "LEGRABOX pure / free / special edition", "material": "금속 서랍 박스 시스템(더블 박스)", "spec": {"size": "LEGRABOX pure / free / special edition", "thick": "커스터마이즈 서랍", "fire": "BLUMOTION·TIP-ON 모션 호환", "use": "주방·드레스룸 서랍"}, "price": "대리점 견적 문의", "priceType": "quote", "priceSrc": "", "spaces": ["주거", "사무실"], "zone": "E2", "store": "E2-02", "color": "#7c8084", "tip": "서랍면이 슬림한 금속 서랍입니다. AMBIA-LINE 내부 정리 시스템과 함께 쓰기 좋습니다.", "kw": "블룸 레그라박스 LEGRABOX 서랍 박스 시스템 주방", "official": {"label": "Blum 박스 시스템", "url": "https://www.blum.com/kr/ko/products/boxsystems/overview/"}},
+    {"id": "h8", "cat": "hardware", "brandId": "angel", "brand": "엔젤금속", "name": "방문손잡이 B-1103 사틴니켈 (버튼형)", "series": "ANGEL B-1103", "material": "도어 하드웨어(방문손잡이·버튼형 잠금)", "spec": {"size": "사틴니켈 · 버튼형", "thick": "방문용", "fire": "국내 생산 도어 하드웨어", "use": "방·사무실 문"}, "price": "약 1.54만 원(정가 16,200원)", "priceType": "ref", "priceSrc": "CJ온스타일 할인가 15,390원", "spaces": ["주거", "사무실"], "zone": "E2", "store": "E2-01", "color": "#b0b3b6", "tip": "같은 버튼형에도 그레이·블랙·골드 색상이 있습니다. 문 두께와 백셋(문끝~손잡이 중심)을 먼저 재세요.", "kw": "엔젤금속 방문손잡이 B-1103 사틴니켈 버튼형", "official": {"label": "CJ온스타일 엔젤금속 브랜드관", "url": "https://display.cjonstyle.com/p/brand/00018135"}},
+    {"id": "h9", "cat": "hardware", "brandId": "angel", "brand": "엔젤금속", "name": "방문 목문용 이지 경첩 1세트(3개)", "series": "ANGEL 목문 이지 경첩", "material": "목문용 경첩", "spec": {"size": "1세트 3개 · 화이트/골드 등", "thick": "목문용", "fire": "국내 생산", "use": "방·사무실 문"}, "price": "세트(3개)당 5,200~6,720원", "priceType": "ref", "priceSrc": "CJ온스타일 판매가", "spaces": ["주거", "셀프"], "zone": "E2", "store": "E2-02", "color": "#d9d6cf", "tip": "문 하나에 보통 경첩 3개를 씁니다. 세트 구성과 나사 길이를 확인하세요.", "kw": "엔젤금속 목문 이지 경첩 세트 3개 방문", "official": {"label": "CJ온스타일 엔젤금속 브랜드관", "url": "https://display.cjonstyle.com/p/brand/00018135"}}
   ];
 
   // 예시 AI 사진 4종 (키 없이 바로 결과를 보여 주는 예시 결과)
@@ -100,10 +139,10 @@
         texture: '세미매트 · 미세한 요철과 옅은 유약 광택',
         tone: '테라코타 / 웜 브릭 (따뜻한 적갈색)',
         uses: ['카페 주방 벽', '베이커리 카운터', '주거 욕실 포인트'],
-        price: '㎡당 3.5~5.5만 원 (시공비 별도, 예상 참고)',
+        price: '㎡당 2.5~7만 원 (타일 종류별, 시공비 별도 · 예상 참고)',
         category: '타일·석재',
         summary: '100×100mm 소형 도기 타일을 밝은 줄눈으로 시공한 벽면입니다. 세미매트 유약이라 빛 반사가 은은하고, 카페 주방과 베이커리 포인트 벽에 자주 쓰는 조합입니다.',
-        similar: ['t1', 'd4', 't2']
+        similar: ['t1', 't2', 't4']
       }
     },
     {
@@ -113,10 +152,10 @@
         texture: '무광 우레탄 코팅 · 결이 살아 있는 평활면',
         tone: '다크 월넛 / 딥 브라운',
         uses: ['거실 바닥', '사무실·회의실', '카페 좌석 바닥'],
-        price: '㎡당 4.5~7만 원 (자재 기준, 예상 참고)',
+        price: '㎡당 3~5만 원대 (브랜드·규격별 · 예상 참고)',
         category: '바닥재·마루',
         summary: '짙은 월넛 무늬의 190mm 내외 폭 강마루를 길게 이어 깐 바닥입니다. 사무실·카페 좌석처럼 마모가 많은 곳은 마모층이 두꺼운 상업용 등급을 함께 비교해 보세요.',
-        similar: ['d1', 'd2', 'f2']
+        similar: ['d1', 'd7', 'd4']
       }
     },
     {
@@ -126,10 +165,10 @@
         texture: '무광 · 잔결이 느껴지는 패브릭 엠보',
         tone: '오트밀 / 웜 베이지',
         uses: ['거실·침실 벽', '카페 좌측 벽', '임대 상가 셀프 도배'],
-        price: '롤당 1.1~2.2만 원 (예상 참고)',
+        price: '롤당 3.4~4.8만 원 (판매처 참고가 · 예상)',
         category: '벽지·도배',
         summary: '베이지 계열 린넨 무늬의 합지 벽지입니다. 무늬가 작아 이음매가 덜 보이고, 셀프 도배나 임대 상가 원상복구용으로 무난합니다. 상가 소방 점검이 있으면 방염 등급을 확인하세요.',
-        similar: ['w2', 'w1', 'w5']
+        similar: ['w6', 'w4', 'w7']
       }
     },
     {
@@ -139,10 +178,10 @@
         texture: '매트 · 미세 엠보, 손자국이 적음',
         tone: '시멘트 그레이 / 쿨 뉴트럴',
         uses: ['사무실 문·벽 리폼', '카페 카운터', '엘리베이터 도어(방염 사양)'],
-        price: '롤당 9~13만 원 (예상 참고)',
+        price: '㎡당 약 2.4만 원 (업체 공급가 기준 · 예상)',
         category: '인테리어 필름',
         summary: '시멘트 질감을 낸 매트 인테리어 필름입니다. 철거 없이 기존 문·벽을 덮는 리폼에 쓰이며, 상업 공간은 방염(1종) 사양과 성적서를 확인하세요.',
-        similar: ['f1', 'f5', 't6']
+        similar: ['f1', 'f3', 'f6']
       }
     }
   ];
@@ -212,6 +251,7 @@
     tab: 'explore',
     query: '',
     cat: 'all',
+    brand: 'all',
     district: 'all',
     zone: null,
     mapZone: null,
@@ -305,10 +345,23 @@
       distHtml += '<button class="chip" type="button" data-dist="' + d.id + '" aria-pressed="' + (state.district === d.id) + '">' + esc(d.name) + '</button>';
     });
     $('#distChips').innerHTML = distHtml;
+    var brandHtml = '<button class="chip" type="button" data-brand="all" aria-pressed="' + (state.brand === 'all') + '">전체 브랜드</button>';
+    BRANDS.forEach(function (b) {
+      brandHtml += '<button class="chip" type="button" data-brand="' + esc(b.id) + '" aria-pressed="' + (state.brand === b.id) + '">' + esc(b.name) + '</button>';
+    });
+    var bc = $('#brandChips');
+    if (bc) bc.innerHTML = brandHtml;
+  }
+
+  function priceTagHtml(m) {
+    return m.priceType === 'ref'
+      ? '<span class="price-tag ref">참고가</span>'
+      : '<span class="price-tag quote">견적 문의</span>';
   }
 
   function matches(m) {
     if (state.cat !== 'all' && m.cat !== state.cat) return false;
+    if (state.brand !== 'all' && m.brandId !== state.brand) return false;
     var z = zoneOf(m.zone);
     if (!z) return false;
     if (state.district !== 'all' && z.district !== state.district) return false;
@@ -316,8 +369,9 @@
     var q = (state.query || '').trim().toLowerCase();
     if (q) {
       var hay = [
-        m.name, m.material, m.spec.size, m.spec.thick, m.spec.fire, m.spec.use,
-        m.price, m.spaces.join(' '), catName(m.cat), z.name, z.items, districtById[z.district].name, m.kw || ''
+        m.name, m.brand, m.series || '', m.material, m.spec.size, m.spec.thick, m.spec.fire, m.spec.use,
+        m.price, m.spaces.join(' '), catName(m.cat), z.name, z.items, districtById[z.district].name, m.kw || '',
+        (m.official && m.official.label) || '', m.official ? m.official.url : ''
       ].join(' ').toLowerCase();
       var tokens = q.split(/\s+/).filter(Boolean);
       for (var i = 0; i < tokens.length; i++) {
@@ -338,24 +392,28 @@
   function cardHtml(m) {
     var z = zoneOf(m.zone);
     var d = districtById[z.district];
-    return '<article class="mat-card" data-id="' + m.id + '">' +
+    return '<article class="mat-card" data-id="' + m.id + '" data-brand-id="' + esc(m.brandId) + '">' +
       '<div class="mat-top">' +
         '<span class="swatch" style="background:' + m.color + '" aria-hidden="true"></span>' +
         '<div class="mat-title-wrap">' +
-          '<span class="mat-cat">' + esc(catName(m.cat)) + '</span>' +
-          '<button class="mat-name" type="button" data-open="' + m.id + '" aria-label="' + esc(m.name) + ' 상세 보기">' + esc(m.name) + '</button>' +
+          '<div class="mat-meta"><span class="mat-brand">' + esc(m.brand) + '</span><span class="mat-cat">' + esc(catName(m.cat)) + '</span></div>' +
+          '<button class="mat-name" type="button" data-open="' + m.id + '" aria-label="' + esc(m.brand) + ' ' + esc(m.name) + ' 상세 보기">' + esc(m.name) + '</button>' +
+          (m.series ? '<div class="mat-series">' + esc(m.series) + '</div>' : '') +
         '</div>' +
         addButtonHtml(m.id) +
       '</div>' +
       '<dl class="mat-specs">' +
         '<dt>재질</dt><dd>' + esc(m.material) + '</dd>' +
         '<dt>규격</dt><dd>' + esc(m.spec.size) + ' · ' + esc(m.spec.thick) + '</dd>' +
-        '<dt>방염</dt><dd>' + esc(m.spec.fire) + ' · ' + esc(m.spec.use) + '</dd>' +
+        '<dt>인증·특징</dt><dd>' + esc(m.spec.fire) + ' · ' + esc(m.spec.use) + '</dd>' +
       '</dl>' +
       '<div class="md-tags">' + m.spaces.map(function (s) { return '<span class="tag">' + esc(s) + '</span>'; }).join('') + '</div>' +
       '<div class="mat-foot">' +
-        '<span class="mat-price">' + esc(m.price) + '</span>' +
+        '<span class="mat-price">' + priceTagHtml(m) + ' ' + esc(m.price) + '</span>' +
         '<span class="mat-zone">' + esc(d.name) + ' · ' + esc(z.name) + ' (' + z.id + ')</span>' +
+      '</div>' +
+      '<div class="mat-links">' +
+        '<a class="mat-link" href="' + esc(m.official.url) + '" target="_blank" rel="noopener noreferrer">' + esc(m.official.label) + ' ↗</a>' +
       '</div>' +
     '</article>';
   }
@@ -378,11 +436,13 @@
     // 칩 상태 동기화
     $all('#catChips .chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-cat') === state.cat)); });
     $all('#distChips .chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-dist') === state.district)); });
+    $all('#brandChips .chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-brand') === state.brand)); });
   }
 
   function resetFilters() {
     state.query = '';
     state.cat = 'all';
+    state.brand = 'all';
     state.district = 'all';
     state.zone = null;
     var q = $('#f-q'); if (q) q.value = '';
@@ -412,7 +472,7 @@
           '<div class="d-meta">구역 ' + zs.length + '곳 · 자재 ' + ms.length + '종 · 데모 매장 ' + sc + '곳</div></li>';
       }).join('');
       el.innerHTML = '<h3>세 상권을 한 장으로</h3>' +
-        '<p class="md-desc">왼쪽 지도에서 구역을 누르면 취급 품목, 이 구역의 자재, 데모 매장과 지도 검색 링크를 보여 줍니다. 매장 코드는 실제 상호가 아닌 가상의 예시 코드입니다.</p>' +
+        '<p class="md-desc">왼쪽 지도에서 구역을 누르면 취급 품목, 이 구역의 자재, 데모 매장과 지도 검색 링크를 보여 줍니다. 자재 스펙은 실제 브랜드 공개 자료 기준이고, 구역·매장 코드는 실제 상호가 아닌 상권 예시 데이터입니다.</p>' +
         '<ul class="district-list">' + items + '</ul>';
       return;
     }
@@ -423,7 +483,7 @@
     var matRows = mats.map(function (m) {
       return '<li class="mat-row">' +
         '<span class="swatch" style="background:' + m.color + '" aria-hidden="true"></span>' +
-        '<button class="open" type="button" data-open="' + m.id + '"><b>' + esc(m.name) + '</b><span>' + esc(m.spec.size) + ' · ' + esc(m.price) + '</span></button>' +
+        '<button class="open" type="button" data-open="' + m.id + '"><b>' + esc(m.brand) + ' · ' + esc(m.name) + '</b><span>' + esc(m.spec.size) + ' · ' + esc(m.price) + '</span></button>' +
         addButtonHtml(m.id) +
         '</li>';
     }).join('');
@@ -513,7 +573,7 @@
     var groups = groupByStore(mats);
     var lines = [];
     lines.push('[자재픽 샘플 픽업·현장 수배 요청서]');
-    lines.push('※ 예시 데이터로 자동 생성된 요청서입니다. 실제 매장·재고와 다를 수 있습니다.');
+    lines.push('※ 자재 스펙은 공식 공개 자료, 취급 매장은 상권 예시 데이터 기준으로 자동 생성된 요청서입니다. 실제 재고·가격과 다를 수 있습니다.');
     lines.push('');
     lines.push('■ 희망 수령일: ' + (formatDateKR(state.req.date) || '협의'));
     lines.push('■ 용도: ' + state.req.purpose);
@@ -529,7 +589,7 @@
       lines.push('[' + g.store + '] ' + d.name + ' · ' + z.name + ' · 데모 매장 ' + g.store);
       g.items.forEach(function (m) {
         n += 1;
-        lines.push(n + '. ' + m.name + ' (' + m.spec.size + ') · ' + m.price);
+        lines.push(n + '. [' + m.brand + '] ' + m.name + ' (' + m.spec.size + ') · ' + m.price);
       });
     });
     lines.push('');
@@ -571,7 +631,7 @@
     if (!has) return;
     var mats = basketMaterials();
     var fee = computeFee();
-    $('#basketSummary').textContent = '총 ' + fee.count + '종 · ' + fee.stores + '개 매장에서 픽업 (모두 예시 데이터)';
+    $('#basketSummary').textContent = '총 ' + fee.count + '종 · ' + fee.stores + '개 매장에서 픽업 (자재는 공개 스펙 · 매장은 예시 데이터)';
     var groups = groupByStore(mats);
     $('#basketGroups').innerHTML = groups.map(function (g) {
       var first = g.items[0];
@@ -586,7 +646,7 @@
         g.items.map(function (m) {
           return '<div class="bk-row" data-id="' + m.id + '">' +
             '<span class="swatch" style="background:' + m.color + '" aria-hidden="true"></span>' +
-            '<div class="bk-info"><b>' + esc(m.name) + '</b><span>' + esc(m.spec.size) + ' · ' + esc(m.price) + '</span></div>' +
+            '<div class="bk-info"><b>' + esc(m.brand) + ' · ' + esc(m.name) + '</b><span>' + esc(m.spec.size) + ' · ' + esc(m.price) + '</span></div>' +
             '<button class="rm-btn" type="button" data-remove="' + m.id + '" aria-label="' + esc(m.name) + ' 빼기">빼기</button>' +
           '</div>';
         }).join('') +
@@ -691,27 +751,33 @@
       '<div class="dm-top">' +
         '<span class="swatch" style="background:' + m.color + '" aria-hidden="true"></span>' +
         '<div>' +
+          '<div class="dm-brand-row"><span class="mat-brand">' + esc(m.brand) + '</span><span class="dm-cat">' + esc(catName(m.cat)) + '</span></div>' +
           '<h3>' + esc(m.name) + '</h3>' +
-          '<div class="dm-cat">' + esc(catName(m.cat)) + '</div>' +
-          '<span class="dm-badge">예시 데이터 · 실제 제휴 매장 아님</span>' +
+          (m.series ? '<div class="dm-series">' + esc(m.series) + '</div>' : '') +
+          '<span class="dm-badge">제품 스펙은 공식 공개 자료 기준 · 취급 매장은 상권 예시 데이터</span>' +
         '</div>' +
       '</div>' +
       '<dl class="dm-dl">' +
+        '<div class="d-row"><dt>제조사·브랜드</dt><dd>' + esc(m.brand) + '</dd></div>' +
+        '<div class="d-row"><dt>시리즈·제품명</dt><dd>' + esc(m.name) + (m.series ? ' — ' + esc(m.series) : '') + '</dd></div>' +
         '<div class="d-row"><dt>재질</dt><dd>' + esc(m.material) + '</dd></div>' +
         '<div class="d-row"><dt>규격</dt><dd>' + esc(m.spec.size) + '</dd></div>' +
-        '<div class="d-row"><dt>두께</dt><dd>' + esc(m.spec.thick) + '</dd></div>' +
-        '<div class="d-row"><dt>방염</dt><dd>' + esc(m.spec.fire) + '</dd></div>' +
+        '<div class="d-row"><dt>두께·구조</dt><dd>' + esc(m.spec.thick) + '</dd></div>' +
+        '<div class="d-row"><dt>인증·특징</dt><dd>' + esc(m.spec.fire) + '</dd></div>' +
         '<div class="d-row"><dt>용도</dt><dd>' + esc(m.spec.use) + '</dd></div>' +
-        '<div class="d-row"><dt>예상 참고 단가대</dt><dd>' + esc(m.price) + '</dd></div>' +
+        '<div class="d-row"><dt>' + (m.priceType === 'ref' ? '참고 가격대' : '가격') + '</dt><dd>' + esc(m.price) + '</dd></div>' +
+        (m.priceSrc ? '<div class="d-row"><dt>가격 출처</dt><dd class="dm-src">' + esc(m.priceSrc) + ' · 2027-01-01 확인</dd></div>' : '<div class="d-row"><dt>가격 확인</dt><dd class="dm-src">공개 판매가 미확인 · 2027-01-01 기준</dd></div>') +
         '<div class="d-row"><dt>추천 공간</dt><dd>' + esc(m.spaces.join(' · ')) + '</dd></div>' +
-        '<div class="d-row"><dt>취급 구역</dt><dd>' + esc(d.name) + ' · ' + esc(z.name) + ' (' + z.id + ')</dd></div>' +
-        '<div class="d-row"><dt>데모 매장 코드</dt><dd>' + m.store + ' (가상의 예시 매장)</dd></div>' +
+        '<div class="d-row"><dt>취급 구역 (예시)</dt><dd>' + esc(d.name) + ' · ' + esc(z.name) + ' (' + z.id + ') — 상권 예시 데이터</dd></div>' +
+        '<div class="d-row"><dt>데모 매장 코드</dt><dd>' + m.store + ' (가상의 예시 매장 · 실제 제휴 매장 아님)</dd></div>' +
       '</dl>' +
       '<p class="dm-tip"><b>현장 팁</b> · ' + esc(m.tip) + '</p>' +
       '<div class="dm-links">' +
+        '<a class="off-link" href="' + esc(m.official.url) + '" target="_blank" rel="noopener noreferrer">' + esc(m.official.label) + ' ↗</a>' +
         '<a class="map-link" href="' + kakaoUrl(z) + '" target="_blank" rel="noopener noreferrer">카카오맵에서 ‘' + esc(z.search) + '’ 검색</a>' +
         '<a class="map-link" href="' + naverUrl(z) + '" target="_blank" rel="noopener noreferrer">네이버지도에서 검색</a>' +
-      '</div>';
+      '</div>' +
+      '<p class="dm-disclaimer">제품 스펙·규격·인증은 해당 브랜드 공식 홈페이지·카탈로그 등 공개 자료를 2027-01-01에 확인해 정리했습니다. 가격은 판매처 참고가이거나 견적 문의 항목이며 실제와 다를 수 있습니다. 취급 구역과 데모 매장 코드는 상권 예시 데이터로 실제 제휴 매장이 아닙니다.</p>';
     $('#matModalFoot').innerHTML =
       addButtonHtml(m.id, 'modal-add') +
       '<button class="btn secondary" type="button" data-close>닫기</button>';
@@ -782,7 +848,7 @@
     return '<ul class="rowlist">' + mats.map(function (m) {
       return '<li class="mat-row">' +
         '<span class="swatch" style="background:' + m.color + '" aria-hidden="true"></span>' +
-        '<button class="open" type="button" data-open="' + m.id + '"><b>' + esc(m.name) + '</b><span>' + esc(catName(m.cat)) + ' · ' + esc(m.price) + '</span></button>' +
+        '<button class="open" type="button" data-open="' + m.id + '"><b>' + esc(m.brand) + ' · ' + esc(m.name) + '</b><span>' + esc(catName(m.cat)) + ' · ' + esc(m.price) + '</span></button>' +
         addButtonHtml(m.id) +
         '</li>';
     }).join('') + '</ul>';
@@ -1035,7 +1101,7 @@
     var tokens = text.split(/[\s,·/()]+/).filter(function (t) { return t.length >= 2; });
     var pool = catId ? MATERIALS.filter(function (m) { return m.cat === catId; }) : MATERIALS.slice();
     var scored = pool.map(function (m, idx) {
-      var hay = [m.name, m.material, m.kw || '', m.spaces.join(' ')].join(' ').toLowerCase();
+      var hay = [m.name, m.brand, m.series || '', m.material, m.kw || '', m.spaces.join(' ')].join(' ').toLowerCase();
       var score = 0;
       tokens.forEach(function (t) { if (hay.indexOf(t) >= 0) score += 1; });
       return { id: m.id, score: score, idx: idx };
@@ -1125,6 +1191,9 @@
 
     var catChip = t.closest('[data-cat]');
     if (catChip) { state.cat = catChip.getAttribute('data-cat'); applyFilters(); return; }
+
+    var brandChip = t.closest('[data-brand]');
+    if (brandChip) { state.brand = brandChip.getAttribute('data-brand'); applyFilters(); return; }
 
     var distChip = t.closest('[data-dist]');
     if (distChip) { state.district = distChip.getAttribute('data-dist'); if (state.zone) { var z = zoneOf(state.zone); if (z && state.district !== 'all' && z.district !== state.district) state.zone = null; } applyFilters(); return; }
@@ -1274,9 +1343,10 @@
 
   // 검증용 공개 API
   window.JajaePick = {
-    version: '1.0.0',
+    version: '1.1.0',
     models: GEMINI_MODELS.slice(),
     feeRules: FEE,
+    brands: BRANDS.slice(),
     getState: function () {
       var a = state.analysis ? {
         source: state.analysis.source,
@@ -1289,11 +1359,13 @@
         tab: state.tab,
         query: state.query,
         cat: state.cat,
+        brand: state.brand,
         district: state.district,
         zone: state.zone,
         mapZone: state.mapZone,
         view: view.map(function (m) { return m.id; }),
         total: MATERIALS.length,
+        brandCount: BRANDS.length,
         basket: state.basket.slice(),
         geminiKeyConnected: !!state.geminiKey,
         geminiKeyMasked: maskKey(state.geminiKey),
