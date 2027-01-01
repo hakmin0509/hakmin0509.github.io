@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>주막 의적단 소개 — 숨겨 내고 굴리는 0원 웹 보드게임</title>
+<meta name="description" content="주막 의적단은 낼 나무 패를 숨겨 내고(빈손 블러핑 가능) 굴려서 0·1·2·3점 자세로 승부를 가리는 무료 웹 보드게임입니다. 직업 4종·승급 8갈래·4라운드 정비/모험/휴식, 1인 vs AI와 2~4인 패스앤플레이를 지원합니다.">
+<meta name="theme-color" content="#C84B31">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #FAF6EE; --surface: #FFFDF8; --ink: #1F1D1A; --ink-2: #57524A; --ink-3: #6B6458;
+    --line: #E7DCC6; --red: #C84B31; --red-d: #A63A23; --red-soft: #FBEAE4;
+    --teal: #1F6E6C; --teal-soft: #E2F0EF; --gold: #C68B2E; --gold-soft: #FBF0DC; --gold-ink: #553808;
+    --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.62; word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased;
+    background-image: radial-gradient(1100px 520px at 8% -6%, #FFFBF0 0%, rgba(255,251,240,0) 62%), radial-gradient(900px 480px at 100% 0%, #F5EBD5 0%, rgba(245,235,213,0) 58%); }
+  a { color: var(--teal); }
+  h1,h2,h3,p { margin: 0; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 0 16px 32px; }
+  header.top { display: flex; align-items: center; gap: 8px; padding: 12px 0; }
+  .mark { width: 34px; height: 34px; flex: none; border-radius: 10px; overflow: hidden; }
+  .mark img { width: 34px; height: 34px; display: block; }
+  .brand { font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
+  .top .go { margin-left: auto; font-size: 14px; font-weight: 800; text-decoration: none; background: var(--red); color: #fff; padding: 10px 14px; border-radius: 12px; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
+  .hero { background: linear-gradient(155deg,#22303A 0%,#1F1D1A 55%,#3A1F17 100%); color: #FFF8EA; border-radius: 24px; padding: 28px 20px 24px; margin-top: 4px; }
+  .hero .k { font-size: 12.5px; font-weight: 800; letter-spacing: .1em; color: #F3C98B; }
+  .hero h1 { margin: 8px 0 10px; font-size: clamp(27px, 5.4vw, 40px); line-height: 1.14; letter-spacing: -.035em; font-weight: 900; text-wrap: balance; }
+  .hero h1 em { font-style: normal; color: #F2A78F; }
+  .hero p { font-size: 15.5px; color: #EFE3CE; max-width: 54ch; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+  .pills li { background: rgba(255,248,234,.12); border: 1px solid rgba(255,248,234,.22); border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 700; color: #FFF3DF; }
+  .cta-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 12px 18px; border-radius: 14px; font-weight: 800; font-size: 15px; text-decoration: none; }
+  .btn-go { background: #C84B31; color: #fff; box-shadow: 0 2px 0 #A63A23; }
+  .btn-ghost { background: rgba(255,248,234,.1); border: 1px solid rgba(255,248,234,.3); color: #FFF3DF; }
+  section.card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px 18px; margin-top: 14px; box-shadow: 0 1px 2px rgba(31,29,26,.05), 0 10px 24px -16px rgba(31,29,26,.2); }
+  section.card h2 { font-size: 20px; font-weight: 900; letter-spacing: -.02em; margin-bottom: 10px; }
+  section.card h3 { font-size: 15.5px; font-weight: 900; margin: 14px 0 4px; }
+  section.card p, section.card li { font-size: 14.5px; color: var(--ink-2); }
+  section.card ul { margin: 6px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+  section.card b { color: var(--ink); }
+  .shots { display: grid; gap: 12px; grid-template-columns: 1fr; margin-top: 12px; }
+  .shots figure { margin: 0; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); background: #fff; }
+  .shots img { display: block; width: 100%; height: auto; }
+  .shots figcaption { font-size: 12.5px; font-weight: 700; color: var(--ink-3); padding: 8px 12px; }
+  .steps { display: grid; gap: 10px; grid-template-columns: 1fr; margin-top: 8px; }
+  .step { border-radius: 16px; background: #F8F1E2; border: 1px solid var(--line); padding: 12px 14px; }
+  .step .n { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--red); color: #fff; font-size: 12.5px; font-weight: 900; margin-right: 6px; }
+  .step h3 { display: inline; font-size: 15.5px; font-weight: 900; }
+  .step p { margin-top: 4px; }
+  .tile-legend { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 8px; margin-top: 10px; }
+  .tleg { border-radius: 14px; padding: 10px 8px; text-align: center; background: #F8F1E2; border: 1px solid var(--line); }
+  .tleg b { display: block; font-size: 22px; font-weight: 900; line-height: 1.1; }
+  .tleg span { display: block; font-size: 12px; font-weight: 800; color: var(--ink-2); margin-top: 2px; }
+  .tleg small { display: block; font-size: 11.5px; color: var(--ink-3); font-weight: 700; }
+  .tleg.v0 b { color: #6b6559; } .tleg.v1 b { color: var(--teal); } .tleg.v2 b { color: #96671A; } .tleg.v3 b { color: var(--red); }
+  .cls { display: grid; gap: 8px; grid-template-columns: 1fr; margin-top: 10px; }
+  .cl { border-radius: 16px; border: 1px solid var(--line); background: #fff; padding: 12px 14px; }
+  .cl b::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c, var(--red)); margin-right: 7px; vertical-align: 1px; }
+  .cl b { display: block; font-size: 15.5px; font-weight: 900; }
+  .cl span { display: block; font-size: 13.5px; color: var(--ink-2); }
+  .cl small { display: block; font-size: 12.5px; color: var(--ink-3); font-weight: 700; margin-top: 2px; }
+  .faq { border-top: 1px solid var(--line); padding: 10px 0 0; margin-top: 10px; }
+  .faq summary { font-size: 15px; font-weight: 800; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+  .faq p { margin-top: 4px; }
+  footer.foot { margin-top: 20px; text-align: center; font-size: 12.5px; color: var(--ink-3); line-height: 1.8; }
+  footer.foot a { color: var(--ink-2); font-weight: 700; text-decoration: none; padding: 6px 4px; display: inline-block; }
+  @media (min-width: 720px) {
+    .wrap { padding: 0 24px 40px; }
+    .hero { padding: 36px 34px 30px; }
+    section.card { padding: 26px 28px; }
+    .shots { grid-template-columns: 1.5fr 1fr; align-items: start; }
+    .steps { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .cls { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="mark"><img src="./icons/icon-512.png" alt="" width="34" height="34"></span>
+    <span class="brand">주막 의적단</span>
+    <a class="go" href="./index.html">지금 플레이</a>
+  </header>
+
+  <section class="hero">
+    <span class="k">무료 웹 보드게임 · 2~4인 · 설치 없음</span>
+    <h1>낼 패는 숨기고,<br><em>나무 패</em>는 굴린다</h1>
+    <p>조선 시대 주막을 거점으로 삼은 의적단. 요괴와 사건을 앞에 두고 손에 든 나무 패를 몇 개 낼지 숨겨서 내고, 동시에 공개해 굴린다. 0·1·2·3점 네 가지 자세로 승부를 가리고, 4라운드 뒤 가장 큰 명성을 쌓은 두목이 우승한다.</p>
+    <ul class="pills"><li>숨겨 내기 블러핑</li><li>나무 패 0·1·2·3</li><li>직업 4종 · 승급 8갈래</li><li>1인 vs AI · 패스앤플레이</li><li>0원 · 광고·가입 없음</li></ul>
+    <div class="cta-row"><a class="btn btn-go" href="./index.html">한 판 시작하기</a><a class="btn btn-ghost" href="#rules">규칙 한눈에 보기</a></div>
+  </section>
+
+  <section class="card">
+    <h2>이런 게임이에요</h2>
+    <p>주사위 대신 <b>나무 패</b>를 굴리는 다이스 롤링 보드게임입니다. 패는 굴리면 누워 있다가(빈 면 0점 · 그림 면 1점), 때로는 비스듬히 기대거나(2점) 똑바로 서서(3점) 멈춥니다. 패를 <b>많이 낼수록</b> 그 판에서 이길 확률이 높지만, 낸 패는 휴식칸으로 가서 다음 라운드 정비 때까지 돌아오지 않습니다. 그래서 매 모험마다 “지금 전력을 다할까, 다음 판을 위해 아낄까”를 고르게 됩니다.</p>
+    <div class="shots">
+      <figure><img src="./screens/play-desktop.png" alt="주막 의적단 데스크톱 화면 — 목표 카드와 나무 패 굴림·전투 화면" loading="lazy"><figcaption>데스크톱: 한 화면에 목표 카드·전투 테이블·의적단 현황</figcaption></figure>
+      <figure><img src="./screens/play-mobile.png" alt="주막 의적단 모바일 화면 — 손 패를 골라 숨겨 내는 화면" loading="lazy"><figcaption>모바일: 손 패를 눌러 낼 패 수를 고르는 화면</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="card" id="rules">
+    <h2>규칙 한눈에 보기</h2>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><h3>정비 — 재화 받고 성장</h3><p>쓰고 남은 패를 손으로 되찾고 스킬 쿨타임이 풀립니다. 전원 <b>엽전 1 · 마패 2 · 비책 1장</b>을 받습니다. 승급(엽전 2 + 마패 3, 4~5점 + 강화)과 단련(엽전 2, 대기 패 1개를 손으로, 1·2·3점) 중 <b>하나만</b>.</p></div>
+      <div class="step"><span class="n">2</span><h3>패 숨겨 내기 — 빈손도 전략</h3><p>목표 카드와 보상을 보고 낼 패 수를 숨겨 정합니다. <b>0개(빈손)</b>도 가능합니다. 모두 정하면 <b>동시에 공개</b>하고, 낸 패를 한꺼번에 굴립니다.</p></div>
+      <div class="step"><span class="n">3</span><h3>굴림과 전투 — 한 가지 행동</h3><p>패를 낸 사람만 선공부터 차례로 직업 스킬 / 용병 고용(재화 1, 패 1개 추가) / 패 재굴림(재화 1) / 전투 비책 / 패스 중 하나를 합니다. 모두 패스하면 판정! 가장 높은 전투력이 1등, 다음이 2등입니다.</p></div>
+      <div class="step"><span class="n">4</span><h3>휴식 — 패는 다시 돈으로</h3><p>낸 패는 휴식칸으로, 용병은 반납. 재화 1로 쓴 패를 되찾거나, 보조 스킬·보조 비책을 씁니다. 안 되찾은 패는 다음 라운드 정비에 돌아옵니다.</p></div>
+    </div>
+    <h3>나무 패 네 가지 자세</h3>
+    <div class="tile-legend">
+      <div class="tleg v0"><b>0</b><span>빈 면 누움</span><small>약 25%</small></div>
+      <div class="tleg v1"><b>1</b><span>그림 면 누움</span><small>약 40%</small></div>
+      <div class="tleg v2"><b>2</b><span>비스듬 섬</span><small>약 23%</small></div>
+      <div class="tleg v3"><b>3</b><span>똑바로 섬</span><small>약 12%</small></div>
+    </div>
+    <p style="margin-top:10px">요괴·사건은 1등이 <b>카드(승점)</b>와 보너스 재화, <b>선공 마커</b>를 가져가고 2등은 재화를 받습니다. 4번째 모험의 <b>비책 카드</b>는 1등 독식: 비책 카드와 <b>라운드 징표</b>(1~4점)를 함께 받습니다. 동점이면 쓴 패를 스킬 없이 단판 재굴림해 가리고, <b>매 명궁</b>은 동점 우선권으로 앞섭니다.</p>
+  </section>
+
+  <section class="card">
+    <h2>직업 4종과 승급 8갈래</h2>
+    <p>직업마다 쓰는 방법이 전혀 다릅니다. 스킬은 모두 <b>쿨타임 1라운드</b>. 한 번 쓰면 다음 정비에 풀립니다. 승급하면 두 갈래 중 하나를 골라 4~5점과 강화 효과를 얻습니다.</p>
+    <div class="cls">
+      <div class="cl" style="--c:#C84B31"><b>호랑이 무사</b><span>전투 스킬 「호령」: 내 패 1개의 전투력 +1 (최대 4)</span><small>승급: 산군 대장(+2) · 녹림 두목(+1, 최종 전투력 +1)</small></div>
+      <div class="cl" style="--c:#1F6E6C"><b>구름 도사</b><span>전투 스킬 「구름 발걸」: 0점이 나온 내 패 1개를 즉시 재굴림</span><small>승급: 태을 도사(0점 2개 재굴림) · 안개 장막(다른 참가자 전원 -1)</small></div>
+      <div class="cl" style="--c:#C68B2E"><b>엽전 상인</b><span>보조 스킬 「흥정」(휴식): 엽전 +1, 마패 +1</span><small>승급: 큰 상단 주인(엽전 +2·마패 +2) · 밀무역 상단(쓴 패 1개 무료 회수)</small></div>
+      <div class="cl" style="--c:#4A5D8F"><b>매 명궁</b><span>패시브: 전용 패 1개 추가(손 패 4개), 동점 재대결 우선 승리 · 전투 스킬 「매의 눈」: 0점 패 1개를 1점으로</span><small>승급: 신궁(0점 2개 보정) · 천리안(최종 전투력 +1)</small></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>점수와 최종 승부</h2>
+    <ul>
+      <li><b>승급 점수</b> + <b>단련 완료 칸</b>(1·2·3점)</li>
+      <li><b>요괴·사건 카드</b> 점수 + <b>획득한 비책 카드</b> 점수(사용 여부와 무관)</li>
+      <li><b>라운드 징표</b>(1~4라운드 = 1~4점)</li>
+      <li>남은 재화 3개당 1점 + <b>공개 임무 2장</b> 달성 점수(임무마다 2~3점)</li>
+    </ul>
+    <p style="margin-top:8px">동점이면 ① 남은 재화가 많은 쪽 ② 요괴·사건 카드가 많은 쪽이 앞섭니다. 게임이 끝나면 한눈에 보이는 점수 비교표로 항목별 점수를 보여 줍니다.</p>
+  </section>
+
+  <section class="card">
+    <h2>자주 묻는 질문</h2>
+    <details class="faq"><summary>혼자 할 수 있나요? 같이 할 수 있나요?</summary><p>둘 다 됩니다. <b>1인 vs AI</b>는 나와 AI 1~3명이 겨루고, <b>패스앤플레이</b>는 한 기기를 2~4명이 돌려 씁니다. 패를 숨겨 내는 차례마다 가림막 화면이 뜨고, <b>[다음 사람에게 넘기기] → [내 패 보기]</b>를 눌러야만 자기 손 패가 보입니다.</p></details>
+    <details class="faq"><summary>돈이 드나요? 가입해야 하나요?</summary><p>아니요. 가입·결제·광고·서버가 없고, 모든 계산은 이 브라우저 안에서 끝납니다. 인터넷이 끊기거나 비행기 모드여도 한 번 열어 두면 오프라인에서도 동작합니다(홈 화면에 추가하면 앱처럼 설치).</p></details>
+    <details class="faq"><summary>기록은 어디에 저장되나요?</summary><p>효과음 설정·결과 바로 보기 설정과 AI 대전 전적(판 수·승패·최고 점수·최다 연승)만 이 브라우저의 localStorage에 저장됩니다. 브라우저 데이터를 지우면 함께 사라지고, 외부로 보내는 정보는 없습니다.</p></details>
+    <details class="faq"><summary>PC에서도 할 수 있나요?</summary><p>네. 브라우저에서 위 주소로 바로 열면 되고, 파일 하나로 오프라인에서 돌리는 PC용 단독 HTML도 따로 있습니다. 모바일은 1열, 데스크톱은 넓은 2열 배치로 화면이 바뀝니다.</p></details>
+    <details class="faq"><summary>원작 게임과 어떤 관계인가요?</summary><p>이 게임은 숨겨 내기 블러핑·나무 패 굴림·정비/모험/휴식 4라운드 같은 장르의 핵심 규칙에서 영감을 받은 <b>오리지널 게임</b>입니다. 세계관·이름·직업·카드·그림·문구는 모두 이 앱에서 새로 만들었으며 다른 게임의 고유 명칭이나 그림은 쓰지 않았습니다.</p></details>
+  </section>
+
+  <footer class="foot">
+    <p>주막 의적단 (Joomak Guild) · 무료 웹 보드게임 · 가입 없음 · 광고 없음</p>
+    <p><a href="./index.html">게임 열기</a> · <a href="https://hakmin0509.github.io/apps/">앱 모음 허브</a></p>
+  </footer>
+</div>
+</body>
+</html>
