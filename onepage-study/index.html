@@ -1,0 +1,1444 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>한장공부 (OnePage Study) — 사진 한 장으로 오늘 계획·핵심 요약·퀴즈 3장</title>
+<meta name="description" content="프린트·교재 사진 한 장 또는 글을 올리면 오늘 공부 계획(30·50·90분), 핵심 요약, 퀴즈 3~5문제를 3장으로 만들어 주는 무료 웹앱. 키 없이 예시 3종·텍스트 규칙 정리, 선택 Gemini 무료 키로 사진 판독.">
+<meta name="theme-color" content="#4f46e5">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+/* ============================================================
+   한장공부 (OnePage Study) — 라이트 모드 고정
+   화이트 바탕 + 소프트 인디고(#4f46e5) + 에메랄드(#10b981)
+   첫 화면에는 딱 3개: ① 목적 칩 3개 ② 점선 업로드 카드 1개 ③ 예시 자료 3개
+   ============================================================ */
+:root{
+  color-scheme: light;
+  --bg:#f4f6fb; --surface:#ffffff; --ink:#171a2b; --ink-2:#4d5468; --ink-3:#666d82;
+  --line:#e2e6f0; --line-2:#c9d0e2;
+  --indigo:#4f46e5; --indigo-d:#3f37c9; --indigo-soft:#ecebfe; --indigo-ink:#2f2a8f;
+  --emerald:#10b981; --emerald-btn:#0b7c5b; --emerald-soft:#e3f7ef; --emerald-ink:#0a513c;
+  --amber-soft:#fff3dc; --amber-ink:#7a4300; --amber-deep:#5c3300;
+  --red:#b3261e; --red-soft:#fdebe9;
+  --r-sm:10px; --r-md:14px; --r-lg:18px;
+  --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic","Segoe UI",Roboto,sans-serif;
+  --ease:cubic-bezier(.23,1,.32,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;word-break:keep-all;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:var(--indigo-d)}
+:focus-visible{outline:2px solid var(--indigo);outline-offset:2px;border-radius:8px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 40px}
+main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
+
+/* ── 상단 바 ───────────────────────────── */
+.top{display:flex;align-items:center;gap:8px;padding:10px 0 4px}
+.mark{width:32px;height:32px;display:block;flex:none}
+.mark svg{width:32px;height:32px;display:block;border-radius:9px}
+.brand{font-size:17px;font-weight:800;letter-spacing:-.02em}
+.top-link{margin-left:auto;font-size:14px;font-weight:700;text-decoration:none;color:var(--ink-2);padding:8px 10px;min-height:44px;display:inline-flex;align-items:center}
+
+/* ── 첫 화면 ───────────────────────────── */
+.hero-title{margin:6px 0 4px;font-size:23px;line-height:1.32;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+.hero-sub{margin:0 0 14px;font-size:14.5px;color:var(--ink-2);text-wrap:pretty}
+
+.purposes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.purpose{min-height:44px;padding:6px 4px;border-radius:12px;background:#fff;border:1px solid var(--line-2);font-size:13.5px;font-weight:700;color:var(--ink-2);line-height:1.25;transition:background .15s var(--ease),color .15s var(--ease),border-color .15s var(--ease)}
+.purpose:hover{border-color:var(--indigo)}
+.purpose[aria-pressed="true"]{background:var(--indigo);border-color:var(--indigo);color:#fff}
+
+.pick{margin-top:12px;background:#fff;border:2px dashed #b4bdd6;border-radius:var(--r-lg);padding:8px 12px 12px}
+.dz{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;padding:14px 6px 10px;border-radius:12px;text-align:center;transition:background .15s var(--ease)}
+.dz:hover{background:#f6f7fd}
+.dz-emoji{font-size:32px;line-height:1.2}
+.dz-title{font-size:17px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+.dz-sub{font-size:13px;color:var(--ink-3);line-height:1.45}
+.pick-alt{display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap}
+.sep{color:var(--ink-3);font-size:13px}
+.linkbtn{min-height:40px;padding:6px 8px;font-size:13.5px;font-weight:700;color:var(--indigo-d);border-radius:10px;line-height:1.3}
+.linkbtn:hover{background:var(--indigo-soft)}
+.text-panel{border-top:1px solid var(--line);margin-top:8px;padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.text-panel textarea{width:100%;min-height:104px;resize:vertical;padding:11px 12px;border:1px solid var(--line-2);border-radius:12px;background:#f8f9fd;color:var(--ink);font:inherit;font-size:14.5px;line-height:1.55}
+.text-panel textarea:focus{outline:2px solid var(--indigo);outline-offset:1px;background:#fff}
+.btn-primary{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:50px;padding:12px 14px;border-radius:14px;background:var(--indigo);color:#fff;font-size:15px;font-weight:800;text-align:center;text-decoration:none;transition:background .15s var(--ease),transform .1s var(--ease)}
+.btn-primary:hover{background:var(--indigo-d)}
+.btn-primary:active{transform:translateY(1px)}
+.btn-primary:disabled{opacity:.6;cursor:default}
+.btn-primary.btn-go{min-height:46px;font-size:14.5px}
+
+.examples{margin-top:14px}
+.ex-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ex-label{font-size:13.5px;font-weight:700;color:var(--ink-2)}
+.ex-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ex-btn{min-height:46px;padding:6px 4px;border-radius:12px;background:#fff;border:1px solid var(--line-2);font-size:14px;font-weight:700;color:var(--ink);line-height:1.25;transition:border-color .15s var(--ease),background .15s var(--ease)}
+.ex-btn:hover{border-color:var(--emerald-btn);background:#f4fbf8}
+
+.badge{display:inline-flex;align-items:center;font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px;line-height:1.4;white-space:nowrap}
+.badge-demo{background:var(--amber-soft);color:var(--amber-ink)}
+.badge-purpose{background:var(--indigo-soft);color:var(--indigo-ink)}
+.badge-ai{background:var(--emerald-soft);color:var(--emerald-ink)}
+.badge-rule{background:#e7ebf5;color:#3a4560}
+
+.loading{display:flex;align-items:center;gap:12px;margin-top:14px;background:#fff;border-radius:var(--r-md);padding:16px}
+.spinner{width:26px;height:26px;border-radius:50%;border:3px solid #d9def0;border-top-color:var(--indigo);animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:14.5px;font-weight:600;color:var(--ink);line-height:1.45}
+
+.notice{margin-top:14px;background:var(--amber-soft);color:var(--amber-deep);border-radius:var(--r-md);padding:12px 14px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+
+/* ── 결과: 공부 3장 ────────────────────── */
+.result{margin-top:16px;background:#fff;border-radius:var(--r-lg);padding:16px 14px 16px;scroll-margin-top:8px}
+.res-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.res-title{margin:0 0 4px;font-size:20px;line-height:1.35;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.res-oneline{margin:0;font-size:14px;color:var(--ink-2);line-height:1.55;text-wrap:pretty}
+.res-note{margin:8px 0 0;font-size:13px;color:var(--emerald-ink);background:var(--emerald-soft);border-radius:10px;padding:8px 10px;line-height:1.5}
+
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#eceff6;border-radius:14px;padding:4px;margin-top:14px}
+.tab{min-height:44px;padding:6px 2px;border-radius:11px;font-size:13px;font-weight:700;color:var(--ink-2);line-height:1.25;white-space:nowrap;transition:background .15s var(--ease),color .15s var(--ease)}
+.tab[aria-selected="true"]{background:#fff;color:var(--indigo-d);box-shadow:0 1px 2px rgba(23,26,43,.1)}
+.panel{padding-top:14px;outline-offset:4px}
+.panel h3{margin:18px 0 8px;font-size:15px;font-weight:800;letter-spacing:-.01em}
+.panel > h3:first-child{margin-top:0}
+
+/* 오늘 계획 */
+.plan-top{display:flex;align-items:center;gap:8px}
+.dur-row{display:flex;gap:4px;background:#eceff6;border-radius:11px;padding:3px}
+.dur{min-height:36px;padding:4px 11px;border-radius:9px;font-size:13.5px;font-weight:700;color:var(--ink-2);line-height:1.3}
+.dur[aria-pressed="true"]{background:#fff;color:var(--indigo-d);box-shadow:0 1px 2px rgba(23,26,43,.1)}
+.plan-pct{margin-left:auto;font-size:20px;font-weight:800;color:var(--indigo-d);letter-spacing:-.02em}
+.progress{height:8px;border-radius:99px;background:#e6e9f2;overflow:hidden;margin-top:10px}
+#planBarFill{display:block;height:100%;width:0;background:var(--indigo);border-radius:99px;transition:width .2s var(--ease)}
+.plan-meta{margin:6px 0 10px;font-size:13px;color:var(--ink-3)}
+.steps{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.step{border-bottom:1px solid var(--line)}
+.step label{display:flex;align-items:flex-start;gap:9px;padding:12px 2px;cursor:pointer}
+.step input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--indigo);cursor:pointer}
+.step-time{flex:none;min-width:44px;font-size:12.5px;font-weight:700;color:var(--indigo-d);background:var(--indigo-soft);border-radius:8px;padding:2px 6px;text-align:center;line-height:1.5;margin-top:2px}
+.step-body{display:flex;flex-direction:column;gap:2px;min-width:0}
+.step-title{font-size:15px;font-weight:700;line-height:1.42}
+.step-detail{font-size:13.5px;color:var(--ink-2);line-height:1.52}
+.step.done .step-title{text-decoration:line-through;color:var(--ink-3)}
+.step.done .step-detail{color:var(--ink-3)}
+.purpose-note{margin:14px 0 0;font-size:13.5px;color:var(--indigo-ink);background:var(--indigo-soft);border-radius:12px;padding:10px 12px;line-height:1.5}
+.tipbox{margin-top:14px;background:var(--amber-soft);border-radius:14px;padding:13px 14px}
+.tipbox h3{margin:0 0 6px;font-size:15px;color:var(--amber-ink)}
+.tipbox ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.tipbox li{font-size:14px;color:var(--amber-deep);line-height:1.55}
+
+/* 핵심 요약 */
+.points{margin:0;padding-left:22px;display:grid;gap:8px}
+.points li{font-size:15px;line-height:1.55;padding-left:2px}
+.points li::marker{font-weight:800;color:var(--indigo-d)}
+.traps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.traps li{font-size:14px;line-height:1.55;background:var(--amber-soft);color:var(--amber-deep);border-radius:12px;padding:10px 12px}
+
+/* 퀴즈 */
+.quiz-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.quiz-score{font-size:14.5px;font-weight:800;color:var(--indigo-d)}
+#btnRetryWrong{margin-left:auto;background:var(--indigo-soft);color:var(--indigo-ink);min-height:36px;padding:4px 10px;font-size:13px}
+.quiz-filter-note{margin:6px 0 0;font-size:13px;color:var(--ink-3)}
+.q{padding:16px 0;border-top:1px solid var(--line)}
+#quizList > .q:first-child{border-top:0;padding-top:8px}
+.q-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.q-num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--indigo);color:#fff;font-size:13px;font-weight:800}
+.q-type{font-size:12px;font-weight:800;color:var(--indigo-ink);background:var(--indigo-soft);border-radius:7px;padding:2px 7px;line-height:1.4}
+.q-res{margin-left:auto;font-size:13px;font-weight:800}
+.q-res.ok{color:var(--emerald-btn)}
+.q-res.ng{color:var(--red)}
+.q-text{margin:0 0 10px;font-size:15.5px;font-weight:600;line-height:1.55;word-break:keep-all}
+.q-explain{margin:10px 0 0;font-size:14px;line-height:1.55;color:var(--emerald-ink);background:var(--emerald-soft);border-radius:12px;padding:10px 12px}
+.q-explain.ng{background:var(--amber-soft);color:var(--amber-deep)}
+.q-explain b{font-weight:800}
+.opt{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:10px 12px;border-radius:12px;background:#f5f6fb;color:var(--ink);font-size:14.5px;line-height:1.42;text-align:left;transition:background .15s var(--ease)}
+.opt + .opt{margin-top:6px}
+.opt:hover:not(:disabled){background:#eaedf7}
+.opt:disabled{cursor:default}
+.opt-no{flex:none;font-weight:800;color:var(--indigo-d)}
+.opt-text{min-width:0}
+.opt-mark{margin-left:auto;flex:none;font-weight:800}
+.opt.correct{background:var(--emerald-soft);color:var(--emerald-ink);font-weight:700}
+.opt.correct .opt-no{color:var(--emerald-btn)}
+.opt.reveal{background:#eff9f4;color:var(--emerald-ink)}
+.opt.reveal .opt-no{color:var(--emerald-btn)}
+.opt.wrong{background:var(--red-soft);color:#7c1d16;font-weight:700}
+.opt.wrong .opt-no{color:#7c1d16}
+.opts.ox{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opts.ox .opt{margin-top:0;justify-content:center;min-height:52px;font-size:19px;font-weight:800}
+.ox-char{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#e2e5f2;color:var(--ink);font-size:15px;font-weight:800}
+.opt.correct .ox-char{background:var(--emerald);color:#fff}
+.opt.reveal .ox-char{background:var(--emerald);color:#fff}
+.opt.wrong .ox-char{background:var(--red);color:#fff}
+.quiz-done{margin-top:12px;background:var(--indigo-soft);border-radius:12px;padding:11px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.quiz-done p{margin:0;font-size:14px;font-weight:700;color:var(--indigo-ink);line-height:1.5;flex:1;min-width:180px}
+#btnShowAll{background:#fff;color:var(--indigo-ink);min-height:36px;padding:4px 10px;font-size:13px}
+
+.res-actions{display:grid;gap:8px;margin-top:16px}
+.btn-emerald{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:50px;padding:12px 14px;border-radius:14px;background:var(--emerald-btn);color:#fff;font-size:15px;font-weight:800;text-align:center;text-decoration:none;transition:background .15s var(--ease),transform .1s var(--ease)}
+.btn-emerald:hover{background:#086046}
+.btn-emerald:active{transform:translateY(1px)}
+
+/* ── 접이식: Gemini 키 · 최근 기록 ─────── */
+.fold{margin-top:14px;background:#fff;border-radius:var(--r-lg);overflow:hidden}
+.fold > summary{list-style:none;cursor:pointer;padding:15px 16px;min-height:50px;font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:6px}
+.fold > summary::-webkit-details-marker{display:none}
+.fold > summary::after{content:"▾";margin-left:auto;color:var(--ink-3);font-size:13px;transition:transform .15s var(--ease)}
+.fold[open] > summary::after{transform:rotate(180deg)}
+.fold[open] > summary{border-bottom:1px solid var(--line)}
+.fold-body{padding:14px 16px 16px}
+.howto{margin:0;padding-left:20px;display:grid;gap:6px;font-size:13.5px;color:var(--ink-2);line-height:1.55}
+.howto li b{color:var(--ink)}
+.howto li, .tipbox li, .points li, .traps li, .q-explain, .opt-text, .notice, .purpose-note{text-wrap:pretty}
+.howto a{color:var(--indigo-d);font-weight:700}
+.keyrow{display:flex;gap:8px;margin-top:12px}
+.keyrow input{flex:1;min-width:0;min-height:44px;padding:10px 12px;border:1px solid var(--line-2);border-radius:12px;font-size:14.5px;background:#f8f9fd;color:var(--ink)}
+.keyrow input:focus{outline:2px solid var(--indigo);outline-offset:1px;background:#fff}
+.keyrow input::placeholder, .text-panel textarea::placeholder{color:#5a6275;opacity:1}
+.btn-small{min-height:44px;padding:0 14px;border-radius:12px;background:var(--indigo);color:#fff;font-size:14px;font-weight:800;white-space:nowrap}
+.btn-small.ghost{background:#edf0f7;color:var(--ink-2)}
+.key-status{margin:8px 0 0;font-size:13px;color:var(--ink-3)}
+.key-status.ok{color:var(--emerald-btn);font-weight:700}
+.fine{margin:8px 0 0;font-size:12.5px;color:var(--ink-3);line-height:1.62}
+
+.hist-list{list-style:none;margin:0;padding:0}
+.hist-item{display:flex;align-items:stretch;gap:4px;border-top:1px solid var(--line)}
+.hist-item:first-child{border-top:0}
+.hist-open{flex:1;min-width:0;text-align:left;padding:11px 4px;display:flex;flex-direction:column;gap:2px;border-radius:10px}
+.hist-open:hover{background:#f6f7fd}
+.hist-title{font-size:14.5px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hist-meta{font-size:12.5px;color:var(--ink-3)}
+.hist-del{flex:none;width:44px;border-radius:10px;font-size:15px;color:var(--ink-3)}
+.hist-del:hover{background:var(--red-soft)}
+.hist-empty{margin:0;font-size:13.5px;color:var(--ink-3);line-height:1.6}
+
+.foot{margin-top:18px;text-align:center;font-size:12.5px;color:var(--ink-3);line-height:1.7}
+.foot p{margin:2px 0}
+.foot a{color:var(--ink-2);font-weight:700}
+
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(8px);max-width:calc(100% - 32px);background:#171a2b;color:#fff;font-size:14px;font-weight:600;line-height:1.45;padding:11px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s var(--ease),transform .2s var(--ease);z-index:20;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (min-width:720px){
+  .wrap{padding-top:10px}
+  .hero-title{font-size:28px}
+  .result{padding:20px 20px 18px}
+  .res-actions{grid-template-columns:1fr 1fr}
+  .fold > summary,.fold-body{padding-left:20px;padding-right:20px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="mark" aria-hidden="true"><svg viewBox="0 0 512 512"><rect width="512" height="512" rx="116" fill="#4f46e5"/><rect x="140" y="92" width="232" height="320" rx="26" fill="#fff"/><rect x="176" y="146" width="160" height="22" rx="11" fill="#c7c9f5"/><rect x="176" y="192" width="120" height="22" rx="11" fill="#c7c9f5"/><rect x="176" y="238" width="150" height="22" rx="11" fill="#c7c9f5"/><circle cx="338" cy="356" r="70" fill="#10b981"/><path d="M303 356l25 25 46-52" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <span class="brand">한장공부</span>
+    <a class="top-link" href="./intro.html">소개</a>
+  </header>
+
+  <main>
+    <h1 class="hero-title">한 장 찍으면, 오늘 공부 3장</h1>
+    <p class="hero-sub">계획 · 핵심 요약 · 퀴즈를 바로 만들어 드려요.</p>
+
+    <div class="purposes" role="group" aria-label="공부 목적 선택">
+      <button type="button" class="purpose" data-purpose="school" aria-pressed="true">내신 정리</button>
+      <button type="button" class="purpose" data-purpose="csat" aria-pressed="false">수능·모의고사</button>
+      <button type="button" class="purpose" data-purpose="memorize" aria-pressed="false">암기 퀴즈</button>
+    </div>
+
+    <section class="pick" aria-label="공부 자료 올리기">
+      <button type="button" class="dz" id="pickCam" aria-label="카메라로 프린트·교재 사진 찍기">
+        <span class="dz-emoji" aria-hidden="true">📸</span>
+        <span class="dz-title">프린트·교재 사진 올리기</span>
+        <span class="dz-sub">탭하면 카메라가 열려요 · 사진은 1024px로 줄여 읽어요</span>
+      </button>
+      <div class="pick-alt">
+        <button type="button" class="linkbtn" id="pickAlbum">🖼️ 앨범에서 고르기</button>
+        <span class="sep" aria-hidden="true">·</span>
+        <button type="button" class="linkbtn" id="toggleText" aria-expanded="false" aria-controls="textPanel">⌨️ 텍스트 붙여넣기</button>
+      </div>
+      <div id="textPanel" class="text-panel" hidden>
+        <textarea id="pasteBox" rows="4" aria-label="공부 자료 텍스트" placeholder="프린트 내용을 붙여넣어도 돼요. (2문장 이상, Ctrl+Enter로 정리)"></textarea>
+        <button type="button" class="btn-primary btn-go" id="btnTextGo">이 글로 정리하기</button>
+      </div>
+      <input id="camInput" type="file" accept="image/*" capture="environment" hidden>
+      <input id="albumInput" type="file" accept="image/*" hidden>
+    </section>
+
+    <section class="examples" aria-label="예시 자료로 바로 체험">
+      <div class="ex-head">
+        <span class="ex-label">키 없이 바로 체험</span>
+        <span class="badge badge-demo">예시 데이터</span>
+      </div>
+      <div class="ex-row">
+        <button type="button" class="ex-btn" data-example="ko">국어 비문학</button>
+        <button type="button" class="ex-btn" data-example="en">영어 독해</button>
+        <button type="button" class="ex-btn" data-example="sci">과학 핵심</button>
+      </div>
+    </section>
+
+    <div id="loading" class="loading" hidden>
+      <span class="spinner" aria-hidden="true"></span>
+      <span class="loading-text" id="loadingText" role="status">정리하는 중…</span>
+    </div>
+    <div id="notice" class="notice" role="alert" hidden></div>
+
+    <section id="result" class="result" aria-label="공부 3장 결과" hidden>
+      <div class="res-tags">
+        <span class="badge badge-purpose" id="resPurpose">내신 정리</span>
+        <span class="badge badge-demo" id="resSource">예시 데이터</span>
+      </div>
+      <h2 class="res-title" id="resTitle"></h2>
+      <p class="res-oneline" id="resOneLine"></p>
+      <p class="res-note" id="resNote" hidden></p>
+
+      <div class="tabs" role="tablist" aria-label="공부 3장">
+        <button type="button" class="tab" role="tab" id="tab-plan" aria-controls="panel-plan" aria-selected="true" tabindex="0">📋 오늘 계획</button>
+        <button type="button" class="tab" role="tab" id="tab-summary" aria-controls="panel-summary" aria-selected="false" tabindex="-1">📝 핵심 요약</button>
+        <button type="button" class="tab" role="tab" id="tab-quiz" aria-controls="panel-quiz" aria-selected="false" tabindex="-1">❓ 퀴즈 <span id="quizCount">0</span>문제</button>
+      </div>
+
+      <div id="panel-plan" class="panel" role="tabpanel" aria-labelledby="tab-plan" tabindex="0">
+        <div class="plan-top">
+          <div class="dur-row" role="group" aria-label="공부 시간 선택">
+            <button type="button" class="dur" data-min="30" aria-pressed="false">30분</button>
+            <button type="button" class="dur" data-min="50" aria-pressed="false">50분</button>
+            <button type="button" class="dur" data-min="90" aria-pressed="false">90분</button>
+          </div>
+          <span class="plan-pct" id="planPct">0%</span>
+        </div>
+        <div class="progress" id="planBar" role="progressbar" aria-label="오늘 계획 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="planBarFill"></span></div>
+        <p class="plan-meta" id="planMeta">0 / 4 완료 · 50분</p>
+        <ul class="steps" id="planSteps"></ul>
+        <p class="purpose-note" id="purposeNote"></p>
+        <div class="tipbox">
+          <h3>⚡ 시험 직전 포인트</h3>
+          <ul id="examTips"></ul>
+        </div>
+      </div>
+
+      <div id="panel-summary" class="panel" role="tabpanel" aria-labelledby="tab-summary" tabindex="0" hidden>
+        <h3>핵심 개념</h3>
+        <ol class="points" id="sumPoints"></ol>
+        <h3>⚠️ 헷갈리는 함정 · 오답 주의</h3>
+        <ul class="traps" id="sumTraps"></ul>
+      </div>
+
+      <div id="panel-quiz" class="panel" role="tabpanel" aria-labelledby="tab-quiz" tabindex="0" hidden>
+        <div class="quiz-top">
+          <span class="quiz-score" id="quizScore">정답 0 / 0</span>
+          <button type="button" class="linkbtn" id="btnRetryWrong" hidden>틀린 문제만 다시 풀기</button>
+        </div>
+        <p class="quiz-filter-note" id="quizFilterNote" hidden></p>
+        <div id="quizList"></div>
+        <div class="quiz-done" id="quizDone" hidden>
+          <p id="quizDoneText"></p>
+          <button type="button" class="linkbtn" id="btnShowAll" hidden>전체 문제 보기</button>
+        </div>
+      </div>
+
+      <div class="res-actions">
+        <button type="button" class="btn-primary" id="btnCopy">📋 카톡/노트용 복사</button>
+        <a class="btn-emerald" href="https://hakmin0509.github.io/sungong-coach/?v=1571" target="_blank" rel="noopener">⏱️ 순공코치로 공부 시작하기</a>
+      </div>
+    </section>
+  </main>
+
+  <details id="keyBox" class="fold">
+    <summary>🔑 내 Gemini 무료 키 설정 (선택)</summary>
+    <div class="fold-body">
+      <ol class="howto">
+        <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> 에 접속해 Google 계정으로 로그인</li>
+        <li><b>Create API key</b>를 눌러 키를 만들고 복사</li>
+        <li>아래에 붙여넣고 <b>저장</b> — 이 브라우저에만 저장돼요</li>
+      </ol>
+      <div class="keyrow">
+        <label class="sr-only" for="keyInput">Gemini API 키</label>
+        <input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…">
+        <button type="button" class="btn-small" id="keySave">저장</button>
+        <button type="button" class="btn-small ghost" id="keyDel">삭제</button>
+      </div>
+      <p class="key-status" id="keyStatus">저장된 키 없음</p>
+      <p class="fine">키는 이 브라우저(localStorage)에만 저장되고 어느 서버로도 보내지 않아요. 사진·글을 정리할 때만 Google Gemini에 이 브라우저에서 직접 요청합니다. 한도가 차거나 쓸 수 없는 모델이면 자동으로 다음 모델로 넘어가요: gemini-3.5-flash-lite → gemini-3.5-flash → gemini-2.5-flash → gemini-2.0-flash. 키가 없어도 예시 3종과 텍스트 붙여넣기(무료 규칙 정리)는 바로 돼요.</p>
+    </div>
+  </details>
+
+  <details id="histBox" class="fold">
+    <summary>🕘 최근 학습 기록 (<span id="histCount">0</span>)</summary>
+    <div class="fold-body">
+      <ul class="hist-list" id="histList"></ul>
+    </div>
+  </details>
+
+  <footer class="foot">
+    <p>무료 웹앱 · 가입 없음 · 기록은 이 브라우저에만 저장돼요.</p>
+    <p><a href="./intro.html">소개</a> · <a href="https://hakmin0509.github.io/apps/">앱 모음 허브</a></p>
+  </footer>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var CIRC = ['①', '②', '③', '④', '⑤'];
+  var GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+  var LS = { hist: 'onepageStudy.history.v1', key: 'onepageStudy.geminiKey.v1', pref: 'onepageStudy.pref.v1' };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function clip(s, n) {
+    s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+    if (s.length <= n) return s;
+    return s.slice(0, Math.max(1, n - 1)).trim() + '…';
+  }
+  function readLS(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function writeLS(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function removeLS(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+  /* ── 목적 3종 ─────────────────────────── */
+  var PURPOSES = {
+    school: {
+      key: 'school', label: '내신 정리', defaultMin: 50, quizN: 4,
+      note: '🏫 내신 모드: 학교 프린트·교재에 나온 표현을 그대로 외우는 데 맞췄어요.',
+      focus: '학교 프린트 표현 그대로 소리 내어 읽기',
+      tip: '내신은 프린트 문장 그대로 나오기도 해요. 오늘 나온 표현을 그대로 읊어 보세요.'
+    },
+    csat: {
+      key: 'csat', label: '수능·모의고사', defaultMin: 90, quizN: 4,
+      note: '🎯 수능·모의고사 모드: 선택지 함정과 근거 찾기에 맞췄어요.',
+      focus: '선택지에 나올 만한 함정을 떠올리며 읽기',
+      tip: '수능형은 바꿔 말하기가 기본이에요. 원문 표현과 선택지 표현을 비교해 보세요.'
+    },
+    memorize: {
+      key: 'memorize', label: '암기 퀴즈', defaultMin: 30, quizN: 5,
+      note: '🔁 암기 퀴즈 모드: 용어를 가리고 반복 확인하는 데 맞췄어요.',
+      focus: '핵심 용어를 가리고 3번 써 보며 외우기',
+      tip: '다 맞힐 때까지 틀린 문제만 다시 풀기로 반복하세요.'
+    }
+  };
+
+  /* ── 예시 데이터 3종 ──────────────────── */
+  var EXAMPLES = {
+    ko: {
+      label: '국어 비문학',
+      title: '국어 비문학 · 사회적 태만',
+      oneLine: '여럿이 함께할 때 한 사람의 노력이 줄어드는 사회적 태만과, 그것을 줄이는 조건.',
+      steps: [
+        { title: '지문 구조 표시하며 읽기', detail: '문단마다 첫 문장에 밑줄을 긋고, 글의 주제를 한 줄로 적어 보세요.' },
+        { title: '핵심 용어 내 말로 설명', detail: '사회적 태만, 책임의 분산, 사회적 촉진을 요약에서 찾아 내 말로 설명해 보세요.' },
+        { title: '퀴즈 풀기', detail: '답을 보지 않고 먼저 풀고, 모르면 핵심 요약에서 근거를 찾으세요.' },
+        { title: '오답 확인하고 3줄 마무리', detail: '틀린 문제의 해설을 읽고, 아무것도 안 보고 오늘 내용을 3줄로 적어 보세요.' }
+      ],
+      examTip: [
+        '여럿이면 힘↓ = 사회적 태만, 시선이면 성과↑ = 사회적 촉진.',
+        '실험 결과(현상)와 원인 설명을 바꿔 놓는 선지에 주의.'
+      ],
+      summary: {
+        points: [
+          '사회적 태만은 여럿이 함께 힘을 합칠 때 개인이 혼자일 때보다 적게 노력하는 현상이다.',
+          '링겔만은 1913년 줄다리기 실험에서 함께 당길수록 1인당 당기는 힘이 줄어드는 것을 확인했다.',
+          '원인은 자신의 기여가 드러나지 않는 책임의 분산과, 노력이 평가될 가능성이 낮아지는 데 있다.',
+          '반대로 타인의 시선이 있을 때 수행이 좋아지는 현상은 사회적 촉진이라 부른다.',
+          '태만을 줄이려면 개인의 기여를 측정하고 공개하며, 과제를 의미 있고 구체적으로 나누어야 한다.'
+        ],
+        traps: [
+          '사회적 태만과 사회적 촉진을 바꿔 놓는 선지가 자주 나온다. 여럿이 있을 때 성과가 오르면 촉진, 힘이 줄면 태만이다.',
+          '링겔만 실험은 현상을 확인한 것이고, 원인을 설명한 것은 후속 연구다. 둘을 구분해 두자.'
+        ]
+      },
+      quiz: [
+        { type: 'choice', q: '윗글의 사회적 태만에 대한 설명으로 적절한 것은?', options: ['여럿이 함께할 때 개인의 노력이 오히려 줄어드는 현상', '타인의 시선이 있을 때 수행 수준이 높아지는 현상', '과제를 혼자 할 때 책임감이 커지는 현상', '집단의 크기가 작을수록 성과가 커지는 현상'], answer: 0, explain: '사회적 태만은 집단으로 힘을 합칠 때 1인당 노력이 감소하는 현상이다. 타인의 시선으로 수행이 오르는 것은 사회적 촉진이다.' },
+        { type: 'ox', q: '링겔만은 줄다리기 실험으로 사회적 태만의 원인을 직접 증명했다.', answer: 1, explain: '실험은 함께 당길수록 1인당 힘이 줄어드는 현상을 확인한 것이다. 원인은 이후 책임의 분산과 평가 가능성 등으로 설명되었다.' },
+        { type: 'choice', q: '윗글에 나타난 책임의 분산에 대한 이해로 가장 적절한 것은?', options: ['각자의 기여가 드러나지 않아 노력이 줄어든다', '한 사람이 맡은 일이 커지면 책임감도 커진다', '집단의 목표가 분명할수록 개인의 책임이 사라진다', '과제의 난도가 높을수록 사회적 촉진이 일어난다'], answer: 0, explain: '책임의 분산은 여럿이 나눠 맡으면 각자의 기여가 잘 드러나지 않아 노력을 덜 들이게 되는 원인이다.' },
+        { type: 'ox', q: '과제를 구체적으로 나누고 개인의 기여를 확인하면 사회적 태만을 줄일 수 있다.', answer: 0, explain: '윗글은 개인의 기여를 측정·공개하고 과제를 의미 있고 구체적으로 나누는 것이 태만을 줄이는 방법이라고 설명한다.' },
+        { type: 'choice', q: '사회적 촉진에 대한 설명으로 적절한 것은?', options: ['혼자일 때보다 여럿이 함께할 때 항상 성과가 낮아진다', '타인의 시선이나 평가를 의식할 때 수행이 좋아지는 현상', '집단의 규모가 클수록 1인당 힘이 커지는 현상', '책임이 여러 사람에게 분산되는 현상'], answer: 1, explain: '사회적 촉진은 다른 사람의 시선이나 평가가 있을 때 수행이 향상되는, 사회적 태만과 반대되는 현상이다.' }
+      ]
+    },
+    en: {
+      label: '영어 독해',
+      title: '영어 독해 · Deep-sea coral',
+      oneLine: '빛이 없는 심해에서 천천히 자라는 산호와, 저인망 어업이 만드는 위협.',
+      steps: [
+        { title: '주제 한 줄 잡기', detail: '제목·첫 문장·마지막 문장만 먼저 읽고, who와 what을 한국어 한 줄로 적어 보세요.' },
+        { title: '끊어 읽고 연결어 표시', detail: 'Unlike, Instead, However 같은 연결어에 표시하며 핵심 요약의 문장을 끊어 읽으세요.' },
+        { title: '퀴즈 풀기', detail: '답을 보지 않고 먼저 풀고, 모르면 근거 문장을 지문에서 다시 찾으세요.' },
+        { title: '오답 확인하고 3줄 마무리', detail: '틀린 문제의 근거 문장을 형광펜 치고, 지문을 보지 않고 3문장으로 요약해 보세요.' }
+      ],
+      examTip: [
+        'Unlike·Instead·However 뒤에 답의 근거가 온다.',
+        'do not depend처럼 부정어를 놓치면 반대 의미를 고르기 쉽다.'
+      ],
+      summary: {
+        points: [
+          'Deep-sea corals grow slowly in cold, dark water far below the reach of sunlight.',
+          'Unlike tropical corals, they do not depend on algae that need light for energy; instead, they catch tiny particles drifting down from the surface.',
+          "Some colonies are thousands of years old, so scientists call them 'forests of the deep sea.'",
+          'However, bottom trawling can destroy in minutes what took centuries to grow.',
+          'For this reason, several countries now protect deep-sea coral areas before fishing is allowed.'
+        ],
+        traps: [
+          "Unlike tropical corals, they do not depend on ~ : '의존한다'로 바꾼 선지에 주의. unlike와 instead 뒤를 먼저 확인한다.",
+          "However 뒤에는 반대 방향의 핵심 주장(파괴 우려)이 온다. 앞문장과 같은 방향으로 읽지 않는다."
+        ]
+      },
+      quiz: [
+        { type: 'choice', q: 'What is the main difference between deep-sea corals and tropical corals?', options: ['Deep-sea corals need more sunlight.', 'Deep-sea corals do not depend on light-using algae.', 'Tropical corals grow in cold, dark water.', 'Tropical corals catch drifting particles.'], answer: 1, explain: '지문: "Unlike tropical corals, they do not depend on algae that need light for energy."' },
+        { type: 'ox', q: 'Some deep-sea coral colonies can be thousands of years old.', answer: 0, explain: '"Some colonies are thousands of years old"라는 문장이 지문에 그대로 나온다.' },
+        { type: 'choice', q: '빈칸에 들어갈 말로 알맞은 것은? "Deep-sea corals catch tiny particles that ____ from the surface."', options: ['rise', 'drift down', 'burn', 'freeze'], answer: 1, explain: '"particles that drift down from the surface", 즉 표면에서 가라앉는 입자를 잡아먹는다.' },
+        { type: 'ox', q: 'Bottom trawling does little harm to deep-sea coral forests.', answer: 1, explain: '"bottom trawling can destroy in minutes what took centuries to grow." 큰 피해를 준다고 했다.' },
+        { type: 'choice', q: 'What can be inferred about several countries from the last sentence?', options: ['They have banned all fishing in every ocean.', 'They protect deep-sea coral areas before allowing fishing.', 'They grow deep-sea corals in tanks.', 'They sell deep-sea corals to other countries.'], answer: 1, explain: '"several countries now protect deep-sea coral areas before fishing is allowed."' }
+      ]
+    },
+    sci: {
+      label: '과학 핵심',
+      title: '과학 핵심 · 광합성과 호흡',
+      oneLine: '식물이 빛 에너지로 양분을 만들고, 다시 호흡으로 에너지를 꺼내 쓰는 과정.',
+      steps: [
+        { title: '용어 3개 소리 내어 읽기', detail: '광합성, 엽록체, 호흡을 요약에서 찾아 소리 내어 읽고 내 말로 설명해 보세요.' },
+        { title: '반응식 손으로 쓰기', detail: '6CO₂ + 6H₂O → 포도당 + 6O₂ 를 아무것도 안 보고 한 번 써 보세요.' },
+        { title: '퀴즈 풀기', detail: '답을 보지 않고 먼저 풀고, 재료와 생성물을 바꿔 놓은 선지가 없는지 확인하세요.' },
+        { title: '오답 확인하고 3줄 마무리', detail: '틀린 문제의 해설을 읽고, 광합성과 호흡을 표로 3줄 정리해 보세요.' }
+      ],
+      examTip: [
+        '광합성은 CO₂가 들어가고 O₂가 나온다. 호흡은 O₂가 들어가고 CO₂가 나온다.',
+        '빛의 세기가 일정 수준을 넘으면 광합성량이 더 늘지 않는다(포화점).'
+      ],
+      summary: {
+        points: [
+          '광합성은 엽록체에서 빛 에너지를 이용해 물과 이산화 탄소로 포도당을 만들고 산소를 내보내는 과정이다.',
+          '반응식은 6CO₂ + 6H₂O → 포도당 + 6O₂ 이며, 빛과 엽록체가 필요하다.',
+          '빛의 세기·이산화 탄소 농도·온도가 높아지면 광합성량이 늘지만, 일정 수준을 넘으면 더 늘지 않는다.',
+          '호흡은 산소를 이용해 포도당을 분해하고 살아가는 데 필요한 에너지를 얻으며, 이산화 탄소와 물을 내보낸다.',
+          '식물도 밤낮없이 호흡하며, 낮에는 광합성량이 호흡량보다 커서 산소를 내보낸다.'
+        ],
+        traps: [
+          '광합성과 호흡의 재료·생성물을 바꿔 놓는 선지에 주의. 광합성은 CO₂ 소비·O₂ 배출, 호흡은 O₂ 소비·CO₂ 배출이다.',
+          '빛의 세기를 계속 높여도 광합성량은 끝없이 늘지 않는다. 포화점을 기억하자.'
+        ]
+      },
+      quiz: [
+        { type: 'choice', q: '광합성의 재료와 생성물로 옳은 것은?', options: ['물, 이산화 탄소 → 포도당, 산소', '포도당, 산소 → 물, 이산화 탄소', '물, 산소 → 포도당, 이산화 탄소', '이산화 탄소, 산소 → 포도당, 물'], answer: 0, explain: '광합성은 물과 이산화 탄소에 빛 에너지를 더해 포도당과 산소를 만든다.' },
+        { type: 'ox', q: '광합성은 엽록체에서 일어난다.', answer: 0, explain: '엽록체에서 빛 에너지를 흡수해 광합성이 일어난다.' },
+        { type: 'choice', q: '빛의 세기를 계속 높이면 광합성량은 어떻게 되는가?', options: ['끝없이 계속 늘어난다', '어느 수준 이상에서는 더 늘지 않는다', '계속 줄어든다', '빛의 세기와 관계없다'], answer: 1, explain: '빛의 세기가 높아지면 늘다가 일정 수준을 넘으면 포화되어 더 늘지 않는다.' },
+        { type: 'ox', q: '식물은 낮에만 호흡한다.', answer: 1, explain: '식물도 밤낮없이 호흡한다. 낮에는 광합성량이 호흡량보다 크다.' },
+        { type: 'choice', q: '호흡에서 나오는 물질은?', options: ['산소와 포도당', '이산화 탄소와 물', '포도당만', '빛 에너지'], answer: 1, explain: '호흡은 산소로 포도당을 분해해 에너지를 얻고, 이산화 탄소와 물을 내보낸다.' }
+      ]
+    }
+  };
+
+  var DEFAULT_STEP4 = { title: '오답 확인하고 3줄 마무리', detail: '틀린 문제의 해설을 읽고, 아무것도 안 보고 오늘 내용을 3줄로 적어 보세요.' };
+  var PLAN_W = { 30: [0.30, 0.35, 0.35], 50: [0.20, 0.25, 0.35, 0.20], 90: [0.15, 0.25, 0.35, 0.25] };
+
+  var state = {
+    purpose: 'school', duration: 50, data: null, checked: { 30: [], 50: [], 90: [] },
+    quiz: [], quizFilter: 'all', wrongSet: [], tab: 'plan', loading: false, lastText: ''
+  };
+
+  /* ════════════ 렌더: 목적 칩 ════════════ */
+  function renderChips() {
+    $$('.purpose').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.purpose === state.purpose)); });
+  }
+
+  function savePref() {
+    writeLS(LS.pref, JSON.stringify({ purpose: state.purpose, duration: state.duration }));
+  }
+
+  /* ════════════ 렌더: 계획 ════════════ */
+  function planFor(dur) {
+    var d = state.data; if (!d) return [];
+    var idx = dur === 30 ? [0, 1, 2] : [0, 1, 2, 3];
+    var w = PLAN_W[dur] || PLAN_W[50];
+    var out = [], used = 0;
+    for (var n = 0; n < idx.length; n++) {
+      var si = idx[n];
+      var st = d.steps[si] || d.steps[d.steps.length - 1] || DEFAULT_STEP4;
+      var mins;
+      if (n === idx.length - 1) mins = Math.max(3, dur - used);
+      else { mins = Math.max(3, Math.round(dur * w[n])); used += mins; }
+      var detail = st.detail || '';
+      if (si === 1) detail = detail ? detail + ' · ' + PURPOSES[state.purpose].focus : PURPOSES[state.purpose].focus;
+      out.push({ minutes: mins, title: st.title || ('단계 ' + (n + 1)), detail: detail });
+    }
+    return out;
+  }
+
+  function updatePlanProgress() {
+    var dur = state.duration, arr = state.checked[dur] || [];
+    var total = arr.length, done = arr.filter(Boolean).length;
+    var pct = total ? Math.round(done / total * 100) : 0;
+    $('#planPct').textContent = pct + '%';
+    var bar = $('#planBar'); bar.setAttribute('aria-valuenow', String(pct));
+    $('#planBarFill').style.width = pct + '%';
+    $('#planMeta').textContent = done + ' / ' + total + ' 완료 · ' + dur + '분';
+  }
+
+  function renderPlan() {
+    if (!state.data) return;
+    var dur = state.duration;
+    var steps = planFor(dur);
+    if (!state.checked[dur] || state.checked[dur].length !== steps.length) state.checked[dur] = steps.map(function () { return false; });
+    var arr = state.checked[dur];
+    $$('.dur').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.dataset.min) === dur)); });
+    $('#planSteps').innerHTML = steps.map(function (s, i) {
+      return '<li class="step' + (arr[i] ? ' done' : '') + '">' +
+        '<label>' +
+        '<input type="checkbox" data-step="' + i + '"' + (arr[i] ? ' checked' : '') + '>' +
+        '<span class="step-time">' + s.minutes + '분</span>' +
+        '<span class="step-body"><span class="step-title">' + esc(s.title) + '</span><span class="step-detail">' + esc(s.detail) + '</span></span>' +
+        '</label></li>';
+    }).join('');
+    updatePlanProgress();
+    $('#purposeNote').textContent = PURPOSES[state.purpose].note;
+    var tips = (state.data.examTip || []).slice(0, 2).concat([PURPOSES[state.purpose].tip]);
+    $('#examTips').innerHTML = tips.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+  }
+
+  /* ════════════ 렌더: 요약 ════════════ */
+  function renderSummary() {
+    var d = state.data; if (!d) return;
+    var sm = d.summary || { points: [], traps: [] };
+    $('#sumPoints').innerHTML = (sm.points || []).map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('');
+    $('#sumTraps').innerHTML = (sm.traps || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+  }
+
+  /* ════════════ 렌더: 퀴즈 ════════════ */
+  function quizItems() {
+    if (state.quizFilter === 'wrong' && state.wrongSet.length) return state.wrongSet.slice();
+    return state.quiz.map(function (_, i) { return i; });
+  }
+
+  function renderQuiz() {
+    var qs = state.quiz, d = state.data; if (!d) return;
+    var total = qs.length;
+    var graded = qs.filter(function (q) { return q.done; });
+    var correct = qs.filter(function (q) { return q.done && q.picked === q.answer; }).length;
+    var wrong = qs.filter(function (q) { return q.done && q.picked !== q.answer; }).length;
+    $('#quizScore').textContent = '정답 ' + correct + ' / ' + total;
+
+    var items = quizItems();
+    var html = items.map(function (i) {
+      var q = qs[i];
+      var typeLabel = q.type === 'ox' ? 'OX' : '객관식';
+      var opts = q.type === 'ox' ? ['O', 'X'] : q.options;
+      var btns = opts.map(function (o, j) {
+        var cls = 'opt';
+        if (q.done) {
+          if (j === q.answer) cls += (q.picked === q.answer ? ' correct' : ' reveal');
+          else if (j === q.picked) cls += ' wrong';
+        }
+        var mark = '';
+        if (q.done) {
+          if (j === q.picked) mark = j === q.answer ? '✓' : '✗';
+          else if (j === q.answer) mark = '✓';
+        }
+        var inner = q.type === 'ox'
+          ? '<span class="ox-char" aria-hidden="true">' + o + '</span><span class="sr-only">' + o + '</span>'
+          : '<span class="opt-no" aria-hidden="true">' + (CIRC[j] || (j + 1) + '.') + '</span><span class="opt-text">' + esc(o) + '</span>';
+        return '<button type="button" class="' + cls + '" data-q="' + i + '" data-opt="' + j + '"' + (q.done ? ' disabled' : '') + '>' + inner + (mark ? '<span class="opt-mark" aria-hidden="true">' + mark + '</span>' : '') + '</button>';
+      }).join('');
+      var res = '';
+      if (q.done) res = q.picked === q.answer ? '<span class="q-res ok">✓ 정답</span>' : '<span class="q-res ng">✗ 오답</span>';
+      var ex = '<p class="q-explain' + (q.done && q.picked !== q.answer ? ' ng' : '') + '"' + (q.done ? '' : ' hidden') + '><b>해설</b> ' + esc(q.explain) + '</p>';
+      return '<article class="q" data-q="' + i + '">' +
+        '<div class="q-head"><span class="q-num">' + (i + 1) + '</span><span class="q-type">' + typeLabel + '</span>' + res + '</div>' +
+        '<p class="q-text">' + esc(q.q) + '</p>' +
+        '<div class="opts' + (q.type === 'ox' ? ' ox' : '') + '" role="group" aria-label="' + (typeLabel) + ' 보기">' + btns + '</div>' +
+        ex + '</article>';
+    }).join('');
+    $('#quizList').innerHTML = html;
+
+    var note = $('#quizFilterNote');
+    if (state.quizFilter === 'wrong' && state.wrongSet.length) { note.hidden = false; note.textContent = '틀린 ' + state.wrongSet.length + '문제만 다시 푸는 중이에요.'; }
+    else note.hidden = true;
+
+    var doneBox = $('#quizDone'), doneText = $('#quizDoneText');
+    if (graded.length === total && total > 0) {
+      doneBox.hidden = false;
+      if (state.quizFilter === 'wrong' && state.wrongSet.length) {
+        var sub = state.wrongSet.map(function (i) { return qs[i]; });
+        var sc = sub.filter(function (q) { return q.done && q.picked === q.answer; }).length;
+        doneText.textContent = sc === sub.length ? '틀린 ' + sub.length + '문제를 모두 맞혔어요! 🎉' : '틀린 ' + sub.length + '문제 중 ' + sc + '개를 맞혔어요. 아직 ' + (sub.length - sc) + '개 남았어요.';
+      } else if (wrong === 0) {
+        doneText.textContent = total + '문제를 모두 맞혔어요! 🎉';
+      } else {
+        doneText.textContent = total + '문제 중 ' + correct + '개 정답이에요. 틀린 ' + wrong + '문제만 다시 풀어 보세요.';
+      }
+      $('#btnRetryWrong').hidden = !(wrong > 0);
+      $('#btnShowAll').hidden = !(state.quizFilter === 'wrong' && state.wrongSet.length);
+    } else {
+      doneBox.hidden = true;
+      $('#btnRetryWrong').hidden = true;
+      $('#btnShowAll').hidden = true;
+    }
+  }
+
+  /* ════════════ 렌더: 결과 전체 ════════════ */
+  function selectTab(name) {
+    state.tab = name;
+    ['plan', 'summary', 'quiz'].forEach(function (t) {
+      var tab = $('#tab-' + t), panel = $('#panel-' + t);
+      var on = t === name;
+      tab.setAttribute('aria-selected', String(on));
+      tab.tabIndex = on ? 0 : -1;
+      panel.hidden = !on;
+    });
+  }
+
+  function renderResult() {
+    var d = state.data; if (!d) return;
+    $('#resTitle').textContent = d.title;
+    $('#resOneLine').textContent = d.oneLine || '';
+    $('#resPurpose').textContent = PURPOSES[state.purpose].label;
+    var src = $('#resSource');
+    src.textContent = d.source || '';
+    src.className = 'badge ' + (d.sourceType === 'example' ? 'badge-demo' : d.sourceType === 'ai' ? 'badge-ai' : 'badge-rule');
+    $('#quizCount').textContent = String(d.quiz.length);
+    selectTab(state.tab);
+    renderPlan();
+    renderSummary();
+    renderQuiz();
+  }
+
+  function setNote(text) {
+    var el = $('#resNote');
+    if (text) { el.textContent = text; el.hidden = false; } else { el.textContent = ''; el.hidden = true; }
+  }
+  function showNotice(text) { var el = $('#notice'); el.textContent = text; el.hidden = false; }
+  function hideNotice() { var el = $('#notice'); el.hidden = true; el.textContent = ''; }
+  function setLoading(on, text) {
+    state.loading = on;
+    $('#loading').hidden = !on;
+    if (text) $('#loadingText').textContent = text;
+    $$('#pickCam, #pickAlbum, #toggleText, #btnTextGo, .ex-btn, .purpose').forEach(function (b) { b.disabled = !!on; });
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('#toast'); el.textContent = msg; el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+
+  /* ════════════ 기록 ════════════ */
+  function loadHistory() {
+    try {
+      var raw = readLS(LS.hist); var arr = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (r) { return r && r.id && r.data && Array.isArray(r.data.quiz); }).slice(0, 20);
+    } catch (e) { return []; }
+  }
+  function saveHistory(list) { writeLS(LS.hist, JSON.stringify(list.slice(0, 20))); }
+  function recId(d) {
+    var s = [d.title, d.source, state.purpose, (d.summary && d.summary.points || []).join('|'), (d.quiz || []).length].join('~');
+    var h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+    return 'r' + h.toString(36);
+  }
+  function fmtTime(ts) {
+    var d = new Date(ts); var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function addHistory(d) {
+    var rec = { id: recId(d), ts: Date.now(), title: d.title, purpose: state.purpose, source: d.source, data: d };
+    var list = loadHistory().filter(function (r) { return r.id !== rec.id; });
+    list.unshift(rec);
+    saveHistory(list);
+    renderHistory();
+  }
+  function renderHistory() {
+    var list = loadHistory();
+    $('#histCount').textContent = String(list.length);
+    var box = $('#histList');
+    if (!list.length) { box.innerHTML = '<li class="hist-empty">아직 기록이 없어요. 예시를 눌러 보거나 사진·글을 올려 보세요.</li>'; return; }
+    box.innerHTML = list.map(function (r) {
+      var pl = PURPOSES[r.purpose] ? PURPOSES[r.purpose].label : r.purpose;
+      return '<li class="hist-item">' +
+        '<button type="button" class="hist-open" data-id="' + esc(r.id) + '">' +
+        '<span class="hist-title">' + esc(r.title) + '</span>' +
+        '<span class="hist-meta">' + fmtTime(r.ts) + ' · ' + esc(pl) + ' · ' + esc(r.source) + '</span>' +
+        '</button>' +
+        '<button type="button" class="hist-del" data-id="' + esc(r.id) + '" aria-label="' + esc(r.title) + ' 기록 삭제">🗑️</button>' +
+        '</li>';
+    }).join('');
+  }
+
+  function startQuiz() {
+    state.quiz = (state.data.quiz || []).map(function (q) {
+      return { type: q.type, q: q.q, options: q.type === 'ox' ? ['O', 'X'] : (q.options || []).slice(), answer: q.answer, explain: q.explain, picked: null, done: false };
+    });
+    state.quizFilter = 'all'; state.wrongSet = [];
+  }
+
+  function applyData(d, noteText) {
+    state.data = d;
+    state.checked = { 30: [], 50: [], 90: [] };
+    state.tab = 'plan';
+    startQuiz();
+    addHistory(d);
+    hideNotice();
+    renderResult();
+    setNote(noteText || '');
+    var r = $('#result'); r.hidden = false;
+    try { r.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { r.scrollIntoView(); }
+  }
+
+  function openRecord(id) {
+    var rec = loadHistory().filter(function (r) { return r.id === id; })[0];
+    if (!rec) return;
+    if (PURPOSES[rec.purpose]) { state.purpose = rec.purpose; savePref(); renderChips(); }
+    state.data = rec.data;
+    state.checked = { 30: [], 50: [], 90: [] };
+    state.tab = 'plan';
+    startQuiz();
+    hideNotice();
+    renderResult();
+    setNote('');
+    var r = $('#result'); r.hidden = false;
+    try { r.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { r.scrollIntoView(); }
+  }
+
+  /* ════════════ 예시 · 목적 · 시간 ════════════ */
+  function pickExample(key) {
+    if (state.loading) return;
+    var ex = EXAMPLES[key]; if (!ex) return;
+    var d = JSON.parse(JSON.stringify(ex));
+    delete d.label;
+    d.sourceType = 'example'; d.source = '예시 데이터'; d.exampleKey = key;
+    state.lastText = '';
+    applyData(d, '예시 데이터로 만든 결과예요. 사진이나 글을 올리면 내 자료로 똑같이 만들어 드려요.');
+  }
+
+  function setPurpose(key) {
+    if (!PURPOSES[key] || state.loading) return;
+    state.purpose = key;
+    renderChips();
+    if (!state.data) { state.duration = PURPOSES[key].defaultMin; }
+    if (state.data && state.data.sourceType === 'rule' && state.data.rawText) {
+      var d = generateRule(state.data.rawText, key);
+      if (d) {
+        d.source = '무료 규칙 정리'; d.sourceType = 'rule'; d.rawText = state.data.rawText;
+        state.data = d; state.tab = 'plan'; startQuiz(); state.checked = { 30: [], 50: [], 90: [] };
+      }
+    }
+    savePref();
+    if (state.data) renderResult();
+  }
+
+  function setDuration(min) {
+    if (min !== 30 && min !== 50 && min !== 90) return;
+    state.duration = min; savePref();
+    renderPlan();
+  }
+
+  /* ════════════ Gemini 키 ════════════ */
+  function getKey() { return String(readLS(LS.key) || '').trim(); }
+  function maskKey(k) {
+    if (!k) return '';
+    if (k.length <= 10) return k.slice(0, 3) + '…';
+    return k.slice(0, 4) + '…' + k.slice(-4);
+  }
+  function refreshKeyStatus() {
+    var saved = getKey();
+    var st = $('#keyStatus'), inp = $('#keyInput');
+    if (saved) {
+      st.textContent = '저장됨 · ' + maskKey(saved);
+      st.classList.add('ok');
+      inp.placeholder = '바꾸려면 새 키를 붙여넣으세요';
+    } else {
+      st.textContent = '저장된 키 없음';
+      st.classList.remove('ok');
+      inp.placeholder = 'AIza…';
+    }
+  }
+  function onKeySave() {
+    var k = String($('#keyInput').value || '').trim();
+    if (!/^AIza[0-9A-Za-z_\-]{10,}$/.test(k)) { toast('AIza로 시작하는 Gemini API 키를 붙여넣어 주세요.'); $('#keyInput').focus(); return; }
+    writeLS(LS.key, k);
+    $('#keyInput').value = '';
+    refreshKeyStatus();
+    toast('Gemini 키를 이 브라우저에 저장했어요.');
+  }
+  function onKeyDel() {
+    removeLS(LS.key); $('#keyInput').value = ''; refreshKeyStatus(); toast('저장된 키를 지웠어요.');
+  }
+
+  /* ════════════ Gemini 호출 ════════════ */
+  function buildPrompt(purposeKey) {
+    var p = PURPOSES[purposeKey] || PURPOSES.school;
+    var desc = p.key === 'school' ? '학교 내신 시험 대비. 교과서·프린트의 표현을 살리고 외울 용어를 분명히.'
+      : p.key === 'csat' ? '수능·모의고사 대비. 개념 적용과 선택지 함정(바꿔 말하기)을 중심으로.'
+      : '암기·단기 반복. 용어와 정의를 중심으로, 퀴즈 비중을 높이고 계획은 짧게.';
+    return [
+      '너는 중·고등학생의 공부를 돕는 한국어 학습 코치다.',
+      '첨부한 자료(사진 또는 글)를 읽고, 오늘 바로 쓸 수 있는 공부 3장(계획·핵심 요약·퀴즈)을 한국어로 만들어라.',
+      '공부 목적: ' + p.label + ' (' + desc + ')',
+      '규칙:',
+      '- 자료에 실제로 나온 내용만 쓴다. 자료에 없는 사실은 지어내지 않는다.',
+      '- 사진이 잘 안 읽히면 읽을 수 있는 부분만으로 만들고, title 끝에 "일부만 읽힘"을 붙인다.',
+      '- steps는 4개: ① 전체 훑기 ② 핵심 외우기 ③ 퀴즈 풀기 ④ 오답 확인·마무리. title은 20자 안팎, detail은 20~50자.',
+      '- examTip은 시험 직전에 보는 짧은 포인트 2줄.',
+      '- summary.points는 핵심 개념 3~5줄(각 60자 안팎), summary.traps는 헷갈리는 함정·오답 주의 2줄.',
+      '- quiz는 4~5문제. 객관식 4지선다(type "choice", options 4개, answer는 0부터 시작하는 보기 번호)와 OX(type "ox", answer 0=O, 1=X)를 섞는다.',
+      '- 모든 문제에 explain(해설 1~2문장)을 넣는다.',
+      '- 아래 JSON 스키마 하나만 출력한다. 설명 문장이나 코드 펜스는 넣지 않는다.',
+      '{"title":"20자 안팎 제목","oneLine":"전체를 한 문장으로","steps":[{"title":"","detail":""}],"examTip":["",""],"summary":{"points":["","",""],"traps":["",""]},"quiz":[{"type":"choice","q":"","options":["","","",""],"answer":0,"explain":""},{"type":"ox","q":"","answer":0,"explain":""}]}'
+    ].join('\n');
+  }
+
+  function parseJsonLoose(text) {
+    if (!text) return null;
+    var t = String(text).trim();
+    t = t.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+    try { return JSON.parse(t); } catch (e) {}
+    var a = t.indexOf('{'), b = t.lastIndexOf('}');
+    if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e2) {} }
+    return null;
+  }
+
+  function normalizeQuiz(raw, max) {
+    if (!Array.isArray(raw)) return [];
+    var out = [];
+    raw.forEach(function (item) {
+      if (!item || typeof item !== 'object') return;
+      var q = clip(item.q || item.question || item.text, 300); if (!q) return;
+      var explain = clip(item.explain || item.explanation || '', 300);
+      var isOx = String(item.type || '').toLowerCase() === 'ox';
+      if (isOx) {
+        var a = item.answer, ans = -1;
+        if (a === 0 || a === 1) ans = a;
+        else if (a === true) ans = 0; else if (a === false) ans = 1;
+        else {
+          var s = String(a == null ? '' : a).trim().toUpperCase();
+          if (s === 'O' || s === '0' || s === 'TRUE' || s === '맞다' || s === '맞음') ans = 0;
+          else if (s === 'X' || s === '1' || s === 'FALSE' || s === '틀리다' || s === '틀림') ans = 1;
+        }
+        if (ans < 0) ans = 0;
+        out.push({ type: 'ox', q: q, options: ['O', 'X'], answer: ans, explain: explain || (ans === 0 ? '윗글의 내용과 같아요.' : '윗글의 내용과 달라요.') });
+      } else {
+        var opts = Array.isArray(item.options) ? item.options.map(function (x) { return clip(x, 120); }).filter(Boolean) : [];
+        if (opts.length < 2) return;
+        opts = opts.slice(0, 4);
+        var an = item.answer;
+        if (typeof an === 'string') { var m = an.match(/[0-9]/); an = m ? Number(m[0]) : -1; }
+        if (typeof an !== 'number' || !isFinite(an)) an = 0;
+        an = Math.floor(an);
+        if (an < 0) an = 0; if (an > opts.length - 1) an = opts.length - 1;
+        out.push({ type: 'choice', q: q, options: opts, answer: an, explain: explain || ('정답은 ' + (an + 1) + '번이에요.') });
+      }
+    });
+    return out.slice(0, max);
+  }
+
+  function normalizeAI(o) {
+    if (!o || typeof o !== 'object') throw new Error('AI 응답이 비어 있어요.');
+    var title = clip(o.title, 48) || '한장공부 정리';
+    var oneLine = clip(o.oneLine || o.oneline || '', 200);
+    var steps = Array.isArray(o.steps) ? o.steps.map(function (s) {
+      if (typeof s === 'string') return { title: clip(s, 40), detail: '' };
+      return { title: clip(s && s.title, 40), detail: clip(s && s.detail, 120) };
+    }).filter(function (s) { return s.title; }) : [];
+    steps = steps.slice(0, 4);
+    if (steps.length < 2) throw new Error('AI가 오늘 계획을 만들지 못했어요.');
+    if (steps.length < 4) steps.push({ title: DEFAULT_STEP4.title, detail: DEFAULT_STEP4.detail });
+    var tipsRaw = Array.isArray(o.examTip) ? o.examTip : (Array.isArray(o.tips) ? o.tips : []);
+    var tips = tipsRaw.map(function (t) { return clip(t, 140); }).filter(Boolean).slice(0, 2);
+    if (!tips.length) tips = ['핵심어부터 떠올리고 시작하세요.'];
+    var sm = o.summary || {};
+    var points = (Array.isArray(sm.points) ? sm.points : []).map(function (p) { return clip(p, 240); }).filter(Boolean).slice(0, 5);
+    if (!points.length) throw new Error('AI가 핵심 요약을 만들지 못했어요.');
+    var traps = (Array.isArray(sm.traps) ? sm.traps : []).map(function (t) { return clip(t, 240); }).filter(Boolean).slice(0, 2);
+    if (!traps.length) traps = ['원문에 없는 말로 바꾼 선택지에 주의하세요.'];
+    var quiz = normalizeQuiz(o.quiz, 5);
+    if (!quiz.length) throw new Error('AI가 퀴즈를 만들지 못했어요.');
+    return { title: title, oneLine: oneLine, steps: steps, examTip: tips, summary: { points: points, traps: traps }, quiz: quiz };
+  }
+
+  async function geminiGenerate(apiKey, input) {
+    var prompt = buildPrompt(state.purpose);
+    var parts = [];
+    if (input.image) parts.push({ inline_data: { mime_type: 'image/jpeg', data: input.image.base64 } });
+    parts.push({ text: input.text ? prompt + '\n\n[자료]\n' + String(input.text).slice(0, 12000) : prompt });
+    var trace = [], lastErr = null;
+    for (var mi = 0; mi < GEMINI_MODELS.length; mi++) {
+      var model = GEMINI_MODELS[mi]; trace.push(model);
+      var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(apiKey);
+      var res;
+      try {
+        res = await fetch(url, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ role: 'user', parts: parts }], generationConfig: { temperature: 0.55, responseMimeType: 'application/json' } })
+        });
+      } catch (netErr) { lastErr = new Error('네트워크 오류'); continue; }
+      if (!res.ok) {
+        var msg = '';
+        try { var ej = await res.json(); msg = (ej && ej.error && ej.error.message) || ''; } catch (e) {}
+        lastErr = new Error('Gemini ' + res.status + (msg ? ' · ' + clip(msg, 90) : ''));
+        var retryable = res.status === 404 || res.status === 429 || res.status === 500 || res.status === 503 ||
+          (res.status === 400 && /model|not found|no longer|deprecated|supported/i.test(msg));
+        if (retryable) continue;
+        throw lastErr;
+      }
+      var data;
+      try { data = await res.json(); } catch (e) { lastErr = new Error('응답을 읽지 못했어요'); continue; }
+      var cand = data && data.candidates && data.candidates[0];
+      var ps = (cand && cand.content && cand.content.parts) || [];
+      var text = ps.map(function (p) { return p.text || ''; }).join('');
+      var parsed = parseJsonLoose(text);
+      if (!parsed) { lastErr = new Error('AI 응답을 JSON으로 해석하지 못했어요.'); continue; }
+      try { return { data: normalizeAI(parsed), model: model, trace: trace }; }
+      catch (e) { lastErr = e; continue; }
+    }
+    throw lastErr || new Error('사용할 수 있는 Gemini 모델이 없어요.');
+  }
+
+  /* ════════════ 무료 규칙 기반 정리 (0원) ════════════ */
+  var JOSA = ['에서는', '에서도', '으로는', '으로서', '에게서', '까지는', '부터는', '이라고', '이라는', '에서', '에게', '한테', '으로', '까지', '부터', '보다', '처럼', '같이', '마다', '조차', '마저', '이나', '이란', '라는', '하며', '하고', '하여', '되어', '되는', '한다', '된다', '이다', '있다', '없다', '같은', '다른', '에는', '으로', '로는', '은', '는', '이', '가', '을', '를', '의', '에', '로', '와', '과', '도', '만'].sort(function (a, b) { return b.length - a.length; });
+  var STOP = {};
+  ('그것 이것 저것 우리 여러 모든 어떤 그리고 하지만 그러나 그래서 때문 경우 대한 통해 위해 이후 이전 가장 매우 아주 다시 또는 및 등 가지 각각 전체 부분 내용 문제 정답 설명 자료 오늘 공부 시험 다음 먼저 즉 또한 한편 사람 때 수 것 중 더 잘 못 한 두 세 네 하나 둘 셋 그 이 저 여기 거기 있다 없다 하다 되다 이다 아니다 같다 많다 적다 높다 낮다 크다 작다 좋다 나쁘다 새롭다 다르다 이런 그런 저런 어느 무슨 어떻게 언제 어디 누구 무엇 한다 됩니다 입니다 합니다 있습니다 때문 뒤 앞 안 밖 사이 동안 위해 대해 관해 대하여 관하여 통하여 위하여 라고 이라고 에서 으로 하고 하여 되어 되는 되는지 대한지는 the and that this with from have has are was were not but for they their its into than then when what which can will been being some more most such only also over very much is it of to in on at as an or be do by we you your our these those there here about after before more other'.split(' ')).forEach(function (w) { STOP[w] = 1; });
+
+  function splitSentences(text) {
+    var out = [];
+    String(text).replace(/\r/g, '').split(/\n+/).forEach(function (line) {
+      var l = line.replace(/^\s*(?:[\-•·*●○◦▪▶►]|\d+[\.\)]|[①-⑩]|[가-하]\.)\s*/, '').trim();
+      if (!l) return;
+      l = l.replace(/([.!?。！？])\s+/g, '$1\u0001');
+      l.split('\u0001').forEach(function (p) {
+        p = p.replace(/\s+/g, ' ').trim();
+        if (p.length >= 6) out.push(p);
+      });
+    });
+    return out;
+  }
+
+  function stemOf(tok) {
+    for (var i = 0; i < JOSA.length; i++) {
+      var j = JOSA[i];
+      if (tok.length - j.length >= 2 && tok.slice(-j.length) === j) return tok.slice(0, -j.length);
+    }
+    return tok;
+  }
+
+  function extractTerms(sents) {
+    var counts = {}, firstAt = {};
+    sents.forEach(function (s, si) {
+      var toks = s.match(/[가-힣]{2,}|[A-Za-z][A-Za-z\-]{1,}/g) || [];
+      toks.forEach(function (tk) {
+        var t = /[A-Za-z]/.test(tk) ? tk.replace(/^[A-Za-z]/, function (c) { return c; }) : stemOf(tk);
+        if (t.length < 2) return;
+        var key = /[A-Za-z]/.test(t) ? t.toLowerCase() : t;
+        if (STOP[key] || STOP[t]) return;
+        if (!counts[key]) { counts[key] = { term: t, count: 0, first: si }; }
+        counts[key].count += 1;
+        if (si < counts[key].first) counts[key].first = si;
+      });
+    });
+    var list = Object.keys(counts).map(function (k) { return counts[k]; });
+    list.forEach(function (x) {
+      x.score = x.count + (x.term.length >= 3 ? 0.5 : 0) + (x.first === 0 ? 0.8 : 0);
+    });
+    list.sort(function (a, b) { return b.score - a.score || b.count - a.count; });
+    return list;
+  }
+
+  function pickPoints(sents, terms, maxN) {
+    var weights = {};
+    terms.slice(0, 10).forEach(function (t) { weights[t.term] = t.count; });
+    var remaining = {};
+    terms.slice(0, 10).forEach(function (t) { remaining[t.term] = 1; });
+    var target = Math.min(maxN, sents.length);
+    var used = {}, chosen = [];
+    for (var step = 0; step < target; step++) {
+      var best = -1, bestScore = -1;
+      for (var i = 0; i < sents.length; i++) {
+        if (used[i]) continue;
+        var s = sents[i], sc = 0;
+        for (var t in remaining) { if (remaining[t] && s.indexOf(t) >= 0) sc += (weights[t] || 1); }
+        if (i === 0) sc += 1.5; else if (i < 3) sc += 0.6;
+        if (s.length < 15) sc -= 0.5;
+        if (s.length > 140) sc -= 0.4;
+        if (sc > bestScore) { bestScore = sc; best = i; }
+      }
+      if (best < 0) break;
+      used[best] = 1; chosen.push(best);
+      for (var t2 in remaining) { if (remaining[t2] && sents[best].indexOf(t2) >= 0) remaining[t2] = 0; }
+    }
+    chosen.sort(function (a, b) { return a - b; });
+    return chosen.map(function (i) { return clip(sents[i], 120); });
+  }
+
+  function seeded(seed) {
+    var s = (seed >>> 0) || 1;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  function shuffled(arr, rnd) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var tmp = a[i]; a[i] = a[j]; a[j] = tmp; }
+    return a;
+  }
+
+  function generateRule(text, purposeKey) {
+    var purpose = PURPOSES[purposeKey] || PURPOSES.school;
+    var clean = String(text || '').replace(/\r/g, '').replace(/\u00a0/g, ' ').trim();
+    var sents = splitSentences(clean).slice(0, 80);
+    if (sents.length < 2) return null;
+    var terms = extractTerms(sents);
+    var termList = terms.slice(0, 12).map(function (t) { return t.term; });
+    var keyTerms = termList.slice(0, 5);
+    var K = function (i) { return keyTerms[i] || '핵심어'; };
+
+    var rnd = seeded(clean.length * 2654435761 + sents.length);
+    var oneLine = clip(sents[0], 70);
+    if (sents[0].length < 25 && sents[1]) oneLine = clip(sents[0] + ' ' + sents[1], 90);
+    var title = (terms[0] ? clip(terms[0].term, 20) + ' 정리 노트' : clip(sents[0], 18));
+
+    var points = pickPoints(sents, terms, 5);
+    if (points.length < 3 && sents.length > points.length) points = sents.slice(0, Math.min(5, sents.length)).map(function (s) { return clip(s, 120); });
+
+    var markerRe = /하지만|그러나|그런데|반면|다만|단,|주의|예외|아니라|오히려|틀리|헷갈|구분|한계|그렇지|달리|unless|however|instead|unlike/i;
+    var traps = sents.filter(function (s) { return markerRe.test(s); }).slice(0, 2).map(function (s) { return clip(s, 130); });
+    var trapFallback = [
+      "'" + K(0) + "'와 '" + K(1) + "'의 정의를 바꿔 놓은 선지가 자주 나와요. 한 문장씩 구분해 외우세요.",
+      '원문에 없는 말로 바꾼 선택지에 주의하세요. 헷갈리면 원문 문장을 다시 찾아 확인하세요.'
+    ];
+    for (var ti = 0; traps.length < 2; ti++) traps.push(trapFallback[ti % 2]);
+
+    /* 퀴즈: 빈칸 4지선다 + OX */
+    var cap = purpose.quizN;
+    var clozeTarget = cap === 5 ? 3 : 2;
+    var oxTarget = cap - clozeTarget;
+    var facts = sents.filter(function (s) { return s.length >= 14 && s.length <= 130 && !/\?$/.test(s); });
+    if (facts.length < 3) facts = sents.slice(0, 6);
+    var usedSent = {};
+    var quiz = [];
+
+    function sentenceTerms(s) { return termList.filter(function (t) { return s.indexOf(t) >= 0; }); }
+    function distractorPool(s, term) {
+      return termList.filter(function (t) { return t !== term && s.indexOf(t) < 0; });
+    }
+
+    for (var i = 0; i < facts.length && quiz.length < clozeTarget; i++) {
+      var s = facts[i]; if (usedSent[i]) continue;
+      var ts = sentenceTerms(s).filter(function (t) { return s.split(t).length === 2; }); // 한 번만 나오는 용어
+      if (!ts.length) continue;
+      var term = ts[0];
+      var pool = distractorPool(s, term);
+      if (pool.length < 3) continue;
+      var distract = shuffled(pool, rnd).slice(0, 3);
+      var options = shuffled([term].concat(distract), rnd);
+      var blank = s.replace(term, '____');
+      quiz.push({
+        type: 'choice',
+        q: '빈칸에 들어갈 말로 알맞은 것은? "' + clip(blank, 110) + '"',
+        options: options, answer: options.indexOf(term),
+        explain: '원문: "' + clip(s, 120) + '"'
+      });
+      usedSent[i] = 1;
+    }
+
+    var oxIdx = 0;
+    for (var j = 0; j < facts.length && quiz.length < clozeTarget + oxTarget; j++) {
+      var sj = facts[j]; if (usedSent[j]) continue;
+      var wantFalse = (oxIdx % 2 === 1);
+      if (wantFalse) {
+        var tsj = sentenceTerms(sj); if (!tsj.length) continue;
+        var termJ = tsj[0];
+        var swapPool = distractorPool(sj, termJ);
+        if (!swapPool.length) continue;
+        var other = swapPool[0];
+        quiz.push({
+          type: 'ox',
+          q: '"' + clip(sj.replace(termJ, other), 120) + '"',
+          options: ['O', 'X'], answer: 1,
+          explain: '원문에는 "' + termJ + '"라고 나와 있어요. "' + clip(sj, 120) + '"'
+        });
+        usedSent[j] = 1; oxIdx++;
+      } else {
+        quiz.push({
+          type: 'ox',
+          q: '"' + clip(sj, 120) + '"',
+          options: ['O', 'X'], answer: 0,
+          explain: '원문에 그대로 나오는 문장이에요.'
+        });
+        usedSent[j] = 1; oxIdx++;
+      }
+    }
+    /* OX가 부족하면 아직 안 쓴 문장을 참(O)으로 채운다 */
+    for (var j2 = 0; j2 < facts.length && quiz.length < clozeTarget + oxTarget; j2++) {
+      if (usedSent[j2]) continue;
+      quiz.push({ type: 'ox', q: '"' + clip(facts[j2], 120) + '"', options: ['O', 'X'], answer: 0, explain: '원문에 그대로 나오는 문장이에요.' });
+      usedSent[j2] = 1;
+    }
+    if (!quiz.length) {
+      quiz.push({ type: 'ox', q: '"' + clip(sents[0], 120) + '"', options: ['O', 'X'], answer: 0, explain: '원문에 그대로 나오는 문장이에요.' });
+    }
+
+    var quizN = quiz.length;
+    var steps = [
+      { title: '주제와 첫 문장 잡기', detail: '첫 문장과 각 문단 첫 문장에 표시하고, 주제를 한 줄로 적어 보세요: "' + clip(oneLine, 40) + '"' },
+      { title: '핵심 요약 외우기', detail: '핵심어 ' + K(0) + ', ' + K(1) + ', ' + K(2) + '를 떠올리며 요약 ' + points.length + '줄을 소리 내어 읽으세요.' },
+      { title: '퀴즈 ' + quizN + '문제 풀기', detail: '답을 보지 않고 먼저 풀고, 모르면 핵심 요약에서 근거를 찾으세요.' },
+      { title: '오답 확인하고 3줄 마무리', detail: '틀린 문제의 해설을 읽고, 아무것도 안 보고 오늘 내용을 3줄로 적어 보세요.' }
+    ];
+    var examTip = [
+      '핵심어 ' + K(0) + '·' + K(1) + '·' + K(2) + '만 떠올려도 절반은 맞혀요.',
+      '헷갈리는 말은 원문 문장 그대로 확인하세요.'
+    ];
+
+    return { title: title, oneLine: oneLine, steps: steps, examTip: examTip, summary: { points: points, traps: traps }, quiz: quiz, rawText: clean };
+  }
+
+  /* ════════════ 사진 → 1024px JPEG ════════════ */
+  function fileToResizedJpeg(file, maxSide) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
+          if (!w0 || !h0) { URL.revokeObjectURL(url); reject(new Error('사진 크기를 읽지 못했어요.')); return; }
+          var scale = Math.min(1, maxSide / Math.max(w0, h0));
+          var w = Math.max(1, Math.round(w0 * scale)), h = Math.max(1, Math.round(h0 * scale));
+          var c = document.createElement('canvas'); c.width = w; c.height = h;
+          var ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          var dataUrl = c.toDataURL('image/jpeg', 0.82);
+          URL.revokeObjectURL(url);
+          resolve({ dataUrl: dataUrl, width: w, height: h, base64: dataUrl.split(',')[1] });
+        } catch (e) { URL.revokeObjectURL(url); reject(e); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('사진을 열지 못했어요. 다른 사진으로 다시 시도해 주세요.')); };
+      img.src = url;
+    });
+  }
+
+  async function handleImage(file) {
+    if (state.loading || !file) return;
+    hideNotice();
+    if (!/^image\//.test(file.type || '')) { showNotice('사진 파일만 올릴 수 있어요.'); return; }
+    try {
+      setLoading(true, '사진을 준비하는 중…');
+      var img = await fileToResizedJpeg(file, 1024);
+      var key = getKey();
+      if (!key) {
+        setLoading(false);
+        showNotice('사진을 글자로 읽으려면 Gemini 무료 키가 필요해요. 아래 "내 Gemini 무료 키 설정 (선택)"에서 1분이면 넣을 수 있어요. 키 없이도 예시 3종과 텍스트 붙여넣기는 바로 돼요.');
+        var kb = $('#keyBox'); kb.open = true;
+        try { kb.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+        return;
+      }
+      setLoading(true, '사진을 읽고 3장으로 정리하는 중… (10~20초)');
+      var out = await geminiGenerate(key, { image: img });
+      var d = out.data;
+      d.sourceType = 'ai'; d.source = 'Gemini · ' + out.model;
+      state.lastText = '';
+      setLoading(false);
+      applyData(d, '✓ ' + out.model + '로 정리했어요' + (out.trace.length > 1 ? ' (' + (out.trace.length - 1) + '개 모델 자동 폴백)' : '') + ' · 사진 ' + img.width + '×' + img.height + 'px로 줄여서 보냈어요.');
+    } catch (err) {
+      setLoading(false);
+      showNotice('사진을 정리하지 못했어요: ' + (err && err.message ? err.message : err) + '. 키가 맞는지 확인하거나, 텍스트 붙여넣기로 다시 시도해 주세요.');
+    }
+  }
+
+  async function handleText() {
+    if (state.loading) return;
+    var text = String($('#pasteBox').value || '').trim();
+    hideNotice();
+    if (text.length < 30) { showNotice('내용이 너무 짧아요. 2문장 이상(30자 이상) 붙여넣어 주세요.'); $('#pasteBox').focus(); return; }
+    state.lastText = text;
+    var key = getKey();
+    if (key) {
+      setLoading(true, '글을 읽고 3장으로 정리하는 중…');
+      try {
+        var out = await geminiGenerate(key, { text: text });
+        var d = out.data;
+        d.sourceType = 'ai'; d.source = 'Gemini · ' + out.model;
+        setLoading(false);
+        applyData(d, '✓ ' + out.model + '로 정리했어요' + (out.trace.length > 1 ? ' (' + (out.trace.length - 1) + '개 모델 자동 폴백)' : ''));
+        return;
+      } catch (err) {
+        setLoading(false);
+        var dr = generateRule(text, state.purpose);
+        if (!dr) { showNotice('글을 정리하지 못했어요. 2문장 이상 붙여넣어 주세요.'); return; }
+        dr.source = '무료 규칙 정리'; dr.sourceType = 'rule';
+        applyData(dr, 'AI에 연결하지 못해 무료 규칙 기반으로 정리했어요 (' + (err && err.message ? err.message : err) + ')');
+        return;
+      }
+    }
+    var d2 = generateRule(text, state.purpose);
+    if (!d2) { showNotice('내용이 너무 짧아요. 2문장 이상 붙여넣어 주세요.'); return; }
+    d2.source = '무료 규칙 정리'; d2.sourceType = 'rule';
+    applyData(d2, '무료 규칙 기반으로 정리했어요. Gemini 키를 넣으면 사진도 읽고 더 정확해져요.');
+  }
+
+  /* ════════════ 복사 ════════════ */
+  function buildCopyText() {
+    var d = state.data, dur = state.duration, L = [];
+    var steps = planFor(dur), arr = state.checked[dur] || [];
+    L.push('📚 ' + d.title);
+    L.push('[' + PURPOSES[state.purpose].label + ' · ' + d.source + ']');
+    L.push('');
+    L.push('📋 오늘 계획 (' + dur + '분)');
+    steps.forEach(function (s, i) { L.push((arr[i] ? '☑ ' : '□ ') + s.minutes + '분 · ' + s.title); });
+    L.push('');
+    L.push('⚡ 시험 직전 포인트');
+    (d.examTip || []).slice(0, 2).concat([PURPOSES[state.purpose].tip]).forEach(function (t) { L.push('- ' + t); });
+    L.push('');
+    L.push('📝 핵심 요약');
+    (d.summary.points || []).forEach(function (p, i) { L.push((i + 1) + '. ' + p); });
+    L.push('');
+    L.push('⚠️ 헷갈리는 함정 · 오답 주의');
+    (d.summary.traps || []).forEach(function (t) { L.push('- ' + t); });
+    L.push('');
+    L.push('❓ 퀴즈 (' + d.quiz.length + '문제)');
+    d.quiz.forEach(function (q, i) {
+      L.push((i + 1) + '. ' + q.q);
+      if (q.type === 'ox') L.push('   정답: ' + (q.answer === 0 ? 'O' : 'X'));
+      else (q.options || []).forEach(function (o, j) { L.push('   ' + (CIRC[j] || (j + 1) + '.') + ' ' + o); });
+      L.push('   해설: ' + q.explain);
+    });
+    L.push('');
+    L.push('한장공부 https://hakmin0509.github.io/onepage-study/');
+    return L.join('\n');
+  }
+
+  async function onCopy() {
+    if (!state.data) return;
+    var text = buildCopyText(), ok = false;
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); ok = true; } } catch (e) {}
+    if (!ok) {
+      try {
+        var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-1000px'; document.body.appendChild(ta); ta.select();
+        ok = document.execCommand('copy'); document.body.removeChild(ta);
+      } catch (e2) { ok = false; }
+    }
+    if (ok) {
+      toast('복사했어요. 카톡이나 노트에 붙여넣으세요.');
+      var b = $('#btnCopy'), old = b.textContent;
+      b.textContent = '✓ 복사됨'; setTimeout(function () { b.textContent = old; }, 1600);
+    } else {
+      toast('복사하지 못했어요. 길게 눌러 직접 복사해 주세요.');
+    }
+  }
+
+  /* ════════════ 이벤트 ════════════ */
+  function bind() {
+    $$('.purpose').forEach(function (b) { b.addEventListener('click', function () { setPurpose(b.dataset.purpose); }); });
+    $$('.ex-btn').forEach(function (b) { b.addEventListener('click', function () { pickExample(b.dataset.example); }); });
+
+    $('#pickCam').addEventListener('click', function () { if (!state.loading) $('#camInput').click(); });
+    $('#pickAlbum').addEventListener('click', function () { if (!state.loading) $('#albumInput').click(); });
+    $('#camInput').addEventListener('change', function (e) { var f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) handleImage(f); });
+    $('#albumInput').addEventListener('change', function (e) { var f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) handleImage(f); });
+
+    $('#toggleText').addEventListener('click', function () {
+      var p = $('#textPanel'), btn = $('#toggleText');
+      var open = p.hidden;
+      p.hidden = !open; btn.setAttribute('aria-expanded', String(open));
+      if (open) setTimeout(function () { try { $('#pasteBox').focus(); } catch (e) {} }, 40);
+    });
+    $('#btnTextGo').addEventListener('click', handleText);
+    $('#pasteBox').addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') handleText(); });
+
+    $$('.tab').forEach(function (t) {
+      t.addEventListener('click', function () { selectTab(t.id.replace('tab-', '')); });
+      t.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+        e.preventDefault();
+        var names = ['plan', 'summary', 'quiz'], cur = names.indexOf(state.tab), nxt = cur;
+        if (e.key === 'ArrowRight') nxt = (cur + 1) % names.length;
+        if (e.key === 'ArrowLeft') nxt = (cur + names.length - 1) % names.length;
+        if (e.key === 'Home') nxt = 0;
+        if (e.key === 'End') nxt = names.length - 1;
+        selectTab(names[nxt]);
+        var el = $('#tab-' + names[nxt]); try { el.focus(); } catch (er) {}
+      });
+    });
+
+    $('#planSteps').addEventListener('change', function (e) {
+      var cb = e.target.closest ? e.target.closest('input[data-step]') : null;
+      if (!cb || !state.data) return;
+      var i = Number(cb.dataset.step), dur = state.duration;
+      if (!state.checked[dur]) return;
+      state.checked[dur][i] = cb.checked;
+      var li = cb.closest('li'); if (li) li.classList.toggle('done', cb.checked);
+      updatePlanProgress();
+    });
+    $$('.dur').forEach(function (b) { b.addEventListener('click', function () { setDuration(Number(b.dataset.min)); }); });
+
+    $('#quizList').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button.opt') : null;
+      if (!b || b.disabled) return;
+      var i = Number(b.dataset.q), j = Number(b.dataset.opt);
+      var q = state.quiz[i]; if (!q || q.done) return;
+      q.picked = j; q.done = true;
+      renderQuiz();
+    });
+    $('#btnRetryWrong').addEventListener('click', function () {
+      var ws = [];
+      state.quiz.forEach(function (q, i) { if (q.done && q.picked !== q.answer) ws.push(i); });
+      if (!ws.length) return;
+      ws.forEach(function (i) { state.quiz[i].picked = null; state.quiz[i].done = false; });
+      state.wrongSet = ws; state.quizFilter = 'wrong';
+      renderQuiz();
+    });
+    $('#btnShowAll').addEventListener('click', function () { state.quizFilter = 'all'; state.wrongSet = []; renderQuiz(); });
+    $('#btnCopy').addEventListener('click', onCopy);
+
+    $('#keySave').addEventListener('click', onKeySave);
+    $('#keyDel').addEventListener('click', onKeyDel);
+    $('#keyInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') onKeySave(); });
+
+    $('#histList').addEventListener('click', function (e) {
+      var del = e.target.closest ? e.target.closest('.hist-del') : null;
+      if (del) {
+        var id = del.dataset.id;
+        saveHistory(loadHistory().filter(function (r) { return r.id !== id; }));
+        renderHistory(); toast('기록을 지웠어요.');
+        return;
+      }
+      var op = e.target.closest ? e.target.closest('.hist-open') : null;
+      if (op) openRecord(op.dataset.id);
+    });
+  }
+
+  function init() {
+    try {
+      var pref = JSON.parse(readLS(LS.pref) || 'null');
+      if (pref && PURPOSES[pref.purpose]) state.purpose = pref.purpose;
+      if (pref && (pref.duration === 30 || pref.duration === 50 || pref.duration === 90)) state.duration = pref.duration;
+      else state.duration = PURPOSES[state.purpose].defaultMin;
+    } catch (e) { state.duration = PURPOSES[state.purpose].defaultMin; }
+    renderChips();
+    renderHistory();
+    refreshKeyStatus();
+    bind();
+    /* SW:START */
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      try { navigator.serviceWorker.register('./sw.js').catch(function () {}); } catch (e) {}
+    }
+    /* SW:END */
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
