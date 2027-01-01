@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1d33">
+<title>화창베이 가상 시장</title>
+<style>
+/* ============================================================
+   LOOK — three things this page could be:
+   1) a fold-out isometric board game of a market building (three floors of stalls)
+   2) a strip of paper receipts from an electronics market stall
+   3) a building-management floor plan pinned on a wall
+   Chosen: (1) the fold-out board — a bright printed market brochure folded open,
+   cool daylight floor (#eef1f5), navy header band like a market signboard,
+   and each floor a slab of coloured stalls: teal 1F (parts), indigo 2F (charging),
+   brick 3F (gadgets). Everything reads at a glance; the board is the screen.
+   ============================================================ */
+:root{
+  --ground:#eef1f5; --card:#ffffff; --card2:#f6f8fb; --ink:#111a27; --ink2:#55637a;
+  --line:#d6dde7; --navy:#0f1d33; --navy-ink:#f4f7fc; --amber:#f2b23c;
+  --plate:#ffffff; --plate-line:#c9d4e2; --floor:#f2f6f8;
+  --shadow:0 8px 24px rgba(15,29,51,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --ground:#0e141c; --card:#17202b; --card2:#1d2835; --ink:#eef3fa; --ink2:#a8b6c8;
+    --line:#2a3546; --navy:#101b2c; --navy-ink:#f4f7fc; --amber:#f5c05e;
+    --plate:#1b2534; --plate-line:#33415a; --floor:#1e2837;
+    --shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+}
+/* floor palettes: teal 1F, indigo 2F, brick 3F */
+.f1{--top:#12836d;--lft:#084f43;--rgt:#0d6a59;--base:#0d6a59}
+.f2{--top:#4f47bb;--lft:#2a2570;--rgt:#3a3390;--base:#3a3390}
+.f3{--top:#c34a26;--lft:#7f2b13;--rgt:#a43a1c;--base:#a43a1c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{background:var(--ground)}
+body{background:var(--ground);color:var(--ink);font-family:'Pretendard',system-ui,-apple-system,sans-serif;
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2.5px solid var(--amber);outline-offset:2px;border-radius:8px}
+.mono{font-family:'JetBrains Mono','Pretendard',monospace;font-variant-numeric:tabular-nums}
+.cond{font-family:'Barlow Condensed','Pretendard',sans-serif;letter-spacing:.3px}
+
+.app{max-width:560px;margin:0 auto;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+
+/* ---------- header: market signboard ---------- */
+header.top{background:var(--navy);color:var(--navy-ink);padding:14px 16px 12px;position:relative;overflow:hidden}
+header.top::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;
+  background:linear-gradient(90deg,#12836d 0 33.3%,#4f47bb 33.3% 66.6%,#c34a26 66.6% 100%)}
+.top-in{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+header.top h1{margin:0;font-size:23px;line-height:1.2;font-weight:800;letter-spacing:-.3px;color:var(--navy-ink)}
+html[lang="en"] header.top h1{font-family:'Barlow Condensed','Pretendard',sans-serif;font-size:27px;font-weight:700;letter-spacing:.4px}
+.sub{margin:6px 0 0;font-size:12px;color:var(--navy-ink);opacity:.9;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sub .pin{background:var(--amber);color:#3a2400;font-weight:800;font-size:10.5px;padding:2px 7px;border-radius:999px}
+.lang{flex:none;min-width:58px;height:44px;padding:0 12px;border:1.5px solid rgba(244,247,252,.55);
+  border-radius:999px;color:var(--navy-ink);font-family:'Barlow Condensed','Pretendard',sans-serif;
+  font-weight:700;font-size:15px;letter-spacing:.6px;margin-top:1px}
+.lang:active{background:rgba(244,247,252,.16)}
+
+/* ---------- floor tabs ---------- */
+.floors{display:flex;gap:8px;padding:12px 16px 4px}
+.ftab{flex:1;min-height:52px;border:1.5px solid var(--line);background:var(--card);border-radius:14px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 4px;
+  transition:transform .12s,background .16s,border-color .16s}
+.ftab .num{font-family:'Barlow Condensed','Pretendard',sans-serif;font-weight:700;font-size:17px;line-height:1}
+.ftab .nm{font-size:10.5px;font-weight:600;color:var(--ink2);line-height:1.15;text-align:center;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ftab.on{background:var(--base);border-color:var(--base);transform:translateY(-1px);box-shadow:var(--shadow)}
+.ftab.on .num,.ftab.on .nm{color:#fff}
+.ftab:active{transform:scale(.98)}
+
+/* ---------- board ---------- */
+.board-wrap{margin:10px 12px 0;background:var(--card);border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow);overflow:hidden}
+.board-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:11px 14px 0}
+.board-head b{font-size:14.5px;font-weight:800}
+.board-head span{font-size:11.5px;color:var(--ink2)}
+#board{display:block;width:100%;height:auto;touch-action:manipulation}
+.plate{fill:var(--floor);stroke:var(--plate-line);stroke-width:1.6;stroke-linejoin:round}
+.grid{stroke:var(--plate-line);stroke-width:1.2;opacity:.75}
+.grid.b{stroke-width:1.8;opacity:.9}
+.fnum{font-family:'Barlow Condensed','Pretendard',sans-serif;font-weight:700;font-size:30px;
+  fill:var(--base);opacity:.16;letter-spacing:1px}
+.shadow{fill:rgba(15,29,51,.10)}
+@media (prefers-color-scheme: dark){.shadow{fill:rgba(0,0,0,.45)}}
+.booth{cursor:pointer}
+.booth .topf{fill:var(--top)}
+.booth .lft{fill:var(--lft)}
+.booth .rgt{fill:var(--rgt)}
+.booth .sign{fill:#fdfbf5;stroke:var(--lft);stroke-width:1.6}
+.booth .post{stroke:var(--lft);stroke-width:2}
+.booth .post{stroke:var(--lft);stroke-width:2}
+.booth .snum{font-family:'Barlow Condensed','Pretendard',sans-serif;font-weight:700;font-size:13px;
+  fill:#20303f;text-anchor:middle}
+.booth .hit{fill:transparent;pointer-events:all}
+.booth .icn{fill:none;stroke:#33475c;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+  color:#33475c;pointer-events:none}
+.booth .awn{fill:none;stroke:rgba(255,255,255,.5);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+.booth.wished .sign{fill:var(--amber);stroke:#8a5b00}
+.booth:active .topf{fill:var(--top);filter:brightness(1.12)}
+.booth:active .sign{transform:translateY(1px)}
+.booth:active{opacity:.92}
+.edge{stroke:rgba(255,255,255,.4);stroke-width:1;fill:none}
+.board-note{margin:0;padding:6px 14px 11px;font-size:11.5px;line-height:1.4;color:var(--ink2);text-align:center}
+
+/* ---------- list ---------- */
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;padding:16px 18px 6px}
+.sec-head b{font-size:14.5px}
+.sec-head span{font-size:11.5px;color:var(--ink2)}
+.list{padding:0 12px}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:10px 12px;margin-bottom:8px;
+  background:var(--card);border:1px solid var(--line);border-radius:14px;text-align:left;transition:transform .1s}
+.row:active{transform:scale(.99);background:var(--card2)}
+.row .num{flex:none;width:34px;height:34px;border-radius:10px;background:var(--base);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed','Pretendard',sans-serif;
+  font-weight:700;font-size:15px}
+.row .meta{flex:1;min-width:0}
+.row .meta b{display:block;font-size:14.5px;font-weight:700;line-height:1.3}
+.row .meta small{display:block;font-size:12px;color:var(--ink2);margin-top:2px}
+.row .meta small .mono{color:var(--ink);font-size:12px}
+.star{flex:none;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card2);
+  display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;color:var(--ink2)}
+.star.on{background:var(--amber);border-color:var(--amber);color:#3a2400}
+.chev{flex:none;color:var(--ink2);font-size:17px;margin-left:-2px}
+
+.disclaimer{margin:14px 18px 6px;font-size:11.5px;line-height:1.5;color:var(--ink2);
+  border-top:1px dashed var(--line);padding-top:10px}
+.disclaimer b{color:var(--ink);font-weight:700}
+
+/* ---------- bottom bar ---------- */
+.botbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);
+  border-top:1px solid var(--line);padding:9px 12px calc(9px + env(safe-area-inset-bottom));
+  display:flex;gap:9px;box-shadow:0 -6px 20px rgba(15,29,51,.07)}
+.botbar .in{display:flex;gap:9px;width:100%;max-width:560px;margin:0 auto}
+.bbtn{flex:1;min-height:50px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:8px;
+  font-weight:800;font-size:14.5px;border:1.5px solid transparent}
+.bbtn.a{background:var(--navy);color:var(--navy-ink)}
+.bbtn.a .cn{font-family:'Barlow Condensed','Pretendard',sans-serif;font-size:18px;letter-spacing:.5px}
+.bbtn.c{background:var(--card2);border-color:var(--line);color:var(--ink)}
+.bbtn:active{transform:scale(.985)}
+.count{min-width:22px;height:22px;border-radius:999px;background:var(--amber);color:#3a2400;
+  font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+
+/* ---------- sheet ---------- */
+#backdrop{position:fixed;inset:0;background:rgba(9,15,24,.52);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+#backdrop.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;z-index:50;background:var(--card);
+  border-radius:22px 22px 0 0;max-height:90vh;display:flex;flex-direction:column;
+  transform:translateY(103%);transition:transform .27s cubic-bezier(.2,.85,.2,1);
+  box-shadow:0 -12px 40px rgba(0,0,0,.28)}
+#sheet.on{transform:translateY(0)}
+.sh-head{display:flex;align-items:flex-start;gap:11px;padding:16px 16px 10px;border-bottom:1px solid var(--line);flex:none}
+.sh-head .num{flex:none;width:40px;height:40px;border-radius:12px;background:var(--base);color:#fff;
+  display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed','Pretendard',sans-serif;
+  font-weight:700;font-size:18px}
+.sh-head h2{margin:0;font-size:18px;font-weight:800;line-height:1.25;letter-spacing:-.2px}
+.sh-head p{margin:3px 0 0;font-size:12.5px;color:var(--ink2)}
+.x{flex:none;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card2);
+  display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--ink);margin-left:auto}
+.sh-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px calc(22px + env(safe-area-inset-bottom));flex:1}
+.sh-foot{flex:none;display:flex;gap:9px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);background:var(--card)}
+.sh-foot .add{flex:1;min-height:50px;border-radius:13px;background:var(--base);color:#fff;font-weight:800;font-size:15px}
+.sh-foot .add.on{background:var(--amber);color:#3a2400}
+.sh-foot a.aliex{flex:1;min-height:50px;border-radius:13px;border:1.5px solid var(--line);background:var(--card2);
+  display:flex;align-items:center;justify-content:center;text-align:center;color:var(--ink);
+  font-weight:700;font-size:13.5px;text-decoration:none;line-height:1.2;padding:4px 8px}
+
+.cnchip{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:8px 12px;margin-bottom:14px;
+  background:var(--card2);border:1.5px solid var(--line);border-radius:12px;text-align:left;font-size:14px;font-weight:600}
+.cnchip .tag{font-family:'Barlow Condensed','Pretendard',sans-serif;font-size:11px;font-weight:700;color:#fff;
+  background:var(--base);border-radius:6px;padding:2px 6px;letter-spacing:.4px;flex:none}
+.cnchip .cp{margin-left:auto;font-size:12px;color:var(--ink2);flex:none}
+
+.price{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--card2);margin-bottom:16px}
+.price .plabel{font-size:11.5px;font-weight:700;color:var(--ink2);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.price .plabel em{font-style:normal;background:#fde3c8;color:#7a4400;border-radius:5px;padding:1px 6px;font-size:10.5px;font-weight:800}
+@media (prefers-color-scheme: dark){.price .plabel em{background:#4a3312;color:#ffd7a1}}
+.price .pv{font-family:'JetBrains Mono','Pretendard',monospace;font-size:25px;font-weight:700;line-height:1.25;margin-top:4px;letter-spacing:-.5px}
+.price .pkrw{font-size:12.5px;color:var(--ink2);margin-top:2px}
+h3.sh{font-size:13px;font-weight:800;margin:0 0 7px;letter-spacing:.2px;display:flex;align-items:center;gap:7px}
+h3.sh::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--base)}
+ul.tips{list-style:none;padding:0;margin:0 0 18px}
+ul.tips li{position:relative;padding-left:18px;font-size:13.5px;line-height:1.5;margin-bottom:7px;color:var(--ink)}
+ul.tips li::before{content:"";position:absolute;left:2px;top:8px;width:6px;height:6px;border-radius:50%;background:var(--top)}
+
+.cncard{border:2px solid var(--base);border-radius:16px;padding:14px;background:var(--card)}
+.cncard .cn{font-size:27px;line-height:1.3;font-weight:700;letter-spacing:.5px;color:var(--ink);
+  font-family:'Pretendard','PingFang SC','Noto Sans SC',sans-serif;
+  -webkit-user-select:text;user-select:text}
+.cncard .py{font-size:13px;color:var(--ink2);margin-top:6px;font-style:italic}
+.cncard .kr{font-size:13.5px;margin-top:6px;color:var(--ink);font-weight:600}
+.cncard button{margin-top:12px;width:100%;min-height:46px;border-radius:11px;background:var(--card2);
+  border:1.5px solid var(--line);font-weight:700;font-size:13.5px}
+.cncard button:active{background:var(--amber);color:#3a2400}
+.holdhint{margin:8px 0 0;font-size:11.5px;color:var(--ink2);text-align:center;line-height:1.4}
+
+.ph{display:flex;gap:11px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.ph:last-child{border-bottom:0}
+.ph .txt{flex:1;min-width:0}
+.ph .cn{font-size:20px;font-weight:700;line-height:1.35;font-family:'Pretendard','PingFang SC','Noto Sans SC',sans-serif;
+  -webkit-user-select:text;user-select:text}
+.ph .py{font-size:12px;color:var(--ink2);font-style:italic;margin-top:2px}
+.ph .kr{font-size:13px;font-weight:600;margin-top:4px}
+.ph .en{font-size:12px;color:var(--ink2);margin-top:1px}
+.ph .cp{flex:none;width:44px;height:44px;border-radius:11px;border:1.5px solid var(--line);background:var(--card2);
+  display:flex;align-items:center;justify-content:center;font-size:15px}
+.ph .cp:active{background:var(--amber);color:#3a2400}
+
+.empty{text-align:center;padding:34px 16px 40px;color:var(--ink2);font-size:13.5px;line-height:1.6}
+.empty b{display:block;font-size:15px;color:var(--ink);margin-bottom:6px}
+
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+  background:#111a27;color:#fff;font-size:13px;font-weight:600;padding:11px 16px;border-radius:12px;z-index:60;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:84vw;text-align:center;
+  box-shadow:0 8px 24px rgba(0,0,0,.3)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (min-width:760px){
+  .app{max-width:640px}
+  .botbar .in{max-width:640px}
+  #sheet{max-width:640px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="top-in">
+      <div>
+        <h1 id="title">화창베이 가상 시장</h1>
+        <p class="sub"><span class="pin" id="pin">2D 체험판</span><span id="subLine">선전 화창베이 · 3개 층 18개 부스</span></p>
+      </div>
+      <button class="lang" id="langBtn" aria-label="language">EN</button>
+    </div>
+  </header>
+
+  <nav class="floors" id="floorTabs" aria-label="floor"></nav>
+
+  <section class="board-wrap f1" id="boardWrap">
+    <div class="board-head"><b id="floorName">1F · 부품 · 메이커</b><span id="boardHint">부스를 눌러 보세요</span></div>
+    <svg id="board" viewBox="0 0 390 252" role="img" aria-label="isometric floor map"></svg>
+    <p class="board-note" id="boardNote"></p>
+  </section>
+
+  <div class="sec-head"><b id="listHead">부스 6곳</b><span id="listHint">누르면 가격·체크팁</span></div>
+  <div class="list" id="shopList"></div>
+
+  <p class="disclaimer" id="disclaimer"></p>
+</div>
+
+<div class="botbar">
+  <div class="in">
+    <button class="bbtn a" id="phraseBtn"><span class="cn">中文</span><span id="phraseLabel">중국어 카드</span></button>
+    <button class="bbtn c" id="wishBtn"><span id="wishLabel">내 목록</span><span class="count" id="wishCount">0</span></button>
+  </div>
+</div>
+
+<div id="backdrop"></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="detail">
+  <div class="sh-head" id="shHead"></div>
+  <div class="sh-body" id="shBody"></div>
+  <div class="sh-foot" id="shFoot" hidden></div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+/* ---------------- data ---------------- */
+const DATA = [
+  {id:"f1", tag:"1F", kr:"부품 · 메이커", en:"Parts & Maker", items:[
+    {id:"f1-1", kr:"ESP32-S3 개발보드", en:"ESP32-S3 dev board", cn:"ESP32-S3 开发板", q:"ESP32-S3 dev board",
+     price:"¥45–90", krw:"약 9,000~18,000원",
+     tips:["클론 보드가 흔해요 — 칩 각인과 안테나 모양을 확인하세요.","PSRAM 8MB·USB-C 2포트 옵션인지 물어보세요.","직구 시 개인통관 고유부호와 면세 한도를 확인하세요."],
+     tipsEn:["Clones are common — check the chip marking and antenna.","Ask for the PSRAM 8MB variant with two USB-C ports."]},
+    {id:"f1-2", kr:"센서 스타터 키트", en:"Sensor starter kit", cn:"传感器套件", q:"sensor starter kit arduino",
+     price:"¥35–80", krw:"약 7,000~16,000원",
+     tips:["개수보다 종류가 다양한지 보세요(온습도·조도·IMU).","브레드보드와 점퍼선이 포함인지 확인하세요.","예제 설명서 링크가 살아 있는지 열어 보세요."],
+     tipsEn:["Look for a varied sensor mix, not just a high count.","Check that a breadboard and jumpers are included."]},
+    {id:"f1-3", kr:"디지털 납땜기", en:"Digital soldering iron", cn:"数显电烙铁", q:"digital soldering iron",
+     price:"¥60–150", krw:"약 12,000~29,000원",
+     tips:["온도가 숫자로 표시되는지, 팁 예비품이 동봉인지 보세요.","220V 규격인지 확인하세요(110V 제품 주의).","예열 시간과 최고 온도 표기를 확인하세요."],
+     tipsEn:["Check the digital temperature display and spare tips.","Confirm 220V — some are 110V only."]},
+    {id:"f1-4", kr:"USB 테스터", en:"USB power tester", cn:"USB 测试仪", q:"usb power tester",
+     price:"¥25–70", krw:"약 5,000~14,000원",
+     tips:["전압·전류 정확도(±%) 표기를 보세요.","PD·QC 프로토콜 표시가 되는지 확인하세요.","그 자리에서 폰에 물려 숫자가 뜨는지 확인하세요."],
+     tipsEn:["Check the stated accuracy (+/-%).","See PD/QC protocol names on the box."]},
+    {id:"f1-5", kr:"주소 지정 LED 스트립", en:"Addressable LED strip", cn:"幻彩灯带", q:"ws2812b led strip",
+     price:"¥30–90", krw:"약 6,000~18,000원",
+     tips:["칩 종류(WS2812B / SK6812)와 미터당 픽셀 수를 확인하세요.","5V·12V 전원 규격을 확인하세요.","방수(IP) 등급 표기를 보세요."],
+     tipsEn:["Confirm chip type (WS2812B / SK6812) and pixels per metre.","Check 5V or 12V power."]},
+    {id:"f1-6", kr:"점퍼·커넥터 박스", en:"Jumper & connector box", cn:"杜邦线套装", q:"dupont jumper wires kit",
+     price:"¥10–30", krw:"약 2,000~6,000원",
+     tips:["암-수·길이 조합이 섞여 있는지 보세요.","하우징·터미널이 따로 들어 있는지 확인하세요.","수량이 g(무게)인지 개수인지 표기를 확인하세요."],
+     tipsEn:["Check for a male/female and length mix.","Count is by pieces, not by weight."]}
+  ]},
+  {id:"f2", tag:"2F", kr:"충전 · 액세서리", en:"Charging & Accessories", items:[
+    {id:"f2-1", kr:"GaN 65W 충전기", en:"GaN 65W charger", cn:"GaN 65W 充电器", q:"GaN 65W charger",
+     price:"¥55–110", krw:"약 11,000~21,000원",
+     tips:["포트별 출력 분배를 확인하세요(단독 65W인지).","플러그가 중국형(A/I)이라 어댑터가 필요할 수 있어요.","KC 인증 없는 병행 제품은 국내 AS가 어렵습니다."],
+     tipsEn:["Check per-port split — 65W alone or shared.","Plug type is Chinese A/I — bring an adapter."]},
+    {id:"f2-2", kr:"맥세이프 슬림 보조배터리", en:"MagSafe slim power bank", cn:"磁吸充电宝", q:"magsafe slim power bank",
+     price:"¥70–150", krw:"약 14,000~29,000원",
+     tips:["표기 용량과 실제 정격 출력(mAh)을 물어보세요.","기내 반입 규정(100Wh 이하)을 확인하세요.","자석 세기와 두께를 직접 붙여 보세요."],
+     tipsEn:["Ask for real rated output, not just the label.","Keep it under 100Wh for carry-on."]},
+    {id:"f2-3", kr:"100W 실리콘 케이블", en:"100W silicone cable", cn:"硅胶数据线 100W", q:"100W silicone usb c cable",
+     price:"¥20–45", krw:"약 4,000~9,000원",
+     tips:["100W e-marker 내장 표기를 확인하세요.","충전만 되는지 데이터 전송도 되는지 물어보세요.","길이별 가격을 비교해 보세요."],
+     tipsEn:["Look for an e-marker 100W marking.","Charging only, or data too?"]},
+    {id:"f2-4", kr:"자석 스마트폰 쿨러", en:"Magnetic phone cooler", cn:"手机磁吸散热器", q:"magnetic phone cooler",
+     price:"¥40–90", krw:"약 8,000~18,000원",
+     tips:["소음(dB) 표기와 단계 조절 여부를 확인하세요.","무선 충전 겸용인지 확인하세요.","자석 흡착력과 두께를 직접 확인하세요."],
+     tipsEn:["Ask for dB noise and speed levels.","Check magnet strength and thickness."]},
+    {id:"f2-5", kr:"알루미늄 거치대", en:"Aluminium stand", cn:"铝合金手机支架", q:"aluminum phone stand",
+     price:"¥25–60", krw:"약 5,000~12,000원",
+     tips:["경사에서도 각도가 고정되는지 접었다 펴 보세요.","태블릿까지 버티는 하중 표기를 확인하세요.","무게와 마감(모서리)을 확인하세요."],
+     tipsEn:["Test the hinge hold at a steep angle.","Check whether it holds a tablet."]},
+    {id:"f2-6", kr:"모듈형 파우치", en:"Modular tech pouch", cn:"数码收纳包", q:"modular tech pouch",
+     price:"¥30–70", krw:"약 6,000~14,000원",
+     tips:["내부 칸 구성과 지퍼 마감을 확인하세요.","생활 방수 원단인지 물어보세요.","실측 사이즈를 재서 가방에 맞는지 확인하세요."],
+     tipsEn:["Check the inner divider layout and zips.","Measure the real size before buying."]}
+  ]},
+  {id:"f3", tag:"3F", kr:"AI 가젯 · 카메라", en:"AI Gadgets & Cameras", items:[
+    {id:"f3-1", kr:"포켓 미니 카메라", en:"Pocket mini camera", cn:"口袋相机", q:"mini pocket camera",
+     price:"¥150–320", krw:"약 29,000~62,000원",
+     tips:["스펙보다 실제 촬영 샘플을 보여 달라고 하세요.","배터리·SD카드 포함 여부를 확인하세요.","보증·반품 조건을 글로 받아 두세요."],
+     tipsEn:["Ask to see a sample clip on your own card.","Battery and SD card included?"]},
+    {id:"f3-2", kr:"소형 빔 프로젝터", en:"Mini projector", cn:"便携投影仪", q:"mini projector",
+     price:"¥250–600", krw:"약 49,000~117,000원",
+     tips:["밝기 표기가 안시(ANSI)인지 마케팅 루멘인지 확인하세요.","실제 출력 해상도(720p/1080p)를 물어보세요.","팬 소음과 전원 어댑터 규격을 확인하세요."],
+     tipsEn:["ANSI lumens or marketing lumens — ask which.","Ask for native resolution and fan noise."]},
+    {id:"f3-3", kr:"AI 통번역 이어버드", en:"AI translation earbuds", cn:"AI 翻译耳机", q:"ai translation earbuds",
+     price:"¥120–300", krw:"약 23,000~59,000원",
+     tips:["지원 언어와 오프라인 동작 여부를 확인하세요.","앱 필요 여부·유료 구독이 있는지 물어보세요.","통역 지연(렉)을 그 자리에서 시연해 달라고 하세요."],
+     tipsEn:["Which languages, and does it work offline?","Is a paid app subscription needed?"]},
+    {id:"f3-4", kr:"미니 입문 드론", en:"Mini beginner drone", cn:"入门无人机", q:"mini drone beginner",
+     price:"¥180–400", krw:"약 35,000~78,000원",
+     tips:["국내 비행 규정(신고 기준 무게)을 미리 확인하세요.","예비 프로펠러·배터리 포함 여부를 확인하세요.","짐벌(손떨림 보정) 탑재 여부를 물어보세요."],
+     tipsEn:["Check local drone rules and weight limits first.","Are spare props and a battery included?"]},
+    {id:"f3-5", kr:"전자잉크 메모패드", en:"E-ink memo pad", cn:"电子墨水记事本", q:"e-ink writing tablet",
+     price:"¥60–140", krw:"약 12,000~27,000원",
+     tips:["잔상·필기 지연과 필압 지원을 확인하세요.","충전식인지 버튼 전지 교체식인지 보세요.","예비펜이 동봉인지 확인하세요."],
+     tipsEn:["Ask about ghosting, latency and pen pressure.","Replaceable battery or rechargeable?"]},
+    {id:"f3-6", kr:"블루투스 매크로 키패드", en:"Bluetooth macro keypad", cn:"蓝牙宏键盘", q:"bluetooth macro keypad",
+     price:"¥50–130", krw:"약 10,000~25,000원",
+     tips:["VIA/QMK 지원 여부(맥·윈도우)를 확인하세요.","스위치 교체(핫스왑)가 되는지 물어보세요.","케이블·키캡이 동봉인지 확인하세요."],
+     tipsEn:["Ask about VIA/QMK support for Mac and Windows.","Are switches hot-swappable?"]}
+  ]}
+];
+
+const COPY_ICON = '<svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="7" y="3" width="10" height="12" rx="2"/><path d="M13 17H5a2 2 0 0 1-2-2V7"/></svg>';
+
+const PHRASES = [
+  {cn:"老板，这个多少钱？", py:"Lǎobǎn, zhège duōshao qián?", kr:"사장님, 이거 얼마예요?", en:"Boss, how much is this?"},
+  {cn:"太贵了，便宜一点吧。", py:"Tài guì le, piányi yīdiǎn ba.", kr:"너무 비싸요, 좀 깎아 주세요.", en:"Too expensive — cheaper, please."},
+  {cn:"买两个可以便宜吗？", py:"Mǎi liǎng ge kěyǐ piányi ma?", kr:"두 개 사면 깎아 주시나요?", en:"Any discount for two?"},
+  {cn:"这是正品吗？", py:"Zhè shì zhèngpǐn ma?", kr:"이거 정품인가요?", en:"Is this genuine?"},
+  {cn:"能开发票吗？", py:"Néng kā fāpiào ma?", kr:"영수증(인보이스) 발급되나요?", en:"Can you issue an invoice?"},
+  {cn:"可以扫码吗？", py:"Kěyǐ sǎo mǎ ma?", kr:"QR 결제 되나요?", en:"Can I pay by QR?"},
+  {cn:"现金付，再便宜点？", py:"Xiànjīn fù, zài piányi diǎn?", kr:"현금으로 낼 테니 더 깎아 주세요.", en:"Cash — a bit cheaper?"},
+  {cn:"谢谢，我再看看。", py:"Xièxie, wǒ zài kànkan.", kr:"고마워요, 좀 더 볼게요.", en:"Thanks, let me look around."}
+];
+
+const T = {
+  kr:{pin:"2D 체험판", sub:"선전 화창베이 · 3개 층 18개 부스", hint:"부스를 눌러 보세요",
+      listAll:"부스 6곳", listHint:"누르면 가격·체크팁", booth:"부스",
+      boardNote:"가상 체험판 · 참고 시세 (실시간 재고/결제 없음)",
+      disclaimer:"<b>가상 체험판 · 참고 시세 (실시간 재고/결제 없음)</b><br>실제 매장 위치·상호와 무관한 그림 지도입니다. 가격은 시장에서 흔히 보이는 범위를 옮긴 참고값이며, 판매·결제·배송을 하지 않습니다.",
+      priceLabel:"참고 예상 시세", notLive:"실시간 아님", priceNote:"상가·수량·흥정에 따라 달라요",
+      tips:"구매 전 체크", haggle:"중국어 흥정 카드", copyPhrase:"문장 복사", copyKg:"키워드 복사", cp:"복사",
+      holdHint:"복사가 안 되면 문장을 길게 눌러 선택하세요",
+      add:"내 목록에 담기", added:"담았어요 ✓", search:"AliExpress에서 검색",
+      phraseTitle:"중국어 카드", phraseSub:"눌러서 복사 · 그대로 보여 주세요",
+      wishTitle:"내 목록", wishSub:"담아 둔 부스", emptyTitle:"아직 담은 게 없어요",
+      emptyBody:"부스를 눌러 「내 목록에 담기」를 누르면 여기에 모여요.", remove:"빼기",
+      copied:"복사했어요. 사장님께 그대로 보여 주세요.", copyFail:"자동 복사가 막혔어요 — 문장을 길게 눌러 선택해 주세요.",
+      addToast:"내 목록에 담았어요", removeToast:"목록에서 뺐어요", lang:"EN"},
+  en:{pin:"2D DEMO", sub:"Huaqiangbei, Shenzhen · 18 stalls on 3 floors", hint:"Tap a stall",
+      listAll:"6 stalls", listHint:"Tap for price & checks", booth:"Stall",
+      boardNote:"Virtual demo · reference prices only (no live stock or checkout)",
+      disclaimer:"<b>Virtual demo · reference prices only (no live stock or checkout)</b><br>A drawn map, not real shop locations or names. Prices are a reference range seen around the market. Nothing is sold, paid for or shipped here.",
+      priceLabel:"Reference price", notLive:"not live", priceNote:"Varies by shop, quantity and haggling",
+      tips:"Check before buying", haggle:"Chinese haggling card", copyPhrase:"Copy sentence", copyKg:"Copy keyword", cp:"copy",
+      holdHint:"If copy is blocked, press and hold the sentence to select it",
+      add:"Add to my list", added:"Added ✓", search:"Search on AliExpress",
+      phraseTitle:"Chinese cards", phraseSub:"Tap to copy, then show your phone",
+      wishTitle:"My list", wishSub:"Stalls you saved", emptyTitle:"Nothing saved yet",
+      emptyBody:"Tap a stall, then “Add to my list”.", remove:"Remove",
+      copied:"Copied. Show it to the shopkeeper.", copyFail:"Copy blocked — long-press the text to select it.",
+      addToast:"Added to your list", removeToast:"Removed from your list", lang:"KR"}
+};
+
+/* ---------------- state ---------------- */
+const $ = (s)=>document.querySelector(s);
+const esc = (s)=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+
+let lang = lsGet("hqb.lang") === "en" ? "en" : "kr";
+let floorId = (function(){ try{ return sessionStorage.getItem("hqb.floor") || "f1"; }catch(e){ return "f1"; } })();
+if(!DATA.some(f=>f.id===floorId)) floorId = "f1";
+let sheetState = null;
+
+const FLOOR_CLASS = {f1:"f1", f2:"f2", f3:"f3"};
+const itemIndex = {};
+DATA.forEach(f=>f.items.forEach((it,i)=>{ it.floor = f; it.no = String(i+1).padStart(2,"0"); itemIndex[it.id] = it; }));
+
+function wished(id){ return lsGet("hqb.wish." + id) === "1"; }
+function setWished(id,on){ lsSet("hqb.wish." + id, on ? "1" : "0"); }
+function wishCount(){
+  let n = 0;
+  DATA.forEach(f=>f.items.forEach(it=>{ if(wished(it.id)) n++; }));
+  return n;
+}
+
+/* ---------------- toast ---------------- */
+let toastTimer = null;
+function toast(msg){
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove("on"), 2100);
+}
+
+/* ---------------- copy ----------------
+   The app screen hands the page no clipboard object (Android) and refuses the
+   modern call (iPhone), so copying goes through a selected textarea; when that
+   is blocked too the page says so and the sentence stays selectable instead. */
+function copyText(text){
+  const t = T[lang];
+  if(legacyCopy(text)) toast(t.copied);
+  else toast(t.copyFail);
+}
+function legacyCopy(text){
+  try{
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly","");
+    ta.style.position = "fixed";
+    ta.style.top = "0";
+    ta.style.left = "0";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return !!ok;
+  }catch(e){ return false; }
+}
+
+/* ---------------- floor tabs ---------------- */
+function renderTabs(){
+  const box = $("#floorTabs");
+  box.innerHTML = DATA.map(f=>{
+    const on = f.id === floorId;
+    const nm = lang === "en" ? f.en : f.kr;
+    return '<button class="ftab ' + f.id + (on ? " on" : "") + '" data-floor="' + f.id +
+      '" aria-pressed="' + on + '"><span class="num">' + f.tag + '</span><span class="nm">' + esc(nm) + '</span></button>';
+  }).join("");
+  box.querySelectorAll("[data-floor]").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      floorId = b.getAttribute("data-floor");
+      try{ sessionStorage.setItem("hqb.floor", floorId); }catch(e){}
+      renderAll();
+    });
+  });
+}
+
+
+const ICON = {
+  "f1-1": '<rect x="-5" y="-5" width="10" height="10" rx="1.5"/><path d="M-8 -3.5h3M-8 0h3M-8 3.5h3M5 -3.5h3M5 0h3M5 3.5h3M-3.5 -8v3M0 -8v3M3.5 -8v3M-3.5 5v3M0 5v3M3.5 5v3"/>',
+  "f1-2": '<circle r="2"/><path d="M-4.5 -2.5a5 5 0 0 1 0 5M4.5 -2.5a5 5 0 0 0 0 5M-8 -4.5a9 9 0 0 1 0 9M8 -4.5a9 9 0 0 0 0 9"/>',
+  "f1-3": '<path d="M-7 7l6.5-6.5"/><path d="M-1 -0.5l5-5 2.5 2.5-5 5z"/><path d="M6 -6l2-2"/>',
+  "f1-4": '<rect x="-7" y="-5" width="14" height="10" rx="2"/><path d="M-4 -1.5h4M-4 1.5h6"/><path d="M-7 0h-2M9 0h-2"/>',
+  "f1-5": '<path d="M-8 3l3.2-4.5 3.2 4.5 3.2-4.5L8 3"/><circle cx="-8" cy="3" r="1.4"/><circle cx="8" cy="3" r="1.4"/>',
+  "f1-6": '<rect x="-7" y="-5" width="6.5" height="6.5" rx="1"/><rect x="0.5" y="-5" width="6.5" height="6.5" rx="1"/><rect x="-7" y="2.5" width="6.5" height="4" rx="1"/><path d="M-5 -5v-3M-2.5 -5v-3M3.5 5.5v3M6 5.5v3"/>',
+  "f2-1": '<rect x="-5" y="0" width="10" height="7" rx="2"/><path d="M-2 0v-5M2 0v-5"/><path d="M-3 7v2M3 7v2"/>',
+  "f2-2": '<rect x="-5" y="-6.5" width="10" height="13" rx="2.5"/><path d="M0.5 -3.5l-3 4h3l-1 3 3.5-4h-3z" fill="currentColor" stroke="none"/>',
+  "f2-3": '<path d="M-8 6c6 0 3-12 9-12"/><rect x="-9" y="4" width="3" height="4" rx="1"/><rect x="6" y="-8" width="3" height="4" rx="1"/>',
+  "f2-4": '<circle r="6"/><path d="M0 -6c2.5 1 2.5 3.5 0 4.5M0 6c-2.5-1-2.5-3.5 0-4.5"/><path d="M-2 0h4"/>',
+  "f2-5": '<path d="M-7 6l7-11 7 11"/><path d="M-8 6.5h16"/><path d="M0 -5v-3"/>',
+  "f2-6": '<rect x="-6.5" y="-5.5" width="13" height="11" rx="2.5"/><path d="M-6.5 -1h13"/><path d="M-2.5 -1.5v-2.5"/>',
+  "f3-1": '<rect x="-8" y="-4.5" width="16" height="10" rx="2.5"/><circle cy="0.5" r="3"/><circle cx="5.5" cy="-1.8" r="1"/>',
+  "f3-2": '<rect x="-7.5" y="-3" width="9" height="7" rx="2"/><path d="M1.5 0.5l6-3M1.5 0.5l6 3"/><path d="M-3 -3v-2"/>',
+  "f3-3": '<ellipse cx="-3.2" cy="0" rx="2.6" ry="4.6"/><ellipse cx="3.2" cy="0" rx="2.6" ry="4.6"/><path d="M-3.2 4.6v2.4M3.2 4.6v2.4"/>',
+  "f3-4": '<path d="M-6.5 -6.5l13 13M6.5 -6.5l-13 13"/><circle cx="-6.5" cy="-6.5" r="1.8"/><circle cx="6.5" cy="-6.5" r="1.8"/><circle cx="-6.5" cy="6.5" r="1.8"/><circle cx="6.5" cy="6.5" r="1.8"/>',
+  "f3-5": '<rect x="-5" y="-7" width="10" height="13" rx="1.8"/><path d="M-2 -3.5h4M-2 0h4M-2 3.5h3"/><path d="M5.5 -7l2.5-2.5"/>',
+  "f3-6": '<rect x="-7.5" y="-5.5" width="15" height="11" rx="2"/><rect x="-5.5" y="-3.5" width="3" height="3" rx="0.8"/><rect x="-1" y="-3.5" width="3" height="3" rx="0.8"/><rect x="3.5" y="-3.5" width="2.5" height="3" rx="0.8"/><rect x="-5.5" y="1" width="11.5" height="2.6" rx="0.8"/>'
+};
+
+/* ---------------- isometric board ---------------- */
+const BW = 36, BH = 18, SPX = 66, SPY = 40, OX = 162, OY = 72;
+const HS = [34, 30, 37, 32, 39, 35];
+function P(i,j){ return [OX + (i-j)*SPX, OY + (i+j)*SPY]; }
+function pts(list){ return list.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '); }
+
+function buildBoard(f){
+  const plate = [P(-0.5,-0.5), P(2.5,-0.5), P(2.5,1.5), P(-0.5,1.5)];
+  let out = '<polygon class="plate" points="' + pts(plate) + '"/>';
+  out += '<line class="grid b" x1="' + P(-0.5,0)[0] + '" y1="' + P(-0.5,0)[1] + '" x2="' + P(2.5,0)[0] + '" y2="' + P(2.5,0)[1] + '"/>';
+  out += '<line class="grid b" x1="' + P(-0.5,1)[0] + '" y1="' + P(-0.5,1)[1] + '" x2="' + P(2.5,1)[0] + '" y2="' + P(2.5,1)[1] + '"/>';
+  for(let i=0;i<=2;i++){
+    out += '<line class="grid" x1="' + P(i,-0.5)[0] + '" y1="' + P(i,-0.5)[1] + '" x2="' + P(i,1.5)[0] + '" y2="' + P(i,1.5)[1] + '"/>';
+  }
+  out += '<line class="grid" x1="' + P(-0.5,1.5)[0] + '" y1="' + P(-0.5,1.5)[1] + '" x2="' + P(2.5,1.5)[0] + '" y2="' + P(2.5,1.5)[1] + '"/>';
+
+  const seats = f.items.map((it, idx)=>({it:it, i:idx%3, j:Math.floor(idx/3), h:HS[idx%6]}));
+
+  seats.forEach(s=>{
+    const c = P(s.i, s.j);
+    out += '<ellipse class="shadow" cx="' + c[0] + '" cy="' + (c[1] + 6) + '" rx="' + (BW + 4) + '" ry="' + (BH + 3) + '"/>';
+  });
+
+  seats.sort((a,b)=> (a.i + a.j) - (b.i + b.j));
+
+  seats.forEach(s=>{
+    const c = P(s.i, s.j), cx = c[0], cy = c[1], CH = s.h;
+    const on = wished(s.it.id);
+    const top = [[cx, cy-BH-CH], [cx+BW, cy-CH], [cx, cy+BH-CH], [cx-BW, cy-CH]];
+    const lf  = [[cx-BW, cy-CH], [cx, cy+BH-CH], [cx, cy+BH], [cx-BW, cy]];
+    const rt  = [[cx+BW, cy-CH], [cx, cy+BH-CH], [cx, cy+BH], [cx+BW, cy]];
+    out += '<g class="booth ' + (on ? "wished" : "") + '" data-id="' + s.it.id + '" tabindex="0" role="button" aria-label="' +
+      esc((lang==="en" ? s.it.en : s.it.kr)) + '">';
+    out += '<polygon class="lft" points="' + pts(lf) + '"/>';
+    out += '<polygon class="rgt" points="' + pts(rt) + '"/>';
+    out += '<polygon class="topf" points="' + pts(top) + '"/>';
+    out += '<line class="edge" x1="' + cx + '" y1="' + (cy-BH-CH) + '" x2="' + cx + '" y2="' + (cy+BH-CH) + '"/>';
+    out += '<polyline class="awn" points="' + (cx-BW+2) + ',' + (cy-CH-1) + ' ' + cx + ',' + (cy+BH-CH-1) + ' ' + (cx+BW-2) + ',' + (cy-CH-1) + '"/>';
+    const sy = cy - CH - 27;
+    out += '<line class="post" x1="' + (cx-15) + '" y1="' + sy + '" x2="' + (cx-15) + '" y2="' + (cy-CH+1) + '"/>';
+    out += '<line class="post" x1="' + (cx+15) + '" y1="' + sy + '" x2="' + (cx+15) + '" y2="' + (cy-CH+1) + '"/>';
+    out += '<rect class="sign" x="' + (cx-25) + '" y="' + sy + '" width="50" height="23" rx="5"/>';
+    out += '<g class="icn" transform="translate(' + (cx-19) + ',' + (sy+11.5) + ') scale(0.66)">' + (ICON[s.it.id] || '') + '</g>';
+    out += '<text class="snum" x="' + (cx+9) + '" y="' + (sy+16) + '">' + s.it.no + '</text>';
+    out += '<polygon class="hit" points="' + pts(top) + '"/>';
+    out += '<polygon class="hit" points="' + pts(lf) + '"/>';
+    out += '<polygon class="hit" points="' + pts(rt) + '"/>';
+    out += '</g>';
+  });
+  return out;
+}
+
+/* ---------------- list ---------------- */
+function renderList(){
+  const f = DATA.find(x=>x.id===floorId);
+  const t = T[lang];
+  $("#listHead").textContent = (lang==="en" ? t.listAll : t.listAll);
+  $("#listHint").textContent = t.listHint;
+  const box = $("#shopList");
+  box.innerHTML = f.items.map(it=>{
+    const on = wished(it.id);
+    const name = lang==="en" ? it.en : it.kr;
+    return '<div class="row ' + f.id + '" data-item="' + it.id + '" tabindex="0" role="button">' +
+      '<span class="num">' + it.no + '</span>' +
+      '<span class="meta"><b>' + esc(name) + '</b><small><span class="mono">' + esc(it.price) + '</span> · ' +
+      esc(lang==="en" ? it.krw.replace("약 ","~").replace("원"," KRW") : it.krw) + '</small></span>' +
+      '<button class="star ' + (on ? "on" : "") + '" data-star="' + it.id + '" aria-pressed="' + on + '" aria-label="' +
+      (lang==="en" ? "Add to my list" : "내 목록에 담기") + '">' + (on ? "★" : "☆") + '</button>' +
+      '</div>';
+  }).join("");
+  box.querySelectorAll("[data-item]").forEach(row=>{
+    row.addEventListener("click", (e)=>{
+      if(e.target.closest("[data-star]")) return;
+      openItem(row.getAttribute("data-item"));
+    });
+    row.addEventListener("keydown", (e)=>{
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openItem(row.getAttribute("data-item")); }
+    });
+  });
+  box.querySelectorAll("[data-star]").forEach(btn=>{
+    btn.addEventListener("click", (e)=>{
+      e.stopPropagation();
+      const id = btn.getAttribute("data-star");
+      const next = !wished(id);
+      setWished(id, next);
+      toast(next ? T[lang].addToast : T[lang].removeToast);
+      refreshAfterWish();
+    });
+  });
+}
+
+function refreshAfterWish(){
+  renderList();
+  $("#wishCount").textContent = String(wishCount());
+  const f = DATA.find(x=>x.id===floorId);
+  $("#board").innerHTML = buildBoard(f);
+  bindBoard();
+  if(sheetState && sheetState.kind === "item"){
+    const it = itemIndex[sheetState.id];
+    if(it) renderSheet("item", it.id, true);
+  }
+  if(sheetState && sheetState.kind === "wish") renderSheet("wish");
+}
+
+function bindBoard(){
+  $("#board").querySelectorAll(".booth").forEach(g=>{
+    g.addEventListener("click", ()=>openItem(g.getAttribute("data-id")));
+    g.addEventListener("keydown", (e)=>{
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); openItem(g.getAttribute("data-id")); }
+    });
+  });
+}
+
+function renderAll(){
+  const f = DATA.find(x=>x.id===floorId);
+  const t = T[lang];
+  document.documentElement.lang = lang === "en" ? "en" : "ko";
+  $("#title").textContent = lang==="en" ? "Huaqiangbei Market" : "화창베이 가상 시장";
+  $("#subLine").textContent = t.sub;
+  $("#pin").textContent = t.pin;
+  $("#boardHint").textContent = t.hint;
+  $("#boardNote").textContent = t.boardNote;
+  $("#disclaimer").innerHTML = t.disclaimer;
+  $("#phraseLabel").textContent = lang==="en" ? "Chinese cards" : "중국어 카드";
+  $("#wishLabel").textContent = lang==="en" ? "My list" : "내 목록";
+  $("#langBtn").textContent = t.lang;
+  $("#boardWrap").className = "board-wrap " + f.id;
+  $("#floorName").textContent = f.tag + " · " + (lang==="en" ? f.en : f.kr);
+  $("#board").innerHTML = buildBoard(f);
+  bindBoard();
+  renderTabs();
+  renderList();
+  $("#wishCount").textContent = String(wishCount());
+}
+
+/* ---------------- sheet ---------------- */
+function setSheetFloor(fid){
+  const sh = $("#sheet");
+  sh.classList.remove("f1","f2","f3");
+  sh.classList.add(fid);
+}
+
+function openSheet(){
+  $("#backdrop").classList.add("on");
+  $("#sheet").classList.add("on");
+}
+function closeSheet(){
+  $("#backdrop").classList.remove("on");
+  $("#sheet").classList.remove("on");
+  sheetState = null;
+}
+
+function renderSheet(kind, id, keepOpen){
+  const t = T[lang];
+  const head = $("#shHead"), body = $("#shBody"), foot = $("#shFoot");
+
+  if(kind === "item"){
+    const it = itemIndex[id];
+    if(!it) return;
+    const f = it.floor;
+    sheetState = {kind:"item", id:id};
+    setSheetFloor(f.id);
+    head.innerHTML = '<span class="num">' + it.no + '</span><div><h2>' + esc(lang==="en" ? it.en : it.kr) +
+      '</h2><p>' + esc(lang==="en" ? it.kr : it.en) + ' · ' + f.tag + '</p></div>' +
+      '<button class="x" data-close aria-label="close">✕</button>';
+    const tips = (lang==="en" ? it.tipsEn : it.tips).map(s=>'<li>' + esc(s) + '</li>').join("");
+    const searchUrl = "https://www.aliexpress.com/wholesale?SearchText=" + encodeURIComponent(it.q);
+    body.innerHTML =
+      '<button class="cnchip" data-copy="' + esc(it.cn) + '"><span class="tag">中</span><span>' + esc(it.cn) +
+        '</span><span class="cp">' + t.cp + '</span></button>' +
+      '<div class="price"><div class="plabel">' + t.priceLabel + ' <em>' + t.notLive + '</em></div>' +
+        '<div class="pv">' + esc(it.price) + '</div>' +
+        '<div class="pkrw">' + esc(lang==="en" ? it.krw.replace("약 ","~ ").replace("원"," KRW (ref.)") : it.krw + " · " + t.priceNote) + '</div></div>' +
+      '<h3 class="sh">' + t.tips + '</h3><ul class="tips">' + tips + '</ul>' +
+      '<h3 class="sh">' + t.haggle + '</h3>' +
+      '<div class="cncard"><div class="cn">老板，这个多少钱？</div>' +
+        '<div class="py">Lǎobǎn, zhège duōshao qián?</div>' +
+        '<div class="kr">' + (lang==="en" ? 'Boss, how much is this? (point at the item)' : '사장님, 이거 얼마예요? (물건을 가리키며)') + '</div>' +
+        '<button data-copy="老板，这个多少钱？">' + t.copyPhrase + '</button>' +
+        '<p class="holdhint">' + t.holdHint + '</p></div>' +
+      '<div style="height:14px"></div>' +
+      '<div class="cncard" style="border-color:var(--line)"><div class="cn" style="font-size:19px">太贵了，便宜一点吧。</div>' +
+        '<div class="py">Tài guì le, piányi yīdiǎn ba.</div>' +
+        '<div class="kr">' + (lang==="en" ? 'Too expensive — cheaper, please.' : '너무 비싸요, 좀 깎아 주세요.') + '</div>' +
+        '<button data-copy="太贵了，便宜一点吧。">' + t.copyPhrase + '</button></div>';
+    const on = wished(it.id);
+    foot.hidden = false;
+    foot.innerHTML = '<button class="add ' + (on ? "on" : "") + '" data-toggle>' + (on ? t.added : t.add) + '</button>' +
+      '<a class="aliex" href="' + searchUrl + '" target="_blank" rel="noopener">' + t.search + '</a>';
+  } else if(kind === "phrases"){
+    sheetState = {kind:"phrases"};
+    setSheetFloor("f2");
+    head.innerHTML = '<div><h2>' + t.phraseTitle + '</h2><p>' + t.phraseSub + '</p></div>' +
+      '<button class="x" data-close aria-label="close">✕</button>';
+    body.innerHTML = PHRASES.map(p=>{
+      const l1 = lang==="en" ? p.en : p.kr;
+      const l2 = lang==="en" ? p.kr : p.en;
+      return '<div class="ph"><div class="txt"><div class="cn">' + esc(p.cn) + '</div>' +
+        '<div class="py">' + esc(p.py) + '</div>' +
+        '<div class="kr">' + esc(l1) + '</div><div class="en">' + esc(l2) + '</div></div>' +
+        '<button class="cp" data-copy="' + esc(p.cn) + '" aria-label="copy">' + COPY_ICON + '</button></div>';
+    }).join("");
+    foot.hidden = true;
+    foot.innerHTML = "";
+  } else if(kind === "wish"){
+    sheetState = {kind:"wish"};
+    setSheetFloor("f1");
+    const rows = [];
+    DATA.forEach(f=>f.items.forEach(it=>{ if(wished(it.id)) rows.push({f:f, it:it}); }));
+    head.innerHTML = '<div><h2>' + t.wishTitle + ' · ' + rows.length + '</h2><p>' + t.wishSub + '</p></div>' +
+      '<button class="x" data-close aria-label="close">✕</button>';
+    if(!rows.length){
+      body.innerHTML = '<div class="empty"><b>' + t.emptyTitle + '</b>' + t.emptyBody + '</div>';
+    } else {
+      body.innerHTML = rows.map(r=>{
+        const searchUrl = "https://www.aliexpress.com/wholesale?SearchText=" + encodeURIComponent(r.it.q);
+        return '<div class="row ' + r.f.id + '" data-item="' + r.it.id + '" tabindex="0" role="button">' +
+          '<span class="num">' + r.it.no + '</span>' +
+          '<span class="meta"><b>' + esc(lang==="en" ? r.it.en : r.it.kr) + '</b>' +
+          '<small>' + esc(r.f.tag) + ' · <span class="mono">' + esc(r.it.price) + '</span></small></span>' +
+          '<button class="star on" data-star="' + r.it.id + '" aria-label="' + t.remove + '">★</button></div>';
+      }).join("");
+    }
+    foot.hidden = true;
+    foot.innerHTML = "";
+  }
+  wireSheet();
+  if(!keepOpen) openSheet();
+  $("#shBody").scrollTop = keepOpen ? $("#shBody").scrollTop : 0;
+}
+
+function wireSheet(){
+  $("#shHead").querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click", closeSheet));
+  $("#shBody").querySelectorAll("[data-copy]").forEach(b=>{
+    b.addEventListener("click", ()=>copyText(b.getAttribute("data-copy")));
+  });
+  $("#shBody").querySelectorAll("[data-item]").forEach(row=>{
+    row.addEventListener("click", (e)=>{
+      if(e.target.closest("[data-star]")) return;
+      openItem(row.getAttribute("data-item"));
+    });
+  });
+  $("#shBody").querySelectorAll("[data-star]").forEach(btn=>{
+    btn.addEventListener("click", (e)=>{
+      e.stopPropagation();
+      const id = btn.getAttribute("data-star");
+      setWished(id, false);
+      toast(T[lang].removeToast);
+      refreshAfterWish();
+    });
+  });
+  const tg = $("#shFoot").querySelector("[data-toggle]");
+  if(tg){
+    tg.addEventListener("click", ()=>{
+      if(!sheetState || sheetState.kind !== "item") return;
+      const id = sheetState.id;
+      const next = !wished(id);
+      setWished(id, next);
+      toast(next ? T[lang].addToast : T[lang].removeToast);
+      refreshAfterWish();
+    });
+  }
+}
+
+function openItem(id){
+  const it = itemIndex[id];
+  if(!it) return;
+  if(it.floor.id !== floorId){
+    floorId = it.floor.id;
+    try{ sessionStorage.setItem("hqb.floor", floorId); }catch(e){}
+  }
+  renderAll();
+  renderSheet("item", id);
+}
+
+/* ---------------- events ---------------- */
+$("#langBtn").addEventListener("click", ()=>{
+  lang = lang === "en" ? "kr" : "en";
+  lsSet("hqb.lang", lang);
+  renderAll();
+  if(sheetState){
+    if(sheetState.kind === "item") renderSheet("item", sheetState.id, true);
+    else if(sheetState.kind === "phrases") renderSheet("phrases", null, true);
+    else renderSheet("wish", null, true);
+  }
+});
+$("#phraseBtn").addEventListener("click", ()=>renderSheet("phrases"));
+$("#wishBtn").addEventListener("click", ()=>renderSheet("wish"));
+$("#backdrop").addEventListener("click", closeSheet);
+document.addEventListener("keydown", (e)=>{
+  if(e.key === "Escape" && sheetState) closeSheet();
+});
+
+/* ---------------- start ---------------- */
+renderAll();
+</script>
+</body>
+</html>
