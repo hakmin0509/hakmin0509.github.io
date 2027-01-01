@@ -1,8 +1,8 @@
-/* 자재픽 서비스워커 — jajaepick-v2
+/* 자재픽 서비스워커 — jajaepick-v3
    같은 출처(GET)만 네트워크 우선으로 받아 캐시에 저장하고, 오프라인이면 캐시로 응답합니다.
    내비게이션 실패 시에는 요청한 페이지(intro.html 또는 index.html) 폴백을 고릅니다.
    외부 출처(Google Gemini API · 카카오맵 · 네이버지도)는 가로채지 않습니다. */
-const CACHE = 'jajaepick-v2';
+const CACHE = 'jajaepick-v3';
 const CACHE_PREFIX = 'jajaepick-';
 const PRECACHE = [
   './',
