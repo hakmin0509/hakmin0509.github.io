@@ -1,8 +1,8 @@
-/* 화창베이 소싱 맵 서비스워커 — huaqiangbei-map-v2
+/* 화창베이 소싱 맵 서비스워커 — huaqiangbei-map-v3
    같은 출처(GET)만 네트워크 우선으로 받아 캐시에 저장하고, 오프라인이면 캐시로 응답합니다.
    내비게이션 실패 시에는 요청한 페이지(intro.html 또는 index.html) 폴백을 고릅니다.
    외부 출처(지도 검색 링크 등)는 가로채지 않습니다. */
-const CACHE = 'huaqiangbei-map-v2';
+const CACHE = 'huaqiangbei-map-v3';
 const CACHE_PREFIX = 'huaqiangbei-map-';
 const PRECACHE = [
   './',

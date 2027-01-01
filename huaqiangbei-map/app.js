@@ -1,4 +1,4 @@
-/* 화창베이 소싱 맵 (Huaqiangbei Map) — 앱 로직
+/* 화창베이 소싱 맵 (Huaqiangbei Map) — 앱 로직 · v1.2
    데이터는 모두 이 파일 안에 있고, 저장은 브라우저 localStorage에만 합니다. */
 (function () {
   'use strict';
@@ -2800,7 +2800,11 @@
 
   /* ── 탭 전환 ──────────────────────────────────────── */
   var TABS = ['map', 'contacts', 'find', 'phrase', 'check', 'money'];
-  function setTab(name) {
+  function revealPanel(name) {
+    var panel = $('panel-' + name);
+    if (panel && panel.scrollIntoView) panel.scrollIntoView({ block: 'start' });
+  }
+  function setTab(name, opts) {
     if (TABS.indexOf(name) < 0) name = 'map';
     state.tab = name;
     TABS.forEach(function (t) {
@@ -2811,6 +2815,25 @@
       btn.tabIndex = on ? 0 : -1;
       panel.hidden = !on;
     });
+    /* 탭을 고르면 그 패널의 맨 위(상단 바·탭 바로 아래)로 옮겨 준다. init 에서는 scroll:false */
+    if (!opts || opts.scroll !== false) revealPanel(name);
+  }
+
+  /* ── 빠른 실행 버튼 (v1.2) ─────────────────────────── */
+  function goMap() {
+    setTab('map'); /* 지도 패널 맨 위(제목·코스 칩·도면)로 이동 */
+    var first = document.querySelector('#hqbMap .bldg');
+    if (first && first.focus) { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }
+  }
+  function goContacts() {
+    setTab('contacts');
+  }
+  function initQuick() {
+    var qm = $('quickMap'), qc = $('quickContacts');
+    if (qm) qm.addEventListener('click', goMap);
+    if (qc) qc.addEventListener('click', goContacts);
+    var cnt = $('quickContactCount');
+    if (cnt && CONTACT_DATA && CONTACT_DATA.stores) cnt.textContent = '(' + CONTACT_DATA.stores.length + ')';
   }
   function initTabs() {
     TABS.forEach(function (t) {
@@ -3434,18 +3457,34 @@
       '<span class="src-meta">확인 ' + escapeHtml(CONTACT_DATA.checked) + '</span>';
   }
 
+  function primaryItem(mc) {
+    var list = (mc.items || []).filter(function (it) { return it.t === 'tel' || it.t === 'email' || it.t === 'whatsapp'; });
+    return list.length ? list[0] : null;
+  }
+  /* 대표 연락처 카드: 접힌 상태에서는 상가 이름·배지·대표 번호 하나만 보이고,
+     누르면 나머지 번호·설명·출처가 펼쳐진다(native details). */
   function renderMallContacts() {
     var wrap = $('mallContacts');
     if (!wrap) return;
     wrap.innerHTML = '';
     CONTACT_DATA.mallContacts.forEach(function (mc) {
-      var card = document.createElement('article');
+      var card = document.createElement('details');
       card.className = 'mall-card';
-      var h = '<div class="mc-head"><div><div class="mc-title">' + escapeHtml(mc.title) + '</div><div class="mc-sub">' + escapeHtml(mc.sub) + '</div></div>' + badgeHtml(mc.badge) + '</div>';
-      h += '<div class="ci-list">' + mc.items.map(itemRowHtml).join('') + '</div>';
-      if (mc.note) h += '<p class="mc-note">' + escapeHtml(mc.note) + '</p>';
-      h += '<div class="mc-foot">' + sourceHtml(mc.src, mc.url) + '</div>';
-      card.innerHTML = h;
+      card.setAttribute('data-b', mc.b);
+      var prim = primaryItem(mc);
+      var rest = (mc.items || []).filter(function (it) { return it !== prim; });
+      var sum = '<summary class="mc-sum">' +
+        '<span class="mc-head"><span class="mc-title">' + escapeHtml(mc.title) + '</span>' + badgeHtml(mc.badge) +
+        '<svg class="mc-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+        (prim ? '<span class="mc-prim">' + itemRowHtml(prim) + '</span>' : '') +
+        '</summary>';
+      var body = '<div class="mc-body">' +
+        '<p class="mc-sub">' + escapeHtml(mc.sub) + '</p>' +
+        (rest.length ? '<div class="ci-list">' + rest.map(itemRowHtml).join('') + '</div>' : '') +
+        (mc.note ? '<p class="mc-note">' + escapeHtml(mc.note) + '</p>' : '') +
+        '<div class="mc-foot">' + sourceHtml(mc.src, mc.url) + '</div>' +
+        '</div>';
+      card.innerHTML = sum + body;
       wrap.appendChild(card);
     });
   }
@@ -3569,10 +3608,22 @@
     var el = $('dContact');
     if (!el) return;
     el.innerHTML = '';
+    var n = CONTACT_DATA.stores.filter(function (s) { return s.b === b.id; }).length;
+    var top = document.createElement('div');
+    top.className = 'dc-top';
     var head = document.createElement('div');
     head.className = 'dc-head';
-    head.textContent = '대표 연락처 · 상가 점포 연락처';
-    el.appendChild(head);
+    head.textContent = '대표 연락처';
+    top.appendChild(head);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn primary sm';
+    btn.setAttribute('data-open-contacts', b.id);
+    btn.textContent = n ? '점포 연락처 보기 (' + n + '곳)' : '연락처 디렉터리 보기';
+    btn.setAttribute('aria-label', n ? b.kr + ' 점포 연락처 보기 (' + n + '곳)' : '연락처 탭에서 디렉터리 보기');
+    btn.addEventListener('click', function () { openContactsFor(b.id); });
+    top.appendChild(btn);
+    el.appendChild(top);
     var cards = CONTACT_DATA.mallContacts.filter(function (mc) { return mc.b === b.id; });
     if (cards.length) {
       var main = cards[0];
@@ -3583,26 +3634,15 @@
         el.appendChild(row);
       });
       var meta = document.createElement('div');
-      meta.className = 'dc-row';
+      meta.className = 'dc-row dc-meta';
       meta.innerHTML = badgeHtml(main.badge) + ' ' + sourceHtml(main.src, main.url);
       el.appendChild(meta);
     } else {
       var none = document.createElement('p');
       none.className = 'dc-none';
-      none.textContent = '공개된 대표 연락처가 확인되지 않았습니다. 아래 점포·디렉터리에서 확인하세요.';
+      none.textContent = '공개된 대표 연락처가 확인되지 않았습니다. 점포 연락처는 연락처 탭에서 확인하세요.';
       el.appendChild(none);
     }
-    var n = CONTACT_DATA.stores.filter(function (s) { return s.b === b.id; }).length;
-    var btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'btn primary sm';
-    btn.setAttribute('data-open-contacts', b.id);
-    btn.textContent = n ? b.short + ' 점포 연락처 보기 (' + n + '곳)' : '연락처 탭에서 디렉터리 보기';
-    btn.addEventListener('click', function () { openContactsFor(b.id); });
-    var rowBox = document.createElement('div');
-    rowBox.className = 'dc-actions';
-    rowBox.appendChild(btn);
-    el.appendChild(rowBox);
   }
 
   function fallbackCopy(text) {
@@ -3663,13 +3703,18 @@
     }
     document.addEventListener('click', function (e) {
       var btn = e.target && e.target.closest ? e.target.closest('.copy-btn') : null;
-      if (btn) copyValue(btn);
+      if (btn) {
+        /* 접이식 카드 안의 복사 버튼은 카드를 펼치지 않고 복사만 한다 */
+        if (btn.closest && btn.closest('summary')) e.preventDefault();
+        copyValue(btn);
+      }
     });
   }
 
   /* ── 시작 ─────────────────────────────────────────── */
   function init() {
     initTabs();
+    initQuick();
     initMap();
     initFind();
     initPhrases();
@@ -3689,7 +3734,7 @@
     selectBuilding(state.building, state.floor);
     renderCourse();
     renderFind('');
-    setTab('map');
+    setTab('map', { scroll: false });
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       try { navigator.serviceWorker.register('./sw.js').catch(function () {}); } catch (e) { /* 등록 실패는 앱 동작에 영향 없음 */ }
@@ -3697,6 +3742,7 @@
   }
 
   window.HuaqiangbeiMap = {
+    version: '1.2',
     STORE_KEY: STORE_KEY,
     BUILDINGS: BUILDINGS,
     COURSES: COURSES,
@@ -3708,6 +3754,8 @@
     selectBuilding: selectBuilding,
     setCourse: setCourse,
     setTab: setTab,
+    goMap: goMap,
+    goContacts: goContacts,
     findItems: findItems,
     openPhrase: openPhrase,
     closePhrase: closePhrase
