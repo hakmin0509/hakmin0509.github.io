@@ -1,8 +1,8 @@
-/* 한장공부 (OnePage Study) 서비스워커 — onepage-study-v1
+/* 한장공부 (OnePage Study) 서비스워커 — onepage-study-v2
    같은 출처(GET)만 네트워크 우선으로 받아 캐시에 저장하고, 오프라인이면 캐시로 응답합니다.
    캐시 키는 실제 요청 URL 그대로라, intro.html 을 방문해도 index.html 캐시를 덮어쓰지 않습니다.
    외부 출처(Gemini API 등)는 가로채지 않습니다. */
-const CACHE = 'onepage-study-v1';
+const CACHE = 'onepage-study-v2';
 const CACHE_PREFIX = 'onepage-study-';
 const PRECACHE = [
   './',

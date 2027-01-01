@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>한장공부 (OnePage Study) — 사진 한 장으로 오늘 계획·핵심 요약·퀴즈 3장</title>
-<meta name="description" content="프린트·교재 사진 한 장 또는 글을 올리면 오늘 공부 계획(30·50·90분), 핵심 요약, 퀴즈 3~5문제를 3장으로 만들어 주는 무료 웹앱. 키 없이 예시 3종·텍스트 규칙 정리, 선택 Gemini 무료 키로 사진 판독.">
+<meta name="description" content="프린트·교재 사진 한 장 또는 글을 올리면 오늘 공부 계획(30·50·90분), 핵심 요약, 퀴즈 3~5문제를 3장으로 만들어 주는 무료 웹앱. 키 없이도 폰 안 무료 OCR로 사진을 읽고, 예시 3종·텍스트 규칙 정리, 선택 Gemini 무료 키로 더 정확한 사진 판독.">
 <meta name="theme-color" content="#4f46e5">
 <meta name="color-scheme" content="light">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -62,6 +62,7 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
 .dz-emoji{font-size:32px;line-height:1.2}
 .dz-title{font-size:17px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
 .dz-sub{font-size:13px;color:var(--ink-3);line-height:1.45}
+.ocr-hint{margin:8px 2px 0;font-size:12px;color:var(--ink-3);line-height:1.5;text-align:center;text-wrap:pretty}
 .pick-alt{display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap}
 .sep{color:var(--ink-3);font-size:13px}
 .linkbtn{min-height:40px;padding:6px 8px;font-size:13.5px;font-weight:700;color:var(--indigo-d);border-radius:10px;line-height:1.3}
@@ -92,6 +93,28 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
 .spinner{width:26px;height:26px;border-radius:50%;border:3px solid #d9def0;border-top-color:var(--indigo);animation:spin .8s linear infinite;flex:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 .loading-text{font-size:14.5px;font-weight:600;color:var(--ink);line-height:1.45}
+
+/* ── 무료 OCR 진행 ─────────────────────── */
+.ocrbox{margin-top:14px;background:#fff;border-radius:var(--r-md);padding:16px;display:flex;flex-direction:column;gap:10px}
+.ocr-head{display:flex;align-items:center;gap:12px}
+.ocr-bar{height:8px;border-radius:99px;background:#e6e9f2;overflow:hidden}
+#ocrBarFill{display:block;height:100%;width:0;background:var(--indigo);border-radius:99px;transition:width .2s var(--ease)}
+.ocr-note{margin:0;font-size:12.5px;color:var(--ink-3);line-height:1.5;text-wrap:pretty}
+.ocr-foot{display:flex;justify-content:flex-end}
+.btn-cancel{min-height:44px;padding:0 16px;border-radius:12px;background:#edf0f7;color:var(--ink-2);font-size:14px;font-weight:800}
+.btn-cancel:hover{background:#e2e6f0}
+
+/* ── 읽은 글 확인·수정 (OCR 결과) ───────── */
+.ocr-edit{margin-top:14px;border:1px solid var(--line);border-radius:14px;background:#f8f9fd}
+.ocr-edit > summary{list-style:none;cursor:pointer;padding:13px 14px;min-height:48px;font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px}
+.ocr-edit > summary::-webkit-details-marker{display:none}
+.ocr-edit > summary::after{content:"▾";margin-left:auto;color:var(--ink-3);font-size:13px;transition:transform .15s var(--ease)}
+.ocr-edit[open] > summary::after{transform:rotate(180deg)}
+.ocr-edit[open] > summary{border-bottom:1px solid var(--line)}
+.ocr-edit-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px}
+.ocr-edit-note{margin:0;font-size:12.5px;color:var(--ink-3);line-height:1.5}
+.ocr-edit textarea{width:100%;min-height:120px;resize:vertical;padding:11px 12px;border:1px solid var(--line-2);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:14px;line-height:1.55}
+.ocr-edit textarea:focus{outline:2px solid var(--indigo);outline-offset:1px}
 
 .notice{margin-top:14px;background:var(--amber-soft);color:var(--amber-deep);border-radius:var(--r-md);padding:12px 14px;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
 
@@ -224,6 +247,8 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
 .foot{margin-top:18px;text-align:center;font-size:12.5px;color:var(--ink-3);line-height:1.7}
 .foot p{margin:2px 0}
 .foot a{color:var(--ink-2);font-weight:700}
+.foot .foot-sc{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--ink-2);text-decoration:none;padding:6px 4px;min-height:32px}
+.foot .foot-sc:hover{text-decoration:underline}
 
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(8px);max-width:calc(100% - 32px);background:#171a2b;color:#fff;font-size:14px;font-weight:600;line-height:1.45;padding:11px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s var(--ease),transform .2s var(--ease);z-index:20;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -262,7 +287,7 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
       <button type="button" class="dz" id="pickCam" aria-label="카메라로 프린트·교재 사진 찍기">
         <span class="dz-emoji" aria-hidden="true">📸</span>
         <span class="dz-title">프린트·교재 사진 올리기</span>
-        <span class="dz-sub">탭하면 카메라가 열려요 · 사진은 1024px로 줄여 읽어요</span>
+        <span class="dz-sub">탭하면 카메라가 열려요 · 키 없이도 폰 안에서 글자를 읽어요</span>
       </button>
       <div class="pick-alt">
         <button type="button" class="linkbtn" id="pickAlbum">🖼️ 앨범에서 고르기</button>
@@ -275,6 +300,7 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
       </div>
       <input id="camInput" type="file" accept="image/*" capture="environment" hidden>
       <input id="albumInput" type="file" accept="image/*" hidden>
+      <p class="ocr-hint">인쇄된 프린트가 잘 읽혀요 · 사진 외부 전송 0건 · 첫 1회만 한글 언어팩을 내려받아요</p>
     </section>
 
     <section class="examples" aria-label="예시 자료로 바로 체험">
@@ -292,6 +318,15 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
     <div id="loading" class="loading" hidden>
       <span class="spinner" aria-hidden="true"></span>
       <span class="loading-text" id="loadingText" role="status">정리하는 중…</span>
+    </div>
+    <div id="ocrBox" class="ocrbox" hidden>
+      <div class="ocr-head">
+        <span class="spinner" aria-hidden="true"></span>
+        <span class="loading-text" id="ocrText" role="status">폰 안에서 글자 읽는 중... (0%)</span>
+      </div>
+      <div class="ocr-bar" id="ocrBar" role="progressbar" aria-label="글자 읽기 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="ocrBarFill"></span></div>
+      <p class="ocr-note" id="ocrNote">무료 글자 읽기 도구를 준비하는 중…</p>
+      <div class="ocr-foot"><button type="button" class="btn-cancel" id="ocrCancel">취소</button></div>
     </div>
     <div id="notice" class="notice" role="alert" hidden></div>
 
@@ -349,9 +384,19 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
         </div>
       </div>
 
+      <details id="ocrEdit" class="ocr-edit" hidden>
+        <summary>읽은 글 확인·수정하기</summary>
+        <div class="ocr-edit-body">
+          <p class="ocr-edit-note">사진에서 읽은 글이에요. 오타가 있으면 고쳐서 다시 정리해 보세요.</p>
+          <label class="sr-only" for="ocrRawText">사진에서 읽은 글</label>
+          <textarea id="ocrRawText" rows="5" spellcheck="false"></textarea>
+          <button type="button" class="btn-primary btn-go" id="btnReOcr">다시 정리하기</button>
+        </div>
+      </details>
+
       <div class="res-actions">
         <button type="button" class="btn-primary" id="btnCopy">📋 카톡/노트용 복사</button>
-        <a class="btn-emerald" href="https://hakmin0509.github.io/sungong-coach/?v=1571" target="_blank" rel="noopener">⏱️ 순공코치로 공부 시작하기</a>
+        <a class="btn-emerald" href="https://hakmin0509.github.io/sungong-coach/?v=1572" target="_blank" rel="noopener">⏱️ 순공코치로 공부 시작하기</a>
       </div>
     </section>
   </main>
@@ -371,7 +416,7 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
         <button type="button" class="btn-small ghost" id="keyDel">삭제</button>
       </div>
       <p class="key-status" id="keyStatus">저장된 키 없음</p>
-      <p class="fine">키는 이 브라우저(localStorage)에만 저장되고 어느 서버로도 보내지 않아요. 사진·글을 정리할 때만 Google Gemini에 이 브라우저에서 직접 요청합니다. 한도가 차거나 쓸 수 없는 모델이면 자동으로 다음 모델로 넘어가요: gemini-3.5-flash-lite → gemini-3.5-flash → gemini-2.5-flash → gemini-2.0-flash. 키가 없어도 예시 3종과 텍스트 붙여넣기(무료 규칙 정리)는 바로 돼요.</p>
+      <p class="fine">키는 이 브라우저(localStorage)에만 저장되고 어느 서버로도 보내지 않아요. 사진·글을 정리할 때만 Google Gemini에 이 브라우저에서 직접 요청합니다. 한도가 차거나 쓸 수 없는 모델이면 자동으로 다음 모델로 넘어가요: gemini-3.5-flash-lite → gemini-3.5-flash → gemini-2.5-flash → gemini-2.0-flash. <b>키가 없어도 사진은 폰 안 무료 OCR(인쇄체 권장)이 읽고 무료 규칙으로 정리하며, 예시 3종과 텍스트 붙여넣기도 바로 돼요.</b> Gemini 호출이 실패하면 자동으로 무료 OCR로 넘어가요.</p>
     </div>
   </details>
 
@@ -384,6 +429,7 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
 
   <footer class="foot">
     <p>무료 웹앱 · 가입 없음 · 기록은 이 브라우저에만 저장돼요.</p>
+    <p><a class="foot-sc" href="https://hakmin0509.github.io/sungong-coach/?v=1572" target="_blank" rel="noopener">⏱️ 공부 시작은 순공코치에서</a></p>
     <p><a href="./intro.html">소개</a> · <a href="https://hakmin0509.github.io/apps/">앱 모음 허브</a></p>
   </footer>
 </div>
@@ -397,6 +443,7 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var CIRC = ['①', '②', '③', '④', '⑤'];
   var GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+  var TESS_CDN = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
   var LS = { hist: 'onepageStudy.history.v1', key: 'onepageStudy.geminiKey.v1', pref: 'onepageStudy.pref.v1' };
 
   function esc(s) {
@@ -549,7 +596,8 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
 
   var state = {
     purpose: 'school', duration: 50, data: null, checked: { 30: [], 50: [], 90: [] },
-    quiz: [], quizFilter: 'all', wrongSet: [], tab: 'plan', loading: false, lastText: ''
+    quiz: [], quizFilter: 'all', wrongSet: [], tab: 'plan', loading: false, lastText: '',
+    ocrCancelled: false, ocrWorker: null, ocrPct: 0
   };
 
   /* ════════════ 렌더: 목적 칩 ════════════ */
@@ -717,6 +765,23 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
     renderPlan();
     renderSummary();
     renderQuiz();
+    renderOcrEdit();
+  }
+
+  /* 무료 OCR 결과일 때만 "읽은 글 확인·수정하기" 접이식을 보여 준다 */
+  function renderOcrEdit() {
+    var box = $('#ocrEdit'); if (!box) return;
+    var d = state.data;
+    var t = (d && d.ocrText) || '';
+    if (t) {
+      box.hidden = false;
+      var ta = $('#ocrRawText');
+      if (ta.value !== t) ta.value = t;
+    } else {
+      box.hidden = true;
+      box.open = false;
+      $('#ocrRawText').value = '';
+    }
   }
 
   function setNote(text) {
@@ -728,8 +793,51 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
   function setLoading(on, text) {
     state.loading = on;
     $('#loading').hidden = !on;
+    if (on) $('#ocrBox').hidden = true;
     if (text) $('#loadingText').textContent = text;
-    $$('#pickCam, #pickAlbum, #toggleText, #btnTextGo, .ex-btn, .purpose').forEach(function (b) { b.disabled = !!on; });
+    lockControls(!!on);
+  }
+  function lockControls(locked) {
+    $$('#pickCam, #pickAlbum, #toggleText, #btnTextGo, .ex-btn, .purpose').forEach(function (b) { b.disabled = !!locked; });
+  }
+
+  /* ── 무료 OCR 진행 표시 ── */
+  var OCR_PHASE = {
+    core: '무료 글자 읽기 도구를 불러오는 중…',
+    lang: '처음 한 번만 한글 언어팩을 내려받아요. 다음부터는 이 폰에 저장돼 있어요.',
+    api: '글자 읽기 준비 중…',
+    rec: '인쇄된 글자를 읽고 있어요. 사진이 크면 10~20초 걸려요.'
+  };
+  function setOcrUI(pct, phaseKey) {
+    pct = Math.max(0, Math.min(100, Math.round(pct || 0)));
+    if (pct < state.ocrPct) pct = state.ocrPct;
+    state.ocrPct = pct;
+    $('#ocrText').textContent = '폰 안에서 글자 읽는 중... (' + pct + '%)';
+    $('#ocrBarFill').style.width = pct + '%';
+    $('#ocrBar').setAttribute('aria-valuenow', String(pct));
+    if (phaseKey && OCR_PHASE[phaseKey]) $('#ocrNote').textContent = OCR_PHASE[phaseKey];
+  }
+  function showOcr(on) {
+    state.loading = !!on;
+    $('#loading').hidden = true;
+    $('#ocrBox').hidden = !on;
+    lockControls(!!on);
+    if (on) {
+      state.ocrPct = 0;
+      state.ocrCancelled = false;
+      $('#ocrCancel').disabled = false;
+      setOcrUI(0, 'core');
+    }
+  }
+  function ocrOverall(status, p) {
+    status = String(status || '');
+    p = typeof p === 'number' && isFinite(p) ? Math.max(0, Math.min(1, p)) : 0;
+    if (/recognizing/i.test(status)) return { pct: 45 + p * 55, phase: 'rec' };
+    if (/loading language/i.test(status)) return { pct: 10 + p * 28, phase: 'lang' };
+    if (/initializing api/i.test(status)) return { pct: 38 + p * 7, phase: 'api' };
+    if (/initializing tesseract/i.test(status)) return { pct: 6 + p * 4, phase: 'core' };
+    if (/loading tesseract core|loading script/i.test(status)) return { pct: p * 6, phase: 'core' };
+    return null;
   }
 
   var toastTimer = null;
@@ -837,7 +945,9 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
     if (state.data && state.data.sourceType === 'rule' && state.data.rawText) {
       var d = generateRule(state.data.rawText, key);
       if (d) {
-        d.source = '무료 규칙 정리'; d.sourceType = 'rule'; d.rawText = state.data.rawText;
+        d.source = state.data.source === '폰 OCR · 무료 규칙 정리' ? state.data.source : '무료 규칙 정리';
+        d.sourceType = 'rule'; d.rawText = state.data.rawText;
+        if (state.data.ocrText) d.ocrText = state.data.ocrText;
         state.data = d; state.tab = 'plan'; startQuiz(); state.checked = { 30: [], 50: [], 90: [] };
       }
     }
@@ -1233,21 +1343,164 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
     });
   }
 
+  /* ════════════ 무료 OCR (Tesseract.js v5 · kor+eng · 사진 외부 전송 0건) ════════════ */
+  var tessPromise = null;
+  function loadTesseract() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (tessPromise) return tessPromise;
+    tessPromise = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = TESS_CDN; s.async = true;
+      s.onload = function () {
+        if (window.Tesseract) resolve(window.Tesseract);
+        else { tessPromise = null; reject(new Error('OCR 라이브러리를 불러오지 못했어요.')); }
+      };
+      s.onerror = function () { tessPromise = null; reject(new Error('OCR 라이브러리를 불러오지 못했어요.')); };
+      document.head.appendChild(s);
+    });
+    return tessPromise;
+  }
+
+  /* OCR용 이미지 전처리: 긴 변을 1600px로 맞추고(작은 사진은 키움), 그레이스케일 + 약한 대비 보정 */
+  function fileToOcrImage(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
+          if (!w0 || !h0) { URL.revokeObjectURL(url); reject(new Error('사진 크기를 읽지 못했어요.')); return; }
+          var longest = Math.max(w0, h0);
+          var scale = 1600 / longest;
+          var w = Math.max(1, Math.round(w0 * scale)), h = Math.max(1, Math.round(h0 * scale));
+          var c = document.createElement('canvas'); c.width = w; c.height = h;
+          var ctx = c.getContext('2d');
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          var id = ctx.getImageData(0, 0, w, h), px = id.data;
+          for (var i = 0; i < px.length; i += 4) {
+            var g = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+            g = (g - 128) * 1.1 + 132;
+            g = g < 0 ? 0 : (g > 255 ? 255 : g);
+            px[i] = px[i + 1] = px[i + 2] = g;
+          }
+          ctx.putImageData(id, 0, 0);
+          var dataUrl = c.toDataURL('image/png');
+          URL.revokeObjectURL(url);
+          resolve({ dataUrl: dataUrl, width: w, height: h });
+        } catch (e) { try { URL.revokeObjectURL(url); } catch (e2) {} reject(e); }
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('사진을 열지 못했어요. 다른 사진으로 다시 시도해 주세요.')); };
+      img.src = url;
+    });
+  }
+
+  async function recognizeKorean(dataUrl) {
+    var T = await loadTesseract();
+    if (state.ocrCancelled) throw new Error('cancelled');
+    var worker = await T.createWorker('kor+eng', 1, {
+      logger: function (m) {
+        if (state.ocrCancelled || !m) return;
+        var o = ocrOverall(m.status, m.progress);
+        if (o) setOcrUI(o.pct, o.phase);
+      }
+    });
+    if (state.ocrCancelled) { try { await worker.terminate(); } catch (e) {} throw new Error('cancelled'); }
+    state.ocrWorker = worker;
+    try {
+      /* 인쇄 프린트(한 단락)에 강한 PSM 6으로 먼저 읽고, 너무 짧게 읽히면 자동 레이아웃(PSM 3)로 한 번 더 */
+      try { await worker.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1' }); } catch (e) {}
+      var r = await worker.recognize(dataUrl);
+      if (state.ocrCancelled) throw new Error('cancelled');
+      var text = (r && r.data && r.data.text) || '';
+      if (compactLen(text) < 25) {
+        try { await worker.setParameters({ tessedit_pageseg_mode: '3' }); } catch (e2) {}
+        var r2 = await worker.recognize(dataUrl);
+        if (state.ocrCancelled) throw new Error('cancelled');
+        var t2 = (r2 && r2.data && r2.data.text) || '';
+        if (compactLen(t2) > compactLen(text)) text = t2;
+      }
+      return text;
+    } finally {
+      state.ocrWorker = null;
+      try { await worker.terminate(); } catch (e) {}
+    }
+  }
+
+  function cleanOcrText(t) {
+    return String(t || '').replace(/\r/g, '').split('\n').map(function (l) {
+      return l.replace(/[ \t]+/g, ' ').trim();
+    }).filter(Boolean).join('\n').trim();
+  }
+  function compactLen(t) { return String(t || '').replace(/\s+/g, '').length; }
+
+  function openTextPanel() {
+    var p = $('#textPanel'), btn = $('#toggleText');
+    p.hidden = false; btn.setAttribute('aria-expanded', 'true');
+  }
+
+  function ocrFailFallback(msg) {
+    showNotice(msg);
+    openTextPanel();
+    try { $('#textPanel').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+  }
+
+  function onOcrCancel() {
+    if (!state.loading || state.ocrCancelled) return;
+    state.ocrCancelled = true;
+    $('#ocrCancel').disabled = true;
+    $('#ocrNote').textContent = '취소하는 중…';
+    var w = state.ocrWorker;
+    if (w) { try { w.terminate().catch(function () {}); } catch (e) {} }
+  }
+
+  /* Gemini 키가 없거나 Gemini가 실패했을 때: 브라우저 무료 OCR → 규칙 기반 3장 */
+  async function handleImageFreeOcr(file, fallbackReason) {
+    hideNotice();
+    try {
+      showOcr(true);
+      var prep = await fileToOcrImage(file);
+      if (state.ocrCancelled) throw new Error('cancelled');
+      var raw = await recognizeKorean(prep.dataUrl);
+      if (state.ocrCancelled) throw new Error('cancelled');
+      showOcr(false);
+      var text = cleanOcrText(raw);
+      if (compactLen(text) < 15) {
+        ocrFailFallback('사진에서 글자를 거의 읽지 못했어요(15자 미만). 글자가 더 크고 선명한 인쇄체 사진으로 다시 찍거나, ⌨️ 텍스트 붙여넣기로 정리해 보세요.');
+        return;
+      }
+      var d = generateRule(text, state.purpose);
+      if (!d) {
+        $('#pasteBox').value = text;
+        ocrFailFallback('글자를 읽었지만 문장이 짧아요. 읽은 글을 텍스트 상자에 넣어 두었으니 다듬어서 "이 글로 정리하기"를 눌러 주세요.');
+        return;
+      }
+      d.source = '폰 OCR · 무료 규칙 정리'; d.sourceType = 'rule'; d.rawText = text; d.ocrText = text;
+      state.lastText = text;
+      applyData(d, '✓ 폰 안에서 글자를 읽어 무료 규칙으로 정리했어요 · 사진 외부 전송 0건 · 사진 ' + prep.width + '×' + prep.height + 'px' + (fallbackReason ? ' · ' + fallbackReason : ''));
+    } catch (err) {
+      showOcr(false);
+      if (state.ocrCancelled || (err && err.message === 'cancelled')) {
+        showNotice('글자 읽기를 취소했어요. 다시 사진을 올리거나 ⌨️ 텍스트 붙여넣기로 정리해 보세요.');
+        return;
+      }
+      ocrFailFallback('사진에서 글자를 읽지 못했어요(' + String(err && err.message ? err.message : err).replace(/[.。]\s*$/, '') + '). 인터넷이 끊겼거나 사진이 흐릴 때 그래요. ⌨️ 텍스트 붙여넣기로 정리해 보세요.');
+    }
+  }
+
   async function handleImage(file) {
     if (state.loading || !file) return;
     hideNotice();
     if (!/^image\//.test(file.type || '')) { showNotice('사진 파일만 올릴 수 있어요.'); return; }
+    var key = getKey();
+    if (!key) {
+      /* 키 0회: 바로 폰 안 무료 OCR */
+      await handleImageFreeOcr(file, '');
+      return;
+    }
     try {
       setLoading(true, '사진을 준비하는 중…');
       var img = await fileToResizedJpeg(file, 1024);
-      var key = getKey();
-      if (!key) {
-        setLoading(false);
-        showNotice('사진을 글자로 읽으려면 Gemini 무료 키가 필요해요. 아래 "내 Gemini 무료 키 설정 (선택)"에서 1분이면 넣을 수 있어요. 키 없이도 예시 3종과 텍스트 붙여넣기는 바로 돼요.');
-        var kb = $('#keyBox'); kb.open = true;
-        try { kb.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
-        return;
-      }
       setLoading(true, '사진을 읽고 3장으로 정리하는 중… (10~20초)');
       var out = await geminiGenerate(key, { image: img });
       var d = out.data;
@@ -1257,7 +1510,9 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
       applyData(d, '✓ ' + out.model + '로 정리했어요' + (out.trace.length > 1 ? ' (' + (out.trace.length - 1) + '개 모델 자동 폴백)' : '') + ' · 사진 ' + img.width + '×' + img.height + 'px로 줄여서 보냈어요.');
     } catch (err) {
       setLoading(false);
-      showNotice('사진을 정리하지 못했어요: ' + (err && err.message ? err.message : err) + '. 키가 맞는지 확인하거나, 텍스트 붙여넣기로 다시 시도해 주세요.');
+      /* Gemini 한도 초과·오류 → 자동으로 무료 OCR → 규칙 기반 */
+      var why = (err && err.message ? err.message : String(err));
+      await handleImageFreeOcr(file, 'Gemini 대신 폰 무료 OCR로 정리');
     }
   }
 
@@ -1369,6 +1624,19 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
     });
     $('#btnTextGo').addEventListener('click', handleText);
     $('#pasteBox').addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') handleText(); });
+
+    $('#ocrCancel').addEventListener('click', onOcrCancel);
+    $('#btnReOcr').addEventListener('click', function () {
+      if (state.loading) return;
+      hideNotice();
+      var text = String($('#ocrRawText').value || '').trim();
+      if (compactLen(text) < 15) { showNotice('글이 너무 짧아요. 읽은 글을 조금만 더 채워 주세요.'); $('#ocrRawText').focus(); return; }
+      var d = generateRule(text, state.purpose);
+      if (!d) { showNotice('글이 너무 짧아요. 두 문장 이상으로 고쳐 주세요.'); $('#ocrRawText').focus(); return; }
+      d.source = '폰 OCR · 무료 규칙 정리'; d.sourceType = 'rule'; d.rawText = text; d.ocrText = text;
+      state.lastText = text;
+      applyData(d, '✓ 고친 글로 다시 정리했어요. 무료 규칙 기반이에요.');
+    });
 
     $$('.tab').forEach(function (t) {
       t.addEventListener('click', function () { selectTab(t.id.replace('tab-', '')); });
