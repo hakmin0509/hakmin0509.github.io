@@ -215,6 +215,8 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
 .hist-open:hover{background:#f6f7fd}
 .hist-title{font-size:14.5px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hist-meta{font-size:12.5px;color:var(--ink-3)}
+.hist-copy{flex:none;width:44px;border-radius:10px;font-size:15px;color:var(--ink-3)}
+.hist-copy:hover{background:var(--indigo-soft)}
 .hist-del{flex:none;width:44px;border-radius:10px;font-size:15px;color:var(--ink-3)}
 .hist-del:hover{background:var(--red-soft)}
 .hist-empty{margin:0;font-size:13.5px;color:var(--ink-3);line-height:1.6}
@@ -560,8 +562,9 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
   }
 
   /* ════════════ 렌더: 계획 ════════════ */
-  function planFor(dur) {
-    var d = state.data; if (!d) return [];
+  function planStepsFor(d, dur, purposeKey) {
+    if (!d) return [];
+    var purpose = PURPOSES[purposeKey] || PURPOSES.school;
     var idx = dur === 30 ? [0, 1, 2] : [0, 1, 2, 3];
     var w = PLAN_W[dur] || PLAN_W[50];
     var out = [], used = 0;
@@ -572,11 +575,12 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
       if (n === idx.length - 1) mins = Math.max(3, dur - used);
       else { mins = Math.max(3, Math.round(dur * w[n])); used += mins; }
       var detail = st.detail || '';
-      if (si === 1) detail = detail ? detail + ' · ' + PURPOSES[state.purpose].focus : PURPOSES[state.purpose].focus;
+      if (si === 1) detail = detail ? detail + ' · ' + purpose.focus : purpose.focus;
       out.push({ minutes: mins, title: st.title || ('단계 ' + (n + 1)), detail: detail });
     }
     return out;
   }
+  function planFor(dur) { return state.data ? planStepsFor(state.data, dur, state.purpose) : []; }
 
   function updatePlanProgress() {
     var dur = state.duration, arr = state.checked[dur] || [];
@@ -773,6 +777,7 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
         '<span class="hist-title">' + esc(r.title) + '</span>' +
         '<span class="hist-meta">' + fmtTime(r.ts) + ' · ' + esc(pl) + ' · ' + esc(r.source) + '</span>' +
         '</button>' +
+        '<button type="button" class="hist-copy" data-id="' + esc(r.id) + '" aria-label="' + esc(r.title) + ' 기록 복사">📋</button>' +
         '<button type="button" class="hist-del" data-id="' + esc(r.id) + '" aria-label="' + esc(r.title) + ' 기록 삭제">🗑️</button>' +
         '</li>';
     }).join('');
@@ -1288,17 +1293,19 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
   }
 
   /* ════════════ 복사 ════════════ */
-  function buildCopyText() {
-    var d = state.data, dur = state.duration, L = [];
-    var steps = planFor(dur), arr = state.checked[dur] || [];
+  function buildCopyText(d, purposeKey, dur, arr) {
+    var purpose = PURPOSES[purposeKey] || PURPOSES.school;
+    arr = arr || [];
+    var L = [];
+    var steps = planStepsFor(d, dur, purposeKey);
     L.push('📚 ' + d.title);
-    L.push('[' + PURPOSES[state.purpose].label + ' · ' + d.source + ']');
+    L.push('[' + purpose.label + ' · ' + d.source + ']');
     L.push('');
     L.push('📋 오늘 계획 (' + dur + '분)');
     steps.forEach(function (s, i) { L.push((arr[i] ? '☑ ' : '□ ') + s.minutes + '분 · ' + s.title); });
     L.push('');
     L.push('⚡ 시험 직전 포인트');
-    (d.examTip || []).slice(0, 2).concat([PURPOSES[state.purpose].tip]).forEach(function (t) { L.push('- ' + t); });
+    (d.examTip || []).slice(0, 2).concat([purpose.tip]).forEach(function (t) { L.push('- ' + t); });
     L.push('');
     L.push('📝 핵심 요약');
     (d.summary.points || []).forEach(function (p, i) { L.push((i + 1) + '. ' + p); });
@@ -1318,9 +1325,8 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
     return L.join('\n');
   }
 
-  async function onCopy() {
-    if (!state.data) return;
-    var text = buildCopyText(), ok = false;
+  async function writeClipboard(text) {
+    var ok = false;
     try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); ok = true; } } catch (e) {}
     if (!ok) {
       try {
@@ -1329,6 +1335,13 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
         ok = document.execCommand('copy'); document.body.removeChild(ta);
       } catch (e2) { ok = false; }
     }
+    return ok;
+  }
+
+  async function onCopy() {
+    if (!state.data) return;
+    var text = buildCopyText(state.data, state.purpose, state.duration, state.checked[state.duration] || []);
+    var ok = await writeClipboard(text);
     if (ok) {
       toast('복사했어요. 카톡이나 노트에 붙여넣으세요.');
       var b = $('#btnCopy'), old = b.textContent;
@@ -1412,6 +1425,15 @@ main{min-height:calc(100vh - 64px);min-height:calc(100svh - 64px)}
         var id = del.dataset.id;
         saveHistory(loadHistory().filter(function (r) { return r.id !== id; }));
         renderHistory(); toast('기록을 지웠어요.');
+        return;
+      }
+      var cp = e.target.closest ? e.target.closest('.hist-copy') : null;
+      if (cp) {
+        var rec = loadHistory().filter(function (r) { return r.id === cp.dataset.id; })[0];
+        if (!rec) return;
+        var pk = PURPOSES[rec.purpose] ? rec.purpose : 'school';
+        var txt = buildCopyText(rec.data, pk, PURPOSES[pk].defaultMin, []);
+        writeClipboard(txt).then(function (ok) { toast(ok ? '기록을 복사했어요. 카톡이나 노트에 붙여넣으세요.' : '복사하지 못했어요. 기록을 열어 길게 눌러 복사해 주세요.'); });
         return;
       }
       var op = e.target.closest ? e.target.closest('.hist-open') : null;
