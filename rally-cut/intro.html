@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>랠리컷 (Rally Cut) 소개 — 테니스·야구·풋살/축구 경기 영상 하이라이트 무료 컷</title>
+<meta name="description" content="랠리컷은 테니스·야구·풋살/축구 경기 영상에서 하이라이트 구간을 찾아 잘라 주는 무료 웹앱입니다. 0원·가입 없음·서버 업로드 없이 브라우저 안에서 처리하고, 종목별 스코어보드·경기 리포트·FFmpeg 컷 스크립트(.sh)·하이라이트 영상 저장을 지원합니다.">
+<meta name="theme-color" content="#1A5C99">
+<meta name="color-scheme" content="light">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #EDF3FA; --surface: #FFFFFF; --ink: #10233A; --ink-2: #3E5064; --ink-3: #5F7185;
+    --line: #D5E1EF; --blue: #1A5C99; --blue-d: #134878; --blue-soft: #E6F0FA;
+    --navy: #0C2036; --lime: #C9F24D; --lime-ink: #12240F; --coral-soft: #FFF0EA; --coral-ink: #8A3A22;
+    --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.62; word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased;
+    background-image: radial-gradient(1100px 520px at 8% -6%, #F8FBFF 0%, rgba(248,251,255,0) 62%), radial-gradient(900px 480px at 100% 0%, #DCE9F7 0%, rgba(220,233,247,0) 58%); }
+  a { color: var(--blue); }
+  h1, h2, h3, p { margin: 0; }
+  img { display: block; max-width: 100%; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 0 16px 32px; }
+  header.top { display: flex; align-items: center; gap: 8px; padding: 12px 0; }
+  .mark { width: 34px; height: 34px; flex: none; border-radius: 10px; overflow: hidden; }
+  .mark img { width: 34px; height: 34px; }
+  .brand { font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
+  .brand small { font-size: 12px; font-weight: 600; color: var(--ink-3); margin-left: 5px; letter-spacing: 0; }
+  .top .go { margin-left: auto; font-size: 14px; font-weight: 800; text-decoration: none; background: var(--blue); color: #fff; padding: 10px 14px; border-radius: 12px; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
+  .hero { background: linear-gradient(155deg, #2E7DC9 0%, #1A5C99 46%, #0C2036 100%); color: #F4F8FD; border-radius: 24px; padding: 28px 20px 24px; margin-top: 4px; }
+  .hero .k { font-size: 12.5px; font-weight: 800; letter-spacing: .06em; color: var(--lime); }
+  .hero h1 { margin: 8px 0 10px; font-size: clamp(27px, 5.4vw, 40px); line-height: 1.16; letter-spacing: -.035em; font-weight: 900; text-wrap: balance; }
+  .hero h1 em { font-style: normal; color: var(--lime); }
+  .hero p { font-size: 15.5px; color: #DCE8F5; max-width: 56ch; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+  .pills li { background: rgba(244,248,253,.11); border: 1px solid rgba(244,248,253,.24); border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 700; color: #EFF5FC; }
+  .cta-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 12px 18px; border-radius: 14px; font-weight: 800; font-size: 15px; text-decoration: none; }
+  .btn-go { background: var(--lime); color: var(--lime-ink); box-shadow: 0 2px 0 #9DBF32; }
+  .btn-ghost { background: rgba(244,248,253,.1); border: 1px solid rgba(244,248,253,.34); color: #F4F8FD; }
+  section.card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px 18px; margin-top: 14px; box-shadow: 0 1px 2px rgba(16,35,58,.05), 0 10px 24px -16px rgba(16,35,58,.22); }
+  section.card h2 { font-size: 20px; font-weight: 900; letter-spacing: -.025em; margin-bottom: 10px; }
+  section.card h3 { font-size: 15.5px; font-weight: 900; margin: 14px 0 4px; }
+  section.card p, section.card li { font-size: 14.5px; color: var(--ink-2); }
+  section.card b { color: var(--ink); }
+  .lead { margin-bottom: 4px; }
+  .demo-grid { display: grid; gap: 10px; grid-template-columns: 1fr; margin-top: 12px; }
+  .demo { border: 1px solid var(--line); border-radius: 16px; background: #F6FAFE; padding: 14px; }
+  .demo .sp { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .02em; padding: 3px 9px; border-radius: 999px; background: var(--blue-soft); color: var(--blue-d); }
+  .demo .meta { margin-top: 8px; font-size: 13px; color: var(--ink-3); font-weight: 600; }
+  .demo .nums { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 8px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .demo .from { font-size: 15px; font-weight: 700; color: var(--ink-2); }
+  .demo .arrow { color: var(--ink-3); font-weight: 700; }
+  .demo .to { font-size: 24px; font-weight: 900; color: var(--blue-d); letter-spacing: -.02em; line-height: 1.1; }
+  .demo .cut { display: inline-block; margin-left: auto; font-size: 13px; font-weight: 800; color: var(--lime-ink); background: var(--lime); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+  .demo.tennis .sp { background: #E6F0FA; color: #1A5C99; }
+  .demo.baseball .sp { background: #E3E8F1; color: #14294A; }
+  .demo.soccer .sp { background: #E2F3E9; color: #15643F; }
+  .steps { display: grid; gap: 10px; grid-template-columns: 1fr; margin-top: 8px; }
+  .step { border-radius: 16px; background: #F4F8FD; border: 1px solid var(--line); padding: 12px 14px; }
+  .step h3 { margin: 0; font-size: 15.5px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+  .step .n { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--blue); color: #fff; font-size: 12.5px; font-weight: 900; }
+  .step p { margin-top: 4px; }
+  .note-list { margin: 6px 0 0; padding: 0; list-style: none; }
+  .note-list li { position: relative; padding-left: 16px; margin-top: 7px; }
+  .note-list li::before { content: ""; position: absolute; left: 2px; top: 9px; width: 6px; height: 6px; border-radius: 99px; background: var(--blue); }
+  .warn { margin-top: 12px; padding: 11px 13px; border-radius: 12px; background: var(--coral-soft); color: var(--coral-ink); font-size: 13.5px; font-weight: 700; line-height: 1.55; }
+  .install { display: flex; flex-direction: column; gap: 10px; margin: 8px 0 0; padding: 0; list-style: none; counter-reset: none; }
+  .install li { position: relative; padding-left: 34px; font-size: 14.5px; color: var(--ink-2); }
+  .install li::before { content: attr(data-n); position: absolute; left: 0; top: 1px; width: 24px; height: 24px; border-radius: 99px; background: var(--lime); color: var(--lime-ink); font-size: 12.5px; font-weight: 900; display: grid; place-items: center; }
+  .install b { color: var(--ink); }
+  .cta-card { background: #F2F8FF; border-color: #C4DAF1; }
+  .cta-card .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .btn-solid { background: var(--blue); color: #fff; }
+  .btn-line { background: var(--surface); border: 1px solid #B9D0E8; color: var(--ink); }
+  footer.foot { margin-top: 20px; text-align: center; font-size: 12.5px; color: var(--ink-3); line-height: 1.8; }
+  footer.foot a { color: var(--ink-2); font-weight: 700; text-decoration: none; padding: 6px 4px; display: inline-block; }
+  @media (min-width: 720px) {
+    .wrap { padding: 0 24px 40px; }
+    .hero { padding: 36px 34px 30px; }
+    section.card { padding: 26px 28px; }
+    .demo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="mark"><img src="./icons/icon-512.png" alt="" width="34" height="34"></span>
+    <span class="brand">랠리컷<small>소개</small></span>
+    <a class="go" href="./">앱 열기</a>
+  </header>
+
+  <section class="hero">
+    <p class="k">무료 웹앱 · 0원 · 가입 없음</p>
+    <h1>경기 영상에서<br><em>하이라이트만</em> 잘라 줍니다</h1>
+    <p>랠리컷은 테니스·야구·풋살/축구 경기 영상을 고르면 하이라이트 구간을 찾아 잘라 주는 웹앱입니다. 영상은 서버로 보내지 않고 이 브라우저 안에서만 처리합니다.</p>
+    <ul class="pills">
+      <li>0원 · 가입 없음</li>
+      <li>서버 업로드 없이 브라우저 로컬 처리</li>
+      <li>API 키 불필요</li>
+      <li>테니스 · 야구 · 풋살/축구</li>
+      <li>FFmpeg 컷 스크립트 · 영상 저장</li>
+    </ul>
+    <div class="cta-row">
+      <a class="btn btn-go" href="./">랠리컷 바로 열기</a>
+      <a class="btn btn-ghost" href="#install">홈 화면에 설치하기 안내</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>데모 경기로 먼저 체험합니다</h2>
+    <p class="lead">영상이 없어도 종목마다 준비된 데모 경기로 감지·편집·스코어보드·리포트·내보내기를 그대로 써 볼 수 있습니다. 아래는 데모 경기 기준 수치입니다.</p>
+    <div class="demo-grid">
+      <div class="demo tennis">
+        <span class="sp">테니스</span>
+        <p class="meta">26:40 복식 · 18랠리 감지</p>
+        <p class="nums"><span class="from">26:40</span><span class="arrow">→</span><span class="to">6:12</span><span class="cut">-77%</span></p>
+      </div>
+      <div class="demo baseball">
+        <span class="sp">사회인 야구</span>
+        <p class="meta">7이닝 1:24:30 · 42장면 감지</p>
+        <p class="nums"><span class="from">1:24:30</span><span class="arrow">→</span><span class="to">10:32</span><span class="cut">-88%</span></p>
+      </div>
+      <div class="demo soccer">
+        <span class="sp">풋살/축구</span>
+        <p class="meta">52:00 전·후반 · 26구간 감지</p>
+        <p class="nums"><span class="from">52:00</span><span class="arrow">→</span><span class="to">06:35</span><span class="cut">-87%</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>주요 기능 6가지</h2>
+    <div class="steps">
+      <div class="step">
+        <h3><span class="n">1</span>종목 전환</h3>
+        <p>상단에서 <b>테니스 · 야구 · 풋살/축구</b>를 고릅니다. 종목마다 편집·스코어보드·리포트·내보내기 화면이 바뀌고, 저장 키도 따로라 다른 종목 기록을 덮어쓰지 않습니다.</p>
+      </div>
+      <div class="step">
+        <h3><span class="n">2</span>내 영상 자동 감지</h3>
+        <p>영상을 고르면 이 브라우저에서 <b>프레임 움직임과 오디오 피크</b>(4분 이하 영상)를 분석해 구간을 찾습니다. <b>민감도 · 합치기 간격 · 앞뒤 여유 패딩</b>을 바꾸면 바로 다시 계산하고, 종목별 기본 프리셋(테니스 50/2.5초, 야구 50/2.0초, 풋살·축구 48/3.0초)이 있습니다. 영상은 서버로 올리지 않습니다.</p>
+      </div>
+      <div class="step">
+        <h3><span class="n">3</span>종목별 편집</h3>
+        <p>타임라인 막대로 구간을 확인하고 <b>포함/제외 · 앞 구간과 합치기 · 삭제</b>로 컷 목록을 다듬습니다. 재생 중 <b>원클릭 마커</b>를 누르면 그 시각이 바로 기록됩니다(야구: 타격·삼진·호수비·득점, 풋살/축구: 골!·슈팅·찬스·선방·파울).</p>
+      </div>
+      <div class="step">
+        <h3><span class="n">4</span>종목별 스코어보드</h3>
+        <p>테니스는 세트·게임·포인트(<b>0/15/30/40/AD</b>, 단식·복식), 야구는 1~9회 초/말과 <b>B/S/O</b>(3아웃이면 자동으로 공수 교대), 풋살/축구는 <b>전·후반 경기 시계와 득점</b>을 기록합니다. 되돌리기도 있습니다.</p>
+      </div>
+      <div class="step">
+        <h3><span class="n">5</span>경기 리포트</h3>
+        <p>종목별 요약 통계와 <b>팀별 비교</b>를 보여 줍니다. <b>CSV 파일</b>로 내려받거나 <b>공유 텍스트</b>로 복사해 경기 뒤에 바로 정리할 수 있습니다.</p>
+      </div>
+      <div class="step">
+        <h3><span class="n">6</span>내보내기</h3>
+        <p><b>FFmpeg 컷 스크립트(.sh)</b>(rally-cut.sh · baseball-cut.sh · soccer-cut.sh)를 받아 PC에서 자르거나, 스코어보드가 입혀진 <b>하이라이트 영상</b>을 이 브라우저에서 녹화해 저장합니다. 녹화는 하이라이트 길이만큼 시간이 걸립니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>솔직하게 안내합니다</h2>
+    <ul class="note-list">
+      <li><b>넓은 11인제 축구</b>를 폰 카메라 하나로 찍은 영상은 공 추적 오차가 커서, 자동 감지보다 <b>원클릭 리플레이 마커로 직접 표시</b>하는 편이 더 정확합니다. 자동 감지 프리셋은 풋살(좁은 코트) 기준입니다.</li>
+      <li>테니스는 서브 속도·인/아웃 자동 판독 오차가 커서, 야구는 수비 위치·아웃 판정 자동 판독이 어려워 점수·이닝·B/S/O는 <b>원클릭 수동 기록</b>을 기본으로 합니다.</li>
+      <li>영상은 서버로 전송되지 않습니다. 점수·이벤트·편집한 컷 구간·설정은 이 브라우저의 localStorage에 종목별 키(rc.&lt;종목&gt;.*)로 저장되며, 브라우저 데이터를 지우면 함께 사라집니다.</li>
+      <li>가입·서버·CDN·API 키가 없습니다. 분석·녹화는 기기의 브라우저가 직접 계산하므로 영상 길이와 기기 성능에 따라 시간이 걸릴 수 있습니다.</li>
+    </ul>
+    <p class="warn">데모 경기 수치는 체험용 예시입니다. 실제 영상의 컷 결과는 촬영 각도·소음·경기 흐름에 따라 달라집니다.</p>
+  </section>
+
+  <section class="card" id="install">
+    <h2>홈 화면에 설치하기 안내</h2>
+    <p>안드로이드 크롬에서 세 단계면 됩니다.</p>
+    <ol class="install">
+      <li data-n="1">크롬에서 <b>랠리컷</b> 페이지를 엽니다.</li>
+      <li data-n="2">주소창 오른쪽의 <b>⋮</b>(점 세 개)를 누릅니다.</li>
+      <li data-n="3"><b>[홈 화면에 추가]</b>를 누르고 <b>[추가]</b>를 확인합니다.</li>
+    </ol>
+    <p style="margin-top:10px">PC에서도 같은 주소를 브라우저로 열면 바로 쓸 수 있습니다.</p>
+  </section>
+
+  <section class="card cta-card">
+    <h2>지금 경기 영상을 잘라 보세요</h2>
+    <p>가입도 설치도 필요 없습니다. 브라우저에서 바로 열립니다.</p>
+    <div class="row">
+      <a class="btn btn-solid" href="./">랠리컷 바로 열기</a>
+      <a class="btn btn-line" href="#install">홈 화면에 설치하기 안내</a>
+      <a class="btn btn-line" href="../apps/">전체 앱 모음</a>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>랠리컷 (Rally Cut) · 무료 웹앱 · 0원 · 가입 없음 · 영상은 기기 안에서만 처리</p>
+    <p><a href="./">랠리컷 열기</a> · <a href="../apps/">전체 앱 모음</a></p>
+  </footer>
+</div>
+</body>
+</html>
